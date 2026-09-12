@@ -1,0 +1,160 @@
+import { useState, useCallback, useEffect } from "react";
+import CommentForm from "./components/form/CommentForm";
+import CommentList from "./components/CommentList";
+import InfoButton from "@/components/InfoButton";
+import {
+  CommentActionProvider,
+  type ActiveAction,
+} from "./context/CommentActionContext";
+import { QueryProvider } from "./context/QueryProvider";
+import { ReplyBatcherProvider } from "./context/ReplyBatcherContext";
+import type { Comment } from "./utils/types";
+import { ErrorBoundary } from "react-error-boundary";
+import ErrorMessage from "./components/ErrorMessage";
+import CommentLoading from "./components/CommentLoading";
+import IconChevronRight from "@/components/icons/IconChevronRight";
+
+import SlideExpand from "./components/SlideExpand";
+
+interface CommentSectionProps {
+  postId: string;
+}
+
+function CommentSectionInner({ postId }: CommentSectionProps) {
+  const [replyTo, setReplyTo] = useState<{ id: string; name: string } | null>(
+    null
+  );
+  const [activeAction, setActiveAction] = useState<ActiveAction>(null);
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [highlightedCommentId, setHighlightedCommentId] = useState<
+    string | null
+  >(null);
+
+  const onNewComment = useCallback(
+    (newComment?: Comment) => {
+      if (newComment) {
+        setHighlightedCommentId(newComment.id);
+        setTimeout(() => {
+          setHighlightedCommentId(null);
+        }, 2000);
+      }
+
+      if (newComment && !newComment.parent_id) {
+        if (sortOrder === "desc") {
+          setPage(1);
+        } else {
+          setPage(totalPages);
+        }
+      }
+    },
+    [sortOrder, totalPages]
+  );
+  const onEditSuccess = useCallback(
+    (parentId?: string, updatedComment?: Comment) => { },
+    []
+  );
+  const onDeleteSuccess = useCallback(
+    (parentId?: string, commentId?: string) => { },
+    []
+  );
+
+  return (
+    <CommentActionProvider
+      value={{
+        postId,
+        onNewComment,
+        onEditSuccess,
+        onDeleteSuccess,
+        replyTo,
+        setReplyTo,
+        activeAction,
+        setActiveAction,
+        highlightedCommentId,
+      }}
+    >
+      <CommentForm />
+      <CommentList
+        postId={postId}
+        sortOrder={sortOrder}
+        setSortOrder={setSortOrder}
+        page={page}
+        setPage={setPage}
+        onTotalPagesChange={setTotalPages}
+      />
+    </CommentActionProvider>
+  );
+}
+
+export default function CommentSection({ postId }: CommentSectionProps) {
+  const [isMounted, setIsMounted] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  return (
+    <section className="mt-8">
+      <div className="flex flex-row justify-between">
+        <h3 id="comments" className="text-xl font-semibold">
+          Comments
+        </h3>
+        <div className="flex flex-row items-center gap-x-2">
+          <InfoButton>
+            Signing in with GitHub gives access to your username and email
+            address only.
+            <br />
+            <br />
+            Your email address will not be displayed.
+            <br />
+            <br />
+            Limited markdown is supported: links, lists, bold, italics, quotes,
+            code blocks.
+            <br />
+            <br />
+            Please be nice!
+          </InfoButton>
+          <button
+            onClick={() => setIsCollapsed(!isCollapsed)}
+            className="cursor-pointer hover:text-accent"
+            aria-label={isCollapsed ? "Expand comments" : "Collapse comments"}
+            title={isCollapsed ? "Expand comments" : "Collapse comments"}
+            aria-expanded={!isCollapsed}
+            role="button"
+          >
+            <IconChevronRight
+              aria-label="chevron"
+              role="img"
+              className={`size-5 transition-transform duration-300 ${isCollapsed ? "rotate-0" : "rotate-90"}`}
+            />
+          </button>
+        </div>
+      </div>
+
+      <SlideExpand isOpen={!isCollapsed}>
+        {!isMounted ? (
+          <div className="mt-8">
+            <CommentLoading loading={true} count={3} immediate type="text" />
+          </div>
+        ) : (
+          <ErrorBoundary
+            fallbackRender={({ error, resetErrorBoundary }) => (
+              <ErrorMessage error={error} retry={resetErrorBoundary} />
+            )}
+            onReset={() => {
+              window.location.reload();
+            }}
+          >
+            <QueryProvider>
+              <ReplyBatcherProvider postId={postId}>
+                <CommentSectionInner postId={postId} />
+              </ReplyBatcherProvider>
+            </QueryProvider>
+          </ErrorBoundary>
+        )}
+      </SlideExpand>
+    </section>
+  );
+}
