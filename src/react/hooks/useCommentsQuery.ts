@@ -1,6 +1,10 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import type { Comment } from "@/core/types";
-import { isCommentsApiResponse, API_ENDPOINTS } from "../utils/api";
+import {
+  isCommentsApiResponse,
+  API_ENDPOINTS,
+  toCommentsApiResponse,
+} from "../utils/api";
 import { useApiClient } from "./useApiClient";
 import { NetworkError } from "@/core/errors";
 import { useReplyBatcher } from "../context/ReplyBatcherContext";
@@ -37,9 +41,11 @@ export function usePaginatedComments(
         throw new Error("Invalid response format");
       }
 
+      const response = toCommentsApiResponse(data);
+
       return {
-        comments: data.comments ?? [],
-        total_pages: data.total_pages || 1,
+        comments: response.comments ?? [],
+        total_pages: response.total_pages || 1,
       };
     },
     staleTime: 30000, // Consider data fresh for 30 seconds
@@ -82,9 +88,11 @@ export function useInfiniteReplies(
         throw new Error("Invalid response format");
       }
 
+      const response = toCommentsApiResponse(data);
+
       return {
-        comments: data.comments ?? [],
-        total_pages: data.total_pages || 1,
+        comments: response.comments ?? [],
+        total_pages: response.total_pages || 1,
       };
     },
     initialPageParam: 1,

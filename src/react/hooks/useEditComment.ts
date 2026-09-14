@@ -1,5 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { API_ENDPOINTS, isCommentApiResponse } from "../utils/api";
+import {
+  API_ENDPOINTS,
+  isCommentApiResponse,
+  toCommentApiResponse,
+} from "../utils/api";
 import { useApiClient } from "./useApiClient";
 import type { Comment } from "@/core/types";
 import {
@@ -42,7 +46,7 @@ export function useEditComment({
         throw new Error("Invalid API response format");
       }
 
-      return data.comment;
+      return toCommentApiResponse(data).comment;
     },
     onSuccess: async data => {
       // Refetch relevant queries to update UI

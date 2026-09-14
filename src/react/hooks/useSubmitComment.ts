@@ -1,5 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { API_ENDPOINTS, isCommentApiResponse } from "../utils/api";
+import {
+  API_ENDPOINTS,
+  isCommentApiResponse,
+  toCommentApiResponse,
+} from "../utils/api";
 import { useApiClient } from "./useApiClient";
 import type { CommentApiResponse } from "@/core/types";
 import { AppError } from "@/core/errors";
@@ -29,7 +33,7 @@ export function useSubmitComment(postId: string) {
         throw new Error("Invalid API response format");
       }
 
-      return data;
+      return toCommentApiResponse(data);
     },
     onSuccess: async (data, variables) => {
       localStorage.removeItem("commentDraft");

@@ -24,8 +24,8 @@ function CommentEdit({ comment, setIsEditing }: Props) {
     setSuccessMsg,
     validateContent,
   } = useCommentInput({
-    initialDisplayName: comment.display_name,
-    initialInput: comment.content_markdown,
+    initialDisplayName: comment.displayName,
+    initialInput: comment.markdown,
   });
 
   const { postId } = useCommentActions();
@@ -33,14 +33,14 @@ function CommentEdit({ comment, setIsEditing }: Props) {
   const { loading, editComment, deleteComment } = useEditComment({
     commentId: comment.id,
     postId,
-    parentId: comment.parent_id || undefined,
+    parentId: comment.parentId || undefined,
     onSuccess: updatedComment => {
       // Edit success
       setSuccessMsg("Updated!");
       setTimeout(() => {
         setSuccessMsg(null);
         setIsEditing(false);
-        onEditSuccess?.(comment.parent_id || undefined, updatedComment);
+        onEditSuccess?.(comment.parentId || undefined, updatedComment);
       }, 1000);
     },
     onError: setErrorMsg,
@@ -62,7 +62,7 @@ function CommentEdit({ comment, setIsEditing }: Props) {
 
   const handleEdit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (input === comment.content_markdown) return;
+    if (input === comment.markdown) return;
     if (!validateContent()) return;
     editComment({ input });
   };
@@ -70,7 +70,7 @@ function CommentEdit({ comment, setIsEditing }: Props) {
   const handleDelete = () => {
     deleteComment(undefined, {
       onSuccess: () => {
-        onDeleteSuccess?.(comment.parent_id || undefined, comment.id);
+        onDeleteSuccess?.(comment.parentId || undefined, comment.id);
         setIsEditing(false);
       },
     });
@@ -105,7 +105,7 @@ function CommentEdit({ comment, setIsEditing }: Props) {
           type="submit"
           className="rounded-md border border-dashed bg-muted px-3 py-1 text-sm hover:border-accent disabled:opacity-60 disabled:hover:border-border"
           disabled={
-            loading || !input.trim() || input === comment.content_markdown
+            loading || !input.trim() || input === comment.markdown
           }
         >
           Save

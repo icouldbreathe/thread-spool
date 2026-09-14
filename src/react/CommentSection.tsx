@@ -43,7 +43,7 @@ function CommentSectionInner({ postId }: Pick<CommentSectionProps, "postId">) {
         }, 2000);
       }
 
-      if (newComment && !newComment.parent_id) {
+      if (newComment && !newComment.parentId) {
         if (sortOrder === "desc") {
           setPage(1);
         } else {

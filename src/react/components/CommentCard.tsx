@@ -55,9 +55,9 @@ function CommentCard({
 
   const canEdit = (): boolean => {
     const isCommentOwner =
-      user && user.user_metadata.user_name === comment.user_name;
+      user && user.user_metadata.user_name === comment.username;
     const isWithinTimeLimit = (() => {
-      const createdAt = new Date(comment.created_at).getTime();
+      const createdAt = new Date(comment.createdAt).getTime();
       const now = Date.now();
       const diffMinutes = (now - createdAt) / (1000 * 60);
       return diffMinutes <= editWindowMinutes;
@@ -82,14 +82,14 @@ function CommentCard({
         className="relative"
         style={{ marginLeft: COMMENT_LAYOUT.CONTENT_INDENT }}
       >
-        {comment.total_replies > 0 && (
+        {comment.replyCount > 0 && (
           <ParentThreadLine onClick={onToggleReplies} />
         )}
 
         {/* Content View */}
         <SlideExpand isOpen={!isEditing} unmountOnExit>
           <div
-            dangerouslySetInnerHTML={{ __html: comment.content_html }}
+            dangerouslySetInnerHTML={{ __html: comment.html }}
             className="app-prose-comments py-2"
           ></div>
         </SlideExpand>
@@ -140,8 +140,8 @@ const CommentCardAvatar = memo(({ url }: { url: string }) => {
 const CommentCardHeader = memo(({ comment }: { comment: Comment }) => {
   return (
     <div className="flex items-center gap-x-2">
-      {comment.avatar_url ? (
-        <CommentCardAvatar url={comment.avatar_url} />
+      {comment.avatarUrl ? (
+        <CommentCardAvatar url={comment.avatarUrl} />
       ) : (
         <IconIncognitoMemo
           className="size-8 rounded-full bg-border fill-foreground p-1 text-foreground opacity-60"
@@ -156,17 +156,17 @@ const CommentCardHeader = memo(({ comment }: { comment: Comment }) => {
       >
         <div className="flex flex-row items-center gap-x-2 leading-4">
           <span className="text-foreground/90 capitalize">
-            {comment.display_name}
+            {comment.displayName}
           </span>
 
           <div className="inline-flex items-center gap-x-2">
-            {comment.authenticated === "github" && (
+            {comment.authProvider === "github" && (
               <a
-                href={`https://github.com/${comment.user_name}`}
+                href={`https://github.com/${comment.username}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                title={`GitHub: ${comment.user_name}`}
-                aria-label={`${comment.display_name}'s GitHub profile`}
+                title={`GitHub: ${comment.username}`}
+                aria-label={`${comment.displayName}'s GitHub profile`}
                 className="hover:text-accent"
               >
                 <IconGithubBrandMemo
@@ -176,7 +176,7 @@ const CommentCardHeader = memo(({ comment }: { comment: Comment }) => {
                 />
               </a>
             )}
-            {comment.is_author && (
+            {comment.isPostAuthor && (
               <span
                 className="gap-1 rounded-sm bg-accent/10 pr-0.5 pl-1 text-xs font-light text-accent"
                 title="Post Author"
@@ -187,7 +187,7 @@ const CommentCardHeader = memo(({ comment }: { comment: Comment }) => {
           </div>
         </div>
 
-        <div className="text-xs leading-4 font-light tracking-tight text-foreground/40 before:font-sans before:font-medium before:content-['@'] sm:text-sm">{`${comment.user_name || "anonymous"}`}</div>
+        <div className="text-xs leading-4 font-light tracking-tight text-foreground/40 before:font-sans before:font-medium before:content-['@'] sm:text-sm">{`${comment.username || "anonymous"}`}</div>
       </div>
     </div>
   );
@@ -211,21 +211,21 @@ const CommentCardFooter = memo(
   }) => {
     return (
       <div className="flex gap-x-1 text-xs tracking-tighter text-foreground/40">
-        {comment.updated_at ? (
+        {comment.updatedAt ? (
           <span
-            title={`Posted at ${new Date(comment.updated_at).toLocaleString()}`}
+            title={`Posted at ${new Date(comment.updatedAt).toLocaleString()}`}
           >
-            Edited {formatRelativeTime(comment.updated_at)}
+            Edited {formatRelativeTime(comment.updatedAt)}
           </span>
         ) : (
           <span
-            title={`Posted at ${new Date(comment.created_at).toLocaleString()}`}
+            title={`Posted at ${new Date(comment.createdAt).toLocaleString()}`}
           >
-            {formatRelativeTime(comment.created_at)}
+            {formatRelativeTime(comment.createdAt)}
           </span>
         )}
 
-        {!comment.parent_id && !isReplying && (
+        {!comment.parentId && !isReplying && (
           <>
             <span className="text-foreground/40">&middot;</span>
             <button

@@ -5,7 +5,11 @@ import {
   useCallback,
   type ReactNode,
 } from "react";
-import { API_ENDPOINTS, isCommentsApiResponse } from "../utils/api";
+import {
+  API_ENDPOINTS,
+  isCommentsApiResponse,
+  toCommentsApiResponse,
+} from "../utils/api";
 import type { Comment } from "@/core/types";
 import { useApiClient } from "../hooks/useApiClient";
 
@@ -84,15 +88,15 @@ export function ReplyBatcherProvider({
         throw new Error("Invalid response format");
       }
 
-      const comments = data.comments || [];
+      const comments = toCommentsApiResponse(data).comments ?? [];
       const commentsByParent: Record<string, Comment[]> = {};
       parentIds.forEach(id => (commentsByParent[id] = []));
 
       comments.forEach(comment => {
-        if (comment.parent_id) {
-          if (!commentsByParent[comment.parent_id])
-            commentsByParent[comment.parent_id] = [];
-          commentsByParent[comment.parent_id].push(comment);
+        if (comment.parentId) {
+          if (!commentsByParent[comment.parentId])
+            commentsByParent[comment.parentId] = [];
+          commentsByParent[comment.parentId].push(comment);
         }
       });
 

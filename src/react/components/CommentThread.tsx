@@ -22,14 +22,14 @@ function CommentThread({ comment, postId, isReloading }: Props) {
         comment={comment}
         isHighlighted={highlightedCommentId === comment.id}
         onToggleReplies={
-          comment.total_replies > 0 ? () => setExpanded(!expanded) : undefined
+          comment.replyCount > 0 ? () => setExpanded(!expanded) : undefined
         }
       />
-      {comment.total_replies > 0 && (
+      {comment.replyCount > 0 && (
         <Replies
           parentId={comment.id}
           postId={postId}
-          totalReplies={comment.total_replies}
+          totalReplies={comment.replyCount}
           expanded={expanded}
           setExpanded={setExpanded}
         />

@@ -94,7 +94,7 @@ function Replies({
             ) : (
               <ul>
                 {replies.map(r => (
-                  <li key={`${r.id}-${r.updated_at}`}>
+                  <li key={`${r.id}-${r.updatedAt}`}>
                     <div className="relative flex flex-col">
                       <ReplyThreadBranch
                         isLast={r === replies[replies.length - 1]}
