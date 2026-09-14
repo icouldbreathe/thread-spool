@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from "react";
 import CommentForm from "./components/form/CommentForm";
 import CommentList from "./components/CommentList";
-import InfoButton from "@/components/InfoButton";
+import InfoButton from "@/react/components/InfoButton";
 import {
   CommentActionProvider,
   type ActiveAction,
@@ -12,7 +12,7 @@ import type { Comment } from "./utils/types";
 import { ErrorBoundary } from "react-error-boundary";
 import ErrorMessage from "./components/ErrorMessage";
 import CommentLoading from "./components/CommentLoading";
-import IconChevronRight from "@/components/icons/IconChevronRight";
+import IconChevronRight from "@/react/components/icons/IconChevronRight";
 
 import SlideExpand from "./components/SlideExpand";
 

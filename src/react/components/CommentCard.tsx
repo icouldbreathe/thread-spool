@@ -1,5 +1,5 @@
-import IconGithubBrand from "@/components/icons/IconGithubBrand";
-import IconIncognito from "@/components/icons/IconIncognito";
+import IconGithubBrand from "@/react/components/icons/IconGithubBrand";
+import IconIncognito from "@/react/components/icons/IconIncognito";
 import { memo } from "react";
 import type { Comment } from "../utils/types";
 import { formatRelativeTime } from "../utils/time";

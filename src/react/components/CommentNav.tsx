@@ -1,5 +1,5 @@
-import IconArrowLeft from "@/components/icons/IconArrowLeft";
-import IconArrowRight from "@/components/icons/IconArrowRight";
+import IconArrowLeft from "@/react/components/icons/IconArrowLeft";
+import IconArrowRight from "@/react/components/icons/IconArrowRight";
 import { memo } from "react";
 
 interface Props {

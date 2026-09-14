@@ -12,7 +12,7 @@ import {
   useInteractions,
   shift,
 } from "@floating-ui/react";
-import IconHelp from "@/components/icons/IconHelp";
+import IconHelp from "@/react/components/icons/IconHelp";
 import { memo, useState, type ReactNode } from "react";
 
 interface Props {
