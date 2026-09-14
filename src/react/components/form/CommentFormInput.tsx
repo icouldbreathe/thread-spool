@@ -1,12 +1,11 @@
 import { memo } from "react";
 import { useCommentForm } from "../../context/CommentFormContext";
-import { COMMENTS_CONFIG } from "../../utils/config";
 import { StatusMessage } from "../StatusMessage";
 import Throbber from "../Throbber";
-
-const { MAX_POST_LENGTH, MAX_NAME_LENGTH } = COMMENTS_CONFIG;
+import { useThreadSpoolConfig } from "../../context/ThreadSpoolContext";
 
 export const CommentFormInput = memo(function CommentFormInput() {
+  const { maxCommentLength, maxDisplayNameLength } = useThreadSpoolConfig();
   const {
     onSubmit,
     user,
@@ -51,7 +50,7 @@ export const CommentFormInput = memo(function CommentFormInput() {
                     disabled={loading}
                     className="w-full bg-transparent pt-3 pr-12 pb-2 pl-4 text-sm leading-4 focus:outline-none sm:text-base"
                     aria-label="Email"
-                    aria-invalid={displayName.length === MAX_NAME_LENGTH}
+                    aria-invalid={displayName.length === maxDisplayNameLength}
                     aria-describedby="name-char-count"
                   />
                 </div>
@@ -69,18 +68,18 @@ export const CommentFormInput = memo(function CommentFormInput() {
                       setErrorMsg(null);
                     }}
                     disabled={loading}
-                    maxLength={MAX_NAME_LENGTH}
+                    maxLength={maxDisplayNameLength}
                     className="w-full bg-transparent pt-3 pr-12 pb-2 pl-4 text-sm leading-4 focus:outline-none sm:text-base"
                     aria-label="Name"
-                    aria-invalid={displayName.length === MAX_NAME_LENGTH}
+                    aria-invalid={displayName.length === maxDisplayNameLength}
                     aria-describedby="name-char-count"
                   />
-                  {displayName.length > MAX_NAME_LENGTH * 0.7 && (
+                  {displayName.length > maxDisplayNameLength * 0.7 && (
                     <span
                       id="name-char-count"
-                      className={`pointer-events-none absolute top-1 right-1 text-xs ${displayName.length >= MAX_NAME_LENGTH ? "text-error" : "opacity-60"}`}
+                      className={`pointer-events-none absolute top-1 right-1 text-xs ${displayName.length >= maxDisplayNameLength ? "text-error" : "opacity-60"}`}
                     >
-                      {displayName.length}/{MAX_NAME_LENGTH}
+                      {displayName.length}/{maxDisplayNameLength}
                     </span>
                   )}
                 </div>
@@ -124,9 +123,9 @@ export const CommentFormInput = memo(function CommentFormInput() {
           <div className={`flex justify-end pt-1 pr-1 pl-4`}>
             <span
               id="comment-char-count"
-              className={`pointer-events-none text-xs ${input.length >= MAX_POST_LENGTH ? "text-error" : "opacity-60"} ${input.length > 0 ? "" : "invisible"}`}
+              className={`pointer-events-none text-xs ${input.length >= maxCommentLength ? "text-error" : "opacity-60"} ${input.length > 0 ? "" : "invisible"}`}
             >
-              {input.length}/{MAX_POST_LENGTH}
+              {input.length}/{maxCommentLength}
             </span>
           </div>
           <label htmlFor="comment-text" className="sr-only">
@@ -141,10 +140,10 @@ export const CommentFormInput = memo(function CommentFormInput() {
               setErrorMsg(null);
             }}
             disabled={loading}
-            maxLength={MAX_POST_LENGTH}
+            maxLength={maxCommentLength}
             className="block min-h-20 w-full resize-y bg-transparent px-4 pb-2 text-xs text-foreground/80 focus:outline-none sm:text-sm"
             aria-label="Comment text"
-            aria-invalid={input.length === MAX_POST_LENGTH}
+            aria-invalid={input.length === maxCommentLength}
             aria-describedby={[
               "comment-char-count",
               errorMsg && "comment-error",
@@ -168,7 +167,7 @@ export const CommentFormInput = memo(function CommentFormInput() {
           const isDisabled =
             loading ||
             !input.trim() ||
-            input.length > MAX_POST_LENGTH ||
+            input.length > maxCommentLength ||
             successMsg !== null;
           return (
             <button

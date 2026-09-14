@@ -1,13 +1,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { API_ENDPOINTS, isCommentApiResponse } from "../utils/api";
 import { useApiClient } from "./useApiClient";
-import type { Comment, CommentApiResponse } from "../utils/types";
+import type { Comment } from "@/core/types";
 import {
   getErrorMessage,
   ValidationError,
   AuthError,
   AppError,
-} from "../utils/errors";
+} from "@/core/errors";
 
 interface UseEditCommentOptions {
   commentId: string;

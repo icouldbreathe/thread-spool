@@ -2,12 +2,11 @@ import { memo, useEffect, useRef } from "react";
 import { useCommentInput } from "../../hooks/useCommentInput";
 import { useSubmitComment } from "../../hooks/useSubmitComment";
 import { useCommentActions } from "../../context/CommentActionContext";
-import { COMMENTS_CONFIG } from "../../utils/config";
 import ErrorMessage from "../ErrorMessage";
 import { useStore } from "@nanostores/react";
 import { $user } from "@/stores/authStore";
-import { SITE } from "@/config";
 import { StatusMessage } from "../StatusMessage";
+import { useThreadSpoolConfig } from "../../context/ThreadSpoolContext";
 
 interface Props {
   parentId: string;
@@ -17,6 +16,8 @@ interface Props {
 
 function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
   const user = useStore($user);
+  const { allowAnonymous, maxCommentLength, maxDisplayNameLength } =
+    useThreadSpoolConfig();
   const { postId, onNewComment } = useCommentActions();
   const { loading, submitComment } = useSubmitComment(postId);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -77,15 +78,15 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
                 id="inline-reply-name"
                 type="text"
                 placeholder={
-                  SITE.comments.allowAnonymous ? "Name" : "Sign in to post"
+                  allowAnonymous ? "Name" : "Sign in to post"
                 }
                 value={displayName}
                 onChange={e => {
                   setDisplayName(e.target.value);
                   setErrorMsg(null);
                 }}
-                disabled={!SITE.comments.allowAnonymous || loading}
-                maxLength={COMMENTS_CONFIG.MAX_NAME_LENGTH}
+                disabled={!allowAnonymous || loading}
+                maxLength={maxDisplayNameLength}
                 className="w-full rounded-t-md border-t-2 border-r-2 border-l-2 border-dashed border-border bg-background px-3 py-1 focus:outline-none"
                 aria-label="Name"
                 autoComplete="name"
@@ -101,7 +102,7 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
             className={`block min-h-24 w-full resize-y ${user ? "rounded-md" : "rounded-b-md"} border-2 border-dashed border-border bg-background p-3 text-sm focus:outline-none`}
             placeholder="Write a reply..."
             value={input}
-            maxLength={COMMENTS_CONFIG.MAX_POST_LENGTH}
+            maxLength={maxCommentLength}
             onChange={e => {
               setInput(e.target.value);
               setErrorMsg(null);

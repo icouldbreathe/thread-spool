@@ -1,8 +1,8 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import type { Comment } from "../utils/types";
+import type { Comment } from "@/core/types";
 import { isCommentsApiResponse, API_ENDPOINTS } from "../utils/api";
 import { useApiClient } from "./useApiClient";
-import { NetworkError } from "../utils/errors";
+import { NetworkError } from "@/core/errors";
 import { useReplyBatcher } from "../context/ReplyBatcherContext";
 
 interface CommentsResponse {

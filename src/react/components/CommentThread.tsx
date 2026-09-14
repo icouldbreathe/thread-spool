@@ -1,7 +1,7 @@
 import { memo, useState } from "react";
 import CommentCard from "./CommentCard";
 import Replies from "./CommentReplies";
-import type { Comment } from "../utils/types";
+import type { Comment } from "@/core/types";
 import { useCommentActions } from "../context/CommentActionContext";
 
 interface Props {

@@ -1,15 +1,15 @@
 import IconGithubBrand from "@/react/components/icons/IconGithubBrand";
 import IconIncognito from "@/react/components/icons/IconIncognito";
 import { memo } from "react";
-import type { Comment } from "../utils/types";
-import { formatRelativeTime } from "../utils/time";
+import type { Comment } from "@/core/types";
+import { formatRelativeTime } from "@/core/time";
 import CommentEdit from "./form/CommentEditForm";
 import InlineReplyForm from "./form/CommentInlineReplyForm";
 import SlideExpand from "./SlideExpand";
 import { useStore } from "@nanostores/react";
 import { $user } from "@/stores/authStore";
-import { COMMENTS_CONFIG } from "../utils/config";
 import { useCommentActions } from "../context/CommentActionContext";
+import { useThreadSpoolConfig } from "../context/ThreadSpoolContext";
 
 import { ParentThreadLine } from "./ThreadLines";
 import { COMMENT_LAYOUT } from "../utils/layout";
@@ -29,6 +29,7 @@ function CommentCard({
   isHighlighted = false,
 }: Props) {
   const { activeAction, setActiveAction } = useCommentActions();
+  const { adminUsernames, editWindowMinutes } = useThreadSpoolConfig();
   const user = useStore($user);
 
   const isEditing =
@@ -59,11 +60,11 @@ function CommentCard({
       const createdAt = new Date(comment.created_at).getTime();
       const now = Date.now();
       const diffMinutes = (now - createdAt) / (1000 * 60);
-      return diffMinutes <= COMMENTS_CONFIG.EDIT_TIME_LIMIT;
+      return diffMinutes <= editWindowMinutes;
     })();
     const isAdmin =
       (user ?? false) &&
-      COMMENTS_CONFIG.ADMIN_GITHUB_USERNAMES.includes(
+      adminUsernames.includes(
         user?.user_metadata.user_name
       );
 

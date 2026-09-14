@@ -1,11 +1,11 @@
 import { memo, useEffect, useRef } from "react";
 import { useCommentInput } from "../../hooks/useCommentInput";
 import { useEditComment } from "../../hooks/useEditComment";
-import type { Comment } from "../../utils/types";
+import type { Comment } from "@/core/types";
 import { useCommentActions } from "../../context/CommentActionContext";
-import { COMMENTS_CONFIG } from "../../utils/config";
 import ErrorMessage from "../ErrorMessage";
 import { StatusMessage } from "../StatusMessage";
+import { useThreadSpoolConfig } from "../../context/ThreadSpoolContext";
 
 interface Props {
   comment: Comment;
@@ -13,6 +13,7 @@ interface Props {
 }
 
 function CommentEdit({ comment, setIsEditing }: Props) {
+  const { maxCommentLength } = useThreadSpoolConfig();
   const { onEditSuccess, onDeleteSuccess } = useCommentActions();
   const {
     input,
@@ -84,7 +85,7 @@ function CommentEdit({ comment, setIsEditing }: Props) {
         ref={textareaRef}
         className="block min-h-24 w-full resize-y rounded-md border-2 border-dashed border-border bg-background p-2 text-sm focus:outline-none"
         value={input}
-        maxLength={COMMENTS_CONFIG.MAX_POST_LENGTH}
+        maxLength={maxCommentLength}
         aria-label="Edit comment text"
         aria-labelledby="edit-comment-text"
         onChange={e => {

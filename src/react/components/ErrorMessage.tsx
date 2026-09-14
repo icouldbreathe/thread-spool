@@ -1,4 +1,4 @@
-import { AppError } from "../utils/errors";
+import { AppError } from "@/core/errors";
 
 interface ErrorMessageProps {
   error?: Error | AppError | string | null;

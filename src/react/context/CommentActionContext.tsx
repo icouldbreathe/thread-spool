@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { Comment } from "../utils/types";
+import type { Comment } from "@/core/types";
 
 export type ActiveAction = {
   type: "reply" | "edit";

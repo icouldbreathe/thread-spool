@@ -3,8 +3,10 @@ import CommentLoading from "./CommentLoading";
 import CommentNav from "./CommentNav";
 import ErrorMessage from "./ErrorMessage";
 import { usePaginatedComments } from "../hooks/useCommentsQuery";
-import { COMMENTS_CONFIG } from "../utils/config";
 import CommentThread from "./CommentThread";
+import { useThreadSpoolConfig } from "../context/ThreadSpoolContext";
+
+const SHOW_BOTTOM_NAV_COMMENTS_THRESHOLD = 5;
 
 interface Props {
   postId: string;
@@ -24,12 +26,13 @@ function CommentList({
   onTotalPagesChange,
 }: Props) {
   const commentListRef = useRef<HTMLUListElement | null>(null);
+  const { commentsPerPage } = useThreadSpoolConfig();
 
   const { data, isLoading, isFetching, error, refetch } = usePaginatedComments(
     postId,
     sortOrder,
     page,
-    COMMENTS_CONFIG.COMMENTS_PER_PAGE
+    commentsPerPage
   );
 
   const comments = data?.comments ?? [];
@@ -86,7 +89,7 @@ function CommentList({
         ))}
       </ul>
 
-      {comments.length > COMMENTS_CONFIG.SHOW_BOTTOM_NAV_COMMENTS_THRESHOLD && (
+      {comments.length > SHOW_BOTTOM_NAV_COMMENTS_THRESHOLD && (
         <CommentNav
           sortOrder={sortOrder}
           setSortOrder={setSortOrder}

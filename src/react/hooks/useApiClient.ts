@@ -1,7 +1,7 @@
 import { useCallback, useState, useRef, useEffect } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { API_DEFAULT_HEADERS } from "../utils/api";
-import { handleFetchError, handleHttpError, ApiError } from "../utils/errors";
+import { handleFetchError, handleHttpError, ApiError } from "@/core/errors";
 
 const isDev = import.meta.env.DEV;
 type HttpMethod = "GET" | "POST" | "PUT" | "DELETE";

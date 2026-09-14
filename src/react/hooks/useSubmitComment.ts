@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { API_ENDPOINTS, isCommentApiResponse } from "../utils/api";
 import { useApiClient } from "./useApiClient";
-import type { CommentApiResponse } from "../utils/types";
-import { AppError } from "../utils/errors";
+import type { CommentApiResponse } from "@/core/types";
+import { AppError } from "@/core/errors";
 
 export function useSubmitComment(postId: string) {
   const { post } = useApiClient();

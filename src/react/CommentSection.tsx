@@ -8,7 +8,8 @@ import {
 } from "./context/CommentActionContext";
 import { QueryProvider } from "./context/QueryProvider";
 import { ReplyBatcherProvider } from "./context/ReplyBatcherContext";
-import type { Comment } from "./utils/types";
+import { ThreadSpoolProvider } from "./context/ThreadSpoolContext";
+import type { Comment, ThreadSpoolConfig } from "@/core/types";
 import { ErrorBoundary } from "react-error-boundary";
 import ErrorMessage from "./components/ErrorMessage";
 import CommentLoading from "./components/CommentLoading";
@@ -18,9 +19,10 @@ import SlideExpand from "./components/SlideExpand";
 
 interface CommentSectionProps {
   postId: string;
+  config: ThreadSpoolConfig;
 }
 
-function CommentSectionInner({ postId }: CommentSectionProps) {
+function CommentSectionInner({ postId }: Pick<CommentSectionProps, "postId">) {
   const [replyTo, setReplyTo] = useState<{ id: string; name: string } | null>(
     null
   );
@@ -87,7 +89,10 @@ function CommentSectionInner({ postId }: CommentSectionProps) {
   );
 }
 
-export default function CommentSection({ postId }: CommentSectionProps) {
+export default function CommentSection({
+  postId,
+  config,
+}: CommentSectionProps) {
   const [isMounted, setIsMounted] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
 
@@ -147,11 +152,13 @@ export default function CommentSection({ postId }: CommentSectionProps) {
               window.location.reload();
             }}
           >
-            <QueryProvider>
-              <ReplyBatcherProvider postId={postId}>
-                <CommentSectionInner postId={postId} />
-              </ReplyBatcherProvider>
-            </QueryProvider>
+            <ThreadSpoolProvider config={config}>
+              <QueryProvider>
+                <ReplyBatcherProvider postId={postId}>
+                  <CommentSectionInner postId={postId} />
+                </ReplyBatcherProvider>
+              </QueryProvider>
+            </ThreadSpoolProvider>
           </ErrorBoundary>
         )}
       </SlideExpand>

@@ -5,11 +5,9 @@ import {
   validateCommentContent,
   validateDisplayName,
   validateEmail,
-} from "../utils/validation";
-import { getErrorMessage, ValidationError } from "../utils/errors";
-import { COMMENTS_CONFIG } from "../utils/config";
-
-const { MAX_POST_LENGTH, MAX_NAME_LENGTH, ALLOW_ANONYMOUS } = COMMENTS_CONFIG;
+} from "@/core/validation";
+import { getErrorMessage, ValidationError } from "@/core/errors";
+import { useThreadSpoolConfig } from "../context/ThreadSpoolContext";
 
 interface UseCommentInputOptions {
   initialInput?: string;
@@ -25,6 +23,8 @@ export function useCommentInput({
   draftEnabled = false,
 }: UseCommentInputOptions = {}) {
   const user = useStore($user);
+  const { allowAnonymous, maxCommentLength, maxDisplayNameLength } =
+    useThreadSpoolConfig();
   const [input, setInput] = useState(initialInput);
   const [displayName, setDisplayName] = useState(initialDisplayName);
   const [email, setEmail] = useState(initialEmail);
@@ -54,7 +54,7 @@ export function useCommentInput({
   // is not relevant).
   function validateContent(): boolean {
     try {
-      validateCommentContent(input, MAX_POST_LENGTH);
+      validateCommentContent(input, maxCommentLength);
       setErrorMsg(null);
       return true;
     } catch (err) {
@@ -71,12 +71,12 @@ export function useCommentInput({
   // default validate behavior previously exposed by the hook.
   function validateAll(): boolean {
     try {
-      validateCommentContent(input, MAX_POST_LENGTH);
-      if (!user && ALLOW_ANONYMOUS) {
+      validateCommentContent(input, maxCommentLength);
+      if (!user && allowAnonymous) {
         validateEmail(email);
-        validateDisplayName(displayName, MAX_NAME_LENGTH);
+        validateDisplayName(displayName, maxDisplayNameLength);
       }
-      if (!user && !ALLOW_ANONYMOUS) {
+      if (!user && !allowAnonymous) {
         throw new ValidationError("You must sign in to post a comment");
       }
       setErrorMsg(null);

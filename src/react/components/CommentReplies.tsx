@@ -1,13 +1,13 @@
 import { lazy } from "react";
 import { useInfiniteReplies } from "../hooks/useCommentsQuery";
 import CommentCard from "./CommentCard";
-import { COMMENTS_CONFIG } from "../utils/config";
 import ErrorMessage from "./ErrorMessage";
 import CommentLoading from "./CommentLoading";
 import { ReplyThreadBranch, CollapsedThreadBranch } from "./ThreadLines";
 import { COMMENT_LAYOUT } from "../utils/layout";
-import type { Comment } from "../utils/types";
+import type { Comment } from "@/core/types";
 import { useCommentActions } from "../context/CommentActionContext";
+import { useThreadSpoolConfig } from "../context/ThreadSpoolContext";
 import Throbber from "./Throbber";
 
 // Dynamic import for virtualization
@@ -31,6 +31,7 @@ function Replies({
   setExpanded,
 }: RepliesProps) {
   const { highlightedCommentId } = useCommentActions();
+  const { repliesPerPage } = useThreadSpoolConfig();
   const {
     data,
     isLoading,
@@ -42,7 +43,7 @@ function Replies({
     postId,
     parentId,
     expanded,
-    COMMENTS_CONFIG.REPLIES_LIMIT,
+    repliesPerPage,
     totalReplies
   );
 

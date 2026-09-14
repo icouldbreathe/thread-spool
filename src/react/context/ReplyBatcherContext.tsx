@@ -6,7 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import { API_ENDPOINTS, isCommentsApiResponse } from "../utils/api";
-import type { Comment } from "../utils/types";
+import type { Comment } from "@/core/types";
 import { useApiClient } from "../hooks/useApiClient";
 
 interface CommentsResponse {
