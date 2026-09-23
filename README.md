@@ -1,75 +1,65 @@
-# React + TypeScript + Vite
+# Thread Spool
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Thread Spool is a React library for rendering and managing threaded comment
+discussions. It is being extracted from a host application into a reusable,
+backend-agnostic package with an explicit host integration boundary.
 
-Currently, two official plugins are available:
+## Project status
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+This package is in an active pre-release refactor. The intended public boundary
+is described in
+[docs/architecture/target-library.md](docs/architecture/target-library.md);
+the present code
+still depends on host-only Supabase and Nano Stores modules that are not in this
+repository. As a result, `pnpm build` currently fails. Treat that failure as a
+known baseline, not as evidence that a change is valid.
 
-## React Compiler
+Before making a change, read [AGENTS.md](AGENTS.md). It contains the
+project-specific operating rules for people and coding agents.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Repository layout
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```text
+src/core/          Domain types, validation, defaults, and error types
+src/react/         Current React components, contexts, hooks, and utilities
+docs/              Versioned architecture, decisions, roadmap, and research
+.github/           Copilot instructions and future CI workflows
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Commands
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Command | Purpose | Current status |
+| --- | --- | --- |
+| `pnpm install --frozen-lockfile` | Install the locked dependency graph. | Supported |
+| `pnpm build` | Run TypeScript project builds and produce the Vite library bundle. | **Known failing baseline** |
+| `pnpm test` | Run the deterministic Vitest regression suite. | Supported |
+| `pnpm test:watch` | Run Vitest in watch mode during test development. | Supported |
+| `pnpm exec eslint src` | Lint source files. | Available, but not yet a package script |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+There is no CI workflow yet. Do not claim CI verification until a workflow is
+added and executed.
 
-```
+## Documentation
+
+The documentation under `docs/` is the repository-local source of truth:
+
+- [Target Library Architecture](docs/architecture/target-library.md) defines
+  package boundaries.
+- [Integration Contract](docs/architecture/integration-contract.md) defines the
+  host-to-library seam.
+- [Decision 0001](docs/decisions/0001-comment-model-v2.md) records the approved
+  domain-model direction.
+- [Strategic Refactor Roadmap](docs/roadmap/refactor-roadmap.md) describes the
+  staged extraction.
+- [Codebase Baseline](docs/research/codebase-baseline.md) records historical
+  observations and known gaps.
+
+When documents conflict, use this order: decisions, architecture, roadmap,
+then research. Update the relevant documentation in the same pull request when
+a change alters a public API, architecture boundary, command, or roadmap state.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow. Changes
+to package boundaries or host integration must preserve the documented
+separation between package-owned UI and host-owned backend/authentication code.
