@@ -1,14 +1,14 @@
 import { memo, useEffect, useRef } from "react";
-import { useCommentInput } from "../../hooks/useCommentInput";
-import { useSubmitComment } from "../../hooks/useSubmitComment";
-import { useCommentActions } from "../../context/CommentActionContext";
+import { useCommentInput } from "../../../client/hooks/useCommentInput";
+import { useSubmitComment } from "../../../client/hooks/useSubmitComment";
+import { useCommentActions } from "../../../client/context/CommentActionContext";
 import SlideExpand from "../SlideExpand";
-import IconGithubBrand from "@/react/components/icons/IconGithubBrand";
-import { useAuth } from "@/react/hooks/useAuth";
-import { CommentFormProvider } from "../../context/CommentFormContext";
+import IconGithubBrand from "@/react/ui/components/icons/IconGithubBrand";
+import { useAuth } from "@/react/client/hooks/useAuth";
+import { CommentFormProvider } from "../../../client/context/CommentFormContext";
 import { OTPForm } from "./OTPForm";
 import { CommentFormInput } from "./CommentFormInput";
-import { useOTP } from "../../hooks/useOTP";
+import { useOTP } from "../../../client/hooks/useOTP";
 
 const IconGithubBrandMemo = memo(IconGithubBrand);
 

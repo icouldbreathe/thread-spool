@@ -1,5 +1,5 @@
-import IconGithubBrand from "@/react/components/icons/IconGithubBrand";
-import IconIncognito from "@/react/components/icons/IconIncognito";
+import IconGithubBrand from "@/react/ui/components/icons/IconGithubBrand";
+import IconIncognito from "@/react/ui/components/icons/IconIncognito";
 import { memo } from "react";
 import type { Comment } from "@/core/types";
 import { formatRelativeTime } from "@/core/time";
@@ -8,8 +8,8 @@ import InlineReplyForm from "./form/CommentInlineReplyForm";
 import SlideExpand from "./SlideExpand";
 import { useStore } from "@nanostores/react";
 import { $user } from "@/stores/authStore";
-import { useCommentActions } from "../context/CommentActionContext";
-import { useThreadSpoolConfig } from "../context/ThreadSpoolContext";
+import { useCommentActions } from "../../client/context/CommentActionContext";
+import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolContext";
 
 import { ParentThreadLine } from "./ThreadLines";
 import { COMMENT_LAYOUT } from "../utils/layout";

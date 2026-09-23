@@ -38,6 +38,10 @@ change.
   It must not depend on React, DOM APIs, Supabase, Nano Stores, routes, or
   host aliases.
 - `src/react/` owns React rendering and current client behavior.
+  `src/react/client/` owns contexts, hooks, query keys, mutations, and
+  first-page reply batching. `src/react/ui/` owns components, forms, layout
+  utilities, and CSS, and must consume `src/react/client/` contexts and hooks
+  rather than calling TanStack Query or transport helpers directly.
 - The published package must not retain direct dependencies on host-specific
   Supabase clients, Nano Stores, `/api/comments`, or application configuration.
   Those belong behind a host-provided `CommentApi` and session integration

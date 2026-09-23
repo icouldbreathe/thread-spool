@@ -1,8 +1,8 @@
 import { memo } from "react";
-import { useCommentForm } from "../../context/CommentFormContext";
+import { useCommentForm } from "../../../client/context/CommentFormContext";
 import { StatusMessage } from "../StatusMessage";
 import Throbber from "../Throbber";
-import { useThreadSpoolConfig } from "../../context/ThreadSpoolContext";
+import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolContext";
 
 export const CommentFormInput = memo(function CommentFormInput() {
   const { maxCommentLength, maxDisplayNameLength } = useThreadSpoolConfig();

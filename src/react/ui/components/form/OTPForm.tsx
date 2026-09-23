@@ -1,6 +1,6 @@
 import { useState, memo, useEffect, useRef } from "react";
-import { useAuth } from "../../hooks/useAuth";
-import IconArrowRight from "@/react/components/icons/IconArrowRight";
+import { useAuth } from "../../../client/hooks/useAuth";
+import IconArrowRight from "@/react/ui/components/icons/IconArrowRight";
 import { StatusMessage } from "../StatusMessage";
 
 const IconArrowRightMemo = memo(IconArrowRight);

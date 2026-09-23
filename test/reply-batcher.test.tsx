@@ -4,14 +4,14 @@ import { describe, expect, it, vi } from "vitest";
 import {
   ReplyBatcherProvider,
   useReplyBatcher,
-} from "@/react/context/ReplyBatcherContext";
+} from "@/react/client/context/ReplyBatcherContext";
 import { replyOne, replyTwo } from "./fixtures/comments";
 
 const { get } = vi.hoisted(() => ({
   get: vi.fn(),
 }));
 
-vi.mock("@/react/hooks/useApiClient", () => ({
+vi.mock("@/react/client/hooks/useApiClient", () => ({
   useApiClient: () => ({ get }),
 }));
 

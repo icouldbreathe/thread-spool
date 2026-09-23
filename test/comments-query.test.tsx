@@ -2,18 +2,18 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { ReplyBatcherProvider } from "@/react/context/ReplyBatcherContext";
+import { ReplyBatcherProvider } from "@/react/client/context/ReplyBatcherContext";
 import {
   useInfiniteReplies,
   usePaginatedComments,
-} from "@/react/hooks/useCommentsQuery";
+} from "@/react/client/hooks/useCommentsQuery";
 import { replyOne, replyTwo, rootComment } from "./fixtures/comments";
 
 const { get } = vi.hoisted(() => ({
   get: vi.fn(),
 }));
 
-vi.mock("@/react/hooks/useApiClient", () => ({
+vi.mock("@/react/client/hooks/useApiClient", () => ({
   useApiClient: () => ({ get }),
 }));
 

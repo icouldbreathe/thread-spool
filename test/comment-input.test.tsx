@@ -1,8 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import type { User } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
-import { ThreadSpoolProvider } from "@/react/context/ThreadSpoolContext";
-import { useCommentInput } from "@/react/hooks/useCommentInput";
+import { ThreadSpoolProvider } from "@/react/client/context/ThreadSpoolContext";
+import { useCommentInput } from "@/react/client/hooks/useCommentInput";
 import { setMockUser } from "./support/authStore";
 
 function wrapper({ children }: { children: React.ReactNode }) {
