@@ -1,21 +1,43 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
+import type { QueryClient } from "@tanstack/react-query";
 import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
-import type { ThreadSpoolConfig } from "@/core/types";
+import type { CommentApi, ThreadSpoolConfig, ThreadSpoolViewer } from "@/core/types";
+import { CommentApiProvider } from "./CommentApiContext";
+import { SessionProvider } from "./SessionContext";
+import { QueryProvider } from "./QueryProvider";
 
 type ResolvedThreadSpoolConfig = Required<ThreadSpoolConfig>;
 
-const ThreadSpoolContext = createContext<ResolvedThreadSpoolConfig | null>(
+const ThreadSpoolConfigContext = createContext<ResolvedThreadSpoolConfig | null>(
   null
 );
 
-interface ThreadSpoolProviderProps {
+export interface ThreadSpoolProviderProps {
   children: ReactNode;
+  /** Host-supplied comments backend. See docs/architecture/integration-contract.md. */
+  api: CommentApi;
+  /** Changes whenever the host session changes; used to refresh session-scoped state. */
+  sessionKey: string | null;
+  /** The signed-in viewer, or null for an anonymous visitor. */
+  viewer?: ThreadSpoolViewer | null;
+  /** Invoked when the visitor requests to sign in. The host owns the auth flow. */
+  onSignIn?: () => void | Promise<void>;
+  /** Invoked when the visitor requests to sign out. The host owns the auth flow. */
+  onSignOut?: () => void | Promise<void>;
   config: ThreadSpoolConfig;
+  /** Reuse an existing TanStack Query client instead of the package-managed default. */
+  queryClient?: QueryClient;
 }
 
 export function ThreadSpoolProvider({
   children,
+  api,
+  sessionKey,
+  viewer = null,
+  onSignIn,
+  onSignOut,
   config,
+  queryClient,
 }: ThreadSpoolProviderProps) {
   const resolvedConfig = useMemo<ResolvedThreadSpoolConfig>(
     () => ({
@@ -27,15 +49,24 @@ export function ThreadSpoolProvider({
     [config]
   );
 
+  const session = useMemo(
+    () => ({ sessionKey, viewer, onSignIn, onSignOut }),
+    [sessionKey, viewer, onSignIn, onSignOut]
+  );
+
   return (
-    <ThreadSpoolContext.Provider value={resolvedConfig}>
-      {children}
-    </ThreadSpoolContext.Provider>
+    <ThreadSpoolConfigContext.Provider value={resolvedConfig}>
+      <CommentApiProvider api={api}>
+        <SessionProvider session={session}>
+          <QueryProvider queryClient={queryClient}>{children}</QueryProvider>
+        </SessionProvider>
+      </CommentApiProvider>
+    </ThreadSpoolConfigContext.Provider>
   );
 }
 
 export function useThreadSpoolConfig() {
-  const config = useContext(ThreadSpoolContext);
+  const config = useContext(ThreadSpoolConfigContext);
 
   if (!config) {
     throw new Error(

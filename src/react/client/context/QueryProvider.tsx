@@ -3,8 +3,15 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { useState } from "react";
 import { AppError } from "@/core/errors";
 
-export function QueryProvider({ children }: { children: React.ReactNode }) {
-  const [queryClient] = useState(
+export function QueryProvider({
+  children,
+  queryClient: externalQueryClient,
+}: {
+  children: React.ReactNode;
+  /** Reuse an existing TanStack Query client instead of the package-managed default. */
+  queryClient?: QueryClient;
+}) {
+  const [defaultQueryClient] = useState(
     () =>
       new QueryClient({
         defaultOptions: {
@@ -36,6 +43,8 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
         },
       })
   );
+
+  const queryClient = externalQueryClient ?? defaultQueryClient;
 
   return (
     <QueryClientProvider client={queryClient}>
