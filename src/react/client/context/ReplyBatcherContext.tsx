@@ -5,25 +5,15 @@ import {
   useCallback,
   type ReactNode,
 } from "react";
-import {
-  API_ENDPOINTS,
-  isCommentsApiResponse,
-  toCommentsApiResponse,
-} from "../utils/api";
-import type { Comment } from "@/core/types";
-import { useApiClient } from "../hooks/useApiClient";
-
-interface CommentsResponse {
-  comments: Comment[];
-  total_pages: number;
-}
+import type { CommentListPage } from "@/core/types";
+import { useCommentApi } from "./CommentApiContext";
 
 interface ReplyBatcherContextValue {
   loadReplies: (
     parentId: string,
     limit: number,
     totalReplies?: number
-  ) => Promise<CommentsResponse>;
+  ) => Promise<CommentListPage>;
 }
 
 const ReplyBatcherContext = createContext<ReplyBatcherContextValue | null>(
@@ -37,7 +27,7 @@ export function ReplyBatcherProvider({
   children: ReactNode;
   postId: string;
 }) {
-  const { get } = useApiClient();
+  const api = useCommentApi();
 
   // Batching state
   const queue = useRef<Set<string>>(new Set());
@@ -45,7 +35,7 @@ export function ReplyBatcherProvider({
     Map<
       string,
       {
-        resolve: (v: CommentsResponse) => void;
+        resolve: (v: CommentListPage) => void;
         reject: (e: any) => void;
         limit: number;
         totalReplies?: number;
@@ -75,34 +65,15 @@ export function ReplyBatcherProvider({
       // Fallback to 10 if something is wrong, but usually it will be 3 or 10.
       if (maxLimit === 0) maxLimit = 10;
 
-      const queryParams = new URLSearchParams({
-        post_slug: postId,
-        parent_ids: parentIds.join(","),
-        order: "asc",
-        limit: String(maxLimit),
-      });
-
-      const data = await get(`${API_ENDPOINTS.comments}?${queryParams}`);
-
-      if (!isCommentsApiResponse(data)) {
-        throw new Error("Invalid response format");
-      }
-
-      const comments = toCommentsApiResponse(data).comments ?? [];
-      const commentsByParent: Record<string, Comment[]> = {};
-      parentIds.forEach(id => (commentsByParent[id] = []));
-
-      comments.forEach(comment => {
-        if (comment.parentId) {
-          if (!commentsByParent[comment.parentId])
-            commentsByParent[comment.parentId] = [];
-          commentsByParent[comment.parentId].push(comment);
-        }
+      const results = await api.listFirstRepliesBatch({
+        postId,
+        parentIds,
+        limit: maxLimit,
       });
 
       parentIds.forEach(id => {
         const handlers = promises.current.get(id);
-        const parentComments = commentsByParent[id] || [];
+        const parentComments = results[id]?.comments ?? [];
 
         if (handlers) {
           handlers.forEach(h => {
@@ -119,7 +90,7 @@ export function ReplyBatcherProvider({
 
             h.resolve({
               comments: sliced,
-              total_pages: totalPages,
+              totalPages,
             });
           });
           promises.current.delete(id);
@@ -134,14 +105,14 @@ export function ReplyBatcherProvider({
         }
       });
     }
-  }, [get, postId]);
+  }, [api, postId]);
 
   const loadReplies = useCallback(
     (
       parentId: string,
       limit: number,
       totalReplies?: number
-    ): Promise<CommentsResponse> => {
+    ): Promise<CommentListPage> => {
       return new Promise((resolve, reject) => {
         queue.current.add(parentId);
 

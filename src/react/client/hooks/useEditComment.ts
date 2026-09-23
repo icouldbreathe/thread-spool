@@ -1,10 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  API_ENDPOINTS,
-  isCommentApiResponse,
-  toCommentApiResponse,
-} from "../utils/api";
-import { useApiClient } from "./useApiClient";
+import { useCommentApi } from "../context/CommentApiContext";
 import type { Comment } from "@/core/types";
 import {
   getErrorMessage,
@@ -28,26 +23,12 @@ export function useEditComment({
   onSuccess,
   onError,
 }: UseEditCommentOptions) {
-  const { put, del } = useApiClient();
+  const api = useCommentApi();
   const queryClient = useQueryClient();
 
-  const editMutation = useMutation<
-    Comment | undefined,
-    Error,
-    { input: string }
-  >({
-    mutationFn: async ({ input }) => {
-      const data = await put(`${API_ENDPOINTS.comments}`, {
-        id: commentId,
-        content_markdown: input.trim(),
-      });
-
-      if (!isCommentApiResponse(data)) {
-        throw new Error("Invalid API response format");
-      }
-
-      return toCommentApiResponse(data).comment;
-    },
+  const editMutation = useMutation<Comment, Error, { input: string }>({
+    mutationFn: ({ input }) =>
+      api.update({ commentId, markdown: input.trim() }),
     onSuccess: async data => {
       // Refetch relevant queries to update UI
       if (parentId) {
@@ -79,9 +60,7 @@ export function useEditComment({
   });
 
   const deleteMutation = useMutation<void, Error>({
-    mutationFn: async () => {
-      await del(`${API_ENDPOINTS.comments}`, { id: commentId });
-    },
+    mutationFn: () => api.delete({ commentId }),
     onSuccess: async () => {
       // Refetch both queries - replies for the thread and comments for total_replies count
       await Promise.all([

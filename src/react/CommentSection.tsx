@@ -6,10 +6,8 @@ import {
   CommentActionProvider,
   type ActiveAction,
 } from "./client/context/CommentActionContext";
-import { QueryProvider } from "./client/context/QueryProvider";
 import { ReplyBatcherProvider } from "./client/context/ReplyBatcherContext";
-import { ThreadSpoolProvider } from "./client/context/ThreadSpoolContext";
-import type { Comment, ThreadSpoolConfig } from "@/core/types";
+import type { Comment } from "@/core/types";
 import { ErrorBoundary } from "react-error-boundary";
 import ErrorMessage from "./ui/components/ErrorMessage";
 import CommentLoading from "./ui/components/CommentLoading";
@@ -17,12 +15,15 @@ import IconChevronRight from "@/react/ui/components/icons/IconChevronRight";
 
 import SlideExpand from "./ui/components/SlideExpand";
 
-interface CommentSectionProps {
+export interface CommentSectionProps {
+  /**
+   * The identifier for the discussion being rendered. Renamed to
+   * `discussionId` in strategic refactor 4/5 alongside the v2 model.
+   */
   postId: string;
-  config: ThreadSpoolConfig;
 }
 
-function CommentSectionInner({ postId }: Pick<CommentSectionProps, "postId">) {
+function CommentSectionInner({ postId }: CommentSectionProps) {
   const [replyTo, setReplyTo] = useState<{ id: string; name: string } | null>(
     null
   );
@@ -83,10 +84,12 @@ function CommentSectionInner({ postId }: Pick<CommentSectionProps, "postId">) {
   );
 }
 
-export default function CommentSection({
-  postId,
-  config,
-}: CommentSectionProps) {
+/**
+ * Renders one discussion's comment thread. Must be rendered within a
+ * `ThreadSpoolProvider`, which supplies the `CommentApi`, session, and
+ * config seams. See docs/architecture/integration-contract.md.
+ */
+export default function CommentSection({ postId }: CommentSectionProps) {
   const [isMounted, setIsMounted] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
 
@@ -102,15 +105,8 @@ export default function CommentSection({
         </h3>
         <div className="flex flex-row items-center gap-x-2">
           <InfoButton>
-            Signing in with GitHub gives access to your username and email
-            address only.
-            <br />
-            <br />
-            Your email address will not be displayed.
-            <br />
-            <br />
-            Limited markdown is supported: links, lists, bold, italics, quotes,
-            code blocks.
+            Limited markdown is supported: links, lists, bold, italics,
+            quotes, code blocks.
             <br />
             <br />
             Please be nice!
@@ -153,13 +149,9 @@ export default function CommentSection({
               window.location.reload();
             }}
           >
-            <ThreadSpoolProvider config={config}>
-              <QueryProvider>
-                <ReplyBatcherProvider postId={postId}>
-                  <CommentSectionInner postId={postId} />
-                </ReplyBatcherProvider>
-              </QueryProvider>
-            </ThreadSpoolProvider>
+            <ReplyBatcherProvider postId={postId}>
+              <CommentSectionInner postId={postId} />
+            </ReplyBatcherProvider>
           </ErrorBoundary>
         )}
       </SlideExpand>

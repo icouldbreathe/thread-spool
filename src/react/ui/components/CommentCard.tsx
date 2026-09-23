@@ -6,10 +6,9 @@ import { formatRelativeTime } from "@/core/time";
 import CommentEdit from "./form/CommentEditForm";
 import InlineReplyForm from "./form/CommentInlineReplyForm";
 import SlideExpand from "./SlideExpand";
-import { useStore } from "@nanostores/react";
-import { $user } from "@/stores/authStore";
 import { useCommentActions } from "../../client/context/CommentActionContext";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolContext";
+import { useThreadSpoolSession } from "../../client/context/SessionContext";
 
 import { ParentThreadLine } from "./ThreadLines";
 import { COMMENT_LAYOUT } from "../utils/layout";
@@ -30,7 +29,7 @@ function CommentCard({
 }: Props) {
   const { activeAction, setActiveAction } = useCommentActions();
   const { adminUsernames, editWindowMinutes } = useThreadSpoolConfig();
-  const user = useStore($user);
+  const { viewer } = useThreadSpoolSession();
 
   const isEditing =
     activeAction?.type === "edit" && activeAction.commentId === comment.id;
@@ -55,7 +54,7 @@ function CommentCard({
 
   const canEdit = (): boolean => {
     const isCommentOwner =
-      user && user.user_metadata.user_name === comment.username;
+      !!viewer?.username && viewer.username === comment.username;
     const isWithinTimeLimit = (() => {
       const createdAt = new Date(comment.createdAt).getTime();
       const now = Date.now();
@@ -63,10 +62,7 @@ function CommentCard({
       return diffMinutes <= editWindowMinutes;
     })();
     const isAdmin =
-      (user ?? false) &&
-      adminUsernames.includes(
-        user?.user_metadata.user_name
-      );
+      !!viewer?.username && adminUsernames.includes(viewer.username);
 
     return (isCommentOwner && isWithinTimeLimit) || isAdmin;
   };

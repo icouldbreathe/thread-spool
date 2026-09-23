@@ -1,19 +1,14 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  API_ENDPOINTS,
-  isCommentApiResponse,
-  toCommentApiResponse,
-} from "../utils/api";
-import { useApiClient } from "./useApiClient";
-import type { CommentApiResponse } from "@/core/types";
+import { useCommentApi } from "../context/CommentApiContext";
+import type { Comment } from "@/core/types";
 import { AppError } from "@/core/errors";
 
 export function useSubmitComment(postId: string) {
-  const { post } = useApiClient();
+  const api = useCommentApi();
   const queryClient = useQueryClient();
 
   const mutation = useMutation<
-    CommentApiResponse,
+    Comment,
     Error,
     {
       input: string;
@@ -21,20 +16,13 @@ export function useSubmitComment(postId: string) {
       parentId?: string | null;
     }
   >({
-    mutationFn: async ({ input, displayName, parentId }) => {
-      const data = await post(API_ENDPOINTS.comments, {
-        post_slug: postId,
-        content_markdown: input.trim(),
-        display_name: displayName.trim(),
-        parent_id: parentId ?? null,
-      });
-
-      if (!isCommentApiResponse(data)) {
-        throw new Error("Invalid API response format");
-      }
-
-      return toCommentApiResponse(data);
-    },
+    mutationFn: ({ input, displayName, parentId }) =>
+      api.create({
+        postId,
+        markdown: input.trim(),
+        displayName: displayName.trim(),
+        parentId: parentId ?? null,
+      }),
     onSuccess: async (data, variables) => {
       localStorage.removeItem("commentDraft");
       // Force refetch relevant queries using the parentId from variables

@@ -1,17 +1,16 @@
 import { createContext, useContext } from "react";
 import type { useCommentInput } from "../hooks/useCommentInput";
 import type { useSubmitComment } from "../hooks/useSubmitComment";
-import type { useAuth } from "../hooks/useAuth";
-import type { User } from "@supabase/supabase-js";
+import type { ThreadSpoolViewer } from "@/core/types";
 
 type UseCommentInputReturn = ReturnType<typeof useCommentInput>;
 type UseSubmitCommentReturn = ReturnType<typeof useSubmitComment>;
-type UseAuthReturn = ReturnType<typeof useAuth>;
 
 interface CommentFormContextProps
-  extends UseCommentInputReturn, UseSubmitCommentReturn, UseAuthReturn {
+  extends UseCommentInputReturn, UseSubmitCommentReturn {
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
-  user: User | null;
+  viewer: ThreadSpoolViewer | null;
+  onSignOut?: () => void | Promise<void>;
 }
 
 const CommentFormContext = createContext<CommentFormContextProps | undefined>(
