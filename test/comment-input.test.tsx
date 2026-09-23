@@ -1,63 +1,72 @@
 import { act, renderHook } from "@testing-library/react";
-import type { User } from "@supabase/supabase-js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ThreadSpoolProvider } from "@/react/client/context/ThreadSpoolContext";
 import { useCommentInput } from "@/react/client/hooks/useCommentInput";
-import { setMockUser } from "./support/authStore";
+import type { CommentApi, ThreadSpoolViewer } from "@/core/types";
 
-function wrapper({ children }: { children: React.ReactNode }) {
-  return (
-    <ThreadSpoolProvider
-      config={{
-        allowAnonymous: true,
-        maxCommentLength: 100,
-        maxDisplayNameLength: 40,
-      }}
-    >
-      {children}
-    </ThreadSpoolProvider>
-  );
+function createFakeApi(): CommentApi {
+  return {
+    list: vi.fn(),
+    listFirstRepliesBatch: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    delete: vi.fn(),
+  };
+}
+
+function createWrapper(viewer: ThreadSpoolViewer | null = null) {
+  return function Wrapper({ children }: { children: React.ReactNode }) {
+    return (
+      <ThreadSpoolProvider
+        api={createFakeApi()}
+        sessionKey={null}
+        viewer={viewer}
+        config={{
+          allowAnonymous: true,
+          maxCommentLength: 100,
+          maxDisplayNameLength: 40,
+        }}
+      >
+        {children}
+      </ThreadSpoolProvider>
+    );
+  };
 }
 
 describe("useCommentInput", () => {
-  it("requires a guest name and email before accepting a comment", () => {
-    const { result } = renderHook(() => useCommentInput(), { wrapper });
+  it("accepts a guest comment with content and a display name", () => {
+    const { result } = renderHook(() => useCommentInput(), {
+      wrapper: createWrapper(),
+    });
 
     act(() => {
       result.current.setInput("Hello");
       result.current.setDisplayName("Guest");
-      result.current.setEmail("guest@example.com");
     });
 
     expect(result.current.validateAll()).toBe(true);
   });
 
-  it("reports an expected validation error for incomplete guest details", () => {
-    const { result } = renderHook(() => useCommentInput(), { wrapper });
+  it("reports a validation error when the guest name is missing", () => {
+    const { result } = renderHook(() => useCommentInput(), {
+      wrapper: createWrapper(),
+    });
 
     act(() => {
       result.current.setInput("Hello");
-      result.current.setDisplayName("Guest");
     });
 
     act(() => {
       expect(result.current.validateAll()).toBe(false);
     });
-    expect(result.current.errorMsg).toBe("Email cannot be empty");
+    expect(result.current.errorMsg).toBe("Name cannot be empty");
   });
 
-  it("does not require guest contact details for an authenticated user", () => {
-    act(() => {
-      setMockUser({
-        id: "user-1",
-        app_metadata: {},
-        user_metadata: { user_name: "signed-in" },
-        aud: "authenticated",
-        created_at: "2026-01-01T00:00:00.000Z",
-      } as User);
+  it("does not require a guest display name for a signed-in viewer", () => {
+    const { result } = renderHook(() => useCommentInput(), {
+      wrapper: createWrapper({ displayName: "Signed In User" }),
     });
 
-    const { result } = renderHook(() => useCommentInput(), { wrapper });
     act(() => {
       result.current.setInput("Hello");
     });

@@ -1,24 +1,31 @@
 import { act, render, waitFor } from "@testing-library/react";
 import { useEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { CommentApiProvider } from "@/react/client/context/CommentApiContext";
 import {
   ReplyBatcherProvider,
   useReplyBatcher,
 } from "@/react/client/context/ReplyBatcherContext";
+import type { CommentApi } from "@/core/types";
 import { replyOne, replyTwo } from "./fixtures/comments";
 
-const { get } = vi.hoisted(() => ({
-  get: vi.fn(),
-}));
-
-vi.mock("@/react/client/hooks/useApiClient", () => ({
-  useApiClient: () => ({ get }),
-}));
+function createFakeApi(overrides: Partial<CommentApi> = {}): CommentApi {
+  return {
+    list: vi.fn(),
+    listFirstRepliesBatch: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    delete: vi.fn(),
+    ...overrides,
+  };
+}
 
 function LoadReplies({
   onLoaded,
 }: {
-  onLoaded: (pages: Awaited<ReturnType<ReturnType<typeof useReplyBatcher>["loadReplies"]>>[]) => void;
+  onLoaded: (
+    pages: Awaited<ReturnType<ReturnType<typeof useReplyBatcher>["loadReplies"]>>[]
+  ) => void;
 }) {
   const { loadReplies } = useReplyBatcher();
 
@@ -35,16 +42,19 @@ function LoadReplies({
 describe("ReplyBatcherProvider", () => {
   it("coalesces same-window first reply pages into one request", async () => {
     vi.useFakeTimers();
-    get.mockResolvedValue({
-      comments: [replyOne, replyTwo],
-      total_pages: 1,
+    const api = createFakeApi({
+      listFirstRepliesBatch: vi.fn().mockResolvedValue({
+        "root-1": { comments: [replyOne, replyTwo], totalPages: 1 },
+      }),
     });
     const onLoaded = vi.fn();
 
     render(
-      <ReplyBatcherProvider postId="post-1">
-        <LoadReplies onLoaded={onLoaded} />
-      </ReplyBatcherProvider>
+      <CommentApiProvider api={api}>
+        <ReplyBatcherProvider postId="post-1">
+          <LoadReplies onLoaded={onLoaded} />
+        </ReplyBatcherProvider>
+      </CommentApiProvider>
     );
 
     await act(async () => {
@@ -53,16 +63,18 @@ describe("ReplyBatcherProvider", () => {
 
     vi.useRealTimers();
     await waitFor(() => expect(onLoaded).toHaveBeenCalledOnce());
-    expect(get).toHaveBeenCalledOnce();
-    expect(get.mock.calls[0]?.[0]).toContain("parent_ids=root-1%2Croot-2");
+    expect(api.listFirstRepliesBatch).toHaveBeenCalledOnce();
+    expect(api.listFirstRepliesBatch).toHaveBeenCalledWith({
+      postId: "post-1",
+      parentIds: ["root-1", "root-2"],
+      limit: 1,
+    });
     expect(onLoaded).toHaveBeenCalledWith([
       {
-        comments: [
-          expect.objectContaining({ id: "reply-1" }),
-        ],
-        total_pages: 2,
+        comments: [expect.objectContaining({ id: "reply-1" })],
+        totalPages: 2,
       },
-      { comments: [], total_pages: 0 },
+      { comments: [], totalPages: 0 },
     ]);
   });
 });
