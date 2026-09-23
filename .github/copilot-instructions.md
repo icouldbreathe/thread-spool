@@ -8,10 +8,9 @@ repository operating guide.
 - This is a pre-release React comments-library extraction.
 - The source of truth is versioned in `docs/`; authority is `decisions/`,
   `architecture/`, `roadmap/`, then `research/`.
-- The current production build is intentionally **not green**. Run `pnpm build`
-  for relevant changes, but report its existing failures separately.
-- Run `pnpm test` for relevant behavior changes. There is no CI workflow, so
-  never imply that CI ran.
+- `pnpm build` passes as of strategic refactor 3. Run `pnpm build` and
+  `pnpm test` for relevant changes. There is no CI workflow, so never imply
+  that CI ran.
 
 ## Boundaries
 
@@ -22,6 +21,15 @@ repository operating guide.
 - Keep authorization and content sanitization server-authoritative.
 - Make intentional breaking public API changes only when the controlling
   documentation permits them.
+
+## Pacing and decision-making
+
+- Clarify ambiguity: when documentation is ambiguous, incomplete, or requires
+  architectural or feature trade-offs, pause and ask the user to confirm the
+  approach before implementing.
+- Phase large tasks: avoid monolithic, long-running sessions. Break large
+  refactors into small, reviewable milestones, ask whether to continue or split
+  the work, and check in between phases so the user has time to review and steer.
 
 ## Required completion evidence
 

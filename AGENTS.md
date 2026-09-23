@@ -12,8 +12,11 @@
 ## Current baseline
 
 - The package is pre-release and is being extracted from a host application.
-- `pnpm build` is a **known failing baseline**. Current failures include
-  missing host-only Supabase/Nano Stores modules and TypeScript errors.
+- `pnpm build` passes as of strategic refactor 3 (host integration
+  extraction). There are no Supabase or Nano Stores imports left in
+  `src/core/` or `src/react/`; a temporary `src/adapters/fetch/` adapter
+  targets the legacy `/api/comments` route to keep existing backend behavior
+  measurable until refactor 4 (v2 read model).
 - `pnpm test` runs the current deterministic Vitest regression suite.
 - No CI workflow or enforced required check exists in this repository.
 - Do not claim build, lint, test, or CI success unless you executed the exact
@@ -28,9 +31,9 @@ pnpm test
 pnpm exec eslint src
 ```
 
-Run the smallest relevant command after a change. If the known baseline blocks
-validation, distinguish pre-existing failures from failures introduced by the
-change.
+Run the smallest relevant command after a change. If a future known baseline
+blocks validation, distinguish pre-existing failures from failures introduced
+by the change.
 
 ## Architecture boundaries
 
@@ -64,6 +67,17 @@ change.
   controlling decision or roadmap permits them.
 - Preserve local formatting and TypeScript type safety. Avoid `any` and
   unchecked casts at public or transport boundaries.
+
+## Collaboration and pacing
+
+- **Clarify ambiguity**: When documentation leaves choices open, or when
+  trade-offs, scope changes, or breaking shifts arise, pause and ask the user
+  to confirm before proceeding. Do not assume or silently make significant
+  design decisions.
+- **Phase large tasks**: Avoid monolithic, long-running sessions. When a task
+  or refactor stage is large, propose a breakdown into discrete, reviewable
+  milestones. Ask the user whether to continue or split the work, and check in
+  between phases so the user has time to review and steer.
 
 ## Pull request checklist
 
