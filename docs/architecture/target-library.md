@@ -1,0 +1,272 @@
+# Target Library Architecture
+
+## Status
+
+Current and normative target architecture.
+
+## Authority
+
+This document defines the target source layers, package boundaries,
+configuration, SSR, styling, and dependency policy. The API integration
+details live in [Integration Contract](integration-contract.md); delivery
+sequencing lives in the [Strategic Refactor Roadmap](../roadmap/refactor-roadmap.md).
+
+## Depends on
+
+- [Decision 0001: Comment Model v2](../decisions/0001-comment-model-v2.md)
+
+## Goal
+
+Turn Thread Spool into an open-source React comments library whose UI is
+independent of any backend, authentication provider, state store, Astro
+application, or host-specific Tailwind configuration.
+
+The current package should become a framework-neutral React UI with explicit,
+typed integration adapters. Astro, Supabase, API routes, Nano Stores, and
+site configuration should remain in an example/integration project rather
+than in published package source.
+
+## Target architecture
+
+```text
+src/core/                      Domain types, validation, API contracts
+src/react/client/              CommentApi, React Query hooks, mutations, policy
+src/react/ui/                  Components, forms, layout, CSS
+src/adapters/fetch/            Optional REST/fetch CommentApi implementation
+examples/astro-supabase        Current host integration and reference backend
+```
+
+The first release remains one installable React package. The source layers are
+separated now so a future custom UI can reuse the client behavior without
+depending on Thread Spool's supplied components. Publish separate packages
+only when a real consumer needs that path:
+
+```text
+@thread-spool/core          Domain types and pure utilities
+@thread-spool/react-client  Query, mutation, pagination, and policy behavior
+@thread-spool/react-ui      Thread Spool's supplied React interface
+@thread-spool/fetch-adapter Optional REST/fetch implementation
+@thread-spool/react         Convenience package re-exporting client and UI
+```
+
+The crucial integration boundary is a framework-neutral `CommentApi`; the
+host also supplies a session key and optional sign-in callback.
+
+## Boundary decisions
+
+The React package must not know about:
+
+- `SITE.comments`
+- `/api/comments`
+- Supabase client or session types
+- GitHub OAuth or email OTP mechanics
+- Nano Stores or `$user`
+- Astro routes or client directives
+- The host's Tailwind token names
+
+These are current host-app seams in `src/utils/config.ts`,
+`src/hooks/useApiClient.ts`, `src/hooks/useAuth.ts`, `src/AuthHandler.tsx`,
+and imports of `@/stores/authStore`.
+
+The UI receives a configured API integration and minimal session signals. See
+the [Integration Contract](integration-contract.md) for the complete
+`CommentApi`, provider props, reply-batching behavior, and legacy adapter
+boundary.
+
+## Layer responsibilities
+
+| Layer | Owns | Must not import |
+|---|---|---|
+| `src/core/` | Normalized domain types, validation, API/error contracts, query-key helpers. | React, DOM APIs, Supabase, Astro, fetch. |
+| `src/react/client/` | `CommentApi` context, React Query hooks, pagination, first-page reply batching, mutations, policy refresh, and query-key helpers. | UI components, Astro, Supabase, Nano Stores, host aliases, hard-coded API paths. |
+| `src/react/ui/` | Components, forms, layout, accessibility, and CSS. | Backend APIs, Supabase, Nano Stores, route details, and React Query internals. |
+| `src/adapters/fetch/` | Optional adapter from a documented REST protocol to `CommentApi`, including auth-header callback. | React UI internals and Supabase-specific APIs. |
+| `examples/astro-supabase` | Astro endpoint, Supabase client/session handling, OAuth/OTP UX, adapter construction, Tailwind theme mapping. | No direct imports into published package source. |
+
+## Authentication design
+
+Move the existing Supabase-specific auth flow out of the UI:
+
+- `src/hooks/useAuth.ts`
+- `src/hooks/useOTP.tsx`
+- `src/components/form/OTPForm.tsx`
+- `src/AuthHandler.tsx`
+
+The package should support three generic states:
+
+| State | UI behavior |
+|---|---|
+| Authenticated | Show user identity, allow posting/editing according to backend policy, offer host-provided sign-out action. |
+| Anonymous allowed | Show name input and allow posting without an auth action. |
+| Authentication required | Disable submission or show a generic sign-in button that calls the host-provided `onSignIn`. |
+
+GitHub OAuth and OTP remain host implementation details. This permits
+Supabase, Auth.js, Clerk, Firebase, Cognito, custom sessions, or no
+authentication.
+
+The backend remains authoritative for create, edit, delete, ownership, admin
+rights, rate limits, and anonymous-comment policy. The current client-side
+edit check in `src/components/CommentCard.tsx` should become a UX hint based on
+server-provided permissions, not an authorization mechanism.
+
+## Backend contract
+
+The current API convention is an optional REST profile:
+
+| Operation | Current request |
+|---|---|
+| List top-level comments | `GET /api/comments?post_slug&order&page&limit` |
+| Batch initial reply pages | `GET /api/comments?post_slug&parent_ids=id1,id2&order=asc&limit` |
+| Later reply pages | `GET /api/comments?post_slug&parent_id&order=asc&page&limit` |
+| Create comment or reply | `POST /api/comments` |
+| Edit | `PUT /api/comments` |
+| Delete | `DELETE /api/comments` |
+
+The React package must use `CommentApi`, not this route shape. The fetch
+adapter can translate this REST profile into that interface.
+
+The backend should return normalized `CommentView` data and the
+session-scoped `ViewerCommentPolicy`. The React package computes edit and
+delete affordances from those values; the backend remains authoritative for
+every mutation.
+
+For comment rendering, select one explicit trust model:
+
+1. Return raw Markdown and require a consumer-supplied
+   `renderCommentContent(markdown)` function; or
+2. Return sanitized HTML, document the sanitization requirement, and provide a
+   render override.
+
+The current `dangerouslySetInnerHTML` in `src/components/CommentCard.tsx`
+makes backend sanitization a critical security boundary.
+
+## Configuration
+
+Replace the absent host `SITE.comments` dependency with provider configuration:
+
+```ts
+export type ThreadSpoolConfig = {
+  allowAnonymous: boolean;
+  commentsPerPage?: number;
+  repliesPerPage?: number;
+  maxCommentLength?: number;
+  maxDisplayNameLength?: number;
+};
+```
+
+Use package defaults for visual and pagination choices. `allowAnonymous`
+controls whether the guest form is shown; the server remains authoritative for
+whether any individual submission succeeds.
+
+## State ownership
+
+Keep local React state for:
+
+- Collapsed section, page, order, active reply/edit form, reply expansion, and
+  highlights.
+- Form values, validation messages, and temporary success states.
+- Reply-batching queue and resolver maps.
+
+Keep React Query for server state:
+
+- Comment/reply data.
+- Mutation lifecycle and cache invalidation.
+- Package-owned query keys, for example
+  `["thread-spool", "comments", discussionId, ...]`, avoiding host cache
+  collisions.
+
+Support both standalone and host-managed query clients:
+
+```tsx
+// Standalone package-managed client
+<ThreadSpoolProvider api={api} sessionKey={sessionKey}>...</ThreadSpoolProvider>
+
+// Existing host client
+<ThreadSpoolProvider
+  api={api}
+  sessionKey={sessionKey}
+  queryClient={queryClient}
+>
+  ...
+</ThreadSpoolProvider>
+```
+
+Do not use an application-global Nano Stores atom inside the package.
+
+The UI layer consumes client contexts and hooks rather than calling
+`CommentApi` or TanStack Query directly. This is the internal seam that lets a
+future `@thread-spool/react-client` support custom renderers without requiring
+the supplied `@thread-spool/react-ui` components.
+
+## SSR and browser support
+
+The library should be safe to import and render during SSR:
+
+- Do not read `window`, `document`, `localStorage`, or `navigator` during
+  render.
+- Move browser reads into effects and guard them with
+  `typeof window !== "undefined"`.
+- Make draft persistence optional through a `DraftStorage` adapter; browser
+  local storage may be the default client implementation.
+- Keep sign-in redirects and post-login scrolling as host concerns.
+- Isolate floating portals, virtualization, focus behavior, and animations in
+  client-safe components/effects.
+
+This removes the render-time `window.location` dependency in
+`src/hooks/useAuth.ts` and supports Astro, Next.js, Remix, Vite, and
+client-only React applications.
+
+## Styling contract
+
+The current UI relies on host Tailwind semantic tokens such as
+`text-foreground`, `bg-muted`, `text-accent`, and `app-prose-comments`, while
+the exported `src/styles.css` is empty.
+
+Ship complete package CSS using stable CSS variables:
+
+```css
+--thread-spool-background
+--thread-spool-foreground
+--thread-spool-muted
+--thread-spool-border
+--thread-spool-accent
+--thread-spool-error
+```
+
+Also expose targeted customization points:
+
+```ts
+type ThreadSpoolClassNames = {
+  root?: string;
+  comment?: string;
+  form?: string;
+  reply?: string;
+};
+
+type ThreadSpoolComponents = {
+  Avatar?: React.ComponentType<AvatarProps>;
+  CommentContent?: React.ComponentType<CommentContentProps>;
+  SignInPrompt?: React.ComponentType<SignInPromptProps>;
+};
+```
+
+Avoid requiring a consuming application to use Tailwind.
+
+## Dependency policy
+
+Use `react` and `react-dom` as peer dependencies. Consider making
+`@tanstack/react-query` a peer dependency too, avoiding duplicate query
+runtimes in host applications.
+
+Keep these as internal or optional implementation details:
+
+- `@floating-ui/react`
+- `react-virtuoso`
+- `react-error-boundary`
+
+Remove mandatory runtime dependencies on:
+
+- `@supabase/supabase-js`
+- `@nanostores/react`
+
+Supabase should be an optional adapter/example integration.
