@@ -2,9 +2,9 @@ import { memo, useRef, useEffect } from "react";
 import CommentLoading from "./CommentLoading";
 import CommentNav from "./CommentNav";
 import ErrorMessage from "./ErrorMessage";
-import { usePaginatedComments } from "../hooks/useCommentsQuery";
+import { usePaginatedComments } from "../../client/hooks/useCommentsQuery";
 import CommentThread from "./CommentThread";
-import { useThreadSpoolConfig } from "../context/ThreadSpoolContext";
+import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolContext";
 
 const SHOW_BOTTOM_NAV_COMMENTS_THRESHOLD = 5;
 

@@ -3,7 +3,7 @@ import {
   isCommentsApiResponse,
   toComment,
   toCommentsApiResponse,
-} from "@/react/utils/api";
+} from "@/react/client/utils/api";
 import { rootComment } from "./fixtures/comments";
 
 describe("legacy comment adapter", () => {

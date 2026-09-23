@@ -1,11 +1,11 @@
 import { memo, useEffect, useRef } from "react";
-import { useCommentInput } from "../../hooks/useCommentInput";
-import { useSubmitComment } from "../../hooks/useSubmitComment";
-import { useCommentActions } from "../../context/CommentActionContext";
+import { useCommentInput } from "../../../client/hooks/useCommentInput";
+import { useSubmitComment } from "../../../client/hooks/useSubmitComment";
+import { useCommentActions } from "../../../client/context/CommentActionContext";
 import { useStore } from "@nanostores/react";
 import { $user } from "@/stores/authStore";
 import { StatusMessage } from "../StatusMessage";
-import { useThreadSpoolConfig } from "../../context/ThreadSpoolContext";
+import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolContext";
 
 interface Props {
   parentId: string;

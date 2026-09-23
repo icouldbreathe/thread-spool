@@ -1,13 +1,13 @@
 import { lazy } from "react";
-import { useInfiniteReplies } from "../hooks/useCommentsQuery";
+import { useInfiniteReplies } from "../../client/hooks/useCommentsQuery";
 import CommentCard from "./CommentCard";
 import ErrorMessage from "./ErrorMessage";
 import CommentLoading from "./CommentLoading";
 import { ReplyThreadBranch, CollapsedThreadBranch } from "./ThreadLines";
 import { COMMENT_LAYOUT } from "../utils/layout";
 import type { Comment } from "@/core/types";
-import { useCommentActions } from "../context/CommentActionContext";
-import { useThreadSpoolConfig } from "../context/ThreadSpoolContext";
+import { useCommentActions } from "../../client/context/CommentActionContext";
+import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolContext";
 import Throbber from "./Throbber";
 
 // Dynamic import for virtualization

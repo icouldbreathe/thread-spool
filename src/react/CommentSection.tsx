@@ -1,21 +1,21 @@
 import { useState, useCallback, useEffect } from "react";
-import CommentForm from "./components/form/CommentForm";
-import CommentList from "./components/CommentList";
-import InfoButton from "@/react/components/InfoButton";
+import CommentForm from "./ui/components/form/CommentForm";
+import CommentList from "./ui/components/CommentList";
+import InfoButton from "@/react/ui/components/InfoButton";
 import {
   CommentActionProvider,
   type ActiveAction,
-} from "./context/CommentActionContext";
-import { QueryProvider } from "./context/QueryProvider";
-import { ReplyBatcherProvider } from "./context/ReplyBatcherContext";
-import { ThreadSpoolProvider } from "./context/ThreadSpoolContext";
+} from "./client/context/CommentActionContext";
+import { QueryProvider } from "./client/context/QueryProvider";
+import { ReplyBatcherProvider } from "./client/context/ReplyBatcherContext";
+import { ThreadSpoolProvider } from "./client/context/ThreadSpoolContext";
 import type { Comment, ThreadSpoolConfig } from "@/core/types";
 import { ErrorBoundary } from "react-error-boundary";
-import ErrorMessage from "./components/ErrorMessage";
-import CommentLoading from "./components/CommentLoading";
-import IconChevronRight from "@/react/components/icons/IconChevronRight";
+import ErrorMessage from "./ui/components/ErrorMessage";
+import CommentLoading from "./ui/components/CommentLoading";
+import IconChevronRight from "@/react/ui/components/icons/IconChevronRight";
 
-import SlideExpand from "./components/SlideExpand";
+import SlideExpand from "./ui/components/SlideExpand";
 
 interface CommentSectionProps {
   postId: string;

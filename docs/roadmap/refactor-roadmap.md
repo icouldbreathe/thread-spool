@@ -2,8 +2,8 @@
 
 ## Status
 
-Current delivery plan. Refactor 1 is complete; refactor 2 is the next planned
-work.
+Current delivery plan. Refactors 1 and 2 are complete; refactor 3 is the next
+planned work.
 
 ## Authority
 
@@ -26,7 +26,7 @@ eventually change again.
 | # | Strategic refactor | Scope | Explicit non-goals | Completion gate |
 |---|---|---|---|---|
 | 1 | **Verification foundation — complete** | Selected Vitest and added mock-backed characterization tests for the current flat-model behavior. Test-only aliases cover the absent host Supabase/Nano Stores modules. Coverage includes root pagination, first-page reply batching, mutations, guest/authenticated form states, and expected errors. Behavior-neutral TypeScript baseline failures are repaired. | No production host-boundary extraction, public API, model, styling, or folder-structure change. | `pnpm test` passes with deterministic host mocks. The production `pnpm build` gate remains blocked on refactor 3. |
-| 2 | **Client/UI seam extraction** | Create `src/react/client/` and `src/react/ui/`; move query keys, React Query hooks, mutations, policy-independent reply batching, and contexts into the client layer. Move renderers, forms, layout, and CSS into UI. | No backend boundary, v2 model, permission, pagination, or visual-behavior change. | UI imports client contexts/hooks only; the existing 50 ms batcher has the same observable behavior from its new client-layer location. |
+| 2 | **Client/UI seam extraction — complete** | Created `src/react/client/` and `src/react/ui/`; moved query keys, React Query hooks, mutations, policy-independent reply batching, and contexts into the client layer. Moved renderers, forms, layout, and CSS into UI. | No backend boundary, v2 model, permission, pagination, or visual-behavior change. | UI imports client contexts/hooks only; the existing 50 ms batcher has the same observable behavior from its new client-layer location. |
 | 3 | **Host integration extraction** | Replace direct Supabase, Nano Stores, and route imports with injected API/session/sign-in seams. Keep the legacy DTO and flat model behind a temporary adapter so existing behavior remains measurable. | No nested v2 model, viewer policy, optimistic UI, or backend route redesign. | A mock and the temporary legacy adapter both drive the same client/UI behavior; no published UI source imports host-specific modules; `pnpm build` passes. |
 | 4 | **V2 read-model migration** | Introduce `Comment`, `CommentView`, `CommentPage`, stable author identity, MIME-tagged body representations, and page-number query contracts. Convert root/reply reads, cards, lists, and first-page bulk reply results. | No new authorization behavior or optimistic mutation handling. | Root and reply views render exclusively from `CommentView`; numeric navigation and batched first reply pages retain their existing UX. |
 | 5 | **V2 policy and action migration** | Add `ViewerCommentPolicy`, session-key refresh, affordance expiry handling, `CommentDraft`, discussion-author badges, and v2 create/edit/delete requests. Retain invalidation/refetch after mutations. | No optimistic rows, client-ID correlation, provider registry, or nested replies. | Ownership/moderation/edit-window behavior comes only from policy plus stable identity; mutations refresh every affected root/reply query family. |

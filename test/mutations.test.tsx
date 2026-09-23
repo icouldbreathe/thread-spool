@@ -2,8 +2,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { useEditComment } from "@/react/hooks/useEditComment";
-import { useSubmitComment } from "@/react/hooks/useSubmitComment";
+import { useEditComment } from "@/react/client/hooks/useEditComment";
+import { useSubmitComment } from "@/react/client/hooks/useSubmitComment";
 import { rootComment } from "./fixtures/comments";
 
 const { post, put, del } = vi.hoisted(() => ({
@@ -12,7 +12,7 @@ const { post, put, del } = vi.hoisted(() => ({
   del: vi.fn(),
 }));
 
-vi.mock("@/react/hooks/useApiClient", () => ({
+vi.mock("@/react/client/hooks/useApiClient", () => ({
   useApiClient: () => ({ post, put, del }),
 }));
 

@@ -21,10 +21,17 @@ project-specific operating rules for people and coding agents.
 
 ```text
 src/core/          Domain types, validation, defaults, and error types
-src/react/         Current React components, contexts, hooks, and utilities
+src/react/         CommentSection composition root
+src/react/client/   Contexts, hooks, query keys, mutations, and reply batching
+src/react/ui/       Components, forms, layout utilities, and CSS
 docs/              Versioned architecture, decisions, roadmap, and research
 .github/           Copilot instructions and future CI workflows
 ```
+
+`src/react/ui/` consumes `src/react/client/` contexts and hooks; it does not
+call `CommentApi`/TanStack Query directly. See
+[Target Library Architecture](docs/architecture/target-library.md) for the
+full layer contract.
 
 ## Commands
 

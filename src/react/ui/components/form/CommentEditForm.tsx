@@ -1,10 +1,10 @@
 import { memo, useEffect, useRef } from "react";
-import { useCommentInput } from "../../hooks/useCommentInput";
-import { useEditComment } from "../../hooks/useEditComment";
+import { useCommentInput } from "../../../client/hooks/useCommentInput";
+import { useEditComment } from "../../../client/hooks/useEditComment";
 import type { Comment } from "@/core/types";
-import { useCommentActions } from "../../context/CommentActionContext";
+import { useCommentActions } from "../../../client/context/CommentActionContext";
 import { StatusMessage } from "../StatusMessage";
-import { useThreadSpoolConfig } from "../../context/ThreadSpoolContext";
+import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolContext";
 
 interface Props {
   comment: Comment;
