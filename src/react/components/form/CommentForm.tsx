@@ -1,4 +1,4 @@
-import { memo, useState, useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import { useCommentInput } from "../../hooks/useCommentInput";
 import { useSubmitComment } from "../../hooks/useSubmitComment";
 import { useCommentActions } from "../../context/CommentActionContext";
@@ -13,7 +13,7 @@ import { useOTP } from "../../hooks/useOTP";
 const IconGithubBrandMemo = memo(IconGithubBrand);
 
 function CommentForm() {
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { postId, replyTo, setReplyTo, onNewComment } = useCommentActions();
   const commentInputState = useCommentInput({
@@ -49,7 +49,11 @@ function CommentForm() {
       try {
         await otpFlow.requestVerification(displayName, email);
       } catch (error) {
-        setErrorMsg(error.message);
+        setErrorMsg(
+          error instanceof Error
+            ? error.message
+            : "Unable to start email verification."
+        );
         return;
       }
     }

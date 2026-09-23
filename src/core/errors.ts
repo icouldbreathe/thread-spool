@@ -3,15 +3,21 @@ export class AppError extends Error {
   public userFriendlyMessage: string =
     "Something went wrong. Please try again.";
   public retryable: boolean = true;
+  public code?: string;
+  public status?: number;
+  public data?: any;
 
   constructor(
     message: string,
-    public code?: string,
-    public status?: number,
-    public data?: any
+    code?: string,
+    status?: number,
+    data?: any
   ) {
     super(message);
     this.name = "AppError";
+    this.code = code;
+    this.status = status;
+    this.data = data;
   }
 }
 

@@ -3,7 +3,6 @@ import { useCommentInput } from "../../hooks/useCommentInput";
 import { useEditComment } from "../../hooks/useEditComment";
 import type { Comment } from "@/core/types";
 import { useCommentActions } from "../../context/CommentActionContext";
-import ErrorMessage from "../ErrorMessage";
 import { StatusMessage } from "../StatusMessage";
 import { useThreadSpoolConfig } from "../../context/ThreadSpoolContext";
 

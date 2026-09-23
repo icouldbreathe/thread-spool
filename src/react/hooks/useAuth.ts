@@ -1,10 +1,8 @@
-import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabaseClient";
-import { useEffect, useState } from "react";
 import { useStore } from "@nanostores/react";
 import { $user } from "@/stores/authStore";
 
-export function useAuth(onSignIn?: () => void, onSignOut?: () => void) {
+export function useAuth(onSignOut?: () => void) {
   const user = useStore($user);
   const cleanRedirectUrl = window.location.origin + window.location.pathname;
 
@@ -23,7 +21,7 @@ export function useAuth(onSignIn?: () => void, onSignOut?: () => void) {
   async function signInWithEmail(name: string, email: string) {
     localStorage.setItem("redirectAfterLogin", cleanRedirectUrl);
 
-    const { data, error } = await supabase.auth.signInWithOtp({
+    const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
       options: {
         emailRedirectTo: cleanRedirectUrl,

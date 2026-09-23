@@ -2,7 +2,6 @@ import { memo, useEffect, useRef } from "react";
 import { useCommentInput } from "../../hooks/useCommentInput";
 import { useSubmitComment } from "../../hooks/useSubmitComment";
 import { useCommentActions } from "../../context/CommentActionContext";
-import ErrorMessage from "../ErrorMessage";
 import { useStore } from "@nanostores/react";
 import { $user } from "@/stores/authStore";
 import { StatusMessage } from "../StatusMessage";

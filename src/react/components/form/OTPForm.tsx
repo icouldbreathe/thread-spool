@@ -52,7 +52,9 @@ export const OTPForm = function OTPForm({
         onSuccess();
       }, 1000);
     } catch (error) {
-      setErrorMsg(error.message);
+      setErrorMsg(
+        error instanceof Error ? error.message : "Unable to verify the code."
+      );
     } finally {
       setLoading(false);
     }
@@ -66,7 +68,9 @@ export const OTPForm = function OTPForm({
       await onResend();
       setSuccessMsg("Email sent!");
     } catch (error) {
-      setErrorMsg(error.message);
+      const message =
+        error instanceof Error ? error.message : "Unable to resend the email.";
+      setErrorMsg(message);
       console.error(error);
     } finally {
       setLoading(false);

@@ -53,14 +53,8 @@ function CommentSectionInner({ postId }: Pick<CommentSectionProps, "postId">) {
     },
     [sortOrder, totalPages]
   );
-  const onEditSuccess = useCallback(
-    (parentId?: string, updatedComment?: Comment) => { },
-    []
-  );
-  const onDeleteSuccess = useCallback(
-    (parentId?: string, commentId?: string) => { },
-    []
-  );
+  const onEditSuccess = useCallback(() => { }, []);
+  const onDeleteSuccess = useCallback(() => { }, []);
 
   return (
     <CommentActionProvider
@@ -146,7 +140,14 @@ export default function CommentSection({
         ) : (
           <ErrorBoundary
             fallbackRender={({ error, resetErrorBoundary }) => (
-              <ErrorMessage error={error} retry={resetErrorBoundary} />
+              <ErrorMessage
+                error={
+                  error instanceof Error
+                    ? error
+                    : "An unexpected error occurred"
+                }
+                retry={resetErrorBoundary}
+              />
             )}
             onReset={() => {
               window.location.reload();

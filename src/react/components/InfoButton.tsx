@@ -12,7 +12,7 @@ import {
   useInteractions,
   shift,
 } from "@floating-ui/react";
-import IconHelp from "@/react/components/icons/IconHelp";
+import { HelpCircleIcon } from "@/react/components/icons/IconHelp";
 import { memo, useState, type ReactNode } from "react";
 
 interface Props {
@@ -79,4 +79,4 @@ function InfoButton({ children }: Props) {
 
 export default memo(InfoButton);
 
-const IconHelpMemo = memo(IconHelp);
+const IconHelpMemo = memo(HelpCircleIcon);
