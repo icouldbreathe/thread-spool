@@ -36,7 +36,7 @@ function CommentList({
   );
 
   const comments = data?.comments ?? [];
-  const totalPages = data?.total_pages ?? 1;
+  const totalPages = data?.totalPages ?? 1;
 
   useEffect(() => {
     onTotalPagesChange?.(totalPages);

@@ -2,8 +2,7 @@ import { memo, useEffect, useRef } from "react";
 import { useCommentInput } from "../../../client/hooks/useCommentInput";
 import { useSubmitComment } from "../../../client/hooks/useSubmitComment";
 import { useCommentActions } from "../../../client/context/CommentActionContext";
-import { useStore } from "@nanostores/react";
-import { $user } from "@/stores/authStore";
+import { useThreadSpoolSession } from "../../../client/context/SessionContext";
 import { StatusMessage } from "../StatusMessage";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolContext";
 
@@ -14,7 +13,7 @@ interface Props {
 }
 
 function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
-  const user = useStore($user);
+  const { viewer } = useThreadSpoolSession();
   const { allowAnonymous, maxCommentLength, maxDisplayNameLength } =
     useThreadSpoolConfig();
   const { postId, onNewComment } = useCommentActions();
@@ -48,9 +47,9 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
     submitComment(
       { input, displayName, parentId },
       {
-        onSuccess: data => {
+        onSuccess: comment => {
           setSuccessMsg("Posted!");
-          onNewComment(data.comment);
+          onNewComment(comment);
           setTimeout(() => {
             setSuccessMsg(null);
             setInput("");
@@ -68,7 +67,7 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
     <form onSubmit={handleSubmit} className="my-4">
       <div className="flex flex-col gap-2">
         <div>
-          {!user && (
+          {!viewer && (
             <div className="relative w-full">
               <label htmlFor="inline-reply-name" className="sr-only">
                 Name
@@ -98,7 +97,7 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
           <textarea
             id="inline-reply-textarea"
             ref={textareaRef}
-            className={`block min-h-24 w-full resize-y ${user ? "rounded-md" : "rounded-b-md"} border-2 border-dashed border-border bg-background p-3 text-sm focus:outline-none`}
+            className={`block min-h-24 w-full resize-y ${viewer ? "rounded-md" : "rounded-b-md"} border-2 border-dashed border-border bg-background p-3 text-sm focus:outline-none`}
             placeholder="Write a reply..."
             value={input}
             maxLength={maxCommentLength}

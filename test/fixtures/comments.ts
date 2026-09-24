@@ -1,30 +1,33 @@
-export const rootComment = {
+import type { Comment } from "@/core/types";
+
+export const rootComment: Comment = {
   id: "root-1",
-  content_markdown: "Root comment",
-  content_html: "<p>Root comment</p>",
-  created_at: "2026-01-01T00:00:00.000Z",
-  display_name: "Root Author",
-  avatar_url: "https://example.com/root.png",
-  is_author: true,
-  user_name: "root-author",
-  total_replies: 2,
-  authenticated: "github",
+  parentId: null,
+  markdown: "Root comment",
+  html: "<p>Root comment</p>",
+  createdAt: "2026-01-01T00:00:00.000Z",
+  displayName: "Root Author",
+  avatarUrl: "https://example.com/root.png",
+  isPostAuthor: true,
+  username: "root-author",
+  replyCount: 2,
+  authProvider: "github",
 };
 
-export const replyOne = {
+export const replyOne: Comment = {
   ...rootComment,
   id: "reply-1",
-  parent_id: "root-1",
-  content_markdown: "First reply",
-  content_html: "<p>First reply</p>",
-  display_name: "Reply One",
-  total_replies: 0,
+  parentId: "root-1",
+  markdown: "First reply",
+  html: "<p>First reply</p>",
+  displayName: "Reply One",
+  replyCount: 0,
 };
 
-export const replyTwo = {
+export const replyTwo: Comment = {
   ...replyOne,
   id: "reply-2",
-  content_markdown: "Second reply",
-  content_html: "<p>Second reply</p>",
-  display_name: "Reply Two",
+  markdown: "Second reply",
+  html: "<p>Second reply</p>",
+  displayName: "Reply Two",
 };

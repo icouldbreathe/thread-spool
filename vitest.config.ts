@@ -6,14 +6,6 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      "@/lib/supabaseClient": resolve(
-        import.meta.dirname,
-        "test/support/supabaseClient.ts"
-      ),
-      "@/stores/authStore": resolve(
-        import.meta.dirname,
-        "test/support/authStore.ts"
-      ),
       "@": resolve(import.meta.dirname, "src"),
     },
   },

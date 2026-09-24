@@ -8,10 +8,8 @@ export const CommentFormInput = memo(function CommentFormInput() {
   const { maxCommentLength, maxDisplayNameLength } = useThreadSpoolConfig();
   const {
     onSubmit,
-    user,
-    setEmail,
+    viewer,
     setErrorMsg,
-    email,
     loading,
     displayName,
     setDisplayName,
@@ -19,7 +17,7 @@ export const CommentFormInput = memo(function CommentFormInput() {
     setInput,
     errorMsg,
     successMsg,
-    signOut,
+    onSignOut,
   } = useCommentForm();
 
   return (
@@ -32,29 +30,9 @@ export const CommentFormInput = memo(function CommentFormInput() {
       <div className="w-full">
         <div className="flex items-center justify-between border-b-2 border-dashed border-border text-xs sm:text-sm">
           <div className="flex w-full">
-            {user ? null : (
+            {!viewer && (
               <div className="flex w-full text-foreground/80">
-                <div className="relative flex w-full justify-between">
-                  <label htmlFor="email" className="sr-only">
-                    Email
-                  </label>
-                  <input
-                    id="email"
-                    type="text"
-                    placeholder="Email"
-                    value={email}
-                    onChange={e => {
-                      setEmail(e.target.value);
-                      setErrorMsg(null);
-                    }}
-                    disabled={loading}
-                    className="w-full bg-transparent pt-3 pr-12 pb-2 pl-4 text-sm leading-4 focus:outline-none sm:text-base"
-                    aria-label="Email"
-                    aria-invalid={displayName.length === maxDisplayNameLength}
-                    aria-describedby="name-char-count"
-                  />
-                </div>
-                <div className="relative w-full justify-between border-l-2 border-dashed border-border">
+                <div className="relative w-full justify-between">
                   <label htmlFor="displayName" className="sr-only">
                     Name
                   </label>
@@ -86,12 +64,12 @@ export const CommentFormInput = memo(function CommentFormInput() {
               </div>
             )}
 
-            {user && (
+            {viewer && (
               <div className="flex w-full flex-row justify-between">
                 <div className="flex items-center gap-x-2 px-4 py-2">
-                  {user.user_metadata?.avatar_url && (
+                  {viewer.avatarUrl && (
                     <img
-                      src={user.user_metadata?.avatar_url}
+                      src={viewer.avatarUrl}
                       alt="avatar"
                       width={28}
                       height={28}
@@ -100,20 +78,18 @@ export const CommentFormInput = memo(function CommentFormInput() {
                   )}
                   <span className="flex flex-row items-center gap-x-2">
                     Signed in as{" "}
-                    <b className="wrap-anywhere">
-                      {user.user_metadata?.full_name ||
-                        user.user_metadata?.user_name}
-                    </b>
-                    <span className="text-xs opacity-60">{`(${user.email})`}</span>
+                    <b className="wrap-anywhere">{viewer.displayName}</b>
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => signOut()}
-                  className="block items-center px-4 py-2 whitespace-nowrap hover:text-accent"
-                >
-                  Sign out
-                </button>
+                {onSignOut && (
+                  <button
+                    type="button"
+                    onClick={() => onSignOut()}
+                    className="block items-center px-4 py-2 whitespace-nowrap hover:text-accent"
+                  >
+                    Sign out
+                  </button>
+                )}
               </div>
             )}
           </div>

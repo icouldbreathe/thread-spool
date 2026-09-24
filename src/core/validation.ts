@@ -26,18 +26,3 @@ export const validateCommentContent = (
     throw new ValidationError("Comment cannot be empty");
   }
 };
-
-export const validateEmail = (email: string): void => {
-  const trimmed = email.trim();
-  if (!trimmed) {
-    throw new ValidationError("Email cannot be empty");
-  }
-  if (trimmed.length > 254) {
-    throw new ValidationError("Email cannot exceed 254 characters");
-  }
-  // Basic email validation
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(trimmed)) {
-    throw new ValidationError("Invalid email format");
-  }
-};
