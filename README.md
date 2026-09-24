@@ -41,6 +41,7 @@ full layer contract.
 | Command | Purpose | Current status |
 | --- | --- | --- |
 | `pnpm install --frozen-lockfile` | Install the locked dependency graph. | Supported |
+| `pnpm dev` | Start the local interactive playground dev server. | Supported |
 | `pnpm build` | Run TypeScript project builds and produce the Vite library bundle. | Supported |
 | `pnpm test` | Run the deterministic Vitest regression suite. | Supported |
 | `pnpm test:watch` | Run Vitest in watch mode during test development. | Supported |

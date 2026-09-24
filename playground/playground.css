@@ -1,0 +1,44 @@
+:root {
+  --color-border: #e2e8f0;
+  --color-foreground: #0f172a;
+  --color-accent: #2563eb;
+  --color-muted: #f8fafc;
+  --color-error: #ef4444;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+  color: #0f172a;
+  background-color: #f8fafc;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+.app-prose-comments {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #334155;
+}
+
+.app-prose-comments p {
+  margin: 0.35rem 0;
+}
+
+.app-prose-comments code {
+  background-color: #f1f5f9;
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.25rem;
+  font-size: 0.85em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.app-prose-comments strong {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.thread-line:hover {
+  stroke: #2563eb !important;
+  color: #2563eb !important;
+}

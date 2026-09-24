@@ -17,6 +17,7 @@
     "./style.css": "./dist/style.css"
   },
   "scripts": {
+    "dev": "vite",
     "build": "tsc -b && vite build",
     "test": "vitest run",
     "test:watch": "vitest"
