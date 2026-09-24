@@ -3,7 +3,10 @@ import { QueryClient } from "@tanstack/react-query";
 import { ThreadSpoolProvider } from "../src/react/client/context/ThreadSpoolContext";
 import CommentSection from "../src/react/CommentSection";
 import type { ThreadSpoolViewer, ThreadSpoolConfig } from "../src/core/types";
+import { createFetchCommentApi } from "../src/adapters/fetch";
 import { createMockCommentApi } from "./mockCommentApi";
+
+type ApiMode = "mock" | "live";
 
 const PRESET_VIEWERS = {
   alice: {
@@ -21,9 +24,23 @@ const PRESET_VIEWERS = {
 export default function App() {
   const [activeUserKey, setActiveUserKey] = useState<"alice" | "bob" | "anonymous">("alice");
   const [allowAnonymous, setAllowAnonymous] = useState(true);
+  const [apiMode, setApiMode] = useState<ApiMode>("mock");
   const [resetCount, setResetCount] = useState(0);
 
   const mockApi = useMemo(() => createMockCommentApi(), []);
+  // Live mode talks to the host app's /api/comments route via the Vite
+  // dev-server proxy (see vite.config.ts server.proxy). Requires the host
+  // backend to be running; auth headers are host-owned and empty here.
+  const liveApi = useMemo(
+    () =>
+      createFetchCommentApi({
+        endpoint: "/api/comments",
+        getAuthHeaders: async () => ({}),
+      }),
+    []
+  );
+
+  const api = apiMode === "mock" ? mockApi : liveApi;
   const queryClient = useMemo(() => new QueryClient({
     defaultOptions: {
       queries: {
@@ -51,10 +68,22 @@ export default function App() {
   }, []);
 
   const handleResetData = useCallback(() => {
+    if (apiMode !== "mock") return;
     mockApi.reset();
     queryClient.clear();
     setResetCount(c => c + 1);
-  }, [mockApi, queryClient]);
+  }, [apiMode, mockApi, queryClient]);
+
+  const handleApiModeChange = useCallback(
+    (mode: ApiMode) => {
+      setApiMode(mode);
+      // Drop stale query cache when switching backends so cached data from
+      // the previous source is not rendered against the new one.
+      queryClient.clear();
+      setResetCount(c => c + 1);
+    },
+    [queryClient]
+  );
 
   const config: ThreadSpoolConfig = useMemo(
     () => ({
@@ -83,7 +112,7 @@ export default function App() {
                 Thread Spool Playground
               </h1>
               <p className="text-xs text-slate-500">
-                Interactive preview with in-memory MockCommentApi
+                Preview CommentSection against a mock or live API
               </p>
             </div>
           </div>
@@ -95,33 +124,30 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveUserKey("alice")}
-                className={`rounded px-2.5 py-1 font-medium transition ${
-                  activeUserKey === "alice"
+                className={`rounded px-2.5 py-1 font-medium transition ${activeUserKey === "alice"
                     ? "bg-white text-blue-600 shadow-sm"
                     : "text-slate-600 hover:text-slate-900"
-                }`}
+                  }`}
               >
                 Alice (Author)
               </button>
               <button
                 type="button"
                 onClick={() => setActiveUserKey("bob")}
-                className={`rounded px-2.5 py-1 font-medium transition ${
-                  activeUserKey === "bob"
+                className={`rounded px-2.5 py-1 font-medium transition ${activeUserKey === "bob"
                     ? "bg-white text-blue-600 shadow-sm"
                     : "text-slate-600 hover:text-slate-900"
-                }`}
+                  }`}
               >
                 Bob (User)
               </button>
               <button
                 type="button"
                 onClick={() => setActiveUserKey("anonymous")}
-                className={`rounded px-2.5 py-1 font-medium transition ${
-                  activeUserKey === "anonymous"
+                className={`rounded px-2.5 py-1 font-medium transition ${activeUserKey === "anonymous"
                     ? "bg-white text-blue-600 shadow-sm"
                     : "text-slate-600 hover:text-slate-900"
-                }`}
+                  }`}
               >
                 Anonymous
               </button>
@@ -138,12 +164,49 @@ export default function App() {
               <span>Allow Anon</span>
             </label>
 
+            {/* API source toggle */}
+            <div
+              className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 p-1"
+              title={
+                apiMode === "live"
+                  ? "Talks to the host /api/comments via the Vite proxy. Start the host dev server first."
+                  : "In-memory comments; no backend needed."
+              }
+            >
+              <span className="px-2 font-medium text-slate-600">API:</span>
+              <button
+                type="button"
+                onClick={() => handleApiModeChange("mock")}
+                className={`rounded px-2.5 py-1 font-medium transition ${apiMode === "mock"
+                    ? "bg-white text-blue-600 shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                  }`}
+              >
+                Mock
+              </button>
+              <button
+                type="button"
+                onClick={() => handleApiModeChange("live")}
+                className={`rounded px-2.5 py-1 font-medium transition ${apiMode === "live"
+                    ? "bg-white text-blue-600 shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                  }`}
+              >
+                Live
+              </button>
+            </div>
+
             {/* Reset mock data */}
             <button
               type="button"
               onClick={handleResetData}
-              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium text-slate-700 shadow-sm hover:bg-slate-50 hover:text-slate-900"
-              title="Reset comments to default mock state"
+              disabled={apiMode !== "mock"}
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium text-slate-700 shadow-sm hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
+              title={
+                apiMode === "mock"
+                  ? "Reset comments to default mock state"
+                  : "Reset only applies to Mock mode"
+              }
             >
               Reset Data
             </button>
@@ -181,7 +244,7 @@ export default function App() {
         <div className="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
           <ThreadSpoolProvider
             key={sessionKey}
-            api={mockApi}
+            api={api}
             sessionKey={sessionKey}
             viewer={viewer}
             onSignIn={handleSignIn}
