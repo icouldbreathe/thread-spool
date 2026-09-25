@@ -6,7 +6,7 @@
 2. Read the relevant file under `docs/` before changing public APIs,
    architecture boundaries, models, or refactor sequencing.
 3. Resolve documentation conflicts before implementing behavior. Authority is:
-   `docs/decisions/` > `docs/architecture/` > `docs/roadmap/` >
+   `docs/decisions/` > `docs/architecture/` > `docs/plans/` >
    `docs/research/`.
 
 ## Current baseline
@@ -18,6 +18,7 @@
   targets the legacy `/api/comments` route to keep existing backend behavior
   measurable until refactor 4 (v2 read model).
 - `pnpm test` runs the current deterministic Vitest regression suite.
+- `pnpm exec eslint src` currently has 19 pre-existing errors and 2 warnings (primarily `@typescript-eslint/no-explicit-any` and React hooks rules); distinguish these from new failures introduced by changes.
 - No CI workflow or enforced required check exists in this repository.
 - Do not claim build, lint, test, or CI success unless you executed the exact
   command and report its result.
@@ -48,16 +49,17 @@ by the change.
 - The published package must not retain direct dependencies on host-specific
   Supabase clients, Nano Stores, `/api/comments`, or application configuration.
   Those belong behind a host-provided `CommentApi` and session integration
-  boundary described in `docs/architecture.md`.
+  boundary described in `docs/architecture/target-library.md` and
+  `docs/architecture/integration-contract.md`.
 - The backend is authoritative for authentication, authorization, mutations,
   rate limiting, and rendered-content sanitization.
 - Do not use display names as authorization or stable identity values.
 
 ## Change rules
 
-- Keep changes scoped to the active refactor stage in
-  `docs/roadmap/active-refactor.md` and the sequencing in
-  `docs/roadmap/refactor-roadmap.md`.
+- Keep changes scoped to the active refactor phase in
+  `docs/plans/package-extraction/phase-04-v2-model.md` and the sequencing in
+  `docs/plans/package-extraction/plan.md`.
 - Update `README.md`, `docs/`, and this file when a command, architecture
   boundary, public API, or known-baseline status changes.
 - Do not add credentials, tokens, environment files, production data, or
@@ -70,14 +72,9 @@ by the change.
 
 ## Collaboration and pacing
 
-- **Clarify ambiguity**: When documentation leaves choices open, or when
-  trade-offs, scope changes, or breaking shifts arise, pause and ask the user
-  to confirm before proceeding. Do not assume or silently make significant
-  design decisions.
-- **Phase large tasks**: Avoid monolithic, long-running sessions. When a task
-  or refactor stage is large, propose a breakdown into discrete, reviewable
-  milestones. Ask the user whether to continue or split the work, and check in
-  between phases so the user has time to review and steer.
+Operating governance, approval gates, and the **Hard stop rule** are defined in
+[.agents/rules/collaboration.md](.agents/rules/collaboration.md). Platform execution conventions
+and sandbox rules are defined in [.agents/rules/antigravity.md](.agents/rules/antigravity.md).
 
 ## Pull request checklist
 
