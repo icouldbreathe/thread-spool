@@ -9,7 +9,7 @@ application, so source changes must preserve the approved package boundary.
 ## Workflow
 
 1. Choose a change that fits the current scope in
-   [docs/roadmap/refactor-roadmap.md](docs/roadmap/refactor-roadmap.md).
+   [docs/plans/package-extraction/plan.md](docs/plans/package-extraction/plan.md).
 2. Read the controlling decision or architecture document before changing
    public types, integration seams, or package layering.
 3. Make the smallest coherent change.
@@ -22,15 +22,13 @@ application, so source changes must preserve the approved package boundary.
 | `pnpm install --frozen-lockfile` | Install exact locked dependencies. |
 | `pnpm build` | Type-check and produce the library bundle. |
 | `pnpm test` | Run the deterministic Vitest regression suite. |
-| `pnpm exec eslint src` | Lint source files. |
+| `pnpm exec eslint src` | Lint source files (19 pre-existing errors, 2 warnings). |
 
-## Known limitation
+## Known baseline
 
-`pnpm build` currently fails because the partially extracted library retains
-imports of host-only modules and has unresolved TypeScript errors. The Vitest
-suite is available through `pnpm test`, but no CI workflow exists. Report these
-conditions accurately; do not paper over them with generated stubs or exclude
-production source from validation without an approved architecture decision.
+`pnpm build` and `pnpm test` pass as of refactor phase 3. `pnpm exec eslint src`
+has 19 pre-existing errors and 2 warnings. No CI workflow exists yet; do not
+claim CI success until a workflow is added.
 
 ## Documentation rule
 
@@ -38,7 +36,7 @@ Use the following authority order when documents disagree:
 
 1. `docs/decisions/`
 2. `docs/architecture/`
-3. `docs/roadmap/`
+3. `docs/plans/`
 4. `docs/research/`
 
 Research records evidence; it cannot override approved decisions or normative

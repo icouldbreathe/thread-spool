@@ -1,3 +1,10 @@
+---
+title: Target Library Architecture
+type: architecture
+status: target
+updated: 2026-09-25
+---
+
 # Target Library Architecture
 
 ## Status
@@ -9,7 +16,7 @@ Current and normative target architecture.
 This document defines the target source layers, package boundaries,
 configuration, SSR, styling, and dependency policy. The API integration
 details live in [Integration Contract](integration-contract.md); delivery
-sequencing lives in the [Strategic Refactor Roadmap](../roadmap/refactor-roadmap.md).
+sequencing lives in the [Package Extraction Plan](../plans/package-extraction/plan.md).
 
 ## Depends on
 

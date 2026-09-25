@@ -1,3 +1,13 @@
+---
+title: Comment Model v2
+type: decision
+id: ADR-0001
+status: approved
+date: 2026-09-23
+supersedes: null
+superseded_by: null
+---
+
 # Decision 0001: Comment Model v2
 
 ## Status

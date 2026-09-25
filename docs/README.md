@@ -1,65 +1,39 @@
 # Thread Spool Documentation
 
-## Current status
+This directory contains the authoritative technical documentation, architecture specifications, decision records, execution plans, and historical research for the Thread Spool project.
 
-Planning is organized into eight strategic refactors. Refactor 1, the
-verification foundation, is complete; refactor 2, client/UI seam extraction,
-is the next planned work.
+## Document Directory Roles
 
-## Start here
+| Directory | Role | Lifecycle | Purpose |
+|---|---|---|---|
+| [`architecture/`](architecture/) | **How it works** | Living | Normative target architecture, layer boundaries, and host integration contracts. |
+| [`decisions/`](decisions/) | **Why it was built this way** | Immutable | Architecture Decision Records (ADRs). Immutable rationale and trade-offs. |
+| [`plans/`](plans/) | **How & when it gets built** | Active / Transient | Execution roadmaps and phase briefs for active initiatives. |
+| [`research/`](research/) | **What evidence informed it** | Frozen snapshots | Chronological, point-in-time discoveries, audits, and spikes organized by year (`YYYY/YYYY-MM-DD-<slug>.md`). |
 
-1. Read the [Strategic Refactor Roadmap](roadmap/refactor-roadmap.md) to see
-   the delivery sequence and current gate.
-2. Read [Decision 0001: Comment Model v2](decisions/0001-comment-model-v2.md)
-   to understand the approved domain-model direction.
-3. Read the [Target Library Architecture](architecture/target-library.md) and
-   [Integration Contract](architecture/integration-contract.md) before
-   designing or implementing a refactor.
-4. When a refactor is active, its scoped execution brief lives at
-   [roadmap/active-refactor.md](roadmap/active-refactor.md).
+---
 
-## Authority order
+## Authority Order
 
-When documents disagree, use this order:
+When documentation files conflict, authority is strictly prioritized in this order:
 
-1. Approved documents in `decisions/`
-2. Current contracts in `architecture/`
-3. Sequencing and gates in `roadmap/`
-4. Historical evidence in `research/`
+1. **`decisions/`** (Approved decisions override other documents)
+2. **`architecture/`** (Living normative contracts and boundaries)
+3. **`plans/`** (Sequencing, phase scopes, and completion gates)
+4. **`research/`** (Historical observations and exploratory data; never authoritative)
 
-Research documents never override an approved decision or architecture
-contract. Active-refactor briefs implement the higher-authority documents;
-they do not redefine them.
+Research documents never override approved architecture contracts or decisions. Phase briefs implement the higher-authority documents; they do not redefine them.
 
-## Document roles
+---
 
-| Location | Answers | Rules |
-|---|---|---|
-| `decisions/` | Why was this choice made? | Durable, approved decisions and their consequences. |
-| `architecture/` | What must the completed library look like? | Current normative boundaries and contracts. |
-| `roadmap/` | In what order will the work happen? | Strategic scope, dependencies, non-goals, and completion gates. |
-| `roadmap/active-refactor.md` | What is the next bounded implementation task? | One active or planned execution brief at a time. |
-| `research/` | What evidence informed the plan? | Dated or historical observations only. |
+## Frontmatter Schema
 
-## Required headers
+All markdown files under `docs/` (excluding this README and `schema.md`) must begin with YAML frontmatter following the authoritative specification in [`schema.md`](schema.md).
 
-Architecture, decision, roadmap, and active-refactor documents use these
-headers where applicable:
+See [`schema.md`](schema.md) for allowed fields, TypeScript types, and enum values.
 
-```md
-## Status
-Proposed | Planned | Active | Blocked | Complete | Superseded
+---
 
-## Authority
-What this document decides or specifies.
+## Active Initiatives
 
-## Depends on
-Links to higher-authority documents.
-
-## Non-goals
-What this work intentionally does not change.
-```
-
-Unresolved choices belong in the roadmap as explicit blockers. Do not leave
-`TODO`, “maybe”, or “not sure” language in approved decisions or architecture
-contracts.
+- **Host Package Extraction & Model v2 Refactor**: See [`plans/package-extraction/plan.md`](plans/package-extraction/plan.md) for current phase progress and completion gates.

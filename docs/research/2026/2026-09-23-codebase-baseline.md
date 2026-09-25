@@ -1,3 +1,11 @@
+---
+title: Initial Codebase Baseline
+type: research
+date: 2026-09-23
+status: frozen
+context: Pre-extraction audit of host imports, component tree, and store dependencies
+---
+
 # Codebase Baseline
 
 ## Status

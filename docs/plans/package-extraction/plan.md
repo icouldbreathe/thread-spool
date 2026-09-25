@@ -1,9 +1,18 @@
-# Strategic Refactor Roadmap
+---
+title: Package Extraction & Model Refactor Plan
+type: plan
+initiative: package-extraction
+status: in-progress
+active_phase: 4
+total_phases: 8
+issue: null
+---
+
+# Package Extraction & Model Refactor Plan
 
 ## Status
 
-Current delivery plan. Refactors 1, 2, and 3 are complete; refactor 4 is the
-next planned work.
+Active execution plan. Phases 1, 2, and 3 are complete; [Phase 4: V2 Read-Model Migration](phase-04-v2-model.md) is the next planned work.
 
 ## Authority
 
@@ -13,11 +22,11 @@ contracts.
 
 ## Depends on
 
-- [Decision 0001: Comment Model v2](../decisions/0001-comment-model-v2.md)
-- [Target Library Architecture](../architecture/target-library.md)
-- [Integration Contract](../architecture/integration-contract.md)
+- [Decision 0001: Comment Model v2](../../decisions/0001-comment-model-v2.md)
+- [Target Library Architecture](../../architecture/target-library.md)
+- [Integration Contract](../../architecture/integration-contract.md)
 
-## Strategic refactors
+## Refactor phases
 
 Each refactor is independently reviewable, buildable, and releasable. Do not
 combine its non-goals with implementation merely because the same files will

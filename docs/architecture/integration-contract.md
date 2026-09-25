@@ -1,3 +1,10 @@
+---
+title: Integration Contract
+type: architecture
+status: target
+updated: 2026-09-25
+---
+
 # Integration Contract
 
 ## Status
