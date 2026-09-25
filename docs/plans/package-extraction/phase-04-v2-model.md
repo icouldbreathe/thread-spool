@@ -1,20 +1,31 @@
-# Active Refactor: V2 Read Model and Policy
+---
+title: Phase 4 & 5 - V2 Read Model and Policy
+type: phase-brief
+initiative: package-extraction
+phase: 4
+status: planned
+depends_on:
+  - phase-03
+---
+
+# Phase 4 & 5 Execution Brief: V2 Read Model and Policy
 
 ## Status
 
-Planned. This work begins after strategic refactors 1 through 3 are complete.
+Active / Planned execution. Strategic refactors 1 through 3 are complete; this
+brief governs phases 4 and 5.
 
 ## Authority
 
-This is the execution brief for strategic refactors 4 and 5. It implements
-the approved [Comment Model v2](../decisions/0001-comment-model-v2.md) within
+This is the execution brief for phases 4 and 5. It implements
+the approved [Comment Model v2](../../decisions/0001-comment-model-v2.md) within
 the boundaries in the architecture documents; it does not redefine them.
 
 ## Depends on
 
-- [Target library architecture](../architecture/target-library.md)
-- [Integration contract](../architecture/integration-contract.md)
-- [Strategic refactor roadmap](refactor-roadmap.md)
+- [Target Library Architecture](../../architecture/target-library.md)
+- [Integration Contract](../../architecture/integration-contract.md)
+- [Package Extraction Plan](plan.md)
 
 ## Non-goals
 
@@ -255,8 +266,8 @@ layer is required.
 
 ## Strategic placement
 
-This analysis governs refactors 4 and 5 of the
-[Strategic Refactor Roadmap](refactor-roadmap.md).
+This analysis governs phases 4 and 5 of the
+[Package Extraction Plan](plan.md).
 They begin only after the verification foundation, client/UI seam, and host
 integration extraction are complete.
 
@@ -278,16 +289,16 @@ integration extraction are complete.
 | Severity | Block or risk | Consequence | Required resolution |
 |---|---|---|---|
 | Blocking | The repository contains no v2 server implementation or endpoint contract. | The client cannot receive stable author IDs, MIME-tagged bodies, page metadata, or policy. | Implement a mock `CommentApi` first, then define a server adapter contract. |
-| Blocking | Host Supabase client and Nano Stores auth modules are absent from the extracted package. | Build currently fails and policy/session invalidation cannot be implemented as a reusable library feature. | Remove these imports from UI source and inject `CommentApi` plus `sessionKey`. |
+| Resolved | Host Supabase client and Nano Stores auth modules were extracted in refactor 3. | Production build passes and UI source is backend-agnostic. | Completed: `CommentApi` and session key are injected via `ThreadSpoolProvider`. |
 | High | Legacy payload lacks a stable identity ID. | Client-side ownership and discussion-author checks would be unreliable or impossible. | Have the server emit an authenticated identity pair; do not use display name or `user_name` as a substitute. |
 | High | Current API guards only verify key presence and contain a `total` versus `total_pages` validation mistake. | Invalid data may enter cache; the v2 nested model increases the impact of weak validation. | Implement strict field-level guards at the v2 boundary and correct legacy validation while it remains active. |
 | Medium | Edit windows are time-sensitive. | A control can remain visible after expiry without a scheduled rerender. | Add an expiry-aware affordance hook; server rejection remains the final authority. |
 | Medium | Provider support is extensible but only GitHub artwork exists. | Unknown authenticated providers would have no deliberate UI treatment. | Render the chosen generic authenticated indicator. |
-| Verification | The Vitest suite covers the current flat-model behavior, while the production build remains blocked by host-integration extraction failures. | Tests provide a regression signal for current behavior, but production packaging is not yet a valid completion gate. | Preserve and extend the deterministic mock-backed suite; complete strategic refactor 3 before starting the v2 read-model migration. |
+| Resolved | Strategic refactor 1 verification foundation and refactor 3 host integration extraction are complete. | Deterministic Vitest regression suite and `pnpm build` pass. | Completed: deterministic mock-backed suite covers current behavior and production build passes. |
 
 ## Validation plan
 
-Once the package is buildable, validation should cover:
+With the package buildable and covered by deterministic tests, validation covers:
 
 - Legacy adapter rejection of malformed payloads and correct mapping of valid
   payloads during migration.

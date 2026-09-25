@@ -45,7 +45,7 @@ full layer contract.
 | `pnpm build` | Run TypeScript project builds and produce the Vite library bundle. | Supported |
 | `pnpm test` | Run the deterministic Vitest regression suite. | Supported |
 | `pnpm test:watch` | Run Vitest in watch mode during test development. | Supported |
-| `pnpm exec eslint src` | Lint source files. | Available, but not yet a package script |
+| `pnpm exec eslint src` | Lint source files. | Available, but has 19 pre-existing lint errors and 2 warnings |
 
 There is no CI workflow yet. Do not claim CI verification until a workflow is
 added and executed.
@@ -60,12 +60,12 @@ The documentation under `docs/` is the repository-local source of truth:
   host-to-library seam.
 - [Decision 0001](docs/decisions/0001-comment-model-v2.md) records the approved
   domain-model direction.
-- [Strategic Refactor Roadmap](docs/roadmap/refactor-roadmap.md) describes the
-  staged extraction.
-- [Codebase Baseline](docs/research/codebase-baseline.md) records historical
+- [Package Extraction Plan](docs/plans/package-extraction/plan.md) describes the
+  staged extraction and active phases.
+- [Codebase Baseline](docs/research/2026/2026-09-23-codebase-baseline.md) records historical
   observations and known gaps.
 
-When documents conflict, use this order: decisions, architecture, roadmap,
+When documents conflict, use this order: decisions, architecture, plans,
 then research. Update the relevant documentation in the same pull request when
 a change alters a public API, architecture boundary, command, or roadmap state.
 

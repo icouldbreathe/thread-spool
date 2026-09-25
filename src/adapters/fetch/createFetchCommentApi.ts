@@ -132,7 +132,7 @@ export interface CreateFetchCommentApiOptions {
  * `/api/comments` REST route. Exists to keep the current backend behavior
  * measurable while `src/react` depends only on the `CommentApi` seam. See
  * docs/architecture/target-library.md ("Temporary adapter") and
- * docs/roadmap/refactor-roadmap.md (refactor 3).
+ * docs/plans/package-extraction/plan.md (phase 3).
  */
 export function createFetchCommentApi(
   options: CreateFetchCommentApiOptions = {}
