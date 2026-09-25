@@ -20,7 +20,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:summary": "vitest run --reporter=minimal",
+    "verify": "vitest run --reporter=minimal && tsc -b"
   },
   "peerDependencies": {
     "react": ">=18",
