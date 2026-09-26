@@ -1,0 +1,9 @@
+{
+  "yaml.schemas": {
+    "./docs/schema.json#/$defs/ArchitectureFrontmatter": "docs/architecture/**/*.md",
+    "./docs/schema.json#/$defs/DecisionFrontmatter": "docs/decisions/**/*.md",
+    "./docs/schema.json#/$defs/PlanFrontmatter": "docs/plans/**/plan.md",
+    "./docs/schema.json#/$defs/PhaseBriefFrontmatter": "docs/plans/**/phase-*.md",
+    "./docs/schema.json#/$defs/ResearchFrontmatter": "docs/research/**/*.md"
+  }
+}

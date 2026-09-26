@@ -1,0 +1,33 @@
+# See https://pre-commit.com for more information
+repos:
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 0.31.2
+    hooks:
+      - id: check-metaschema
+        name: Validate JSON Schema Metaschema
+        files: ^docs/schema\.json$
+      - id: check-jsonschema
+        name: Validate Architecture Docs
+        files: ^docs/architecture/.*\.md$
+        types: [markdown]
+        args: ["--schemafile", "docs/schema.json#/$defs/ArchitectureFrontmatter"]
+      - id: check-jsonschema
+        name: Validate Decision Docs
+        files: ^docs/decisions/.*\.md$
+        types: [markdown]
+        args: ["--schemafile", "docs/schema.json#/$defs/DecisionFrontmatter"]
+      - id: check-jsonschema
+        name: Validate Plan Docs
+        files: ^docs/plans/.*/plan\.md$
+        types: [markdown]
+        args: ["--schemafile", "docs/schema.json#/$defs/PlanFrontmatter"]
+      - id: check-jsonschema
+        name: Validate Phase Brief Docs
+        files: ^docs/plans/.*/phase-.*\.md$
+        types: [markdown]
+        args: ["--schemafile", "docs/schema.json#/$defs/PhaseBriefFrontmatter"]
+      - id: check-jsonschema
+        name: Validate Research Docs
+        files: ^docs/research/.*\.md$
+        types: [markdown]
+        args: ["--schemafile", "docs/schema.json#/$defs/ResearchFrontmatter"]

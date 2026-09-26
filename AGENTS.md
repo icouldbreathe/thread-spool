@@ -8,6 +8,8 @@
 3. Resolve documentation conflicts before implementing behavior. Authority is:
    `docs/decisions/` > `docs/architecture/` > `docs/plans/` >
    `docs/research/`.
+4. Any changes to documentation must adhere to the frontmatter schema in
+   `docs/schema.json` and maintain valid relative Markdown links.
 
 ## Current baseline
 
@@ -19,7 +21,7 @@
   measurable until refactor 4 (v2 read model).
 - `pnpm test` runs the current deterministic Vitest regression suite.
 - `pnpm exec eslint src` currently has 19 pre-existing errors and 2 warnings (primarily `@typescript-eslint/no-explicit-any` and React hooks rules); distinguish these from new failures introduced by changes.
-- No CI workflow or enforced required check exists in this repository.
+- A GitHub Actions documentation validation workflow (`.github/workflows/docs-lint.yml`) verifies documentation frontmatter on push and pull requests touching `docs/` and verifies relative link integrity via Lychee. No code build/test CI workflow is configured yet.
 - Do not claim build, lint, test, or CI success unless you executed the exact
   command and report its result.
 

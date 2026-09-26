@@ -37,7 +37,7 @@ the boundaries in the architecture documents; it does not redefine them.
 
 ## Purpose and scope
 
-This document translates the approved [Comment Model v2](../decisions/0001-comment-model-v2.md)
+This document translates the approved [Comment Model v2](../../decisions/0001-comment-model-v2.md)
 into implementation work for the current
 repository. It describes the existing architecture, the required changes, and
 the dependencies that must be resolved before v2 can be implemented safely.
@@ -192,7 +192,7 @@ sign-in, sign-out, or session refresh.
 ### Host integration
 
 Implement the `CommentApi`, provider props, session behavior, and first-page
-reply bulk-read operation from the [Integration Contract](../architecture/integration-contract.md).
+reply bulk-read operation from the [Integration Contract](../../architecture/integration-contract.md).
 
 `CommentSection` must accept `discussionId` and optional
 `discussionAuthorIdentity`. The API adapter owns authentication tokens and
