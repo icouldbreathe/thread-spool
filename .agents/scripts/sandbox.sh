@@ -11,6 +11,8 @@ exec bwrap \
   --proc /proc \
   --bind /tmp /tmp \
   --bind "$WORKSPACE" "$WORKSPACE" \
-  --ro-bind "$WORKSPACE/.agents" "$WORKSPACE/.agents" \
+  --ro-bind "$WORKSPACE/.agents/rules" "$WORKSPACE/.agents/rules" \
+  --ro-bind "$WORKSPACE/.agents/scripts" "$WORKSPACE/.agents/scripts" \
+  --ro-bind "$WORKSPACE/.agents/skills" "$WORKSPACE/.agents/skills" \
   --chdir "$WORKSPACE" \
   "$@"

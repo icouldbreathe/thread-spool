@@ -22,7 +22,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:summary": "vitest run --reporter=minimal",
-    "verify": "vitest run --reporter=minimal && tsc -b"
+    "lint": "eslint src",
+    "verify": "vitest run --reporter=minimal && tsc -b && eslint src"
   },
   "peerDependencies": {
     "react": ">=18",

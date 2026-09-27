@@ -1,76 +1,47 @@
 # Thread Spool
 
-Thread Spool is a React library for rendering and managing threaded comment
-discussions. It is being extracted from a host application into a reusable,
-backend-agnostic package with an explicit host integration boundary.
+Thread Spool is a React library for rendering and managing threaded comment discussions. It provides an embeddable comment interface designed to be independent of specific backends, authentication providers, and application frameworks.
 
-## Project status
+> **Note**: Thread Spool is currently in active pre-release development. Public APIs and package boundaries may change prior to a stable 1.0 release.
 
-This package is in an active pre-release refactor. Strategic refactors 1–3
-are complete: the package now depends only on an injected `CommentApi`,
-session, and sign-in seam (see
-[docs/architecture/target-library.md](docs/architecture/target-library.md)
-and [docs/architecture/integration-contract.md](docs/architecture/integration-contract.md)).
-There are no Supabase or Nano Stores imports anywhere in `src/core/` or
-`src/react/`; a temporary `src/adapters/fetch/` adapter targets the legacy
-`/api/comments` route so existing backend behavior stays measurable until the
-v2 read model (refactor 4) lands. `pnpm build` passes.
+## Overview
 
-Before making a change, read [AGENTS.md](AGENTS.md). It contains the
-project-specific operating rules for people and coding agents.
+Thread Spool separates comment presentation from data fetching and backend mechanics:
 
-## Repository layout
+- **Host Agnostic**: Backends integrate through a typed `CommentApi` contract. The library makes no assumptions about database schemas, API routes, or auth systems.
+- **Layer Separation**: Pure domain types and validation (`src/core/`) remain framework-neutral, while React client logic (`src/react/client/`) and presentation components (`src/react/ui/`) remain decoupled.
+- **Threaded Discussions**: Supports hierarchical threads, pagination, batch reply fetching, and optimistic UI affordances.
 
-```text
-src/core/          Domain types, validation, defaults, and error types
-src/adapters/fetch/ Temporary CommentApi adapter for the legacy /api/comments route
-src/react/         CommentSection composition root
-src/react/client/   Contexts, hooks, query keys, mutations, and reply batching
-src/react/ui/       Components, forms, layout utilities, and CSS
-docs/              Versioned architecture, decisions, roadmap, and research
-.github/           Copilot instructions and future CI workflows
+## Installation
+
+```bash
+pnpm add @icouldbreathe/thread-spool
 ```
 
-`src/react/ui/` consumes `src/react/client/` contexts and hooks; it does not
-call `CommentApi`/TanStack Query directly. See
-[Target Library Architecture](docs/architecture/target-library.md) for the
-full layer contract.
+## Basic Usage
 
-## Commands
+Wrap your application or comment view with `ThreadSpoolProvider`, supplying your `CommentApi` implementation and session details:
 
-| Command | Purpose | Current status |
-| --- | --- | --- |
-| `pnpm install --frozen-lockfile` | Install the locked dependency graph. | Supported |
-| `pnpm dev` | Start the local interactive playground dev server. | Supported |
-| `pnpm build` | Run TypeScript project builds and produce the Vite library bundle. | Supported |
-| `pnpm test` | Run the deterministic Vitest regression suite. | Supported |
-| `pnpm test:watch` | Run Vitest in watch mode during test development. | Supported |
-| `pnpm exec eslint src` | Lint source files. | Available, but has 19 pre-existing lint errors and 2 warnings |
+```tsx
+import { ThreadSpoolProvider, CommentSection } from "@icouldbreathe/thread-spool";
+import { api } from "./myCommentApi";
 
-There is no CI workflow yet. Do not claim CI verification until a workflow is
-added and executed.
+export function Comments({ discussionId, currentUser }: { discussionId: string; currentUser?: User }) {
+  return (
+    <ThreadSpoolProvider
+      api={api}
+      sessionKey={currentUser?.id ?? null}
+      config={{ allowAnonymous: true }}
+    >
+      <CommentSection postId={discussionId} />
+    </ThreadSpoolProvider>
+  );
+}
+```
 
-## Documentation
+## Documentation & Contribution
 
-The documentation under `docs/` is the repository-local source of truth:
-
-- [Target Library Architecture](docs/architecture/target-library.md) defines
-  package boundaries.
-- [Integration Contract](docs/architecture/integration-contract.md) defines the
-  host-to-library seam.
-- [Decision 0001](docs/decisions/0001-comment-model-v2.md) records the approved
-  domain-model direction.
-- [Package Extraction Plan](docs/plans/package-extraction/plan.md) describes the
-  staged extraction and active phases.
-- [Codebase Baseline](docs/research/2026/2026-09-23-codebase-baseline.md) records historical
-  observations and known gaps.
-
-When documents conflict, use this order: decisions, architecture, plans,
-then research. Update the relevant documentation in the same pull request when
-a change alters a public API, architecture boundary, command, or roadmap state.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow. Changes
-to package boundaries or host integration must preserve the documented
-separation between package-owned UI and host-owned backend/authentication code.
+- [DEVELOPMENT.md](DEVELOPMENT.md): Setup instructions, toolchain requirements, and verified scripts.
+- [CONTRIBUTING.md](CONTRIBUTING.md): Contribution guidelines, coding standards, and pull request checklist.
+- [docs/](docs/): Architectural specifications, decision records, and technical documentation.
+- [AGENTS.md](AGENTS.md): Operating instructions and boundary rules for coding agents.

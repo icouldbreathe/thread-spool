@@ -1,6 +1,6 @@
 # Documentation Frontmatter Schema
 
-All documentation files in `docs/` (except `README.md` and schema files) must begin with a YAML frontmatter block enclosed by `---`.
+All documentation files located in `docs/architecture/`, `docs/decisions/`, `docs/plans/`, and `docs/research/` must begin with a YAML frontmatter block enclosed by `---`.
 
 The authoritative, machine-readable schema definition is defined in [**`docs/schema.json`**](schema.json) adhering to the [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12/schema) standard. This document provides the human and agent reference for field definitions, directory mappings, lifecycle semantics, and editor integrations.
 
