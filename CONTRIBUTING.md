@@ -1,44 +1,41 @@
 # Contributing to Thread Spool
 
-## Before you start
+Thank you for contributing to Thread Spool! This guide outlines the development workflow, coding standards, documentation hierarchy, and pull request expectations.
 
-Read [AGENTS.md](AGENTS.md) and the relevant document under `docs/`. Thread
-Spool is pre-release and is undergoing a staged extraction from a host
-application, so source changes must preserve the approved package boundary.
+## Development Setup
 
-## Workflow
+For local prerequisites, dependency installation, and verified build, test, and lint commands, see [DEVELOPMENT.md](DEVELOPMENT.md).
 
-1. Choose a change that fits the current scope in
-   [docs/plans/package-extraction/plan.md](docs/plans/package-extraction/plan.md).
-2. Read the controlling decision or architecture document before changing
-   public types, integration seams, or package layering.
-3. Make the smallest coherent change.
-4. Run the relevant command from the table below.
-5. Update docs in the same change when behavior, commands, or architecture
-   changes.
+## Contribution Workflow
 
-| Command | Use |
-| --- | --- |
-| `pnpm install --frozen-lockfile` | Install exact locked dependencies. |
-| `pnpm build` | Type-check and produce the library bundle. |
-| `pnpm test` | Run the deterministic Vitest regression suite. |
-| `pnpm exec eslint src` | Lint source files (19 pre-existing errors, 2 warnings). |
+1. **Consult Authority Documents**: Review the controlling decision or architecture document under `docs/` before altering package boundaries, public APIs, or integration contracts.
+2. **Active Plans**: If your contribution relates to a planned initiative, ensure changes align with the relevant roadmap in `docs/plans/`.
+3. **Focused Changes**: Make the smallest coherent change necessary to accomplish the task.
+4. **Verify Locally**: Run verification commands (`pnpm test`, `pnpm build`, `pnpm verify`) as outlined in [DEVELOPMENT.md](DEVELOPMENT.md).
+5. **Keep Docs in Sync**: Update documentation in the same pull request whenever public APIs, architecture boundaries, or behaviors change.
 
-## Known baseline
+## Coding Standards
 
-`pnpm build` and `pnpm test` pass as of refactor phase 3. `pnpm exec eslint src`
-has 19 pre-existing errors and 2 warnings. No CI workflow exists yet; do not
-claim CI success until a workflow is added.
+- **Type Safety**: Preserve strict TypeScript safety. Avoid `any` and unchecked type assertions at package, adapter, or transport boundaries.
+- **Clean Changes**: Never commit secrets, tokens, local environment files (`.env`), production data, or generated build directories.
+- **Approved APIs**: Do not introduce compatibility shims for unapproved public APIs. Make intentional breaking changes only when permitted by an approved decision or plan.
 
-## Documentation rule
+## Documentation Authority
 
-Use the following authority order when documents disagree:
+When documentation files conflict, authority is prioritized in this order:
 
-1. `docs/decisions/`
-2. `docs/architecture/`
-3. `docs/plans/`
-4. `docs/research/`
+1. `docs/decisions/` (Approved architecture decision records override all others)
+2. `docs/architecture/` (Normative living contracts and boundaries)
+3. `docs/plans/` (Execution roadmaps and phase briefs)
+4. `docs/research/` (Historical observations and evidence; non-authoritative)
 
-Research records evidence; it cannot override approved decisions or normative
-architecture. If a conflict blocks work, resolve and document it before
-implementation.
+## Pull Request Checklist
+
+Before submitting a pull request, ensure your branch satisfies the following:
+
+- [ ] State the relevant decision, architecture contract, or roadmap item governing the change.
+- [ ] List all verification commands executed and report their exact outcomes.
+- [ ] Verify that new changes introduce no regressions or new lint errors.
+- [ ] Include documentation updates for any externally visible or architectural changes.
+- [ ] Ensure any newly added docs under `docs/` follow the frontmatter schema in [`docs/schema.md`](docs/schema.md) and contain valid relative links.
+- [ ] Confirm adherence to coding standards (no secrets, unchecked types, or unapproved API shims).

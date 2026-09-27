@@ -28,12 +28,7 @@ Research documents never override approved architecture contracts or decisions. 
 
 ## Frontmatter Schema
 
-All markdown files under `docs/` (excluding this README and `schema.md`) must begin with YAML frontmatter following the authoritative specification in [`schema.md`](schema.md).
+All markdown files located in `architecture/`, `decisions/`, `plans/`, and `research/` must begin with YAML frontmatter following the authoritative specification in [`schema.md`](schema.md).
 
-See [`schema.md`](schema.md) for allowed fields, TypeScript types, and enum values.
+See [`schema.md`](schema.md) for allowed fields, data types, and enum values.
 
----
-
-## Active Initiatives
-
-- **Host Package Extraction & Model v2 Refactor**: See [`plans/package-extraction/plan.md`](plans/package-extraction/plan.md) for current phase progress and completion gates.
