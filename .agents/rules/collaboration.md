@@ -25,3 +25,13 @@ trigger: always_on
   Do not run `pnpm build` or `pnpm test` for pure documentation, rule, or markdown edits
   where `git diff` or link verification is sufficient. Reserve builds and test suites
   for changes that touch executable source, types, or dependencies.
+- **Falsifiable verification**: A test, linter, or validation gate is not proven
+  just because it exits `0`. A passing check is meaningless if it passed vacuously
+  (e.g., zero files matched, assertions skipped, or errors swallowed). Ensure
+  every verification mechanism actually exercises the target code and has been
+  proven capable of failing when a defect exists.
+- **State verification basis**: Never claim a feature, tool, or integration
+  "works" or is "production-ready" unless you have directly executed the command
+  and verified the output. If an integration or configuration has not been directly
+  tested (e.g., in-editor LSP behavior, third-party hooks, unrun scripts),
+  explicitly label it as unverified and outline how to confirm it.
