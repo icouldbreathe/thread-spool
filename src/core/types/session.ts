@@ -3,7 +3,7 @@
  * authentication UI (authenticated / anonymous allowed / authentication
  * required) described in docs/architecture/target-library.md.
  *
- * This is a stage-3 interim shape. Strategic refactor 5 replaces it with a
+ * This is a stage-3 interim shape. Strategic refactor 4 replaces it with a
  * session-scoped `ViewerCommentPolicy` fetched through `CommentApi`, which
  * also supplies moderation capability and the server's edit window.
  */

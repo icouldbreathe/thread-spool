@@ -46,7 +46,3 @@ export interface UseCommentMutationsResult {
 ````
 
 Exposes 3 mutation handlers and submission state.
-
-```
-
-```

@@ -18,7 +18,7 @@ import SlideExpand from "./ui/components/SlideExpand";
 export interface CommentSectionProps {
   /**
    * The identifier for the discussion being rendered. Renamed to
-   * `discussionId` in strategic refactor 4/5 alongside the v2 model.
+   * `discussionId` in strategic refactor 4 alongside the v2 model.
    */
   postId: string;
 }

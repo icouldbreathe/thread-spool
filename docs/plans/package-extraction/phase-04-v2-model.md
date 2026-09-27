@@ -1,5 +1,5 @@
 ---
-title: Phase 4 & 5 - V2 Read Model and Policy
+title: Phase 4 - V2 Model and Policy Migration
 type: phase-brief
 initiative: package-extraction
 phase: 4
@@ -8,16 +8,16 @@ depends_on:
   - phase-03
 ---
 
-# Phase 4 & 5 Execution Brief: V2 Read Model and Policy
+# Phase 4 Execution Brief: V2 Model and Policy Migration
 
 ## Status
 
 Active / Planned execution. Strategic refactors 1 through 3 are complete; this
-brief governs phases 4 and 5.
+brief governs phase 4.
 
 ## Authority
 
-This is the execution brief for phases 4 and 5. It implements
+This is the execution brief for phase 4. It implements
 the approved [Comment Model v2](../../decisions/0001-comment-model-v2.md) within
 the boundaries in the architecture documents; it does not redefine them.
 
@@ -266,17 +266,17 @@ layer is required.
 
 ## Strategic placement
 
-This analysis governs phases 4 and 5 of the
+This analysis governs phase 4 of the
 [Package Extraction Plan](plan.md).
-They begin only after the verification foundation, client/UI seam, and host
+It begins only after the verification foundation, client/UI seam, and host
 integration extraction are complete.
 
-1. **Read-model migration (refactor 4).** Add strict v2 types and transport
+1. **Read-model migration.** Add strict v2 types and transport
    guards; export `CommentApi`; convert query hooks, reply batching, list
    rendering, navigation, cards, and author rendering to
    `CommentView`/`CommentPage`. Keep the mock implementation until a
    conforming server adapter exists.
-2. **Policy and action migration (refactor 5).** Add policy refresh,
+2. **Policy and action migration.** Add policy refresh,
    affordance expiry handling, discussion-author matching, and
    `CommentDraft`-based actions. Preserve invalidation/refetch mutations and
    one-level replies.
