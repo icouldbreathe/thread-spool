@@ -1,64 +1,75 @@
 # Documentation Frontmatter Schema
 
-All documentation files in `docs/` (except `README.md` and this file) must begin with a YAML frontmatter block enclosed by `---`.
+All documentation files in `docs/` (except `README.md` and schema files) must begin with a YAML frontmatter block enclosed by `---`.
 
-This document specifies the authoritative schema, field types, and allowed enum values for document metadata.
+The authoritative, machine-readable schema definition is defined in [**`docs/schema.json`**](schema.json) adhering to the [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12/schema) standard. This document provides the human and agent reference for field definitions, directory mappings, lifecycle semantics, and editor integrations.
 
 ---
 
-## 1. Type Definitions
+## 1. Document Types and Schemas
 
-```typescript
-// Base schema present on all documentation files
-interface BaseDocFrontmatter {
-  title: string;
-  type: "architecture" | "decision" | "plan" | "phase-brief" | "research";
-}
+All documents require a base set of fields:
+- `title` (`string`): Human-readable document title.
+- `type` (`string`): Discriminator matching one of the five document classifications.
 
-// 1. docs/architecture/*.md
-interface ArchitectureFrontmatter extends BaseDocFrontmatter {
-  type: "architecture";
-  status: "target" | "current" | "superseded";
-  updated: string; // ISO date: YYYY-MM-DD
-}
+### 1.1 Architecture (`type: architecture`)
+Living specifications governing package boundaries, API layers, and system interfaces. Located in `docs/architecture/`.
 
-// 2. docs/decisions/*.md
-interface DecisionFrontmatter extends BaseDocFrontmatter {
-  type: "decision";
-  id: string; // e.g. "ADR-0001"
-  status: "proposed" | "approved" | "superseded" | "rejected";
-  date: string; // ISO date: YYYY-MM-DD
-  supersedes?: string | null;
-  superseded_by?: string | null;
-}
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `title` | `string` | Yes | Specification title |
+| `type` | `"architecture"` | Yes | Fixed discriminator |
+| `status` | `"target"` \| `"current"` \| `"superseded"` | Yes | Architectural status |
+| `updated` | `string` (`YYYY-MM-DD`) | Yes | ISO date of last modification |
 
-// 3. docs/plans/<initiative>/plan.md
-interface PlanFrontmatter extends BaseDocFrontmatter {
-  type: "plan";
-  initiative: string; // kebab-case slug, e.g. "package-extraction"
-  status: "draft" | "in-progress" | "completed" | "cancelled";
-  active_phase: number | null;
-  total_phases: number;
-  issue?: number | string | null; // e.g. 12 or "#12"
-}
+### 1.2 Decision (`type: decision`)
+Architectural Decision Records (ADRs). Immutable once approved. Located in `docs/decisions/`.
 
-// 4. docs/plans/<initiative>/phase-<N>-<topic>.md
-interface PhaseBriefFrontmatter extends BaseDocFrontmatter {
-  type: "phase-brief";
-  initiative: string; // kebab-case slug, e.g. "package-extraction"
-  phase: number;
-  status: "draft" | "planned" | "in-progress" | "completed";
-  depends_on?: string[]; // e.g. ["phase-03"]
-}
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `title` | `string` | Yes | Decision title |
+| `type` | `"decision"` | Yes | Fixed discriminator |
+| `id` | `string` (regex: `^ADR-[0-9]{4}$`) | Yes | Canonical ADR identifier (e.g. `ADR-0001`) |
+| `status` | `"proposed"` \| `"approved"` \| `"superseded"` \| `"rejected"` | Yes | Decision lifecycle state |
+| `date` | `string` (`YYYY-MM-DD`) | Yes | ISO date of record |
+| `supersedes` | `string` \| `null` | No | Identifier of superseded ADR, if any |
+| `superseded_by` | `string` \| `null` | No | Identifier of superseding ADR, if any |
 
-// 5. docs/research/YYYY/YYYY-MM-DD-<topic>.md
-interface ResearchFrontmatter extends BaseDocFrontmatter {
-  type: "research";
-  date: string; // ISO date: YYYY-MM-DD
-  status: "frozen" | "active";
-  context: string; // e.g. "Pre-extraction baseline audit"
-}
-```
+### 1.3 Plan (`type: plan`)
+High-level execution plans governing multi-phase initiatives. Located in `docs/plans/<initiative>/plan.md`.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `title` | `string` | Yes | Initiative title |
+| `type` | `"plan"` | Yes | Fixed discriminator |
+| `initiative` | `string` (kebab-case) | Yes | Initiative identifier slug |
+| `status` | `"draft"` \| `"in-progress"` \| `"completed"` \| `"cancelled"` | Yes | Plan execution state |
+| `active_phase` | `integer` \| `null` | Yes | 1-based index of active phase, or `null` |
+| `total_phases` | `integer` (>= 1) | Yes | Total count of planned phases |
+| `issue` | `string` \| `integer` \| `null` | No | Associated tracking issue, if any |
+
+### 1.4 Phase Brief (`type: phase-brief`)
+Execution briefs governing individual phases within an initiative. Located in `docs/plans/<initiative>/phase-<N>-<topic>.md`.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `title` | `string` | Yes | Phase brief title |
+| `type` | `"phase-brief"` | Yes | Fixed discriminator |
+| `initiative` | `string` (kebab-case) | Yes | Initiative identifier slug matching parent plan |
+| `phase` | `integer` (>= 1) | Yes | 1-based index of this phase |
+| `status` | `"draft"` \| `"planned"` \| `"in-progress"` \| `"completed"` | Yes | Phase execution state |
+| `depends_on` | `string[]` | No | Array of prerequisite phase slugs |
+
+### 1.5 Research (`type: research`)
+Chronological research notes, benchmarks, and baseline audits. Located in `docs/research/<YYYY>/`.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `title` | `string` | Yes | Research note title |
+| `type` | `"research"` | Yes | Fixed discriminator |
+| `date` | `string` (`YYYY-MM-DD`) | Yes | ISO date of research snapshot |
+| `status` | `"frozen"` \| `"active"` | Yes | `frozen` indicates an immutable historical baseline |
+| `context` | `string` | Yes | Rationale or context for the investigation |
 
 ---
 
@@ -92,3 +103,24 @@ interface ResearchFrontmatter extends BaseDocFrontmatter {
 4. **Research (`type: research`)**:
    - Organized strictly by year: `docs/research/YYYY/YYYY-MM-DD-<slug>.md`.
    - `status: frozen`: Historical discovery data that is never updated.
+
+---
+
+## 4. Contract Specification & Verification
+
+The authoritative, machine-readable schema definition is defined in [`schema.json`](schema.json) adhering to the [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12/schema) standard.
+
+### 4.1 Schema Definition (`schema.json`)
+
+The schema defines individual sub-schemas for each document category via JSON Pointers:
+- Architecture specifications: `#/$defs/ArchitectureFrontmatter`
+- Architectural decisions (ADRs): `#/$defs/DecisionFrontmatter`
+- Initiatives and plans: `#/$defs/PlanFrontmatter`
+- Phase execution briefs: `#/$defs/PhaseBriefFrontmatter`
+- Chronological research: `#/$defs/ResearchFrontmatter`
+
+Any automated or agentic modification of documentation must adhere to these definitions.
+
+### 4.2 CI Link Verification (`lychee`)
+
+To prevent documentation rot and ensure valid cross-referencing, [**`lychee`**](https://github.com/lycheeverse/lychee) runs in CI (`.github/workflows/docs-lint.yml`) on every pull request to verify that all relative and external Markdown links resolve without broken links.
