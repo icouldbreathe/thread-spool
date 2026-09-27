@@ -35,3 +35,12 @@ trigger: always_on
   and verified the output. If an integration or configuration has not been directly
   tested (e.g., in-editor LSP behavior, third-party hooks, unrun scripts),
   explicitly label it as unverified and outline how to confirm it.
+- **Grounded tone and hygiene**: When creating or modifying repository files,
+  documentation, or user-facing artifacts, avoid AI tropes (decorative emojis,
+  promotional fluff, and robotic prompt jargon). Write clean, concise,
+  professional engineering prose appropriate for production software.
+- **Stateless agent instructions**: Keep root instructions and workspace rules
+  strictly stateless and timeless. Never hardcode transient or mutable state
+  (such as temporary error counts, active milestone numbers, or in-progress
+  task lists) into permanent rule files. Direct agents to discover current
+  baselines dynamically or read from dedicated tracking documents.
