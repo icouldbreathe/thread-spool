@@ -12,6 +12,13 @@ trigger: always_on
 - **Sandbox execution**: Always execute shell commands through `.agents/scripts/sandbox.sh`
   with `BypassSandbox: true` to guarantee kernel-level filesystem isolation and enable
   prefix-matched command approvals.
+- **Git push/fetch through the sandbox**: The sandbox's user namespace remapping causes SSH
+  to reject system-owned config files (`/etc/ssh/ssh_config.d/`) as having wrong ownership.
+  Always prefix `git push` and `git fetch` with `GIT_SSH_COMMAND="ssh -F ~/.ssh/config"` to
+  use the user-owned SSH config instead:
+  ```bash
+  .agents/scripts/sandbox.sh env GIT_SSH_COMMAND="ssh -F ~/.ssh/config" git push origin main
+  ```
 - **Subagent delegation criteria**: Delegate work to subagents when a task would
   otherwise overwhelm the main conversation context or benefits from isolation:
   - **Terminal output**: Run verbose or noisy commands (full test suites, linters,
