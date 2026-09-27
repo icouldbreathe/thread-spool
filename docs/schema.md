@@ -106,73 +106,21 @@ Chronological research notes, benchmarks, and baseline audits. Located in `docs/
 
 ---
 
-## 4. Editor & Tooling Integration
+## 4. Contract Specification & Verification
 
-Because [`schema.json`](schema.json) is standard JSON Schema Draft 2020-12, editors supporting the YAML Language Server (e.g. VS Code, JetBrains, Neovim) can provide automatic autocomplete, validation, and hover documentation inside Markdown frontmatter.
+The authoritative, machine-readable schema definition is defined in [`schema.json`](schema.json) adhering to the [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12/schema) standard.
 
-### 4.1 VS Code & LSP Configuration (`.vscode/settings.json`)
+### 4.1 Schema Definition (`schema.json`)
 
-To provide context-aware autocomplete and validate directory placement, individual folders map directly to their corresponding sub-schema definitions via JSON Pointers:
+The schema defines individual sub-schemas for each document category via JSON Pointers:
+- Architecture specifications: `#/$defs/ArchitectureFrontmatter`
+- Architectural decisions (ADRs): `#/$defs/DecisionFrontmatter`
+- Initiatives and plans: `#/$defs/PlanFrontmatter`
+- Phase execution briefs: `#/$defs/PhaseBriefFrontmatter`
+- Chronological research: `#/$defs/ResearchFrontmatter`
 
-```json
-{
-  "yaml.schemas": {
-    "./docs/schema.json#/$defs/ArchitectureFrontmatter": "docs/architecture/**/*.md",
-    "./docs/schema.json#/$defs/DecisionFrontmatter": "docs/decisions/**/*.md",
-    "./docs/schema.json#/$defs/PlanFrontmatter": "docs/plans/**/plan.md",
-    "./docs/schema.json#/$defs/PhaseBriefFrontmatter": "docs/plans/**/phase-*.md",
-    "./docs/schema.json#/$defs/ResearchFrontmatter": "docs/research/**/*.md"
-  }
-}
-```
+Any automated or agentic modification of documentation must adhere to these definitions.
 
-### 4.2 Git Hook & CI Validation (`pre-commit` & `lychee`)
+### 4.2 CI Link Verification (`lychee`)
 
-Automated validation is managed via standard [**`pre-commit`**](https://pre-commit.com/) using [**`check-jsonschema`**](https://github.com/python-jsonschema/check-jsonschema) defined in `.pre-commit-config.yaml`:
-
-```yaml
-repos:
-  - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: 0.31.2
-    hooks:
-      - id: check-metaschema
-        name: Validate JSON Schema Metaschema
-        files: ^docs/schema\.json$
-      - id: check-jsonschema
-        name: Validate Architecture Docs
-        files: ^docs/architecture/.*\.md$
-        types: [markdown]
-        args: ["--schemafile", "docs/schema.json#/$defs/ArchitectureFrontmatter"]
-      - id: check-jsonschema
-        name: Validate Decision Docs
-        files: ^docs/decisions/.*\.md$
-        types: [markdown]
-        args: ["--schemafile", "docs/schema.json#/$defs/DecisionFrontmatter"]
-      - id: check-jsonschema
-        name: Validate Plan Docs
-        files: ^docs/plans/[^/]+/plan\.md$
-        types: [markdown]
-        args: ["--schemafile", "docs/schema.json#/$defs/PlanFrontmatter"]
-      - id: check-jsonschema
-        name: Validate Phase Brief Docs
-        files: ^docs/plans/[^/]+/phase-.*\.md$
-        types: [markdown]
-        args: ["--schemafile", "docs/schema.json#/$defs/PhaseBriefFrontmatter"]
-      - id: check-jsonschema
-        name: Validate Research Docs
-        files: ^docs/research/.*\.md$
-        types: [markdown]
-        args: ["--schemafile", "docs/schema.json#/$defs/ResearchFrontmatter"]
-```
-
-To install the git hook locally:
-```bash
-pre-commit install
-```
-
-To run validation across all documents manually:
-```bash
-pre-commit run --all-files
-```
-
-In addition, [**`lychee`**](https://github.com/lycheeverse/lychee) runs in CI (`.github/workflows/docs-lint.yml`) on every pull request to verify that all internal cross-references and markdown links resolve without broken links.
+To prevent documentation rot and ensure valid cross-referencing, [**`lychee`**](https://github.com/lycheeverse/lychee) runs in CI (`.github/workflows/docs-lint.yml`) on every pull request to verify that all relative and external Markdown links resolve without broken links.
