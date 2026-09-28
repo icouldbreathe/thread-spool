@@ -24,19 +24,19 @@ authentication, and global-store modules that are absent from this repository.
 
 | Entry | Role | Evidence |
 |---|---|---|
-| `src/index.ts` | Package's sole public TypeScript export: `CommentSection`. | `src/index.ts` |
-| `src/CommentSection.tsx` | Root UI component; accepts `{ postId: string }`. | `src/CommentSection.tsx` |
+| `src/index.ts` | Package's sole public TypeScript export: `ThreadSpool`. | `src/index.ts` |
+| `src/ThreadSpool.tsx` | Root UI component; accepts `{ postId: string }`. | `src/ThreadSpool.tsx` |
 | `vite.config.ts` | Library build entry is `src/index.ts`; outputs ESM and UMD bundle names `thread-spool`. | `vite.config.ts` |
 | `package.json` | Publishes `dist/thread-spool.js`, `dist/thread-spool.umd.cjs`, declaration file, and `./style.css`. | `package.json` |
 | `src/AuthHandler.tsx` | Separate, unexported auth-session synchronization component; nothing in the public entry renders it. | `src/AuthHandler.tsx`, `src/index.ts` |
 
 There is no executable application bootstrap such as `main.tsx`; the host is
-expected to render `<CommentSection postId="..."/>`.
+expected to render `<ThreadSpool postId="..."/>`.
 
 ## 2. Component hierarchy
 
 ```text
-CommentSection
+ThreadSpool
 |- heading / collapse button
 |  |- InfoButton
 |  |  `- FloatingPortal tooltip
@@ -46,7 +46,7 @@ CommentSection
    `- ErrorBoundary                  (after mount)
       `- QueryProvider
          `- ReplyBatcherProvider
-            `- CommentSectionInner
+            `- ThreadSpoolInner
                `- CommentActionProvider
                   |- CommentForm
                   |  `- CommentFormProvider
@@ -71,7 +71,7 @@ CommentSection
                               `- Virtuoso when more than 10 replies
 ```
 
-Relevant files: `src/CommentSection.tsx`, `src/components/CommentList.tsx`,
+Relevant files: `src/ThreadSpool.tsx`, `src/components/CommentList.tsx`,
 `src/components/CommentThread.tsx`, `src/components/CommentCard.tsx`,
 `src/components/CommentReplies.tsx`, and `src/components/form/*.tsx`.
 
@@ -98,7 +98,7 @@ QueryProvider
 | `CommentActionProvider` | `postId`, active reply/edit state, highlighted comment ID, and mutation callbacks. | `CommentForm`, `CommentCard`, `CommentThread`, `CommentReplies`, `CommentEditForm`, `CommentInlineReplyForm`. |
 | `CommentFormProvider` | Composes comment-input state, auth state, submit mutation, and the form submit callback. | `CommentFormInput`. |
 
-Evidence: `src/CommentSection.tsx`, `src/context/QueryProvider.tsx`,
+Evidence: `src/ThreadSpool.tsx`, `src/context/QueryProvider.tsx`,
 `src/context/ReplyBatcherContext.tsx`, `src/context/CommentActionContext.tsx`,
 and `src/context/CommentFormContext.tsx`.
 
@@ -134,7 +134,7 @@ Evidence: `src/utils/api.ts`.
 | Edit | `PUT /api/comments` with `id`, trimmed `content_markdown`. | `useEditComment`. |
 | Delete | `DELETE /api/comments` with `id`. | `useEditComment`. |
 
-The response contract is `Comment`, `CommentApiResponse`, and
+The response contract is `Comment`, `ThreadSpoolAdapterResponse`, and
 `CommentsApiResponse`; comments include both markdown and backend-produced
 `content_html`. Evidence: `src/utils/types.ts`, `src/utils/api.ts`.
 
@@ -167,7 +167,7 @@ rendering/sanitization, pagination, and the authoritative edit/delete policy.
    Evidence: `src/components/CommentCard.tsx`, `src/utils/config.ts`.
 
 Important integration gap: `AuthHandler` is not exported or rendered by
-`CommentSection`; a consuming application must render it separately or
+`ThreadSpool`; a consuming application must render it separately or
 otherwise update `$user`. Evidence: `src/AuthHandler.tsx`, `src/index.ts`.
 
 ## 7. Global state
@@ -175,13 +175,13 @@ otherwise update `$user`. Evidence: `src/AuthHandler.tsx`, `src/index.ts`.
 | State | Storage | Scope |
 |---|---|---|
 | Authenticated user | External Nano Stores atom `$user`. | Application-global, provided by missing `@/stores/authStore`. |
-| Server comments and mutations | TanStack Query cache. | One `QueryClient` per mounted `CommentSection`, because the provider is inside the component. |
+| Server comments and mutations | TanStack Query cache. | One `QueryClient` per mounted `ThreadSpool`, because the provider is inside the component. |
 | Reply request queue / resolver maps | React refs in `ReplyBatcherProvider`. | Per comment-section instance. |
-| Current page, order, collapse status, active action, reply target, highlight | React state in `CommentSection` / `CommentSectionInner` / `CommentThread`. | Per mounted component/tree. |
+| Current page, order, collapse status, active action, reply target, highlight | React state in `ThreadSpool` / `ThreadSpoolInner` / `CommentThread`. | Per mounted component/tree. |
 | Form values and messages | Local React state. | Per form instance. |
 | Draft and post-login target | `localStorage` keys `commentDraft` and `redirectAfterLogin`. | Browser origin-wide; draft is not keyed by post or user. |
 
-Evidence: `src/CommentSection.tsx`, `src/context/ReplyBatcherContext.tsx`,
+Evidence: `src/ThreadSpool.tsx`, `src/context/ReplyBatcherContext.tsx`,
 `src/context/QueryProvider.tsx`, `src/hooks/useCommentInput.ts`,
 `src/hooks/useAuth.ts`, and `src/AuthHandler.tsx`.
 
@@ -196,16 +196,16 @@ Evidence: `src/CommentSection.tsx`, `src/context/ReplyBatcherContext.tsx`,
 - UI behavior uses `document`, `navigator.onLine`, `window.location.reload`,
   `scrollIntoView`, `requestAnimationFrame`, timers, `DOMException`, and
   browser `fetch`/`AbortController`. (`src/AuthHandler.tsx`,
-  `src/CommentSection.tsx`, `src/components/SlideExpand.tsx`,
+  `src/ThreadSpool.tsx`, `src/components/SlideExpand.tsx`,
   `src/components/CommentNav.tsx`, `src/hooks/useApiClient.ts`,
   `src/utils/errors.ts`)
 - `FloatingPortal`, `Virtuoso` with `useWindowScroll`, native focus/blur, and
   `inert` all require DOM-capable runtime behavior.
   (`src/components/InfoButton.tsx`, `src/components/CommentReplies.tsx`,
   `src/components/SlideExpand.tsx`)
-- `CommentSection` intentionally defers rendering providers and API-fetching
+- `ThreadSpool` intentionally defers rendering providers and API-fetching
   descendants until a client-side mount effect completes.
-  (`src/CommentSection.tsx`)
+  (`src/ThreadSpool.tsx`)
 
 ## 9. External dependencies
 
@@ -218,7 +218,7 @@ Evidence: `src/CommentSection.tsx`, `src/context/ReplyBatcherContext.tsx`,
 | `@nanostores/react` | Reads host `$user` atom. | `src/hooks/useAuth.ts`, `src/hooks/useCommentInput.ts`, `src/components/CommentCard.tsx`, `src/components/form/CommentInlineReplyForm.tsx` |
 | `@floating-ui/react` | Information tooltip positioning and interactions. | `src/components/InfoButton.tsx` |
 | `react-virtuoso` | Lazily loaded reply virtualization after 10 replies. | `src/components/CommentReplies.tsx` |
-| `react-error-boundary` | Top-level comments UI error boundary. | `src/CommentSection.tsx` |
+| `react-error-boundary` | Top-level comments UI error boundary. | `src/ThreadSpool.tsx` |
 
 Build/tooling dependencies are Vite, React Vite plugin, TypeScript, ESLint,
 and dependency-cruiser. Evidence: `package.json`, `vite.config.ts`,
@@ -278,7 +278,7 @@ user store.
 
 Include:
 
-- Public `<CommentSection>` and all presentational components.
+- Public `<ThreadSpool>` and all presentational components.
 - `Comment`, API response, configuration, error, validation, layout, and time
   types/utilities.
 - Local interaction state, comment/reply query keys, reply batching, editing
@@ -288,7 +288,7 @@ Include:
 - The local icons and `InfoButton`; they are currently in `src/components`
   despite alias imports.
 
-Sources: `src/CommentSection.tsx`, `src/components/**`, `src/context/**`,
+Sources: `src/ThreadSpool.tsx`, `src/components/**`, `src/context/**`,
 `src/hooks/useCommentsQuery.ts`, `src/hooks/useSubmitComment.ts`,
 `src/hooks/useEditComment.ts`, `src/utils/**`.
 
@@ -308,7 +308,7 @@ type ThreadSpoolConfig = {
   adminUsernames: readonly string[];
 };
 
-type CommentApi = {
+type ThreadSpoolAdapter = {
   listTopLevel(args: {
     postId: string;
     order: "asc" | "desc";
@@ -329,8 +329,8 @@ type CommentApi = {
     content: string;
     displayName: string;
     parentId?: string | null;
-  }): Promise<CommentApiResponse>;
-  update(args: { id: string; content: string }): Promise<CommentApiResponse>;
+  }): Promise<ThreadSpoolAdapterResponse>;
+  update(args: { id: string; content: string }): Promise<ThreadSpoolAdapterResponse>;
   remove(args: { id: string }): Promise<void>;
 };
 

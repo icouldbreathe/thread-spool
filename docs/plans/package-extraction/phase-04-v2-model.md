@@ -47,14 +47,14 @@ remains the authoritative model contract.
 
 ## Implementation decisions
 
-- `CommentSection` is breaking before publication: rename `postId` to
+- `ThreadSpool` is breaking before publication: rename `postId` to
   `discussionId` and do not retain a compatibility prop.
-- The host supplies a small `CommentApi`, a `sessionKey` that changes whenever
+- The host supplies a small `ThreadSpoolAdapter`, a `sessionKey` that changes whenever
   its session changes, and an optional `onSignIn` callback. The API adapter
   owns tokens and backend-specific auth; the React package does not require a
   general `AuthAdapter`.
 - The refactor separates `src/react/client/` from `src/react/ui/` internally.
-  The client layer owns `CommentApi` access, React Query, pagination,
+  The client layer owns `ThreadSpoolAdapter` access, React Query, pagination,
   mutations, and policy refresh; the UI layer renders client state through
   focused contexts and hooks. V2 remains one published package.
 - `allowAnonymous` remains a required host UI configuration value. The server
@@ -69,7 +69,7 @@ remains the authoritative model contract.
   bulk-read capability that prevents N+1 reply requests when multiple threads
   load together.
 - Exact REST routes and DTO field names remain private to an adapter. The
-  initial implementation may use a mock `CommentApi` until a server contract
+  initial implementation may use a mock `ThreadSpoolAdapter` until a server contract
   is available.
 - Test infrastructure is refactor 1 in the strategic roadmap. The v2 read and
   action migrations do not begin until mock-backed regression coverage exists.
@@ -105,7 +105,7 @@ identity data.
 The current component hierarchy is:
 
 ```text
-CommentSection
+ThreadSpool
   ThreadSpoolProvider
   QueryProvider
   ReplyBatcherProvider
@@ -138,6 +138,7 @@ Authentication is directly coupled to `@/lib/supabaseClient` and
 | Discussion-author badge | Server emits legacy `is_author`. | Host passes optional `DiscussionAuthorIdentity`; client compares stable identities. |
 | Viewer permissions | Client compares a Supabase username and config allowlist for every card. | Fetch one `ViewerCommentPolicy` per session, then derive affordances from policy and each `Comment`. |
 | Pagination | Numeric `page`, `total_pages`, and numbered navigation. | Retain page-number pagination with camelCase `CommentPage` metadata. |
+| Sort field | `ThreadSpoolAdapter.list` uses `sortOrder: "asc" \| "desc"`. | Rename to `sortBy: "newest" \| "oldest" \| (string & {})` to accommodate future server-computed modes without a further breaking change. |
 | Mutation updates | Submission and edit mutations invalidate or refetch queries after succeeding. | Retain invalidation/refetch until optimistic updates solve a demonstrated UX need. |
 | Transport | Legacy snake_case response and request fields are used throughout hooks. | Isolate legacy transport in an adapter, then consume v2 request/response types at every React boundary. |
 
@@ -186,15 +187,15 @@ not be retained as an authorization or affordance source.
 
 The policy must be invalidated when the host `sessionKey` changes. Existing
 `AuthHandler` updates a Nano Stores atom, but it is not rendered by
-`CommentSection`; the host must instead pass a session key that changes on
+`ThreadSpool`; the host must instead pass a session key that changes on
 sign-in, sign-out, or session refresh.
 
 ### Host integration
 
-Implement the `CommentApi`, provider props, session behavior, and first-page
+Implement the `ThreadSpoolAdapter`, provider props, session behavior, and first-page
 reply bulk-read operation from the [Integration Contract](../../architecture/integration-contract.md).
 
-`CommentSection` must accept `discussionId` and optional
+`ThreadSpool` must accept `discussionId` and optional
 `discussionAuthorIdentity`. The API adapter owns authentication tokens and
 backend-specific session types; the React package uses `sessionKey` solely to
 refresh viewer policy. `discussionAuthorIdentity` must use the same stable
@@ -208,26 +209,27 @@ other than any explicitly bundled treatment. A host icon registry is deferred.
 | File or area | Required change |
 |---|---|
 | `src/core/types/comment.ts` | Replace the flat interface with the complete v2 entity, author union, identity, body, MIME, timestamps, `CommentView`, page-number `CommentPage`, `CommentDraft`, `ViewerCommentPolicy`, `CommentAffordances`, and `DiscussionAuthorIdentity` types. Splitting these into focused files is preferable if it keeps entity, view, policy, and draft concerns separate. |
-| `src/core/types/api.ts` | Replace legacy-shaped `CommentsApiResponse`/`CommentApiResponse` with v2 page and mutation transport contracts, or move transport types beside the API adapter. Translate legacy `total_pages` to camelCase `totalPages` at the boundary. |
-| `src/core/types/index.ts`, `src/index.ts` | Export the public v2 types deliberately. The current root entry exports only `CommentSection` and `ThreadSpoolConfig`; host users need at least `DiscussionAuthorIdentity` to pass the new prop and may need adapter/policy integration types. |
-| `src/react/client/` | Introduce the client-layer boundary. It owns the `CommentApi` context, query-key helpers, React Query hooks, mutations, session-key policy refresh, and query invalidation. It must not import UI components or host-specific transport/auth modules. |
-| `src/react/ui/` | Move `CommentSection`, cards, lists, navigation, forms, layout utilities, and CSS here. It consumes client-layer hooks and contexts; it must not call `CommentApi` or TanStack Query directly. |
+| `src/core/types/api.ts` | Replace legacy-shaped `CommentsApiResponse`/`ThreadSpoolAdapterResponse` with v2 page and mutation transport contracts, or move transport types beside the API adapter. Translate legacy `total_pages` to camelCase `totalPages` at the boundary. |
+| `src/core/types/index.ts`, `src/index.ts` | Export the public v2 types deliberately. The current root entry exports only `ThreadSpool` and `ThreadSpoolConfig`; host users need at least `DiscussionAuthorIdentity` to pass the new prop and may need adapter/policy integration types. |
+| `src/react/client/` | Introduce the client-layer boundary. It owns the `ThreadSpoolAdapter` context, query-key helpers, React Query hooks, mutations, session-key policy refresh, and query invalidation. It must not import UI components or host-specific transport/auth modules. |
+| `src/react/ui/` | Move `ThreadSpool`, cards, lists, navigation, forms, layout utilities, and CSS here. It consumes client-layer hooks and contexts; it must not call `ThreadSpoolAdapter` or TanStack Query directly. |
 | `src/adapters/fetch/` | Move the legacy `/api/comments` client here as a temporary adapter. Separate legacy payload guards, legacy-to-v2 conversion, and v2 payload guards. The adapter cannot create a conforming authenticated identity without a server-supplied stable ID. |
+| `src/core/errors.ts` → `src/adapters/fetch/` | Move `handleFetchError` out of `src/core/` into the fetch adapter. It uses `navigator.onLine` (a DOM API), which violates the core-layer boundary. `handleHttpError` is pure logic and stays in `src/core/errors.ts`. |
 | `src/react/client/useCommentsQuery.ts` | Return `CommentPage` containing `CommentView[]` rather than bare `Comment[]`. Retain numeric page parameters and use `page`/`totalPages` to determine reply continuation. |
-| `src/react/client/ReplyBatcherContext.tsx` | Move the existing 50 ms first-page reply batcher into the client layer. It calls `CommentApi.listFirstRepliesBatch` and preserves one `CommentPage` per requested parent. |
+| `src/react/client/ReplyBatcherContext.tsx` | Move the existing 50 ms first-page reply batcher into the client layer. It calls `ThreadSpoolAdapter.listFirstRepliesBatch` and preserves one `CommentPage` per requested parent. |
 | `src/react/client/useSubmitComment.ts` | Accept a `CommentDraft`; keep guest email/authentication inputs outside the draft. On success, invalidate the relevant root or reply query family and the roots when a parent reply count changes. |
 | `src/react/client/useEditComment.ts` | Operate on `CommentView` cache entries and v2 body source input. Invalidate the correct page-query families after edit or delete; refetch roots when a reply count changes. |
 | New `src/react/client/useViewerCommentPolicy` hook/provider | Fetch and cache policy once per session. Its query key must include the host-provided `sessionKey`, while comment query keys remain viewer-independent. |
 | New affordance utility/hook | Implement `getCommentAffordances` as a pure utility and a hook that causes cards to rerender when their owner edit window expires. Invalid timestamps must fail closed for owner-window actions. |
-| `src/react/CommentSection.tsx` | Rename and propagate `postId` to `discussionId`, accept `discussionAuthorIdentity`, and add policy/session integration through the provider. Retain page state and update action callbacks to receive `CommentView` where needed. |
+| `src/react/ThreadSpool.tsx` | Rename and propagate `postId` to `discussionId`, accept `discussionAuthorIdentity`, and add policy/session integration through the provider. Retain page state and update action callbacks to receive `CommentView` where needed. |
 | `src/react/context/CommentActionContext.tsx` | Rename `postId`; revise success callbacks to accept `CommentView` where needed. Preserve page-navigation state where action completion needs to select a page. Remove unused `replyTo` state if the reply form continues to be local to each card. |
-| `src/react/context/ThreadSpoolContext.tsx`, `src/core/types/config.ts`, `src/core/defaults.ts` | Remove `adminUsernames` and `editWindowMinutes`; authority and edit-window duration now arrive in `ViewerCommentPolicy`. Retain `allowAnonymous` as a host UI decision plus UI-only limits and page-size settings. |
+| `src/react/context/ThreadSpoolContext.tsx`, `src/core/types/config.ts`, `src/core/defaults.ts` | Remove `adminUsernames` and `editWindowMinutes`; authority and edit-window duration now arrive in `ViewerCommentPolicy`. Add `inputMimeType?: CommentMimeType` (default `"text/markdown"`) so plain-text backends can configure the draft MIME type without adapter workarounds. Retain `allowAnonymous` as a host UI decision plus UI-only limits and page-size settings. |
 | `src/react/components/CommentList.tsx`, `CommentNav.tsx` | Retain numbered pagination and page-jump navigation, using `CommentPage.page` and `CommentPage.totalPages`. Update list items to consume `CommentView`. |
 | `src/react/components/CommentThread.tsx`, `CommentReplies.tsx` | Change props from `Comment` to `CommentView`; use `view.directReplyCount` and `view.comment.id`. Replies retain numeric page continuation. Remove unsafe casts in the virtualized reply renderer. |
 | `src/react/components/CommentCard.tsx` | Render nested body, timestamps, and author fields. Replace host Nano Stores ownership/admin logic with derived affordances from `ViewerCommentPolicy`. Compute the discussion-author badge from the passed identity. Render provider links only from `identity.profileUrl`; render a generic authenticated indicator for unregistered providers. |
 | `src/react/components/form/CommentEditForm.tsx` | Read and compare `view.comment.body.source.value`; receive edit/delete affordances separately so Delete is not implicitly tied to Edit. Submit a v2 body update. |
 | `src/react/components/form/CommentForm.tsx`, `CommentInlineReplyForm.tsx`, `useCommentInput.ts`, `CommentFormContext.tsx` | Build `CommentDraft` at submit time. Keep email and OTP state outside that draft. Use the optional host `onSignIn` callback when authentication is required. |
-| `src/react/hooks/useAuth.ts`, `AuthHandler.tsx`, `useApiClient.ts`, host alias imports | These are existing extraction dependencies, not v2 domain models. Remove them from published UI source. The host-owned `CommentApi` handles backend authentication, while `sessionKey` drives policy refresh. |
+| `src/react/hooks/useAuth.ts`, `AuthHandler.tsx`, `useApiClient.ts`, host alias imports | These are existing extraction dependencies, not v2 domain models. Remove them from published UI source. The host-owned `ThreadSpoolAdapter` handles backend authentication, while `sessionKey` drives policy refresh. |
 | `src/react/components/icons/` | Add a generic authenticated treatment for providers other than any explicitly bundled icon. |
 
 `CommentLoading`, `ErrorMessage`, layout utilities, thread-line components,
@@ -251,7 +253,7 @@ model refactor.
 ### Reply batching avoids N+1 initial loads
 
 The first page of replies remains batched. `ReplyBatcherProvider` coalesces
-same-window requests into `CommentApi.listFirstRepliesBatch`; the adapter
+same-window requests into `ThreadSpoolAdapter.listFirstRepliesBatch`; the adapter
 performs one bulk read and returns grouped `CommentPage` results. Subsequent
 pages use the normal single-parent reply query.
 
@@ -272,7 +274,7 @@ It begins only after the verification foundation, client/UI seam, and host
 integration extraction are complete.
 
 1. **Read-model migration.** Add strict v2 types and transport
-   guards; export `CommentApi`; convert query hooks, reply batching, list
+   guards; export `ThreadSpoolAdapter`; convert query hooks, reply batching, list
    rendering, navigation, cards, and author rendering to
    `CommentView`/`CommentPage`. Keep the mock implementation until a
    conforming server adapter exists.
@@ -288,8 +290,8 @@ integration extraction are complete.
 
 | Severity | Block or risk | Consequence | Required resolution |
 |---|---|---|---|
-| Blocking | The repository contains no v2 server implementation or endpoint contract. | The client cannot receive stable author IDs, MIME-tagged bodies, page metadata, or policy. | Implement a mock `CommentApi` first, then define a server adapter contract. |
-| Resolved | Host Supabase client and Nano Stores auth modules were extracted in refactor 3. | Production build passes and UI source is backend-agnostic. | Completed: `CommentApi` and session key are injected via `ThreadSpoolProvider`. |
+| Blocking | The repository contains no v2 server implementation or endpoint contract. | The client cannot receive stable author IDs, MIME-tagged bodies, page metadata, or policy. | Implement a mock `ThreadSpoolAdapter` first, then define a server adapter contract. |
+| Resolved | Host Supabase client and Nano Stores auth modules were extracted in refactor 3. | Production build passes and UI source is backend-agnostic. | Completed: `ThreadSpoolAdapter` and session key are injected via `ThreadSpoolProvider`. |
 | High | Legacy payload lacks a stable identity ID. | Client-side ownership and discussion-author checks would be unreliable or impossible. | Have the server emit an authenticated identity pair; do not use display name or `user_name` as a substitute. |
 | High | Current API guards only verify key presence and contain a `total` versus `total_pages` validation mistake. | Invalid data may enter cache; the v2 nested model increases the impact of weak validation. | Implement strict field-level guards at the v2 boundary and correct legacy validation while it remains active. |
 | Medium | Edit windows are time-sensitive. | A control can remain visible after expiry without a scheduled rerender. | Add an expiry-aware affordance hook; server rejection remains the final authority. |
@@ -314,7 +316,7 @@ With the package buildable and covered by deterministic tests, validation covers
   count refresh.
 - Login/logout policy refresh without refetching a viewer-independent comment
   page.
-- The public `CommentSection` props and exported host integration types.
+- The public `ThreadSpool` props and exported host integration types.
 
 Strategic refactor 1 must automate these scenarios with the mock API before
 the v2 migrations begin.

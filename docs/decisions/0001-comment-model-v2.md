@@ -45,6 +45,12 @@ decision but do not alter its model boundaries.
   or a bare `Comment` where view data is required.
 - Providers and MIME types use extensible string types so a host or server can
   introduce new values without a package release.
+- `CommentBody.rendered` is optional. Backends that only store plain text omit
+  it; the UI displays `source.value` as plain text. When present, the backend
+  is responsible for sanitization before the library renders it as HTML.
+- The MIME type used for draft submission is a host configuration value
+  (`inputMimeType` in `ThreadSpoolConfig`, default `"text/markdown"`), not
+  hardcoded in the library.
 
 ## Core model
 
@@ -81,7 +87,13 @@ export type IdentityProvider = "github" | (string & {});
 
 export interface CommentBody {
   source: CommentBodyRepresentation;
-  rendered: CommentBodyRepresentation;
+  /**
+   * Sanitized, display-ready representation. The library renders this as HTML
+   * using `dangerouslySetInnerHTML`; the backend is responsible for sanitization.
+   * Omit for plain-text backends: the UI falls back to displaying `source.value`
+   * as plain text without HTML injection.
+   */
+  rendered?: CommentBodyRepresentation;
 }
 
 export interface CommentBodyRepresentation {
@@ -102,8 +114,9 @@ export interface CommentTimestamps {
 ```
 
 `body.source` preserves the editable comment body, normally `text/markdown`.
-`body.rendered` is the required display-ready representation, normally
-sanitized `text/html`, generated when the comment is persisted. The backend
+`body.rendered` is the optional display-ready representation, normally sanitized
+`text/html`, generated when the comment is persisted. When absent, the UI
+displays `body.source.value` as plain text without HTML injection. The backend
 remains responsible for sanitizing rendered HTML.
 
 `CommentAuthorIdentity.id` is a stable public identity key. Identity
@@ -223,7 +236,7 @@ export interface DiscussionAuthorIdentity {
 ```
 
 ```tsx
-<CommentSection
+<ThreadSpool
   discussionId={...}
   discussionAuthorIdentity={{ provider: "github", id: "icouldbreathe" }}
 />

@@ -37,9 +37,9 @@ than in published package source.
 
 ```text
 src/core/                      Domain types, validation, API contracts
-src/react/client/              CommentApi, React Query hooks, mutations, policy
+src/react/client/              ThreadSpoolAdapter, React Query hooks, mutations, policy
 src/react/ui/                  Components, forms, layout, CSS
-src/adapters/fetch/            Optional REST/fetch CommentApi implementation
+src/adapters/fetch/            Optional REST/fetch ThreadSpoolAdapter implementation
 examples/astro-supabase        Current host integration and reference backend
 ```
 
@@ -56,7 +56,7 @@ only when a real consumer needs that path:
 @thread-spool/react         Convenience package re-exporting client and UI
 ```
 
-The crucial integration boundary is a framework-neutral `CommentApi`; the
+The crucial integration boundary is a framework-neutral `ThreadSpoolAdapter`; the
 host also supplies a session key and optional sign-in callback.
 
 ## Boundary decisions
@@ -77,7 +77,7 @@ and imports of `@/stores/authStore`.
 
 The UI receives a configured API integration and minimal session signals. See
 the [Integration Contract](integration-contract.md) for the complete
-`CommentApi`, provider props, reply-batching behavior, and legacy adapter
+`ThreadSpoolAdapter`, provider props, reply-batching behavior, and legacy adapter
 boundary.
 
 ## Layer responsibilities
@@ -85,9 +85,9 @@ boundary.
 | Layer | Owns | Must not import |
 |---|---|---|
 | `src/core/` | Normalized domain types, validation, API/error contracts, query-key helpers. | React, DOM APIs, Supabase, Astro, fetch. |
-| `src/react/client/` | `CommentApi` context, React Query hooks, pagination, first-page reply batching, mutations, policy refresh, and query-key helpers. | UI components, Astro, Supabase, Nano Stores, host aliases, hard-coded API paths. |
+| `src/react/client/` | `ThreadSpoolAdapter` context, React Query hooks, pagination, first-page reply batching, mutations, policy refresh, and query-key helpers. | UI components, Astro, Supabase, Nano Stores, host aliases, hard-coded API paths. |
 | `src/react/ui/` | Components, forms, layout, accessibility, and CSS. | Backend APIs, Supabase, Nano Stores, route details, and React Query internals. |
-| `src/adapters/fetch/` | Optional adapter from a documented REST protocol to `CommentApi`, including auth-header callback. | React UI internals and Supabase-specific APIs. |
+| `src/adapters/fetch/` | Optional adapter from a documented REST protocol to `ThreadSpoolAdapter`, including auth-header callback. | React UI internals and Supabase-specific APIs. |
 | `examples/astro-supabase` | Astro endpoint, Supabase client/session handling, OAuth/OTP UX, adapter construction, Tailwind theme mapping. | No direct imports into published package source. |
 
 ## Authentication design
@@ -129,7 +129,7 @@ The current API convention is an optional REST profile:
 | Edit | `PUT /api/comments` |
 | Delete | `DELETE /api/comments` |
 
-The React package must use `CommentApi`, not this route shape. The fetch
+The React package must use `ThreadSpoolAdapter`, not this route shape. The fetch
 adapter can translate this REST profile into that interface.
 
 The backend should return normalized `CommentView` data and the
@@ -154,6 +154,8 @@ Replace the absent host `SITE.comments` dependency with provider configuration:
 ```ts
 export type ThreadSpoolConfig = {
   allowAnonymous: boolean;
+  /** MIME type submitted with drafts. Defaults to "text/markdown". */
+  inputMimeType?: CommentMimeType;
   commentsPerPage?: number;
   repliesPerPage?: number;
   maxCommentLength?: number;
@@ -163,7 +165,18 @@ export type ThreadSpoolConfig = {
 
 Use package defaults for visual and pagination choices. `allowAnonymous`
 controls whether the guest form is shown; the server remains authoritative for
-whether any individual submission succeeds.
+whether any individual submission succeeds. `inputMimeType` controls what MIME
+type the form sets on draft bodies; the default is `"text/markdown"`, but hosts
+using plain-text backends should set it to `"text/plain"`.
+
+`adminUsernames` and `editWindowMinutes` are removed. Moderation capability and
+the edit window are server-authoritative values delivered in `ViewerCommentPolicy`.
+
+**Future extension**: a `maxReplyDepth` config field is planned to allow hosts
+to enable multi-level threading. The `Comment.parentId` model is already
+depth-agnostic; the depth constraint is currently enforced at the UI and query
+layer (1-level for v1). Adding `maxReplyDepth` is a UI and query concern that
+requires no model changes.
 
 ## State ownership
 
@@ -182,26 +195,26 @@ Keep React Query for server state:
   `["thread-spool", "comments", discussionId, ...]`, avoiding host cache
   collisions.
 
-Support both standalone and host-managed query clients:
+Support both standalone and host-managed query clients. The library provides a convenience overload for the single-discussion case where the main component instantiates its own provider:
 
 ```tsx
-// Standalone package-managed client
-<ThreadSpoolProvider api={api} sessionKey={sessionKey}>...</ThreadSpoolProvider>
+// Convenience: self-contained (creates its own provider/query client)
+<ThreadSpool adapter={adapter} sessionKey={sessionKey} discussionId={slug} />
 
-// Existing host client
+// Full control: shared provider at layout/app level
 <ThreadSpoolProvider
-  api={api}
+  adapter={adapter}
   sessionKey={sessionKey}
-  queryClient={queryClient}
+  queryClient={queryClient} // optional
 >
-  ...
+  <ThreadSpool discussionId={slug} />
 </ThreadSpoolProvider>
 ```
 
 Do not use an application-global Nano Stores atom inside the package.
 
 The UI layer consumes client contexts and hooks rather than calling
-`CommentApi` or TanStack Query directly. This is the internal seam that lets a
+`ThreadSpoolAdapter` or TanStack Query directly. This is the internal seam that lets a
 future `@thread-spool/react-client` support custom renderers without requiring
 the supplied `@thread-spool/react-ui` components.
 
@@ -222,6 +235,15 @@ The library should be safe to import and render during SSR:
 This removes the render-time `window.location` dependency in
 `src/hooks/useAuth.ts` and supports Astro, Next.js, Remix, Vite, and
 client-only React applications.
+
+`getViewerCommentPolicy` is always resolved client-side under the current
+contract: it is called after the React tree mounts and the host session is
+available. On a dynamic SSR host, it would be possible to resolve policy
+server-side and pass it as an initial value to the provider, avoiding a
+client round-trip before affordances are known. This is not required by
+the v2 contract but is worth supporting when a host integration demonstrates
+the need — it would require a `initialViewerPolicy?` prop on
+`ThreadSpoolProvider`.
 
 ## Styling contract
 

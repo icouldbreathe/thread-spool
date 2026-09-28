@@ -13,7 +13,7 @@ Current normative contract for the host-to-library integration.
 
 ## Authority
 
-This document is the sole source of truth for `CommentApi`,
+This document is the sole source of truth for `ThreadSpoolAdapter`,
 `ThreadSpoolProvider` integration props, and the first-page reply bulk-read
 behavior. REST routes, authentication tokens, and backend DTOs are adapter
 implementation details.
@@ -23,14 +23,18 @@ implementation details.
 - [Decision 0001: Comment Model v2](../decisions/0001-comment-model-v2.md)
 - [Target Library Architecture](target-library.md)
 
-## Comment API
+## Thread Spool Adapter
 
 ```ts
-export interface CommentApi {
+export interface ThreadSpoolAdapter {
   list(input: {
     discussionId: string;
     parentId?: string;
-    sortOrder: "asc" | "desc";
+    /** Sort mode for the returned page. "newest" and "oldest" are required.
+     *  Additional server-computed modes (e.g. "top", "controversial") may be
+     *  passed using the open string type; adapters that do not support a mode
+     *  should fall back to "newest". */
+    sortBy: "newest" | "oldest" | (string & {});
     page: number;
     limit: number;
     signal?: AbortSignal;
@@ -90,13 +94,13 @@ backend-specific error shapes to client/UI code.
 
 ```ts
 export interface ThreadSpoolProviderProps {
-  api: CommentApi;
+  adapter: ThreadSpoolAdapter;
   sessionKey: string | null;
   onSignIn?: () => void | Promise<void>;
   config: ThreadSpoolConfig;
 }
 
-export interface CommentSectionProps {
+export interface ThreadSpoolProps {
   discussionId: string;
   discussionAuthorIdentity?: DiscussionAuthorIdentity;
 }
