@@ -10,8 +10,8 @@ const SHOW_BOTTOM_NAV_COMMENTS_THRESHOLD = 5;
 
 interface Props {
   discussionId: string;
-  sortOrder: CommentSortBy;
-  setSortOrder: (order: "asc" | "desc") => void;
+  sortBy: CommentSortBy;
+  setSortBy: (sortBy: CommentSortBy) => void;
   page: number;
   setPage: (page: number) => void;
   onTotalPagesChange?: (pages: number) => void;
@@ -19,8 +19,8 @@ interface Props {
 
 function CommentList({
   discussionId,
-  sortOrder,
-  setSortOrder,
+  sortBy,
+  setSortBy,
   page,
   setPage,
   onTotalPagesChange,
@@ -30,7 +30,7 @@ function CommentList({
 
   const { data, isLoading, isFetching, error, refetch } = usePaginatedComments(
     discussionId,
-    sortOrder,
+    sortBy,
     page,
     commentsPerPage
   );
@@ -69,8 +69,8 @@ function CommentList({
     <>
       {comments.length > 0 && (
         <CommentNav
-          sortOrder={sortOrder}
-          setSortOrder={setSortOrder}
+          sortBy={sortBy}
+          setSortBy={setSortBy}
           page={page}
           setPage={setPage}
           totalPages={totalPages}
@@ -91,8 +91,8 @@ function CommentList({
 
       {comments.length > SHOW_BOTTOM_NAV_COMMENTS_THRESHOLD && (
         <CommentNav
-          sortOrder={sortOrder}
-          setSortOrder={setSortOrder}
+          sortBy={sortBy}
+          setSortBy={setSortBy}
           page={page}
           setPage={setPage}
           totalPages={totalPages}

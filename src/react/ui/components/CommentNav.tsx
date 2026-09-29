@@ -3,8 +3,8 @@ import IconArrowRight from "@/react/ui/components/icons/IconArrowRight";
 import { memo } from "react";
 
 interface Props {
-  sortOrder: CommentSortBy;
-  setSortOrder: (order: "asc" | "desc") => void;
+  sortBy: CommentSortBy;
+  setSortBy: (sortBy: CommentSortBy) => void;
   page: number;
   setPage: (page: number) => void;
   totalPages: number;
@@ -12,8 +12,8 @@ interface Props {
 }
 
 export default function CommentNav({
-  sortOrder,
-  setSortOrder,
+  sortBy,
+  setSortBy,
   page,
   setPage,
   totalPages,
@@ -64,12 +64,12 @@ export default function CommentNav({
       <div className="flex gap-x-4 text-sm sm:text-base">
         <button
           className={
-            sortOrder === "newest"
+            sortBy === "newest"
               ? "underline decoration-accent decoration-dashed decoration-2 underline-offset-4"
               : "decoration-dashed decoration-2 underline-offset-4 opacity-60 hover:underline"
           }
           onClick={() => {
-            setSortOrder("desc");
+            setSortBy("newest");
             setPage(1);
             scrollToTop();
           }}
@@ -78,12 +78,12 @@ export default function CommentNav({
         </button>
         <button
           className={
-            sortOrder === "oldest"
+            sortBy === "oldest"
               ? "underline decoration-accent decoration-dashed decoration-2 underline-offset-4"
               : "decoration-dashed decoration-2 underline-offset-4 opacity-60 hover:underline"
           }
           onClick={() => {
-            setSortOrder("asc");
+            setSortBy("oldest");
             setPage(1);
             scrollToTop();
           }}

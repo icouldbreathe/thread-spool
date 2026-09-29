@@ -32,7 +32,7 @@ function ThreadSpoolInner({
     null
   );
   const [activeAction, setActiveAction] = useState<ActiveAction>(null);
-  const [sortOrder, setSortOrder] = useState<CommentSortBy>("newest");
+  const [sortBy, setSortBy] = useState<CommentSortBy>("newest");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [highlightedCommentId, setHighlightedCommentId] = useState<
@@ -55,7 +55,7 @@ function ThreadSpoolInner({
         }, 2000);
 
         if (!parentId) {
-          if (sortOrder === "newest") {
+          if (sortBy === "newest") {
             setPage(1);
           } else {
             setPage(totalPages);
@@ -63,7 +63,7 @@ function ThreadSpoolInner({
         }
       }
     },
-    [sortOrder, totalPages]
+    [sortBy, totalPages]
   );
   const onEditSuccess = useCallback(() => { }, []);
   const onDeleteSuccess = useCallback(() => { }, []);
@@ -86,8 +86,8 @@ function ThreadSpoolInner({
       <CommentForm />
       <CommentList
         discussionId={discussionId}
-        sortOrder={sortOrder}
-        setSortOrder={setSortOrder}
+        sortBy={sortBy}
+        setSortBy={setSortBy}
         page={page}
         setPage={setPage}
         onTotalPagesChange={setTotalPages}
