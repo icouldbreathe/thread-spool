@@ -19,8 +19,7 @@ const ThreadSpoolConfigContext = createContext<ResolvedThreadSpoolConfig | null>
 export interface ThreadSpoolProviderProps {
   children: ReactNode;
   /** Host-supplied comments backend. See docs/architecture/integration-contract.md. */
-  adapter?: ThreadSpoolAdapter;
-  api?: ThreadSpoolAdapter;
+  adapter: ThreadSpoolAdapter;
   /** Changes whenever the host session changes; used to refresh session-scoped state. */
   sessionKey: string | null;
   /** The signed-in viewer, or null for an anonymous visitor. */
@@ -36,8 +35,7 @@ export interface ThreadSpoolProviderProps {
 
 export function ThreadSpoolProvider({
   children,
-  adapter: adapterProp,
-  api: apiProp,
+  adapter,
   sessionKey,
   viewer = null,
   onSignIn,
@@ -45,7 +43,6 @@ export function ThreadSpoolProvider({
   config,
   queryClient,
 }: ThreadSpoolProviderProps) {
-  const adapter = adapterProp ?? apiProp;
   if (!adapter) {
     throw new Error(
       "ThreadSpoolProvider requires an adapter prop conforming to ThreadSpoolAdapter"
