@@ -2,10 +2,11 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ThreadSpoolProvider } from "@/react/client/context/ThreadSpoolContext";
 import { useCommentInput } from "@/react/client/hooks/useCommentInput";
-import type { CommentApi, ThreadSpoolViewer } from "@/core/types";
+import type { ThreadSpoolAdapter, ThreadSpoolViewer } from "@/core/types";
 
-function createFakeApi(): CommentApi {
+function createFakeAdapter(): ThreadSpoolAdapter {
   return {
+    getViewerCommentPolicy: vi.fn(),
     list: vi.fn(),
     listFirstRepliesBatch: vi.fn(),
     create: vi.fn(),
@@ -18,7 +19,7 @@ function createWrapper(viewer: ThreadSpoolViewer | null = null) {
   return function Wrapper({ children }: { children: React.ReactNode }) {
     return (
       <ThreadSpoolProvider
-        api={createFakeApi()}
+        adapter={createFakeAdapter()}
         sessionKey={null}
         viewer={viewer}
         config={{

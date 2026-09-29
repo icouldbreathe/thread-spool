@@ -7,7 +7,7 @@ import {
   type ActiveAction,
 } from "./client/context/CommentActionContext";
 import { ReplyBatcherProvider } from "./client/context/ReplyBatcherContext";
-import type { Comment } from "@/core/types";
+import type { Comment, CommentView, DiscussionAuthorIdentity } from "@/core/types";
 import { ErrorBoundary } from "react-error-boundary";
 import ErrorMessage from "./ui/components/ErrorMessage";
 import CommentLoading from "./ui/components/CommentLoading";
@@ -15,15 +15,19 @@ import IconChevronRight from "@/react/ui/components/icons/IconChevronRight";
 
 import SlideExpand from "./ui/components/SlideExpand";
 
-export interface CommentSectionProps {
+export interface ThreadSpoolProps {
   /**
    * The identifier for the discussion being rendered. Renamed to
    * `discussionId` in strategic refactor 4 alongside the v2 model.
    */
-  postId: string;
+  discussionId: string;
+  discussionAuthorIdentity?: DiscussionAuthorIdentity;
 }
 
-function CommentSectionInner({ postId }: CommentSectionProps) {
+function ThreadSpoolInner({
+  discussionId,
+  discussionAuthorIdentity,
+}: ThreadSpoolProps) {
   const [replyTo, setReplyTo] = useState<{ id: string; name: string } | null>(
     null
   );
@@ -36,19 +40,26 @@ function CommentSectionInner({ postId }: CommentSectionProps) {
   >(null);
 
   const onNewComment = useCallback(
-    (newComment?: Comment) => {
+    (newComment?: CommentView | Comment) => {
       if (newComment) {
-        setHighlightedCommentId(newComment.id);
+        const id =
+          "comment" in newComment ? newComment.comment.id : newComment.id;
+        const parentId =
+          "comment" in newComment
+            ? newComment.comment.parentId
+            : newComment.parentId;
+
+        setHighlightedCommentId(id);
         setTimeout(() => {
           setHighlightedCommentId(null);
         }, 2000);
-      }
 
-      if (newComment && !newComment.parentId) {
-        if (sortOrder === "desc") {
-          setPage(1);
-        } else {
-          setPage(totalPages);
+        if (!parentId) {
+          if (sortOrder === "desc") {
+            setPage(1);
+          } else {
+            setPage(totalPages);
+          }
         }
       }
     },
@@ -60,7 +71,8 @@ function CommentSectionInner({ postId }: CommentSectionProps) {
   return (
     <CommentActionProvider
       value={{
-        postId,
+        discussionId,
+        discussionAuthorIdentity,
         onNewComment,
         onEditSuccess,
         onDeleteSuccess,
@@ -73,7 +85,7 @@ function CommentSectionInner({ postId }: CommentSectionProps) {
     >
       <CommentForm />
       <CommentList
-        postId={postId}
+        discussionId={discussionId}
         sortOrder={sortOrder}
         setSortOrder={setSortOrder}
         page={page}
@@ -86,10 +98,13 @@ function CommentSectionInner({ postId }: CommentSectionProps) {
 
 /**
  * Renders one discussion's comment thread. Must be rendered within a
- * `ThreadSpoolProvider`, which supplies the `CommentApi`, session, and
+ * `ThreadSpoolProvider`, which supplies the `ThreadSpoolAdapter`, session, and
  * config seams. See docs/architecture/integration-contract.md.
  */
-export default function CommentSection({ postId }: CommentSectionProps) {
+export default function ThreadSpool({
+  discussionId,
+  discussionAuthorIdentity,
+}: ThreadSpoolProps) {
   const [isMounted, setIsMounted] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
 
@@ -149,8 +164,11 @@ export default function CommentSection({ postId }: CommentSectionProps) {
               window.location.reload();
             }}
           >
-            <ReplyBatcherProvider postId={postId}>
-              <CommentSectionInner postId={postId} />
+            <ReplyBatcherProvider discussionId={discussionId}>
+              <ThreadSpoolInner
+                discussionId={discussionId}
+                discussionAuthorIdentity={discussionAuthorIdentity}
+              />
             </ReplyBatcherProvider>
           </ErrorBoundary>
         )}

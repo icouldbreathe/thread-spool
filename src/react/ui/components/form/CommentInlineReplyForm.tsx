@@ -5,6 +5,7 @@ import { useCommentActions } from "../../../client/context/CommentActionContext"
 import { useThreadSpoolSession } from "../../../client/context/SessionContext";
 import { StatusMessage } from "../StatusMessage";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolContext";
+import type { CommentCreateDraft } from "@/core/types";
 
 interface Props {
   parentId: string;
@@ -14,10 +15,15 @@ interface Props {
 
 function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
   const { viewer } = useThreadSpoolSession();
-  const { allowAnonymous, maxCommentLength, maxDisplayNameLength } =
-    useThreadSpoolConfig();
-  const { postId, onNewComment } = useCommentActions();
-  const { loading, submitComment } = useSubmitComment(postId);
+  const {
+    allowAnonymous,
+    maxCommentLength,
+    maxDisplayNameLength,
+    inputMimeType,
+  } = useThreadSpoolConfig();
+  const { discussionId, onNewComment } = useCommentActions();
+  const effectiveDiscussionId = discussionId ?? "";
+  const { loading, submitComment } = useSubmitComment(effectiveDiscussionId);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const {
@@ -44,8 +50,19 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
     e.preventDefault();
     if (!validateAll()) return;
 
+    const draft: CommentCreateDraft = {
+      parentId,
+      author: viewer ? { type: "authenticated" } : { type: "guest", displayName },
+      body: {
+        source: {
+          value: input,
+          mimeType: inputMimeType ?? "text/markdown",
+        },
+      },
+    };
+
     submitComment(
-      { input, displayName, parentId },
+      { draft },
       {
         onSuccess: comment => {
           setSuccessMsg("Posted!");

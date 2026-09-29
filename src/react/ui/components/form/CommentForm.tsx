@@ -5,17 +5,23 @@ import { useCommentActions } from "../../../client/context/CommentActionContext"
 import { useThreadSpoolSession } from "../../../client/context/SessionContext";
 import { CommentFormProvider } from "../../../client/context/CommentFormContext";
 import { CommentFormInput } from "./CommentFormInput";
+import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolContext";
+import type { CommentCreateDraft } from "@/core/types";
 
 function CommentForm() {
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const { postId, replyTo, setReplyTo, onNewComment } = useCommentActions();
+  const { discussionId, replyTo, setReplyTo, onNewComment } =
+    useCommentActions();
+  const effectiveDiscussionId = discussionId ?? "";
+  const { inputMimeType } = useThreadSpoolConfig();
+
   const commentInputState = useCommentInput({
     draftEnabled: true,
   });
   const { viewer, onSignIn, onSignOut } = useThreadSpoolSession();
-  const { loading, submitComment, isSuccess, isError } =
-    useSubmitComment(postId);
+  const submitMutation = useSubmitComment(effectiveDiscussionId);
+  const { submitComment } = submitMutation;
 
   const { input, setInput, validateAll, displayName, setSuccessMsg, setErrorMsg } =
     commentInputState;
@@ -24,12 +30,23 @@ function CommentForm() {
     return () => clearTimeout(timeoutRef.current!);
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!validateAll()) return;
 
+    const draft: CommentCreateDraft = {
+      parentId: replyTo?.id ?? null,
+      author: viewer ? { type: "authenticated" } : { type: "guest", displayName },
+      body: {
+        source: {
+          value: input,
+          mimeType: inputMimeType ?? "text/markdown",
+        },
+      },
+    };
+
     submitComment(
-      { input, displayName, parentId: replyTo?.id },
+      { draft },
       {
         onSuccess: comment => {
           setReplyTo?.(null);
@@ -49,11 +66,8 @@ function CommentForm() {
 
   const contextValue = {
     ...commentInputState,
+    ...submitMutation,
     onSubmit: handleSubmit,
-    loading,
-    submitComment,
-    isSuccess,
-    isError,
     viewer,
     onSignOut,
   };

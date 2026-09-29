@@ -9,7 +9,7 @@ import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolContext";
 const SHOW_BOTTOM_NAV_COMMENTS_THRESHOLD = 5;
 
 interface Props {
-  postId: string;
+  discussionId: string;
   sortOrder: "asc" | "desc";
   setSortOrder: (order: "asc" | "desc") => void;
   page: number;
@@ -18,7 +18,7 @@ interface Props {
 }
 
 function CommentList({
-  postId,
+  discussionId,
   sortOrder,
   setSortOrder,
   page,
@@ -29,7 +29,7 @@ function CommentList({
   const { commentsPerPage } = useThreadSpoolConfig();
 
   const { data, isLoading, isFetching, error, refetch } = usePaginatedComments(
-    postId,
+    discussionId,
     sortOrder,
     page,
     commentsPerPage
@@ -81,9 +81,9 @@ function CommentList({
       <ul className="mt-8 scroll-mt-42 sm:scroll-mt-34" ref={commentListRef}>
         {comments.map(c => (
           <CommentThread
-            key={c.id}
-            comment={c}
-            postId={postId}
+            key={c.comment.id}
+            view={c}
+            discussionId={discussionId}
             isReloading={isReloading}
           />
         ))}

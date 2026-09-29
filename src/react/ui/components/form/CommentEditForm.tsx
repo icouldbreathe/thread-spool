@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef } from "react";
 import { useCommentInput } from "../../../client/hooks/useCommentInput";
 import { useEditComment } from "../../../client/hooks/useEditComment";
-import type { Comment } from "@/core/types";
+import type { Comment, CommentUpdateDraft } from "@/core/types";
 import { useCommentActions } from "../../../client/context/CommentActionContext";
 import { StatusMessage } from "../StatusMessage";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolContext";
@@ -12,8 +12,8 @@ interface Props {
 }
 
 function CommentEdit({ comment, setIsEditing }: Props) {
-  const { maxCommentLength } = useThreadSpoolConfig();
-  const { onEditSuccess, onDeleteSuccess } = useCommentActions();
+  const { maxCommentLength, inputMimeType } = useThreadSpoolConfig();
+  const { onEditSuccess } = useCommentActions();
   const {
     input,
     setInput,
@@ -23,15 +23,15 @@ function CommentEdit({ comment, setIsEditing }: Props) {
     setSuccessMsg,
     validateContent,
   } = useCommentInput({
-    initialDisplayName: comment.displayName,
-    initialInput: comment.markdown,
+    initialDisplayName: comment.author.displayName,
+    initialInput: comment.body.source.value,
   });
 
-  const { postId } = useCommentActions();
+  const { discussionId } = useCommentActions();
 
-  const { loading, editComment, deleteComment } = useEditComment({
+  const { loading, editComment } = useEditComment({
     commentId: comment.id,
-    postId,
+    discussionId,
     parentId: comment.parentId || undefined,
     onSuccess: updatedComment => {
       // Edit success
@@ -61,18 +61,18 @@ function CommentEdit({ comment, setIsEditing }: Props) {
 
   const handleEdit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (input === comment.markdown) return;
+    if (input === comment.body.source.value) return;
     if (!validateContent()) return;
-    editComment({ input });
-  };
 
-  const handleDelete = () => {
-    deleteComment(undefined, {
-      onSuccess: () => {
-        onDeleteSuccess?.(comment.parentId || undefined, comment.id);
-        setIsEditing(false);
+    const draft: CommentUpdateDraft = {
+      body: {
+        source: {
+          value: input,
+          mimeType: inputMimeType ?? "text/markdown",
+        },
       },
-    });
+    };
+    editComment({ draft });
   };
 
   return (
@@ -104,18 +104,10 @@ function CommentEdit({ comment, setIsEditing }: Props) {
           type="submit"
           className="rounded-md border border-dashed bg-muted px-3 py-1 text-sm hover:border-accent disabled:opacity-60 disabled:hover:border-border"
           disabled={
-            loading || !input.trim() || input === comment.markdown
+            loading || !input.trim() || input === comment.body.source.value
           }
         >
           Save
-        </button>
-        <button
-          type="button"
-          className="rounded-md border border-dashed bg-muted px-3 py-1 text-sm text-error hover:border-error"
-          onClick={handleDelete}
-          disabled={loading}
-        >
-          Delete
         </button>
         <button
           type="button"
