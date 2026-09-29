@@ -3,7 +3,7 @@ title: Phase 4 - V2 Model and Policy Migration
 type: phase-brief
 initiative: package-extraction
 phase: 4
-status: planned
+status: complete
 depends_on:
   - phase-03
 ---
