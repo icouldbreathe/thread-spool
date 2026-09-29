@@ -8,7 +8,7 @@ Thread Spool is a React library for rendering and managing threaded comment disc
 
 Thread Spool separates comment presentation from data fetching and backend mechanics:
 
-- **Host Agnostic**: Backends integrate through a typed `CommentApi` contract. The library makes no assumptions about database schemas, API routes, or auth systems.
+- **Host Agnostic**: Backends integrate through a typed `ThreadSpoolAdapter` contract. The library makes no assumptions about database schemas, API routes, or auth systems.
 - **Layer Separation**: Pure domain types and validation (`src/core/`) remain framework-neutral, while React client logic (`src/react/client/`) and presentation components (`src/react/ui/`) remain decoupled.
 - **Threaded Discussions**: Supports hierarchical threads, pagination, batch reply fetching, and optimistic UI affordances.
 
@@ -20,20 +20,20 @@ pnpm add @icouldbreathe/thread-spool
 
 ## Basic Usage
 
-Wrap your application or comment view with `ThreadSpoolProvider`, supplying your `CommentApi` implementation and session details:
+Wrap your application or comment view with `ThreadSpoolProvider`, supplying your `ThreadSpoolAdapter` implementation and session details:
 
 ```tsx
-import { ThreadSpoolProvider, CommentSection } from "@icouldbreathe/thread-spool";
-import { api } from "./myCommentApi";
+import { ThreadSpoolProvider, ThreadSpool } from "@icouldbreathe/thread-spool";
+import { adapter } from "./myAdapter";
 
 export function Comments({ discussionId, currentUser }: { discussionId: string; currentUser?: User }) {
   return (
     <ThreadSpoolProvider
-      api={api}
+      adapter={adapter}
       sessionKey={currentUser?.id ?? null}
       config={{ allowAnonymous: true }}
     >
-      <CommentSection postId={discussionId} />
+      <ThreadSpool discussionId={discussionId} />
     </ThreadSpoolProvider>
   );
 }
