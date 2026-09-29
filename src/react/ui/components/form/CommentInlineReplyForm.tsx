@@ -22,8 +22,8 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
     inputMimeType,
   } = useThreadSpoolConfig();
   const { discussionId, onNewComment } = useCommentActions();
-  const effectiveDiscussionId = discussionId ?? "";
-  const { loading, submitComment } = useSubmitComment(effectiveDiscussionId);
+  
+  const { loading, submitComment } = useSubmitComment(discussionId);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const {

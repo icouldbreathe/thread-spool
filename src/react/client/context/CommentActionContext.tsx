@@ -7,7 +7,7 @@ export type ActiveAction = {
 } | null;
 
 export interface CommentActionContextProps {
-  discussionId?: string;
+  discussionId: string;
   discussionAuthorIdentity?: DiscussionAuthorIdentity;
   onNewComment: (newComment?: CommentView | Comment) => void;
   onEditSuccess?: (parentId?: string, updatedComment?: CommentView | Comment) => void;

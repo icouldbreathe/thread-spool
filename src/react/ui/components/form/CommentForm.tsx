@@ -13,14 +13,14 @@ function CommentForm() {
 
   const { discussionId, replyTo, setReplyTo, onNewComment } =
     useCommentActions();
-  const effectiveDiscussionId = discussionId ?? "";
+  
   const { inputMimeType } = useThreadSpoolConfig();
 
   const commentInputState = useCommentInput({
     draftEnabled: true,
   });
   const { viewer, onSignIn, onSignOut } = useThreadSpoolSession();
-  const submitMutation = useSubmitComment(effectiveDiscussionId);
+  const submitMutation = useSubmitComment(discussionId);
   const { submitComment } = submitMutation;
 
   const { input, setInput, validateAll, displayName, setSuccessMsg, setErrorMsg } =
