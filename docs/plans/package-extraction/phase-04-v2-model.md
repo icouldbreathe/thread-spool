@@ -3,7 +3,7 @@ title: Phase 4 - V2 Model and Policy Migration
 type: phase-brief
 initiative: package-extraction
 phase: 4
-status: complete
+status: completed
 depends_on:
   - phase-03
 ---
@@ -12,8 +12,7 @@ depends_on:
 
 ## Status
 
-Active / Planned execution. Strategic refactors 1 through 3 are complete; this
-brief governs phase 4.
+Completed execution. Strategic refactors 1 through 4 are complete.
 
 ## Authority
 

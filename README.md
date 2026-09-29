@@ -23,17 +23,28 @@ pnpm add @icouldbreathe/thread-spool
 Wrap your application or comment view with `ThreadSpoolProvider`, supplying your `ThreadSpoolAdapter` implementation and session details:
 
 ```tsx
-import { ThreadSpoolProvider, ThreadSpool } from "@icouldbreathe/thread-spool";
+import { ThreadSpoolProvider, ThreadSpool, type DiscussionAuthorIdentity } from "@icouldbreathe/thread-spool";
 import { adapter } from "./myAdapter";
 
-export function Comments({ discussionId, currentUser }: { discussionId: string; currentUser?: User }) {
+export function Comments({ 
+  discussionId, 
+  currentUser,
+  authorIdentity 
+}: { 
+  discussionId: string; 
+  currentUser?: User;
+  authorIdentity?: DiscussionAuthorIdentity;
+}) {
   return (
     <ThreadSpoolProvider
       adapter={adapter}
       sessionKey={currentUser?.id ?? null}
       config={{ allowAnonymous: true }}
     >
-      <ThreadSpool discussionId={discussionId} />
+      <ThreadSpool 
+        discussionId={discussionId} 
+        discussionAuthorIdentity={authorIdentity}
+      />
     </ThreadSpoolProvider>
   );
 }

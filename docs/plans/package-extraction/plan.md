@@ -3,7 +3,7 @@ title: Package Extraction & Model Refactor Plan
 type: plan
 initiative: package-extraction
 status: in-progress
-active_phase: 4
+active_phase: 5
 total_phases: 7
 issue: null
 ---
@@ -12,7 +12,7 @@ issue: null
 
 ## Status
 
-Active execution plan. Phases 1, 2, and 3 are complete; [Phase 4: V2 Model and Policy Migration](phase-04-v2-model.md) is the next planned work.
+Active execution plan. Phases 1 through 4 are complete; Phase 5: SSR and browser-service hardening is the next planned work.
 
 ## Authority
 
@@ -37,7 +37,7 @@ eventually change again.
 | 1 | **Verification foundation — complete** | Selected Vitest and added mock-backed characterization tests for the current flat-model behavior. Test-only aliases cover the absent host Supabase/Nano Stores modules. Coverage includes root pagination, first-page reply batching, mutations, guest/authenticated form states, and expected errors. Behavior-neutral TypeScript baseline failures are repaired. | No production host-boundary extraction, public API, model, styling, or folder-structure change. | `pnpm test` passes with deterministic host mocks. The production `pnpm build` gate remains blocked on refactor 3. |
 | 2 | **Client/UI seam extraction — complete** | Created `src/react/client/` and `src/react/ui/`; moved query keys, React Query hooks, mutations, policy-independent reply batching, and contexts into the client layer. Moved renderers, forms, layout, and CSS into UI. | No backend boundary, v2 model, permission, pagination, or visual-behavior change. | UI imports client contexts/hooks only; the existing 50 ms batcher has the same observable behavior from its new client-layer location. |
 | 3 | **Host integration extraction — complete** | Replaced direct Supabase, Nano Stores, and route imports with an injected `ThreadSpoolAdapter`/session/sign-in seam (`ThreadSpoolProvider`, `ThreadSpoolAdapterContext`, `SessionContext`). GitHub OAuth and email OTP UI were removed from the package per the target library's authentication design; guest posting now only requires a display name. The legacy flat model and `/api/comments` DTO were moved behind a temporary `src/adapters/fetch/createFetchThreadSpoolAdapter.ts` adapter so existing backend behavior remains measurable. | No nested v2 model, viewer policy, optimistic UI, or backend route redesign. | A mock `ThreadSpoolAdapter` (used in tests) and the temporary legacy adapter both drive the same client/UI behavior; no published UI source imports host-specific modules; `pnpm build` passes. |
-| 4 | **V2 model and policy migration** | Introduce `Comment`, `CommentView`, `CommentPage`, `ViewerCommentPolicy`, `CommentDraft`, stable author identity, MIME-tagged body representations, and page-number query contracts. Add session-key refresh, affordance expiry handling, discussion-author badges, and v2 create/edit/delete requests. Convert root/reply reads, cards, lists, first-page bulk reply results, and actions. Retain invalidation/refetch after mutations. | No optimistic rows, client-ID correlation, provider registry, or nested replies. | Root and reply views render exclusively from `CommentView`; ownership/moderation/edit-window behavior comes only from policy plus stable identity; numeric navigation and batched first reply pages retain their existing UX; mutations refresh every affected root/reply query family. |
+| 4 | **V2 model and policy migration — complete** | Introduce `Comment`, `CommentView`, `CommentPage`, `ViewerCommentPolicy`, `CommentDraft`, stable author identity, MIME-tagged body representations, and page-number query contracts. Add session-key refresh, affordance expiry handling, discussion-author badges, and v2 create/edit/delete requests. Convert root/reply reads, cards, lists, first-page bulk reply results, and actions. Retain invalidation/refetch after mutations. | No optimistic rows, client-ID correlation, provider registry, or nested replies. | Root and reply views render exclusively from `CommentView`; ownership/moderation/edit-window behavior comes only from policy plus stable identity; numeric navigation and batched first reply pages retain their existing UX; mutations refresh every affected root/reply query family. |
 | 5 | **SSR and browser-service hardening** | Isolate draft storage, redirects, scrolling, virtualization, focus, and error-reset behavior behind client-safe effects or integrations. | No styling-contract migration or new authentication flow. | The package imports and renders on the server without browser-global access. |
 | 6 | **Styling-contract migration** | Ship package-owned CSS variables/classes, replace host Tailwind token assumptions, and add a standalone themed fixture. | No data/API/model behavior change. | The fixture renders correctly without the host stylesheet or Tailwind semantic tokens. |
 | 7 | **Example and release hardening** | Build the Astro/Supabase example adapter, document the v2 adapter contract, add accessibility and integration checks, and prepare versioning/changelog material. | No new framework abstraction or package split. | The example proves a real host integration; the core package remains backend-agnostic. |
@@ -48,10 +48,9 @@ separate product decision after a consumer needs custom rendering.
 
 ## First release milestone
 
-Refactor 3 is complete: the React package renders against an injected
-`ThreadSpoolAdapter` and session key, with no imports from `@/config`,
-`@/lib/supabaseClient`, `@/stores/authStore`, or `/api/comments` anywhere in
-`src/core/` or `src/react/`. The only remaining `/api/comments` reference is
-the isolated, temporary `src/adapters/fetch/createFetchThreadSpoolAdapter.ts` adapter,
-which exists to keep the current backend behavior measurable until refactor 4
-introduces the v2 model and policy.
+Refactor 4 is complete: the React package renders against an injected
+`ThreadSpoolAdapter` and session key, fully utilizing the v2 nested comment model,
+`ViewerCommentPolicy`, and typed `CommentView` and `CommentPage` structures.
+It successfully integrates session-keyed policy refresh, stable author identities,
+and affordance resolution. The legacy flat models and legacy API payloads
+have been fully isolated or replaced.
