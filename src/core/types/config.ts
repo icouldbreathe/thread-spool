@@ -18,4 +18,7 @@ export interface ThreadSpoolConfig {
 
   /** The MIME type for drafts created by the UI. */
   inputMimeType?: CommentMimeType;
+
+  /** How long (in ms) to cache the viewer policy before refetching. Default is 5 minutes. */
+  policyCacheTimeMs?: number;
 }
