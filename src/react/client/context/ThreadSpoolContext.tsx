@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { QueryClient } from "@tanstack/react-query";
 import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";

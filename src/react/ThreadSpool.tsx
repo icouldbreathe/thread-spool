@@ -7,7 +7,7 @@ import {
   type ActiveAction,
 } from "./client/context/CommentActionContext";
 import { ReplyBatcherProvider } from "./client/context/ReplyBatcherContext";
-import type { Comment, CommentView, DiscussionAuthorIdentity } from "@/core/types";
+import type { Comment, CommentView, CommentSortBy, DiscussionAuthorIdentity } from "@/core/types";
 import { ErrorBoundary } from "react-error-boundary";
 import ErrorMessage from "./ui/components/ErrorMessage";
 import CommentLoading from "./ui/components/CommentLoading";
@@ -109,6 +109,7 @@ export default function ThreadSpool({
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsMounted(true);
   }, []);
 

@@ -1,6 +1,7 @@
 import IconArrowLeft from "@/react/ui/components/icons/IconArrowLeft";
 import IconArrowRight from "@/react/ui/components/icons/IconArrowRight";
 import { memo } from "react";
+import type { CommentSortBy } from "@/core/types";
 
 interface Props {
   sortBy: CommentSortBy;

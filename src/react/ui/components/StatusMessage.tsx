@@ -36,7 +36,7 @@ export const StatusMessage = memo(function StatusMessage({
     }
 
     return () => {};
-  }, [errorMsg, successMsg, loading]);
+  }, [errorMsg, successMsg, loading, loadingText]);
 
   return (
     <SlideExpand

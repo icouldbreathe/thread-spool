@@ -5,6 +5,7 @@ import ErrorMessage from "./ErrorMessage";
 import { usePaginatedComments } from "../../client/hooks/useCommentsQuery";
 import CommentThread from "./CommentThread";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolContext";
+import type { CommentSortBy } from "@/core/types";
 
 const SHOW_BOTTOM_NAV_COMMENTS_THRESHOLD = 5;
 

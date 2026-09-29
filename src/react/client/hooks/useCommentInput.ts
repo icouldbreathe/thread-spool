@@ -31,6 +31,7 @@ export function useCommentInput({
       const savedDraft = localStorage.getItem("commentDraft");
       if (!savedDraft) return;
       const { input, displayName } = JSON.parse(savedDraft);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setInput(input);
       if (viewer) return;
       setDisplayName(displayName);

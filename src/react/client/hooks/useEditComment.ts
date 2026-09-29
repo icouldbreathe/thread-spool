@@ -52,7 +52,7 @@ export function useEditComment({
       if (onSuccess) onSuccess(data);
     },
     onError: err => {
-      let message = "Failed to edit comment. Please try again.";
+      let message: string;
 
       if (err instanceof AuthError) {
         message = "You must sign in to edit this comment";
@@ -85,7 +85,7 @@ export function useEditComment({
       if (onSuccess) onSuccess();
     },
     onError: err => {
-      let message = "Failed to delete comment. Please try again.";
+      let message: string;
 
       if (err instanceof AuthError) {
         message = "You must sign in to delete this comment";

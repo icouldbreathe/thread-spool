@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import {
   createContext,
   useContext,
@@ -46,7 +47,7 @@ export function ReplyBatcherProvider({
       string,
       {
         resolve: (v: CommentPage) => void;
-        reject: (e: any) => void;
+        reject: (e: unknown) => void;
         limit: number;
         totalReplies?: number;
       }[]
@@ -93,7 +94,7 @@ export function ReplyBatcherProvider({
             const sliced = parentComments.slice(0, h.limit);
 
             // Calculate total pages accurately if totalReplies is provided
-            let totalPages = pageData?.totalPages ?? 1;
+            let totalPages: number;
             if (h.totalReplies !== undefined) {
               totalPages = Math.ceil(h.totalReplies / h.limit);
             } else if (pageData) {

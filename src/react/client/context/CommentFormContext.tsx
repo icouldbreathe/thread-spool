@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext } from "react";
 import type { useCommentInput } from "../hooks/useCommentInput";
 import type { useSubmitComment } from "../hooks/useSubmitComment";
