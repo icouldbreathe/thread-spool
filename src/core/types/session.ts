@@ -3,17 +3,11 @@
  * authentication UI (authenticated / anonymous allowed / authentication
  * required) described in docs/architecture/target-library.md.
  *
- * This is a stage-3 interim shape. Strategic refactor 4 replaces it with a
- * session-scoped `ViewerCommentPolicy` fetched through `ThreadSpoolAdapter`, which
- * also supplies moderation capability and the server's edit window.
+ * This viewer object controls only the UI affordances for logging in.
+ * Session policy, edit windows, and moderation capability are fetched
+ * through the adapter via `ViewerCommentPolicy`.
  */
 export interface ThreadSpoolViewer {
   displayName: string;
   avatarUrl?: string;
-  /**
-   * Interim client-side ownership hint compared against `Comment.username`.
-   * This is not an authorization mechanism; the backend remains
-   * authoritative for every mutation.
-   */
-  username?: string;
 }

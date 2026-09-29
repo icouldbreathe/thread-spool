@@ -10,7 +10,19 @@ import type {
   CommentAuthor,
   ViewerCommentPolicy,
 } from "@/core/types";
-import { handleFetchError, handleHttpError, ApiError } from "@/core/errors";
+import { handleHttpError, ApiError, NetworkError } from "@/core/errors";
+
+const handleFetchError = (error: Error): never => {
+  // Don't transform AbortErrors - let them bubble up to be handled by the caller
+  if (error.name === "AbortError") {
+    throw error;
+  }
+
+  if (typeof window !== "undefined" && !navigator.onLine) {
+    throw new NetworkError("Offline", "OFFLINE");
+  }
+  throw new NetworkError("Server unreachable", "UNREACHABLE");
+};
 
 interface LegacyComment {
   id: string;

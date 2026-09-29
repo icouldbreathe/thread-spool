@@ -5,13 +5,13 @@ export class AppError extends Error {
   public retryable: boolean = true;
   public code?: string;
   public status?: number;
-  public data?: any;
+  public data?: unknown;
 
   constructor(
     message: string,
     code?: string,
     status?: number,
-    data?: any
+    data?: unknown
   ) {
     super(message);
     this.name = "AppError";
@@ -36,7 +36,7 @@ export class NetworkError extends AppError {
 }
 
 export class ApiError extends AppError {
-  constructor(message: string, status: number, data?: any) {
+  constructor(message: string, status: number, data?: unknown) {
     super(message, "API_ERROR", status, data);
     this.name = "ApiError";
     if (status >= 500)
@@ -62,7 +62,7 @@ export class AuthError extends ApiError {
 }
 
 export class ValidationError extends ApiError {
-  constructor(message: string, data?: any) {
+  constructor(message: string, data?: unknown) {
     super(message, 400, data);
     this.name = "ValidationError";
     this.userFriendlyMessage = "Invalid request. Please check your input.";
@@ -100,20 +100,13 @@ export class ServerError extends ApiError {
 export const getErrorMessage = (e: unknown) =>
   e instanceof Error ? e.message : "An unexpected error occurred";
 
-export const handleFetchError = (error: Error): never => {
-  // Don't transform AbortErrors - let them bubble up to be handled by the caller
-  if (error.name === "AbortError") {
-    throw error;
-  }
 
-  if (typeof window !== "undefined" && !navigator.onLine) {
-    throw new NetworkError("Offline", "OFFLINE");
-  }
-  throw new NetworkError("Server unreachable", "UNREACHABLE");
-};
 
-export const handleHttpError = (status: number, data: any): never => {
-  const message = data?.error || `HTTP Error ${status}`;
+export const handleHttpError = (status: number, data: unknown): never => {
+  const message =
+    (data && typeof data === "object" && "error" in data
+      ? String(data.error)
+      : null) || `HTTP Error ${status}`;
 
   if (status === 401 || status === 403) {
     throw new AuthError(message, status);
