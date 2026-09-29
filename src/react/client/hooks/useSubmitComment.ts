@@ -1,46 +1,38 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useCommentApi } from "../context/CommentApiContext";
-import type { Comment } from "@/core/types";
+import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
+import type { CommentCreateDraft, CommentView } from "@/core/types";
 import { AppError } from "@/core/errors";
 
-export function useSubmitComment(postId: string) {
-  const api = useCommentApi();
+export type SubmitCommentVariables = CommentCreateDraft | { draft: CommentCreateDraft };
+
+export function useSubmitComment(discussionId: string) {
+  const adapter = useThreadSpoolAdapter();
   const queryClient = useQueryClient();
 
-  const mutation = useMutation<
-    Comment,
-    Error,
-    {
-      input: string;
-      displayName: string;
-      parentId?: string | null;
-    }
-  >({
-    mutationFn: ({ input, displayName, parentId }) =>
-      api.create({
-        postId,
-        markdown: input.trim(),
-        displayName: displayName.trim(),
-        parentId: parentId ?? null,
-      }),
+  const mutation = useMutation<CommentView, Error, SubmitCommentVariables>({
+    mutationFn: variables => {
+      const draft = "draft" in variables ? variables.draft : variables;
+      return adapter.create({
+        discussionId,
+        draft,
+      });
+    },
     onSuccess: async (data, variables) => {
+      const draft = "draft" in variables ? variables.draft : variables;
       localStorage.removeItem("commentDraft");
-      // Force refetch relevant queries using the parentId from variables
-      if (variables.parentId) {
-        // Refetch both the replies AND the parent comments to update total_replies count
+      // Force refetch / invalidate relevant queries using parentId from the draft
+      if (draft.parentId) {
         await Promise.all([
-          queryClient.refetchQueries({
-            queryKey: ["replies", postId, variables.parentId],
-            type: "active",
+          queryClient.invalidateQueries({
+            queryKey: ["replies", discussionId, draft.parentId],
           }),
-          queryClient.refetchQueries({
-            queryKey: ["comments", postId],
-            type: "active",
+          queryClient.invalidateQueries({
+            queryKey: ["comments", discussionId],
           }),
         ]);
       } else {
         await queryClient.invalidateQueries({
-          queryKey: ["comments", postId],
+          queryKey: ["comments", discussionId],
         });
       }
       if (import.meta.env.DEV) {
@@ -58,14 +50,16 @@ export function useSubmitComment(postId: string) {
         message,
         retryable,
       });
-      // Could show toast notification here
     },
   });
 
   return {
     loading: mutation.isPending,
     submitComment: mutation.mutate,
+    submitCommentAsync: mutation.mutateAsync,
     isSuccess: mutation.isSuccess,
     isError: mutation.isError,
+    error: mutation.error,
+    data: mutation.data,
   };
 }

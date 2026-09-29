@@ -1,8 +1,12 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { QueryClient } from "@tanstack/react-query";
 import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
-import type { CommentApi, ThreadSpoolConfig, ThreadSpoolViewer } from "@/core/types";
-import { CommentApiProvider } from "./CommentApiContext";
+import type {
+  ThreadSpoolAdapter,
+  ThreadSpoolConfig,
+  ThreadSpoolViewer,
+} from "@/core/types";
+import { ThreadSpoolAdapterProvider } from "./ThreadSpoolAdapterContext";
 import { SessionProvider } from "./SessionContext";
 import { QueryProvider } from "./QueryProvider";
 
@@ -15,7 +19,8 @@ const ThreadSpoolConfigContext = createContext<ResolvedThreadSpoolConfig | null>
 export interface ThreadSpoolProviderProps {
   children: ReactNode;
   /** Host-supplied comments backend. See docs/architecture/integration-contract.md. */
-  api: CommentApi;
+  adapter?: ThreadSpoolAdapter;
+  api?: ThreadSpoolAdapter;
   /** Changes whenever the host session changes; used to refresh session-scoped state. */
   sessionKey: string | null;
   /** The signed-in viewer, or null for an anonymous visitor. */
@@ -31,7 +36,8 @@ export interface ThreadSpoolProviderProps {
 
 export function ThreadSpoolProvider({
   children,
-  api,
+  adapter: adapterProp,
+  api: apiProp,
   sessionKey,
   viewer = null,
   onSignIn,
@@ -39,12 +45,19 @@ export function ThreadSpoolProvider({
   config,
   queryClient,
 }: ThreadSpoolProviderProps) {
+  const adapter = adapterProp ?? apiProp;
+  if (!adapter) {
+    throw new Error(
+      "ThreadSpoolProvider requires an adapter prop conforming to ThreadSpoolAdapter"
+    );
+  }
+
   const resolvedConfig = useMemo<ResolvedThreadSpoolConfig>(
     () => ({
       ...THREAD_SPOOL_DEFAULTS,
       ...config,
-      adminUsernames:
-        config.adminUsernames ?? THREAD_SPOOL_DEFAULTS.adminUsernames,
+      inputMimeType:
+        config.inputMimeType ?? THREAD_SPOOL_DEFAULTS.inputMimeType,
     }),
     [config]
   );
@@ -56,11 +69,11 @@ export function ThreadSpoolProvider({
 
   return (
     <ThreadSpoolConfigContext.Provider value={resolvedConfig}>
-      <CommentApiProvider api={api}>
+      <ThreadSpoolAdapterProvider adapter={adapter}>
         <SessionProvider session={session}>
           <QueryProvider queryClient={queryClient}>{children}</QueryProvider>
         </SessionProvider>
-      </CommentApiProvider>
+      </ThreadSpoolAdapterProvider>
     </ThreadSpoolConfigContext.Provider>
   );
 }

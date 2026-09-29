@@ -1,15 +1,16 @@
 import { createContext, useContext } from "react";
-import type { Comment } from "@/core/types";
+import type { Comment, CommentView, DiscussionAuthorIdentity } from "@/core/types";
 
 export type ActiveAction = {
   type: "reply" | "edit";
   commentId: string;
 } | null;
 
-interface CommentActionContextProps {
-  postId: string;
-  onNewComment: (newComment?: Comment) => void;
-  onEditSuccess?: (parentId?: string, updatedComment?: Comment) => void;
+export interface CommentActionContextProps {
+  discussionId?: string;
+  discussionAuthorIdentity?: DiscussionAuthorIdentity;
+  onNewComment: (newComment?: CommentView | Comment) => void;
+  onEditSuccess?: (parentId?: string, updatedComment?: CommentView | Comment) => void;
   onDeleteSuccess?: (parentId?: string, commentId?: string) => void;
   replyTo?: { id: string; name: string } | null;
   setReplyTo?: (replyTo: { id: string; name: string } | null) => void;
