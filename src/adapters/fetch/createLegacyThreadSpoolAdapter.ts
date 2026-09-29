@@ -1,20 +1,17 @@
 import type {
-  Comment,
-  CommentApi,
-  CommentCreateInput,
-  CommentDeleteInput,
-  CommentFirstRepliesBatchInput,
-  CommentListInput,
-  CommentListPage,
-  CommentUpdateInput,
+  ThreadSpoolAdapter,
+  ThreadSpoolAdapterCreateInput,
+  ThreadSpoolAdapterDeleteInput,
+  ThreadSpoolAdapterFirstRepliesBatchInput,
+  ThreadSpoolAdapterListInput,
+  ThreadSpoolAdapterUpdateInput,
+  CommentView,
+  CommentPage,
+  CommentAuthor,
+  ViewerCommentPolicy,
 } from "@/core/types";
 import { handleFetchError, handleHttpError, ApiError } from "@/core/errors";
 
-/**
- * DTO shape returned by the legacy `/api/comments` route this adapter
- * targets. Kept private to this module: no other package code should know
- * about `content_markdown`/`display_name`/snake_case fields.
- */
 interface LegacyComment {
   id: string;
   parent_id?: string | null;
@@ -26,7 +23,7 @@ interface LegacyComment {
   avatar_url?: string;
   is_author: boolean;
   user_name?: string;
-  total_replies: number;
+  total_replies?: number;
   authenticated?: string;
 }
 
@@ -40,7 +37,7 @@ interface LegacyCommentResponse extends LegacyBaseResponse {
 
 interface LegacyCommentsResponse extends LegacyBaseResponse {
   comments?: LegacyComment[];
-  total_pages?: number;
+  total_pages?: number; total?: number;
 }
 
 function isLegacyBaseResponse(data: unknown): data is LegacyBaseResponse {
@@ -92,20 +89,38 @@ function isLegacyCommentsResponse(
   return true;
 }
 
-function toComment(comment: LegacyComment): Comment {
+function toCommentView(comment: LegacyComment): CommentView {
+  const author: CommentAuthor = comment.authenticated
+    ? {
+        type: "authenticated",
+        displayName: comment.display_name,
+        identity: {
+          provider: comment.authenticated,
+          id: comment.user_name || "unknown",
+          profileUrl: comment.authenticated === "github" && comment.user_name ? `https://github.com/${comment.user_name}` : undefined,
+        },
+        avatarUrl: comment.avatar_url,
+      }
+    : {
+        type: "guest",
+        displayName: comment.display_name,
+      };
+
   return {
-    id: comment.id,
-    parentId: comment.parent_id ?? null,
-    markdown: comment.content_markdown,
-    html: comment.content_html,
-    createdAt: comment.created_at,
-    updatedAt: comment.updated_at,
-    displayName: comment.display_name,
-    avatarUrl: comment.avatar_url,
-    isPostAuthor: comment.is_author,
-    username: comment.user_name,
-    replyCount: comment.total_replies,
-    authProvider: comment.authenticated,
+    comment: {
+      id: comment.id,
+      parentId: comment.parent_id ?? null,
+      author,
+      body: {
+        source: { value: comment.content_markdown, mimeType: "text/markdown" },
+        rendered: { value: comment.content_html, mimeType: "text/html" },
+      },
+      timestamps: {
+        createdAt: comment.created_at,
+        updatedAt: comment.updated_at,
+      },
+    },
+    directReplyCount: comment.total_replies ?? 0,
   };
 }
 
@@ -116,27 +131,14 @@ const DEFAULT_HEADERS = {
   "Content-Type": "application/json",
 } as const;
 
-export interface CreateFetchCommentApiOptions {
-  /** Overrides the default `/api/comments` endpoint. */
+export interface CreateLegacyThreadSpoolAdapterOptions {
   endpoint?: string;
-  /**
-   * Optional callback invoked before each request to supply extra headers
-   * (e.g. an `Authorization` bearer token). The host owns session/auth
-   * mechanics; this adapter only forwards whatever headers are returned.
-   */
   getAuthHeaders?: () => Promise<Record<string, string>> | Record<string, string>;
 }
 
-/**
- * Temporary `CommentApi` implementation targeting the legacy flat-model
- * `/api/comments` REST route. Exists to keep the current backend behavior
- * measurable while `src/react` depends only on the `CommentApi` seam. See
- * docs/architecture/target-library.md ("Temporary adapter") and
- * docs/plans/package-extraction/plan.md (phase 3).
- */
-export function createFetchCommentApi(
-  options: CreateFetchCommentApiOptions = {}
-): CommentApi {
+export function createLegacyThreadSpoolAdapter(
+  options: CreateLegacyThreadSpoolAdapterOptions = {}
+): ThreadSpoolAdapter {
   const endpoint = options.endpoint ?? COMMENTS_ENDPOINT;
 
   async function request<T>(
@@ -190,28 +192,37 @@ export function createFetchCommentApi(
     return data as T;
   }
 
-  function toListPage(data: unknown): CommentListPage {
+  function toCommentPage(data: unknown): CommentPage {
     if (!isLegacyCommentsResponse(data)) {
       throw new Error("Invalid response format");
     }
     return {
-      comments: data.comments?.map(toComment) ?? [],
-      totalPages: data.total_pages || 1,
+      comments: data.comments?.map(toCommentView) ?? [],
+      totalPages: data.total_pages || data.total || 1,
+      page: 1, // Legacy pagination did not return current page
     };
   }
 
   return {
+    async getViewerCommentPolicy(): Promise<ViewerCommentPolicy> {
+      return {
+        identity: null,
+        canModerate: false,
+        editWindowSeconds: 300,
+      };
+    },
+
     async list({
-      postId,
+      discussionId,
       parentId,
-      sortOrder,
+      sortBy,
       page,
       limit,
       signal,
-    }: CommentListInput): Promise<CommentListPage> {
+    }: ThreadSpoolAdapterListInput): Promise<CommentPage> {
       const queryParams = new URLSearchParams({
-        post_slug: postId,
-        order: sortOrder,
+        post_slug: discussionId,
+        order: sortBy === "newest" ? "desc" : "asc", // map v2 sortBy to legacy sortOrder
         page: String(page),
         limit: String(limit),
       });
@@ -222,19 +233,21 @@ export function createFetchCommentApi(
         signal,
       });
 
-      return toListPage(data);
+      const result = toCommentPage(data);
+      result.page = page; // Use requested page
+      return result;
     },
 
     async listFirstRepliesBatch({
-      postId,
+      discussionId,
       parentIds,
       limit,
       signal,
-    }: CommentFirstRepliesBatchInput): Promise<
-      Readonly<Record<string, CommentListPage>>
+    }: ThreadSpoolAdapterFirstRepliesBatchInput): Promise<
+      Readonly<Record<string, CommentPage>>
     > {
       const queryParams = new URLSearchParams({
-        post_slug: postId,
+        post_slug: discussionId,
         parent_ids: parentIds.join(","),
         order: "asc",
         limit: String(limit),
@@ -245,36 +258,34 @@ export function createFetchCommentApi(
         signal,
       });
 
-      const { comments } = toListPage(data);
-      const commentsByParent: Record<string, Comment[]> = {};
+      const { comments } = toCommentPage(data);
+      const commentsByParent: Record<string, CommentView[]> = {};
       parentIds.forEach(id => (commentsByParent[id] = []));
-      comments.forEach(comment => {
-        if (comment.parentId && commentsByParent[comment.parentId]) {
-          commentsByParent[comment.parentId].push(comment);
+      comments.forEach(view => {
+        if (view.comment.parentId && commentsByParent[view.comment.parentId]) {
+          commentsByParent[view.comment.parentId].push(view);
         }
       });
 
-      const result: Record<string, CommentListPage> = {};
+      const result: Record<string, CommentPage> = {};
       parentIds.forEach(id => {
-        result[id] = { comments: commentsByParent[id] ?? [], totalPages: 1 };
+        result[id] = { comments: commentsByParent[id] ?? [], totalPages: 1, page: 1 };
       });
       return result;
     },
 
     async create({
-      postId,
-      markdown,
-      displayName,
-      parentId,
+      discussionId,
+      draft,
       signal,
-    }: CommentCreateInput): Promise<Comment> {
+    }: ThreadSpoolAdapterCreateInput): Promise<CommentView> {
       const data = await request<LegacyCommentResponse>("POST", {
         url: endpoint,
         body: {
-          post_slug: postId,
-          content_markdown: markdown.trim(),
-          display_name: displayName.trim(),
-          parent_id: parentId ?? null,
+          post_slug: discussionId,
+          content_markdown: draft.body.source.value.trim(),
+          display_name: draft.author.type === "guest" ? draft.author.displayName.trim() : "Authenticated",
+          parent_id: draft.parentId ?? null,
         },
         signal,
       });
@@ -282,27 +293,27 @@ export function createFetchCommentApi(
       if (!isLegacyCommentResponse(data) || !data.comment) {
         throw new Error("Invalid API response format");
       }
-      return toComment(data.comment);
+      return toCommentView(data.comment);
     },
 
     async update({
       commentId,
-      markdown,
+      draft,
       signal,
-    }: CommentUpdateInput): Promise<Comment> {
+    }: ThreadSpoolAdapterUpdateInput): Promise<CommentView> {
       const data = await request<LegacyCommentResponse>("PUT", {
         url: endpoint,
-        body: { id: commentId, content_markdown: markdown.trim() },
+        body: { id: commentId, content_markdown: draft.body.source.value.trim() },
         signal,
       });
 
       if (!isLegacyCommentResponse(data) || !data.comment) {
         throw new Error("Invalid API response format");
       }
-      return toComment(data.comment);
+      return toCommentView(data.comment);
     },
 
-    async delete({ commentId, signal }: CommentDeleteInput): Promise<void> {
+    async delete({ commentId, signal }: ThreadSpoolAdapterDeleteInput): Promise<void> {
       await request<LegacyBaseResponse>("DELETE", {
         url: endpoint,
         body: { id: commentId },
