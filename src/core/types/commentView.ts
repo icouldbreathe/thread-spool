@@ -10,3 +10,5 @@ export interface CommentPage {
   page: number;
   totalPages: number;
 }
+
+export type CommentSortBy = "newest" | "oldest" | (string & {});

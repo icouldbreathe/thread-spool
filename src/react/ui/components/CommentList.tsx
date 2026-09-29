@@ -10,7 +10,7 @@ const SHOW_BOTTOM_NAV_COMMENTS_THRESHOLD = 5;
 
 interface Props {
   discussionId: string;
-  sortOrder: "asc" | "desc";
+  sortOrder: CommentSortBy;
   setSortOrder: (order: "asc" | "desc") => void;
   page: number;
   setPage: (page: number) => void;

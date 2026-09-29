@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import type { CommentPage } from "@/core/types";
+import type { CommentPage, CommentSortBy } from "@/core/types";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
 import { NetworkError } from "@/core/errors";
 import { useReplyBatcher } from "../context/ReplyBatcherContext";
@@ -7,7 +7,7 @@ import { useReplyBatcher } from "../context/ReplyBatcherContext";
 // Paginated comments (top-level)
 export function usePaginatedComments(
   discussionId: string,
-  sortBy: "newest" | "oldest" | (string & {}),
+  sortBy: CommentSortBy,
   page: number,
   limit = 10
 ) {

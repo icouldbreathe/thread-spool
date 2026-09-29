@@ -9,7 +9,7 @@ export type {
   CommentMimeType, 
   CommentTimestamps 
 } from "./comment";
-export type { CommentView, CommentPage } from "./commentView";
+export type { CommentView, CommentPage, CommentSortBy } from "./commentView";
 export type { ViewerCommentPolicy, CommentAffordances, DiscussionAuthorIdentity, IdentityProvider } from "./commentPolicy";
 export type { CommentCreateDraft, CommentUpdateDraft, CommentDraftAuthor, GuestDraftAuthor, AuthenticatedDraftAuthor } from "./commentDraft";
 export type { ThreadSpoolConfig } from "./config";

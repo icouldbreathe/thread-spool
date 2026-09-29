@@ -1,11 +1,11 @@
-import type { CommentView, CommentPage } from "./commentView";
+import type { CommentView, CommentPage, CommentSortBy } from "./commentView";
 import type { CommentCreateDraft, CommentUpdateDraft } from "./commentDraft";
 import type { ViewerCommentPolicy } from "./commentPolicy";
 
 export interface ThreadSpoolAdapterListInput {
   discussionId: string;
   parentId?: string;
-  sortBy: "newest" | "oldest" | (string & {});
+  sortBy: CommentSortBy;
   page: number;
   limit: number;
   signal?: AbortSignal;

@@ -3,7 +3,7 @@ import IconArrowRight from "@/react/ui/components/icons/IconArrowRight";
 import { memo } from "react";
 
 interface Props {
-  sortOrder: "asc" | "desc";
+  sortOrder: CommentSortBy;
   setSortOrder: (order: "asc" | "desc") => void;
   page: number;
   setPage: (page: number) => void;
@@ -64,7 +64,7 @@ export default function CommentNav({
       <div className="flex gap-x-4 text-sm sm:text-base">
         <button
           className={
-            sortOrder === "desc"
+            sortOrder === "newest"
               ? "underline decoration-accent decoration-dashed decoration-2 underline-offset-4"
               : "decoration-dashed decoration-2 underline-offset-4 opacity-60 hover:underline"
           }
@@ -78,7 +78,7 @@ export default function CommentNav({
         </button>
         <button
           className={
-            sortOrder === "asc"
+            sortOrder === "oldest"
               ? "underline decoration-accent decoration-dashed decoration-2 underline-offset-4"
               : "decoration-dashed decoration-2 underline-offset-4 opacity-60 hover:underline"
           }

@@ -28,6 +28,7 @@ export type {
   CommentTimestamps,
   CommentView,
   CommentPage,
+  CommentSortBy,
   CommentCreateDraft,
   CommentUpdateDraft,
   ViewerCommentPolicy,
