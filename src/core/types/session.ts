@@ -4,7 +4,7 @@
  * required) described in docs/architecture/target-library.md.
  *
  * This is a stage-3 interim shape. Strategic refactor 4 replaces it with a
- * session-scoped `ViewerCommentPolicy` fetched through `CommentApi`, which
+ * session-scoped `ViewerCommentPolicy` fetched through `ThreadSpoolAdapter`, which
  * also supplies moderation capability and the server's edit window.
  */
 export interface ThreadSpoolViewer {
