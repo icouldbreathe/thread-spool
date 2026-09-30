@@ -6,8 +6,17 @@ import {
   CommentActionProvider,
   type ActiveAction,
 } from "./client/context/CommentActionContext";
+import {
+  ThreadSpoolProvider,
+  type ThreadSpoolProviderProps,
+} from "./client/context/ThreadSpoolContext";
 import { ReplyBatcherProvider } from "./client/context/ReplyBatcherContext";
-import type { Comment, CommentView, CommentSortBy, DiscussionAuthorIdentity } from "@/core/types";
+import type {
+  Comment,
+  CommentView,
+  CommentSortBy,
+  DiscussionAuthorIdentity,
+} from "@/core/types";
 import { ErrorBoundary } from "react-error-boundary";
 import ErrorMessage from "./ui/components/ErrorMessage";
 import CommentLoading from "./ui/components/CommentLoading";
@@ -15,7 +24,8 @@ import IconChevronRight from "@/react/ui/components/icons/IconChevronRight";
 
 import SlideExpand from "./ui/components/SlideExpand";
 
-export interface ThreadSpoolProps {
+export interface ThreadSpoolProps
+  extends Partial<Omit<ThreadSpoolProviderProps, "children">> {
   /**
    * The identifier for the discussion being rendered. Renamed to
    * `discussionId` in strategic refactor 4 alongside the v2 model.
@@ -96,15 +106,13 @@ function ThreadSpoolInner({
   );
 }
 
-/**
- * Renders one discussion's comment thread. Must be rendered within a
- * `ThreadSpoolProvider`, which supplies the `ThreadSpoolAdapter`, session, and
- * config seams. See docs/architecture/integration-contract.md.
- */
-export default function ThreadSpool({
+function ThreadSpoolView({
   discussionId,
   discussionAuthorIdentity,
-}: ThreadSpoolProps) {
+}: {
+  discussionId: string;
+  discussionAuthorIdentity?: DiscussionAuthorIdentity;
+}) {
   const [isMounted, setIsMounted] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
 
@@ -176,4 +184,50 @@ export default function ThreadSpool({
       </SlideExpand>
     </section>
   );
+}
+
+/**
+ * Renders one discussion's comment thread.
+ *
+ * Can be rendered directly with `adapter` and `sessionKey` props (self-contained
+ * convenience overload), or within a parent `ThreadSpoolProvider`.
+ * See docs/architecture/integration-contract.md and docs/architecture/target-library.md.
+ */
+export default function ThreadSpool(props: ThreadSpoolProps) {
+  const {
+    discussionId,
+    discussionAuthorIdentity,
+    adapter,
+    sessionKey = null,
+    viewer = null,
+    onSignIn,
+    onSignOut,
+    config,
+    queryClient,
+  } = props;
+
+  const view = (
+    <ThreadSpoolView
+      discussionId={discussionId}
+      discussionAuthorIdentity={discussionAuthorIdentity}
+    />
+  );
+
+  if (adapter) {
+    return (
+      <ThreadSpoolProvider
+        adapter={adapter}
+        sessionKey={sessionKey}
+        viewer={viewer}
+        onSignIn={onSignIn}
+        onSignOut={onSignOut}
+        config={config}
+        queryClient={queryClient}
+      >
+        {view}
+      </ThreadSpoolProvider>
+    );
+  }
+
+  return view;
 }

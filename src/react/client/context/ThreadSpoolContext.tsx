@@ -18,7 +18,7 @@ const ThreadSpoolConfigContext = createContext<ResolvedThreadSpoolConfig | null>
 );
 
 export interface ThreadSpoolProviderProps {
-  children: ReactNode;
+  children?: ReactNode;
   /** Host-supplied comments backend. See docs/architecture/integration-contract.md. */
   adapter: ThreadSpoolAdapter;
   /** Changes whenever the host session changes; used to refresh session-scoped state. */
@@ -29,7 +29,7 @@ export interface ThreadSpoolProviderProps {
   onSignIn?: () => void | Promise<void>;
   /** Invoked when the visitor requests to sign out. The host owns the auth flow. */
   onSignOut?: () => void | Promise<void>;
-  config: ThreadSpoolConfig;
+  config?: ThreadSpoolConfig;
   /** Reuse an existing TanStack Query client instead of the package-managed default. */
   queryClient?: QueryClient;
 }
@@ -52,10 +52,11 @@ export function ThreadSpoolProvider({
 
   const resolvedConfig = useMemo<ResolvedThreadSpoolConfig>(
     () => ({
+      allowAnonymous: true,
       ...THREAD_SPOOL_DEFAULTS,
       ...config,
       inputMimeType:
-        config.inputMimeType ?? THREAD_SPOOL_DEFAULTS.inputMimeType,
+        config?.inputMimeType ?? THREAD_SPOOL_DEFAULTS.inputMimeType,
     }),
     [config]
   );

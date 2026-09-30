@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ThreadSpoolAdapterProvider } from "@/react/client/context/ThreadSpoolAdapterContext";
 import { useEditComment } from "@/react/client/hooks/useEditComment";
 import { useSubmitComment } from "@/react/client/hooks/useSubmitComment";
-import type { CommentDraft, ThreadSpoolAdapter } from "@/core/types";
+import type { CommentCreateDraft, ThreadSpoolAdapter } from "@/core/types";
 import { rootComment } from "./fixtures/comments";
 
 function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
@@ -50,7 +50,7 @@ describe("comment mutations", () => {
       wrapper: Wrapper,
     });
 
-    const draft: CommentDraft = {
+    const draft: CommentCreateDraft = {
       parentId: null,
       author: { type: "guest", displayName: "Guest" },
       body: {
