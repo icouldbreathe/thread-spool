@@ -27,9 +27,7 @@ trigger: always_on
   for changes that touch executable source, types, or dependencies.
 - **Falsifiable verification**: A test, linter, or validation gate is not proven
   just because it exits `0`. A passing check is meaningless if it passed vacuously
-  (e.g., zero files matched, assertions skipped, or errors swallowed). Ensure
-  every verification mechanism actually exercises the target code and has been
-  proven capable of failing when a defect exists.
+  (e.g., zero files matched, assertions skipped, or errors swallowed). A passing test suite is not sufficient proof that a global rename or refactor is complete; tests easily pass around dead code. Always verify mechanically. Ensure every verification mechanism actually exercises the target code and has been proven capable of failing when a defect exists.
 - **State verification basis**: Never claim a feature, tool, or integration
   "works" or is "production-ready" unless you have directly executed the command
   and verified the output. If an integration or configuration has not been directly
@@ -44,3 +42,7 @@ trigger: always_on
   (such as temporary error counts, active milestone numbers, or in-progress
   task lists) into permanent rule files. Direct agents to discover current
   baselines dynamically or read from dedicated tracking documents.
+- **Context-aware mechanical refactoring**: Global changes (renames, imports, type migrations) must not rely on contextual memory or blind search-and-replace. Enforce a strict protocol: 1) Exhaustive search (`grep`) to map all candidate occurrences. 2) Intelligent audit to filter out false positives based on context. 3) Targeted edits. 4) Zero-match verification via `grep` to prove all targeted contexts were addressed.
+- **Dependency-ordered execution**: Enforce strict dependency ordering for implementation. Stabilize core data models, interfaces, and backend contracts first, followed by infrastructure/state layers, and finally presentation layers or consumers. Do not modify consumer layers until underlying contracts are fully verified.
+- **Exhaustive documentation reviews**: When tasked with reviewing or updating documentation, perform a comprehensive audit. Do not stop at a superficial scan of a single file. You must cross-reference and fan out (using subagents if necessary) to audit all related architecture, decision, and plan documents to ensure total consistency across the repository.
+- **Strict Pull Request compliance**: Before drafting or submitting a Pull Request, you MUST explicitly read `CONTRIBUTING.md`. PR descriptions must strictly adhere to the project's mandated formatting, include all required checklists, and maintain a structured, professional standard. Never submit a PR without validating it against the contribution guidelines first.
