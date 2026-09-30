@@ -1,3 +1,5 @@
+import type { CommentMimeType } from "./comment";
+
 export interface ThreadSpoolConfig {
   /** Whether an unauthenticated visitor may submit a comment with a name/email. */
   allowAnonymous: boolean;
@@ -14,15 +16,9 @@ export interface ThreadSpoolConfig {
   /** Number of replies to request per reply page. */
   repliesPerPage?: number;
 
-  /**
-   * Client-side display window for the Edit action.
-   * The backend must still enforce edit authorization.
-   */
-  editWindowMinutes?: number;
+  /** The MIME type for drafts created by the UI. */
+  inputMimeType?: CommentMimeType;
 
-  /**
-   * Client-side display list for privileged users.
-   * The backend must remain authoritative for permissions.
-   */
-  adminUsernames?: readonly string[];
+  /** How long (in ms) to cache the viewer policy before refetching. Default is 5 minutes. */
+  policyCacheTimeMs?: number;
 }

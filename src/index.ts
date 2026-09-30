@@ -1,5 +1,5 @@
-export { default as CommentSection } from "./react/CommentSection";
-export type { CommentSectionProps } from "./react/CommentSection";
+export { default as ThreadSpool } from "./react/ThreadSpool";
+export type { ThreadSpoolProps } from "./react/ThreadSpool";
 
 export {
   ThreadSpoolProvider,
@@ -7,22 +7,38 @@ export {
 } from "./react/client/context/ThreadSpoolContext";
 export type { ThreadSpoolProviderProps } from "./react/client/context/ThreadSpoolContext";
 
-export { useCommentApi } from "./react/client/context/CommentApiContext";
+export {
+  useThreadSpoolAdapter,
+  ThreadSpoolAdapterProvider,
+} from "./react/client/context/ThreadSpoolAdapterContext";
 export { useThreadSpoolSession } from "./react/client/context/SessionContext";
 export type { ThreadSpoolSession } from "./react/client/context/SessionContext";
 
-export { createFetchCommentApi } from "./adapters/fetch";
-export type { CreateFetchCommentApiOptions } from "./adapters/fetch";
+export {
+  createLegacyThreadSpoolAdapter,
+} from "./adapters/fetch";
+export type {
+  CreateLegacyThreadSpoolAdapterOptions,
+} from "./adapters/fetch";
 
 export type {
   Comment,
-  CommentApi,
-  CommentListPage,
-  CommentListInput,
-  CommentFirstRepliesBatchInput,
-  CommentCreateInput,
-  CommentUpdateInput,
-  CommentDeleteInput,
+  CommentAuthor,
+  CommentBody,
+  CommentTimestamps,
+  CommentView,
+  CommentPage,
+  CommentSortBy,
+  CommentCreateDraft,
+  CommentUpdateDraft,
+  ViewerCommentPolicy,
+  DiscussionAuthorIdentity,
+  ThreadSpoolAdapter,
+  ThreadSpoolAdapterListInput,
+  ThreadSpoolAdapterFirstRepliesBatchInput,
+  ThreadSpoolAdapterCreateInput,
+  ThreadSpoolAdapterUpdateInput,
+  ThreadSpoolAdapterDeleteInput,
   ThreadSpoolConfig,
   ThreadSpoolViewer,
 } from "./core/types";

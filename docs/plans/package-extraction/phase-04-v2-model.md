@@ -3,17 +3,16 @@ title: Phase 4 - V2 Model and Policy Migration
 type: phase-brief
 initiative: package-extraction
 phase: 4
-status: planned
+status: completed
 depends_on:
-  - phase-03
+  - "phase-03-host-integration-extraction"
 ---
 
 # Phase 4 Execution Brief: V2 Model and Policy Migration
 
 ## Status
 
-Active / Planned execution. Strategic refactors 1 through 3 are complete; this
-brief governs phase 4.
+Completed execution. Strategic refactors 1 through 4 are complete.
 
 ## Authority
 
@@ -208,7 +207,7 @@ other than any explicitly bundled treatment. A host icon registry is deferred.
 
 | File or area | Required change |
 |---|---|
-| `src/core/types/comment.ts` | Replace the flat interface with the complete v2 entity, author union, identity, body, MIME, timestamps, `CommentView`, page-number `CommentPage`, `CommentDraft`, `ViewerCommentPolicy`, `CommentAffordances`, and `DiscussionAuthorIdentity` types. Splitting these into focused files is preferable if it keeps entity, view, policy, and draft concerns separate. |
+| `src/core/types/comment.ts` | Replace the flat interface with the complete v2 entity, author union, identity, body, MIME, timestamps, `CommentView`, page-number `CommentPage`, `CommentCreateDraft`, `CommentUpdateDraft`, `ViewerCommentPolicy`, `CommentAffordances`, and `DiscussionAuthorIdentity` types. Splitting these into focused files is preferable if it keeps entity, view, policy, and draft concerns separate. |
 | `src/core/types/api.ts` | Replace legacy-shaped `CommentsApiResponse`/`ThreadSpoolAdapterResponse` with v2 page and mutation transport contracts, or move transport types beside the API adapter. Translate legacy `total_pages` to camelCase `totalPages` at the boundary. |
 | `src/core/types/index.ts`, `src/index.ts` | Export the public v2 types deliberately. The current root entry exports only `ThreadSpool` and `ThreadSpoolConfig`; host users need at least `DiscussionAuthorIdentity` to pass the new prop and may need adapter/policy integration types. |
 | `src/react/client/` | Introduce the client-layer boundary. It owns the `ThreadSpoolAdapter` context, query-key helpers, React Query hooks, mutations, session-key policy refresh, and query invalidation. It must not import UI components or host-specific transport/auth modules. |
@@ -217,8 +216,8 @@ other than any explicitly bundled treatment. A host icon registry is deferred.
 | `src/core/errors.ts` → `src/adapters/fetch/` | Move `handleFetchError` out of `src/core/` into the fetch adapter. It uses `navigator.onLine` (a DOM API), which violates the core-layer boundary. `handleHttpError` is pure logic and stays in `src/core/errors.ts`. |
 | `src/react/client/useCommentsQuery.ts` | Return `CommentPage` containing `CommentView[]` rather than bare `Comment[]`. Retain numeric page parameters and use `page`/`totalPages` to determine reply continuation. |
 | `src/react/client/ReplyBatcherContext.tsx` | Move the existing 50 ms first-page reply batcher into the client layer. It calls `ThreadSpoolAdapter.listFirstRepliesBatch` and preserves one `CommentPage` per requested parent. |
-| `src/react/client/useSubmitComment.ts` | Accept a `CommentDraft`; keep guest email/authentication inputs outside the draft. On success, invalidate the relevant root or reply query family and the roots when a parent reply count changes. |
-| `src/react/client/useEditComment.ts` | Operate on `CommentView` cache entries and v2 body source input. Invalidate the correct page-query families after edit or delete; refetch roots when a reply count changes. |
+| `src/react/client/useSubmitComment.ts` | Accept a `CommentCreateDraft`; keep guest email/authentication inputs outside the draft. On success, invalidate the relevant root or reply query family and the roots when a parent reply count changes. |
+| `src/react/client/useEditComment.ts` | Accept a `CommentUpdateDraft` (body only); the server derives ownership and parent placement from the session and comment ID. Invalidate the correct page-query families after edit or delete; refetch roots when a reply count changes. |
 | New `src/react/client/useViewerCommentPolicy` hook/provider | Fetch and cache policy once per session. Its query key must include the host-provided `sessionKey`, while comment query keys remain viewer-independent. |
 | New affordance utility/hook | Implement `getCommentAffordances` as a pure utility and a hook that causes cards to rerender when their owner edit window expires. Invalid timestamps must fail closed for owner-window actions. |
 | `src/react/ThreadSpool.tsx` | Rename and propagate `postId` to `discussionId`, accept `discussionAuthorIdentity`, and add policy/session integration through the provider. Retain page state and update action callbacks to receive `CommentView` where needed. |
@@ -227,8 +226,8 @@ other than any explicitly bundled treatment. A host icon registry is deferred.
 | `src/react/components/CommentList.tsx`, `CommentNav.tsx` | Retain numbered pagination and page-jump navigation, using `CommentPage.page` and `CommentPage.totalPages`. Update list items to consume `CommentView`. |
 | `src/react/components/CommentThread.tsx`, `CommentReplies.tsx` | Change props from `Comment` to `CommentView`; use `view.directReplyCount` and `view.comment.id`. Replies retain numeric page continuation. Remove unsafe casts in the virtualized reply renderer. |
 | `src/react/components/CommentCard.tsx` | Render nested body, timestamps, and author fields. Replace host Nano Stores ownership/admin logic with derived affordances from `ViewerCommentPolicy`. Compute the discussion-author badge from the passed identity. Render provider links only from `identity.profileUrl`; render a generic authenticated indicator for unregistered providers. |
-| `src/react/components/form/CommentEditForm.tsx` | Read and compare `view.comment.body.source.value`; receive edit/delete affordances separately so Delete is not implicitly tied to Edit. Submit a v2 body update. |
-| `src/react/components/form/CommentForm.tsx`, `CommentInlineReplyForm.tsx`, `useCommentInput.ts`, `CommentFormContext.tsx` | Build `CommentDraft` at submit time. Keep email and OTP state outside that draft. Use the optional host `onSignIn` callback when authentication is required. |
+| `src/react/components/form/CommentEditForm.tsx` | Read and compare `view.comment.body.source.value`; receive edit/delete affordances separately so Delete is not implicitly tied to Edit. Submit a `CommentUpdateDraft` (body only). |
+| `src/react/components/form/CommentForm.tsx`, `CommentInlineReplyForm.tsx`, `useCommentInput.ts`, `CommentFormContext.tsx` | Build `CommentCreateDraft` at submit time. Keep email and OTP state outside that draft. Use the optional host `onSignIn` callback when authentication is required. |
 | `src/react/hooks/useAuth.ts`, `AuthHandler.tsx`, `useApiClient.ts`, host alias imports | These are existing extraction dependencies, not v2 domain models. Remove them from published UI source. The host-owned `ThreadSpoolAdapter` handles backend authentication, while `sessionKey` drives policy refresh. |
 | `src/react/components/icons/` | Add a generic authenticated treatment for providers other than any explicitly bundled icon. |
 
@@ -280,7 +279,7 @@ integration extraction are complete.
    conforming server adapter exists.
 2. **Policy and action migration.** Add policy refresh,
    affordance expiry handling, discussion-author matching, and
-   `CommentDraft`-based actions. Preserve invalidation/refetch mutations and
+   `CommentCreateDraft`/`CommentUpdateDraft`-based actions. Preserve invalidation/refetch mutations and
    one-level replies.
 3. **Legacy removal.** Delete legacy request fields, flat types, client-side
    username admin logic, and `is_author` translation only after supported

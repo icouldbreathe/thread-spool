@@ -1,10 +1,10 @@
 import { useState, useMemo, useCallback } from "react";
 import { QueryClient } from "@tanstack/react-query";
 import { ThreadSpoolProvider } from "../src/react/client/context/ThreadSpoolContext";
-import CommentSection from "../src/react/CommentSection";
+import ThreadSpool from "../src/react/ThreadSpool";
 import type { ThreadSpoolViewer, ThreadSpoolConfig } from "../src/core/types";
-import { createFetchCommentApi } from "../src/adapters/fetch";
-import { createMockCommentApi } from "./mockCommentApi";
+import { createLegacyThreadSpoolAdapter } from "../src/adapters/fetch";
+import { createMockThreadSpoolAdapter } from "./mockThreadSpoolAdapter";
 
 type ApiMode = "mock" | "live";
 
@@ -27,20 +27,20 @@ export default function App() {
   const [apiMode, setApiMode] = useState<ApiMode>("mock");
   const [resetCount, setResetCount] = useState(0);
 
-  const mockApi = useMemo(() => createMockCommentApi(), []);
+  const mockAdapter = useMemo(() => createMockThreadSpoolAdapter(), []);
   // Live mode talks to the host app's /api/comments route via the Vite
   // dev-server proxy (see vite.config.ts server.proxy). Requires the host
   // backend to be running; auth headers are host-owned and empty here.
-  const liveApi = useMemo(
+  const apiAdapter = useMemo(
     () =>
-      createFetchCommentApi({
+      createLegacyThreadSpoolAdapter({
         endpoint: "/api/comments",
         getAuthHeaders: async () => ({}),
       }),
     []
   );
 
-  const api = apiMode === "mock" ? mockApi : liveApi;
+  const adapter = apiMode === "mock" ? mockAdapter : apiAdapter;
   const queryClient = useMemo(() => new QueryClient({
     defaultOptions: {
       queries: {
@@ -69,10 +69,10 @@ export default function App() {
 
   const handleResetData = useCallback(() => {
     if (apiMode !== "mock") return;
-    mockApi.reset();
+    mockAdapter.reset();
     queryClient.clear();
     setResetCount(c => c + 1);
-  }, [apiMode, mockApi, queryClient]);
+  }, [apiMode, mockAdapter, queryClient]);
 
   const handleApiModeChange = useCallback(
     (mode: ApiMode) => {
@@ -112,7 +112,7 @@ export default function App() {
                 Thread Spool Playground
               </h1>
               <p className="text-xs text-slate-500">
-                Preview CommentSection against a mock or live API
+                Preview ThreadSpool against a mock or live API
               </p>
             </div>
           </div>
@@ -240,11 +240,11 @@ export default function App() {
           </div>
         </article>
 
-        {/* CommentSection inside ThreadSpoolProvider */}
+        {/* ThreadSpool inside ThreadSpoolProvider */}
         <div className="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
           <ThreadSpoolProvider
             key={sessionKey}
-            api={api}
+            adapter={adapter}
             sessionKey={sessionKey}
             viewer={viewer}
             onSignIn={handleSignIn}
@@ -252,7 +252,10 @@ export default function App() {
             config={config}
             queryClient={queryClient}
           >
-            <CommentSection postId="demo-post" />
+            <ThreadSpool
+              discussionId="demo-post"
+              discussionAuthorIdentity={{ provider: "github", id: "alice" }}
+            />
           </ThreadSpoolProvider>
         </div>
       </main>

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useCommentApi } from "../context/CommentApiContext";
-import type { Comment } from "@/core/types";
+import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
+import type { CommentUpdateDraft, CommentView } from "@/core/types";
 import {
   getErrorMessage,
   ValidationError,
@@ -8,42 +8,51 @@ import {
   AppError,
 } from "@/core/errors";
 
-interface UseEditCommentOptions {
+export interface UseEditCommentOptions {
   commentId: string;
-  postId: string;
+  discussionId?: string;
   parentId?: string;
-  onSuccess?: (updatedComment?: Comment) => void;
+  onSuccess?: (updatedComment?: CommentView) => void;
   onError?: (msg: string) => void;
 }
 
+export type EditCommentVariables = CommentUpdateDraft | { draft: CommentUpdateDraft };
+
 export function useEditComment({
   commentId,
-  postId,
+  discussionId = "",
   parentId,
   onSuccess,
   onError,
 }: UseEditCommentOptions) {
-  const api = useCommentApi();
+  const adapter = useThreadSpoolAdapter();
   const queryClient = useQueryClient();
 
-  const editMutation = useMutation<Comment, Error, { input: string }>({
-    mutationFn: ({ input }) =>
-      api.update({ commentId, markdown: input.trim() }),
+  const editMutation = useMutation<CommentView, Error, EditCommentVariables>({
+    mutationFn: variables => {
+      const draft = "draft" in variables ? variables.draft : variables;
+      return adapter.update({ commentId, draft });
+    },
     onSuccess: async data => {
-      // Refetch relevant queries to update UI
+      // Invalidate relevant queries to update UI
       if (parentId) {
-        await queryClient.invalidateQueries({
-          queryKey: ["replies", postId, parentId],
-        });
+        await Promise.all([
+          queryClient.invalidateQueries({
+            queryKey: ["replies", discussionId, parentId],
+          }),
+          queryClient.invalidateQueries({
+            queryKey: ["comments", discussionId],
+          }),
+        ]);
       } else {
         await queryClient.invalidateQueries({
-          queryKey: ["comments", postId],
+          queryKey: ["comments", discussionId],
         });
       }
       if (onSuccess) onSuccess(data);
     },
     onError: err => {
-      let message = "Failed to edit comment. Please try again.";
+      let message: string;
 
       if (err instanceof AuthError) {
         message = "You must sign in to edit this comment";
@@ -60,23 +69,23 @@ export function useEditComment({
   });
 
   const deleteMutation = useMutation<void, Error>({
-    mutationFn: () => api.delete({ commentId }),
+    mutationFn: () => adapter.delete({ commentId }),
     onSuccess: async () => {
       // Refetch both queries - replies for the thread and comments for total_replies count
       await Promise.all([
         parentId
           ? queryClient.invalidateQueries({
-              queryKey: ["replies", postId, parentId],
+              queryKey: ["replies", discussionId, parentId],
             })
           : Promise.resolve(),
         queryClient.invalidateQueries({
-          queryKey: ["comments", postId],
+          queryKey: ["comments", discussionId],
         }),
       ]);
       if (onSuccess) onSuccess();
     },
     onError: err => {
-      let message = "Failed to delete comment. Please try again.";
+      let message: string;
 
       if (err instanceof AuthError) {
         message = "You must sign in to delete this comment";
@@ -95,7 +104,9 @@ export function useEditComment({
   return {
     loading: editMutation.isPending || deleteMutation.isPending,
     editComment: editMutation.mutate,
+    editCommentAsync: editMutation.mutateAsync,
     deleteComment: deleteMutation.mutate,
+    deleteCommentAsync: deleteMutation.mutateAsync,
     isEditLoading: editMutation.isPending,
     isDeleteLoading: deleteMutation.isPending,
   };

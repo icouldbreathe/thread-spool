@@ -23,6 +23,7 @@ function SlideExpand({
   useEffect(() => {
     if (isOpen) {
       if (!shouldRender) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setShouldRender(true);
       } else {
         // Double RAF to ensure the browser paints the "closed" state before switching to "open"
@@ -54,7 +55,7 @@ function SlideExpand({
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [isOpen, unmountOnExit, shouldRender]);
+  }, [isOpen, unmountOnExit, shouldRender, transitionDuration]);
 
   if (unmountOnExit && !shouldRender) return null;
 

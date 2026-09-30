@@ -1,33 +1,70 @@
-import type { Comment } from "@/core/types";
+import type { Comment, CommentView } from "@/core/types";
 
-export const rootComment: Comment = {
+export const rootCommentEntity: Comment = {
   id: "root-1",
   parentId: null,
-  markdown: "Root comment",
-  html: "<p>Root comment</p>",
-  createdAt: "2026-01-01T00:00:00.000Z",
-  displayName: "Root Author",
-  avatarUrl: "https://example.com/root.png",
-  isPostAuthor: true,
-  username: "root-author",
-  replyCount: 2,
-  authProvider: "github",
+  author: {
+    type: "authenticated",
+    displayName: "Root Author",
+    identity: {
+      provider: "github",
+      id: "root-author",
+      profileUrl: "https://github.com/root-author",
+    },
+    avatarUrl: "https://example.com/root.png",
+  },
+  body: {
+    source: { value: "Root comment", mimeType: "text/markdown" },
+    rendered: { value: "<p>Root comment</p>", mimeType: "text/html" },
+  },
+  timestamps: {
+    createdAt: "2026-01-01T00:00:00.000Z",
+  },
 };
 
-export const replyOne: Comment = {
-  ...rootComment,
+export const rootComment: CommentView = {
+  comment: rootCommentEntity,
+  directReplyCount: 2,
+};
+
+export const replyOneEntity: Comment = {
   id: "reply-1",
   parentId: "root-1",
-  markdown: "First reply",
-  html: "<p>First reply</p>",
-  displayName: "Reply One",
-  replyCount: 0,
+  author: {
+    type: "guest",
+    displayName: "Reply One",
+  },
+  body: {
+    source: { value: "First reply", mimeType: "text/markdown" },
+    rendered: { value: "<p>First reply</p>", mimeType: "text/html" },
+  },
+  timestamps: {
+    createdAt: "2026-01-01T00:01:00.000Z",
+  },
 };
 
-export const replyTwo: Comment = {
-  ...replyOne,
+export const replyOne: CommentView = {
+  comment: replyOneEntity,
+  directReplyCount: 0,
+};
+
+export const replyTwoEntity: Comment = {
   id: "reply-2",
-  markdown: "Second reply",
-  html: "<p>Second reply</p>",
-  displayName: "Reply Two",
+  parentId: "root-1",
+  author: {
+    type: "guest",
+    displayName: "Reply Two",
+  },
+  body: {
+    source: { value: "Second reply", mimeType: "text/markdown" },
+    rendered: { value: "<p>Second reply</p>", mimeType: "text/html" },
+  },
+  timestamps: {
+    createdAt: "2026-01-01T00:02:00.000Z",
+  },
+};
+
+export const replyTwo: CommentView = {
+  comment: replyTwoEntity,
+  directReplyCount: 0,
 };

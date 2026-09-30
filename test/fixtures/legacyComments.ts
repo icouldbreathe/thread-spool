@@ -1,6 +1,6 @@
 /**
  * Legacy `/api/comments` DTO fixtures, kept separate from the domain
- * `Comment` fixtures. Only used by the `createFetchCommentApi` adapter test,
+ * `Comment` fixtures. Only used by the `createLegacyThreadSpoolAdapter` adapter test,
  * which is the one place in the package allowed to know this shape.
  */
 export const rootComment = {

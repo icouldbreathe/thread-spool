@@ -1,4 +1,4 @@
 export {
-  createFetchCommentApi,
-  type CreateFetchCommentApiOptions,
-} from "./createFetchCommentApi";
+  createLegacyThreadSpoolAdapter,
+  type CreateLegacyThreadSpoolAdapterOptions,
+} from "./createLegacyThreadSpoolAdapter";

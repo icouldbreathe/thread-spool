@@ -18,6 +18,7 @@ For local prerequisites, dependency installation, and verified build, test, and 
 
 - **Type Safety**: Preserve strict TypeScript safety. Avoid `any` and unchecked type assertions at package, adapter, or transport boundaries.
 - **Clean Changes**: Never commit secrets, tokens, local environment files (`.env`), production data, or generated build directories.
+- **Pre-release, no downstream consumers**: Thread Spool is being extracted from a single host application and has not been published to any registry. There are no external consumers of its public API. Breaking changes to exported types, hooks, and adapter contracts do not require compatibility shims or migration guides — clean breaks are preferred.
 - **Approved APIs**: Do not introduce compatibility shims for unapproved public APIs. Make intentional breaking changes only when permitted by an approved decision or plan.
 
 ## Documentation Authority

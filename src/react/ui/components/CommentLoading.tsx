@@ -17,6 +17,7 @@ function CommentLoading({
 
   useEffect(() => {
     if (immediate) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setShow(true);
       return;
     }

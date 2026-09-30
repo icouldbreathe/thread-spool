@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import {
   createContext,
   useContext,
@@ -5,29 +6,39 @@ import {
   useCallback,
   type ReactNode,
 } from "react";
-import type { CommentListPage } from "@/core/types";
-import { useCommentApi } from "./CommentApiContext";
+import type {
+  CommentPage,
+  ThreadSpoolAdapterFirstRepliesBatchInput,
+} from "@/core/types";
+import { useThreadSpoolAdapter } from "./ThreadSpoolAdapterContext";
 
-interface ReplyBatcherContextValue {
+export interface ReplyBatcherContextValue {
+  fetchFirstPage: (
+    parentId: string,
+    limit: number,
+    totalReplies?: number
+  ) => Promise<CommentPage>;
   loadReplies: (
     parentId: string,
     limit: number,
     totalReplies?: number
-  ) => Promise<CommentListPage>;
+  ) => Promise<CommentPage>;
 }
 
 const ReplyBatcherContext = createContext<ReplyBatcherContextValue | null>(
   null
 );
 
+export interface ReplyBatcherProviderProps {
+  children: ReactNode;
+  discussionId?: string;
+}
+
 export function ReplyBatcherProvider({
   children,
-  postId,
-}: {
-  children: ReactNode;
-  postId: string;
-}) {
-  const api = useCommentApi();
+  discussionId = "",
+}: ReplyBatcherProviderProps) {
+  const adapter = useThreadSpoolAdapter();
 
   // Batching state
   const queue = useRef<Set<string>>(new Set());
@@ -35,8 +46,8 @@ export function ReplyBatcherProvider({
     Map<
       string,
       {
-        resolve: (v: CommentListPage) => void;
-        reject: (e: any) => void;
+        resolve: (v: CommentPage) => void;
+        reject: (e: unknown) => void;
         limit: number;
         totalReplies?: number;
       }[]
@@ -65,24 +76,29 @@ export function ReplyBatcherProvider({
       // Fallback to 10 if something is wrong, but usually it will be 3 or 10.
       if (maxLimit === 0) maxLimit = 10;
 
-      const results = await api.listFirstRepliesBatch({
-        postId,
+      const input: ThreadSpoolAdapterFirstRepliesBatchInput = {
+        discussionId,
         parentIds,
         limit: maxLimit,
-      });
+      };
+
+      const results = await adapter.listFirstRepliesBatch(input);
 
       parentIds.forEach(id => {
         const handlers = promises.current.get(id);
-        const parentComments = results[id]?.comments ?? [];
+        const pageData = results[id];
+        const parentComments = pageData?.comments ?? [];
 
         if (handlers) {
           handlers.forEach(h => {
             const sliced = parentComments.slice(0, h.limit);
 
             // Calculate total pages accurately if totalReplies is provided
-            let totalPages = 1;
+            let totalPages: number;
             if (h.totalReplies !== undefined) {
               totalPages = Math.ceil(h.totalReplies / h.limit);
+            } else if (pageData) {
+              totalPages = pageData.totalPages;
             } else {
               // Fallback to heuristic
               totalPages = parentComments.length > h.limit ? 2 : 1;
@@ -90,6 +106,7 @@ export function ReplyBatcherProvider({
 
             h.resolve({
               comments: sliced,
+              page: pageData?.page ?? 1,
               totalPages,
             });
           });
@@ -105,14 +122,14 @@ export function ReplyBatcherProvider({
         }
       });
     }
-  }, [api, postId]);
+  }, [adapter, discussionId]);
 
-  const loadReplies = useCallback(
+  const fetchFirstPage = useCallback(
     (
       parentId: string,
       limit: number,
       totalReplies?: number
-    ): Promise<CommentListPage> => {
+    ): Promise<CommentPage> => {
       return new Promise((resolve, reject) => {
         queue.current.add(parentId);
 
@@ -131,8 +148,10 @@ export function ReplyBatcherProvider({
     [flush]
   );
 
+  const loadReplies = fetchFirstPage;
+
   return (
-    <ReplyBatcherContext.Provider value={{ loadReplies }}>
+    <ReplyBatcherContext.Provider value={{ fetchFirstPage, loadReplies }}>
       {children}
     </ReplyBatcherContext.Provider>
   );

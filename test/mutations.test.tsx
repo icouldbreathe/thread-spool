@@ -2,14 +2,15 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { CommentApiProvider } from "@/react/client/context/CommentApiContext";
+import { ThreadSpoolAdapterProvider } from "@/react/client/context/ThreadSpoolAdapterContext";
 import { useEditComment } from "@/react/client/hooks/useEditComment";
 import { useSubmitComment } from "@/react/client/hooks/useSubmitComment";
-import type { CommentApi } from "@/core/types";
+import type { CommentCreateDraft, ThreadSpoolAdapter } from "@/core/types";
 import { rootComment } from "./fixtures/comments";
 
-function createFakeApi(overrides: Partial<CommentApi> = {}): CommentApi {
+function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
   return {
+    getViewerCommentPolicy: vi.fn(),
     list: vi.fn(),
     listFirstRepliesBatch: vi.fn(),
     create: vi.fn(),
@@ -19,7 +20,7 @@ function createFakeApi(overrides: Partial<CommentApi> = {}): CommentApi {
   };
 }
 
-function createWrapper(api: CommentApi) {
+function createWrapper(adapter: ThreadSpoolAdapter) {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false },
@@ -32,7 +33,7 @@ function createWrapper(api: CommentApi) {
     Wrapper({ children }: { children: ReactNode }) {
       return (
         <QueryClientProvider client={queryClient}>
-          <CommentApiProvider api={api}>{children}</CommentApiProvider>
+          <ThreadSpoolAdapterProvider adapter={adapter}>{children}</ThreadSpoolAdapterProvider>
         </QueryClientProvider>
       );
     },
@@ -42,27 +43,33 @@ function createWrapper(api: CommentApi) {
 describe("comment mutations", () => {
   it("posts a root comment and invalidates every root page for the post", async () => {
     const consoleLog = vi.spyOn(console, "log").mockImplementation(() => {});
-    const api = createFakeApi({ create: vi.fn().mockResolvedValue(rootComment) });
-    const { queryClient, Wrapper } = createWrapper(api);
+    const adapter = createFakeAdapter({ create: vi.fn().mockResolvedValue(rootComment) });
+    const { queryClient, Wrapper } = createWrapper(adapter);
     const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries");
     const { result } = renderHook(() => useSubmitComment("post-1"), {
       wrapper: Wrapper,
     });
 
+    const draft: CommentCreateDraft = {
+      parentId: null,
+      author: { type: "guest", displayName: "Guest" },
+      body: {
+        source: {
+          value: "New root comment",
+          mimeType: "text/markdown",
+        },
+      },
+    };
+
     act(() => {
-      result.current.submitComment({
-        input: " New root comment ",
-        displayName: "Guest",
-      });
+      result.current.submitComment({ draft });
     });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    expect(api.create).toHaveBeenCalledWith({
-      postId: "post-1",
-      markdown: "New root comment",
-      displayName: "Guest",
-      parentId: null,
+    expect(adapter.create).toHaveBeenCalledWith({
+      discussionId: "post-1",
+      draft,
     });
     expect(invalidateQueries).toHaveBeenCalledWith({
       queryKey: ["comments", "post-1"],
@@ -71,14 +78,14 @@ describe("comment mutations", () => {
   });
 
   it("refreshes a reply and its parent roots after deleting a reply", async () => {
-    const api = createFakeApi({ delete: vi.fn().mockResolvedValue(undefined) });
-    const { queryClient, Wrapper } = createWrapper(api);
+    const adapter = createFakeAdapter({ delete: vi.fn().mockResolvedValue(undefined) });
+    const { queryClient, Wrapper } = createWrapper(adapter);
     const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries");
     const { result } = renderHook(
       () =>
         useEditComment({
           commentId: "reply-1",
-          postId: "post-1",
+          discussionId: "post-1",
           parentId: "root-1",
         }),
       { wrapper: Wrapper }
@@ -88,14 +95,14 @@ describe("comment mutations", () => {
       result.current.deleteComment();
     });
 
-    await waitFor(() => expect(api.delete).toHaveBeenCalledOnce());
+    await waitFor(() => expect(adapter.delete).toHaveBeenCalledOnce());
     await waitFor(() =>
       expect(invalidateQueries).toHaveBeenCalledWith({
         queryKey: ["comments", "post-1"],
       })
     );
 
-    expect(api.delete).toHaveBeenCalledWith({ commentId: "reply-1" });
+    expect(adapter.delete).toHaveBeenCalledWith({ commentId: "reply-1" });
     expect(invalidateQueries).toHaveBeenCalledWith({
       queryKey: ["replies", "post-1", "root-1"],
     });

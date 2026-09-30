@@ -5,22 +5,23 @@ import ErrorMessage from "./ErrorMessage";
 import { usePaginatedComments } from "../../client/hooks/useCommentsQuery";
 import CommentThread from "./CommentThread";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolContext";
+import type { CommentSortBy } from "@/core/types";
 
 const SHOW_BOTTOM_NAV_COMMENTS_THRESHOLD = 5;
 
 interface Props {
-  postId: string;
-  sortOrder: "asc" | "desc";
-  setSortOrder: (order: "asc" | "desc") => void;
+  discussionId: string;
+  sortBy: CommentSortBy;
+  setSortBy: (sortBy: CommentSortBy) => void;
   page: number;
   setPage: (page: number) => void;
   onTotalPagesChange?: (pages: number) => void;
 }
 
 function CommentList({
-  postId,
-  sortOrder,
-  setSortOrder,
+  discussionId,
+  sortBy,
+  setSortBy,
   page,
   setPage,
   onTotalPagesChange,
@@ -29,8 +30,8 @@ function CommentList({
   const { commentsPerPage } = useThreadSpoolConfig();
 
   const { data, isLoading, isFetching, error, refetch } = usePaginatedComments(
-    postId,
-    sortOrder,
+    discussionId,
+    sortBy,
     page,
     commentsPerPage
   );
@@ -69,8 +70,8 @@ function CommentList({
     <>
       {comments.length > 0 && (
         <CommentNav
-          sortOrder={sortOrder}
-          setSortOrder={setSortOrder}
+          sortBy={sortBy}
+          setSortBy={setSortBy}
           page={page}
           setPage={setPage}
           totalPages={totalPages}
@@ -81,9 +82,9 @@ function CommentList({
       <ul className="mt-8 scroll-mt-42 sm:scroll-mt-34" ref={commentListRef}>
         {comments.map(c => (
           <CommentThread
-            key={c.id}
-            comment={c}
-            postId={postId}
+            key={c.comment.id}
+            view={c}
+            discussionId={discussionId}
             isReloading={isReloading}
           />
         ))}
@@ -91,8 +92,8 @@ function CommentList({
 
       {comments.length > SHOW_BOTTOM_NAV_COMMENTS_THRESHOLD && (
         <CommentNav
-          sortOrder={sortOrder}
-          setSortOrder={setSortOrder}
+          sortBy={sortBy}
+          setSortBy={setSortBy}
           page={page}
           setPage={setPage}
           totalPages={totalPages}

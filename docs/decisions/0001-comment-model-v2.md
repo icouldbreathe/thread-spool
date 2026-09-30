@@ -3,7 +3,7 @@ title: Comment Model v2
 type: decision
 id: ADR-0001
 status: approved
-date: 2026-09-23
+date: 2026-09-29
 supersedes: null
 superseded_by: null
 ---
@@ -129,9 +129,15 @@ authors even when no public profile link exists.
 ## Draft model
 
 ```ts
-export interface CommentDraft {
+export interface CommentCreateDraft {
   parentId: string | null;
   author: CommentDraftAuthor;
+  body: {
+    source: CommentBodyRepresentation;
+  };
+}
+
+export interface CommentUpdateDraft {
   body: {
     source: CommentBodyRepresentation;
   };
@@ -147,11 +153,25 @@ export type CommentDraftAuthor =
     };
 ```
 
-Guest email is not part of `CommentDraft`: it is sensitive contact or
+`CommentCreateDraft` is the input for creating a new comment. It carries
+`parentId` (required to place the comment in the thread) and `author`
+(required for guest submissions, where the server cannot derive a display
+name from the session). For authenticated submissions, `author.kind` is
+`"authenticated"` and the server derives identity from the verified session.
+
+`CommentUpdateDraft` is the input for editing an existing comment. It
+contains only the revised body: the server derives ownership from the
+session and the comment ID supplied by the adapter, making `parentId` and
+`author` redundant and therefore absent from the update payload.
+
+Guest email is not part of either draft type: it is sensitive contact or
 authentication input, not comment body or public author data. It belongs
 to host authentication/form state or an adapter-specific submission request.
 The backend derives authenticated author identity from the verified session
 and does not trust author identity supplied by a client request.
+
+There is no `CommentDraft` alias. This package is pre-release with no
+external consumers; the split names are used directly throughout the library.
 
 ## Display model
 

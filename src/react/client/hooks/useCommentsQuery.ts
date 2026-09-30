@@ -1,22 +1,31 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import type { CommentListPage } from "@/core/types";
-import { useCommentApi } from "../context/CommentApiContext";
+import type { CommentPage, CommentSortBy } from "@/core/types";
+import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
 import { NetworkError } from "@/core/errors";
 import { useReplyBatcher } from "../context/ReplyBatcherContext";
 
 // Paginated comments (top-level)
 export function usePaginatedComments(
-  postId: string,
-  sortOrder: "asc" | "desc",
+  discussionId: string,
+  sortBy: CommentSortBy,
   page: number,
   limit = 10
 ) {
-  const api = useCommentApi();
+  const adapter = useThreadSpoolAdapter();
 
-  return useQuery({
-    queryKey: ["comments", postId, sortOrder, page, limit],
-    queryFn: ({ signal }): Promise<CommentListPage> =>
-      api.list({ postId, sortOrder, page, limit, signal }),
+  const normalizedSortBy =
+    sortBy === "desc" ? "newest" : sortBy === "asc" ? "oldest" : sortBy;
+
+  return useQuery<CommentPage, Error>({
+    queryKey: ["comments", discussionId, normalizedSortBy, page, limit],
+    queryFn: ({ signal }): Promise<CommentPage> =>
+      adapter.list({
+        discussionId,
+        sortBy: normalizedSortBy,
+        page,
+        limit,
+        signal,
+      }),
     staleTime: 30000, // Consider data fresh for 30 seconds
     placeholderData: previousData => previousData, // Keep previous data while loading
     throwOnError: error => error instanceof NetworkError,
@@ -25,27 +34,32 @@ export function usePaginatedComments(
 
 // Infinite scroll comments (replies)
 export function useInfiniteReplies(
-  postId: string,
+  discussionId: string,
   parentId: string,
   enabled: boolean,
   limit = 10,
   totalReplies?: number
 ) {
-  const api = useCommentApi();
-  const { loadReplies } = useReplyBatcher();
+  const adapter = useThreadSpoolAdapter();
+  const batcher = useReplyBatcher();
 
-  return useInfiniteQuery({
-    queryKey: ["replies", postId, parentId],
-    queryFn: ({ pageParam = 1, signal }): Promise<CommentListPage> => {
-      if (pageParam === 1) {
-        return loadReplies(parentId, limit, totalReplies);
+  return useInfiniteQuery<CommentPage, Error>({
+    queryKey: ["replies", discussionId, parentId],
+    queryFn: ({ pageParam = 1, signal }): Promise<CommentPage> => {
+      const page = typeof pageParam === "number" ? pageParam : 1;
+      if (page === 1) {
+        return (batcher.fetchFirstPage ?? batcher.loadReplies)(
+          parentId,
+          limit,
+          totalReplies
+        );
       }
 
-      return api.list({
-        postId,
+      return adapter.list({
+        discussionId,
         parentId,
-        sortOrder: "asc",
-        page: pageParam,
+        sortBy: "oldest",
+        page,
         limit,
         signal,
       });

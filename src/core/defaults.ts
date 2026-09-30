@@ -5,8 +5,8 @@ export const THREAD_SPOOL_DEFAULTS = {
   repliesPerPage: 3,
   maxCommentLength: 5_000,
   maxDisplayNameLength: 80,
-  editWindowMinutes: 15,
-  adminUsernames: [],
+  inputMimeType: "text/markdown",
+  policyCacheTimeMs: 5 * 60 * 1000,
 } as const satisfies Required<
   Omit<ThreadSpoolConfig, "allowAnonymous">
 >;

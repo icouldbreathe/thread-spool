@@ -2,7 +2,7 @@
 title: Target Library Architecture
 type: architecture
 status: target
-updated: 2026-09-25
+updated: 2026-09-30
 ---
 
 # Target Library Architecture
@@ -160,6 +160,8 @@ export type ThreadSpoolConfig = {
   repliesPerPage?: number;
   maxCommentLength?: number;
   maxDisplayNameLength?: number;
+  /** How long (in ms) to cache the viewer policy before refetching. Default is 5 minutes. */
+  policyCacheTimeMs?: number;
 };
 ```
 

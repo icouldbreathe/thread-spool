@@ -1,16 +1,17 @@
 import { act, render, waitFor } from "@testing-library/react";
 import { useEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { CommentApiProvider } from "@/react/client/context/CommentApiContext";
+import { ThreadSpoolAdapterProvider } from "@/react/client/context/ThreadSpoolAdapterContext";
 import {
   ReplyBatcherProvider,
   useReplyBatcher,
 } from "@/react/client/context/ReplyBatcherContext";
-import type { CommentApi } from "@/core/types";
+import type { ThreadSpoolAdapter } from "@/core/types";
 import { replyOne, replyTwo } from "./fixtures/comments";
 
-function createFakeApi(overrides: Partial<CommentApi> = {}): CommentApi {
+function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
   return {
+    getViewerCommentPolicy: vi.fn(),
     list: vi.fn(),
     listFirstRepliesBatch: vi.fn(),
     create: vi.fn(),
@@ -42,19 +43,19 @@ function LoadReplies({
 describe("ReplyBatcherProvider", () => {
   it("coalesces same-window first reply pages into one request", async () => {
     vi.useFakeTimers();
-    const api = createFakeApi({
+    const adapter = createFakeAdapter({
       listFirstRepliesBatch: vi.fn().mockResolvedValue({
-        "root-1": { comments: [replyOne, replyTwo], totalPages: 1 },
+        "root-1": { comments: [replyOne, replyTwo], page: 1, totalPages: 1 },
       }),
     });
     const onLoaded = vi.fn();
 
     render(
-      <CommentApiProvider api={api}>
-        <ReplyBatcherProvider postId="post-1">
+      <ThreadSpoolAdapterProvider adapter={adapter}>
+        <ReplyBatcherProvider discussionId="post-1">
           <LoadReplies onLoaded={onLoaded} />
         </ReplyBatcherProvider>
-      </CommentApiProvider>
+      </ThreadSpoolAdapterProvider>
     );
 
     await act(async () => {
@@ -63,18 +64,23 @@ describe("ReplyBatcherProvider", () => {
 
     vi.useRealTimers();
     await waitFor(() => expect(onLoaded).toHaveBeenCalledOnce());
-    expect(api.listFirstRepliesBatch).toHaveBeenCalledOnce();
-    expect(api.listFirstRepliesBatch).toHaveBeenCalledWith({
-      postId: "post-1",
+    expect(adapter.listFirstRepliesBatch).toHaveBeenCalledOnce();
+    expect(adapter.listFirstRepliesBatch).toHaveBeenCalledWith({
+      discussionId: "post-1",
       parentIds: ["root-1", "root-2"],
       limit: 1,
     });
     expect(onLoaded).toHaveBeenCalledWith([
       {
-        comments: [expect.objectContaining({ id: "reply-1" })],
+        comments: [
+          expect.objectContaining({
+            comment: expect.objectContaining({ id: "reply-1" }),
+          }),
+        ],
+        page: 1,
         totalPages: 2,
       },
-      { comments: [], totalPages: 0 },
+      { comments: [], page: 1, totalPages: 0 },
     ]);
   });
 });
