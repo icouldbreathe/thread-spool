@@ -2,7 +2,7 @@
 title: Integration Contract
 type: architecture
 status: target
-updated: 2026-09-25
+updated: 2026-09-30
 ---
 
 # Integration Contract
@@ -49,26 +49,22 @@ export interface ThreadSpoolAdapter {
 
   create(input: {
     discussionId: string;
-    draft: CommentDraft;
+    draft: CommentCreateDraft;
     signal?: AbortSignal;
   }): Promise<CommentView>;
 
   update(input: {
-    discussionId: string;
     commentId: string;
-    source: CommentBodyRepresentation;
+    draft: CommentUpdateDraft;
     signal?: AbortSignal;
   }): Promise<CommentView>;
 
   delete(input: {
-    discussionId: string;
     commentId: string;
     signal?: AbortSignal;
   }): Promise<void>;
 
-  getViewerCommentPolicy(input?: {
-    signal?: AbortSignal;
-  }): Promise<ViewerCommentPolicy>;
+  getViewerCommentPolicy(signal?: AbortSignal): Promise<ViewerCommentPolicy>;
 }
 ```
 
@@ -94,13 +90,18 @@ backend-specific error shapes to client/UI code.
 
 ```ts
 export interface ThreadSpoolProviderProps {
+  children?: ReactNode;
   adapter: ThreadSpoolAdapter;
   sessionKey: string | null;
+  viewer?: ThreadSpoolViewer | null;
   onSignIn?: () => void | Promise<void>;
-  config: ThreadSpoolConfig;
+  onSignOut?: () => void | Promise<void>;
+  config?: ThreadSpoolConfig;
+  queryClient?: QueryClient;
 }
 
-export interface ThreadSpoolProps {
+export interface ThreadSpoolProps
+  extends Partial<Omit<ThreadSpoolProviderProps, "children">> {
   discussionId: string;
   discussionAuthorIdentity?: DiscussionAuthorIdentity;
 }

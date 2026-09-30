@@ -5,7 +5,7 @@ initiative: package-extraction
 phase: 4
 status: completed
 depends_on:
-  - phase-03
+  - "phase-03-host-integration-extraction"
 ---
 
 # Phase 4 Execution Brief: V2 Model and Policy Migration
@@ -207,7 +207,7 @@ other than any explicitly bundled treatment. A host icon registry is deferred.
 
 | File or area | Required change |
 |---|---|
-| `src/core/types/comment.ts` | Replace the flat interface with the complete v2 entity, author union, identity, body, MIME, timestamps, `CommentView`, page-number `CommentPage`, `CommentDraft`, `ViewerCommentPolicy`, `CommentAffordances`, and `DiscussionAuthorIdentity` types. Splitting these into focused files is preferable if it keeps entity, view, policy, and draft concerns separate. |
+| `src/core/types/comment.ts` | Replace the flat interface with the complete v2 entity, author union, identity, body, MIME, timestamps, `CommentView`, page-number `CommentPage`, `CommentCreateDraft`, `CommentUpdateDraft`, `ViewerCommentPolicy`, `CommentAffordances`, and `DiscussionAuthorIdentity` types. Splitting these into focused files is preferable if it keeps entity, view, policy, and draft concerns separate. |
 | `src/core/types/api.ts` | Replace legacy-shaped `CommentsApiResponse`/`ThreadSpoolAdapterResponse` with v2 page and mutation transport contracts, or move transport types beside the API adapter. Translate legacy `total_pages` to camelCase `totalPages` at the boundary. |
 | `src/core/types/index.ts`, `src/index.ts` | Export the public v2 types deliberately. The current root entry exports only `ThreadSpool` and `ThreadSpoolConfig`; host users need at least `DiscussionAuthorIdentity` to pass the new prop and may need adapter/policy integration types. |
 | `src/react/client/` | Introduce the client-layer boundary. It owns the `ThreadSpoolAdapter` context, query-key helpers, React Query hooks, mutations, session-key policy refresh, and query invalidation. It must not import UI components or host-specific transport/auth modules. |
