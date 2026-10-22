@@ -22,7 +22,7 @@ pnpm install --frozen-lockfile
 | `pnpm test` | Run the Vitest regression test suite |
 | `pnpm test:watch` | Run Vitest in interactive watch mode |
 | `pnpm test:summary` | Run Vitest with concise, minimal output |
-| `pnpm lint` | Run ESLint checks across source files |
+| `pnpm lint` | Run ESLint checks across source and test files |
 | `pnpm verify` | Run test suite, TypeScript compilation, and ESLint checks |
 
 ## Related Documentation
