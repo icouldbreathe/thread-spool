@@ -123,7 +123,6 @@ describe("createLegacyThreadSpoolAdapter", () => {
     const commentView = await api.update({
       commentId: "root-1",
       draft: {
-        author: { type: "guest", displayName: "Guest" },
         body: {
           source: {
             value: " Edited ",
@@ -167,7 +166,6 @@ describe("createLegacyThreadSpoolAdapter", () => {
     await api.update({
       commentId: "root-1",
       draft: {
-        author: { type: "guest", displayName: "Guest" },
         body: {
           source: {
             value: "Edited",
@@ -195,7 +193,6 @@ describe("createLegacyThreadSpoolAdapter", () => {
       api.update({
         commentId: "root-1",
         draft: {
-          author: { type: "guest", displayName: "Guest" },
           body: {
             source: {
               value: "Edited",
@@ -217,6 +214,7 @@ describe("createLegacyThreadSpoolAdapter", () => {
       api.create({
         discussionId: "post-1",
         draft: {
+          parentId: null,
           author: { type: "guest", displayName: "Guest" },
           body: {
             source: {

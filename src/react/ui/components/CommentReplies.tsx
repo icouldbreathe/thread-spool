@@ -1,19 +1,12 @@
-import { lazy } from "react";
 import { useInfiniteReplies } from "../../client/hooks/useCommentsQuery";
 import CommentCard from "./CommentCard";
 import ErrorMessage from "./ErrorMessage";
 import CommentLoading from "./CommentLoading";
 import { ReplyThreadBranch, CollapsedThreadBranch } from "./ThreadLines";
 import { COMMENT_LAYOUT } from "../utils/layout";
-import type { CommentView } from "@/core/types";
 import { useCommentActions } from "../../client/context/CommentActionContext";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolContext";
 import Throbber from "./Throbber";
-
-// Dynamic import for virtualization
-const Virtuoso = lazy(() =>
-  import("react-virtuoso").then(m => ({ default: m.Virtuoso }))
-);
 
 interface RepliesProps {
   parentId: string;
@@ -73,47 +66,26 @@ function Replies({
         >
           <CommentLoading loading={isLoading} count={2} />
 
-          {replies.length > 0 &&
-            (replies.length > 10 ? (
-              <Virtuoso
-                useWindowScroll
-                data={replies}
-                itemContent={(_index, r) => {
-                  const reply = r as CommentView;
-                  return (
-                    <div className="relative flex flex-col">
-                      <ReplyThreadBranch
-                        isLast={reply === replies[replies.length - 1]}
-                        onClick={() => setExpanded(!expanded)}
-                      />
-                      <CommentCard
-                        view={reply}
-                        isHighlighted={highlightedCommentId === reply.comment.id}
-                      />
-                    </div>
-                  );
-                }}
-              />
-            ) : (
-              <ul>
-                {replies.map(r => (
-                  <li
-                    key={`${r.comment.id}-${r.comment.timestamps.updatedAt ?? r.comment.timestamps.createdAt}`}
-                  >
-                    <div className="relative flex flex-col">
-                      <ReplyThreadBranch
-                        isLast={r === replies[replies.length - 1]}
-                        onClick={() => setExpanded(!expanded)}
-                      />
-                      <CommentCard
-                        view={r}
-                        isHighlighted={highlightedCommentId === r.comment.id}
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ))}
+          {replies.length > 0 && (
+            <ul>
+              {replies.map(r => (
+                <li
+                  key={`${r.comment.id}-${r.comment.timestamps.updatedAt ?? r.comment.timestamps.createdAt}`}
+                >
+                  <div className="relative flex flex-col">
+                    <ReplyThreadBranch
+                      isLast={r === replies[replies.length - 1]}
+                      onClick={() => setExpanded(!expanded)}
+                    />
+                    <CommentCard
+                      view={r}
+                      isHighlighted={highlightedCommentId === r.comment.id}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
 
           {hasNextPage && (
             <button

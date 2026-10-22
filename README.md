@@ -50,6 +50,46 @@ export function Comments({
 }
 ```
 
+## Server-Side Rendering (SSR)
+
+The library is safe to import and render during SSR.
+
+### Content SSR
+
+By default, without a seeded cache, the server renders a loading skeleton and the client fetches on mount.
+
+For full content SSR, you can warm the package's query cache on the server before rendering:
+
+```tsx
+import { QueryClient } from "@tanstack/react-query";
+import { prefetchThreadSpoolQueries, ThreadSpool } from "@icouldbreathe/thread-spool";
+
+const queryClient = new QueryClient();
+await prefetchThreadSpoolQueries(queryClient, {
+  adapter,
+  discussionId: "my-discussion",
+  sessionKey: null,
+});
+// renderToString(<ThreadSpool discussionId="my-discussion" adapter={adapter} queryClient={queryClient} />)
+// dehydrate(queryClient) -> pass to the client -> hydrate
+```
+
+### Draft Persistence
+
+By default, the library persists in-progress form inputs to browser local storage scoped per discussion. You can control this behavior via the `draftsEnabled` configuration option in `ThreadSpoolProvider`:
+
+```tsx
+<ThreadSpoolProvider
+  adapter={adapter}
+  sessionKey={sessionKey}
+  config={{ draftsEnabled: false }} // opt-out of draft persistence
+>
+  ...
+</ThreadSpoolProvider>
+```
+
+This feature acts as a no-op during SSR and requires no special handling.
+
 ## Documentation & Contribution
 
 - [DEVELOPMENT.md](DEVELOPMENT.md): Setup instructions, toolchain requirements, and verified scripts.

@@ -7,6 +7,7 @@ export const THREAD_SPOOL_DEFAULTS = {
   maxDisplayNameLength: 80,
   inputMimeType: "text/markdown",
   policyCacheTimeMs: 5 * 60 * 1000,
+  draftsEnabled: true,
 } as const satisfies Required<
   Omit<ThreadSpoolConfig, "allowAnonymous">
 >;

@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback } from "react";
 import CommentForm from "./ui/components/form/CommentForm";
 import CommentList from "./ui/components/CommentList";
 import InfoButton from "@/react/ui/components/InfoButton";
@@ -11,6 +11,8 @@ import {
   type ThreadSpoolProviderProps,
 } from "./client/context/ThreadSpoolContext";
 import { ReplyBatcherProvider } from "./client/context/ReplyBatcherContext";
+import { useThreadSpoolSession } from "./client/context/SessionContext";
+import { useQueryClient } from "@tanstack/react-query";
 import type {
   Comment,
   CommentView,
@@ -19,7 +21,6 @@ import type {
 } from "@/core/types";
 import { ErrorBoundary } from "react-error-boundary";
 import ErrorMessage from "./ui/components/ErrorMessage";
-import CommentLoading from "./ui/components/CommentLoading";
 import IconChevronRight from "@/react/ui/components/icons/IconChevronRight";
 
 import SlideExpand from "./ui/components/SlideExpand";
@@ -106,6 +107,23 @@ function ThreadSpoolInner({
   );
 }
 
+function ThreadSpoolContent({
+  discussionId,
+  discussionAuthorIdentity,
+}: {
+  discussionId: string;
+  discussionAuthorIdentity?: DiscussionAuthorIdentity;
+}) {
+  return (
+    <ReplyBatcherProvider discussionId={discussionId}>
+      <ThreadSpoolInner
+        discussionId={discussionId}
+        discussionAuthorIdentity={discussionAuthorIdentity}
+      />
+    </ReplyBatcherProvider>
+  );
+}
+
 function ThreadSpoolView({
   discussionId,
   discussionAuthorIdentity,
@@ -113,13 +131,29 @@ function ThreadSpoolView({
   discussionId: string;
   discussionAuthorIdentity?: DiscussionAuthorIdentity;
 }) {
-  const [isMounted, setIsMounted] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const queryClient = useQueryClient();
+  const { sessionKey } = useThreadSpoolSession();
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setIsMounted(true);
-  }, []);
+  // Resetting the boundary re-renders with refetched data instead of
+  // reloading the page. refetchQueries (not invalidateQueries) because the
+  // content observers are unmounted while the boundary shows the fallback:
+  // an invalidation would trigger no refetch at all, whereas refetch starts
+  // the fetch immediately, so the remounted content subscribes to the
+  // in-flight fetch.
+  const onReset = () => {
+    void Promise.all([
+      queryClient.refetchQueries({
+        queryKey: ["comments", discussionId],
+      }),
+      queryClient.refetchQueries({
+        queryKey: ["replies", discussionId],
+      }),
+      queryClient.refetchQueries({
+        queryKey: ["viewerPolicy", sessionKey],
+      }),
+    ]);
+  };
 
   return (
     <section className="mt-8">
@@ -153,34 +187,24 @@ function ThreadSpoolView({
       </div>
 
       <SlideExpand isOpen={!isCollapsed}>
-        {!isMounted ? (
-          <div className="mt-8">
-            <CommentLoading loading={true} count={3} immediate type="text" />
-          </div>
-        ) : (
-          <ErrorBoundary
-            fallbackRender={({ error, resetErrorBoundary }) => (
-              <ErrorMessage
-                error={
-                  error instanceof Error
-                    ? error
-                    : "An unexpected error occurred"
-                }
-                retry={resetErrorBoundary}
-              />
-            )}
-            onReset={() => {
-              window.location.reload();
-            }}
-          >
-            <ReplyBatcherProvider discussionId={discussionId}>
-              <ThreadSpoolInner
-                discussionId={discussionId}
-                discussionAuthorIdentity={discussionAuthorIdentity}
-              />
-            </ReplyBatcherProvider>
-          </ErrorBoundary>
-        )}
+        <ErrorBoundary
+          fallbackRender={({ error, resetErrorBoundary }) => (
+            <ErrorMessage
+              error={
+                error instanceof Error
+                  ? error
+                  : "An unexpected error occurred"
+              }
+              retry={resetErrorBoundary}
+            />
+          )}
+          onReset={onReset}
+        >
+          <ThreadSpoolContent
+            discussionId={discussionId}
+            discussionAuthorIdentity={discussionAuthorIdentity}
+          />
+        </ErrorBoundary>
       </SlideExpand>
     </section>
   );

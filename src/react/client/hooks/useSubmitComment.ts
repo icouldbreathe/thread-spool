@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
+import { useThreadSpoolConfig } from "../context/ThreadSpoolContext";
+import { clearDraft } from "../drafts";
 import type { CommentCreateDraft, CommentView } from "@/core/types";
 import { AppError } from "@/core/errors";
 
@@ -8,6 +10,7 @@ export type SubmitCommentVariables = CommentCreateDraft | { draft: CommentCreate
 export function useSubmitComment(discussionId: string) {
   const adapter = useThreadSpoolAdapter();
   const queryClient = useQueryClient();
+  const { draftsEnabled } = useThreadSpoolConfig();
 
   const mutation = useMutation<CommentView, Error, SubmitCommentVariables>({
     mutationFn: variables => {
@@ -19,7 +22,7 @@ export function useSubmitComment(discussionId: string) {
     },
     onSuccess: async (data, variables) => {
       const draft = "draft" in variables ? variables.draft : variables;
-      localStorage.removeItem("commentDraft");
+      clearDraft(discussionId, draftsEnabled);
       // Force refetch / invalidate relevant queries using parentId from the draft
       if (draft.parentId) {
         await Promise.all([

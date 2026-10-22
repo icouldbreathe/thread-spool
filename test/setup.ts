@@ -6,6 +6,10 @@ configure({ asyncUtilTimeout: 3000 });
 
 afterEach(() => {
   cleanup();
-  localStorage.clear();
+  // Node-environment test files (e.g. test/ssr.test.tsx) have no
+  // browser storage; only clear when the global exists.
+  if (typeof localStorage !== "undefined") {
+    localStorage.clear();
+  }
   vi.clearAllMocks();
 });
