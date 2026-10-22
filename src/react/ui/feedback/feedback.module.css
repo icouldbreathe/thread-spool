@@ -1,0 +1,43 @@
+@import "../styles/layers.css";
+
+@layer thread-spool.components {
+  :where(:global(.thread-spool-root)) {
+    .error {
+      color: var(--_thread-spool-error-text);
+      margin-block: var(--_thread-spool-space-section);
+      padding: var(--_thread-spool-space-lg);
+      border: 2px dashed var(--thread-spool-error);
+      border-radius: var(--_thread-spool-radius);
+      text-align: center;
+    }
+
+    .title {
+      display: block;
+      font-size: 1.125rem;
+      font-weight: 600;
+    }
+
+    .detail {
+      margin-block-start: var(--_thread-spool-space-md);
+    }
+
+    .retry {
+      margin-block-start: var(--_thread-spool-space-lg);
+      padding: var(--_thread-spool-space-sm) var(--_thread-spool-space-md);
+      min-block-size: 2rem;
+    }
+
+    .status {
+      padding: var(--_thread-spool-space-sm) var(--_thread-spool-space-md);
+      font-size: var(--_thread-spool-type-meta);
+    }
+
+    .status[data-status="error"] {
+      color: var(--_thread-spool-error-text);
+    }
+
+    .status[data-status="success"] {
+      color: var(--thread-spool-accent);
+    }
+  }
+}

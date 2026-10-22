@@ -1,0 +1,120 @@
+@import "../styles/layers.css";
+
+@layer thread-spool.components {
+  :where(:global(.thread-spool-root)) {
+    .region {
+      margin-block: var(--_thread-spool-space-lg);
+    }
+
+    .form {
+      min-inline-size: 0;
+      margin-block: var(--_thread-spool-space-sm);
+      border: 2px dashed var(--thread-spool-border);
+      border-radius: var(--_thread-spool-radius);
+    }
+
+    .field {
+      display: block;
+      inline-size: 100%;
+      min-inline-size: 0;
+      padding: var(--_thread-spool-space-md);
+      background: var(--thread-spool-background);
+      border: 0;
+      border-radius: var(--_thread-spool-radius);
+    }
+
+    /* Keep the field ring inside collapse wrappers and joined borders. */
+    .field:focus-visible {
+      outline-offset: -2px;
+    }
+
+    textarea.field {
+      min-block-size: 6rem;
+      resize: vertical;
+    }
+
+    .name {
+      border-block-end: 1px dashed var(--thread-spool-border);
+    }
+
+    .viewer {
+      border-block-end: 1px dashed var(--thread-spool-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      padding: var(--_thread-spool-space-sm) var(--_thread-spool-space-md);
+      gap: var(--_thread-spool-space-sm);
+      font-size: var(--_thread-spool-type-secondary);
+    }
+
+    .viewerIdentity {
+      display: flex;
+      align-items: center;
+      min-inline-size: 0;
+      gap: var(--_thread-spool-space-sm);
+    }
+
+    .viewerIdentity img {
+      border-radius: 50%;
+    }
+
+    .viewerIdentity span {
+      overflow-wrap: anywhere;
+      min-inline-size: 0;
+    }
+
+    .count {
+      display: block;
+      text-align: end;
+      padding-inline: var(--_thread-spool-space-md);
+      color: var(--_thread-spool-secondary);
+      font-size: var(--_thread-spool-type-meta);
+    }
+
+    .count[data-limit="true"] {
+      color: var(--_thread-spool-error-text);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--_thread-spool-space-sm);
+      border-block-start: 1px dashed var(--thread-spool-border);
+      padding: var(--_thread-spool-space-sm) var(--_thread-spool-space-md);
+    }
+
+    .actions button {
+      min-block-size: 2rem;
+      padding: var(--_thread-spool-space-sm) var(--_thread-spool-space-md);
+      border: 1px dashed var(--thread-spool-border);
+      border-radius: var(--_thread-spool-radius);
+      background: var(--_thread-spool-subtle-surface);
+    }
+
+    .actions button:hover:not(:disabled) {
+      border-color: var(--thread-spool-accent);
+    }
+
+    .signIn button {
+      min-block-size: 2rem;
+      padding: var(--_thread-spool-space-sm) var(--_thread-spool-space-md);
+      border-radius: var(--_thread-spool-radius);
+      background: var(--_thread-spool-subtle-surface);
+      border: 0;
+    }
+
+    .label {
+      display: block;
+      padding: var(--_thread-spool-space-sm) var(--_thread-spool-space-md);
+      color: var(--_thread-spool-secondary);
+      font-size: var(--_thread-spool-type-secondary);
+    }
+
+    .signIn {
+      display: inline-block;
+      border: 2px dashed var(--thread-spool-border);
+      border-radius: var(--_thread-spool-radius);
+    }
+  }
+}

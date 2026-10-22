@@ -1,3 +1,4 @@
+import { playgroundAvatar } from "./avatars";
 import type {
   Comment,
   CommentAuthor,
@@ -29,16 +30,16 @@ function markdownToHtml(markdown: string): string {
     .replace(/\*(.*?)\*/g, "<em>$1</em>")
     .replace(
       /`(.*?)`/g,
-      '<code class="rounded bg-neutral-200 px-1 py-0.5 text-xs font-mono dark:bg-neutral-800">$1</code>'
+      '<code>$1</code>'
     )
     .replace(
       /\[(.*?)\]\((https?:\/\/.*?)\)/g,
-      '<a href="$2" target="_blank" rel="noopener noreferrer" class="underline text-accent hover:opacity-80">$1</a>'
+      '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
     );
 
   const paragraphs = html.split(/\n\n+/);
   return paragraphs
-    .map(p => `<p class="my-1">${p.replace(/\n/g, "<br />")}</p>`)
+    .map(p => `<p>${p.replace(/\n/g, "<br />")}</p>`)
     .join("");
 }
 
@@ -61,7 +62,7 @@ export function createInitialSampleComments(discussionId = "demo-post"): StoredC
     author,
     body: {
       source: { value: markdown, mimeType: "text/markdown" },
-      rendered: { value: markdownToHtml(markdown), mimeType: "text/html" },
+      rendered: { value: id === "comment-1" ? `<p>Welcome to <strong>Thread Spool</strong>! <em>Semantic prose</em> and <a href="https://example.com">links</a>.</p><ul><li>First list item</li><li>Second list item</li></ul><ol><li>Ordered item</li></ol><blockquote><p>A readable quotation.</p></blockquote><pre><code>const veryLongLine = "${"long-code-value".repeat(20)}";</code></pre><p><a href="https://example.com/${"long-path".repeat(20)}">https://example.com/${"long-path".repeat(20)}</a></p>` : markdownToHtml(markdown), mimeType: "text/html" },
     },
     timestamps: {
       createdAt,
@@ -82,7 +83,7 @@ export function createInitialSampleComments(discussionId = "demo-post"): StoredC
           id: "alice",
           profileUrl: "https://github.com/alice",
         },
-        avatarUrl: "https://api.dicebear.com/7.x/bottts/svg?seed=Alice",
+        avatarUrl: playgroundAvatar("A"),
       },
       new Date(now - 3 * hour).toISOString()
     ),
@@ -98,7 +99,7 @@ export function createInitialSampleComments(discussionId = "demo-post"): StoredC
           id: "bob",
           profileUrl: "https://github.com/bob",
         },
-        avatarUrl: "https://api.dicebear.com/7.x/bottts/svg?seed=Bob",
+        avatarUrl: playgroundAvatar("B"),
       },
       new Date(now - 2 * hour).toISOString()
     ),
@@ -114,7 +115,7 @@ export function createInitialSampleComments(discussionId = "demo-post"): StoredC
           id: "alice",
           profileUrl: "https://github.com/alice",
         },
-        avatarUrl: "https://api.dicebear.com/7.x/bottts/svg?seed=Alice",
+        avatarUrl: playgroundAvatar("A"),
       },
       new Date(now - 1 * hour).toISOString()
     ),
@@ -130,7 +131,7 @@ export function createInitialSampleComments(discussionId = "demo-post"): StoredC
           id: "carol",
           profileUrl: "https://github.com/carol",
         },
-        avatarUrl: "https://api.dicebear.com/7.x/bottts/svg?seed=Carol",
+        avatarUrl: playgroundAvatar("C"),
       },
       new Date(now - 45 * minute).toISOString()
     ),
@@ -146,7 +147,7 @@ export function createInitialSampleComments(discussionId = "demo-post"): StoredC
           id: "dave",
           profileUrl: "https://github.com/dave",
         },
-        avatarUrl: "https://api.dicebear.com/7.x/bottts/svg?seed=Dave",
+        avatarUrl: playgroundAvatar("D"),
       },
       new Date(now - 30 * minute).toISOString()
     ),
@@ -172,7 +173,7 @@ export function createInitialSampleComments(discussionId = "demo-post"): StoredC
           id: "eve",
           profileUrl: "https://github.com/eve",
         },
-        avatarUrl: "https://api.dicebear.com/7.x/bottts/svg?seed=Eve",
+        avatarUrl: playgroundAvatar("E"),
       },
       new Date(now - 10 * minute).toISOString()
     ),
@@ -188,7 +189,7 @@ export function createInitialSampleComments(discussionId = "demo-post"): StoredC
           id: "frank",
           profileUrl: "https://github.com/frank",
         },
-        avatarUrl: "https://api.dicebear.com/7.x/bottts/svg?seed=Frank",
+        avatarUrl: playgroundAvatar("F"),
       },
       new Date(now - 2 * minute).toISOString()
     ),
@@ -311,7 +312,7 @@ export function createMockThreadSpoolAdapter(
             id: "alice",
             profileUrl: "https://github.com/alice",
           },
-          avatarUrl: "https://api.dicebear.com/7.x/bottts/svg?seed=Alice",
+          avatarUrl: playgroundAvatar("A"),
         };
       } else {
         const displayName = draft.author.displayName.trim();

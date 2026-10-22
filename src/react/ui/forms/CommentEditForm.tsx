@@ -1,0 +1,133 @@
+import styles from "./forms.module.css";
+import { memo, useEffect, useRef, useId } from "react";
+import { useCommentInput } from "../../client/hooks/useCommentInput";
+import { useEditComment } from "../../client/hooks/useEditComment";
+import type { Comment, CommentUpdateDraft } from "@/core/types";
+import { useCommentActions } from "../../client/context/CommentActionContext";
+import { StatusMessage } from "../feedback/StatusMessage";
+import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolContext";
+
+import { usePresentation } from "../context/PresentationContext";
+import { joinClasses } from "../utils/classNames";
+import { UI_MOTION } from "../utils/motion";
+
+interface Props {
+  comment: Comment;
+  setIsEditing: (isEditing: boolean) => void;
+}
+
+function CommentEdit({ comment, setIsEditing }: Props) {
+  const id = useId();
+  const { classNames } = usePresentation();
+  const { maxCommentLength, inputMimeType } = useThreadSpoolConfig();
+  const { onEditSuccess } = useCommentActions();
+  const {
+    input,
+    setInput,
+    errorMsg,
+    setErrorMsg,
+    successMsg,
+    setSuccessMsg,
+    validateContent,
+  } = useCommentInput({
+    initialDisplayName: comment.author.displayName,
+    initialInput: comment.body.source.value,
+  });
+
+  const { discussionId } = useCommentActions();
+
+  const { loading, editComment } = useEditComment({
+    commentId: comment.id,
+    discussionId,
+    parentId: comment.parentId || undefined,
+    onSuccess: updatedComment => {
+      // Edit success
+      setSuccessMsg("Updated!");
+      setTimeout(() => {
+        setSuccessMsg(null);
+        setIsEditing(false);
+        onEditSuccess?.(comment.parentId || undefined, updatedComment);
+      }, 1000);
+    },
+    onError: setErrorMsg,
+  });
+
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      textareaRef.current?.focus();
+      textareaRef.current?.setSelectionRange(
+        textareaRef.current.value.length,
+        textareaRef.current.value.length
+      );
+    }, UI_MOTION.collapse);
+
+    return () => clearTimeout(timeout);
+  }, []);
+
+  const handleEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (input === comment.body.source.value) return;
+    if (!validateContent()) return;
+
+    const draft: CommentUpdateDraft = {
+      body: {
+        source: {
+          value: input,
+          mimeType: inputMimeType ?? "text/markdown",
+        },
+      },
+    };
+    editComment({ draft });
+  };
+
+  return (
+    <form className={joinClasses("thread-spool-form", styles.form, classNames.form)} onSubmit={handleEdit} aria-label="Edit form">
+      <label id={`${id}-label`} htmlFor={`${id}-text`} className={styles.label}>
+        Edit your comment:
+      </label>
+      <textarea
+        ref={textareaRef}
+        className={styles.field}
+        id={`${id}-text`}
+        aria-describedby={`${id}-status`}
+        value={input}
+        maxLength={maxCommentLength}
+        aria-label="Edit comment text"
+        aria-labelledby={`${id}-label`}
+        onChange={e => {
+          setInput(e.target.value);
+          setErrorMsg(null);
+        }}
+        disabled={loading}
+      />
+      <StatusMessage
+        id={`${id}-status`}
+        loading={loading}
+        successMsg={successMsg}
+        errorMsg={errorMsg}
+        loadingText="Saving.."
+      />
+      <div className={styles.actions}>
+        <button
+          type="submit"
+          disabled={
+            loading || !input.trim() || input === comment.body.source.value
+          }
+        >
+          Save
+        </button>
+        <button
+          type="button"
+          onClick={() => setIsEditing(false)}
+          disabled={loading}
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export default memo(CommentEdit);

@@ -1,3 +1,4 @@
+import { playgroundAvatar } from "./avatars";
 import { useState, useMemo, useCallback } from "react";
 import { QueryClient } from "@tanstack/react-query";
 import { ThreadSpoolProvider } from "../src/react/client/context/ThreadSpoolContext";
@@ -12,12 +13,12 @@ const PRESET_VIEWERS = {
   alice: {
     displayName: "Alice (Author)",
     username: "alice",
-    avatarUrl: "https://api.dicebear.com/7.x/bottts/svg?seed=Alice",
+    avatarUrl: playgroundAvatar("A"),
   },
   bob: {
     displayName: "Bob Developer",
     username: "bob",
-    avatarUrl: "https://api.dicebear.com/7.x/bottts/svg?seed=Bob",
+    avatarUrl: playgroundAvatar("B"),
   },
 } as const;
 
@@ -92,170 +93,55 @@ export default function App() {
       repliesPerPage: 3,
       maxCommentLength: 2000,
       maxDisplayNameLength: 50,
-      editWindowMinutes: 60,
-      adminUsernames: ["alice", "admin"],
     }),
     [allowAnonymous]
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 antialiased">
+    <div className="playground-shell">
       {/* Playground Header / Controls Toolbar */}
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur shadow-sm">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-4 py-3">
-          <div className="flex items-center gap-3">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-blue-600 text-lg text-white font-bold">
-              🧵
-            </span>
-            <div>
-              <h1 className="text-base font-bold tracking-tight text-slate-900">
-                Thread Spool Playground
-              </h1>
-              <p className="text-xs text-slate-500">
-                Preview ThreadSpool against a mock or live API
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 text-xs">
+      <header className="playground-header">
+        <div className="playground-toolbar">
+          <div className="playground-brand"><span aria-hidden="true">🧵</span><div>
+            <h1>Thread Spool Playground</h1>
+            <p>Preview ThreadSpool against a mock or live API</p>
+          </div></div>
+          <div className="playground-controls">
             {/* Viewer selection */}
-            <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 p-1">
-              <span className="px-2 font-medium text-slate-600">Viewer:</span>
-              <button
-                type="button"
-                onClick={() => setActiveUserKey("alice")}
-                className={`rounded px-2.5 py-1 font-medium transition ${activeUserKey === "alice"
-                    ? "bg-white text-blue-600 shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
-                  }`}
-              >
-                Alice (Author)
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveUserKey("bob")}
-                className={`rounded px-2.5 py-1 font-medium transition ${activeUserKey === "bob"
-                    ? "bg-white text-blue-600 shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
-                  }`}
-              >
-                Bob (User)
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveUserKey("anonymous")}
-                className={`rounded px-2.5 py-1 font-medium transition ${activeUserKey === "anonymous"
-                    ? "bg-white text-blue-600 shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
-                  }`}
-              >
-                Anonymous
-              </button>
+            <div className="playground-control-group" aria-label="Viewer selection">
+              <span>Viewer:</span>
+              <button type="button" aria-pressed={activeUserKey === "alice"} onClick={() => setActiveUserKey("alice")}>Alice (Author)</button>
+              <button type="button" aria-pressed={activeUserKey === "bob"} onClick={() => setActiveUserKey("bob")}>Bob (User)</button>
+              <button type="button" aria-pressed={activeUserKey === "anonymous"} onClick={() => setActiveUserKey("anonymous")}>Anonymous</button>
             </div>
-
             {/* Allow Anonymous toggle */}
-            <label className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-slate-700 hover:bg-slate-100">
-              <input
-                type="checkbox"
-                checked={allowAnonymous}
-                onChange={e => setAllowAnonymous(e.target.checked)}
-                className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-              />
-              <span>Allow Anon</span>
-            </label>
-
+            <label className="playground-checkbox"><input type="checkbox" checked={allowAnonymous} onChange={e => setAllowAnonymous(e.target.checked)} /> Allow Anon</label>
             {/* API source toggle */}
-            <div
-              className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 p-1"
-              title={
-                apiMode === "live"
-                  ? "Talks to the host /api/comments via the Vite proxy. Start the host dev server first."
-                  : "In-memory comments; no backend needed."
-              }
-            >
-              <span className="px-2 font-medium text-slate-600">API:</span>
-              <button
-                type="button"
-                onClick={() => handleApiModeChange("mock")}
-                className={`rounded px-2.5 py-1 font-medium transition ${apiMode === "mock"
-                    ? "bg-white text-blue-600 shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
-                  }`}
-              >
-                Mock
-              </button>
-              <button
-                type="button"
-                onClick={() => handleApiModeChange("live")}
-                className={`rounded px-2.5 py-1 font-medium transition ${apiMode === "live"
-                    ? "bg-white text-blue-600 shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
-                  }`}
-              >
-                Live
-              </button>
+            <div className="playground-control-group" title={apiMode === "live" ? "Talks to the host /api/comments via the Vite proxy. Start the host dev server first." : "In-memory comments; no backend needed."}>
+              <span>API:</span>
+              <button type="button" aria-pressed={apiMode === "mock"} onClick={() => handleApiModeChange("mock")}>Mock</button>
+              <button type="button" aria-pressed={apiMode === "live"} onClick={() => handleApiModeChange("live")}>Live</button>
             </div>
-
             {/* Reset mock data */}
-            <button
-              type="button"
-              onClick={handleResetData}
-              disabled={apiMode !== "mock"}
-              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium text-slate-700 shadow-sm hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
-              title={
-                apiMode === "mock"
-                  ? "Reset comments to default mock state"
-                  : "Reset only applies to Mock mode"
-              }
-            >
-              Reset Data
-            </button>
+            <button className="playground-reset" type="button" onClick={handleResetData} disabled={apiMode !== "mock"} title={apiMode === "mock" ? "Reset comments to default mock state" : "Reset only applies to Mock mode"}>Reset Data</button>
           </div>
         </div>
       </header>
-
       {/* Main Content Area */}
-      <main className="mx-auto max-w-3xl px-4 py-8">
+      <main className="playground-main">
         {/* Sample Blog Post Card */}
-        <article className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-600">
-            <span>Engineering Blog</span>
-            <span>•</span>
-            <time>September 23, 2026</time>
-          </div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Introducing Thread Spool: Modular React Comments
-          </h2>
-          <p className="mt-3 leading-relaxed text-slate-600">
-            Thread Spool is an extracted React comments library designed for clean
+        <article className="playground-article">
+          <div className="playground-article-meta"><span>Engineering Blog</span><span>•</span><time>September 23, 2026</time></div>
+          <h2>Introducing Thread Spool: Modular React Comments</h2>
+          <p>Thread Spool is an extracted React comments library designed for clean
             architectural boundaries, host-provided backends, and headless or styled
-            presentation. It supports nested threaded replies, optimistic interactions,
-            markdown rendering, and flexible authentication models.
-          </p>
-
-          <div className="mt-4 flex items-center gap-3 border-t border-slate-100 pt-4 text-xs text-slate-500">
-            <span className="font-medium text-slate-700">Author: Alice</span>
-            <span>•</span>
-            <span>Discussion ID: <code className="rounded bg-slate-100 px-1 py-0.5">demo-post</code></span>
-          </div>
+            presentation. It supports threaded replies, markdown rendering, and flexible authentication models.</p>
+          <div className="playground-article-footer"><span>Author: Alice</span><span>•</span><span>Discussion ID: <code>demo-post</code></span></div>
         </article>
-
         {/* ThreadSpool inside ThreadSpoolProvider */}
-        <div className="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <ThreadSpoolProvider
-            key={sessionKey}
-            adapter={adapter}
-            sessionKey={sessionKey}
-            viewer={viewer}
-            onSignIn={handleSignIn}
-            onSignOut={handleSignOut}
-            config={config}
-            queryClient={queryClient}
-          >
-            <ThreadSpool
-              discussionId="demo-post"
-              discussionAuthorIdentity={{ provider: "github", id: "alice" }}
-            />
+        <div className="playground-discussion">
+          <ThreadSpoolProvider key={sessionKey} adapter={adapter} sessionKey={sessionKey} viewer={viewer} onSignIn={handleSignIn} onSignOut={handleSignOut} config={config} queryClient={queryClient}>
+            <ThreadSpool discussionId="demo-post" discussionAuthorIdentity={{ provider: "github", id: "alice" }} />
           </ThreadSpoolProvider>
         </div>
       </main>

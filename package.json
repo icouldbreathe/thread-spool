@@ -18,7 +18,9 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && tsc -p tsconfig.build.json && node scripts/finalize-declarations.mjs",
+    "dev:consumer": "vite --config consumer/vite.config.ts --host 127.0.0.1",
+    "verify:consumer": "node scripts/check-artifacts.mjs && tsc -p consumer/tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:summary": "vitest run --reporter=minimal",
