@@ -1,3 +1,5 @@
+import styles from "./feedback.module.css";
+import { joinClasses } from "../utils/classNames";
 import { AppError } from "@/core/errors";
 
 interface ErrorMessageProps {
@@ -24,7 +26,7 @@ export default function ErrorMessage({
 
   if (variant === "inline") {
     return (
-      <p className={`mt-1 text-xs text-error ${className}`} role="alert">
+      <p className={joinClasses(styles.status, className)} data-status="error" role="alert">
         {message}
       </p>
     );
@@ -32,17 +34,17 @@ export default function ErrorMessage({
 
   return (
     <div
-      className={`mt-8 rounded-md border-2 border-dashed border-error p-4 text-center ${className}`}
+      className={joinClasses(styles.error, className)}
     >
-      <span className="block text-lg font-semibold text-error">
+      <span className={styles.title}>
         {"(´•︵•`)"}
       </span>
-      <p className="text-lg font-semibold text-error">Something went wrong</p>
-      <p className="mt-2 text-sm text-error/80">{message}</p>
+      <p className={styles.title}>Something went wrong</p>
+      <p className={styles.detail}>{message}</p>
       {retry && (
         <button
           onClick={retry}
-          className="mt-4 border-dashed px-4 py-2 text-sm font-semibold decoration-accent decoration-dashed decoration-2 underline-offset-8 hover:text-accent"
+          className={styles.retry}
         >
           Try again
         </button>

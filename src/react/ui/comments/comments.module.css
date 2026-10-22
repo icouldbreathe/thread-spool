@@ -1,0 +1,111 @@
+@import "../styles/layers.css";
+
+@layer thread-spool.components {
+  :where(:global(.thread-spool-root)) {
+    .list {
+      margin-block-start: var(--_thread-spool-space-discussion);
+      scroll-margin-block-start: var(--_thread-spool-space-discussion);
+    }
+
+    .refreshStatus {
+      font-size: var(--_thread-spool-type-secondary);
+      color: var(--_thread-spool-secondary);
+    }
+
+    .loading {
+      margin-block-start: var(--_thread-spool-space-section);
+    }
+
+    .empty {
+      margin-block: var(--_thread-spool-space-section);
+      text-align: center;
+      color: var(--_thread-spool-secondary);
+    }
+
+    .text {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: 6rem;
+      margin-block: var(--_thread-spool-space-lg);
+      background: var(--_thread-spool-subtle-surface);
+      border: 1px dashed var(--thread-spool-border);
+      border-radius: var(--_thread-spool-radius);
+      color: var(--_thread-spool-secondary);
+    }
+
+    .skeleton {
+      padding-block-start: var(--_thread-spool-thread-gap);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: var(--_thread-spool-avatar-gap);
+    }
+
+    .shape {
+      background: var(--thread-spool-border);
+      border-radius: var(--_thread-spool-radius);
+      max-inline-size: 100%;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    .avatar {
+      flex-shrink: 0;
+      inline-size: var(--_thread-spool-avatar-size);
+      block-size: var(--_thread-spool-avatar-size);
+      border-radius: 50%;
+    }
+
+    .name {
+      inline-size: 8rem;
+      block-size: 1rem;
+    }
+
+    .content {
+      margin-inline-start: var(--_thread-spool-content-indent);
+    }
+
+    .body {
+      inline-size: 65%;
+      block-size: 2rem;
+      margin-block: var(--_thread-spool-space-sm);
+    }
+
+    .meta {
+      inline-size: 11rem;
+      block-size: 0.75rem;
+    }
+
+    .loadingEntry[data-loading="true"] {
+      animation: loadingEntry var(--_thread-spool-loading-duration) ease-out;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .loadingEntry[data-loading="true"] {
+        animation: none;
+      }
+
+      .shape {
+        animation: none;
+      }
+    }
+  }
+
+  @keyframes loadingEntry {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.5;
+    }
+  }
+}

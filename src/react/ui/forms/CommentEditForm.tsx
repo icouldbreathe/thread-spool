@@ -1,10 +1,15 @@
-import { memo, useEffect, useRef } from "react";
-import { useCommentInput } from "../../../client/hooks/useCommentInput";
-import { useEditComment } from "../../../client/hooks/useEditComment";
+import styles from "./forms.module.css";
+import { memo, useEffect, useRef, useId } from "react";
+import { useCommentInput } from "../../client/hooks/useCommentInput";
+import { useEditComment } from "../../client/hooks/useEditComment";
 import type { Comment, CommentUpdateDraft } from "@/core/types";
-import { useCommentActions } from "../../../client/context/CommentActionContext";
-import { StatusMessage } from "../StatusMessage";
-import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolContext";
+import { useCommentActions } from "../../client/context/CommentActionContext";
+import { StatusMessage } from "../feedback/StatusMessage";
+import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolContext";
+
+import { usePresentation } from "../context/PresentationContext";
+import { joinClasses } from "../utils/classNames";
+import { UI_MOTION } from "../utils/motion";
 
 interface Props {
   comment: Comment;
@@ -12,6 +17,8 @@ interface Props {
 }
 
 function CommentEdit({ comment, setIsEditing }: Props) {
+  const id = useId();
+  const { classNames } = usePresentation();
   const { maxCommentLength, inputMimeType } = useThreadSpoolConfig();
   const { onEditSuccess } = useCommentActions();
   const {
@@ -54,7 +61,7 @@ function CommentEdit({ comment, setIsEditing }: Props) {
         textareaRef.current.value.length,
         textareaRef.current.value.length
       );
-    }, 300);
+    }, UI_MOTION.collapse);
 
     return () => clearTimeout(timeout);
   }, []);
@@ -76,17 +83,19 @@ function CommentEdit({ comment, setIsEditing }: Props) {
   };
 
   return (
-    <form className="my-2" onSubmit={handleEdit}>
-      <label id="edit-comment-text" className="text-sm text-foreground/60">
+    <form className={joinClasses("thread-spool-form", styles.form, classNames.form)} onSubmit={handleEdit} aria-label="Edit form">
+      <label id={`${id}-label`} htmlFor={`${id}-text`} className={styles.label}>
         Edit your comment:
       </label>
       <textarea
         ref={textareaRef}
-        className="block min-h-24 w-full resize-y rounded-md border-2 border-dashed border-border bg-background p-2 text-sm focus:outline-none"
+        className={styles.field}
+        id={`${id}-text`}
+        aria-describedby={`${id}-status`}
         value={input}
         maxLength={maxCommentLength}
         aria-label="Edit comment text"
-        aria-labelledby="edit-comment-text"
+        aria-labelledby={`${id}-label`}
         onChange={e => {
           setInput(e.target.value);
           setErrorMsg(null);
@@ -94,15 +103,15 @@ function CommentEdit({ comment, setIsEditing }: Props) {
         disabled={loading}
       />
       <StatusMessage
+        id={`${id}-status`}
         loading={loading}
         successMsg={successMsg}
         errorMsg={errorMsg}
         loadingText="Saving.."
       />
-      <div className="mt-2 flex gap-2">
+      <div className={styles.actions}>
         <button
           type="submit"
-          className="rounded-md border border-dashed bg-muted px-3 py-1 text-sm hover:border-accent disabled:opacity-60 disabled:hover:border-border"
           disabled={
             loading || !input.trim() || input === comment.body.source.value
           }
@@ -111,7 +120,6 @@ function CommentEdit({ comment, setIsEditing }: Props) {
         </button>
         <button
           type="button"
-          className="rounded-md border border-dashed bg-muted px-3 py-1 text-sm hover:border-foreground/60"
           onClick={() => setIsEditing(false)}
           disabled={loading}
         >

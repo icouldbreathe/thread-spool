@@ -1,21 +1,26 @@
-import IconGithubBrand from "@/react/ui/components/icons/IconGithubBrand";
-import IconIncognito from "@/react/ui/components/icons/IconIncognito";
+import styles from "./card.module.css";
+import proseStyles from "./prose.module.css";
+import IconGithubBrand from "@/react/ui/primitives/icons/IconGithubBrand";
 import { memo } from "react";
 import type { Comment, CommentView } from "@/core/types";
 import { formatRelativeTime } from "@/core/time";
-import { useCommentAffordances } from "../../client/hooks/useCommentAffordances";
-import CommentEdit from "./form/CommentEditForm";
-import InlineReplyForm from "./form/CommentInlineReplyForm";
-import SlideExpand from "./SlideExpand";
-import { useCommentActions } from "../../client/context/CommentActionContext";
-import { useViewerCommentPolicy } from "../../client/hooks/useViewerCommentPolicy";
-import { useEditComment } from "../../client/hooks/useEditComment";
+import { useCommentAffordances } from "../../../client/hooks/useCommentAffordances";
+import CommentEdit from "../../forms/CommentEditForm";
+import InlineReplyForm from "../../forms/CommentInlineReplyForm";
+import SlideExpand from "../../primitives/SlideExpand";
+import { useCommentActions } from "../../../client/context/CommentActionContext";
+import { useViewerCommentPolicy } from "../../../client/hooks/useViewerCommentPolicy";
+import { useEditComment } from "../../../client/hooks/useEditComment";
 
-import { ParentThreadLine } from "./ThreadLines";
-import { COMMENT_LAYOUT } from "../utils/layout";
+import { ParentThreadLine } from "../thread/ThreadLines";
+import { COMMENT_LAYOUT } from "../../utils/layout";
+import { usePresentation } from "../../context/PresentationContext";
+import { joinClasses } from "../../utils/classNames";
+import { DefaultAvatar } from "./DefaultAvatar";
+import { DefaultCommentContent } from "./DefaultCommentContent";
 
 const IconGithubBrandMemo = memo(IconGithubBrand);
-const IconIncognitoMemo = memo(IconIncognito);
+
 
 interface Props {
   view: CommentView;
@@ -80,31 +85,23 @@ function CommentCard({
     }
   };
 
-  const bodyContent =
-    comment.body.rendered?.value ?? comment.body.source.value;
+  const { classNames, components } = usePresentation();
+  const Content = components.CommentContent ?? DefaultCommentContent;
 
   return (
     <div
-      className={`relative mt-4 rounded-md transition-colors duration-400 ease-in-out ${
-        isHighlighted ? "bg-accent/5" : ""
-      }`}
+      className={joinClasses("thread-spool-comment", styles.card, classNames.comment)}
+      data-highlighted={isHighlighted}
     >
+      {view.directReplyCount > 0 && <ParentThreadLine onClick={onToggleReplies} />}
       <CommentCardHeader comment={comment} />
 
       <div
-        className="relative"
-        style={{ marginLeft: COMMENT_LAYOUT.CONTENT_INDENT }}
+        className={styles.content}
       >
-        {view.directReplyCount > 0 && (
-          <ParentThreadLine onClick={onToggleReplies} />
-        )}
-
         {/* Content View */}
         <SlideExpand isOpen={!isEditing} unmountOnExit>
-          <div
-            dangerouslySetInnerHTML={{ __html: bodyContent }}
-            className="app-prose-comments py-2"
-          ></div>
+          <Content comment={comment} className={joinClasses("thread-spool-prose", proseStyles.prose)} />
         </SlideExpand>
 
         {/* Edit View */}
@@ -139,25 +136,12 @@ function CommentCard({
 
 export default memo(CommentCard);
 
-const CommentCardAvatar = memo(({ url }: { url: string }) => {
-  return (
-    <img
-      src={url}
-      loading="lazy"
-      decoding="async"
-      alt="avatar"
-      width={COMMENT_LAYOUT.AVATAR_SIZE}
-      height={COMMENT_LAYOUT.AVATAR_SIZE}
-      className="inline-block overflow-hidden rounded-full bg-border fill-foreground text-transparent"
-    />
-  );
-});
-
 const CommentCardHeader = memo(({ comment }: { comment: Comment }) => {
   const { discussionAuthorIdentity } = useCommentActions();
   const authAuthor =
     comment.author.type === "authenticated" ? comment.author : null;
-  const avatarUrl = authAuthor?.avatarUrl;
+  const { components } = usePresentation();
+  const Avatar = components.Avatar ?? DefaultAvatar;
   const isGithub = authAuthor?.identity.provider === "github";
   const profileUrl =
     authAuthor?.identity.profileUrl ??
@@ -173,27 +157,15 @@ const CommentCardHeader = memo(({ comment }: { comment: Comment }) => {
     );
 
   return (
-    <div className="flex items-center gap-x-2">
-      {avatarUrl ? (
-        <CommentCardAvatar url={avatarUrl} />
-      ) : (
-        <IconIncognitoMemo
-          className="size-8 rounded-full bg-border fill-foreground p-1 text-foreground opacity-60"
-          aria-label="Anonymous avatar"
-          role="img"
-        />
-      )}
-
-      <div
-        style={{ maxHeight: `${COMMENT_LAYOUT.AVATAR_SIZE}px` }}
-        className="flex max-h-7 flex-col justify-start text-base font-semibold tracking-tight sm:text-lg"
-      >
-        <div className="flex flex-row items-center gap-x-2 leading-4">
-          <span className="text-foreground/90 capitalize">
+    <div className={styles.header}>
+      <Avatar author={comment.author} size={COMMENT_LAYOUT.AVATAR_SIZE} className={styles.avatar} />
+      <div className={styles.identity}>
+        <div className={styles.authorRow}>
+          <span className={styles.author}>
             {comment.author.displayName}
           </span>
 
-          <div className="inline-flex items-center gap-x-2">
+          <div className={styles.badges}>
             {isGithub && profileUrl && (
               <a
                 href={profileUrl}
@@ -201,10 +173,9 @@ const CommentCardHeader = memo(({ comment }: { comment: Comment }) => {
                 rel="noopener noreferrer"
                 title={`GitHub: ${authAuthor?.identity.id}`}
                 aria-label={`${comment.author.displayName}'s GitHub profile`}
-                className="hover:text-accent"
               >
                 <IconGithubBrandMemo
-                  className="size-4 sm:size-4"
+                  className={styles.providerIcon}
                   aria-label="GitHub logo"
                   role="img"
                 />
@@ -213,7 +184,7 @@ const CommentCardHeader = memo(({ comment }: { comment: Comment }) => {
             {isGithub && !profileUrl && (
               <span title={`GitHub: ${authAuthor?.identity.id}`}>
                 <IconGithubBrandMemo
-                  className="size-4 sm:size-4 text-foreground/60"
+                  className={styles.providerIcon}
                   aria-label="GitHub logo"
                   role="img"
                 />
@@ -225,12 +196,12 @@ const CommentCardHeader = memo(({ comment }: { comment: Comment }) => {
                   href={profileUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-0.5 text-xs text-foreground/50 hover:text-accent"
+                  className={styles.authenticated}
                   title={`Authenticated via ${authAuthor.identity.provider}`}
                   aria-label="Authenticated"
                 >
                   <svg
-                    className="size-3.5 text-accent"
+                    className={styles.providerIcon}
                     viewBox="0 0 20 20"
                     fill="currentColor"
                     aria-hidden="true"
@@ -245,12 +216,12 @@ const CommentCardHeader = memo(({ comment }: { comment: Comment }) => {
                 </a>
               ) : (
                 <span
-                  className="inline-flex items-center gap-0.5 text-xs text-foreground/50"
+                  className={styles.authenticated}
                   title={`Authenticated via ${authAuthor.identity.provider}`}
                   aria-label="Authenticated"
                 >
                   <svg
-                    className="size-3.5 text-accent"
+                    className={styles.providerIcon}
                     viewBox="0 0 20 20"
                     fill="currentColor"
                     aria-hidden="true"
@@ -267,7 +238,7 @@ const CommentCardHeader = memo(({ comment }: { comment: Comment }) => {
             )}
             {isDiscussionAuthor && (
               <span
-                className="gap-1 rounded-sm bg-accent/10 px-1 py-0.5 text-xs font-light text-accent"
+                className={styles.authorBadge}
                 title="Author"
               >
                 Author
@@ -276,7 +247,7 @@ const CommentCardHeader = memo(({ comment }: { comment: Comment }) => {
           </div>
         </div>
 
-        <div className="text-xs leading-4 font-light tracking-tight text-foreground/40 before:font-sans before:font-medium before:content-['@'] sm:text-sm">{handle}</div>
+        <div className={styles.handle}>{handle}</div>
       </div>
     </div>
   );
@@ -305,7 +276,7 @@ const CommentCardFooter = memo(
     isDeleting?: boolean;
   }) => {
     return (
-      <div className="flex gap-x-1 text-xs tracking-tighter text-foreground/40">
+      <div className={styles.meta}>
         {comment.timestamps.updatedAt ? (
           <span
             title={`Posted at ${new Date(comment.timestamps.updatedAt).toLocaleString()}`}
@@ -322,10 +293,9 @@ const CommentCardFooter = memo(
 
         {!comment.parentId && !isReplying && (
           <>
-            <span className="text-foreground/40">&middot;</span>
+            <span>&middot;</span>
             <button
               type="button"
-              className="font-bold text-foreground/40 hover:text-accent"
               onClick={() => setIsReplying(true)}
             >
               Reply
@@ -334,10 +304,9 @@ const CommentCardFooter = memo(
         )}
         {!isEditing && canEdit && (
           <>
-            <span className="text-foreground/40">&middot;</span>
+            <span>&middot;</span>
             <button
               type="button"
-              className="font-bold text-foreground/40 hover:text-accent"
               onClick={() => setIsEditing(true)}
             >
               Edit
@@ -346,10 +315,10 @@ const CommentCardFooter = memo(
         )}
         {canDelete && (
           <>
-            <span className="text-foreground/40">&middot;</span>
+            <span>&middot;</span>
             <button
               type="button"
-              className="font-bold text-foreground/40 hover:text-error disabled:opacity-60"
+              className={styles.deleteAction}
               onClick={onDelete}
               disabled={isDeleting}
             >

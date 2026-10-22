@@ -23,11 +23,11 @@ import type {
   ThreadSpoolAdapter,
   ViewerCommentPolicy,
 } from "@/core/types";
-import CommentForm from "@/react/ui/components/form/CommentForm";
-import CommentList from "@/react/ui/components/CommentList";
-import CommentCard from "@/react/ui/components/CommentCard";
-import Replies from "@/react/ui/components/CommentReplies";
-import InfoButton from "@/react/ui/components/InfoButton";
+import CommentForm from "@/react/ui/forms/CommentForm";
+import CommentList from "@/react/ui/comments/CommentList";
+import CommentCard from "@/react/ui/comments/card/CommentCard";
+import Replies from "@/react/ui/comments/thread/CommentReplies";
+import InfoButton from "@/react/ui/primitives/InfoButton";
 import {
   CommentActionProvider,
   type CommentActionContextProps,
@@ -332,7 +332,7 @@ describe("SSR (node environment)", () => {
     it("renders the comment form for an anonymous viewer", () => {
       const html = renderSubtree(<CommentForm />);
 
-      expect(html).toContain('id="comment-form"');
+      expect(html).toContain('aria-label="Comment form"');
       expect(html).toContain('placeholder="Name"');
       expect(html).toContain('placeholder="Add a comment..."');
       expect(html).toContain(">Post</button>");

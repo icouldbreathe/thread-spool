@@ -1,0 +1,93 @@
+@import "../styles/layers.css";
+
+@layer thread-spool.components {
+  :where(:global(.thread-spool-root)) {
+    .navigation {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--_thread-spool-space-lg);
+      margin-block: var(--_thread-spool-space-lg);
+      font-size: var(--_thread-spool-type-secondary);
+    }
+
+    .sort {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--_thread-spool-space-lg);
+    }
+
+    .sort button {
+      color: var(--_thread-spool-secondary);
+      min-block-size: 2rem;
+      text-decoration-style: dashed;
+      text-underline-offset: 0.25rem;
+    }
+
+    .sort button[aria-pressed="true"] {
+      color: var(--thread-spool-foreground);
+      text-decoration-line: underline;
+      text-decoration-color: var(--thread-spool-accent);
+      text-decoration-thickness: 2px;
+    }
+
+    .pagination {
+      display: flex;
+      flex: 0 1 auto;
+      align-items: flex-start;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      gap: var(--_thread-spool-space-xs);
+    }
+
+    .pages {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      min-inline-size: 0;
+      gap: var(--_thread-spool-space-xs);
+    }
+
+    .page {
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 2rem;
+      min-block-size: 2rem;
+      padding: var(--_thread-spool-space-xs);
+      border-radius: var(--_thread-spool-radius);
+    }
+
+    .page[aria-current="page"] {
+      color: var(--thread-spool-accent);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 0.25rem;
+      background: var(--_thread-spool-badge);
+    }
+
+    .arrow {
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 2rem;
+      min-block-size: 2rem;
+      padding: var(--_thread-spool-space-xs);
+      border-radius: var(--_thread-spool-radius);
+    }
+
+    .arrow svg {
+      inline-size: 1rem;
+      block-size: 1rem;
+    }
+
+    .ellipsis {
+      align-self: center;
+      padding-inline: var(--_thread-spool-space-xs);
+      user-select: none;
+    }
+  }
+}

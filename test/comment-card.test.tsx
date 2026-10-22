@@ -2,7 +2,7 @@ import { useState } from "react";
 import { QueryClient } from "@tanstack/react-query";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import CommentCard from "@/react/ui/components/CommentCard";
+import CommentCard from "@/react/ui/comments/card/CommentCard";
 import { ThreadSpoolProvider } from "@/react/client/context/ThreadSpoolContext";
 import { CommentActionProvider } from "@/react/client/context/CommentActionContext";
 import type {

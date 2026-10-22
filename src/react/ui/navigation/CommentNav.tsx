@@ -1,7 +1,9 @@
-import IconArrowLeft from "@/react/ui/components/icons/IconArrowLeft";
-import IconArrowRight from "@/react/ui/components/icons/IconArrowRight";
+import styles from "./navigation.module.css";
+import IconArrowLeft from "@/react/ui/primitives/icons/IconArrowLeft";
+import IconArrowRight from "@/react/ui/primitives/icons/IconArrowRight";
 import { memo } from "react";
 import type { CommentSortBy } from "@/core/types";
+import { shouldReduceMotion, UI_MOTION } from "../utils/motion";
 
 interface Props {
   sortBy: CommentSortBy;
@@ -51,24 +53,20 @@ export default function CommentNav({
     if (scrollToTopRef === null || scrollToTopRef.current === null) return;
     setTimeout(() => {
       scrollToTopRef?.current?.scrollIntoView({
-        behavior: "smooth",
+        behavior: shouldReduceMotion() ? "auto" : "smooth",
         block: "start",
         inline: "start",
       });
-    }, 300);
+    }, UI_MOTION.collapse);
   };
 
   const pages = getPageNumbers();
 
   return (
-    <nav className="relative my-4 flex flex-col-reverse items-center gap-y-2 sm:flex-row">
-      <div className="flex gap-x-4 text-sm sm:text-base">
+    <nav className={styles.navigation} aria-label="Comment navigation">
+      <div className={styles.sort}>
         <button
-          className={
-            sortBy === "newest"
-              ? "underline decoration-accent decoration-dashed decoration-2 underline-offset-4"
-              : "decoration-dashed decoration-2 underline-offset-4 opacity-60 hover:underline"
-          }
+          aria-pressed={sortBy === "newest"}
           onClick={() => {
             setSortBy("newest");
             setPage(1);
@@ -78,11 +76,7 @@ export default function CommentNav({
           Newest
         </button>
         <button
-          className={
-            sortBy === "oldest"
-              ? "underline decoration-accent decoration-dashed decoration-2 underline-offset-4"
-              : "decoration-dashed decoration-2 underline-offset-4 opacity-60 hover:underline"
-          }
+          aria-pressed={sortBy === "oldest"}
           onClick={() => {
             setSortBy("oldest");
             setPage(1);
@@ -93,37 +87,35 @@ export default function CommentNav({
         </button>
       </div>
 
-      <div className="flex items-center gap-1 text-sm sm:absolute sm:left-1/2 sm:-translate-x-1/2">
+      <div className={styles.pagination}>
         <button
           onClick={() => {
             setPage(Math.max(1, page - 1));
             scrollToTop();
           }}
           disabled={page <= 1}
-          className="flex items-center gap-1 px-2 py-1 hover:text-accent disabled:text-border"
+          className={styles.arrow}
           aria-label="Previous page"
           role="button"
         >
           <IconArrowLeftMemo aria-label="left arrow" role="img" />
         </button>
 
-        <div className="flex items-center gap-1">
+        <div className={styles.pages}>
           {pages.map((p, i) =>
             p === "…" ? (
-              <span key={`dots-${i}`} className="px-1 select-none">
+              <span key={`dots-${i}`} className={styles.ellipsis}>
                 …
               </span>
             ) : (
               <button
                 key={p}
                 onClick={() => {
-                  setPage(p as number);
+                  if (typeof p === "number") setPage(p);
                   scrollToTop();
                 }}
-                className={`rounded-md px-2 py-1 text-sm transition ${p === page
-                    ? "font-bold text-accent underline decoration-accent decoration-2 underline-offset-4"
-                    : "hover:text-accent"
-                  }`}
+                className={styles.page}
+                aria-current={p === page ? "page" : undefined}
               >
                 {p}
               </button>
@@ -137,7 +129,7 @@ export default function CommentNav({
             scrollToTop();
           }}
           disabled={page >= totalPages}
-          className="flex items-center gap-1 px-2 py-1 hover:text-accent disabled:text-border"
+          className={styles.arrow}
           aria-label="Next page"
           role="button"
         >

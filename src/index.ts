@@ -45,3 +45,11 @@ export type {
   ThreadSpoolConfig,
   ThreadSpoolViewer,
 } from "./core/types";
+
+export type {
+  AvatarProps,
+  CommentContentProps,
+  SignInPromptProps,
+  ThreadSpoolClassNames,
+  ThreadSpoolComponents,
+} from "./react/ui/types";

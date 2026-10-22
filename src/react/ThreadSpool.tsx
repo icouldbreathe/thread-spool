@@ -1,7 +1,6 @@
 import { useState, useCallback } from "react";
-import CommentForm from "./ui/components/form/CommentForm";
-import CommentList from "./ui/components/CommentList";
-import InfoButton from "@/react/ui/components/InfoButton";
+import CommentForm from "./ui/forms/CommentForm";
+import CommentList from "./ui/comments/CommentList";
 import {
   CommentActionProvider,
   type ActiveAction,
@@ -11,19 +10,18 @@ import {
   type ThreadSpoolProviderProps,
 } from "./client/context/ThreadSpoolContext";
 import { ReplyBatcherProvider } from "./client/context/ReplyBatcherContext";
-import { useThreadSpoolSession } from "./client/context/SessionContext";
-import { useQueryClient } from "@tanstack/react-query";
 import type {
   Comment,
   CommentView,
   CommentSortBy,
   DiscussionAuthorIdentity,
 } from "@/core/types";
-import { ErrorBoundary } from "react-error-boundary";
-import ErrorMessage from "./ui/components/ErrorMessage";
-import IconChevronRight from "@/react/ui/components/icons/IconChevronRight";
 
-import SlideExpand from "./ui/components/SlideExpand";
+import DiscussionView from "./ui/discussion/DiscussionView";
+import "./ui/styles.css";
+import type { ThreadSpoolClassNames, ThreadSpoolComponents } from "./ui/types";
+import { PresentationProvider } from "./ui/context/PresentationContext";
+import { UI_MOTION } from "./ui/utils/motion";
 
 export interface ThreadSpoolProps
   extends Partial<Omit<ThreadSpoolProviderProps, "children">> {
@@ -33,6 +31,8 @@ export interface ThreadSpoolProps
    */
   discussionId: string;
   discussionAuthorIdentity?: DiscussionAuthorIdentity;
+  classNames?: ThreadSpoolClassNames;
+  components?: ThreadSpoolComponents;
 }
 
 function ThreadSpoolInner({
@@ -63,7 +63,7 @@ function ThreadSpoolInner({
         setHighlightedCommentId(id);
         setTimeout(() => {
           setHighlightedCommentId(null);
-        }, 2000);
+        }, UI_MOTION.highlightDwell);
 
         if (!parentId) {
           if (sortBy === "newest") {
@@ -124,92 +124,6 @@ function ThreadSpoolContent({
   );
 }
 
-function ThreadSpoolView({
-  discussionId,
-  discussionAuthorIdentity,
-}: {
-  discussionId: string;
-  discussionAuthorIdentity?: DiscussionAuthorIdentity;
-}) {
-  const [isCollapsed, setIsCollapsed] = useState(false);
-  const queryClient = useQueryClient();
-  const { sessionKey } = useThreadSpoolSession();
-
-  // Resetting the boundary re-renders with refetched data instead of
-  // reloading the page. refetchQueries (not invalidateQueries) because the
-  // content observers are unmounted while the boundary shows the fallback:
-  // an invalidation would trigger no refetch at all, whereas refetch starts
-  // the fetch immediately, so the remounted content subscribes to the
-  // in-flight fetch.
-  const onReset = () => {
-    void Promise.all([
-      queryClient.refetchQueries({
-        queryKey: ["comments", discussionId],
-      }),
-      queryClient.refetchQueries({
-        queryKey: ["replies", discussionId],
-      }),
-      queryClient.refetchQueries({
-        queryKey: ["viewerPolicy", sessionKey],
-      }),
-    ]);
-  };
-
-  return (
-    <section className="mt-8">
-      <div className="flex flex-row justify-between">
-        <h3 id="comments" className="text-xl font-semibold">
-          Comments
-        </h3>
-        <div className="flex flex-row items-center gap-x-2">
-          <InfoButton>
-            Limited markdown is supported: links, lists, bold, italics,
-            quotes, code blocks.
-            <br />
-            <br />
-            Please be nice!
-          </InfoButton>
-          <button
-            onClick={() => setIsCollapsed(!isCollapsed)}
-            className="cursor-pointer hover:text-accent"
-            aria-label={isCollapsed ? "Expand comments" : "Collapse comments"}
-            title={isCollapsed ? "Expand comments" : "Collapse comments"}
-            aria-expanded={!isCollapsed}
-            role="button"
-          >
-            <IconChevronRight
-              aria-label="chevron"
-              role="img"
-              className={`size-5 transition-transform duration-300 ${isCollapsed ? "rotate-0" : "rotate-90"}`}
-            />
-          </button>
-        </div>
-      </div>
-
-      <SlideExpand isOpen={!isCollapsed}>
-        <ErrorBoundary
-          fallbackRender={({ error, resetErrorBoundary }) => (
-            <ErrorMessage
-              error={
-                error instanceof Error
-                  ? error
-                  : "An unexpected error occurred"
-              }
-              retry={resetErrorBoundary}
-            />
-          )}
-          onReset={onReset}
-        >
-          <ThreadSpoolContent
-            discussionId={discussionId}
-            discussionAuthorIdentity={discussionAuthorIdentity}
-          />
-        </ErrorBoundary>
-      </SlideExpand>
-    </section>
-  );
-}
-
 /**
  * Renders one discussion's comment thread.
  *
@@ -228,13 +142,19 @@ export default function ThreadSpool(props: ThreadSpoolProps) {
     onSignOut,
     config,
     queryClient,
+    classNames,
+    components,
   } = props;
 
   const view = (
-    <ThreadSpoolView
-      discussionId={discussionId}
-      discussionAuthorIdentity={discussionAuthorIdentity}
-    />
+    <PresentationProvider classNames={classNames} components={components}>
+      <DiscussionView discussionId={discussionId}>
+        <ThreadSpoolContent
+          discussionId={discussionId}
+          discussionAuthorIdentity={discussionAuthorIdentity}
+        />
+      </DiscussionView>
+    </PresentationProvider>
   );
 
   if (adapter) {

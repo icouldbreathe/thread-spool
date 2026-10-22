@@ -1,0 +1,64 @@
+@import "../../styles/layers.css";
+
+@layer thread-spool.components {
+  :where(:global(.thread-spool-root)) {
+    .thread {
+      margin-block-start: var(--_thread-spool-thread-gap);
+    }
+
+    .replies {
+      min-inline-size: 0;
+      margin-inline-start: var(--_thread-spool-content-indent);
+    }
+
+    .reply {
+      position: relative;
+      padding-block-start: var(--_thread-spool-reply-space);
+      min-inline-size: 0;
+    }
+
+    .collapsedReplies {
+      position: relative;
+      min-block-size: var(--_thread-spool-collapsed-height);
+      display: flex;
+      align-items: center;
+    }
+
+    .toggle {
+      color: var(--_thread-spool-secondary);
+      font-size: var(--_thread-spool-type-secondary);
+    }
+
+    .loadMore {
+      color: var(--_thread-spool-secondary);
+      font-size: var(--_thread-spool-type-secondary);
+      margin-block-start: var(--_thread-spool-space-sm);
+    }
+
+    .line {
+      position: absolute;
+      inset-inline-start: var(--_thread-spool-line-offset);
+      inset-block-start: 0;
+      block-size: calc(100% + var(--_thread-spool-seam));
+      stroke: var(--_thread-spool-thread-line);
+      cursor: pointer;
+      overflow: visible;
+    }
+
+    .line:hover {
+      stroke: var(--thread-spool-accent);
+    }
+
+    .parent {
+      inset-inline-start: var(--_thread-spool-line-position);
+    }
+
+    .reply:last-child > .line {
+      block-size: calc(var(--_thread-spool-branch-y) + var(--_thread-spool-seam));
+    }
+
+    .collapsedBranch {
+      block-size: var(--_thread-spool-collapsed-height);
+    }
+  }
+}

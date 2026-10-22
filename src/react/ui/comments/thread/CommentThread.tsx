@@ -1,22 +1,22 @@
+import styles from "./thread.module.css";
 import { memo, useState } from "react";
-import CommentCard from "./CommentCard";
+import CommentCard from "../card/CommentCard";
 import Replies from "./CommentReplies";
 import type { CommentView } from "@/core/types";
-import { useCommentActions } from "../../client/context/CommentActionContext";
+import { useCommentActions } from "../../../client/context/CommentActionContext";
 
 interface Props {
   view: CommentView;
   discussionId: string;
-  isReloading: boolean;
 }
 
-function CommentThread({ view, discussionId, isReloading }: Props) {
+function CommentThread({ view, discussionId }: Props) {
   const { highlightedCommentId } = useCommentActions();
   const [expanded, setExpanded] = useState(true);
 
   return (
     <li
-      className={`thread-group mt-4 transition-opacity duration-200 ${isReloading ? "opacity-50" : "opacity-100"}`}
+      className={styles.thread}
     >
       <CommentCard
         view={view}

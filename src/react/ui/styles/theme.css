@@ -1,0 +1,41 @@
+:where(.thread-spool-root) {
+  /* Public theme inputs, resolved independently for each root. */
+  --thread-spool-background: #ffffff;
+  --thread-spool-foreground: #0f172a;
+  --thread-spool-muted: #f8fafc;
+  --thread-spool-border: #e2e8f0;
+  --thread-spool-accent: #2563eb;
+  --thread-spool-error: #ef4444;
+
+  /* Private semantic roles derived from the public palette. */
+  --_thread-spool-secondary: color-mix(in srgb, var(--thread-spool-foreground) 70%, var(--thread-spool-background));
+  --_thread-spool-subtle-surface: var(--thread-spool-muted);
+  --_thread-spool-disabled-surface: var(--thread-spool-muted);
+  --_thread-spool-disabled-text: color-mix(in srgb, var(--thread-spool-foreground) 55%, var(--thread-spool-background));
+  --_thread-spool-focus-ring: var(--thread-spool-accent);
+  --_thread-spool-thread-line: var(--thread-spool-border);
+  --_thread-spool-highlight: color-mix(in srgb, var(--thread-spool-accent) 8%, var(--thread-spool-background));
+  --_thread-spool-badge: color-mix(in srgb, var(--thread-spool-accent) 10%, var(--thread-spool-background));
+  --_thread-spool-error-text: color-mix(in srgb, var(--thread-spool-error) 80%, var(--thread-spool-foreground));
+  --_thread-spool-shadow: color-mix(in srgb, var(--thread-spool-foreground) 18%, transparent);
+
+  /* Shared spacing and typography. */
+  --_thread-spool-space-xs: 0.25rem;
+  --_thread-spool-space-sm: 0.5rem;
+  --_thread-spool-space-md: 0.75rem;
+  --_thread-spool-space-lg: 1rem;
+  --_thread-spool-space-indent: 1.5rem;
+  /* Section and discussion/list separation are distinct roles sharing a default. */
+  --_thread-spool-space-section: 2rem;
+  --_thread-spool-space-discussion: 2rem;
+  --_thread-spool-type-secondary: 0.875rem;
+  --_thread-spool-type-meta: 0.8125rem;
+  --_thread-spool-type-code: 0.875em;
+  --_thread-spool-leading-heading: 1.4;
+
+  /* Interaction timing and shape. */
+  --_thread-spool-interaction-duration: 150ms;
+  --_thread-spool-loading-duration: 200ms;
+  --_thread-spool-radius-sm: 0.25rem;
+  --_thread-spool-radius: 0.375rem;
+}

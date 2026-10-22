@@ -1,3 +1,4 @@
+import styles from "./primitives.module.css";
 import { useEffect, useState } from "react";
 
 type ThrobberProps = {
@@ -20,8 +21,8 @@ export default function Throbber({
   }, [spinner]);
 
   return (
-    <span className="font-mono font-bold whitespace-pre" aria-label="Loading">
-      {SPINNERS[spinner].frames[frameIndex]} {label}
+    <span className={styles.throbber} aria-label="Loading">
+      <span className={styles.animated}>{SPINNERS[spinner].frames[frameIndex]}</span><span className={styles.static}>…</span> {label}
     </span>
   );
 }

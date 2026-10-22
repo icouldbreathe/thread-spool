@@ -1,9 +1,11 @@
+import styles from "./comments.module.css";
 import { memo, useRef, useEffect } from "react";
 import CommentLoading from "./CommentLoading";
-import CommentNav from "./CommentNav";
-import ErrorMessage from "./ErrorMessage";
+import CommentNav from "../navigation/CommentNav";
+import ErrorMessage from "../feedback/ErrorMessage";
 import { usePaginatedComments } from "../../client/hooks/useCommentsQuery";
-import CommentThread from "./CommentThread";
+import CommentThread from "./thread/CommentThread";
+import Throbber from "../primitives/Throbber";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolContext";
 import type { CommentSortBy } from "@/core/types";
 
@@ -44,7 +46,7 @@ function CommentList({
   }, [totalPages, onTotalPagesChange]);
 
   if (error) {
-    return <ErrorMessage error={error} retry={refetch} className="mt-8" />;
+    return <ErrorMessage error={error} retry={refetch} />;
   }
 
   const showLoadingSkeleton =
@@ -52,7 +54,7 @@ function CommentList({
 
   if (showLoadingSkeleton) {
     return (
-      <div className="mt-8">
+      <div className={styles.loading}>
         <CommentLoading loading count={3} immediate type="text" />
       </div>
     );
@@ -60,7 +62,7 @@ function CommentList({
 
   if (comments.length === 0) {
     return (
-      <p className="mt-12 text-center opacity-80">
+      <p className={styles.empty}>
         No comments yet.
         <br />
         Be the first!
@@ -83,13 +85,13 @@ function CommentList({
         />
       )}
 
-      <ul className="mt-8 scroll-mt-42 sm:scroll-mt-34" ref={commentListRef}>
+      {isReloading && <p className={styles.refreshStatus} role="status"><Throbber /> Updating comments…</p>}
+      <ul className={styles.list} ref={commentListRef}>
         {comments.map(c => (
           <CommentThread
             key={c.comment.id}
             view={c}
             discussionId={discussionId}
-            isReloading={isReloading}
           />
         ))}
       </ul>

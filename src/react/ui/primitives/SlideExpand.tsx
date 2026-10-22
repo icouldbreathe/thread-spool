@@ -1,4 +1,7 @@
+import styles from "./primitives.module.css";
 import { memo, useEffect, useState, useRef, Activity } from "react";
+import { UI_MOTION, type PrivateStyle } from "../utils/motion";
+import { joinClasses } from "../utils/classNames";
 
 interface SlideExpandProps {
   children: React.ReactNode;
@@ -13,7 +16,7 @@ function SlideExpand({
   isOpen,
   className = "",
   unmountOnExit = false,
-  transitionDuration = 300,
+  transitionDuration = UI_MOTION.collapse,
 }: SlideExpandProps) {
   const [shouldRender, setShouldRender] = useState(isOpen || !unmountOnExit);
   const [isExpanded, setIsExpanded] = useState(isOpen);
@@ -63,15 +66,13 @@ function SlideExpand({
     <Activity mode={shouldRender ? "visible" : "hidden"}>
       <div
         ref={containerRef}
-        className={`grid transition-[grid-template-rows,opacity] duration-${transitionDuration} ease-out motion-reduce:transition-none ${
-          isExpanded
-            ? "grid-rows-[1fr] opacity-100"
-            : "grid-rows-[0fr] opacity-0"
-        } ${className}`}
+        className={joinClasses(styles.expand, className)}
+        data-expanded={isExpanded}
+        style={{ "--_thread-spool-collapse-duration": `${transitionDuration}ms` } as PrivateStyle}
         aria-hidden={!isExpanded}
         inert={!isExpanded ? true : undefined}
       >
-        <div className="row-start-1 row-end-1 overflow-hidden">{children}</div>
+        <div className={styles.content}>{children}</div>
       </div>
     </Activity>
   );

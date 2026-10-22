@@ -1,0 +1,9 @@
+:where(.thread-spool-root) :where(button, a) {
+  transition: color var(--_thread-spool-interaction-duration), border-color var(--_thread-spool-interaction-duration), background-color var(--_thread-spool-interaction-duration);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.thread-spool-root) :where(button, a) {
+    transition: none;
+  }
+}

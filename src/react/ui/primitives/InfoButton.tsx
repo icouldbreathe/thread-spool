@@ -1,3 +1,4 @@
+import styles from "./primitives.module.css";
 import {
   FloatingPortal,
   useFloating,
@@ -12,8 +13,9 @@ import {
   useInteractions,
   shift,
 } from "@floating-ui/react";
-import { HelpCircleIcon } from "@/react/ui/components/icons/IconHelp";
-import { memo, useState, type ReactNode } from "react";
+import { HelpCircleIcon } from "@/react/ui/primitives/icons/IconHelp";
+import { memo, useEffect, useState, type ReactNode } from "react";
+import { usePresentation } from "../context/PresentationContext";
 
 interface Props {
   children: ReactNode;
@@ -21,6 +23,7 @@ interface Props {
 
 function InfoButton({ children }: Props) {
   const [open, setOpen] = useState(false);
+  const { rootElement } = usePresentation();
 
   const { refs, floatingStyles, context } = useFloating({
     open,
@@ -43,36 +46,52 @@ function InfoButton({ children }: Props) {
     dismiss,
   ]);
 
+  useEffect(() => {
+    if (!open) return;
+    const trigger = refs.reference.current;
+    if (!(trigger instanceof HTMLElement)) return;
+    // A portal is outside the animation wrapper; dismiss it if its trigger closes.
+    const observer = new MutationObserver(() => {
+      if (trigger.closest('[inert], [aria-hidden="true"]')) setOpen(false);
+    });
+    let ancestor: HTMLElement | null = trigger;
+    while (ancestor) {
+      observer.observe(ancestor, { attributes: true, attributeFilter: ["inert", "aria-hidden"] });
+      ancestor = ancestor.parentElement;
+    }
+    return () => observer.disconnect();
+  }, [open, refs.reference]);
+
   return (
     <>
       <button
         {...getReferenceProps({
           ref: refs.setReference,
         })}
-        className={open ? "text-accent" : "text-foreground hover:text-accent"}
+        className={styles.iconButton}
+        data-open={open}
+        type="button"
         aria-label="Information"
         role="button"
       >
         <IconHelpMemo
           aria-label="question mark"
           role="img"
-          className="size-5"
+          className={styles.icon}
         />
       </button>
 
-      <FloatingPortal>
-        {open && (
+      {open && rootElement && <FloatingPortal root={rootElement}>
           <div
             {...getFloatingProps({
               ref: refs.setFloating,
               style: floatingStyles,
             })}
-            className="z-50 inline-block w-max max-w-[min(90vw,24rem)] rounded-md border border-border bg-muted px-3 py-2 text-xs wrap-break-word whitespace-normal text-foreground shadow-lg sm:text-sm"
+            className={styles.tooltip}
           >
             {children}
           </div>
-        )}
-      </FloatingPortal>
+      </FloatingPortal>}
     </>
   );
 }

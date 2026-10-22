@@ -1,11 +1,17 @@
-import { memo, useEffect, useRef } from "react";
-import { useCommentInput } from "../../../client/hooks/useCommentInput";
-import { useSubmitComment } from "../../../client/hooks/useSubmitComment";
-import { useCommentActions } from "../../../client/context/CommentActionContext";
-import { useThreadSpoolSession } from "../../../client/context/SessionContext";
-import { StatusMessage } from "../StatusMessage";
-import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolContext";
+import styles from "./forms.module.css";
+import controls from "../primitives/primitives.module.css";
+import { memo, useEffect, useRef, useId } from "react";
+import { useCommentInput } from "../../client/hooks/useCommentInput";
+import { useSubmitComment } from "../../client/hooks/useSubmitComment";
+import { useCommentActions } from "../../client/context/CommentActionContext";
+import { useThreadSpoolSession } from "../../client/context/SessionContext";
+import { StatusMessage } from "../feedback/StatusMessage";
+import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolContext";
 import type { CommentCreateDraft } from "@/core/types";
+
+import { usePresentation } from "../context/PresentationContext";
+import { joinClasses } from "../utils/classNames";
+import { UI_MOTION } from "../utils/motion";
 
 interface Props {
   parentId: string;
@@ -14,6 +20,8 @@ interface Props {
 }
 
 function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
+  const id = useId();
+  const { classNames } = usePresentation();
   const { viewer } = useThreadSpoolSession();
   const {
     allowAnonymous,
@@ -41,7 +49,7 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
   useEffect(() => {
     const timeout = setTimeout(() => {
       textareaRef.current?.focus();
-    }, 300);
+    }, UI_MOTION.collapse);
 
     return () => clearTimeout(timeout);
   }, []);
@@ -81,16 +89,16 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="my-4">
-      <div className="flex flex-col gap-2">
+    <form onSubmit={handleSubmit} className={joinClasses("thread-spool-form", styles.form, classNames.form)} aria-label="Reply form">
+      <div>
         <div>
           {!viewer && (
-            <div className="relative w-full">
-              <label htmlFor="inline-reply-name" className="sr-only">
+            <div className={styles.name}>
+              <label htmlFor={`${id}-name`} className={controls.visuallyHidden}>
                 Name
               </label>
               <input
-                id="inline-reply-name"
+                id={`${id}-name`}
                 type="text"
                 placeholder={
                   allowAnonymous ? "Name" : "Sign in to post"
@@ -102,19 +110,20 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
                 }}
                 disabled={!allowAnonymous || loading}
                 maxLength={maxDisplayNameLength}
-                className="w-full rounded-t-md border-t-2 border-r-2 border-l-2 border-dashed border-border bg-background px-3 py-1 focus:outline-none"
+                className={styles.field}
                 aria-label="Name"
                 autoComplete="name"
               />
             </div>
           )}
-          <label htmlFor="inline-reply-textarea" className="sr-only">
+          <label htmlFor={`${id}-text`} className={controls.visuallyHidden}>
             Reply
           </label>
           <textarea
-            id="inline-reply-textarea"
+            id={`${id}-text`}
+            aria-describedby={`${id}-status`}
             ref={textareaRef}
-            className={`block min-h-24 w-full resize-y ${viewer ? "rounded-md" : "rounded-b-md"} border-2 border-dashed border-border bg-background p-3 text-sm focus:outline-none`}
+            className={styles.field}
             placeholder="Write a reply..."
             value={input}
             maxLength={maxCommentLength}
@@ -127,23 +136,22 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
         </div>
 
         <StatusMessage
+          id={`${id}-status`}
           loading={loading}
           errorMsg={errorMsg}
           successMsg={successMsg}
           loadingText="Posting.."
         />
 
-        <div className="flex gap-2">
+        <div className={styles.actions}>
           <button
             type="submit"
-            className="rounded-md border border-dashed bg-muted px-3 py-1 text-sm hover:border-accent disabled:opacity-60 disabled:hover:border-border"
             disabled={loading || !input.trim()}
           >
             Reply
           </button>
           <button
             type="button"
-            className="rounded-md border border-dashed bg-muted px-3 py-1 text-sm hover:border-foreground/60"
             onClick={onCancel}
             disabled={loading}
           >

@@ -1,12 +1,14 @@
-import { useInfiniteReplies } from "../../client/hooks/useCommentsQuery";
-import CommentCard from "./CommentCard";
-import ErrorMessage from "./ErrorMessage";
-import CommentLoading from "./CommentLoading";
+import styles from "./thread.module.css";
+import { useInfiniteReplies } from "../../../client/hooks/useCommentsQuery";
+import CommentCard from "../card/CommentCard";
+import ErrorMessage from "../../feedback/ErrorMessage";
+import CommentLoading from "../CommentLoading";
 import { ReplyThreadBranch, CollapsedThreadBranch } from "./ThreadLines";
-import { COMMENT_LAYOUT } from "../utils/layout";
-import { useCommentActions } from "../../client/context/CommentActionContext";
-import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolContext";
-import Throbber from "./Throbber";
+import { usePresentation } from "../../context/PresentationContext";
+import { joinClasses } from "../../utils/classNames";
+import { useCommentActions } from "../../../client/context/CommentActionContext";
+import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolContext";
+import Throbber from "../../primitives/Throbber";
 
 interface RepliesProps {
   parentId: string;
@@ -24,6 +26,7 @@ function Replies({
   setExpanded,
 }: RepliesProps) {
   const { highlightedCommentId } = useCommentActions();
+  const { classNames } = usePresentation();
   const { repliesPerPage } = useThreadSpoolConfig();
   const {
     data,
@@ -43,14 +46,15 @@ function Replies({
   const replies = data?.pages.flatMap(page => page.comments) ?? [];
 
   return (
-    <div style={{ marginLeft: COMMENT_LAYOUT.CONTENT_INDENT }}>
-      <div className="relative">
+    <div className={styles.replies}>
+      <div className={expanded ? undefined : styles.collapsedReplies}>
         {!expanded && (
           <>
             <CollapsedThreadBranch onClick={() => setExpanded(!expanded)} />
             <button
               onClick={() => setExpanded(!expanded)}
-              className="decoration thread-line text-sm text-foreground/60 decoration-dashed underline-offset-4 hover:text-accent [.thread-group:has(.thread-line:hover)_&]:text-accent"
+              className={styles.toggle}
+              aria-expanded={expanded}
             >
               {`View ${totalReplies} repl${totalReplies === 1 ? "y" : "ies"}`}
             </button>
@@ -60,9 +64,7 @@ function Replies({
 
       {expanded && (
         <div
-          className={`transition-opacity duration-200 ${
-            isLoading ? "opacity-50" : "opacity-100"
-          }`}
+          aria-busy={isLoading}
         >
           <CommentLoading loading={isLoading} count={2} />
 
@@ -71,8 +73,8 @@ function Replies({
               {replies.map(r => (
                 <li
                   key={`${r.comment.id}-${r.comment.timestamps.updatedAt ?? r.comment.timestamps.createdAt}`}
+                  className={joinClasses("thread-spool-reply", styles.reply, classNames.reply)}
                 >
-                  <div className="relative flex flex-col">
                     <ReplyThreadBranch
                       isLast={r === replies[replies.length - 1]}
                       onClick={() => setExpanded(!expanded)}
@@ -81,7 +83,6 @@ function Replies({
                       view={r}
                       isHighlighted={highlightedCommentId === r.comment.id}
                     />
-                  </div>
                 </li>
               ))}
             </ul>
@@ -91,7 +92,7 @@ function Replies({
             <button
               onClick={() => fetchNextPage()}
               disabled={isFetchingNextPage}
-              className="mt-2 text-sm text-foreground/60 decoration-dashed underline-offset-4 hover:text-accent disabled:opacity-50"
+              className={styles.loadMore}
             >
               {isFetchingNextPage ? <Throbber /> : "Load more replies.."}
             </button>

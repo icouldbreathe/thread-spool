@@ -1,0 +1,123 @@
+@import "../../styles/layers.css";
+
+@layer thread-spool.components {
+  :where(:global(.thread-spool-root)) {
+    .card {
+      position: relative;
+      min-inline-size: 0;
+      border-radius: var(--_thread-spool-radius);
+      transition: background-color var(--_thread-spool-highlight-duration) ease-out;
+    }
+
+    .card[data-highlighted="true"] {
+      background: var(--_thread-spool-highlight);
+    }
+
+    .header {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--_thread-spool-avatar-gap);
+    }
+
+    .identity {
+      min-inline-size: 0;
+      flex: 1;
+    }
+
+    .authorRow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--_thread-spool-space-sm);
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--_thread-spool-space-sm);
+    }
+
+    .author {
+      font-weight: 600;
+      line-height: var(--_thread-spool-leading-heading);
+      overflow-wrap: anywhere;
+    }
+
+    .providerIcon {
+      inline-size: 1rem;
+      block-size: 1rem;
+    }
+
+    .authenticated {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--_thread-spool-space-xs);
+      font-size: var(--_thread-spool-type-meta);
+      color: var(--_thread-spool-secondary);
+    }
+
+    .authorBadge {
+      padding: 0.125rem var(--_thread-spool-space-xs);
+      border-radius: var(--_thread-spool-radius-sm);
+      background: var(--_thread-spool-badge);
+      color: var(--thread-spool-accent);
+      font-size: var(--_thread-spool-type-meta);
+    }
+
+    .handle {
+      color: var(--_thread-spool-secondary);
+      font-size: var(--_thread-spool-type-secondary);
+      overflow-wrap: anywhere;
+    }
+
+    .handle::before {
+      content: "@";
+    }
+
+    .content {
+      min-inline-size: 0;
+      margin-inline-start: var(--_thread-spool-content-indent);
+    }
+
+    .meta {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: var(--_thread-spool-space-xs);
+      color: var(--_thread-spool-secondary);
+      font-size: var(--_thread-spool-type-meta);
+    }
+
+    .meta button {
+      font-weight: 600;
+    }
+
+    .deleteAction:hover:not(:disabled) {
+      color: var(--_thread-spool-error-text);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card {
+        transition: none;
+      }
+    }
+
+    .avatar {
+      position: relative;
+      flex: 0 0 var(--_thread-spool-avatar-size);
+      inline-size: var(--_thread-spool-avatar-size);
+      block-size: var(--_thread-spool-avatar-size);
+      border-radius: 50%;
+      background: var(--thread-spool-border);
+      color: var(--thread-spool-foreground);
+      object-fit: cover;
+      overflow: hidden;
+    }
+
+    .avatarFallback {
+      padding: var(--_thread-spool-space-xs);
+      color: var(--_thread-spool-secondary);
+    }
+  }
+}
