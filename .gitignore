@@ -24,3 +24,6 @@ docs-thread-spool/
 *.njsproj
 *.sln
 *.sw?
+
+# Direnv
+.direnv/
