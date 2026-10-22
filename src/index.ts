@@ -14,6 +14,9 @@ export {
 export { useThreadSpoolSession } from "./react/client/context/SessionContext";
 export type { ThreadSpoolSession } from "./react/client/context/SessionContext";
 
+export { prefetchThreadSpoolQueries } from "./react/client/ssr/prefetchThreadSpool";
+export type { ThreadSpoolSSRProps } from "./react/client/ssr/prefetchThreadSpool";
+
 export {
   createLegacyThreadSpoolAdapter,
 } from "./adapters/fetch";

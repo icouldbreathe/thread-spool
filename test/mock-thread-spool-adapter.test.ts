@@ -58,6 +58,7 @@ describe("createMockThreadSpoolAdapter", () => {
     const newRoot = await api.create({
       discussionId: "demo-post",
       draft: {
+        parentId: null,
         author: { type: "guest", displayName: "New User" },
         body: {
           source: { value: "Hello **world**!", mimeType: "text/markdown" },
@@ -98,7 +99,6 @@ describe("createMockThreadSpoolAdapter", () => {
     const updated = await api.update({
       commentId: "comment-1",
       draft: {
-        author: { type: "guest", displayName: "Guest" },
         body: {
           source: { value: "Updated content", mimeType: "text/markdown" },
         },

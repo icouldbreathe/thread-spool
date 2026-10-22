@@ -18,6 +18,7 @@ function CommentForm() {
 
   const commentInputState = useCommentInput({
     draftEnabled: true,
+    discussionId,
   });
   const { viewer, onSignIn, onSignOut } = useThreadSpoolSession();
   const submitMutation = useSubmitComment(discussionId);

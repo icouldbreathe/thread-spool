@@ -1,8 +1,8 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { ThreadSpoolAdapterProvider } from "@/react/client/context/ThreadSpoolAdapterContext";
+import { ThreadSpoolProvider } from "@/react/client/context/ThreadSpoolContext";
 import { useEditComment } from "@/react/client/hooks/useEditComment";
 import { useSubmitComment } from "@/react/client/hooks/useSubmitComment";
 import type { CommentCreateDraft, ThreadSpoolAdapter } from "@/core/types";
@@ -32,9 +32,14 @@ function createWrapper(adapter: ThreadSpoolAdapter) {
     queryClient,
     Wrapper({ children }: { children: ReactNode }) {
       return (
-        <QueryClientProvider client={queryClient}>
-          <ThreadSpoolAdapterProvider adapter={adapter}>{children}</ThreadSpoolAdapterProvider>
-        </QueryClientProvider>
+        <ThreadSpoolProvider
+          adapter={adapter}
+          sessionKey={null}
+          config={{ allowAnonymous: true }}
+          queryClient={queryClient}
+        >
+          {children}
+        </ThreadSpoolProvider>
       );
     },
   };
@@ -74,6 +79,50 @@ describe("comment mutations", () => {
     expect(invalidateQueries).toHaveBeenCalledWith({
       queryKey: ["comments", "post-1"],
     });
+    consoleLog.mockRestore();
+  });
+
+  it("clears the discussion draft on a successful post", async () => {
+    const consoleLog = vi.spyOn(console, "log").mockImplementation(() => {});
+    const adapter = createFakeAdapter({
+      create: vi.fn().mockResolvedValue(rootComment),
+    });
+    const { Wrapper } = createWrapper(adapter);
+
+    const draftKey = "thread-spool:draft:post-1";
+    const otherKey = "thread-spool:draft:other-post";
+    localStorage.setItem(
+      draftKey,
+      JSON.stringify({ input: "Draft text", displayName: "Guest" })
+    );
+    localStorage.setItem(
+      otherKey,
+      JSON.stringify({ input: "Other draft", displayName: "Guest" })
+    );
+
+    const { result } = renderHook(() => useSubmitComment("post-1"), {
+      wrapper: Wrapper,
+    });
+
+    const draft: CommentCreateDraft = {
+      parentId: null,
+      author: { type: "guest", displayName: "Guest" },
+      body: {
+        source: {
+          value: "New root comment",
+          mimeType: "text/markdown",
+        },
+      },
+    };
+
+    act(() => {
+      result.current.submitComment({ draft });
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(localStorage.getItem(draftKey)).toBeNull();
+    expect(localStorage.getItem(otherKey)).not.toBeNull();
     consoleLog.mockRestore();
   });
 

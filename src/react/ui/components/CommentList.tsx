@@ -51,7 +51,11 @@ function CommentList({
     (isLoading || isFetching) && comments.length === 0;
 
   if (showLoadingSkeleton) {
-    return <CommentLoading loading count={3} />;
+    return (
+      <div className="mt-8">
+        <CommentLoading loading count={3} immediate type="text" />
+      </div>
+    );
   }
 
   if (comments.length === 0) {

@@ -2,7 +2,7 @@
 title: Target Library Architecture
 type: architecture
 status: target
-updated: 2026-09-30
+updated: 2026-10-01
 ---
 
 # Target Library Architecture
@@ -160,6 +160,8 @@ export type ThreadSpoolConfig = {
   repliesPerPage?: number;
   maxCommentLength?: number;
   maxDisplayNameLength?: number;
+  /** Persist in-progress form input to browser storage. Defaults to `true`. */
+  draftsEnabled?: boolean;
   /** How long (in ms) to cache the viewer policy before refetching. Default is 5 minutes. */
   policyCacheTimeMs?: number;
 };
@@ -173,6 +175,11 @@ using plain-text backends should set it to `"text/plain"`.
 
 `adminUsernames` and `editWindowMinutes` are removed. Moderation capability and
 the edit window are server-authoritative values delivered in `ViewerCommentPolicy`.
+
+`draftsEnabled` (default `true`) controls whether in-progress form input is
+persisted to browser storage. The storage key is scoped per discussion,
+persistence is a no-op on the server and when storage is unavailable, and no
+public storage adapter is exposed.
 
 **Future extension**: a `maxReplyDepth` config field is planned to allow hosts
 to enable multi-level threading. The `Comment.parentId` model is already
@@ -193,9 +200,9 @@ Keep React Query for server state:
 
 - Comment/reply data.
 - Mutation lifecycle and cache invalidation.
-- Package-owned query keys, for example
-  `["thread-spool", "comments", discussionId, ...]`, avoiding host cache
-  collisions.
+- Package-owned query keys (`["comments", discussionId, ...]`,
+  `["replies", discussionId, parentId]`, and `["viewerPolicy", sessionKey]`),
+  avoiding host cache collisions.
 
 Support both standalone and host-managed query clients. The library provides a convenience overload for the single-discussion case where the main component instantiates its own provider:
 
@@ -222,30 +229,58 @@ the supplied `@thread-spool/react-ui` components.
 
 ## SSR and browser support
 
-The library should be safe to import and render during SSR:
+The library is safe to import and render during SSR:
 
 - Do not read `window`, `document`, `localStorage`, or `navigator` during
-  render.
-- Move browser reads into effects and guard them with
+  module evaluation or render.
+- Browser reads live in effects or event handlers and are guarded with
   `typeof window !== "undefined"`.
-- Make draft persistence optional through a `DraftStorage` adapter; browser
-  local storage may be the default client implementation.
+- Draft persistence is opt-out through `draftsEnabled` (default `true`);
+  the implementation uses browser local storage scoped per discussion and
+  is a no-op on the server and when storage is unavailable. No public
+  storage adapter is exposed.
 - Keep sign-in redirects and post-login scrolling as host concerns.
-- Isolate floating portals, virtualization, focus behavior, and animations in
-  client-safe components/effects.
+- Floating portals, focus behavior, and animations are isolated in
+  client-safe components and effects. Reply lists render as plain markup
+  without virtualization.
 
-This removes the render-time `window.location` dependency in
-`src/hooks/useAuth.ts` and supports Astro, Next.js, Remix, Vite, and
+A node-environment SSR test suite (strategic refactor 5) renders the
+package with `react-dom/server` without DOM globals and is the regression
+gate for this section. This supports Astro, Next.js, Remix, Vite, and
 client-only React applications.
 
-`getViewerCommentPolicy` is always resolved client-side under the current
-contract: it is called after the React tree mounts and the host session is
-available. On a dynamic SSR host, it would be possible to resolve policy
-server-side and pass it as an initial value to the provider, avoiding a
-client round-trip before affordances are known. This is not required by
-the v2 contract but is worth supporting when a host integration demonstrates
-the need — it would require a `initialViewerPolicy?` prop on
-`ThreadSpoolProvider`.
+### Content SSR
+
+Without a seeded cache, the server renders a loading skeleton and the
+client fetches on mount. For content SSR, the host warms the package's
+query cache on the server before rendering:
+
+```tsx
+import { QueryClient } from "@tanstack/react-query";
+import { prefetchThreadSpoolQueries, ThreadSpool } from "@icouldbreathe/thread-spool";
+
+const queryClient = new QueryClient();
+await prefetchThreadSpoolQueries(queryClient, {
+  adapter,
+  discussionId: slug,
+  sessionKey,
+});
+// renderToString(<ThreadSpool discussionId={slug} adapter={adapter} sessionKey={sessionKey} queryClient={queryClient} />)
+// dehydrate(queryClient) → pass to the client → hydrate
+```
+
+`prefetchThreadSpoolQueries` seeds the root page-one query, the
+`viewerPolicy` query, and the first reply pages, so the server output
+contains real comment markup and viewer affordances. The host must hydrate
+the client with the same dehydrated state; without seeding, both sides
+render the same skeleton, which is hydration-safe.
+
+`getViewerCommentPolicy` is otherwise resolved client-side under the
+current contract: it is called after the React tree mounts and the host
+session is available. Prefetching the `viewerPolicy` query covers the
+server-side resolution case, so an `initialViewerPolicy?` provider prop is
+not required; it remains a candidate for a future release if a host
+demonstrates the need.
 
 ## Styling contract
 
@@ -292,7 +327,6 @@ runtimes in host applications.
 Keep these as internal or optional implementation details:
 
 - `@floating-ui/react`
-- `react-virtuoso`
 - `react-error-boundary`
 
 Remove mandatory runtime dependencies on:
