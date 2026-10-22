@@ -22,6 +22,7 @@ export default defineConfig({
       entry: resolve(import.meta.dirname, "src/index.ts"),
       name: "ThreadSpool",
       fileName: "thread-spool",
+      cssFileName: "style",
     },
     rollupOptions: {
       // Externalize the JSX runtime subpaths too; inlining them pulls
