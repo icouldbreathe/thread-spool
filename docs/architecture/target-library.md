@@ -2,7 +2,7 @@
 title: Target Library Architecture
 type: architecture
 status: target
-updated: 2026-10-01
+updated: 2026-10-22
 ---
 
 # Target Library Architecture
@@ -284,11 +284,68 @@ demonstrates the need.
 
 ## Styling contract
 
-The current UI relies on host Tailwind semantic tokens such as
-`text-foreground`, `bg-muted`, `text-accent`, and `app-prose-comments`, while
-the exported `src/styles.css` is empty.
+The presentation layer owns a complete styling system: its visual vocabulary,
+layout, component styles, interactive states, and rendered-content typography.
+Design it around those responsibilities. Existing Tailwind utility strings are
+an inventory of current presentation, not the specification for the new system.
+A consuming application must not need a CSS framework, host reset, semantic
+tokens, or selectors targeting package internals to render the default UI.
 
-Ship complete package CSS using stable CSS variables:
+### Ownership and cascade
+
+`src/react/ui/styles.css` is the global stylesheet entry for theme defaults,
+scoped baseline, and shared control motion. Presentation components are grouped
+under `discussion/`, `comments/` (with `card/` and `thread/` subareas), `forms/`,
+`navigation/`, `feedback/`, and `primitives/`. Area/subarea CSS Modules live next
+to the components they serve. Rendered HTML has a separate prose module under
+`comments/card/`. Only the primitives module may be shared across areas for
+icon controls and visually hidden text; other style reuse uses components or
+root tokens. `styles/` holds layer order, theme, baseline and shared control
+transitions. Components import explicit files without area barrels or legacy
+forwarders. The [UI organization plan](../plans/ui-area-organization/plan.md)
+tracks the staged migration from the earlier flat component collection.
+
+`DiscussionView` owns root registration, heading IDs, collapse, reset and visual
+wrappers, receiving discussion content as children. Error-boundary reset wiring
+uses the internal client hook `useDiscussionReset`; query-family refetch
+operations stay in the client layer. `ThreadSpool.tsx` retains
+public assembly, session/data orchestration, page/sort state and client provider
+ordering. Comments may depend on forms, navigation, feedback and primitives;
+forms depend on feedback and primitives; discussion depends on feedback and
+primitives. Navigation and feedback may depend on primitives. Primitives depend
+only on presentation context/types/utils and external UI dependencies. Within
+comments, list assembles threads and threads render cards. Cards may use the
+leaf thread-line drawing module, which must not import card or list components.
+Loading stays independent of card/thread components and their CSS.
+
+Components import their modules directly. The published package extracts all of
+these sources into one complete `style.css` artifact through its existing
+`./style.css` export. Consumers do not need CSS Modules tooling.
+
+Scope package styles under `.thread-spool-root`, including overlays belonging to
+that instance. Use short, descriptive local classes in CSS Modules and semantic
+state attributes. Keep package-prefixed global classes only for the five stable
+hooks below; compose these with module classes and host classes. Keep selectors
+low in specificity; use `:where()` for ancestor
+scoping, native attributes such as `disabled` and `aria-expanded` for existing
+semantics, and explicit data attributes for other visual states. Do not rebuild
+a generic utility system or style unrelated host elements.
+
+Declare package cascade layers in the order `thread-spool.theme`,
+`thread-spool.base`, `thread-spool.components`. Put theme defaults in the first,
+the scoped baseline in the second, and all component, prose, feedback, and motion
+rules in the third. Every module imports the shared layer-order declaration
+before declaring its component layer, so module evaluation order cannot change
+layer precedence. Component motion and reduced-motion overrides stay with their
+owning module. Normal unlayered host CSS can override package styles without
+`!important`, regardless of stylesheet load order. Hosts using their own layers
+must place their override layer after the package layers. Class string order is
+not a cascade mechanism. The baseline provides sizing, control inheritance, and
+intentional element resets without a global reset or blanket `all: unset`.
+
+### Theme and customization
+
+Expose these public theme inputs on each root:
 
 ```css
 --thread-spool-background
@@ -299,6 +356,17 @@ Ship complete package CSS using stable CSS variables:
 --thread-spool-error
 ```
 
+These are theme inputs, not the entire internal design vocabulary. Private
+`--_thread-spool-*` variables may express semantic roles such as secondary text,
+subtle surfaces, focus rings, disabled controls, and thread lines, as well as
+shared spacing, type, radius, and motion values. Derive colors from the public
+inputs where appropriate and declare derived variables on the root so they
+resolve separately for each instance. Internal variables and selectors are not
+supported host customization APIs. Add public inputs only for a demonstrated
+consumer need and document them in this contract first.
+
+Expose stable `.thread-spool-root`, `.thread-spool-comment`,
+`.thread-spool-form`, `.thread-spool-reply`, and `.thread-spool-prose` hooks.
 Also expose targeted customization points:
 
 ```ts
@@ -316,7 +384,31 @@ type ThreadSpoolComponents = {
 };
 ```
 
-Avoid requiring a consuming application to use Tailwind.
+`classNames` and `components` are props on `ThreadSpool`, available in both its
+self-contained and externally provided client-context modes. Their types and
+context belong to the presentation layer; they do not extend the React-free
+`ThreadSpoolConfig` or client provider. Custom classes supplement package classes.
+Overrides receive the relevant data/callback and package class name.
+
+Portals remain within their instance's theme scope. Multiple instances with
+different root variables must style independently, including tooltips. Avoid
+body-level theme duplication and package-owned clipping ancestors around overlays.
+
+### Layout and preservation
+
+CSS owns static layout, responsive adaptation, and visual state. Inline styles
+are reserved for runtime positioning, measured values, and behavior-driven
+parameters. Review avatar, indentation, and SVG thread-line geometry together;
+any values shared with JavaScript must have one explicit source of truth rather
+than parallel CSS and TypeScript constants.
+
+Preserve comment behavior, accessibility semantics, and the recognizable interface.
+Spacing, type relationships, breakpoints, and presentational wrappers may change
+intentionally to establish a coherent system. Record those choices in the
+[Phase 6 brief](../plans/package-extraction/phase-06-styling-contract-migration.md)
+and verify them in a standalone browser fixture. The fixture must prove default
+rendering, supported overrides, keyboard focus, narrow layouts, long content,
+and reduced motion, as well as independence from host styles and Tailwind.
 
 ## Dependency policy
 

@@ -2,7 +2,7 @@
 title: Integration Contract
 type: architecture
 status: target
-updated: 2026-09-30
+updated: "2026-10-21"
 ---
 
 # Integration Contract
@@ -104,8 +104,16 @@ export interface ThreadSpoolProps
   extends Partial<Omit<ThreadSpoolProviderProps, "children">> {
   discussionId: string;
   discussionAuthorIdentity?: DiscussionAuthorIdentity;
+  classNames?: ThreadSpoolClassNames;
+  components?: ThreadSpoolComponents;
 }
 ```
+
+`classNames` and `components` are presentation props available in both integration
+modes. Their types belong to the UI layer and are exported by the package; they
+do not extend `ThreadSpoolConfig` or `ThreadSpoolProviderProps`. See the
+[styling contract](target-library.md#theme-and-customization) for their ownership
+and forwarding requirements.
 
 `sessionKey` changes when the host session changes, including sign-in,
 sign-out, refresh, or capability changes. It only refreshes
