@@ -21,17 +21,17 @@ assert.deepEqual(Object.keys(library).sort(), [
 assert(import.meta.resolve("@icouldbreathe/thread-spool/style.css").endsWith("/dist/style.css"));
 
 const calls = [];
-const comment = (id, parentId, text) => ({
+const comment = (id, parentId, text, rendered = true) => ({
   comment: {
     id, parentId,
     author: { type: "guest", displayName: "Packed author" },
     body: {
       source: { value: text, mimeType: "text/plain" },
-      rendered: { value: `<p>${text}</p>`, mimeType: "text/html" },
+      ...(rendered ? { rendered: { value: `<p>${text}</p>`, mimeType: "text/html" } } : {}),
     },
     timestamps: { createdAt: "2026-10-23T00:00:00Z" },
   },
-  directReplyCount: parentId ? 0 : 1,
+  directReplyCount: parentId ? 0 : 2,
 });
 const page = comments => ({ comments, page: 1, totalPages: 1 });
 const adapter = {
@@ -41,6 +41,7 @@ const adapter = {
     assert.deepEqual(parentIds, ["root"]);
     return { root: page([
       comment("reply", "root", "Packed reply content"),
+      comment("plain-reply", "root", "<strong>Literal source</strong>", false),
     ]) };
   },
   getViewerCommentPolicy: async () => {
@@ -64,6 +65,8 @@ const prefetchCalls = [...calls];
 const seeded = render(queryClient);
 for (const text of ["Packed author", "Packed root content", "Packed reply content"]) assert(seeded.includes(text));
 assert(!seeded.includes("Loading comments.."));
+assert(seeded.includes("&lt;strong&gt;Literal source&lt;/strong&gt;"), "Source-only markup must be escaped");
+assert(!seeded.includes("<strong>Literal source</strong>"), "Source-only markup must not become HTML");
 // Also exercise the external-provider and package-owned QueryClient modes.
 const provider = renderToString(createElement(ThreadSpoolProvider, { ...props, queryClient },
   createElement(ThreadSpool, { discussionId: props.discussionId })));

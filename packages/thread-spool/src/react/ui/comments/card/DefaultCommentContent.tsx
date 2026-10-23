@@ -1,5 +1,9 @@
 import type { CommentContentProps } from "../../types";
 
 export function DefaultCommentContent({ comment, className }: CommentContentProps) {
-  return <div className={className} dangerouslySetInnerHTML={{ __html: comment.body.rendered?.value ?? comment.body.source.value }} />;
+  if (comment.body.rendered) {
+    return <div className={className} dangerouslySetInnerHTML={{ __html: comment.body.rendered.value }} />;
+  }
+
+  return <div className={className}>{comment.body.source.value}</div>;
 }

@@ -380,6 +380,22 @@ describe("SSR (node environment)", () => {
       expect(html).toContain(">Reply</button>");
     });
 
+    it("escapes source-only comment markup during SSR", () => {
+      const source = "<img src=x onerror=alert(1)> & source";
+      const view = {
+        ...rootComment,
+        comment: {
+          ...rootComment.comment,
+          body: { source: { value: source, mimeType: "text/plain" } },
+        },
+      };
+
+      const html = renderSubtree(<CommentCard view={view} />);
+
+      expect(html).toContain("&lt;img src=x onerror=alert(1)&gt; &amp; source");
+      expect(html).not.toContain(source);
+    });
+
     it("renders the reply list as a plain <ul>", () => {
       const queryClient = new QueryClient();
       seedThreadSpoolCache(queryClient);
