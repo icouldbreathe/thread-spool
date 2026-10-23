@@ -11,7 +11,7 @@ export function useCommentAffordances(
   const affordances = getCommentAffordances(comment, policy);
 
   useEffect(() => {
-    if (!affordances.canEdit || !policy || !policy.editWindowSeconds) {
+    if (!affordances.canEdit || !policy || policy.canModerate || !policy.editWindowSeconds) {
       return;
     }
 

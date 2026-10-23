@@ -1,10 +1,10 @@
-export interface IdentityProvider {
+export interface ViewerIdentity {
   provider: string;
   id: string;
 }
 
 export interface ViewerCommentPolicy {
-  identity: IdentityProvider | null;
+  identity: ViewerIdentity | null;
   canModerate: boolean;
   editWindowSeconds: number;
 }
