@@ -32,3 +32,12 @@ All markdown files located in `architecture/`, `decisions/`, `plans/`, and `rese
 
 See [`schema.md`](schema.md) for allowed fields, data types, and enum values.
 
+## Initiative status
+
+- [Package extraction](plans/package-extraction/plan.md): Phases 1–6 complete;
+  Phase 7, example and release hardening, is next within that initiative.
+- [UI area organization](plans/ui-area-organization/plan.md): Complete.
+- [tsdown migration](plans/tsdown-migration/plan.md): Complete.
+  The tsdown ESM/CSS/declaration build, independent packed-consumer harness,
+  browser checks and manual reduced-motion acceptance passed.
+

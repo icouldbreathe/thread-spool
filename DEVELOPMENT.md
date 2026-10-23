@@ -4,7 +4,10 @@ This guide covers local environment setup, everyday commands, and workflows for 
 
 ## Prerequisites
 
-- **Node.js**: Modern active LTS (v20+ recommended).
+- **Node.js**: Use Node.js 24.15.0 or a newer 24.x release as the project's
+  development baseline. This satisfies the installed Vite, Vitest, ESLint, and
+  jsdom engine requirements; Node.js 20 does
+  not satisfy the full development toolchain.
 - **pnpm**: The package manager for Thread Spool.
 
 Install dependencies using the locked graph:
@@ -18,14 +21,56 @@ pnpm install --frozen-lockfile
 | Command | Description |
 | --- | --- |
 | `pnpm dev` | Start the local Vite development server for interactive UI work |
-| `pnpm build` | Check TypeScript, build the Vite library/CSS bundle, emit public-entry declarations, then finalize declarations: remove CSS imports and rewrite import specifiers to ESM-resolvable paths |
+| `pnpm build` | Check source and build-config TypeScript, then emit ESM, bundled declarations and one minified stylesheet through tsdown |
 | `pnpm dev:consumer` | Serve the isolated built-package consumer at `/consumer.html`; run `pnpm build` first and restart this server after rebuilding |
-| `pnpm verify:consumer` | Check public CSS/declaration artifacts and type-check the separate consumer with library checking enabled |
+| `pnpm verify:consumer` | Pack and validate the package, install an isolated consumer, check SSR and NodeNext/bundler types, and build its production browser assets |
 | `pnpm test` | Run the Vitest regression test suite |
 | `pnpm test:watch` | Run Vitest in interactive watch mode |
 | `pnpm test:summary` | Run Vitest with concise, minimal output |
 | `pnpm lint` | Run ESLint checks across source and test files |
 | `pnpm verify` | Run test suite, TypeScript compilation, and ESLint checks |
+
+## Package verification
+
+For build or packaging changes, run these commands sequentially:
+
+```bash
+pnpm verify
+pnpm build
+pnpm verify:consumer
+```
+
+`pnpm verify` checks source tests, TypeScript, and ESLint. It does not build or
+load published artifacts. The node-environment SSR suite imports source through
+`@/index`; it does not prove that the built package imports or renders safely.
+`pnpm verify:consumer` requires a completed build. It creates an archive with
+pnpm, runs publint and attw's ESM-only profile, and installs the archive and
+explicit peers into a fresh temporary directory outside the repository. npm
+requires registry access or a populated temporary cache. Both NodeNext and
+bundler consumers check library declarations (`skipLibCheck: false`). The
+packed ESM entry renders loading and seeded content without browser globals or
+CSS loaders; a production browser build checks peer sharing and stylesheet
+retention. The temporary consumer is removed unless
+`THREAD_SPOOL_KEEP_CONSUMER=1` is set; its retained path is printed for browser
+review. See [consumer guidance](consumer/README.md).
+
+Delivery is ESM-only. Any `require()` interoperability depends on
+the consumer runtime's `require(esm)` support and applicable export resolution;
+the package makes no promise about it. See the
+[packaging contract](docs/architecture/target-library.md#package-delivery) and
+[tsdown migration plan](docs/plans/tsdown-migration/plan.md) for acceptance criteria.
+
+The tested SSR minimum is Node 22.0.0, separate from the Node 24.15+ development
+toolchain. To repeat the packed SSR checks on that runtime as well as the current
+development runtime, provide an installed binary:
+
+```bash
+THREAD_SPOOL_SSR_NODE=/absolute/path/to/node22 pnpm verify:consumer
+```
+
+Build syntax targets are fixed at Chrome/Edge 124, Firefox 125, Safari 17.4 and
+Node 22. CSS targets live in `css.lightningcss.targets` in `tsdown.config.ts`;
+JS targets are configured separately. These transforms add no runtime polyfills.
 
 ## Related Documentation
 
