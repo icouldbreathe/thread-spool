@@ -20,7 +20,7 @@ export function useSubmitComment(discussionId: string) {
         draft,
       });
     },
-    onSuccess: async (data, variables) => {
+    onSuccess: async (_data, variables) => {
       const draft = "draft" in variables ? variables.draft : variables;
       clearDraft(discussionId, draftsEnabled);
       // Force refetch / invalidate relevant queries using parentId from the draft
@@ -37,9 +37,6 @@ export function useSubmitComment(discussionId: string) {
         await queryClient.invalidateQueries({
           queryKey: ["comments", discussionId],
         });
-      }
-      if (import.meta.env.DEV) {
-        console.log("Comment posted successfully:", data);
       }
     },
     onError: err => {

@@ -2,7 +2,7 @@
 title: Target Library Architecture
 type: architecture
 status: target
-updated: 2026-10-22
+updated: 2026-10-23
 ---
 
 # Target Library Architecture
@@ -40,7 +40,7 @@ src/core/                      Domain types, validation, API contracts
 src/react/client/              ThreadSpoolAdapter, React Query hooks, mutations, policy
 src/react/ui/                  Components, forms, layout, CSS
 src/adapters/fetch/            Optional REST/fetch ThreadSpoolAdapter implementation
-examples/astro-supabase        Current host integration and reference backend
+examples/astro-supabase        Planned host integration and reference backend (Phase 7)
 ```
 
 The first release remains one installable React package. The source layers are
@@ -71,9 +71,10 @@ The React package must not know about:
 - Astro routes or client directives
 - The host's Tailwind token names
 
-These are current host-app seams in `src/utils/config.ts`,
-`src/hooks/useApiClient.ts`, `src/hooks/useAuth.ts`, `src/AuthHandler.tsx`,
-and imports of `@/stores/authStore`.
+The host seams were removed from published React source during package
+extraction. Host configuration, authentication, and route handling enter through
+the adapter and session props; legacy transport details remain in
+`src/adapters/fetch/`.
 
 The UI receives a configured API integration and minimal session signals. See
 the [Integration Contract](integration-contract.md) for the complete
@@ -92,14 +93,9 @@ boundary.
 
 ## Authentication design
 
-Move the existing Supabase-specific auth flow out of the UI:
-
-- `src/hooks/useAuth.ts`
-- `src/hooks/useOTP.tsx`
-- `src/components/form/OTPForm.tsx`
-- `src/AuthHandler.tsx`
-
-The package should support three generic states:
+Supabase-specific authentication has been extracted from the UI. The host owns
+OAuth, OTP, redirects, and session handling. The package supports three generic
+states:
 
 | State | UI behavior |
 |---|---|
@@ -112,9 +108,9 @@ Supabase, Auth.js, Clerk, Firebase, Cognito, custom sessions, or no
 authentication.
 
 The backend remains authoritative for create, edit, delete, ownership, admin
-rights, rate limits, and anonymous-comment policy. The current client-side
-edit check in `src/components/CommentCard.tsx` should become a UX hint based on
-server-provided permissions, not an authorization mechanism.
+rights, rate limits, and anonymous-comment policy. Client edit/delete affordances
+are UI hints computed from public comment data and the session-scoped
+`ViewerCommentPolicy`; they do not authorize mutations.
 
 ## Backend contract
 
@@ -137,19 +133,22 @@ session-scoped `ViewerCommentPolicy`. The React package computes edit and
 delete affordances from those values; the backend remains authoritative for
 every mutation.
 
-For comment rendering, select one explicit trust model:
+Comment rendering follows [ADR-0001](../decisions/0001-comment-model-v2.md#core-model):
+`body.source` retains editable content, and optional `body.rendered` contains
+backend-sanitized HTML. When rendered content is absent, the contract requires
+displaying the source as plain text. Hosts can replace presentation through
+`components.CommentContent`; there is no `renderCommentContent` callback API.
+Backend sanitization remains authoritative for rendered HTML.
 
-1. Return raw Markdown and require a consumer-supplied
-   `renderCommentContent(markdown)` function; or
-2. Return sanitized HTML, document the sanitization requirement, and provide a
-   render override.
-
-The current `dangerouslySetInnerHTML` in `src/components/CommentCard.tsx`
-makes backend sanitization a critical security boundary.
+Known implementation gap: `comments/card/DefaultCommentContent.tsx` currently
+passes both rendered HTML and the source fallback to `dangerouslySetInnerHTML`.
+The source fallback therefore does not yet satisfy ADR-0001's plain-text rule.
+Correct this in a separate rendering fix; the packaging migration must not
+redefine the contract to match that behavior.
 
 ## Configuration
 
-Replace the absent host `SITE.comments` dependency with provider configuration:
+Provider configuration supplies package behavior independently of host config:
 
 ```ts
 export type ThreadSpoolConfig = {
@@ -286,8 +285,8 @@ demonstrates the need.
 
 The presentation layer owns a complete styling system: its visual vocabulary,
 layout, component styles, interactive states, and rendered-content typography.
-Design it around those responsibilities. Existing Tailwind utility strings are
-an inventory of current presentation, not the specification for the new system.
+Design it around those responsibilities. The completed styling migration replaced
+the original Tailwind utility strings with package-owned CSS and CSS Modules.
 A consuming application must not need a CSS framework, host reset, semantic
 tokens, or selectors targeting package internals to render the default UI.
 
@@ -410,11 +409,62 @@ and verify them in a standalone browser fixture. The fixture must prove default
 rendering, supported overrides, keyboard focus, narrow layouts, long content,
 and reduced motion, as well as independence from host styles and Tailwind.
 
+## Package delivery
+
+Publish one `@icouldbreathe/thread-spool` package with a public root entry and
+`@icouldbreathe/thread-spool/style.css`. Source organization and generated CSS
+Module names are private. Preserve the root's runtime exports and public types
+when changing build tooling.
+
+The tsdown build emits ESM only as `dist/index.js`, bundled declarations and
+one `style.css`. There is no CJS, UMD, AMD or browser-global artifact. The old
+UMD JSX-runtime limitation remains in the historical
+[Phase 5 record](../plans/package-extraction/phase-05-ssr-browser-service-hardening.md#status).
+The [tsdown migration](../plans/tsdown-migration/plan.md) established ESM-only
+delivery and independent verification on Vite before replacing the bundler.
+Any `require()` interoperability depends on the consumer runtime's `require(esm)`
+support and applicable export resolution; the package exposes no require
+condition and makes no compatibility promise for it. The tested Node SSR minimum
+is 22.0.0; the development toolchain separately requires Node 24.15+.
+Build syntax floors are Chrome/Edge 124, Firefox 125 and Safari 17.4; these fixed
+targets do not imply that every historical browser/peer combination was tested.
+
+Package delivery must meet these requirements:
+
+- The root exposes `types` and one ESM `import` condition, without a require
+  condition. Keep the explicit manifest layout and output extension specified
+  in the migration plan consistent with generated files; validate with publint.
+- Keep `react`, `react-dom`, and their runtime subpaths, including
+  `react/jsx-runtime` and `react/jsx-dev-runtime`, external in the ESM output.
+  The package must use the host's React runtime. React Query is also an external
+  peer under the dependency policy below.
+- Ship declarations for the public API that resolve for ESM consumers under
+  bundler and NodeNext module resolution. No source aliases, missing
+  relative targets, or source CSS imports may leak into declarations.
+- Emit one complete static stylesheet through `./style.css`, including all
+  global and module styles, the declared cascade layers, five stable class
+  hooks, and six theme inputs. Consumers import it explicitly and require no
+  CSS Modules tooling. Generated class names may change; JS and CSS must agree.
+- The built ESM entry must load and render with `react-dom/server` without
+  browser globals or a CSS loader. Keep the stylesheet a separate consumer import.
+- The packed archive must include every export target and its dependencies
+  within `dist/`, without relying on repository source or aliases.
+
+Declaration bundling, output layout, and CSS processing tools are implementation
+choices subject to these requirements. Source tests alone do not validate this
+contract; use the [package verification guidance](../../DEVELOPMENT.md#package-verification)
+and migration acceptance gates.
+
 ## Dependency policy
 
-Use `react` and `react-dom` as peer dependencies. Consider making
-`@tanstack/react-query` a peer dependency too, avoiding duplicate query
-runtimes in host applications.
+Use `react`, `react-dom`, and `@tanstack/react-query` as peer dependencies,
+externalized from the ESM output. React Query is part of the public host-supplied
+QueryClient and SSR integration, with peer range `^5.102.8`; simple usage can continue
+creating a package-owned QueryClient without host provider configuration.
+
+React Query Devtools belong to consuming applications and the local playground,
+not published library source. They are devDependencies and use the playground's
+existing QueryClient through the Devtools `client` prop, without a public API.
 
 Keep these as internal or optional implementation details:
 

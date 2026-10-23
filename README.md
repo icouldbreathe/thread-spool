@@ -15,14 +15,19 @@ Thread Spool separates comment presentation from data fetching and backend mecha
 ## Installation
 
 ```bash
-pnpm add @icouldbreathe/thread-spool
+pnpm add @icouldbreathe/thread-spool react react-dom @tanstack/react-query
 ```
+
+The package is ESM only. Import its stylesheet explicitly as shown below.
+React Query is a peer (`^5.102.8`); the package can create its own QueryClient or
+reuse one supplied by your application. Devtools belong to the host application.
 
 ## Basic Usage
 
 Wrap your application or comment view with `ThreadSpoolProvider`, supplying your `ThreadSpoolAdapter` implementation and session details:
 
 ```tsx
+import "@icouldbreathe/thread-spool/style.css";
 import { ThreadSpoolProvider, ThreadSpool, type DiscussionAuthorIdentity } from "@icouldbreathe/thread-spool";
 import { adapter } from "./myAdapter";
 
