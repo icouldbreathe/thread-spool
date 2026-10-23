@@ -1,0 +1,74 @@
+import { expect, test } from "@playwright/test";
+
+test("public package supports replies, collapse, themes, narrow prose and mutation recovery", async ({ page }, testInfo) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/");
+  const day = page.locator('[data-fixture="default"]');
+  const night = page.locator('[data-fixture="night"]');
+  await expect(day.getByText("Readable", { exact: false }).first()).toBeVisible();
+  await expect(night.getByText("Readable", { exact: false }).first()).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("themes.png"), fullPage: true });
+  const background = (fixture: typeof day) => fixture.locator(".thread-spool-root").evaluate(element => getComputedStyle(element).getPropertyValue("--thread-spool-background").trim());
+  expect(await background(day)).toMatch(/^#(?:fff|ffffff)$/);
+  expect(await background(night)).toBe("#0b1220");
+  await page.getByRole("combobox").first().selectOption("320");
+  for (const fixture of [day, night]) {
+    expect(await fixture.locator(".thread-spool-root").evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+  }
+  await day.getByRole("button", { name: "Collapse comments", exact: true }).click();
+  await expect(day.getByRole("textbox", { name: "Comment text", exact: true })).toBeHidden();
+  await expect(night.getByRole("textbox", { name: "Comment text", exact: true })).toBeVisible();
+  await day.getByRole("button", { name: "Expand comments", exact: true }).click();
+  await expect(day.getByRole("textbox", { name: "Comment text", exact: true })).toBeVisible();
+  const replyToggle = day.getByRole("button", { name: /View 5 replies/ });
+  if (await replyToggle.isVisible()) await replyToggle.click();
+  await expect(day.getByText("Reply 1: open and collapsed branches align with avatars.", { exact: true })).toBeVisible();
+  await day.getByRole("button", { name: "Reply", exact: true }).first().click();
+  // Role queries wait until the animated form leaves its aria-hidden/inert state.
+  const replyForm = day.getByRole("form", { name: "Reply form" });
+  const replyInput = replyForm.getByRole("textbox", { name: "Reply", exact: true });
+  await replyInput.fill("Browser reply through public adapter");
+  await expect(replyInput).toHaveValue("Browser reply through public adapter");
+  const replySubmit = replyForm.getByRole("button", { name: "Reply", exact: true });
+  await expect(replySubmit).toBeEnabled();
+  await replySubmit.click();
+  await expect(day.getByText("Browser reply through public adapter", { exact: true })).toBeVisible();
+  await day.getByRole("button", { name: "Reject next mutation", exact: true }).click();
+  const form = day.getByRole("form", { name: "Comment form", exact: true });
+  await form.getByRole("textbox", { name: "Comment text", exact: true }).fill("Recovery comment");
+  await form.getByRole("button", { name: "Post", exact: true }).click();
+  await expect(day.getByText(/Fixture rejected this mutation/)).toBeVisible();
+  await form.getByRole("button", { name: "Post", exact: true }).click();
+  await expect(day.getByText("Recovery comment", { exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("failed reads recover through retry", async ({ page }) => {
+  await page.goto("/");
+  const day = page.locator('[data-fixture="default"]');
+  await expect(day.getByText("Reply 1: open and collapsed branches align with avatars.", { exact: true })).toBeVisible();
+  await day.getByRole("button", { name: "Fail next read", exact: true }).click();
+  await expect(day.getByText(/Fixture read failed/)).toBeVisible();
+  await day.getByRole("button", { name: /Try again|Retry/i }).click();
+  await expect(day.getByText("Reply 1: open and collapsed branches align with avatars.", { exact: true })).toBeVisible();
+});
+
+test("loading, empty, viewer controls and reduced motion use the production stylesheet", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const day = page.locator('[data-fixture="default"]');
+  await expect(day.getByRole("textbox", { name: "Comment text", exact: true })).toBeVisible();
+  await day.getByLabel("Slow requests", { exact: true }).check();
+  await day.getByRole("button", { name: "Reset fixture", exact: true }).click();
+  await expect(day.getByText("Loading comments..", { exact: true })).toBeVisible();
+  const animations = await day.locator(".thread-spool-root").evaluate(root => [root, ...root.querySelectorAll("*")].map(element => getComputedStyle(element).animationName));
+  expect(animations.every(name => name === "none")).toBe(true);
+  await expect(day.getByRole("textbox", { name: "Comment text", exact: true })).toBeVisible();
+  await day.getByRole("button", { name: "Use guest viewer", exact: true }).click();
+  await expect(day.getByRole("textbox", { name: "Name", exact: true })).toBeVisible();
+  await day.getByLabel("Guest posting", { exact: true }).uncheck();
+  await expect(day.getByRole("button", { name: /Sign in/i }).last()).toBeVisible();
+  await day.getByLabel("Empty discussion", { exact: true }).check();
+  await expect(day.locator(".thread-spool-comment")).toHaveCount(0);
+});

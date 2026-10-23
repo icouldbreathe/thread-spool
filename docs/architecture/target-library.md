@@ -36,6 +36,15 @@ than in published package source.
 ## Target architecture
 
 ```text
+package.json                   Private workspace orchestration
+packages/thread-spool/         The only published package
+apps/consumer/                 Private built-package development/test app
+```
+
+The following `src/`, `test/`, `dist/` and build-config paths are relative to
+`packages/thread-spool/`; `examples/` remains repository-relative.
+
+```text
 src/core/                      Domain types, validation, API contracts
 src/react/client/              ThreadSpoolAdapter, React Query hooks, mutations, policy
 src/react/ui/                  Components, forms, layout, CSS
@@ -85,7 +94,7 @@ boundary.
 
 | Layer | Owns | Must not import |
 |---|---|---|
-| `src/core/` | Normalized domain types, validation, API/error contracts, query-key helpers. | React, DOM APIs, Supabase, Astro, fetch. |
+| `src/core/` | Normalized domain types, validation, API/error contracts. | React, DOM APIs, Supabase, Astro, fetch. |
 | `src/react/client/` | `ThreadSpoolAdapter` context, React Query hooks, pagination, first-page reply batching, mutations, policy refresh, and query-key helpers. | UI components, Astro, Supabase, Nano Stores, host aliases, hard-coded API paths. |
 | `src/react/ui/` | Components, forms, layout, accessibility, and CSS. | Backend APIs, Supabase, Nano Stores, route details, and React Query internals. |
 | `src/adapters/fetch/` | Optional adapter from a documented REST protocol to `ThreadSpoolAdapter`, including auth-header callback. | React UI internals and Supabase-specific APIs. |
@@ -139,12 +148,6 @@ backend-sanitized HTML. When rendered content is absent, the contract requires
 displaying the source as plain text. Hosts can replace presentation through
 `components.CommentContent`; there is no `renderCommentContent` callback API.
 Backend sanitization remains authoritative for rendered HTML.
-
-Known implementation gap: `comments/card/DefaultCommentContent.tsx` currently
-passes both rendered HTML and the source fallback to `dangerouslySetInnerHTML`.
-The source fallback therefore does not yet satisfy ADR-0001's plain-text rule.
-Correct this in a separate rendering fix; the packaging migration must not
-redefine the contract to match that behavior.
 
 ## Configuration
 
@@ -453,7 +456,10 @@ Package delivery must meet these requirements:
 Declaration bundling, output layout, and CSS processing tools are implementation
 choices subject to these requirements. Source tests alone do not validate this
 contract; use the [package verification guidance](../../DEVELOPMENT.md#package-verification)
-and migration acceptance gates.
+for the current checks. Use standard TypeScript, ESLint, Vitest, Playwright,
+publint and attw commands, plus an independent archive installation in CI.
+Custom emitted-code/CSS parsers, file allowlists and lockfile graph comparisons
+are not required; behaviour remains covered by source, SSR and browser tests.
 
 ## Dependency policy
 
@@ -462,9 +468,11 @@ externalized from the ESM output. React Query is part of the public host-supplie
 QueryClient and SSR integration, with peer range `^5.102.8`; simple usage can continue
 creating a package-owned QueryClient without host provider configuration.
 
-React Query Devtools belong to consuming applications and the local playground,
-not published library source. They are devDependencies and use the playground's
-existing QueryClient through the Devtools `client` prop, without a public API.
+React Query Devtools are consumer devDependencies, loaded and rendered only in
+development using its existing QueryClient through the `client` prop. They are
+absent from published source and production consumer output. The consumer
+imports built public exports and owns the shared workspace/archive integration
+checks; there is no separate playground or source-development application.
 
 Keep these as internal or optional implementation details:
 

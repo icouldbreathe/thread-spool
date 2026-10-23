@@ -12,7 +12,6 @@ dist
 dist-ssr
 *.local
 *.local.md
-docs-thread-spool/
 
 # Editor directories and files
 .vscode/*
@@ -27,3 +26,11 @@ docs-thread-spool/
 
 # Direnv
 .direnv/
+
+# Consumer outputs
+production/
+test-results/
+playwright-report/
+
+# Repository temporary files
+/tmp/

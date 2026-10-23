@@ -1,103 +1,44 @@
 # Thread Spool
 
-Thread Spool is a React library for rendering and managing threaded comment discussions. It provides an embeddable comment interface designed to be independent of specific backends, authentication providers, and application frameworks.
+Thread Spool is a React library for threaded comment discussions, independent of
+specific backends, authentication providers, and application frameworks. Hosts
+provide a typed `ThreadSpoolAdapter` and session details; the library handles
+comment presentation, replies, pagination, and client state.
 
-> **Note**: Thread Spool is currently in active pre-release development. Public APIs and package boundaries may change prior to a stable 1.0 release.
+Thread Spool is in pre-release development. Public APIs may change before 1.0.
 
-## Overview
+For installation, usage examples, SSR, and draft persistence, see the
+[library README](packages/thread-spool/README.md).
 
-Thread Spool separates comment presentation from data fetching and backend mechanics:
+## Repository layout
 
-- **Host Agnostic**: Backends integrate through a typed `ThreadSpoolAdapter` contract. The library makes no assumptions about database schemas, API routes, or auth systems.
-- **Layer Separation**: Pure domain types and validation (`src/core/`) remain framework-neutral, while React client logic (`src/react/client/`) and presentation components (`src/react/ui/`) remain decoupled.
-- **Threaded Discussions**: Supports hierarchical threads, pagination, batch reply fetching, and optimistic UI affordances.
+| Directory                                          | Purpose                                                                  |
+| -------------------------------------------------- | ------------------------------------------------------------------------ |
+| [`packages/thread-spool/`](packages/thread-spool/) | The published `@icouldbreathe/thread-spool` library and its source tests |
+| [`apps/consumer/`](apps/consumer/)                 | Private development gallery and public integration tests                 |
+| [`docs/`](docs/)                                   | Architecture, decisions, plans, and research                             |
 
-## Installation
+The workspace root and consumer app are private. Publish only from
+`packages/thread-spool/`. The consumer uses the library's built public exports
+and stylesheet.
+
+## Development
+
+Use Node.js 24.15+ within the 24.x release line and the pinned pnpm version.
 
 ```bash
-pnpm add @icouldbreathe/thread-spool react react-dom @tanstack/react-query
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-The package is ESM only. Import its stylesheet explicitly as shown below.
-React Query is a peer (`^5.102.8`); the package can create its own QueryClient or
-reuse one supplied by your application. Devtools belong to the host application.
+`pnpm dev` builds the library, then runs its watcher and the consumer server. Library TypeScript and CSS changes refresh the consumer automatically.
 
-## Basic Usage
+Run `pnpm check` for workspace checks and `pnpm check:package` for package archive
+validation. See [DEVELOPMENT.md](DEVELOPMENT.md) for setup, browser installation,
+focused commands, and the independent archive checks.
 
-Wrap your application or comment view with `ThreadSpoolProvider`, supplying your `ThreadSpoolAdapter` implementation and session details:
+## Contributing
 
-```tsx
-import "@icouldbreathe/thread-spool/style.css";
-import { ThreadSpoolProvider, ThreadSpool, type DiscussionAuthorIdentity } from "@icouldbreathe/thread-spool";
-import { adapter } from "./myAdapter";
-
-export function Comments({ 
-  discussionId, 
-  currentUser,
-  authorIdentity 
-}: { 
-  discussionId: string; 
-  currentUser?: User;
-  authorIdentity?: DiscussionAuthorIdentity;
-}) {
-  return (
-    <ThreadSpoolProvider
-      adapter={adapter}
-      sessionKey={currentUser?.id ?? null}
-      config={{ allowAnonymous: true }}
-    >
-      <ThreadSpool 
-        discussionId={discussionId} 
-        discussionAuthorIdentity={authorIdentity}
-      />
-    </ThreadSpoolProvider>
-  );
-}
-```
-
-## Server-Side Rendering (SSR)
-
-The library is safe to import and render during SSR.
-
-### Content SSR
-
-By default, without a seeded cache, the server renders a loading skeleton and the client fetches on mount.
-
-For full content SSR, you can warm the package's query cache on the server before rendering:
-
-```tsx
-import { QueryClient } from "@tanstack/react-query";
-import { prefetchThreadSpoolQueries, ThreadSpool } from "@icouldbreathe/thread-spool";
-
-const queryClient = new QueryClient();
-await prefetchThreadSpoolQueries(queryClient, {
-  adapter,
-  discussionId: "my-discussion",
-  sessionKey: null,
-});
-// renderToString(<ThreadSpool discussionId="my-discussion" adapter={adapter} queryClient={queryClient} />)
-// dehydrate(queryClient) -> pass to the client -> hydrate
-```
-
-### Draft Persistence
-
-By default, the library persists in-progress form inputs to browser local storage scoped per discussion. You can control this behavior via the `draftsEnabled` configuration option in `ThreadSpoolProvider`:
-
-```tsx
-<ThreadSpoolProvider
-  adapter={adapter}
-  sessionKey={sessionKey}
-  config={{ draftsEnabled: false }} // opt-out of draft persistence
->
-  ...
-</ThreadSpoolProvider>
-```
-
-This feature acts as a no-op during SSR and requires no special handling.
-
-## Documentation & Contribution
-
-- [DEVELOPMENT.md](DEVELOPMENT.md): Setup instructions, toolchain requirements, and verified scripts.
-- [CONTRIBUTING.md](CONTRIBUTING.md): Contribution guidelines, coding standards, and pull request checklist.
-- [docs/](docs/): Architectural specifications, decision records, and technical documentation.
-- [AGENTS.md](AGENTS.md): Operating instructions and boundary rules for coding agents.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow and
+[the documentation index](docs/README.md) for architecture and current plans.
+Coding agents should also follow [AGENTS.md](AGENTS.md).

@@ -34,7 +34,7 @@ Phase 3 after the candidate passes the same harness.
 
 ## Independent harness
 
-[`scripts/verify-package.mjs`](../../../scripts/verify-package.mjs) is invoked by
+`scripts/verify-package.mjs` (since retired) is invoked by
 `pnpm verify:consumer`. It:
 
 1. Creates an actual pnpm archive and checks its contents. Runs the pinned
@@ -46,13 +46,13 @@ Phase 3 after the candidate passes the same harness.
 3. Checks manifest/export targets, ESM format, declared runtime imports and
    source-path leakage. Uses the focused CSS parser checks for layers, root
    scoping, hooks, variables, classes, keyframes and references.
-4. Runs [`consumer/package-ssr.mjs`](../../../consumer/package-ssr.mjs) through
+4. Runs [`package-ssr.mjs`](../../../apps/consumer/tests/package-ssr.mjs) through
    public exports on development Node and optionally `THREAD_SPOOL_SSR_NODE`.
    It checks all eight runtime exports, stylesheet resolution, loading and
    prefetched root/reply content, no render-time fetching and both provider modes.
 5. Runs project TypeScript 6.0.3 with NodeNext and bundler resolution and
-   `skipLibCheck: false`. [`node-next.mts`](../../../consumer/node-next.mts) and
-   [`contract.tsx`](../../../consumer/contract.tsx) exercise models, adapter,
+   `skipLibCheck: false`. [`node-next.mts`](../../../apps/consumer/tests/node-next.mts) and
+   [`contract.tsx`](../../../apps/consumer/tests/contract.tsx) exercise models, adapter,
    provider, SSR, host QueryClient and customization types. NodeNext includes no
    CSS declarations. The browser fixture has its own `*.css` declaration, as a
    replacement for the repository fixture's Vite client types.
@@ -64,7 +64,7 @@ Phase 3 after the candidate passes the same harness.
 
 The old `scripts/check-artifacts.mjs` was removed: standard validators and real
 consumer compilation replace its generic/type-string checks. Its CSS contract
-coverage now lives in [`check-css-artifacts.mjs`](../../../scripts/check-css-artifacts.mjs).
+coverage now lives in `check-css-artifacts.mjs` (since retired).
 The harness validates output and never repairs declarations or CSS.
 
 ## Verification and observations

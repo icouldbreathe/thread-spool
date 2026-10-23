@@ -1,65 +1,24 @@
 {
-  "name": "@icouldbreathe/thread-spool",
-  "version": "0.1.0",
+  "name": "thread-spool-workspace",
+  "private": true,
   "type": "module",
-  "files": [
-    "dist"
-  ],
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    },
-    "./style.css": "./dist/style.css"
-  },
+  "packageManager": "pnpm@12.9.1",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && tsdown",
-    "dev:consumer": "vite --config consumer/vite.config.ts --host 127.0.0.1",
-    "verify:consumer": "node scripts/verify-package.mjs",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:summary": "vitest run --reporter=minimal",
-    "lint": "eslint src test",
-    "verify": "vitest run --reporter=minimal && tsc -b && eslint src test"
-  },
-  "peerDependencies": {
-    "react": ">=18",
-    "react-dom": ">=18",
-    "@tanstack/react-query": "^5.102.8"
+    "dev": "pnpm build && pnpm --parallel --filter @icouldbreathe/thread-spool --filter @thread-spool/consumer dev",
+    "build": "pnpm --filter @icouldbreathe/thread-spool build",
+    "test": "pnpm --filter @icouldbreathe/thread-spool test",
+    "check": "pnpm --filter @icouldbreathe/thread-spool verify && pnpm build && pnpm --filter @thread-spool/consumer check && pnpm --filter @thread-spool/consumer test:browser",
+    "check:package": "pnpm build && pnpm --dir packages/thread-spool pack --out /tmp/thread-spool.tgz && publint run /tmp/thread-spool.tgz --strict && attw /tmp/thread-spool.tgz --profile esm-only --entrypoints ."
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",
-    "@arethetypeswrong/core": "0.18.5",
     "@eslint/js": "^10.0.1",
-    "@tanstack/react-query": "^5.102.8",
-    "@tanstack/react-query-devtools": "^5.102.8",
-    "@testing-library/jest-dom": "^7.0.1",
-    "@testing-library/react": "^16.3.3",
-    "@tsdown/css": "0.23.1",
-    "@types/node": "^24.13.3",
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.4",
-    "@vitejs/plugin-react": "^6.1.0",
     "eslint": "^10.9.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.4",
     "globals": "^17.11.0",
-    "jsdom": "^30.1.0",
-    "lightningcss": "1.33.0",
-    "publint": "0.3.25",
-    "tsdown": "0.23.1",
-    "typescript": "~6.0.2",
     "typescript-eslint": "^8.67.0",
-    "vite": "^8.2.2",
-    "vitest": "^5.0.1"
-  },
-  "dependencies": {
-    "@floating-ui/react": "^0.27.20",
-    "react-error-boundary": "^6.1.5"
-  },
-  "sideEffects": [
-    "**/*.css"
-  ]
+    "typescript": "~6.0.2",
+    "publint": "0.3.25"
+  }
 }

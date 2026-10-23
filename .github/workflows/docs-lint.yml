@@ -5,12 +5,12 @@ on:
     branches: [ main ]
     paths:
       - 'docs/**'
-      - 'README.md'
+      - '**/*.md'
       - '.github/workflows/docs-lint.yml'
   pull_request:
     paths:
       - 'docs/**'
-      - 'README.md'
+      - '**/*.md'
       - '.github/workflows/docs-lint.yml'
 
 permissions:
@@ -29,4 +29,4 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          args: "--verbose --no-progress --exclude-all-private --root-dir . 'docs/**/*.md' 'README.md'"
+          args: "--verbose --no-progress --exclude-all-private --root-dir . 'docs/**/*.md' '*.md' 'packages/*/README.md' 'apps/*/README.md'"

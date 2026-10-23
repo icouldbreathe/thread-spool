@@ -28,7 +28,7 @@ Research documents never override approved architecture contracts or decisions. 
 
 ## Frontmatter Schema
 
-All markdown files located in `architecture/`, `decisions/`, `plans/`, and `research/` must begin with YAML frontmatter following the authoritative specification in [`schema.md`](schema.md).
+All markdown files located in `architecture/`, `decisions/`, `plans/`, and `research/` must begin with YAML frontmatter following the schema documented in [`schema.md`](schema.md) and authoritatively defined in [`schema.json`](schema.json).
 
 See [`schema.md`](schema.md) for allowed fields, data types, and enum values.
 
@@ -41,3 +41,6 @@ See [`schema.md`](schema.md) for allowed fields, data types, and enum values.
   The tsdown ESM/CSS/declaration build, independent packed-consumer harness,
   browser checks and manual reduced-motion acceptance passed.
 
+- [Workspace and consumer consolidation](plans/workspace-consumer/plan.md):
+  Complete. One published library, one private built-package development/test
+  consumer, standard validators and CI archive installation checks.
