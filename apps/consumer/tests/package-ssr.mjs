@@ -3,15 +3,21 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { QueryClient } from "@tanstack/react-query";
 import * as library from "@icouldbreathe/thread-spool";
+const { ThreadSpool, ThreadSpoolProvider, prefetchThreadSpoolQueries } = library;
 
 assert.equal(typeof window, "undefined");
 assert.equal(typeof document, "undefined");
 assert.equal(typeof localStorage, "undefined");
 assert.deepEqual(Object.keys(library).sort(), [
-  "ThreadSpool", "ThreadSpoolAdapterProvider", "ThreadSpoolProvider",
-  "createLegacyThreadSpoolAdapter", "prefetchThreadSpoolQueries",
-  "useThreadSpoolAdapter", "useThreadSpoolConfig", "useThreadSpoolSession",
-].sort());
+  "ThreadSpool",
+  "ThreadSpoolAdapterProvider",
+  "ThreadSpoolProvider",
+  "createLegacyThreadSpoolAdapter",
+  "prefetchThreadSpoolQueries",
+  "useThreadSpoolAdapter",
+  "useThreadSpoolConfig",
+  "useThreadSpoolSession",
+]);
 assert(import.meta.resolve("@icouldbreathe/thread-spool/style.css").endsWith("/dist/style.css"));
 
 const calls = [];
@@ -33,7 +39,9 @@ const adapter = {
   listFirstRepliesBatch: async ({ parentIds }) => {
     calls.push("batch");
     assert.deepEqual(parentIds, ["root"]);
-    return { root: page([comment("reply", "root", "Packed reply content")]) };
+    return { root: page([
+      comment("reply", "root", "Packed reply content"),
+    ]) };
   },
   getViewerCommentPolicy: async () => {
     calls.push("policy");
@@ -44,23 +52,23 @@ const adapter = {
   delete: async () => { throw new Error("Unexpected mutation"); },
 };
 const props = { adapter, discussionId: "packed-ssr", sessionKey: null };
-const render = queryClient => renderToString(createElement(library.ThreadSpool, { ...props, queryClient }));
+const render = queryClient => renderToString(createElement(ThreadSpool, { ...props, queryClient }));
 const loading = render(new QueryClient());
 assert(loading.includes("Loading comments.."));
 assert.deepEqual(calls, [], "Loading SSR must not fetch");
 
 const queryClient = new QueryClient();
-await library.prefetchThreadSpoolQueries(queryClient, props);
+await prefetchThreadSpoolQueries(queryClient, props);
 assert.deepEqual([...calls].sort(), ["batch", "list", "policy"]);
 const prefetchCalls = [...calls];
 const seeded = render(queryClient);
 for (const text of ["Packed author", "Packed root content", "Packed reply content"]) assert(seeded.includes(text));
 assert(!seeded.includes("Loading comments.."));
 // Also exercise the external-provider and package-owned QueryClient modes.
-const provider = renderToString(createElement(library.ThreadSpoolProvider, { ...props, queryClient },
-  createElement(library.ThreadSpool, { discussionId: props.discussionId })));
+const provider = renderToString(createElement(ThreadSpoolProvider, { ...props, queryClient },
+  createElement(ThreadSpool, { discussionId: props.discussionId })));
 assert(provider.includes("Packed root content"));
-assert(renderToString(createElement(library.ThreadSpool, props)).includes("Loading comments.."));
+assert(renderToString(createElement(ThreadSpool, props)).includes("Loading comments.."));
 assert.deepEqual(calls, prefetchCalls, "SSR render must not fetch");
 queryClient.clear();
-console.log(`Packed ESM exports, stylesheet resolution, loading/seeded SSR and provider modes passed on Node ${process.versions.node}.`);
+console.log(`Public stylesheet resolution, loading/seeded SSR and provider modes passed on Node ${process.versions.node}.`);

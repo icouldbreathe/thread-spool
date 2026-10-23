@@ -23,9 +23,6 @@ export default defineConfig({
     fileName: "style.css",
     inject: false,
     minify: true,
-    // Recognizable private tokens let the artifact checker detect missing CSS
-    // even when an entire module's rules disappear. This is not a public hook.
-    modules: { generateScopedName: "thread_spool_[hash]_[local]" },
     lightningcss: {
       targets: {
         chrome: 124 << 16,

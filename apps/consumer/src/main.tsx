@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient } from "@tanstack/react-query";
 import {
@@ -10,6 +10,10 @@ import {
 import "@icouldbreathe/thread-spool/style.css";
 import { createFixtureAdapter, fixtureAvatar, type FixtureControls } from "./adapter";
 import "./shell.css";
+
+const Devtools = import.meta.env.DEV
+  ? lazy(() => import("@tanstack/react-query-devtools").then(module => ({ default: module.ReactQueryDevtools })))
+  : null;
 
 function HostAvatar({ author, size, className }: AvatarProps) {
   return <span className={[className, "consumer-avatar"].filter(Boolean).join(" ")} style={{ width: size, height: size }} role="img" aria-label={`${author.displayName}'s custom avatar`}>{author.displayName.slice(0, 1)}</span>;
@@ -57,6 +61,7 @@ function Discussion({ night, width }: { night: boolean; width: string }) {
         <button type="button" onClick={() => { controls.current.failNextRead = true; void queryClient.refetchQueries({ queryKey: ["comments", discussionId], type: "active" }); }}>Fail next read</button>
         <button type="button" onClick={() => { controls.current.failNextRead = false; controls.current.failNextMutation = false; setReset(value => value + 1); }}>Reset fixture</button>
       </div>
+      {Devtools && !night && <Suspense fallback={null}><Devtools client={queryClient} initialIsOpen={false} /></Suspense>}
       {night ? (
         <ThreadSpoolProvider {...session}>
           <ThreadSpool key={`${reset}-${empty}`} discussionId={discussionId} discussionAuthorIdentity={{ provider: "github", id: "alice" }} classNames={nightClasses} components={{ Avatar: HostAvatar }} />

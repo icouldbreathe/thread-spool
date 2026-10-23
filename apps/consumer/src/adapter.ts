@@ -61,7 +61,7 @@ function initialComments(): Comment[] {
 }
 
 // Fixture-only in-memory backend, using the same page/mutation/session contracts
-// as the ordinary playground, without importing any package source files.
+// as a host application, without importing any package source files.
 export function createFixtureAdapter(controls: FixtureControls): ThreadSpoolAdapter {
   let comments = controls.empty ? [] : initialComments();
   let nextId = 1;
