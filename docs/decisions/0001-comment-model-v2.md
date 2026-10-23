@@ -65,14 +65,12 @@ export interface Comment {
 
 export type CommentAuthor =
   | {
-      kind: "guest";
+      type: "guest";
       displayName: string;
-      avatarUrl?: string;
     }
   | {
-      kind: "authenticated";
+      type: "authenticated";
       displayName: string;
-      handle?: string;
       avatarUrl?: string;
       identity: CommentAuthorIdentity;
     };
@@ -123,7 +121,7 @@ remains responsible for sanitizing rendered HTML.
 comparisons use the `(provider, id)` pair exclusively; they never compare a
 display name, handle, or profile URL. `profileUrl` is display data and may be
 omitted for an authenticated identity without preventing ownership or
-discussion-author matching. `kind` distinguishes guests from authenticated
+discussion-author matching. `type` distinguishes guests from authenticated
 authors even when no public profile link exists.
 
 ## Draft model
@@ -145,10 +143,10 @@ export interface CommentUpdateDraft {
 
 export type CommentDraftAuthor =
   | {
-      kind: "authenticated";
+      type: "authenticated";
     }
   | {
-      kind: "guest";
+      type: "guest";
       displayName: string;
     };
 ```
@@ -156,7 +154,7 @@ export type CommentDraftAuthor =
 `CommentCreateDraft` is the input for creating a new comment. It carries
 `parentId` (required to place the comment in the thread) and `author`
 (required for guest submissions, where the server cannot derive a display
-name from the session). For authenticated submissions, `author.kind` is
+name from the session). For authenticated submissions, `author.type` is
 `"authenticated"` and the server derives identity from the verified session.
 
 `CommentUpdateDraft` is the input for editing an existing comment. It
@@ -210,12 +208,17 @@ export interface CommentAffordances {
 
 export function getCommentAffordances(
   comment: Comment,
-  policy: ViewerCommentPolicy,
-  now: Date
+  policy: ViewerCommentPolicy | undefined,
+  now: Date = new Date()
 ): CommentAffordances {
+  if (policy == null) {
+    // Policy is loading or unavailable: no affordances yet.
+    return { canEdit: false, canDelete: false };
+  }
+
   const isOwn =
     policy.identity != null &&
-    comment.author.kind === "authenticated" &&
+    comment.author.type === "authenticated" &&
     comment.author.identity.provider === policy.identity.provider &&
     comment.author.identity.id === policy.identity.id;
 
@@ -246,6 +249,12 @@ schedule a rerender at the next relevant expiry (or otherwise refresh its
 notion of `now`). It must not wait for an unrelated render to remove an
 expired affordance.
 
+A missing viewer policy yields no affordances (`canEdit` and `canDelete` are
+false) while policy loads; a policy parameter is optional by design. The
+comment card derives its display handle from `CommentAuthorIdentity.id`, so
+adapters should supply a human-readable identity id (the legacy adapter
+supplies the provider login).
+
 ## Host integration: discussion-author identity
 
 ```ts
@@ -270,13 +279,14 @@ or another URL-scoped resource. The identity is optional; when omitted, no
 discussion-author badge is rendered.
 
 ```ts
-export function isDiscussionAuthor(
+// Internal comment-card helper; not exported from the package API.
+function isDiscussionAuthor(
   comment: Comment,
   discussionAuthorIdentity?: DiscussionAuthorIdentity
 ): boolean {
   return (
     discussionAuthorIdentity != null &&
-    comment.author.kind === "authenticated" &&
+    comment.author.type === "authenticated" &&
     comment.author.identity.provider === discussionAuthorIdentity.provider &&
     comment.author.identity.id === discussionAuthorIdentity.id
   );

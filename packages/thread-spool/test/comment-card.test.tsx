@@ -76,7 +76,7 @@ function Wrapper({
 }
 
 describe("CommentCard affordances & UI wiring", () => {
-  it("renders Delete button when viewer has canModerate policy", async () => {
+  it("renders Edit and Delete buttons when viewer has canModerate policy", async () => {
     const adapter = createFakeAdapter({
       getViewerCommentPolicy: vi.fn().mockResolvedValue({
         identity: null,
@@ -91,6 +91,7 @@ describe("CommentCard affordances & UI wiring", () => {
       </Wrapper>
     );
 
+    expect(await screen.findByRole("button", { name: "Edit" })).toBeInTheDocument();
     const deleteButton = await screen.findByRole("button", { name: "Delete" });
     expect(deleteButton).toBeInTheDocument();
   });
@@ -122,6 +123,35 @@ describe("CommentCard affordances & UI wiring", () => {
 
     expect(await screen.findByRole("button", { name: "Edit" })).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "Delete" })).toBeInTheDocument();
+  });
+
+  it("does not render Edit or Delete buttons for the author outside the edit window", async () => {
+    const expiredComment: CommentView = {
+      ...rootComment,
+      comment: {
+        ...rootComment.comment,
+        timestamps: {
+          createdAt: new Date(Date.now() - 2 * 3600 * 1000).toISOString(),
+        },
+      },
+    };
+
+    const adapter = createFakeAdapter({
+      getViewerCommentPolicy: vi.fn().mockResolvedValue({
+        identity: { provider: "github", id: "root-author" },
+        canModerate: false,
+        editWindowSeconds: 3600,
+      }),
+    });
+
+    render(
+      <Wrapper adapter={adapter}>
+        <CommentCard view={expiredComment} />
+      </Wrapper>
+    );
+
+    expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
   });
 
   it("does not render Edit or Delete buttons for unauthorized viewer", async () => {
