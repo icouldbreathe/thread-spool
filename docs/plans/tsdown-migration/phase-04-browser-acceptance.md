@@ -77,8 +77,9 @@ pnpm verify && pnpm build && THREAD_SPOOL_SSR_NODE=/tmp/thread-spool-node22/node
   were removed. The final browser-reviewed consumer remains available locally.
 
 All four phases are complete. No publishing or package-extraction Phase 7 work
-was performed. The separate source-fallback rendering discrepancy remains
-documented without changing its behavior.
+was performed. The separate source-fallback rendering discrepancy remained
+documented without changing its behavior (resolved on 2026-10-23; see the
+[workspace-consumer execution record](../workspace-consumer/execution.md)).
 
 ## Review follow-up — 2026-10-23
 

@@ -29,15 +29,19 @@ No tool pins changed during the swap.
 
 ## Implementation
 
-- [`tsdown.config.ts`](../../../tsdown.config.ts) uses the root entry, neutral
+- [`tsdown.config.ts`](../../../packages/thread-spool/tsdown.config.ts) uses the root entry, neutral
   ESM, explicit external dependency/subpath matching, `fixedExtension: false`,
   explicit manifest exports, tsc declaration bundling and one minified static
   stylesheet. Fixed CSS targets live only in `css.lightningcss.targets`;
   browser/Node JS syntax targets are separate.
-- `pnpm build` is now `tsc -b && tsdown`. `pnpm verify` retains source tests,
-  TypeScript and ESLint, while `verify:consumer` remains independent.
-- Vite retains source aliases/proxy and playground development; its library
-  build configuration is removed. Vitest and consumer development remain.
+- `pnpm build` is now `tsc -b && tsdown`. `pnpm verify` retained source tests,
+  TypeScript and ESLint, while `verify:consumer` remained independent; both
+  were superseded on 2026-10-23 by `pnpm check` / `pnpm check:package` (see the
+  [workspace-consumer execution record](../workspace-consumer/execution.md)).
+- Vite retained source aliases/proxy and playground development at swap time;
+  its library build configuration was removed. Vitest and consumer development
+  remained; the 2026-10-23 consolidation removed the playground and source
+  aliases (same execution record).
 - The build-config TypeScript project includes tsdown and checks declarations
   strictly with Node types and `ESNext.Disposable` support.
 - `scripts/finalize-declarations.mjs` and `tsconfig.build.json` are deleted.

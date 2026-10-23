@@ -121,7 +121,7 @@ exports, runtime dependency classifications and library source are unchanged.
 
 | Direct tool | Exact pin | Compatibility evidence |
 | --- | --- | --- |
-| `tsdown` | `0.23.1` | Registry latest; requires Node `^22.18.0 || ^24.11.0 || >=26.0.0`; accepts TypeScript 5, 6 or 7. |
+| `tsdown` | `0.23.1` | Registry latest; requires Node `^22.18.0 \|\| ^24.11.0 \|\| >=26.0.0`; accepts TypeScript 5, 6 or 7. |
 | `@tsdown/css` | `0.23.1` | Registry latest; exact mutual version pairing with tsdown; same Node requirement. |
 | `lightningcss` | `1.33.0` | Registry latest; satisfies CSS package dependency `^1.33.0`; explicit direct pin retained for reproducibility. |
 | `publint` | `0.3.25` | Registry latest; satisfies tsdown peer `^0.3.8`; Node >=18. |
@@ -335,9 +335,11 @@ public subpaths, React Compiler adoption, source reorganization or UI redesign.
 No automatic CSS injection, Node CSS shims, new Devtools API, or legacy browser
 polyfills. Package-extraction Phase 7 remains separate.
 
-The [source-fallback rendering discrepancy](../../architecture/target-library.md#backend-contract)
-remains a separate rendering fix. Preserve the finding without redefining
-ADR-0001 or silently expanding this migration to change rendering behavior.
+The source-fallback rendering discrepancy was then a separate rendering fix,
+preserved here without redefining ADR-0001 or silently expanding this
+migration to change rendering behavior. It was resolved on 2026-10-23, outside
+this migration (see the
+[workspace-consumer execution record](../workspace-consumer/execution.md)).
 
 ## References
 

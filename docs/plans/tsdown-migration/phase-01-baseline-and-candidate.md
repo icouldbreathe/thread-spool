@@ -67,10 +67,12 @@ background/foreground were white / `rgb(15, 23, 42)` for default and
 `rgb(11, 18, 32)` / `rgb(226, 232, 240)` for night, independently, at 654px root
 width. This is a baseline observation, not Phase 4 browser acceptance.
 
-The existing [source-fallback rendering discrepancy](../../architecture/target-library.md#backend-contract)
-remains separate: the default renderer uses HTML injection for the source
-fallback despite ADR-0001 requiring plain text. This packaging probe does not
-change that renderer or redefine the backend contract.
+The then-existing source-fallback rendering discrepancy (the default renderer
+used HTML injection for the source fallback despite ADR-0001 requiring plain
+text) was separate from this packaging probe: the probe did not change that
+renderer or redefine the backend contract. The discrepancy was resolved on
+2026-10-23 (see the
+[workspace-consumer execution record](../workspace-consumer/execution.md)).
 
 ## Finalizer audit
 
@@ -112,7 +114,7 @@ node scripts/check-css-artifacts.mjs node_modules/.tmp/tsdown-candidate
 node scripts/check-css-artifacts.mjs dist thread-spool.js
 ```
 
-The probe config, now promoted to the [normal config](../../../tsdown.config.ts),
+The probe config, now promoted to the [normal config](../../../packages/thread-spool/tsdown.config.ts),
 wrote only to ignored `node_modules/.tmp/tsdown-candidate`. It used the public entry, neutral
 ESM, explicit dependency/subpath externalization, tsc declarations and the
 official Lightning CSS path with minification. There are no artifact repairs.
@@ -135,7 +137,7 @@ that every historical browser has been tested. CSS targets are specified only
 in `css.lightningcss.targets`; JS has separate matching browser targets and a
 provisional Node 22 target. No polyfills are added.
 
-The [CSS validator](../../../scripts/check-css-artifacts.mjs) parses actual
+The CSS validator (`scripts/check-css-artifacts.mjs`, since retired) parses actual
 minified output with Lightning CSS. Both builds passed:
 
 - First effective layer appearances: theme, base, components, in that order.
@@ -167,8 +169,11 @@ The remaining runtime gate passed on Node 22.0.0 using the externalized Vite ESM
 output and then the installed pnpm archive. The same loading/seeded SSR fixture
 passed on development Node 24.21.0. The Node 22 binary was installed into
 `/tmp/thread-spool-node22` from pinned `node-linux-x64@22.0.0` without lifecycle
-scripts. Repeat the packed check with
-`THREAD_SPOOL_SSR_NODE=/tmp/thread-spool-node22/node_modules/node-linux-x64/bin/node pnpm verify:consumer`.
+scripts. Repeating the packed check then used
+`THREAD_SPOOL_SSR_NODE=/tmp/thread-spool-node22/node_modules/node-linux-x64/bin/node pnpm verify:consumer`
+(since retired); today's equivalent is `pnpm check:package` followed by
+`node apps/consumer/tests/package-ssr.mjs` under a Node 22 binary, as
+[DEVELOPMENT.md](../../../DEVELOPMENT.md#package-verification) describes.
 
 The isolated installation resolved React/React DOM 19.3.0, React Query 5.102.8,
 Floating UI React 0.27.20 and react-error-boundary 6.1.6. React declares Node
