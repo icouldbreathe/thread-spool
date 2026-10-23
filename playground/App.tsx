@@ -1,6 +1,7 @@
 import { playgroundAvatar } from "./avatars";
 import { useState, useMemo, useCallback } from "react";
 import { QueryClient } from "@tanstack/react-query";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { ThreadSpoolProvider } from "../src/react/client/context/ThreadSpoolContext";
 import ThreadSpool from "../src/react/ThreadSpool";
 import type { ThreadSpoolViewer, ThreadSpoolConfig } from "../src/core/types";
@@ -145,6 +146,7 @@ export default function App() {
           </ThreadSpoolProvider>
         </div>
       </main>
+      {import.meta.env.DEV && <ReactQueryDevtools client={queryClient} initialIsOpen={false} />}
     </div>
   );
 }
