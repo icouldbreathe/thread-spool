@@ -1,15 +1,14 @@
 # Thread Spool Documentation
 
-This directory contains the authoritative technical documentation, architecture specifications, decision records, execution plans, and historical research for the Thread Spool project.
+This directory holds current project contracts, consequential decisions and the context needed to continue active work.
 
 ## Document Directory Roles
 
 | Directory | Role | Lifecycle | Purpose |
 |---|---|---|---|
 | [`architecture/`](architecture/) | **How it works** | Living | Normative target architecture, layer boundaries, and host integration contracts. |
-| [`decisions/`](decisions/) | **Why it was built this way** | Immutable | Architecture Decision Records (ADRs). Immutable rationale and trade-offs. |
-| [`plans/`](plans/) | **How & when it gets built** | Active / Transient | Execution roadmaps and phase briefs for active initiatives. |
-| [`research/`](research/) | **What evidence informed it** | Frozen snapshots | Chronological, point-in-time discoveries, audits, and spikes organized by year (`YYYY/YYYY-MM-DD-<slug>.md`). |
+| [`decisions/`](decisions/README.md) | **Why it was built this way** | Immutable | Architecture Decision Records (ADRs). Immutable rationale and trade-offs. |
+| [`plans/`](plans/README.md) | **What remains to be built** | Transient | Intent, progress and acceptance criteria for active work. |
 
 ---
 
@@ -28,19 +27,20 @@ Research documents never override approved architecture contracts or decisions. 
 
 ## Frontmatter Schema
 
-All markdown files located in `architecture/`, `decisions/`, `plans/`, and `research/` must begin with YAML frontmatter following the schema documented in [`schema.md`](schema.md) and authoritatively defined in [`schema.json`](schema.json).
+Documentation records in `architecture/`, `decisions/`, `plans/`, and `research/` require YAML frontmatter following [`schema.md`](schema.md) and [`schema.json`](schema.json). Navigation-only `README.md` indexes are exempt.
 
 See [`schema.md`](schema.md) for allowed fields, data types, and enum values.
 
-## Initiative status
+## Architecture contracts
 
-- [Package extraction](plans/package-extraction/plan.md): Phases 1–6 complete;
-  Phase 7, example and release hardening, is next within that initiative.
-- [UI area organization](plans/ui-area-organization/plan.md): Complete.
-- [tsdown migration](plans/tsdown-migration/plan.md): Complete.
-  The tsdown ESM/CSS/declaration build, independent packed-consumer harness,
-  browser checks and manual reduced-motion acceptance passed.
+- [Comment model and behavior](architecture/comment-model.md): types, viewer policy, pagination and mutations.
+- [Integration contract](architecture/integration-contract.md): adapter and provider interfaces.
+- [Library architecture](architecture/target-library.md): layers, SSR, styling and package delivery.
 
-- [Workspace and consumer consolidation](plans/workspace-consumer/plan.md):
-  Complete. One published library, one private built-package development/test
-  consumer, standard validators and CI archive installation checks.
+## Keeping context current
+
+Humans and agents share the same contracts and decisions. Plans support active
+work; investigations support live questions. On completion, consolidate useful
+knowledge, transfer unfinished tasks and remove the working records. Retain
+separate research only for unique evidence worth keeping available. Git history
+holds retired execution detail; the working tree is not a historical archive.

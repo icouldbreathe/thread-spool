@@ -74,7 +74,8 @@ Delivery is ESM-only. Any `require()` interoperability depends on
 the consumer runtime's `require(esm)` support and applicable export resolution;
 the package makes no promise about it. See the
 [packaging contract](docs/architecture/target-library.md#package-delivery) and
-[tsdown migration plan](docs/plans/tsdown-migration/plan.md) for acceptance criteria.
+[package verification decision](docs/decisions/0009-consumer-and-archive-verification.md)
+for verification ownership.
 
 The tested library SSR minimum is Node 22.0.0, separate from the Node 24.15+
 development toolchain. CI runs the installed archive's SSR test on both the
@@ -90,7 +91,7 @@ JS targets are configured separately. These transforms add no runtime polyfills.
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): Workflow guidelines, branch standards, and PR expectations.
 - [AGENTS.md](AGENTS.md): Operating rules and execution context for coding agents.
-- [docs/](docs/): Technical architecture, decisions, roadmaps, and historical research.
+- [docs/](docs/): Maintained architecture and decisions; see CONTRIBUTING.md for shared work.
 
 ## Styling development
 
@@ -102,14 +103,19 @@ may additionally import their prose module as `proseStyles`. Only
 `primitives/primitives.module.css` is shared across areas, for icon controls and
 visually hidden text. Other areas reuse components or root tokens rather than
 private sibling styles. Keep `styles/` for layer order, theme, baseline and
-shared control transitions.
+shared control transitions. Shared geometry and lifecycle/motion timings come
+from `ui/utils/layout.ts` and `ui/utils/motion.ts`; keep CSS and JavaScript values
+coordinated through the existing private root variables.
 
 Use short local role names; audit collisions before combining modules (for
 example, distinguish collapsed replies from collapsed branches). Keep states
 beside their base styles and reduced-motion overrides with their motion owner.
-Use explicit file imports without area barrels or forwarding modules. The
-[UI area organization plan](docs/plans/ui-area-organization/plan.md) records the
-layout and current verification checkpoint.
+CSS Modules do not remove same-element precedence requirements: avatar base
+rules precede fallbacks, skeleton shape rules precede circular-avatar overrides,
+and branch variants precede collapsed-branch overrides. Use explicit file imports
+without area barrels or forwarding modules. The
+[styling contract](docs/architecture/target-library.md#ownership-and-cascade)
+defines area ownership and dependency rules.
 
 Every module imports `styles/layers.css` using a relative path, then places its
 rules in `@layer thread-spool.components`. Scope descendants with

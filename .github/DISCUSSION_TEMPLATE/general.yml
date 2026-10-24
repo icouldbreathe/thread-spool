@@ -1,0 +1,33 @@
+body:
+- type: markdown
+  attributes:
+    value: Review a concrete direction and its tradeoffs before implementation.
+- type: textarea
+  id: problem
+  attributes:
+    label: Problem and intended outcome
+- type: textarea
+  id: approach
+  attributes:
+    label: Proposed approach
+- type: textarea
+  id: alternatives
+  attributes:
+    label: Alternatives and tradeoffs
+- type: textarea
+  id: contracts
+  attributes:
+    label: Affected contracts and decisions
+- type: textarea
+  id: questions
+  attributes:
+    label: Open questions
+- type: textarea
+  id: related
+  attributes:
+    label: Related work
+- type: markdown
+  attributes:
+    value: A maintainer can summarize the agreed direction in a comment and link the tracking issue. Presence
+      or reactions alone do not signify approval. Decisions that warrant an ADR follow the contribution
+      workflow and ADR rules.

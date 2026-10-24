@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "docs/schema.json",
   "title": "Documentation Frontmatter Schema",
-  "description": "Authoritative schema for YAML frontmatter in repository documentation.",
+  "description": "Authoritative schema for repository documentation records. Navigation-only README.md indexes are excluded from frontmatter validation.",
   "type": "object",
   "oneOf": [
     { "$ref": "#/$defs/ArchitectureFrontmatter" },
@@ -12,6 +12,16 @@
     { "$ref": "#/$defs/ResearchFrontmatter" }
   ],
   "$defs": {
+    "DecisionReferences": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "string",
+        "pattern": "^ADR-[0-9]{4}$"
+      },
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "A non-empty list of distinct ADR identifiers, or null when no relationship exists."
+    },
     "ArchitectureFrontmatter": {
       "type": "object",
       "required": ["title", "type", "status", "updated"],
@@ -64,12 +74,12 @@
           "description": "ISO date (YYYY-MM-DD) of the decision."
         },
         "supersedes": {
-          "type": ["string", "null"],
-          "description": "ID of previous ADR superseded by this record, or null."
+          "$ref": "#/$defs/DecisionReferences",
+          "description": "IDs of previous ADRs whose decisions this record replaces, or null."
         },
         "superseded_by": {
-          "type": ["string", "null"],
-          "description": "ID of newer ADR superseding this record, or null."
+          "$ref": "#/$defs/DecisionReferences",
+          "description": "IDs of approved successor ADRs that together replace this record, or null."
         }
       }
     },

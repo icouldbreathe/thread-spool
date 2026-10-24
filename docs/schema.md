@@ -1,6 +1,6 @@
 # Documentation Frontmatter Schema
 
-All documentation files located in `docs/architecture/`, `docs/decisions/`, `docs/plans/`, and `docs/research/` must begin with a YAML frontmatter block enclosed by `---`.
+Documentation records in `docs/architecture/`, `docs/decisions/`, `docs/plans/`, and `docs/research/` must begin with a YAML frontmatter block enclosed by `---`. Navigation-only `README.md` indexes are exempt: they link to records and specifications rather than establish decisions or contracts, and are excluded from frontmatter validation.
 
 The authoritative, machine-readable schema definition is defined in [**`docs/schema.json`**](schema.json) adhering to the [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12/schema) standard. This document provides the human and agent reference for field definitions, directory mappings, lifecycle semantics, and editor integrations.
 
@@ -40,8 +40,15 @@ Architectural Decision Records (ADRs). Immutable once approved. Located in `docs
 | `id` | `string` (regex: `^ADR-[0-9]{4}$`) | Yes | Canonical ADR identifier (e.g. `ADR-0001`) |
 | `status` | `"proposed"` \| `"approved"` \| `"superseded"` \| `"rejected"` | Yes | Decision lifecycle state |
 | `date` | `string` (`YYYY-MM-DD`) | Yes | ISO date of record |
-| `supersedes` | `string` \| `null` | No | Identifier of superseded ADR, if any |
-| `superseded_by` | `string` \| `null` | No | Identifier of superseding ADR, if any |
+| `supersedes` | `string[]` \| `null` | No | Identifiers of earlier ADRs whose decisions this record replaces |
+| `superseded_by` | `string[]` \| `null` | No | Identifiers of approved successors that together replace this record |
+
+Relationship lists must be non-empty, contain unique `ADR-XXXX` identifiers,
+and use a list even for one identifier. Use `null` or omit the field when there
+is no relationship. A successor names the earlier record in `supersedes`;
+the earlier record names all its approved replacements in `superseded_by`.
+Each successor states which decisions it replaces. Several successors may
+collectively replace a broad ADR without designating a primary successor.
 
 ### 1.3 Plan (`type: plan`)
 High-level execution plans governing multi-phase initiatives. Located in `docs/plans/<initiative>/plan.md`.
@@ -76,7 +83,7 @@ Chronological research notes, benchmarks, and baseline audits. Located in `docs/
 | `title` | `string` | Yes | Research note title |
 | `type` | `"research"` | Yes | Fixed discriminator |
 | `date` | `string` (`YYYY-MM-DD`) | Yes | ISO date of research snapshot |
-| `status` | `"frozen"` \| `"active"` | Yes | `frozen` indicates an immutable historical baseline |
+| `status` | `"frozen"` \| `"active"` | Yes | `frozen` indicates a dated snapshot while retained |
 | `context` | `string` | Yes | Rationale or context for the investigation |
 
 ---
@@ -88,8 +95,8 @@ Chronological research notes, benchmarks, and baseline audits. Located in `docs/
 | `docs/architecture/` | `architecture` | `docs/architecture/target-library.md` | `target`, `current`, `superseded` |
 | `docs/decisions/` | `decision` | `docs/decisions/0001-comment-model-v2.md` | `proposed`, `approved`, `superseded`, `rejected` |
 | `docs/plans/<initiative>/` | `plan` | `docs/plans/package-extraction/plan.md` | `draft`, `in-progress`, `completed`, `cancelled` |
-| `docs/plans/<initiative>/` | `phase-brief` | `docs/plans/package-extraction/phase-04-v2-model.md` | `draft`, `planned`, `in-progress`, `completed` |
-| `docs/research/<YYYY>/` | `research` | `docs/research/2026/2026-09-23-codebase-baseline.md` | `frozen`, `active` |
+| `docs/plans/<initiative>/` | `phase-brief` | `docs/plans/<initiative>/phase-N-topic.md` | `draft`, `planned`, `in-progress`, `completed` |
+| `docs/research/<YYYY>/` | `research` | `docs/research/YYYY/YYYY-MM-DD-investigation.md` | `frozen`, `active` |
 
 ---
 
@@ -101,29 +108,47 @@ Chronological research notes, benchmarks, and baseline audits. Located in `docs/
    - Must update `updated` date whenever boundaries, interfaces, or types are modified.
 
 2. **Decisions (`type: decision`)**:
-   - Immutable historical records. Once `approved`, they are never rewritten.
-   - If a new decision changes an old one, write a new ADR and update `superseded_by` on the old ADR.
+   - Preserve approved rationale as an immutable historical record. Lifecycle
+     metadata and succession notices may be updated; other editorial or
+     structural corrections require maintainer authorization.
+   - When new decisions replace an old record, link them in both directions
+     using `supersedes` and `superseded_by` lists. Mark the old record
+     `superseded` once approved successors cover its full decision scope.
+     Keep its path and section anchors available for historical references.
 
 3. **Plans (`type: plan` and `type: phase-brief`)**:
    - Active execution trackers tied to an initiative or branch.
    - Updated as phases progress. Once all phases complete, `plan.status` transitions to `completed`.
-   - Completed plans and their phase briefs are immutable historical records.
-     A record that needs correcting must be explicitly reopened or superseded;
-     never patch a completed record in place.
+   - Completion includes consolidating lasting contracts and explanations into
+     architecture, consequential choices into ADRs, reproducible checks into
+     tests, and outstanding work into an active plan or issue.
+   - Retire completed plans and phase briefs once that consolidation is done
+     and inbound links are repaired. No permanent completion report or archive
+     directory is required; committed history preserves the execution trail.
+   - A completed record retained for unique evidence remains a dated snapshot;
+     do not rewrite it to pretend it describes later behavior.
 
 4. **Research (`type: research`)**:
    - Organized strictly by year: `docs/research/YYYY/YYYY-MM-DD-<slug>.md`.
-   - `status: frozen`: Historical discovery data that is never updated.
+   - `status: active`: Working investigation scoped to a live question.
+   - `status: frozen`: A dated evidence snapshot, unchanged while retained;
+     freezing does not require permanent retention in the working tree.
+   - Promote useful conclusions into their authoritative home. Retain separate
+     research only for unique, reusable evidence or costly-to-repeat experiments;
+     otherwise retire it after updating references. Discard raw session output
+     and superseded exploration when their purpose ends.
 
 5. **Document currency and historical records**:
    - Living documents — architecture, this schema pair, root documentation, and
      plans with a status other than `completed` — must state only what is true
      of the current repository: commands, paths, gates, and surfaces described
      as current must match the tree.
-   - Completed plans, phase briefs, and `frozen` research are historical
-     records: exempt from code-evolution updates, with present tense read as
-     past. Do not rephrase historical records to track later code, tooling, or
-     layout changes.
+   - Retained completed plans, phase briefs, and `frozen` research are historical
+     evidence: exempt from code-evolution updates, with present tense read as
+     past. Their status describes the snapshot, not a permanent retention rule.
+   - Repair current normative links to point at consolidated contracts. When
+     an ADR needs original provenance, use a commit-pinned historical link;
+     do not keep obsolete execution records solely to satisfy inbound links.
 
 ---
 
@@ -144,6 +169,11 @@ Every sub-schema sets `additionalProperties: false`: field sets are closed and
 unknown fields are rejected.
 
 Any automated or agentic modification of documentation must adhere to these definitions.
+
+Frontmatter conformance is currently checked in review. CI checks Markdown links,
+not frontmatter against JSON Schema. Automated schema enforcement would require
+extracting frontmatter before validation; add it only when the benefit justifies
+its tooling and maintenance.
 
 ### 4.2 CI Link Verification (`lychee`)
 

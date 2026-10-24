@@ -2,13 +2,29 @@
 title: Comment Model v2
 type: decision
 id: ADR-0001
-status: approved
+status: superseded
 date: 2026-09-29
 supersedes: null
-superseded_by: null
+superseded_by:
+  - ADR-0002
+  - ADR-0003
+  - ADR-0004
 ---
 
 # Decision 0001: Comment Model v2
+
+## Supersession
+
+Superseded on 2026-10-24 with maintainer approval by
+[ADR-0002](0002-comment-domain-and-content.md) (domain and content),
+[ADR-0003](0003-viewer-policy-and-authority.md) (viewer policy), and
+[ADR-0004](0004-pagination-replies-and-mutations.md). The complete definitions
+and behavioral specification now live in the
+[comment model contract](../architecture/comment-model.md).
+
+The original record below is preserved as historical rationale. Its statements
+of approval and current behavior describe the original decision, not a separate
+current authority. Existing historical links and section anchors remain valid.
 
 ## Status
 

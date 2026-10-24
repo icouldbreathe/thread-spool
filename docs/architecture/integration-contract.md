@@ -2,7 +2,7 @@
 title: Integration Contract
 type: architecture
 status: target
-updated: "2026-10-21"
+updated: "2026-10-24"
 ---
 
 # Integration Contract
@@ -20,7 +20,12 @@ implementation details.
 
 ## Depends on
 
-- [Decision 0001: Comment Model v2](../decisions/0001-comment-model-v2.md)
+- [ADR-0002: Comment domain and content](../decisions/0002-comment-domain-and-content.md)
+- [ADR-0003: Viewer policy and authority](../decisions/0003-viewer-policy-and-authority.md)
+- [ADR-0004: Pagination, replies and mutations](../decisions/0004-pagination-replies-and-mutations.md)
+- [Comment model and behavior contract](comment-model.md)
+- [ADR-0005: Host integration and layering](../decisions/0005-host-integration-and-layering.md)
+- [ADR-0006: Prefetch and initial state](../decisions/0006-prefetch-and-initial-state.md) (implementation pending)
 - [Target Library Architecture](target-library.md)
 
 ## Thread Spool Adapter
@@ -87,6 +92,12 @@ authentication, validation, and transport failures. It must not expose
 backend-specific error shapes to client/UI code.
 
 ## Provider and section props
+
+These are the shipped props. Approved
+[ADR-0006](../decisions/0006-prefetch-and-initial-state.md) requires a follow-up
+that replaces the public `queryClient` prop and QueryClient-based prefetch helper
+with a Thread Spool-owned initial-state interface. Implementation is pending;
+this document continues to specify the currently usable integration.
 
 ```ts
 export interface ThreadSpoolProviderProps {

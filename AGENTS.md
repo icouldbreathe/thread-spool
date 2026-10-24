@@ -3,15 +3,22 @@
 ## Read first
 
 1. **Commands & Setup**: Read [DEVELOPMENT.md](DEVELOPMENT.md) for verified commands (`pnpm build`, `pnpm test`, `pnpm check`, `pnpm check:package`) and local environment setup.
-2. **Initiatives & Plans**: If the task relates to an active roadmap or refactor initiative, consult the relevant plan under `docs/plans/`.
+2. **Work context**: Follow [CONTRIBUTING.md](CONTRIBUTING.md). Read the task issue first, or the issue-derived brief supplied by the human or delegating agent. Its body gives the work scope. Read applicable ADRs/contracts and parent constraints; open a discussion only when the issue references it for relevant rationale or an unresolved question. Do not require reconstructing the discussion on every start. If needed context is missing, identify the gap instead of inventing requirements or approval. Supplied briefs follow CONTRIBUTING.md's content requirements.
 3. **Architecture & Decisions**: Read the relevant file under `docs/` before changing public APIs, architecture boundaries, models, or refactor sequencing.
-4. **Authority Order**: Resolve documentation conflicts before implementing behavior:
-   `docs/decisions/` > `docs/architecture/` > `docs/plans/` > `docs/research/`.
+4. **Authority Order**: Approved `docs/decisions/` records govern architectural choices; `docs/architecture/` defines the corresponding maintained contracts. Issues and supplied briefs describe work scope, not permission to contradict those records.
    A contradiction between an approved `docs/decisions/` record and shipped
    behavior is a red alert: stop and escalate to the maintainer. Never resolve
    it on your own initiative — corrections to approved decision records are
    made or authorized by the maintainer only.
-5. **Documentation Standards**: Any changes to documentation files within `docs/` topical directories (`architecture/`, `decisions/`, `plans/`, `research/`) must adhere to the frontmatter schema in [docs/schema.md](docs/schema.md) and maintain valid relative Markdown links.
+5. **Documentation Standards**: Any changes to documentation files within `docs/` topical directories (`architecture/` and `decisions/`) must adhere to the frontmatter schema in [docs/schema.md](docs/schema.md) and maintain valid relative Markdown links.
+
+Preserve lasting outcomes in code, checks, architecture and ADRs, and leave
+unfinished work in shared tracking. Temporary plans, research and handoffs belong
+to the contributor's chosen tools or workspace. A tool or skill requiring a plan
+does not imply that it belongs in repository docs. Apply the checked-in issue/PR
+templates through CLI or API and verify submitted content. Prepare GitHub updates
+locally unless the human running the agent has instructed it to publish them.
+Carry out already delegated actions without repeated confirmation.
 
 All `src/` paths below are relative to `packages/thread-spool/`. The private
 `apps/consumer/` app consumes built public exports and owns integration checks.

@@ -2,7 +2,7 @@
 title: Target Library Architecture
 type: architecture
 status: target
-updated: 2026-10-23
+updated: "2026-10-24"
 ---
 
 # Target Library Architecture
@@ -15,12 +15,20 @@ Current and normative target architecture.
 
 This document defines the target source layers, package boundaries,
 configuration, SSR, styling, and dependency policy. The API integration
-details live in [Integration Contract](integration-contract.md); delivery
-sequencing lives in the [Package Extraction Plan](../plans/package-extraction/plan.md).
+details live in [Integration Contract](integration-contract.md).
 
 ## Depends on
 
-- [Decision 0001: Comment Model v2](../decisions/0001-comment-model-v2.md)
+- [ADR-0002: Comment domain and content](../decisions/0002-comment-domain-and-content.md)
+- [ADR-0003: Viewer policy and authority](../decisions/0003-viewer-policy-and-authority.md)
+- [ADR-0004: Pagination, replies and mutations](../decisions/0004-pagination-replies-and-mutations.md)
+- [Comment model and behavior contract](comment-model.md)
+- [ADR-0005: Host integration and layering](../decisions/0005-host-integration-and-layering.md)
+- [ADR-0006: Prefetch and initial state](../decisions/0006-prefetch-and-initial-state.md) (implementation pending)
+- [ADR-0007: Styling and customization](../decisions/0007-styling-and-customization.md)
+- [ADR-0008: Package delivery](../decisions/0008-package-delivery.md)
+- [ADR-0009: Consumer and archive verification](../decisions/0009-consumer-and-archive-verification.md)
+- [ADR-0010: Draft persistence](../decisions/0010-draft-persistence.md)
 
 ## Goal
 
@@ -30,8 +38,10 @@ application, or host-specific Tailwind configuration.
 
 The current package should become a framework-neutral React UI with explicit,
 typed integration adapters. Astro, Supabase, API routes, Nano Stores, and
-site configuration should remain in an example/integration project rather
-than in published package source.
+site configuration remain host-owned. Complete extraction by integrating the
+standalone package into the original host, `davidcio-me`
+(`icouldbreathe/davidcio-me`), through built public exports. Host-owned integration
+remains outside the published library; a separate reference example is optional.
 
 ## Target architecture
 
@@ -42,14 +52,13 @@ apps/consumer/                 Private built-package development/test app
 ```
 
 The following `src/`, `test/`, `dist/` and build-config paths are relative to
-`packages/thread-spool/`; `examples/` remains repository-relative.
+`packages/thread-spool/`. The original host lives in its own repository.
 
 ```text
 src/core/                      Domain types, validation, API contracts
 src/react/client/              ThreadSpoolAdapter, React Query hooks, mutations, policy
 src/react/ui/                  Components, forms, layout, CSS
 src/adapters/fetch/            Optional REST/fetch ThreadSpoolAdapter implementation
-examples/astro-supabase        Planned host integration and reference backend (Phase 7)
 ```
 
 The first release remains one installable React package. The source layers are
@@ -98,7 +107,7 @@ boundary.
 | `src/react/client/` | `ThreadSpoolAdapter` context, React Query hooks, pagination, first-page reply batching, mutations, policy refresh, and query-key helpers. | UI components, Astro, Supabase, Nano Stores, host aliases, hard-coded API paths. |
 | `src/react/ui/` | Components, forms, layout, accessibility, and CSS. | Backend APIs, Supabase, Nano Stores, route details, and React Query internals. |
 | `src/adapters/fetch/` | Optional adapter from a documented REST protocol to `ThreadSpoolAdapter`, including auth-header callback. | React UI internals and Supabase-specific APIs. |
-| `examples/astro-supabase` | Astro endpoint, Supabase client/session handling, OAuth/OTP UX, adapter construction, Tailwind theme mapping. | No direct imports into published package source. |
+| Original host `davidcio-me` | Astro endpoint, Supabase client/session handling, OAuth/OTP UX, adapter construction, Tailwind theme mapping. | No direct imports into published package source. |
 
 ## Authentication design
 
@@ -142,7 +151,8 @@ session-scoped `ViewerCommentPolicy`. The React package computes edit and
 delete affordances from those values; the backend remains authoritative for
 every mutation.
 
-Comment rendering follows [ADR-0001](../decisions/0001-comment-model-v2.md#core-model):
+Comment rendering follows [ADR-0002](../decisions/0002-comment-domain-and-content.md)
+and the [model contract](comment-model.md#core-model):
 `body.source` retains editable content, and optional `body.rendered` contains
 backend-sanitized HTML. When rendered content is absent, the contract requires
 displaying the source as plain text. Hosts can replace presentation through
@@ -244,14 +254,24 @@ The library is safe to import and render during SSR:
 - Keep sign-in redirects and post-login scrolling as host concerns.
 - Floating portals, focus behavior, and animations are isolated in
   client-safe components and effects. Reply lists render as plain markup
-  without virtualization.
+  with explicit incremental loading. The former threshold-based virtualization
+  remounted cards and lost unfinished local form state; page-window scrolling
+  also mismatched the nested list. Revisit virtualization for a demonstrated
+  performance need.
 
-A node-environment SSR test suite (strategic refactor 5) renders the
+A node-environment SSR test suite renders the
 package with `react-dom/server` without DOM globals and is the regression
 gate for this section. This supports Astro, Next.js, Remix, Vite, and
 client-only React applications.
 
 ### Content SSR
+
+The recipe below describes the shipped interface. Approved
+[ADR-0006](../decisions/0006-prefetch-and-initial-state.md) requires a follow-up
+that replaces host-supplied QueryClient integration with framework-neutral
+Thread Spool prefetch/state and internal cache initialization. That refactor is
+pending; the proposed function/prop names are not available exports. This is an
+explicit implementation transition, not a second supported SSR interface.
 
 Without a seeded cache, the server renders a loading skeleton and the
 client fetches on mount. For content SSR, the host warms the package's
@@ -304,13 +324,14 @@ to the components they serve. Rendered HTML has a separate prose module under
 icon controls and visually hidden text; other style reuse uses components or
 root tokens. `styles/` holds layer order, theme, baseline and shared control
 transitions. Components import explicit files without area barrels or legacy
-forwarders. The [UI organization plan](../plans/ui-area-organization/plan.md)
-tracks the staged migration from the earlier flat component collection.
+forwarders.
 
 `DiscussionView` owns root registration, heading IDs, collapse, reset and visual
 wrappers, receiving discussion content as children. Error-boundary reset wiring
 uses the internal client hook `useDiscussionReset`; query-family refetch
-operations stay in the client layer. `ThreadSpool.tsx` retains
+operations stay in the client layer. Reset refetches directly because fallback
+content has unmounted the query observers; observer-dependent invalidation alone
+can leave the cached error unchanged. `ThreadSpool.tsx` retains
 public assembly, session/data orchestration, page/sort state and client provider
 ordering. Comments may depend on forms, navigation, feedback and primitives;
 forms depend on feedback and primitives; discussion depends on feedback and
@@ -392,9 +413,21 @@ context belong to the presentation layer; they do not extend the React-free
 `ThreadSpoolConfig` or client provider. Custom classes supplement package classes.
 Overrides receive the relevant data/callback and package class name.
 
+`classNames.form` targets each actual create/edit/reply `<form>`, not a wrapper
+or sign-in block; `classNames.reply` targets each reply `<li>`. `Avatar` replaces
+the full comment-author avatar branch for guest and authenticated authors,
+excluding the signed-in form viewer image, whose data has no comment-author
+identity. `CommentContent` owns the body element with the composed prose class;
+`SignInPrompt` owns the complete sign-in block. Replacements must forward their
+provided class string and preserve relevant callbacks and semantics.
+
 Portals remain within their instance's theme scope. Multiple instances with
 different root variables must style independently, including tooltips. Avoid
 body-level theme duplication and package-owned clipping ancestors around overlays.
+Mount a portal only after its instance root is attached; an empty ref must not
+fall back to the body. Dismiss overlays when their trigger becomes hidden or
+inert. Heading, form, label, description and status IDs must remain SSR-stable,
+distinct across instances, and correctly paired in either provider mode.
 
 ### Layout and preservation
 
@@ -406,11 +439,17 @@ than parallel CSS and TypeScript constants.
 
 Preserve comment behavior, accessibility semantics, and the recognizable interface.
 Spacing, type relationships, breakpoints, and presentational wrappers may change
-intentionally to establish a coherent system. Record those choices in the
-[Phase 6 brief](../plans/package-extraction/phase-06-styling-contract-migration.md)
-and verify them in a standalone browser fixture. The fixture must prove default
-rendering, supported overrides, keyboard focus, narrow layouts, long content,
-and reduced motion, as well as independence from host styles and Tailwind.
+intentionally to establish a coherent system. Update this contract for supported
+presentation changes and verify them in the built consumer. It must prove
+default rendering, supported overrides, keyboard focus, narrow containers, long
+content, and reduced motion, independently of host styles or Tailwind. Layout
+responds to the assigned container width: long names and URLs wrap, code blocks
+scroll locally, and overflow must not be hidden to mask layout defects.
+
+Reduced motion suppresses collapse/chevron/color transitions and skeleton pulse,
+freezes the text spinner, and makes pagination scrolling instant. Cleanup,
+focus, message dwell, and mount/unmount behavior retain their lifecycle paths
+when visual motion is suppressed.
 
 ## Package delivery
 
@@ -420,11 +459,8 @@ Module names are private. Preserve the root's runtime exports and public types
 when changing build tooling.
 
 The tsdown build emits ESM only as `dist/index.js`, bundled declarations and
-one `style.css`. There is no CJS, UMD, AMD or browser-global artifact. The old
-UMD JSX-runtime limitation remains in the historical
-[Phase 5 record](../plans/package-extraction/phase-05-ssr-browser-service-hardening.md#status).
-The [tsdown migration](../plans/tsdown-migration/plan.md) established ESM-only
-delivery and independent verification on Vite before replacing the bundler.
+one `style.css`. There is no CJS, UMD, AMD or browser-global artifact.
+[ADR-0008](../decisions/0008-package-delivery.md) records the delivery rationale.
 Any `require()` interoperability depends on the consumer runtime's `require(esm)`
 support and applicable export resolution; the package exposes no require
 condition and makes no compatibility promise for it. The tested Node SSR minimum
@@ -435,8 +471,8 @@ targets do not imply that every historical browser/peer combination was tested.
 Package delivery must meet these requirements:
 
 - The root exposes `types` and one ESM `import` condition, without a require
-  condition. Keep the explicit manifest layout and output extension specified
-  in the migration plan consistent with generated files; validate with publint.
+  condition. Keep `dist/index.js`, `dist/index.d.ts` and `dist/style.css`
+  consistent with their manifest targets; validate the archive with publint.
 - Keep `react`, `react-dom`, and their runtime subpaths, including
   `react/jsx-runtime` and `react/jsx-dev-runtime`, external in the ESM output.
   The package must use the host's React runtime. React Query is also an external
@@ -462,6 +498,12 @@ Custom emitted-code/CSS parsers, file allowlists and lockfile graph comparisons
 are not required; behaviour remains covered by source, SSR and browser tests.
 
 ## Dependency policy
+
+This section records the shipped manifest. Approved
+[ADR-0006](../decisions/0006-prefetch-and-initial-state.md) and
+[ADR-0008](../decisions/0008-package-delivery.md) require moving React Query to
+an ordinary internal dependency when the public QueryClient interface is
+removed. That dependency transition is pending implementation.
 
 Use `react`, `react-dom`, and `@tanstack/react-query` as peer dependencies,
 externalized from the ESM output. React Query is part of the public host-supplied
