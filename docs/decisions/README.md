@@ -15,4 +15,3 @@ contracts. Superseded records remain available for historical references.
 | [ADR-0008](0008-package-delivery.md) | Package delivery and dependency policy | Approved; React Query transition pending ADR-0006 |
 | [ADR-0009](0009-consumer-and-archive-verification.md) | Consumer and archive verification | Approved |
 | [ADR-0010](0010-draft-persistence.md) | Browser draft persistence | Approved |
-
