@@ -97,7 +97,7 @@ This feature acts as a no-op during SSR and requires no special handling.
 
 ## Documentation & Contribution
 
-- [DEVELOPMENT.md](https://github.com/icouldbreathe/thread-spool/blob/main/DEVELOPMENT.md): Setup instructions, toolchain requirements, and verified scripts.
+- [Development guide](https://github.com/icouldbreathe/thread-spool/blob/main/DEVELOPMENT.md): Setup instructions, toolchain requirements, and verified scripts.
 - [CONTRIBUTING.md](https://github.com/icouldbreathe/thread-spool/blob/main/CONTRIBUTING.md): Contribution guidelines, coding standards, and pull request checklist.
-- [docs/](https://github.com/icouldbreathe/thread-spool/tree/main/docs): Architectural specifications, decision records, and technical documentation.
-- [AGENTS.md](https://github.com/icouldbreathe/thread-spool/blob/main/AGENTS.md): Operating instructions and boundary rules for coding agents.
+- [docs/](https://github.com/icouldbreathe/thread-spool/tree/main/docs): User and development documentation.
+- [AGENTS.md](https://github.com/icouldbreathe/thread-spool/blob/main/AGENTS.md): Reading map and operating instructions for coding agents.

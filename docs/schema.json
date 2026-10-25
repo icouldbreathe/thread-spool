@@ -2,43 +2,39 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "docs/schema.json",
   "title": "Documentation Frontmatter Schema",
-  "description": "Authoritative schema for YAML frontmatter in repository documentation.",
+  "description": "Authoritative schema for repository documentation records. Navigation-only README.md indexes are excluded from frontmatter validation.",
   "type": "object",
   "oneOf": [
-    { "$ref": "#/$defs/ArchitectureFrontmatter" },
-    { "$ref": "#/$defs/DecisionFrontmatter" },
-    { "$ref": "#/$defs/PlanFrontmatter" },
-    { "$ref": "#/$defs/PhaseBriefFrontmatter" },
-    { "$ref": "#/$defs/ResearchFrontmatter" }
+    {
+      "$ref": "#/$defs/LivingFrontmatter"
+    },
+    {
+      "$ref": "#/$defs/DecisionFrontmatter"
+    }
   ],
   "$defs": {
-    "ArchitectureFrontmatter": {
-      "type": "object",
-      "required": ["title", "type", "status", "updated"],
-      "additionalProperties": false,
-      "properties": {
-        "title": {
-          "type": "string",
-          "description": "Human-readable document title."
-        },
-        "type": {
-          "const": "architecture"
-        },
-        "status": {
-          "type": "string",
-          "enum": ["target", "current", "superseded"],
-          "description": "Lifecycle state of the architectural specification."
-        },
-        "updated": {
-          "type": "string",
-          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-          "description": "ISO date (YYYY-MM-DD) when the specification was last updated."
-        }
-      }
+    "DecisionReferences": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "pattern": "^ADR-[0-9]{4}$"
+      },
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "A non-empty list of distinct ADR identifiers, or null when no relationship exists."
     },
     "DecisionFrontmatter": {
       "type": "object",
-      "required": ["title", "type", "id", "status", "date"],
+      "required": [
+        "title",
+        "type",
+        "id",
+        "status",
+        "date"
+      ],
       "additionalProperties": false,
       "properties": {
         "title": {
@@ -55,7 +51,12 @@
         },
         "status": {
           "type": "string",
-          "enum": ["proposed", "approved", "superseded", "rejected"],
+          "enum": [
+            "proposed",
+            "approved",
+            "superseded",
+            "rejected"
+          ],
           "description": "Status of the architectural decision record."
         },
         "date": {
@@ -64,111 +65,33 @@
           "description": "ISO date (YYYY-MM-DD) of the decision."
         },
         "supersedes": {
-          "type": ["string", "null"],
-          "description": "ID of previous ADR superseded by this record, or null."
+          "$ref": "#/$defs/DecisionReferences",
+          "description": "IDs of previous ADRs whose decisions this record replaces, or null."
         },
         "superseded_by": {
-          "type": ["string", "null"],
-          "description": "ID of newer ADR superseding this record, or null."
+          "$ref": "#/$defs/DecisionReferences",
+          "description": "IDs of approved successor ADRs that together replace this record, or null."
         }
       }
     },
-    "PlanFrontmatter": {
+    "LivingFrontmatter": {
       "type": "object",
-      "required": ["title", "type", "initiative", "status", "active_phase", "total_phases"],
+      "required": [
+        "title",
+        "type"
+      ],
       "additionalProperties": false,
       "properties": {
         "title": {
           "type": "string",
-          "description": "Human-readable plan title."
+          "description": "Human-readable document title."
         },
         "type": {
-          "const": "plan"
-        },
-        "initiative": {
-          "type": "string",
-          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-          "description": "Kebab-case slug identifying the overall initiative."
-        },
-        "status": {
-          "type": "string",
-          "enum": ["draft", "in-progress", "completed", "cancelled"],
-          "description": "Execution status of the plan."
-        },
-        "active_phase": {
-          "type": ["integer", "null"],
-          "description": "1-based index of the currently active phase, or null."
-        },
-        "total_phases": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "Total count of phases in this initiative."
-        },
-        "issue": {
-          "type": ["string", "integer", "null"],
-          "description": "Associated tracker issue identifier or number, if any."
-        }
-      }
-    },
-    "PhaseBriefFrontmatter": {
-      "type": "object",
-      "required": ["title", "type", "initiative", "phase", "status"],
-      "additionalProperties": false,
-      "properties": {
-        "title": {
-          "type": "string",
-          "description": "Human-readable execution brief title."
-        },
-        "type": {
-          "const": "phase-brief"
-        },
-        "initiative": {
-          "type": "string",
-          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-          "description": "Kebab-case slug matching parent plan initiative."
-        },
-        "phase": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "1-based integer index of this execution phase."
-        },
-        "status": {
-          "type": "string",
-          "enum": ["draft", "planned", "in-progress", "completed"],
-          "description": "Execution status of this phase."
-        },
-        "depends_on": {
-          "type": "array",
-          "items": { "type": "string" },
-          "description": "List of prerequisite phase slugs or references."
-        }
-      }
-    },
-    "ResearchFrontmatter": {
-      "type": "object",
-      "required": ["title", "type", "date", "status", "context"],
-      "additionalProperties": false,
-      "properties": {
-        "title": {
-          "type": "string",
-          "description": "Human-readable research topic title."
-        },
-        "type": {
-          "const": "research"
-        },
-        "date": {
-          "type": "string",
-          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-          "description": "ISO date (YYYY-MM-DD) the research was snapshot."
-        },
-        "status": {
-          "type": "string",
-          "enum": ["frozen", "active"],
-          "description": "State of the research; frozen documents are immutable baselines."
-        },
-        "context": {
-          "type": "string",
-          "description": "Context or baseline trigger for the investigation."
+          "enum": [
+            "architecture",
+            "reference",
+            "guide"
+          ]
         }
       }
     }

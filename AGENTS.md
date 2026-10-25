@@ -1,29 +1,28 @@
 # Working on Thread Spool
 
-## Read first
+## Read for the task
 
-1. **Commands & Setup**: Read [DEVELOPMENT.md](DEVELOPMENT.md) for verified commands (`pnpm build`, `pnpm test`, `pnpm check`, `pnpm check:package`) and local environment setup.
-2. **Initiatives & Plans**: If the task relates to an active roadmap or refactor initiative, consult the relevant plan under `docs/plans/`.
-3. **Architecture & Decisions**: Read the relevant file under `docs/` before changing public APIs, architecture boundaries, models, or refactor sequencing.
-4. **Authority Order**: Resolve documentation conflicts before implementing behavior:
-   `docs/decisions/` > `docs/architecture/` > `docs/plans/` > `docs/research/`.
-   A contradiction between an approved `docs/decisions/` record and shipped
-   behavior is a red alert: stop and escalate to the maintainer. Never resolve
-   it on your own initiative — corrections to approved decision records are
-   made or authorized by the maintainer only.
-5. **Documentation Standards**: Any changes to documentation files within `docs/` topical directories (`architecture/`, `decisions/`, `plans/`, `research/`) must adhere to the frontmatter schema in [docs/schema.md](docs/schema.md) and maintain valid relative Markdown links.
+- Task issue or issue-derived brief: read first for scope and acceptance criteria; report missing context rather than invent requirements or approval.
+- [CONTRIBUTING.md](CONTRIBUTING.md): read for workflow, shared context, authority and PR expectations.
+- [Development guide](DEVELOPMENT.md): read for setup, verified commands and task routing.
+- [Architecture overview](docs/development/ARCHITECTURE.md): read to locate responsibilities and dependency boundaries.
+- [Reference](docs/development/reference/): read the relevant subject for implemented interfaces and behavior.
+- [Guides](docs/development/guides/): read the relevant procedure when performing that work.
+- [Decisions](docs/development/decisions/README.md): read applicable records for choices, rationale and constraints.
+- [Documentation schema](docs/schema.md): read when editing topical documentation records.
 
-All `src/` paths below are relative to `packages/thread-spool/`. The private
-`apps/consumer/` app consumes built public exports and owns integration checks.
+## Operating instructions
 
-## Architecture boundaries
+Use configured tool access for the task. Follow referenced discussions when they
+supply relevant rationale or unresolved questions; do not reconstruct them on
+every start. Identify missing context instead of inventing it.
 
-- **`src/core/` (Domain layer)**: Framework-neutral TypeScript types, validation, defaults, and contracts. It must not import React, DOM APIs, or network transport logic.
-- **`src/react/client/` (Client state layer)**: Owns `ThreadSpoolAdapter` integration, React Query hooks, mutations, and reply batching. It must not import UI components.
-- **`src/react/ui/` (Presentation layer)**: Owns components, forms, layout, and styles. It must consume client hooks and contexts rather than interacting with data fetching or transport directly.
-- **Host Agnostic**: The library must not couple to specific host runtimes, external auth providers, or fixed API endpoints. All host integrations are mediated through the `ThreadSpoolAdapter` and session props defined in `docs/architecture/`.
-- **Authority**: The backend is authoritative for authentication, mutations, rate limiting, and content sanitization. Client-side checks are purely UI affordances, not security boundaries.
+Preserve lasting outcomes in code, checks, architecture and ADRs; leave unfinished
+work in shared tracking. Temporary plans, research and handoffs belong to the
+contributor's chosen tools or workspace; a tool's plan requirement does not imply
+a repository documentation location.
 
-## Contribution and governance
-
-- Follow [CONTRIBUTING.md](CONTRIBUTING.md) for contribution workflow, coding standards, and the pull request checklist.
+Apply checked-in issue/PR templates through CLI or API and verify submitted
+content. Prepare GitHub updates locally unless the human running the agent has
+instructed publication. Carry out already delegated actions without repeated
+confirmation.

@@ -19,7 +19,7 @@ const ThreadSpoolConfigContext = createContext<ResolvedThreadSpoolConfig | null>
 
 export interface ThreadSpoolProviderProps {
   children?: ReactNode;
-  /** Host-supplied comments backend. See docs/architecture/integration-contract.md. */
+  /** Host-supplied comments backend. See docs/development/reference/integration.md. */
   adapter: ThreadSpoolAdapter;
   /** Changes whenever the host session changes; used to refresh session-scoped state. */
   sessionKey: string | null;

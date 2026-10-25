@@ -1,0 +1,20 @@
+# Architecture decision records
+
+Decisions record what was decided and why; they do not record delivery status.
+Architecture and reference describe current implementation.
+
+See [CONTRIBUTING.md](../../../CONTRIBUTING.md#documentation-authority) for authority
+and [schema.md](../../schema.md) for lifecycle/metadata rules.
+
+| Record | Subject |
+| --- | --- |
+| [ADR-0001](0001-comment-model-v2.md) | Comment Model v2 |
+| [ADR-0002](0002-comment-domain-and-content.md) | Comment domain and content representation |
+| [ADR-0003](0003-viewer-policy-and-authority.md) | Session-scoped viewer policy and backend authority |
+| [ADR-0004](0004-pagination-replies-and-mutations.md) | Numbered pagination, first-reply batching and mutation refresh |
+| [ADR-0005](0005-host-integration-and-layering.md) | Host-owned integration and framework-specific client layers |
+| [ADR-0006](0006-prefetch-and-initial-state.md) | Framework-neutral prefetch state with internal cache ownership |
+| [ADR-0007](0007-styling-and-customization.md) | Static package styling and scoped customization |
+| [ADR-0008](0008-package-delivery.md) | ESM-only delivery and explicit runtime dependencies |
+| [ADR-0009](0009-consumer-and-archive-verification.md) | One built-package consumer and independent archive verification |
+| [ADR-0010](0010-draft-persistence.md) | Optional discussion-scoped browser draft persistence |

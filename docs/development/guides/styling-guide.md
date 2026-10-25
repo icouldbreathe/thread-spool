@@ -1,0 +1,69 @@
+---
+title: Authoring internal styles
+type: guide
+---
+
+# Authoring internal styles
+
+Use this guide when changing internal component CSS or verifying it in the gallery.
+The [styling reference](../reference/styling.md) defines supported customization;
+[ADR-0007](../decisions/0007-styling-and-customization.md) explains the decisions.
+
+Follow the [presentation area map](../ARCHITECTURE.md#presentation-dependencies).
+Each area/subarea owns a nearby module
+such as `comments/card/card.module.css`, imported as `styles`. Card components
+may additionally import their prose module as `proseStyles`. Only
+`primitives/primitives.module.css` is shared across areas, for icon controls and
+visually hidden text. Other areas reuse components or root tokens rather than
+private sibling styles. Keep `styles/` for layer order, theme, baseline and
+shared control transitions. Shared geometry and lifecycle/motion timings come
+from [layout.ts](../../../packages/thread-spool/src/react/ui/utils/layout.ts) and [motion.ts](../../../packages/thread-spool/src/react/ui/utils/motion.ts); keep CSS and JavaScript values
+coordinated through the existing private root variables.
+
+Use short local role names; audit collisions before combining modules (for
+example, distinguish collapsed replies from collapsed branches). Keep states
+beside their base styles and reduced-motion overrides with their motion owner.
+CSS Modules do not remove same-element precedence requirements: avatar base
+rules precede fallbacks, skeleton shape rules precede circular-avatar overrides,
+and branch variants precede collapsed-branch overrides. Use explicit file imports
+without area barrels or forwarding modules. The
+[architecture overview](../ARCHITECTURE.md#presentation-dependencies)
+maps the area dependencies.
+
+Every module imports `styles/layers.css` using a relative path, then places its
+rules in `@layer thread-spool.components`. Scope descendants with
+`:where(:global(.thread-spool-root))` so semantic element rules remain local to
+the owning discussion. Keep selectors low in specificity and prefer semantic
+state attributes: use native `disabled` and `aria-expanded` where applicable,
+and explicit data attributes for other visual states. Do not rebuild a generic
+utility system or style unrelated host elements. Keep nesting shallow and write
+one declaration per line.
+
+```css
+@import "../styles/layers.css";
+
+@layer thread-spool.components {
+  :where(:global(.thread-spool-root)) {
+    .header {
+      display: flex;
+      gap: var(--_thread-spool-space-sm);
+    }
+  }
+}
+```
+
+Compose module classes with the stable public hooks (`thread-spool-root`,
+`thread-spool-comment`, `thread-spool-form`, `thread-spool-reply`, and
+`thread-spool-prose`) and any supplied host classes. Forward the complete class
+string to replacement components. Generated module names are implementation
+details. Keep public theme inputs and private design variables root-local;
+consumers still import one `@icouldbreathe/thread-spool/style.css` file and need
+no CSS Modules configuration.
+
+Use `pnpm dev` for the styling gallery at `/`. Library TypeScript and CSS
+changes rebuild through tsdown watch and refresh the consumer automatically.
+The consumer offers narrow container sizes, two independent themes, nested
+replies, semantic prose, viewer and guest forms, loading, empty, and failure
+states. The consumer watches real built output; no source aliases are used. See the
+[styling reference](../reference/styling.md) for the
+public customization rules.

@@ -1,0 +1,24 @@
+body:
+- type: markdown
+  attributes:
+    value: Explore a problem, opportunity or question before choosing a direction.
+- type: textarea
+  id: problem
+  attributes:
+    label: Problem or opportunity
+    description: Who is affected, and what would improve?
+- type: textarea
+  id: context
+  attributes:
+    label: Context and evidence
+    description: Examples, observations and relevant links.
+- type: textarea
+  id: options
+  attributes:
+    label: Options or questions
+    description: What should we consider? What remains uncertain?
+- type: markdown
+  attributes:
+    value: When moving to intended work, summarize the agreed outcome in an issue and link this discussion.
+      Creating an issue from a discussion copies its post; synthesize conclusions from the comments as
+      well.

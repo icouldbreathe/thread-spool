@@ -4,43 +4,82 @@ Thank you for contributing to Thread Spool! This guide outlines the development 
 
 ## Development Setup
 
-For local prerequisites, dependency installation, and verified build, test, and lint commands, see [DEVELOPMENT.md](DEVELOPMENT.md).
-
-## Contribution Workflow
-
-1. **Consult Authority Documents**: Review the controlling decision or architecture document under `docs/` before altering package boundaries, public APIs, or integration contracts.
-2. **Active Plans**: If your contribution relates to a planned initiative, ensure changes align with the relevant roadmap in `docs/plans/`.
-3. **Focused Changes**: Make the smallest coherent change necessary to accomplish the task.
-4. **Verify Locally**: Run verification commands (`pnpm test`, `pnpm check`, `pnpm check:package`) as outlined in [DEVELOPMENT.md](DEVELOPMENT.md).
-5. **Keep Docs in Sync**: Update documentation in the same pull request whenever public APIs, architecture boundaries, or behaviors change.
+For local prerequisites, dependency installation, and verified build, test, and lint commands, see [development guide](DEVELOPMENT.md).
 
 Library source and unit tests live in `packages/thread-spool/`; the private
 development app and public integration tests live in `apps/consumer/`. Each
 project declares its own dependencies. Publish only from `packages/thread-spool/`.
+
+## Contribution Workflow
+
+1. **Find the work context.** Read the relevant issue or proposal and the controlling ADRs and architecture contracts. For straightforward changes, a focused issue or PR can supply enough context.
+2. **Explore when needed.** Use Discussions for open questions, research, alternatives and design proposals. A discussion need not result in implementation. Record an agreed direction before treating it as a project commitment.
+3. **Track intended work.** Use an issue for agreed scope, acceptance criteria, unresolved questions and progress. Summarize the agreed outcome and link the proposal for rationale. Update the issue body when agreed scope changes. For larger work, link implementation issues that can be delivered independently.
+4. **Choose your working process.** Use the planning tools and temporary notes that help you work. The project does not prescribe their location, format, commit history or permanent retention. Routine session notes, generated execution plans and research dumps are not repository documentation by default.
+5. **Deliver focused changes.** Link the relevant work, run the applicable checks from the development guide, and update maintained documentation when behavior or contracts change.
+6. **Leave useful outcomes.** Record consequential decisions in ADRs, current structure and behavior in architecture/reference, verification in checks, and unfinished work in issues. Working notes may be discarded after useful outcomes are preserved; their history is optional.
+
+For small, self-contained improvements, including typo fixes, a focused PR is enough; no preliminary issue or discussion is required. Use [Ideas](https://github.com/icouldbreathe/thread-spool/discussions/categories/ideas) for exploration and [General](https://github.com/icouldbreathe/thread-spool/discussions/categories/general) for design proposals. A discussion's presence or reactions alone do not signify approval. An issue's existence does not mean its proposal is approved.
+
+## Discussion, issue and PR templates
+
+Use the relevant checked-in template when opening a discussion, issue or PR:
+
+| Template                                                      | When to use it                                                               |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| [Ideas discussion](.github/DISCUSSION_TEMPLATE/ideas.yml)     | Explore a problem, opportunity or open question.                             |
+| [General discussion](.github/DISCUSSION_TEMPLATE/general.yml) | Propose a concrete direction and examine alternatives and tradeoffs.         |
+| [Bug report](.github/ISSUE_TEMPLATE/bug_report.md)            | Report unexpected behavior with reproduction steps and environment details.  |
+| [Feature request](.github/ISSUE_TEMPLATE/feature_request.md)  | Describe a capability, its use case and possible alternatives.               |
+| [Task](.github/ISSUE_TEMPLATE/task.md)                        | Define concrete implementation or maintenance scope and acceptance criteria. |
+| [Tracking issue](.github/ISSUE_TEMPLATE/tracking_issue.md)    | Coordinate a larger agreed change and its delivery tasks.                    |
+| [Pull request](.github/PULL_REQUEST_TEMPLATE.md)              | Explain the change and its verification.                                     |
+
+When creating through CLI or API, read the relevant template and apply its
+structure explicitly. Verify the submitted content regardless of creation method.
 
 ## Coding Standards
 
 - **Type Safety**: Preserve strict TypeScript safety. Avoid `any` and unchecked type assertions at package, adapter, or transport boundaries.
 - **Clean Changes**: Never commit secrets, tokens, local environment files (`.env`), production data, or generated build directories.
 - **Pre-release, no downstream consumers**: Thread Spool is being extracted from a single host application and has not been published to any registry. There are no external consumers of its public API. Breaking changes to exported types, hooks, and adapter contracts do not require compatibility shims or migration guides — clean breaks are preferred.
-- **Approved APIs**: Do not introduce compatibility shims for unapproved public APIs. Make intentional breaking changes only when permitted by an approved decision or plan.
+- **Approved APIs**: Do not introduce compatibility shims for unapproved public APIs. Make intentional breaking changes only when permitted by an approved decision or agreed work scope consistent with the contracts.
 
 ## Documentation Authority
 
-When documentation files conflict, authority is prioritized in this order:
+Decisions record what was decided, the rationale and constraints. Architecture
+and reference describe the current implementation; guides explain how to work
+with it. Delivery is tracked in issues and PRs. An unimplemented decision is a
+normal delivery gap and requires no special action: do not rewrite the decision
+to match code or change behavior merely to close a documentation gap. A proposed
+change that violates an approved decision's constraints requires a new or
+superseding approved decision first.
 
-1. `docs/decisions/` (Approved architecture decision records override all others)
-2. `docs/architecture/` (Normative living contracts and boundaries)
-3. `docs/plans/` (Execution roadmaps and phase briefs)
-4. `docs/research/` (Historical observations and evidence; non-authoritative)
+When architecture or reference disagrees with current behavior, source wins and
+the document is corrected. Source-backed descriptive corrections do not authorize
+changing an approved decision's constraints. If core imports a React UI module
+despite ADR-0005's dependency rule, that is a code defect to track, not permission
+to rewrite the architecture to allow it. Preserve the boundary and identify any
+observed exception as a defect. Decision-record changes remain separate from
+implementation work; editorial corrections to approved records require maintainer
+authorization.
+
+[Architecture](docs/development/ARCHITECTURE.md) maps responsibilities;
+[reference](docs/development/reference/) describes interfaces/behavior;
+[guides](docs/development/guides/) explain procedures;
+[decisions](docs/development/decisions/README.md) preserve choices and rationale.
+[Schema lifecycle rules](docs/schema.md#lifecycle-rules) govern record maintenance.
+CONTRIBUTING.md owns workflow; the [DEVELOPMENT.md](DEVELOPMENT.md)
+owns setup and commands. Temporary working notes need not duplicate them.
 
 ## Pull Request Checklist
 
 Before submitting a pull request, ensure your branch satisfies the following:
 
-- [ ] State the relevant decision, architecture contract, or roadmap item governing the change.
+- [ ] Link the relevant issue or proposal when applicable, and identify affected ADRs and architecture contracts.
 - [ ] List all verification commands executed and report their exact outcomes.
 - [ ] Verify that new changes introduce no regressions or new lint errors.
-- [ ] Include documentation updates for any externally visible or architectural changes.
-- [ ] Ensure any newly added docs under `docs/` follow the frontmatter schema in [`docs/schema.md`](docs/schema.md) and contain valid relative links.
+- [ ] **Check relevant decisions:** an unimplemented decision needs no special action; **a change that violates an approved decision’s constraints requires a new or superseding approved decision first.**
+- [ ] When changing implemented behavior, update affected architecture or reference in the same PR. When renaming/removing source files, update their documentation links, including Key source modules, in the same PR.
+- [ ] Architecture/reference/guide/decision records in `docs/development/` follow [docs/schema.json](docs/schema.json) and have valid links; navigation-only READMEs are exempt.
 - [ ] Confirm adherence to coding standards (no secrets, unchecked types, or unapproved API shims).

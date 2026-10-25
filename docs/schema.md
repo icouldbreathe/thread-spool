@@ -1,150 +1,93 @@
-# Documentation Frontmatter Schema
+# Documentation frontmatter schema
 
-All documentation files located in `docs/architecture/`, `docs/decisions/`, `docs/plans/`, and `docs/research/` must begin with a YAML frontmatter block enclosed by `---`.
+Non-index architecture, reference, guide and decision records under
+`docs/development/` begin with YAML frontmatter enclosed by `---`.
+Navigation-only `README.md` indexes are exempt, including the user/development
+entry points. GitHub templates and contributor working notes do not use this schema.
 
-The authoritative, machine-readable schema definition is defined in [**`docs/schema.json`**](schema.json) adhering to the [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12/schema) standard. This document provides the human and agent reference for field definitions, directory mappings, lifecycle semantics, and editor integrations.
+[Schema JSON](schema.json) is the authoritative machine-readable definition,
+using [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12/schema).
+Every object has closed fields (`additionalProperties: false`).
 
----
+## Living records
 
-## 1. Document Types and Schemas
-
-All documents require a base set of fields:
-- `title` (`string`): Human-readable document title.
-- `type` (`string`): Discriminator matching one of the five document classifications.
-
-All documentation dates (`date`, `updated`) are `YYYY-MM-DD` strings and SHOULD be
-quoted in YAML (`date: "2026-10-23"`): YAML 1.1 parsers (js-yaml, PyYAML) resolve
-unquoted scalars to timestamp objects, which fails `type: string` validation.
-Validators MUST parse frontmatter with a string-preserving YAML schema (YAML 1.2
-core semantics) or coerce timestamp values to `YYYY-MM-DD` strings before
-applying the pattern; legacy documents contain unquoted dates and must remain
-valid.
-
-### 1.1 Architecture (`type: architecture`)
-Living specifications governing package boundaries, API layers, and system interfaces. Located in `docs/architecture/`.
+Architecture maps implemented responsibilities, dependencies and boundaries.
+Reference describes precise current interfaces/behavior. Guides explain procedures
+for working with the implementation. All three use exactly these fields:
 
 | Field | Type | Required | Description |
-|---|---|---|---|
-| `title` | `string` | Yes | Specification title |
-| `type` | `"architecture"` | Yes | Fixed discriminator |
-| `status` | `"target"` \| `"current"` \| `"superseded"` | Yes | Architectural status |
-| `updated` | `string` (`YYYY-MM-DD`) | Yes | ISO date of last modification |
+| --- | --- | --- | --- |
+| `title` | string | Yes | Human-readable title |
+| `type` | `architecture`, `reference` or `guide` | Yes | Document purpose |
 
-### 1.2 Decision (`type: decision`)
-Architectural Decision Records (ADRs). Immutable once approved. Located in `docs/decisions/`.
+Living records have no `status` or `updated` field. Git history records changes;
+their role establishes that they describe the implementation.
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `title` | `string` | Yes | Decision title |
-| `type` | `"decision"` | Yes | Fixed discriminator |
-| `id` | `string` (regex: `^ADR-[0-9]{4}$`) | Yes | Canonical ADR identifier (e.g. `ADR-0001`) |
-| `status` | `"proposed"` \| `"approved"` \| `"superseded"` \| `"rejected"` | Yes | Decision lifecycle state |
-| `date` | `string` (`YYYY-MM-DD`) | Yes | ISO date of record |
-| `supersedes` | `string` \| `null` | No | Identifier of superseded ADR, if any |
-| `superseded_by` | `string` \| `null` | No | Identifier of superseding ADR, if any |
+## Decision records
 
-### 1.3 Plan (`type: plan`)
-High-level execution plans governing multi-phase initiatives. Located in `docs/plans/<initiative>/plan.md`.
+ADRs record choices, rationale, alternatives and resulting constraints; metadata
+describes governance of the record, not delivery. Approved rationale is preserved;
+editorial/structural corrections require maintainer authorization.
 
 | Field | Type | Required | Description |
-|---|---|---|---|
-| `title` | `string` | Yes | Initiative title |
-| `type` | `"plan"` | Yes | Fixed discriminator |
-| `initiative` | `string` (kebab-case) | Yes | Initiative identifier slug |
-| `status` | `"draft"` \| `"in-progress"` \| `"completed"` \| `"cancelled"` | Yes | Plan execution state |
-| `active_phase` | `integer` \| `null` | Yes | 1-based index of active phase, or `null` |
-| `total_phases` | `integer` (>= 1) | Yes | Total count of planned phases |
-| `issue` | `string` \| `integer` \| `null` | No | Associated tracking issue, if any |
+| --- | --- | --- | --- |
+| `title` | string | Yes | Decision title |
+| `type` | `decision` | Yes | Fixed discriminator |
+| `id` | string matching `^ADR-[0-9]{4}$` | Yes | Canonical identifier |
+| `status` | `proposed`, `approved`, `superseded`, `rejected` | Yes | Decision lifecycle |
+| `date` | `YYYY-MM-DD` string | Yes | Decision date |
+| `supersedes` | string array or null | No | Earlier ADRs replaced |
+| `superseded_by` | string array or null | No | Approved successors |
 
-### 1.4 Phase Brief (`type: phase-brief`)
-Execution briefs governing individual phases within an initiative. Located in `docs/plans/<initiative>/phase-<N>-<topic>.md`, or as a consolidated `execution.md` record covering the initiative.
+Relationship lists are non-empty with distinct `ADR-XXXX` identifiers, even for
+one relationship. Omit or use null when none exists. Successors name earlier
+records in `supersedes`; earlier records name all approved replacements in
+`superseded_by`. Several successors can replace a broad ADR collectively; each
+states its scope. Mark the earlier record superseded after approved successors
+cover its full scope. Preserve decision identities, dates and succession links.
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `title` | `string` | Yes | Phase brief title |
-| `type` | `"phase-brief"` | Yes | Fixed discriminator |
-| `initiative` | `string` (kebab-case) | Yes | Initiative identifier slug matching parent plan |
-| `phase` | `integer` (>= 1) | Yes | 1-based index of this phase |
-| `status` | `"draft"` \| `"planned"` \| `"in-progress"` \| `"completed"` | Yes | Phase execution state |
-| `depends_on` | `string[]` | No | Array of prerequisite phase slugs or references |
+Quote dates in YAML (`date: "2026-10-24"`). Validators use string-preserving YAML
+semantics or coerce legacy timestamp scalars to `YYYY-MM-DD` strings before JSON
+Schema validation. Unquoted legacy dates remain valid under that normalization.
 
-### 1.5 Research (`type: research`)
-Chronological research notes, benchmarks, and baseline audits. Located in `docs/research/<YYYY>/`.
+## Directory mapping
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `title` | `string` | Yes | Research note title |
-| `type` | `"research"` | Yes | Fixed discriminator |
-| `date` | `string` (`YYYY-MM-DD`) | Yes | ISO date of research snapshot |
-| `status` | `"frozen"` \| `"active"` | Yes | `frozen` indicates an immutable historical baseline |
-| `context` | `string` | Yes | Rationale or context for the investigation |
+| Location | Type | Purpose |
+| --- | --- | --- |
+| [development/ARCHITECTURE.md](development/ARCHITECTURE.md) | `architecture` | Code map |
+| [development/reference/](development/reference/) | `reference` | Current interfaces and behavior |
+| [development/guides/](development/guides/) | `guide` | Practical procedures |
+| [development/decisions/](development/decisions/README.md) | `decision` | Choices and rationale |
 
----
+## Lifecycle rules
 
-## 2. Directory Schema Mapping
+Decisions record what was decided, why and the resulting constraints.
+Architecture/reference describe current implementation; guides explain how to
+work with it. Issues and PRs track delivery. An unimplemented decision is a normal
+delivery gap and needs no special action: do not rewrite the decision to match
+code or implement behavior merely to close a documentation gap. A proposed
+change that violates an approved decision's constraints requires a new or
+superseding approved decision first.
 
-| Directory | Schema Type | Example Path | Status Values |
-|---|---|---|---|
-| `docs/architecture/` | `architecture` | `docs/architecture/target-library.md` | `target`, `current`, `superseded` |
-| `docs/decisions/` | `decision` | `docs/decisions/0001-comment-model-v2.md` | `proposed`, `approved`, `superseded`, `rejected` |
-| `docs/plans/<initiative>/` | `plan` | `docs/plans/package-extraction/plan.md` | `draft`, `in-progress`, `completed`, `cancelled` |
-| `docs/plans/<initiative>/` | `phase-brief` | `docs/plans/package-extraction/phase-04-v2-model.md` | `draft`, `planned`, `in-progress`, `completed` |
-| `docs/research/<YYYY>/` | `research` | `docs/research/2026/2026-09-23-codebase-baseline.md` | `frozen`, `active` |
+When architecture/reference disagrees with implementation, source wins for
+current facts and the document is corrected. A descriptive edit cannot repeal
+a decision constraint: a core-to-React import violating ADR-0005 is a code defect
+to track, not a new permitted dependency. Retain the constraint and label any
+observed exception as a defect. Decision edits and delivery remain separate work.
+See [CONTRIBUTING.md](../CONTRIBUTING.md#documentation-authority) for the shared workflow.
 
----
+Update maintained links when documents or source files move, including Key source
+modules. Preserve commit-pinned historical evidence at its original snapshot.
+Maintain usable decision section anchors and relative links without retaining
+obsolete working documents as compatibility stubs.
 
-## 3. Lifecycle Rules
+## Verification
 
-1. **Architecture (`type: architecture`)**:
-   - `status: target`: Normative goal during an active multi-phase migration.
-   - `status: current`: Current, living architecture of the codebase.
-   - Must update `updated` date whenever boundaries, interfaces, or types are modified.
+`schema.json` exposes `#/$defs/LivingFrontmatter` and
+`#/$defs/DecisionFrontmatter`. Frontmatter conformance is checked in review;
+CI does not enforce the JSON Schema. No schema extraction/build tooling is required.
 
-2. **Decisions (`type: decision`)**:
-   - Immutable historical records. Once `approved`, they are never rewritten.
-   - If a new decision changes an old one, write a new ADR and update `superseded_by` on the old ADR.
-
-3. **Plans (`type: plan` and `type: phase-brief`)**:
-   - Active execution trackers tied to an initiative or branch.
-   - Updated as phases progress. Once all phases complete, `plan.status` transitions to `completed`.
-   - Completed plans and their phase briefs are immutable historical records.
-     A record that needs correcting must be explicitly reopened or superseded;
-     never patch a completed record in place.
-
-4. **Research (`type: research`)**:
-   - Organized strictly by year: `docs/research/YYYY/YYYY-MM-DD-<slug>.md`.
-   - `status: frozen`: Historical discovery data that is never updated.
-
-5. **Document currency and historical records**:
-   - Living documents — architecture, this schema pair, root documentation, and
-     plans with a status other than `completed` — must state only what is true
-     of the current repository: commands, paths, gates, and surfaces described
-     as current must match the tree.
-   - Completed plans, phase briefs, and `frozen` research are historical
-     records: exempt from code-evolution updates, with present tense read as
-     past. Do not rephrase historical records to track later code, tooling, or
-     layout changes.
-
----
-
-## 4. Contract Specification & Verification
-
-The authoritative, machine-readable schema definition is defined in [`schema.json`](schema.json) adhering to the [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12/schema) standard.
-
-### 4.1 Schema Definition (`schema.json`)
-
-The schema defines individual sub-schemas for each document category via JSON Pointers:
-- Architecture specifications: `#/$defs/ArchitectureFrontmatter`
-- Architectural decisions (ADRs): `#/$defs/DecisionFrontmatter`
-- Initiatives and plans: `#/$defs/PlanFrontmatter`
-- Phase execution briefs: `#/$defs/PhaseBriefFrontmatter`
-- Chronological research: `#/$defs/ResearchFrontmatter`
-
-Every sub-schema sets `additionalProperties: false`: field sets are closed and
-unknown fields are rejected.
-
-Any automated or agentic modification of documentation must adhere to these definitions.
-
-### 4.2 CI Link Verification (`lychee`)
-
-To prevent documentation rot and ensure valid cross-referencing, [**`lychee`**](https://github.com/lycheeverse/lychee) runs in CI (`.github/workflows/docs-lint.yml`) on every pull request to verify that all relative and external Markdown links resolve without broken links.
+The existing [docs-lint workflow](../.github/workflows/docs-lint.yml) uses
+[lychee](https://github.com/lycheeverse/lychee) to check Markdown links throughout
+the documentation tree and repository/package/consumer entry points. Its
+`docs/**/*.md` glob includes the new audience/purpose directories.

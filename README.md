@@ -16,7 +16,7 @@ For installation, usage examples, SSR, and draft persistence, see the
 | -------------------------------------------------- | ------------------------------------------------------------------------ |
 | [`packages/thread-spool/`](packages/thread-spool/) | The published `@icouldbreathe/thread-spool` library and its source tests |
 | [`apps/consumer/`](apps/consumer/)                 | Private development gallery and public integration tests                 |
-| [`docs/`](docs/)                                   | Architecture, decisions, plans, and research                             |
+| [`docs/`](docs/)                                   | User and development documentation                                    |
 
 The workspace root and consumer app are private. Publish only from
 `packages/thread-spool/`. The consumer uses the library's built public exports
@@ -24,21 +24,12 @@ and stylesheet.
 
 ## Development
 
-Use Node.js 24.15+ within the 24.x release line and the pinned pnpm version.
-
-```bash
-pnpm install --frozen-lockfile
-pnpm dev
-```
-
-`pnpm dev` builds the library, then runs its watcher and the consumer server. Library TypeScript and CSS changes refresh the consumer automatically.
-
-Run `pnpm check` for workspace checks and `pnpm check:package` for package archive
-validation. See [DEVELOPMENT.md](DEVELOPMENT.md) for setup, browser installation,
-focused commands, and the independent archive checks.
+See the [development guide](DEVELOPMENT.md) for prerequisites,
+setup, verified commands, browser installation and task-based navigation.
+The [user documentation](docs/user/README.md) links to consumer installation and usage.
 
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow and
-[the documentation index](docs/README.md) for architecture and current plans.
+[the documentation index](docs/README.md) for user and development documentation.
 Coding agents should also follow [AGENTS.md](AGENTS.md).

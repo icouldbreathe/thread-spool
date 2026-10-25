@@ -1,0 +1,95 @@
+---
+title: Architecture overview
+type: architecture
+---
+
+# Architecture overview
+
+This is the code map for the library, its private consumer, and the host boundary.
+See the [development guide](../../DEVELOPMENT.md) for task routing and
+[CONTRIBUTING.md](../../CONTRIBUTING.md#documentation-authority) for document authority.
+
+## Workspace
+
+| Location | Responsibility |
+| --- | --- |
+| [Root manifest](../../package.json) | Private workspace orchestration |
+| [packages/thread-spool/](../../packages/thread-spool/) | The published library and source tests |
+| [apps/consumer/](../../apps/consumer/README.md) | Private gallery and public integration checks using built exports |
+
+One installable React package contains the source layers below. The host lives
+outside the library; this map does not claim adoption by a particular host.
+[ADR-0009](decisions/0009-consumer-and-archive-verification.md) records the
+workspace and verification responsibilities, and [package delivery](reference/package-delivery.md)
+describes the output.
+
+## Layer responsibilities
+
+Source paths below are relative to `packages/thread-spool/`.
+[ADR-0005](decisions/0005-host-integration-and-layering.md#decision) governs
+these responsibilities and dependency constraints.
+
+| Layer | Owns | Must not import |
+| --- | --- | --- |
+| [src/core/](../../packages/thread-spool/src/core/) | Framework-neutral domain types, validation, defaults, policy and adapter/error contracts | React, DOM APIs or network transport logic |
+| [src/react/client/](../../packages/thread-spool/src/react/client/) | Adapter/session contexts, React Query hooks, pagination, mutations, policy refresh and first-page reply batching | UI components or host-specific integration |
+| [src/react/ui/](../../packages/thread-spool/src/react/ui/) | Components, forms, layout, accessibility and styles | Backend APIs, transport details or React Query internals; consumes client hooks/contexts |
+| [src/adapters/fetch/](../../packages/thread-spool/src/adapters/fetch/) | Optional legacy REST translation, including auth-header callback | React UI internals or host auth-provider APIs |
+
+[ThreadSpool.tsx](../../packages/thread-spool/src/react/ThreadSpool.tsx) assembles
+client providers and presentation, owns page/sort and action state, and selects
+self-contained or externally provided client context.
+[DiscussionView](../../packages/thread-spool/src/react/ui/discussion/DiscussionView.tsx)
+owns the root, heading, collapse and error boundary; query recovery lives in the
+[client reset hook](../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts).
+
+## Presentation dependencies
+
+UI areas are discussion, comments (card and thread subareas), forms, navigation,
+feedback and primitives. Comments use forms, navigation, feedback and primitives;
+forms and discussion use feedback and primitives; navigation and feedback use
+primitives. Primitives use presentation context/types/utils and external UI
+libraries. Comment lists assemble threads, which render cards. Cards may use
+the leaf thread-line drawing module; it does not import card/list components.
+Loading is independent of card/thread components and their CSS.
+
+Area CSS Modules sit beside components; prose has its own card module. Shared
+primitives provide icon controls and visually hidden text. Shared styles hold
+layers, theme, baseline and control transitions. See the
+[styling guide](guides/styling-guide.md) for authoring and the
+[styling reference](reference/styling.md) for supported customization under
+[ADR-0007](decisions/0007-styling-and-customization.md).
+
+## Host boundary
+
+Under [ADR-0005](decisions/0005-host-integration-and-layering.md#decision), the
+host owns runtime integration, authentication providers/tokens, routes,
+redirects and session lifecycle. The framework-neutral `ThreadSpoolAdapter`
+and session props form the seam. React layers contain no Supabase, Astro,
+Nano Stores, host configuration or fixed endpoint integration. The optional
+fetch adapter contains its own legacy endpoint default, outside those layers.
+See [integration](reference/integration.md) for adapter and session behavior.
+
+## Backend authority
+
+[ADR-0003](decisions/0003-viewer-policy-and-authority.md#decision) reserves
+identity validation, ownership, moderation, edit windows, thread rules,
+anonymous submissions and rate limits to the backend. Client checks only
+control UI affordances. [ADR-0002](decisions/0002-comment-domain-and-content.md#decision)
+reserves rendered-content sanitization to the backend. The
+[comment-model reference](reference/comment-model.md) describes content and policy.
+
+## State ownership
+
+Core values are framework-neutral. React Query holds server comments/replies,
+viewer policy, mutation lifecycle and invalidation. Local React state holds
+page/sort, collapse/expansion, active forms, highlights, inputs, validation and
+success messages. The client reply batcher holds its queue and resolver maps.
+No application-global Nano Stores atom provides library state.
+
+[Integration](reference/integration.md#provider-and-section-props) describes
+query-client ownership in both provider modes. [Rendering](reference/rendering.md)
+describes SSR, browser effects, recovery and draft storage. The respective
+rationale is in [ADR-0005](decisions/0005-host-integration-and-layering.md),
+[ADR-0006](decisions/0006-prefetch-and-initial-state.md), and
+[ADR-0010](decisions/0010-draft-persistence.md).

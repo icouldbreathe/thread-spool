@@ -129,7 +129,7 @@ function ThreadSpoolContent({
  *
  * Can be rendered directly with `adapter` and `sessionKey` props (self-contained
  * convenience overload), or within a parent `ThreadSpoolProvider`.
- * See docs/architecture/integration-contract.md and docs/architecture/target-library.md.
+ * See docs/development/reference/integration.md and docs/development/ARCHITECTURE.md.
  */
 export default function ThreadSpool(props: ThreadSpoolProps) {
   const {
