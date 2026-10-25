@@ -1,3 +1,4 @@
+import { threadSpoolKeys } from "../queries";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
 import type { CommentUpdateDraft, CommentView } from "@/core/types";
@@ -38,15 +39,15 @@ export function useEditComment({
       if (parentId) {
         await Promise.all([
           queryClient.invalidateQueries({
-            queryKey: ["replies", discussionId, parentId],
+            queryKey: threadSpoolKeys.replyPage(discussionId, parentId),
           }),
           queryClient.invalidateQueries({
-            queryKey: ["comments", discussionId],
+            queryKey: threadSpoolKeys.comments(discussionId),
           }),
         ]);
       } else {
         await queryClient.invalidateQueries({
-          queryKey: ["comments", discussionId],
+          queryKey: threadSpoolKeys.comments(discussionId),
         });
       }
       if (onSuccess) onSuccess(data);
@@ -75,11 +76,11 @@ export function useEditComment({
       await Promise.all([
         parentId
           ? queryClient.invalidateQueries({
-              queryKey: ["replies", discussionId, parentId],
+              queryKey: threadSpoolKeys.replyPage(discussionId, parentId),
             })
           : Promise.resolve(),
         queryClient.invalidateQueries({
-          queryKey: ["comments", discussionId],
+          queryKey: threadSpoolKeys.comments(discussionId),
         }),
       ]);
       if (onSuccess) onSuccess();

@@ -15,6 +15,7 @@ for overlay appearance, layout and reduced motion. Related decisions are
 
 ## Key source modules
 
+- [Cache definitions](../../../packages/thread-spool/src/react/client/queries.ts): query keys and root/policy options shared by hooks and prefetch.
 - [Prefetch](../../../packages/thread-spool/src/react/client/ssr/prefetchThreadSpool.ts): `ThreadSpoolSSRProps`, `prefetchThreadSpoolQueries` and cache seeds.
 - [Provider](../../../packages/thread-spool/src/react/client/context/ThreadSpoolContext.tsx), [queries](../../../packages/thread-spool/src/react/client/hooks/useCommentsQuery.ts) and [public SSR tests](../../../apps/consumer/tests/package-ssr.mjs): loading and content SSR in both provider modes.
 - [DiscussionView](../../../packages/thread-spool/src/react/ui/discussion/DiscussionView.tsx), [form input](../../../packages/thread-spool/src/react/ui/forms/CommentFormInput.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/CommentInlineReplyForm.tsx), [edit form](../../../packages/thread-spool/src/react/ui/forms/CommentEditForm.tsx): `useId` and accessibility wiring.

@@ -1,3 +1,4 @@
+import { threadSpoolKeys } from "../queries";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
 import { useThreadSpoolConfig } from "../context/ThreadSpoolContext";
@@ -27,15 +28,15 @@ export function useSubmitComment(discussionId: string) {
       if (draft.parentId) {
         await Promise.all([
           queryClient.invalidateQueries({
-            queryKey: ["replies", discussionId, draft.parentId],
+            queryKey: threadSpoolKeys.replyPage(discussionId, draft.parentId),
           }),
           queryClient.invalidateQueries({
-            queryKey: ["comments", discussionId],
+            queryKey: threadSpoolKeys.comments(discussionId),
           }),
         ]);
       } else {
         await queryClient.invalidateQueries({
-          queryKey: ["comments", discussionId],
+          queryKey: threadSpoolKeys.comments(discussionId),
         });
       }
     },

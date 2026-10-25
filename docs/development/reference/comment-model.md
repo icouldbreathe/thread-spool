@@ -19,6 +19,7 @@ choices are [ADR-0002](../decisions/0002-comment-domain-and-content.md),
 - [Expiry hook](../../../packages/thread-spool/src/react/client/hooks/useCommentAffordances.ts): owner timer.
 - [Comment card](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx): identity comparison and display handles.
 - [Content renderer](../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx): sanitized HTML or literal source.
+- [Cache definitions](../../../packages/thread-spool/src/react/client/queries.ts): shared query keys, root/policy query options and comment freshness.
 - [Queries](../../../packages/thread-spool/src/react/client/hooks/useCommentsQuery.ts), [policy query](../../../packages/thread-spool/src/react/client/hooks/useViewerCommentPolicy.ts), [reply batcher](../../../packages/thread-spool/src/react/client/context/ReplyBatcherContext.tsx), [create/delete](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts) and [edit](../../../packages/thread-spool/src/react/client/hooks/useEditComment.ts): caching, batching and mutation refresh.
 
 ## Design boundaries

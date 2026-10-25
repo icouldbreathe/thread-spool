@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { AppError } from "@/core/errors";
+import { COMMENTS_STALE_TIME_MS } from "../queries";
 
 export function QueryProvider({
   children,
@@ -15,7 +16,7 @@ export function QueryProvider({
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 30 * 1000, // 30 seconds
+            staleTime: COMMENTS_STALE_TIME_MS,
             refetchOnWindowFocus: false,
             // Smart retry based on error type
             retry: (failureCount, error) => {

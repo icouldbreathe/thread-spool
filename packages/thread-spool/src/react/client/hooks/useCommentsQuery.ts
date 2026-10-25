@@ -3,6 +3,7 @@ import type { CommentPage, CommentSortBy } from "@/core/types";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
 import { NetworkError } from "@/core/errors";
 import { useReplyBatcher } from "../context/ReplyBatcherContext";
+import { COMMENTS_STALE_TIME_MS, commentPageOptions, threadSpoolKeys } from "../queries";
 
 // Paginated comments (top-level)
 export function usePaginatedComments(
@@ -13,20 +14,8 @@ export function usePaginatedComments(
 ) {
   const adapter = useThreadSpoolAdapter();
 
-  const normalizedSortBy =
-    sortBy === "desc" ? "newest" : sortBy === "asc" ? "oldest" : sortBy;
-
-  return useQuery<CommentPage, Error>({
-    queryKey: ["comments", discussionId, normalizedSortBy, page, limit],
-    queryFn: ({ signal }): Promise<CommentPage> =>
-      adapter.list({
-        discussionId,
-        sortBy: normalizedSortBy,
-        page,
-        limit,
-        signal,
-      }),
-    staleTime: 30000, // Consider data fresh for 30 seconds
+  return useQuery({
+    ...commentPageOptions(adapter, { discussionId, sortBy, page, limit }),
     placeholderData: previousData => previousData, // Keep previous data while loading
     throwOnError: error => error instanceof NetworkError,
   });
@@ -44,7 +33,7 @@ export function useInfiniteReplies(
   const batcher = useReplyBatcher();
 
   return useInfiniteQuery<CommentPage, Error>({
-    queryKey: ["replies", discussionId, parentId],
+    queryKey: threadSpoolKeys.replyPage(discussionId, parentId),
     queryFn: ({ pageParam = 1, signal }): Promise<CommentPage> => {
       const page = typeof pageParam === "number" ? pageParam : 1;
       if (page === 1) {
@@ -78,7 +67,7 @@ export function useInfiniteReplies(
       return nextPage <= lastPage.totalPages ? nextPage : undefined;
     },
     enabled,
-    staleTime: 30000,
+    staleTime: COMMENTS_STALE_TIME_MS,
     gcTime: 0,
     refetchOnMount: true,
     throwOnError: error => error instanceof NetworkError,

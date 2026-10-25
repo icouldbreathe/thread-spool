@@ -51,6 +51,11 @@ describe("comment mutations", () => {
     const adapter = createFakeAdapter({ create: vi.fn().mockResolvedValue(rootComment) });
     const { queryClient, Wrapper } = createWrapper(adapter);
     const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries");
+    queryClient.setQueryData(["comments", "post-1", "newest", 1, 10], { comments: [rootComment] });
+    queryClient.setQueryData(["comments", "post-1", "oldest", 2, 10], { comments: [rootComment] });
+    queryClient.setQueryData(["replies", "post-1", "root-1"], { pages: [] });
+    queryClient.setQueryData(["replies", "post-1", "other-parent"], { pages: [] });
+    queryClient.setQueryData(["comments", "other-post", "newest", 1, 10], { comments: [] });
     const { result } = renderHook(() => useSubmitComment("post-1"), {
       wrapper: Wrapper,
     });
@@ -79,6 +84,10 @@ describe("comment mutations", () => {
     expect(invalidateQueries).toHaveBeenCalledWith({
       queryKey: ["comments", "post-1"],
     });
+    expect(queryClient.getQueryState(["comments", "post-1", "newest", 1, 10])?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(["comments", "post-1", "oldest", 2, 10])?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(["replies", "post-1", "root-1"])?.isInvalidated).toBe(false);
+    expect(queryClient.getQueryState(["comments", "other-post", "newest", 1, 10])?.isInvalidated).toBe(false);
     consoleLog.mockRestore();
   });
 
@@ -130,6 +139,11 @@ describe("comment mutations", () => {
     const adapter = createFakeAdapter({ delete: vi.fn().mockResolvedValue(undefined) });
     const { queryClient, Wrapper } = createWrapper(adapter);
     const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries");
+    queryClient.setQueryData(["comments", "post-1", "newest", 1, 10], { comments: [rootComment] });
+    queryClient.setQueryData(["comments", "post-1", "oldest", 2, 10], { comments: [rootComment] });
+    queryClient.setQueryData(["replies", "post-1", "root-1"], { pages: [] });
+    queryClient.setQueryData(["replies", "post-1", "other-parent"], { pages: [] });
+    queryClient.setQueryData(["comments", "other-post", "newest", 1, 10], { comments: [] });
     const { result } = renderHook(
       () =>
         useEditComment({
@@ -158,5 +172,10 @@ describe("comment mutations", () => {
     expect(invalidateQueries).toHaveBeenCalledWith({
       queryKey: ["comments", "post-1"],
     });
+    expect(queryClient.getQueryState(["comments", "post-1", "newest", 1, 10])?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(["comments", "post-1", "oldest", 2, 10])?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(["replies", "post-1", "root-1"])?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(["replies", "post-1", "other-parent"])?.isInvalidated).toBe(false);
+    expect(queryClient.getQueryState(["comments", "other-post", "newest", 1, 10])?.isInvalidated).toBe(false);
   });
 });

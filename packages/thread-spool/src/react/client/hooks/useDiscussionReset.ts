@@ -1,3 +1,4 @@
+import { threadSpoolKeys } from "../queries";
 import { useQueryClient } from "@tanstack/react-query";
 import { useThreadSpoolSession } from "../context/SessionContext";
 
@@ -14,13 +15,13 @@ export function useDiscussionReset(discussionId: string) {
   const onReset = () => {
     void Promise.all([
       queryClient.refetchQueries({
-        queryKey: ["comments", discussionId],
+        queryKey: threadSpoolKeys.comments(discussionId),
       }),
       queryClient.refetchQueries({
-        queryKey: ["replies", discussionId],
+        queryKey: threadSpoolKeys.replies(discussionId),
       }),
       queryClient.refetchQueries({
-        queryKey: ["viewerPolicy", sessionKey],
+        queryKey: threadSpoolKeys.viewerPolicy(sessionKey),
       }),
     ]);
   };

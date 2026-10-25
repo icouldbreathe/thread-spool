@@ -3,6 +3,8 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { ThreadSpoolAdapterProvider } from "@/react/client/context/ThreadSpoolAdapterContext";
+import { ThreadSpoolProvider } from "@/react/client/context/ThreadSpoolContext";
+import { useViewerCommentPolicy } from "@/react/client/hooks/useViewerCommentPolicy";
 import { ReplyBatcherProvider } from "@/react/client/context/ReplyBatcherContext";
 import {
   useInfiniteReplies,
@@ -23,10 +25,9 @@ function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadS
   };
 }
 
-function createWrapper(adapter: ThreadSpoolAdapter) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
+function createWrapper(adapter: ThreadSpoolAdapter, queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: false } },
+})) {
 
   return function Wrapper({ children }: { children: ReactNode }) {
     return (
@@ -38,6 +39,51 @@ function createWrapper(adapter: ThreadSpoolAdapter) {
 }
 
 describe("usePaginatedComments", () => {
+  it.each([
+    ["asc", "oldest"],
+    ["desc", "newest"],
+  ])("normalizes %s to the existing %s cache key and adapter sort", async (sort, normalized) => {
+    const page = { comments: [rootComment], page: 2, totalPages: 3 };
+    const adapter = createFakeAdapter({ list: vi.fn().mockResolvedValue(page) });
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(() => usePaginatedComments("post-1", sort, 2, 5), {
+      wrapper: createWrapper(adapter, queryClient),
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(queryClient.getQueryData(["comments", "post-1", normalized, 2, 5])).toEqual(page);
+    expect(queryClient.getQueryData(["comments", "post-1", sort, 2, 5])).toBeUndefined();
+    expect(adapter.list).toHaveBeenCalledWith(expect.objectContaining({ sortBy: normalized }));
+  });
+
+  it("selects viewer policy by session key and reuses a fresh anonymous entry", async () => {
+    const anonymous = { identity: null, canModerate: false, editWindowSeconds: 300 };
+    const signedIn = { identity: { provider: "test", id: "viewer" }, canModerate: true, editWindowSeconds: 600 };
+    const adapter = createFakeAdapter({
+      getViewerCommentPolicy: vi.fn().mockResolvedValueOnce(anonymous).mockResolvedValueOnce(signedIn),
+    });
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    let sessionKey: string | null = null;
+    const Wrapper = ({ children }: { children: ReactNode }) => (
+      <ThreadSpoolProvider adapter={adapter} sessionKey={sessionKey} queryClient={queryClient}>
+        {children}
+      </ThreadSpoolProvider>
+    );
+    const { result, rerender } = renderHook(() => useViewerCommentPolicy(), { wrapper: Wrapper });
+    await waitFor(() => expect(result.current.data).toEqual(anonymous));
+    expect(queryClient.getQueryData(["viewerPolicy", null])).toEqual(anonymous);
+
+    sessionKey = "signed-in";
+    rerender();
+    await waitFor(() => expect(result.current.data).toEqual(signedIn));
+    expect(queryClient.getQueryData(["viewerPolicy", "signed-in"])).toEqual(signedIn);
+
+    sessionKey = null;
+    rerender();
+    await waitFor(() => expect(result.current.data).toEqual(anonymous));
+    expect(adapter.getViewerCommentPolicy).toHaveBeenCalledTimes(2);
+  });
+
   it("requests the selected root page from the comment adapter", async () => {
     const adapter = createFakeAdapter({
       list: vi.fn().mockResolvedValue({
