@@ -1,6 +1,7 @@
 ---
 name: Bug report
 about: Report behavior that fails to meet the expected contract.
+title: "[Bug] "
 ---
 
 ## Description

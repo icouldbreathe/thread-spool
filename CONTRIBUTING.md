@@ -35,6 +35,15 @@ Use the relevant checked-in template when opening a discussion, issue or PR:
 | [Tracking issue](.github/ISSUE_TEMPLATE/tracking_issue.md)    | Coordinate a larger agreed change and its delivery tasks.                    |
 | [Pull request](.github/PULL_REQUEST_TEMPLATE.md)              | Explain the change and its verification.                                     |
 
+Prefix issue titles with `[Bug]`, `[Feature]`, `[Task]` or `[Tracking]` to match
+the selected template. Use `[Tracking]` for a larger goal that coordinates several
+tasks; use `[Task]` for a specific piece of implementation or maintenance work.
+The issue templates prefill these prefixes in the web UI. Include the prefix
+when creating through CLI or API as well.
+
+Link relevant ADRs without repeating their status in the issue; the decision
+record owns that information.
+
 When creating through CLI or API, read the relevant template and apply its
 structure explicitly. Verify the submitted content regardless of creation method.
 
