@@ -36,6 +36,14 @@ these responsibilities and dependency constraints.
 | [src/react/ui/](../../packages/thread-spool/src/react/ui/) | Components, forms, layout, accessibility and styles | Backend APIs, transport details or React Query internals; consumes client hooks/contexts |
 | [src/adapters/fetch/](../../packages/thread-spool/src/adapters/fetch/) | Optional legacy REST translation, including auth-header callback | React UI internals or host auth-provider APIs |
 
+The existing library lint command enforces static import restrictions between
+these layers, including type imports and re-exports. Client code cannot import
+the `ThreadSpool` assembly; client, UI and fetch modules cannot import through
+the package entry point. Core also rejects direct browser and transport globals.
+These checks cover the source's alias and relative path conventions, not full
+dependency resolution, dynamic imports, `require` calls, or aliased/`globalThis`
+access to browser globals.
+
 [ThreadSpool.tsx](../../packages/thread-spool/src/react/ThreadSpool.tsx) assembles
 client providers and presentation, owns page/sort and action state, and selects
 self-contained or externally provided client context.

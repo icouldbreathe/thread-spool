@@ -19,4 +19,29 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    files: ['packages/thread-spool/src/core/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: ['react', 'react/*', 'react-dom', 'react-dom/*', '@/react/**', '**/react/**', '@/adapters/**', '**/adapters/**', '@tanstack/react-query', '@tanstack/react-query/*'] }],
+      'no-restricted-globals': ['error', 'window', 'document', 'localStorage', 'sessionStorage', 'fetch', 'XMLHttpRequest', 'WebSocket'],
+    },
+  },
+  {
+    files: ['packages/thread-spool/src/react/client/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: ['@/react/ui/**', '**/ui/**', '**/ThreadSpool', '**/ThreadSpool.*', '@/adapters/**', '**/adapters/**', '@/index', '@/index.*', '**/../index', '**/../index.*'] }],
+    },
+  },
+  {
+    files: ['packages/thread-spool/src/react/ui/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: ['@tanstack/react-query', '@tanstack/react-query/*', '@/adapters/**', '**/adapters/**', '@/index', '@/index.*', '**/../index', '**/../index.*'] }],
+    },
+  },
+  {
+    files: ['packages/thread-spool/src/adapters/fetch/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: ['@/react/**', '**/react/**', '@/index', '@/index.*', '**/../index', '**/../index.*'] }],
+    },
+  },
 ])
