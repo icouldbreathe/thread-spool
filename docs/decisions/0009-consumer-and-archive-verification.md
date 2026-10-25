@@ -33,7 +33,9 @@ The consumer imports built public root/stylesheet exports, with no source
 aliases or fallback. It owns interactive development and public integration
 checks: bundler/NodeNext types, loading/seeded SSR, fixture adapter behavior,
 production build and browser interactions. Library tests may inspect private
-modules. Live backend integration remains the planned example's responsibility.
+modules. Live backend integration is verified in the original host,
+`davidcio-me`, consuming the standalone package through built public exports;
+a separate reference example is optional.
 
 Reuse the consumer's checked-in configuration/tests in two contexts: ordinary
 workspace consumption and installation of the actual packed archive outside

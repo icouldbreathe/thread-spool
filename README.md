@@ -16,7 +16,7 @@ For installation, usage examples, SSR, and draft persistence, see the
 | -------------------------------------------------- | ------------------------------------------------------------------------ |
 | [`packages/thread-spool/`](packages/thread-spool/) | The published `@icouldbreathe/thread-spool` library and its source tests |
 | [`apps/consumer/`](apps/consumer/)                 | Private development gallery and public integration tests                 |
-| [`docs/`](docs/)                                   | Architecture, decisions, plans, and research                             |
+| [`docs/`](docs/)                                   | Maintained architecture and decisions                                    |
 
 The workspace root and consumer app are private. Publish only from
 `packages/thread-spool/`. The consumer uses the library's built public exports
