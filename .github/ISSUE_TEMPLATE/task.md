@@ -1,6 +1,7 @@
 ---
 name: Task
 about: Track concrete implementation, integration or maintenance work.
+title: "[Task] "
 ---
 
 ## Summary

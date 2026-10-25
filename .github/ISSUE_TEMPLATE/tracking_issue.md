@@ -1,6 +1,7 @@
 ---
 name: Tracking issue
 about: Coordinate a larger agreed change.
+title: "[Tracking] "
 ---
 
 ## Summary
@@ -21,4 +22,4 @@ Link substantial design discussions instead of reproducing them here.
 
 ## References
 
-Link the governing proposal when needed, and ADRs/contracts. Record each governing ADR's status at issue creation.
+Link the governing proposal when needed, and relevant ADRs and reference documents. Keep ADR status in the decision record itself.
