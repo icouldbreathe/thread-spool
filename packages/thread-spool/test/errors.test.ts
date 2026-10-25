@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   AuthError,
   ValidationError,
-  handleHttpError,
 } from "@/core/errors";
+import { handleHttpError } from "@/adapters/fetch/httpErrors";
 
 describe("expected HTTP errors", () => {
   it("maps authentication failures to a non-retryable AuthError", () => {
+    expect.assertions(3);
     try {
       handleHttpError(401, { error: "Unauthorized" });
     } catch (error) {
@@ -19,6 +20,7 @@ describe("expected HTTP errors", () => {
   });
 
   it("maps client failures to a non-retryable ValidationError", () => {
+    expect.assertions(2);
     try {
       handleHttpError(422, { error: "Invalid input" });
     } catch (error) {

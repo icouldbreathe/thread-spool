@@ -18,7 +18,7 @@ records the host boundary.
 - [Session context](../../../packages/thread-spool/src/react/client/context/SessionContext.tsx) and [policy query](../../../packages/thread-spool/src/react/client/hooks/useViewerCommentPolicy.ts): session-key scoping.
 - [Form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx), [form input](../../../packages/thread-spool/src/react/ui/forms/CommentFormInput.tsx) and [input hook](../../../packages/thread-spool/src/react/client/hooks/useCommentInput.ts): authentication UI and validation.
 - [Legacy adapter](../../../packages/thread-spool/src/adapters/fetch/createLegacyThreadSpoolAdapter.ts): REST translation and fixed policy.
-- [Errors](../../../packages/thread-spool/src/core/errors.ts) and [exports](../../../packages/thread-spool/src/index.ts): internal errors and public export surface.
+- [Errors](../../../packages/thread-spool/src/core/errors.ts), [HTTP error translation](../../../packages/thread-spool/src/adapters/fetch/httpErrors.ts) and [exports](../../../packages/thread-spool/src/index.ts): internal errors and public export surface.
 
 ## Thread Spool Adapter
 

@@ -10,7 +10,8 @@ import type {
   CommentAuthor,
   ViewerCommentPolicy,
 } from "@/core/types";
-import { handleHttpError, ApiError, NetworkError } from "@/core/errors";
+import { ApiError, NetworkError } from "@/core/errors";
+import { handleHttpError } from "./httpErrors";
 
 const handleFetchError = (error: Error): never => {
   // Don't transform AbortErrors - let them bubble up to be handled by the caller
