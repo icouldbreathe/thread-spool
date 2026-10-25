@@ -80,10 +80,10 @@ preserving observable behavior, not just the state type.
 
 ## Evidence and follow-up
 
-- [Shipped content SSR contract](../architecture/target-library.md#content-ssr)
-- [Existing prefetch implementation](../../packages/thread-spool/src/react/client/ssr/prefetchThreadSpool.ts)
+- [Shipped content SSR contract](../reference/rendering.md#content-ssr)
+- [Existing prefetch implementation](../../../packages/thread-spool/src/react/client/ssr/prefetchThreadSpool.ts)
 - [Original prefetch rationale](https://github.com/icouldbreathe/thread-spool/blob/cd68e8f831b8e4cbaeac8157f07d55dd8dd0731f/docs/plans/package-extraction/phase-05-ssr-browser-service-hardening.md#implementation-decisions)
-- [Existing public SSR checks](../../apps/consumer/tests/package-ssr.mjs)
+- [Existing public SSR checks](../../../apps/consumer/tests/package-ssr.mjs)
 - [Dependency transition](0008-package-delivery.md)
 
 Implementation must follow a scoped proposal/task in the contribution workflow and coordinated

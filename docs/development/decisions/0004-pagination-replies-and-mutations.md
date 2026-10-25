@@ -19,7 +19,7 @@ mutation consistency decisions without changing them.
 [ADR-0002](0002-comment-domain-and-content.md) and
 [ADR-0003](0003-viewer-policy-and-authority.md) replace its other areas. The
 full behavior is specified in the living
-[model contract](../architecture/comment-model.md#pagination).
+[model contract](../reference/comment-model.md#pagination).
 
 ## Context
 
@@ -62,6 +62,6 @@ transport routes such as legacy `parent_ids` stay inside adapters.
 ## Evidence
 
 - [Original pagination, mutation and batching rationale](0001-comment-model-v2.md#pagination)
-- [Read and mutation integration contract](../architecture/integration-contract.md#thread-spool-adapter)
-- [Query implementation](../../packages/thread-spool/src/react/client/hooks/useCommentsQuery.ts)
-- [Reply batcher](../../packages/thread-spool/src/react/client/context/ReplyBatcherContext.tsx)
+- [Read and mutation integration contract](../reference/integration.md#thread-spool-adapter)
+- [Query implementation](../../../packages/thread-spool/src/react/client/hooks/useCommentsQuery.ts)
+- [Reply batcher](../../../packages/thread-spool/src/react/client/context/ReplyBatcherContext.tsx)

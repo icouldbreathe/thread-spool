@@ -71,6 +71,6 @@ replace behavior tests; each gate must still exercise its stated contract.
 
 - [Workspace decisions](https://github.com/icouldbreathe/thread-spool/blob/cd68e8f831b8e4cbaeac8157f07d55dd8dd0731f/docs/plans/workspace-consumer/plan.md#decisions)
 - [Verification simplification](https://github.com/icouldbreathe/thread-spool/blob/cd68e8f831b8e4cbaeac8157f07d55dd8dd0731f/docs/plans/workspace-consumer/plan.md#verification-simplification-follow-up)
-- [Current commands](../../DEVELOPMENT.md#package-verification)
-- [Consumer guide](../../apps/consumer/README.md)
-- [CI jobs](../../.github/workflows/check.yml)
+- [Current commands](../README.md#package-verification)
+- [Consumer guide](../../../apps/consumer/README.md)
+- [CI jobs](../../../.github/workflows/check.yml)

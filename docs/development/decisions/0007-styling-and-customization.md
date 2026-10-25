@@ -67,7 +67,7 @@ portal scope and a complete stylesheet becomes a release responsibility.
 
 ## Evidence and related decisions
 
-- [Styling contract](../architecture/target-library.md#styling-contract)
+- [Styling contract](../reference/styling.md)
 - [Completed styling migration](https://github.com/icouldbreathe/thread-spool/blob/cd68e8f831b8e4cbaeac8157f07d55dd8dd0731f/docs/plans/package-extraction/phase-06-styling-contract-migration.md)
 - [Private UI organization](https://github.com/icouldbreathe/thread-spool/blob/cd68e8f831b8e4cbaeac8157f07d55dd8dd0731f/docs/plans/ui-area-organization/plan.md)
 - [Content and sanitization authority](0002-comment-domain-and-content.md)

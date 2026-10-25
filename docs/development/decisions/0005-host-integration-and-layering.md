@@ -60,8 +60,8 @@ adapter and owning authentication integration.
 
 ## Evidence and related decisions
 
-- [Current layer responsibilities](../architecture/target-library.md#layer-responsibilities)
-- [Host integration contract](../architecture/integration-contract.md)
+- [Current layer responsibilities](../architecture.md#layer-responsibilities)
+- [Host integration contract](../reference/integration.md)
 - [Completed host extraction](https://github.com/icouldbreathe/thread-spool/blob/cd68e8f831b8e4cbaeac8157f07d55dd8dd0731f/docs/plans/package-extraction/phase-03-host-integration-extraction.md)
 - [Workspace package boundaries](https://github.com/icouldbreathe/thread-spool/blob/cd68e8f831b8e4cbaeac8157f07d55dd8dd0731f/docs/plans/workspace-consumer/plan.md#decisions)
 - [Framework-neutral prefetch decision](0006-prefetch-and-initial-state.md)

@@ -18,7 +18,7 @@ replaces [ADR-0001](0001-comment-model-v2.md)'s policy and authorization
 decisions without changing them. [ADR-0002](0002-comment-domain-and-content.md)
 and [ADR-0004](0004-pagination-replies-and-mutations.md) replace its other areas.
 The full policy contract is in the living
-[model specification](../architecture/comment-model.md#viewer-policy-and-affordances).
+[model specification](../reference/comment-model.md#viewer-policy-and-affordances).
 
 ## Context
 
@@ -61,6 +61,6 @@ scheduling and handling authoritative server rejections after optimistic UI hint
 ## Evidence
 
 - [Original policy decision](0001-comment-model-v2.md#viewer-policy-and-affordances)
-- [Policy calculation](../../packages/thread-spool/src/core/policy.ts)
-- [Affordance expiry handling](../../packages/thread-spool/src/react/client/hooks/useCommentAffordances.ts)
-- [Session integration](../architecture/integration-contract.md#provider-and-section-props)
+- [Policy calculation](../../../packages/thread-spool/src/core/policy.ts)
+- [Affordance expiry handling](../../../packages/thread-spool/src/react/client/hooks/useCommentAffordances.ts)
+- [Session integration](../reference/integration.md#provider-and-section-props)

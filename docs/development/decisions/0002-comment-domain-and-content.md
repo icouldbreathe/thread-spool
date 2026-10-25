@@ -18,7 +18,7 @@ decisions on persisted comments, composition input, public author identity and
 content representation. [ADR-0003](0003-viewer-policy-and-authority.md) replaces
 its policy decisions; [ADR-0004](0004-pagination-replies-and-mutations.md)
 replaces its read/mutation decisions. The complete interfaces and behavior are
-specified in the living [model contract](../architecture/comment-model.md).
+specified in the living [model contract](../reference/comment-model.md).
 
 ## Context
 
@@ -69,12 +69,12 @@ make persistence, composition and shared caching unambiguous.
 
 The domain stays independent of React, any future Svelte client, backend DTOs,
 and caching implementations. Concrete interfaces are implemented in core types
-and specified in the living [model contract](../architecture/comment-model.md).
+and specified in the living [model contract](../reference/comment-model.md).
 Changes to these model choices require a new decision.
 
 ## Evidence
 
 - [Original model and rationale](0001-comment-model-v2.md)
-- [Current domain types](../../packages/thread-spool/src/core/types/index.ts)
-- [Content rendering](../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx)
-- [Integration contract](../architecture/integration-contract.md)
+- [Current domain types](../../../packages/thread-spool/src/core/types/index.ts)
+- [Content rendering](../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx)
+- [Integration contract](../reference/integration.md)

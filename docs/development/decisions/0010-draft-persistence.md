@@ -50,5 +50,5 @@ storage. Revisit the public seam when a real host needs a different mechanism.
 ## Evidence
 
 - [Original alternatives and rationale](https://github.com/icouldbreathe/thread-spool/blob/cd68e8f831b8e4cbaeac8157f07d55dd8dd0731f/docs/plans/package-extraction/phase-05-ssr-browser-service-hardening.md#implementation-decisions)
-- [Current configuration](../architecture/target-library.md#configuration)
-- [Internal storage helper](../../packages/thread-spool/src/react/client/drafts.ts)
+- [Current configuration](../reference/integration.md#configuration)
+- [Internal storage helper](../../../packages/thread-spool/src/react/client/drafts.ts)
