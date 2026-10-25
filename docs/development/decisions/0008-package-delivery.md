@@ -12,10 +12,8 @@ superseded_by: null
 
 ## Status and scope
 
-Approved on 2026-10-24 as a retrospective record of delivery choices, with the React Query
-dependency transition explicitly delegated to
-[ADR-0006](0006-prefetch-and-initial-state.md). That transition is unimplemented;
-the current manifest still declares React Query as a peer.
+Approved on 2026-10-24. The React Query interface and internal-dependency choice
+is governed by [ADR-0006](0006-prefetch-and-initial-state.md).
 
 ## Context
 
@@ -38,12 +36,11 @@ from built JavaScript, preserve stylesheet side effects and include all export
 targets in the archive. Importing/rendering the ESM entry during SSR requires
 neither browser globals nor a CSS loader.
 
-React and React DOM, including runtime subpaths, are external peers so the
-React implementation uses the host runtime. React Query is currently an
-external peer because the public interface accepts its client; ADR-0006
-requires a follow-up removing that public integration and making it an ordinary internal
-dependency. Do not describe that transition as shipped or freeze the old peer
-classification as a permanent requirement.
+Keep React and React DOM, including runtime subpaths, as external peers so the
+React implementation uses the host runtime. Under ADR-0006, keep React Query
+as an ordinary internal React-client dependency without public QueryClient
+integration. A public cache-client interface would couple hosts and public
+types to that cache library; its peer classification is not a permanent requirement.
 
 Keep Floating UI and the error boundary as ordinary implementation dependencies.
 Keep Devtools consumer-owned and development-only, outside published library
@@ -64,12 +61,12 @@ ESM contract. Bundling React risks a separate runtime. Rewriting declarations
 after emission adds maintenance and opportunities for invalid output.
 
 ESM-only narrows consumer compatibility deliberately. Integrated JS/declaration
-generation reduces repair work; the current tsdown tool and its exact versions
-remain replaceable if another build satisfies this delivery contract.
+generation reduces repair work; the build tool and its exact versions remain
+replaceable if another build satisfies these delivery constraints.
 
 ## Evidence
 
-- [Current package delivery contract](../reference/package-delivery.md)
+- [Package-delivery reference](../reference/package-delivery.md)
 - [Migration choices and alternatives](https://github.com/icouldbreathe/thread-spool/blob/cd68e8f831b8e4cbaeac8157f07d55dd8dd0731f/docs/plans/tsdown-migration/plan.md#agreed-decisions)
 - [Manifest](../../../packages/thread-spool/package.json)
 - [Build configuration](../../../packages/thread-spool/tsdown.config.ts)

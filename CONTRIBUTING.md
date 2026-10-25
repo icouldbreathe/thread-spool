@@ -4,7 +4,11 @@ Thank you for contributing to Thread Spool! This guide outlines the development 
 
 ## Development Setup
 
-For local prerequisites, dependency installation, and verified build, test, and lint commands, see [DEVELOPMENT.md](DEVELOPMENT.md).
+For local prerequisites, dependency installation, and verified build, test, and lint commands, see [development guide](DEVELOPMENT.md).
+
+Library source and unit tests live in `packages/thread-spool/`; the private
+development app and public integration tests live in `apps/consumer/`. Each
+project declares its own dependencies. Publish only from `packages/thread-spool/`.
 
 ## Contribution Workflow
 
@@ -12,26 +16,27 @@ For local prerequisites, dependency installation, and verified build, test, and 
 2. **Explore when needed.** Use Discussions for open questions, research, alternatives and design proposals. A discussion need not result in implementation. Record an agreed direction before treating it as a project commitment.
 3. **Track intended work.** Use an issue for agreed scope, acceptance criteria, unresolved questions and progress. Summarize the agreed outcome and link the proposal for rationale. Update the issue body when agreed scope changes. For larger work, link implementation issues that can be delivered independently.
 4. **Choose your working process.** Use the planning tools and temporary notes that help you work. The project does not prescribe their location, format, commit history or permanent retention. Routine session notes, generated execution plans and research dumps are not repository documentation by default.
-5. **Deliver focused changes.** Link the relevant work, run the applicable checks from DEVELOPMENT.md, and update maintained documentation when behavior or contracts change.
-6. **Leave useful outcomes.** Record consequential decisions in ADRs, resulting contracts in architecture docs, verification in checks, and unfinished work in issues. Working notes may be discarded after useful outcomes are preserved; their history is optional.
+5. **Deliver focused changes.** Link the relevant work, run the applicable checks from the development guide, and update maintained documentation when behavior or contracts change.
+6. **Leave useful outcomes.** Record consequential decisions in ADRs, current structure and behavior in architecture/reference, verification in checks, and unfinished work in issues. Working notes may be discarded after useful outcomes are preserved; their history is optional.
 
 For small, self-contained improvements, including typo fixes, a focused PR is enough; no preliminary issue or discussion is required. Use [Ideas](https://github.com/icouldbreathe/thread-spool/discussions/categories/ideas) for exploration and [General](https://github.com/icouldbreathe/thread-spool/discussions/categories/general) for design proposals. A discussion's presence or reactions alone do not signify approval. An issue's existence does not mean its proposal is approved.
 
-## Working with shared context
+## Discussion, issue and PR templates
 
-Keep an open issue's scope and acceptance criteria readable without reconstructing a discussion. Link a discussion when it contains relevant rationale or unresolved questions; the issue body supplies the work scope. Read the issue first, then referenced discussion material when needed. Record governing ADRs and use reachable references to the documents.
+Use the relevant checked-in template when opening a discussion, issue or PR:
 
-Use the relevant checked-in issue or PR template when composing through the UI, CLI or API, and verify the resulting content. When agreed work scope changes, update the open issue and notify the active contributor through the supported session or PR channel; an issue comment alone may not reach a running agent.
+| Template                                                      | When to use it                                                               |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| [Ideas discussion](.github/DISCUSSION_TEMPLATE/ideas.yml)     | Explore a problem, opportunity or open question.                             |
+| [General discussion](.github/DISCUSSION_TEMPLATE/general.yml) | Propose a concrete direction and examine alternatives and tradeoffs.         |
+| [Bug report](.github/ISSUE_TEMPLATE/bug_report.md)            | Report unexpected behavior with reproduction steps and environment details.  |
+| [Feature request](.github/ISSUE_TEMPLATE/feature_request.md)  | Describe a capability, its use case and possible alternatives.               |
+| [Task](.github/ISSUE_TEMPLATE/task.md)                        | Define concrete implementation or maintenance scope and acceptance criteria. |
+| [Tracking issue](.github/ISSUE_TEMPLATE/tracking_issue.md)    | Coordinate a larger agreed change and its delivery tasks.                    |
+| [Pull request](.github/PULL_REQUEST_TEMPLATE.md)              | Explain the change and its verification.                                     |
 
-A closing comment states what was delivered against the criteria, including anything dropped or changed. Closed issue bodies are dated snapshots and are not edited to track later ADR changes. Approved ADRs remain authoritative for subsequent work; no issue-synchronization process is introduced.
-
-A supplied brief is a task artifact written by the human or delegating agent from the issue. It contains scope, acceptance criteria, applicable ADRs/contracts with their recorded status, and known gaps or unresolved questions. Identify the source issue and when it was read. The brief can be supplied in a task prompt, attachment or other accessible artifact; no repository path or extra schema is required. Supply it before a run when remote issue access is unavailable. Continue independent work and report any missing decision that prevents the remaining task.
-
-The same shared artifacts, architectural authority, verification and acceptance rules apply to human contributors, interactive agent-assisted work and unattended agents. Contributors choose execution tools, temporary notes and their storage. The human running an agent delegates its scope and permitted actions; unattended execution does not itself authorize architectural approval, merging or publication.
-
-Library source and unit tests live in `packages/thread-spool/`; the private
-development app and public integration tests live in `apps/consumer/`. Each
-project declares its own dependencies. Publish only from `packages/thread-spool/`.
+When creating through CLI or API, read the relevant template and apply its
+structure explicitly. Verify the submitted content regardless of creation method.
 
 ## Coding Standards
 
@@ -42,11 +47,30 @@ project declares its own dependencies. Publish only from `packages/thread-spool/
 
 ## Documentation Authority
 
-Approved ADRs govern architectural decisions. Architecture documents describe maintained contracts and boundaries consistent with those decisions. Issues, discussions and PRs coordinate proposals and work; they do not independently override approved contracts.
+Decisions record what was decided, the rationale and constraints. Architecture
+and reference describe the current implementation; guides explain how to work
+with it. Delivery is tracked in issues and PRs. An unimplemented decision is a
+normal delivery gap and requires no special action: do not rewrite the decision
+to match code or change behavior merely to close a documentation gap. A proposed
+change that violates an approved decision's constraints requires a new or
+superseding approved decision first.
 
-A proposed architectural change must identify affected ADRs or contracts and obtain maintainer agreement before implementation. A contradiction between an approved ADR and shipped behavior is a red alert: stop and escalate to the maintainer. Never resolve it on your own initiative; corrections to approved decision records are made or authorized by the maintainer only.
+When architecture or reference disagrees with current behavior, source wins and
+the document is corrected. Source-backed descriptive corrections do not authorize
+changing an approved decision's constraints. If core imports a React UI module
+despite ADR-0005's dependency rule, that is a code defect to track, not permission
+to rewrite the architecture to allow it. Preserve the boundary and identify any
+observed exception as a defect. Decision-record changes remain separate from
+implementation work; editorial corrections to approved records require maintainer
+authorization.
 
-CONTRIBUTING.md owns contribution workflow. DEVELOPMENT.md owns setup and verified commands. Do not duplicate those instructions in temporary working context.
+[Architecture](docs/development/ARCHITECTURE.md) maps responsibilities;
+[reference](docs/development/reference/) describes interfaces/behavior;
+[guides](docs/development/guides/) explain procedures;
+[decisions](docs/development/decisions/README.md) preserve choices and rationale.
+[Schema lifecycle rules](docs/schema.md#lifecycle-rules) govern record maintenance.
+CONTRIBUTING.md owns workflow; the [DEVELOPMENT.md](DEVELOPMENT.md)
+owns setup and commands. Temporary working notes need not duplicate them.
 
 ## Pull Request Checklist
 
@@ -55,6 +79,7 @@ Before submitting a pull request, ensure your branch satisfies the following:
 - [ ] Link the relevant issue or proposal when applicable, and identify affected ADRs and architecture contracts.
 - [ ] List all verification commands executed and report their exact outcomes.
 - [ ] Verify that new changes introduce no regressions or new lint errors.
-- [ ] Include documentation updates for any externally visible or architectural changes.
-- [ ] Ensure records in `docs/architecture/` and `docs/decisions/` follow the frontmatter schema in [`docs/schema.md`](docs/schema.md) and contain valid relative links.
+- [ ] **Check relevant decisions:** an unimplemented decision needs no special action; **a change that violates an approved decision’s constraints requires a new or superseding approved decision first.**
+- [ ] When changing implemented behavior, update affected architecture or reference in the same PR. When renaming/removing source files, update their documentation links, including Key source modules, in the same PR.
+- [ ] Architecture/reference/guide/decision records in `docs/development/` follow [docs/schema.json](docs/schema.json) and have valid links; navigation-only READMEs are exempt.
 - [ ] Confirm adherence to coding standards (no secrets, unchecked types, or unapproved API shims).

@@ -13,7 +13,7 @@ superseded_by: null
 
 ## Status and scope
 
-Approved on 2026-10-24 as a retrospective record of existing behavior. This
+Approved on 2026-10-24. This
 replaces [ADR-0001](0001-comment-model-v2.md)'s policy and authorization
 decisions without changing them. [ADR-0002](0002-comment-domain-and-content.md)
 and [ADR-0004](0004-pagination-replies-and-mutations.md) replace its other areas.
@@ -39,7 +39,7 @@ creation time. Moderators may edit/delete; authenticated owners may do so
 within the edit window. Missing/loading policy produces no affordances. The UI
 must refresh at the next relevant expiry so controls disappear without an
 unrelated render. Display handles use the public identity id, so adapters should
-supply a human-readable id under the current contract.
+supply a human-readable id.
 
 These computations only control visible UI. The backend revalidates identity,
 ownership, moderation, edit windows, thread state, anonymous submissions and

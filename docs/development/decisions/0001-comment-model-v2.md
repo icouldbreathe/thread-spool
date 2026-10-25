@@ -19,16 +19,15 @@ Superseded on 2026-10-24 with maintainer approval by
 [ADR-0002](0002-comment-domain-and-content.md) (domain and content),
 [ADR-0003](0003-viewer-policy-and-authority.md) (viewer policy), and
 [ADR-0004](0004-pagination-replies-and-mutations.md). The complete definitions
-and behavioral specification now live in the
-[comment model contract](../reference/comment-model.md).
+and behavioral reference is maintained separately in the
+[comment model reference](../reference/comment-model.md).
 
-The original record below is preserved as historical rationale. Its statements
-of approval and current behavior describe the original decision, not a separate
-current authority. Existing historical links and section anchors remain valid.
+The original record below preserves the superseded choice, rationale and
+examples. Its model is historical decision content, not the current reference.
 
 ## Status
 
-Approved v2 model contract. It supersedes v1 and removes per-comment viewer
+The v2 choice replaces v1 per-comment viewer
 and author-role data in favor of a session-scoped viewer policy and
 host-supplied discussion-author identity. Permission affordances are computed
 client-side from public data plus this policy; the API remains authoritative
@@ -37,9 +36,9 @@ this contract.
 
 ## Authority
 
-This decision defines the v2 persisted, view, draft, policy, pagination, and
-reply-batching model. Architecture and roadmap documents implement this
-decision but do not alter its model boundaries.
+This superseded decision records the v2 persisted, view, draft, policy,
+pagination and reply-batching choices. Its approved successors govern those
+areas; descriptive documentation does not alter the decision boundaries.
 
 ## Design boundaries
 
@@ -184,8 +183,8 @@ to host authentication/form state or an adapter-specific submission request.
 The backend derives authenticated author identity from the verified session
 and does not trust author identity supplied by a client request.
 
-There is no `CommentDraft` alias. This package is pre-release with no
-external consumers; the split names are used directly throughout the library.
+Use separate create/update draft names without a compatibility `CommentDraft`
+alias; the pre-release model needs no downstream compatibility shim.
 
 ## Display model
 
@@ -329,8 +328,7 @@ and determine whether another page exists. Pages are scoped to the ordered
 query that produced them, including parent comment and sort order.
 
 Pagination is a transport concern rather than a core comment-model concern.
-This contract deliberately retains page-number pagination because the current
-comment UI supports arbitrary page navigation.
+Retain page-number pagination to preserve arbitrary page navigation.
 The server may introduce a distinct cursor-based endpoint later if measured
 scale or query-performance requirements justify a corresponding UX change.
 
@@ -343,7 +341,7 @@ must remain React-only and must not make persisted `Comment` fields optional.
 
 ## Reply batching
 
-The existing reply batcher remains a client-layer performance capability. When
+Keep first-page reply batching in the client layer as a performance capability. When
 multiple root threads request their first reply page within its batching
 window, it combines their parent IDs into one bulk read. This prevents an N+1
 request pattern when several reply threads load together.
@@ -356,9 +354,9 @@ model.
 
 ## Legacy compatibility
 
-The current `/api/comments` snake_case payload is translated by an adapter at
-the transport boundary before data enters React Query or React components.
-The adapter maps `total_replies` to `directReplyCount`.
+Translate legacy `/api/comments` snake_case payloads at the adapter boundary
+before values enter client caches or presentation. Map `total_replies` to
+`directReplyCount`.
 
 The legacy payload cannot fully produce v2 data: it lacks stable public
 per-author identity, rendered/source MIME types, and `ViewerCommentPolicy`.

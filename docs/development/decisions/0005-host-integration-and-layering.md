@@ -12,8 +12,8 @@ superseded_by: null
 
 ## Status and scope
 
-Approved on 2026-10-24 as a retrospective record of the extraction's integration and dependency
-choices. It does not split the published package or introduce another framework.
+Approved on 2026-10-24. This records integration and dependency choices without
+requiring a package split or another framework implementation.
 
 ## Context
 
@@ -40,7 +40,7 @@ Query directly. Presentation customization types remain in the UI layer.
 
 Publish one React package for the first release. Source separation permits
 later client/UI reuse but does not require separately published core, adapter,
-client and UI packages today.
+client and UI packages for the first release.
 
 Core contracts and backend adapters are reusable by another framework. React
 hooks, contexts and UI are framework-specific implementations, not a universal
@@ -53,14 +53,14 @@ new framework implementation or universal state engine.
 
 Retaining host imports makes extraction shallow and restricts integrations.
 Publishing every layer immediately adds dependency/release coordination before
-a consumer needs it. A universal client now would require speculative lifecycle
+a consumer needs it. A universal client would require speculative lifecycle
 abstractions. Explicit internal seams preserve reuse and locality while keeping
 the initial distribution small; hosts pay the concrete cost of implementing an
 adapter and owning authentication integration.
 
 ## Evidence and related decisions
 
-- [Current layer responsibilities](../architecture.md#layer-responsibilities)
+- [Layer map](../ARCHITECTURE.md#layer-responsibilities)
 - [Host integration contract](../reference/integration.md)
 - [Completed host extraction](https://github.com/icouldbreathe/thread-spool/blob/cd68e8f831b8e4cbaeac8157f07d55dd8dd0731f/docs/plans/package-extraction/phase-03-host-integration-extraction.md)
 - [Workspace package boundaries](https://github.com/icouldbreathe/thread-spool/blob/cd68e8f831b8e4cbaeac8157f07d55dd8dd0731f/docs/plans/workspace-consumer/plan.md#decisions)

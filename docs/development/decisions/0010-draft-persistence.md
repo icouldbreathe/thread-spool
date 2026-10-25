@@ -12,8 +12,8 @@ superseded_by: null
 
 ## Status and scope
 
-Approved on 2026-10-24 as a retrospective record of existing browser persistence behavior. This
-concerns saving unfinished form input, not the submission draft domain types
+Approved on 2026-10-24. This concerns saving unfinished form input, not the
+submission draft domain types
 defined by [ADR-0002](0002-comment-domain-and-content.md).
 
 ## Context
@@ -50,5 +50,5 @@ storage. Revisit the public seam when a real host needs a different mechanism.
 ## Evidence
 
 - [Original alternatives and rationale](https://github.com/icouldbreathe/thread-spool/blob/cd68e8f831b8e4cbaeac8157f07d55dd8dd0731f/docs/plans/package-extraction/phase-05-ssr-browser-service-hardening.md#implementation-decisions)
-- [Current configuration](../reference/integration.md#configuration)
+- [Configuration reference](../reference/integration.md#configuration)
 - [Internal storage helper](../../../packages/thread-spool/src/react/client/drafts.ts)

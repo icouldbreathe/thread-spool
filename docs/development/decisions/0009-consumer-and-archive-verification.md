@@ -12,8 +12,8 @@ superseded_by: null
 
 ## Status and scope
 
-Approved on 2026-10-24 as a retrospective record of workspace topology and verification ownership.
-This does not require a particular task runner or permanently fix command names.
+Approved on 2026-10-24. This records workspace topology and verification
+ownership without requiring a particular task runner or permanent command names.
 
 ## Context
 
@@ -71,6 +71,6 @@ replace behavior tests; each gate must still exercise its stated contract.
 
 - [Workspace decisions](https://github.com/icouldbreathe/thread-spool/blob/cd68e8f831b8e4cbaeac8157f07d55dd8dd0731f/docs/plans/workspace-consumer/plan.md#decisions)
 - [Verification simplification](https://github.com/icouldbreathe/thread-spool/blob/cd68e8f831b8e4cbaeac8157f07d55dd8dd0731f/docs/plans/workspace-consumer/plan.md#verification-simplification-follow-up)
-- [Current commands](../README.md#package-verification)
+- [Verification commands](../../../DEVELOPMENT.md#package-verification)
 - [Consumer guide](../../../apps/consumer/README.md)
 - [CI jobs](../../../.github/workflows/check.yml)

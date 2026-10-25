@@ -12,9 +12,8 @@ superseded_by: null
 
 ## Status and scope
 
-Approved on 2026-10-24 as a retrospective record of the delivered styling contract. Exact private
-folder organization, generated class names and CSS processing tools are outside
-this decision.
+Approved on 2026-10-24. Private folder organization, generated class names and
+CSS processing tools are outside this decision.
 
 ## Context
 
@@ -67,7 +66,7 @@ portal scope and a complete stylesheet becomes a release responsibility.
 
 ## Evidence and related decisions
 
-- [Styling contract](../reference/styling.md)
+- [Styling reference](../reference/styling.md)
 - [Completed styling migration](https://github.com/icouldbreathe/thread-spool/blob/cd68e8f831b8e4cbaeac8157f07d55dd8dd0731f/docs/plans/package-extraction/phase-06-styling-contract-migration.md)
 - [Private UI organization](https://github.com/icouldbreathe/thread-spool/blob/cd68e8f831b8e4cbaeac8157f07d55dd8dd0731f/docs/plans/ui-area-organization/plan.md)
 - [Content and sanitization authority](0002-comment-domain-and-content.md)

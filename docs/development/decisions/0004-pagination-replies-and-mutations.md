@@ -13,7 +13,7 @@ superseded_by: null
 
 ## Status and scope
 
-Approved on 2026-10-24 as a retrospective record of existing behavior. This
+Approved on 2026-10-24. This
 replaces [ADR-0001](0001-comment-model-v2.md)'s read shape, reply batching and
 mutation consistency decisions without changing them.
 [ADR-0002](0002-comment-domain-and-content.md) and
@@ -34,7 +34,7 @@ Model migration needs canonical persisted values without temporary list rows.
   including parent and sort. Pagination belongs to the read contract rather
   than the persisted comment entity.
 - Retain numbered pagination because arbitrary page navigation is part of the
-  current interface. Introduce a distinct cursor endpoint only when measured
+  numbered-navigation interface. Introduce a distinct cursor endpoint only when measured
   scale/performance needs justify a corresponding interaction change.
 - Batch simultaneous first-reply-page requests in the client layer to avoid
   N+1 reads. The adapter bulk operation returns a page for every requested

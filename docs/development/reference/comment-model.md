@@ -1,39 +1,36 @@
 ---
-title: Comment model and behavior contract
-type: architecture
-status: current
-updated: "2026-10-24"
+title: Comment model and behavior
+type: reference
 ---
 
-# Comment model and behavior contract
+# Comment model and behavior
 
-## Authority and scope
+This reference describes comment values, viewer policy, pagination and mutation behavior.
+[Integration](integration.md) covers transport and provider inputs. The governing
+choices are [ADR-0002](../decisions/0002-comment-domain-and-content.md),
+[ADR-0003](../decisions/0003-viewer-policy-and-authority.md) and
+[ADR-0004](../decisions/0004-pagination-replies-and-mutations.md).
 
-This living specification preserves the full model definitions and behavioral
-contract originally established by ADR-0001. Its governing scoped decisions are
-[ADR-0002: domain and content](../decisions/0002-comment-domain-and-content.md),
-[ADR-0003: viewer policy](../decisions/0003-viewer-policy-and-authority.md), and
-[ADR-0004: pagination, replies and mutations](../decisions/0004-pagination-replies-and-mutations.md).
-The [integration contract](integration-contract.md) defines adapter/provider
-interfaces; the [library architecture](target-library.md) defines source layers,
-SSR, styling and delivery.
+## Key source modules
 
-Composition uses the explicit create/update draft types below; references to
-composition drafts do not introduce a public `CommentDraft` alias. The examples
-express structural contracts; helper type aliases do not imply additional root
-exports. Keep this specification consistent with approved scoped decisions and
-the implemented core types.
+- [Core types](../../../packages/thread-spool/src/core/types/index.ts): model, draft, page and policy definitions.
+- [Public exports](../../../packages/thread-spool/src/index.ts): root type exports. Helper shapes shown below are structural definitions, not extra root exports; `CommentAuthorIdentity`, `CommentBodyRepresentation`, `CommentMimeType`, `CommentDraftAuthor` and `CommentAffordances` are internal types.
+- [Policy calculation](../../../packages/thread-spool/src/core/policy.ts): internal `getCommentAffordances`.
+- [Expiry hook](../../../packages/thread-spool/src/react/client/hooks/useCommentAffordances.ts): owner timer.
+- [Comment card](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx): identity comparison and display handles.
+- [Content renderer](../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx): sanitized HTML or literal source.
+- [Queries](../../../packages/thread-spool/src/react/client/hooks/useCommentsQuery.ts), [policy query](../../../packages/thread-spool/src/react/client/hooks/useViewerCommentPolicy.ts), [reply batcher](../../../packages/thread-spool/src/react/client/context/ReplyBatcherContext.tsx), [create/delete](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts) and [edit](../../../packages/thread-spool/src/react/client/hooks/useEditComment.ts): caching, batching and mutation refresh.
 
 ## Design boundaries
 
 - `Comment` is the persisted, stable, cacheable domain entity.
-- `CommentDraft` is unpersisted composition input. It never masquerades as a
-  persisted comment.
+- `CommentCreateDraft` and `CommentUpdateDraft` are unpersisted composition
+  input. They never masquerade as persisted comments.
 - `CommentView` is a `Comment` plus public, viewer-independent discussion
   facts only. It is safe to cache and share across viewers.
-- Viewer identity, moderation capability, and the edit window are fetched
-  once per session as `ViewerCommentPolicy`, not embedded per comment.
-  Logging in or out refetches this policy only; it does not refetch comments.
+- Viewer identity, moderation capability and the edit window are cached by
+  session key as `ViewerCommentPolicy`, separately from comments. Changing
+  session keys selects policy for that key; comment query keys are viewer-independent.
 - Per-comment edit and delete affordances are computed client-side from the
   policy, public author identity, and timestamps. The API re-validates every
   mutation; client affordances only determine which controls are shown.
@@ -75,12 +72,10 @@ export type CommentAuthor =
     };
 
 export interface CommentAuthorIdentity {
-  provider: IdentityProvider;
+  provider: string;
   id: string;
   profileUrl?: string;
 }
-
-export type IdentityProvider = "github" | (string & {});
 
 export interface CommentBody {
   source: CommentBodyRepresentation;
@@ -167,8 +162,7 @@ to host authentication/form state or an adapter-specific submission request.
 The backend derives authenticated author identity from the verified session
 and does not trust author identity supplied by a client request.
 
-There is no `CommentDraft` alias. This package is pre-release with no
-external consumers; the split names are used directly throughout the library.
+There is no `CommentDraft` alias; create and update use the separate types above.
 
 ## Display model
 
@@ -191,7 +185,7 @@ comment use `Comment` directly rather than fabricating a reply count.
 ```ts
 export interface ViewerCommentPolicy {
   /** Null when the viewer is unauthenticated. */
-  identity: { provider: IdentityProvider; id: string } | null;
+  identity: { provider: string; id: string } | null;
 
   /** Server-provided global moderation capability. */
   canModerate: boolean;
@@ -205,7 +199,8 @@ export interface CommentAffordances {
   canDelete: boolean;
 }
 
-export function getCommentAffordances(
+// Internal core helper; not a package root export.
+function getCommentAffordances(
   comment: Comment,
   policy: ViewerCommentPolicy | undefined,
   now: Date = new Date()
@@ -232,9 +227,17 @@ export function getCommentAffordances(
 }
 ```
 
-`ViewerCommentPolicy` is fetched once per session. Authentication changes
-invalidate and refetch this object only. Policy changes outside an
-authentication change follow the host's session-policy refresh strategy.
+`ViewerCommentPolicy` uses the query key `["viewerPolicy", sessionKey]` and
+`policyCacheTimeMs` as its stale time (default five minutes). Changing the key
+selects another policy cache entry; it does not explicitly invalidate the old
+entry. Returning to a still-fresh key can reuse its cached policy. A stale entry
+can refetch within the same session under the QueryClient's query lifecycle.
+The package-owned client disables refetch on window focus; host-supplied clients
+can have different defaults.
+
+The host must change `sessionKey` when authentication or capabilities change,
+using a new key when fresh policy is required. Comment queries do not include
+that key, so selecting session policy does not itself refetch comments.
 
 Affordances are optimistic UI only. Mutation endpoints independently
 re-validate ownership, edit window, moderation status, and thread state. A
@@ -243,10 +246,9 @@ cannot authorize a mutation. Reply is not gated by this check; a locked or
 otherwise unavailable thread is handled by cache invalidation and the
 mutation endpoint's rejection.
 
-Because edit windows expire while a comment page can remain open, the UI must
-schedule a rerender at the next relevant expiry (or otherwise refresh its
-notion of `now`). It must not wait for an unrelated render to remove an
-expired affordance.
+The client hook schedules a rerender at the next positive owner expiry when
+the policy has a nonzero edit window and the viewer is not a moderator. This
+uses a browser timer; scheduling for unusually long windows is not guaranteed.
 
 A missing viewer policy yields no affordances (`canEdit` and `canDelete` are
 false) while policy loads; a policy parameter is optional by design. The
@@ -258,7 +260,7 @@ supplies the provider login).
 
 ```ts
 export interface DiscussionAuthorIdentity {
-  provider: IdentityProvider;
+  provider: string;
   id: string;
 }
 ```
@@ -312,17 +314,16 @@ and determine whether another page exists. Pages are scoped to the ordered
 query that produced them, including parent comment and sort order.
 
 Pagination is a transport concern rather than a core comment-model concern.
-This contract deliberately retains page-number pagination because the current
-comment UI supports arbitrary page navigation.
-The server may introduce a distinct cursor-based endpoint later if measured
-scale or query-performance requirements justify a corresponding UX change.
+The UI uses numbered root-page navigation and incremental reply loading. It
+displays roots and one level of replies; reply cards do not recursively render
+children. The nullable `parentId` data shape itself does not impose that UI limit.
+See [thread assembly](../../../packages/thread-spool/src/react/ui/comments/thread/CommentThread.tsx)
+and [reply cards](../../../packages/thread-spool/src/react/ui/comments/thread/CommentReplies.tsx).
 
-## Deferred interaction optimizations
+## Mutations
 
-V2 mutations invalidate and refetch the affected comment and reply queries
-rather than inserting optimistic list rows. This keeps the initial migration
-focused on the stable persisted and view models. A later optimistic UI design
-must remain React-only and must not make persisted `Comment` fields optional.
+Mutations invalidate and refetch affected comment and reply queries rather than
+inserting optimistic list rows. Create/update return canonical server values.
 
 ## Reply batching
 
@@ -333,19 +334,4 @@ request pattern when several reply threads load together.
 
 The bulk operation returns a first `CommentPage` for every requested parent
 ID, including empty pages. It is limited to first pages; later pages use the
-normal single-parent reply request. The adapter may translate the operation to
-a legacy `parent_ids` request, but that route detail is not part of the public
-model.
-
-## Legacy compatibility
-
-The current `/api/comments` snake_case payload is translated by an adapter at
-the transport boundary before data enters React Query or React components.
-The adapter maps `total_replies` to `directReplyCount`.
-
-The legacy payload cannot fully produce v2 data: it lacks stable public
-per-author identity, rendered/source MIME types, and `ViewerCommentPolicy`.
-The legacy `is_author` field has no v2 equivalent; discussion-author status is
-computed only from a
-host-supplied `DiscussionAuthorIdentity`. The adapter is temporary
-compatibility infrastructure and must not define the public library model.
+normal single-parent reply request. Transport translation is described in [integration](integration.md#adapter-boundary).

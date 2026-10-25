@@ -67,14 +67,13 @@ lifecycles and viewer-specific data. Optional persisted fields on drafts would
 hide invalid states. The separate types require explicit adapter mapping but
 make persistence, composition and shared caching unambiguous.
 
-The domain stays independent of React, any future Svelte client, backend DTOs,
-and caching implementations. Concrete interfaces are implemented in core types
-and specified in the living [model contract](../reference/comment-model.md).
-Changes to these model choices require a new decision.
+Keep the domain independent of React, other framework clients, backend DTOs
+and caching implementations. Changes to these model choices require a new
+decision; the [model reference](../reference/comment-model.md) describes concrete interfaces.
 
 ## Evidence
 
 - [Original model and rationale](0001-comment-model-v2.md)
-- [Current domain types](../../../packages/thread-spool/src/core/types/index.ts)
+- [Domain types](../../../packages/thread-spool/src/core/types/index.ts)
 - [Content rendering](../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx)
 - [Integration contract](../reference/integration.md)
