@@ -10,7 +10,7 @@ import InlineReplyForm from "../../forms/CommentInlineReplyForm";
 import SlideExpand from "../../primitives/SlideExpand";
 import { useCommentActions } from "../../../client/context/CommentActionContext";
 import { useViewerCommentPolicy } from "../../../client/hooks/useViewerCommentPolicy";
-import { useEditComment } from "../../../client/hooks/useEditComment";
+import { useCommentMutations } from "../../../client/hooks/useCommentMutations";
 
 import { ParentThreadLine } from "../thread/ThreadLines";
 import { COMMENT_LAYOUT } from "../../utils/layout";
@@ -67,7 +67,7 @@ function CommentCard({
   const { data: policy } = useViewerCommentPolicy();
   const { canEdit, canDelete } = useCommentAffordances(comment, policy);
 
-  const { deleteComment, isDeleteLoading } = useEditComment({
+  const { deleteComment, isDeleteLoading } = useCommentMutations({
     commentId: comment.id,
     discussionId,
     parentId: comment.parentId || undefined,

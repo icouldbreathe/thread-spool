@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { ThreadSpoolProvider } from "@/react/client/context/ThreadSpoolContext";
-import { useEditComment } from "@/react/client/hooks/useEditComment";
+import { useCommentMutations } from "@/react/client/hooks/useCommentMutations";
 import { useSubmitComment } from "@/react/client/hooks/useSubmitComment";
 import type { CommentCreateDraft, ThreadSpoolAdapter } from "@/core/types";
 import { rootComment } from "./fixtures/comments";
@@ -146,7 +146,7 @@ describe("comment mutations", () => {
     queryClient.setQueryData(["comments", "other-post", "newest", 1, 10], { comments: [] });
     const { result } = renderHook(
       () =>
-        useEditComment({
+        useCommentMutations({
           commentId: "reply-1",
           discussionId: "post-1",
           parentId: "root-1",

@@ -9,7 +9,7 @@ import {
   AppError,
 } from "@/core/errors";
 
-export interface UseEditCommentOptions {
+export interface UseCommentMutationsOptions {
   commentId: string;
   discussionId?: string;
   parentId?: string;
@@ -17,19 +17,19 @@ export interface UseEditCommentOptions {
   onError?: (msg: string) => void;
 }
 
-export type EditCommentVariables = CommentUpdateDraft | { draft: CommentUpdateDraft };
+export type CommentMutationVariables = CommentUpdateDraft | { draft: CommentUpdateDraft };
 
-export function useEditComment({
+export function useCommentMutations({
   commentId,
   discussionId = "",
   parentId,
   onSuccess,
   onError,
-}: UseEditCommentOptions) {
+}: UseCommentMutationsOptions) {
   const adapter = useThreadSpoolAdapter();
   const queryClient = useQueryClient();
 
-  const editMutation = useMutation<CommentView, Error, EditCommentVariables>({
+  const editMutation = useMutation<CommentView, Error, CommentMutationVariables>({
     mutationFn: variables => {
       const draft = "draft" in variables ? variables.draft : variables;
       return adapter.update({ commentId, draft });

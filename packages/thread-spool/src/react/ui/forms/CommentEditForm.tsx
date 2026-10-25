@@ -1,7 +1,7 @@
 import styles from "./forms.module.css";
 import { memo, useEffect, useRef, useId } from "react";
 import { useCommentInput } from "../../client/hooks/useCommentInput";
-import { useEditComment } from "../../client/hooks/useEditComment";
+import { useCommentMutations } from "../../client/hooks/useCommentMutations";
 import type { Comment, CommentUpdateDraft } from "@/core/types";
 import { useCommentActions } from "../../client/context/CommentActionContext";
 import { StatusMessage } from "../feedback/StatusMessage";
@@ -36,7 +36,7 @@ function CommentEdit({ comment, setIsEditing }: Props) {
 
   const { discussionId } = useCommentActions();
 
-  const { loading, editComment } = useEditComment({
+  const { loading, editComment } = useCommentMutations({
     commentId: comment.id,
     discussionId,
     parentId: comment.parentId || undefined,
