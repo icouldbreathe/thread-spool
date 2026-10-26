@@ -124,7 +124,7 @@ function CommentCard({
           />
         </SlideExpand>
 
-        <ErrorMessage error={deleteError} variant="inline" />
+        <ErrorMessage message={deleteError} variant="inline" />
         <CommentCardFooter
           comment={comment}
           isReplying={isReplying}

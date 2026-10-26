@@ -3,7 +3,8 @@ import type { CommentPage, CommentSortBy } from "@/core/types";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
 import { useEffect } from "react";
 import { useReplyBatcher } from "../context/ReplyBatcherContext";
-import { COMMENTS_STALE_TIME_MS, commentPageOptions, threadSpoolKeys } from "../queries";
+import { useThreadSpoolConfig } from "../context/ThreadSpoolContext";
+import { commentPageOptions, threadSpoolKeys } from "../queries";
 
 // Paginated comments (top-level)
 export function usePaginatedComments(
@@ -13,9 +14,10 @@ export function usePaginatedComments(
   limit = 10
 ) {
   const adapter = useThreadSpoolAdapter();
+  const { commentsStaleTimeMs } = useThreadSpoolConfig();
 
   const query = useQuery({
-    ...commentPageOptions(adapter, { discussionId, sortBy, page, limit }),
+    ...commentPageOptions(adapter, { discussionId, sortBy, page, limit }, commentsStaleTimeMs),
     placeholderData: previousData => previousData, // Keep previous data while loading
     throwOnError: false,
   });
@@ -36,6 +38,7 @@ export function useInfiniteReplies(
   totalReplies?: number
 ) {
   const adapter = useThreadSpoolAdapter();
+  const { commentsStaleTimeMs } = useThreadSpoolConfig();
   const batcher = useReplyBatcher();
 
   const query = useInfiniteQuery<CommentPage, unknown>({
@@ -73,7 +76,7 @@ export function useInfiniteReplies(
       return nextPage <= lastPage.totalPages ? nextPage : undefined;
     },
     enabled,
-    staleTime: COMMENTS_STALE_TIME_MS,
+    staleTime: commentsStaleTimeMs,
     gcTime: 0,
     refetchOnMount: true,
     throwOnError: false,

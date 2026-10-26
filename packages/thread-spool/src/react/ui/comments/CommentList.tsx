@@ -47,7 +47,7 @@ function CommentList({
   }, [totalPages, onTotalPagesChange]);
 
   if (isError) {
-    return <ErrorMessage error={getErrorMessage(error, "Something went wrong while loading comments. Please try again.")} retry={refetch} />;
+    return <ErrorMessage message={getErrorMessage(error, "Something went wrong while loading comments. Please try again.")} retry={refetch} />;
   }
 
   const showLoadingSkeleton =

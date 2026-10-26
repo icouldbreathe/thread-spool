@@ -46,9 +46,10 @@ export async function prefetchThreadSpoolQueries(
   queryClient: QueryClient,
   { adapter, discussionId, sessionKey, config }: ThreadSpoolSSRProps
 ): Promise<void> {
-  const { commentsPerPage, repliesPerPage, policyCacheTimeMs } = {
+  const { commentsPerPage, repliesPerPage, commentsStaleTimeMs, policyCacheTimeMs } = {
     ...THREAD_SPOOL_DEFAULTS,
     ...config,
+    commentsStaleTimeMs: config?.commentsStaleTimeMs ?? THREAD_SPOOL_DEFAULTS.commentsStaleTimeMs,
   };
 
   // Root page one: same key/option shape as the first usePaginatedComments
@@ -58,7 +59,7 @@ export async function prefetchThreadSpoolQueries(
     sortBy: "newest",
     page: 1,
     limit: commentsPerPage,
-  }));
+  }, commentsStaleTimeMs));
 
   // Viewer policy: same key/option shape as useViewerCommentPolicy.
   // `sessionKey` is optional on the props bag; ThreadSpoolProvider defaults

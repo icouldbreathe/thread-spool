@@ -19,6 +19,9 @@ export interface ThreadSpoolConfig {
   /** The MIME type for drafts created by the UI. */
   inputMimeType?: CommentMimeType;
 
+  /** How long comment and reply data stays fresh, in ms. Default is 30 seconds; does not enable polling. */
+  commentsStaleTimeMs?: number;
+
   /** How long (in ms) to cache the viewer policy before refetching. Default is 5 minutes. */
   policyCacheTimeMs?: number;
 

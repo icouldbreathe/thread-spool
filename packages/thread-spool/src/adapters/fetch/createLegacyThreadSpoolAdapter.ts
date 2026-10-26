@@ -22,7 +22,6 @@ interface LegacyComment {
   updated_at?: string;
   display_name: string;
   avatar_url?: string;
-  is_author: boolean;
   user_name?: string;
   total_replies?: number;
   authenticated?: string;
@@ -33,11 +32,11 @@ interface LegacyBaseResponse {
 }
 
 interface LegacyCommentResponse extends LegacyBaseResponse {
-  comment?: LegacyComment;
+  comment: LegacyComment;
 }
 
 interface LegacyCommentsResponse extends LegacyBaseResponse {
-  comments?: LegacyComment[];
+  comments: LegacyComment[];
   total_pages?: number; total?: number;
 }
 
@@ -54,14 +53,12 @@ function isLegacyBaseResponse(data: unknown): data is LegacyBaseResponse {
 function isLegacyComment(data: unknown): data is LegacyComment {
   if (typeof data !== "object" || data === null) return false;
   const comment = data as Record<string, unknown>;
-  const requiredFields: Array<keyof LegacyComment> = [
-    "id",
-    "content_markdown",
-    "content_html",
-    "created_at",
-    "display_name",
-  ];
-  return requiredFields.every(field => field in comment);
+  const requiredStrings = ["id", "content_markdown", "content_html", "created_at", "display_name"];
+  const optionalStrings = ["updated_at", "avatar_url", "user_name", "authenticated"];
+  return requiredStrings.every(field => typeof comment[field] === "string") &&
+    optionalStrings.every(field => comment[field] === undefined || typeof comment[field] === "string") &&
+    (comment.parent_id === undefined || comment.parent_id === null || typeof comment.parent_id === "string") &&
+    isOptionalCount(comment.total_replies);
 }
 
 function isLegacyCommentResponse(
@@ -69,11 +66,7 @@ function isLegacyCommentResponse(
 ): data is LegacyCommentResponse {
   if (!isLegacyBaseResponse(data)) return false;
   const response = data as Record<string, unknown>;
-  return (
-    !("comment" in response) ||
-    response.comment === undefined ||
-    isLegacyComment(response.comment)
-  );
+  return isLegacyComment(response.comment);
 }
 
 function isLegacyCommentsResponse(
@@ -81,13 +74,13 @@ function isLegacyCommentsResponse(
 ): data is LegacyCommentsResponse {
   if (!isLegacyBaseResponse(data)) return false;
   const response = data as Record<string, unknown>;
-  if ("comments" in response) {
-    return (
-      Array.isArray(response.comments) &&
-      response.comments.every(isLegacyComment)
-    );
-  }
-  return true;
+  return Array.isArray(response.comments) &&
+    response.comments.every(isLegacyComment) &&
+    isOptionalCount(response.total_pages) && isOptionalCount(response.total);
+}
+
+function isOptionalCount(value: unknown): boolean {
+  return value === undefined || (typeof value === "number" && Number.isInteger(value) && value >= 0);
 }
 
 function toCommentView(comment: LegacyComment): CommentView {
@@ -142,30 +135,25 @@ export function createLegacyThreadSpoolAdapter(
 ): ThreadSpoolAdapter {
   const endpoint = options.endpoint ?? COMMENTS_ENDPOINT;
 
-  async function request<T>(
+  async function request(
     method: "GET" | "POST" | "PUT" | "DELETE",
     input: { url: string; body?: unknown; signal?: AbortSignal }
-  ): Promise<T> {
+  ): Promise<unknown> {
     const authHeaders = (await options.getAuthHeaders?.()) ?? {};
 
-    // Validate construction separately: fetch also uses TypeError for invalid
-    // URLs/headers, which are integration errors rather than service failures.
-    // The base validates relative route syntax without changing fetch's URL.
-    const url = new URL(input.url, "https://thread-spool.invalid");
-    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
+    // Construction errors must remain outside connectivity classification.
+    // Native Request resolves relative URLs only where the runtime supports it.
+    const httpRequest = new Request(input.url, {
+      method,
+      headers: { ...DEFAULT_HEADERS, ...authHeaders },
+      ...(input.body !== undefined ? { body: JSON.stringify(input.body) } : {}),
+      signal: input.signal,
+    });
+    if (!["http:", "https:"].includes(new URL(httpRequest.url).protocol)) {
       throw new Error("Invalid legacy adapter request URL");
     }
-    const headers = { ...DEFAULT_HEADERS, ...authHeaders };
-    new Headers(headers);
 
-    const response = await fetch(input.url, {
-      method,
-      headers,
-      ...(input.body !== undefined
-        ? { body: JSON.stringify(input.body) }
-        : {}),
-      signal: input.signal,
-    }).catch((error: unknown) => {
+    const response = await fetch(httpRequest).catch((error: unknown) => {
       if (input.signal?.aborted) throw error;
       // Native fetch connectivity failures use TypeError; request construction
       // was validated above, outside this network-error mapping.
@@ -176,7 +164,7 @@ export function createLegacyThreadSpoolAdapter(
     });
 
     if (response.status === 204) {
-      return {} as T;
+      return {};
     }
 
     const contentType = response.headers.get("content-type");
@@ -206,7 +194,7 @@ export function createLegacyThreadSpoolAdapter(
       handleHttpError(response.status, data);
     }
 
-    return data as T;
+    return data;
   }
 
   function toCommentPage(data: unknown): CommentPage {
@@ -214,7 +202,7 @@ export function createLegacyThreadSpoolAdapter(
       throw new Error("Invalid response format");
     }
     return {
-      comments: data.comments?.map(toCommentView) ?? [],
+      comments: data.comments.map(toCommentView),
       totalPages: data.total_pages || data.total || 1,
       page: 1, // Legacy pagination did not return current page
     };
@@ -245,7 +233,7 @@ export function createLegacyThreadSpoolAdapter(
       });
       if (parentId) queryParams.set("parent_id", parentId);
 
-      const data = await request<LegacyCommentsResponse>("GET", {
+      const data = await request("GET", {
         url: `${endpoint}?${queryParams}`,
         signal,
       });
@@ -270,7 +258,7 @@ export function createLegacyThreadSpoolAdapter(
         limit: String(limit),
       });
 
-      const data = await request<LegacyCommentsResponse>("GET", {
+      const data = await request("GET", {
         url: `${endpoint}?${queryParams}`,
         signal,
       });
@@ -296,7 +284,7 @@ export function createLegacyThreadSpoolAdapter(
       draft,
       signal,
     }: ThreadSpoolAdapterCreateInput): Promise<CommentView> {
-      const data = await request<LegacyCommentResponse>("POST", {
+      const data = await request("POST", {
         url: endpoint,
         body: {
           post_slug: discussionId,
@@ -307,7 +295,7 @@ export function createLegacyThreadSpoolAdapter(
         signal,
       });
 
-      if (!isLegacyCommentResponse(data) || !data.comment) {
+      if (!isLegacyCommentResponse(data)) {
         throw new Error("Invalid API response format");
       }
       return toCommentView(data.comment);
@@ -318,20 +306,20 @@ export function createLegacyThreadSpoolAdapter(
       draft,
       signal,
     }: ThreadSpoolAdapterUpdateInput): Promise<CommentView> {
-      const data = await request<LegacyCommentResponse>("PUT", {
+      const data = await request("PUT", {
         url: endpoint,
         body: { id: commentId, content_markdown: draft.body.source.value.trim() },
         signal,
       });
 
-      if (!isLegacyCommentResponse(data) || !data.comment) {
+      if (!isLegacyCommentResponse(data)) {
         throw new Error("Invalid API response format");
       }
       return toCommentView(data.comment);
     },
 
     async delete({ commentId, signal }: ThreadSpoolAdapterDeleteInput): Promise<void> {
-      await request<LegacyBaseResponse>("DELETE", {
+      await request("DELETE", {
         url: endpoint,
         body: { id: commentId },
         signal,

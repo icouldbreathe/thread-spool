@@ -1,8 +1,7 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { ThreadSpoolAdapterProvider } from "@/react/client/context/ThreadSpoolAdapterContext";
 import { ThreadSpoolProvider } from "@/react/client/context/ThreadSpoolContext";
 import { useViewerCommentPolicy } from "@/react/client/hooks/useViewerCommentPolicy";
 import { ReplyBatcherProvider } from "@/react/client/context/ReplyBatcherContext";
@@ -31,9 +30,9 @@ function createWrapper(adapter: ThreadSpoolAdapter, queryClient = new QueryClien
 
   return function Wrapper({ children }: { children: ReactNode }) {
     return (
-      <QueryClientProvider client={queryClient}>
-        <ThreadSpoolAdapterProvider adapter={adapter}>{children}</ThreadSpoolAdapterProvider>
-      </QueryClientProvider>
+      <ThreadSpoolProvider adapter={adapter} sessionKey={null} queryClient={queryClient}>
+        {children}
+      </ThreadSpoolProvider>
     );
   };
 }
@@ -136,13 +135,9 @@ describe("usePaginatedComments", () => {
         defaultOptions: { queries: { retry: false } },
       });
       const Wrapper = ({ children }: { children: ReactNode }) => (
-        <QueryClientProvider client={queryClient}>
-          <ThreadSpoolAdapterProvider adapter={adapter}>
-            <ReplyBatcherProvider discussionId="post-1">
-              {children}
-            </ReplyBatcherProvider>
-          </ThreadSpoolAdapterProvider>
-        </QueryClientProvider>
+        <ThreadSpoolProvider adapter={adapter} sessionKey={null} queryClient={queryClient}>
+          <ReplyBatcherProvider discussionId="post-1">{children}</ReplyBatcherProvider>
+        </ThreadSpoolProvider>
       );
 
       const { result } = renderHook(
@@ -209,7 +204,7 @@ it("keeps reply errors local under a host throwOnError default", async () => {
   const adapter = createFakeAdapter({ listFirstRepliesBatch: vi.fn().mockRejectedValue(error) });
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, throwOnError: true } } });
   const { result } = renderHook(() => useInfiniteReplies("post-1", "root-1", true), {
-    wrapper: ({ children }) => <QueryClientProvider client={queryClient}><ThreadSpoolAdapterProvider adapter={adapter}><ReplyBatcherProvider discussionId="post-1">{children}</ReplyBatcherProvider></ThreadSpoolAdapterProvider></QueryClientProvider>,
+    wrapper: ({ children }) => <ThreadSpoolProvider adapter={adapter} sessionKey={null} queryClient={queryClient}><ReplyBatcherProvider discussionId="post-1">{children}</ReplyBatcherProvider></ThreadSpoolProvider>,
   });
   await waitFor(() => expect(result.current.isError).toBe(true));
   expect(result.current.error).toBe(error);
@@ -240,4 +235,56 @@ it("lets TanStack cancel its signal without reporting a request failure", async 
   await waitFor(() => expect(result.current.fetchStatus).toBe("idle"));
   expect(result.current.isError).toBe(false);
   expect(report).not.toHaveBeenCalled();
+});
+
+it("keeps policy lookup failures local under host throwOnError and logs their cause", async () => {
+  const error = new Error("private policy detail");
+  const report = vi.spyOn(console, "error").mockImplementation(() => {});
+  const adapter = createFakeAdapter({ getViewerCommentPolicy: vi.fn().mockRejectedValue(error) });
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, throwOnError: true } } });
+  const { result } = renderHook(() => useViewerCommentPolicy(), {
+    wrapper: ({ children }) => <ThreadSpoolProvider adapter={adapter} sessionKey={null} queryClient={queryClient}>{children}</ThreadSpoolProvider>,
+  });
+  await waitFor(() => expect(result.current.isError).toBe(true));
+  expect(result.current.data).toBeUndefined();
+  expect(report).toHaveBeenCalledWith("Failed to load viewer policy:", error);
+});
+
+describe("configured comment freshness", () => {
+  it.each([
+    [undefined, 20_000, false],
+    [undefined, 45_000, true],
+    [60_000, 45_000, false],
+    [0, 0, true],
+  ])("applies stale time %s to roots and replies aged %i ms", async (staleTime, age, refetch) => {
+    const rootPage = { comments: [rootComment], page: 1, totalPages: 1 };
+    const replyPage = { comments: [replyOne], page: 1, totalPages: 1 };
+    const adapter = createFakeAdapter({
+      list: vi.fn().mockResolvedValue(rootPage),
+      listFirstRepliesBatch: vi.fn().mockResolvedValue({ "root-1": replyPage }),
+    });
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 123_000 } } });
+    const updatedAt = Date.now() - age;
+    queryClient.setQueryData(["comments", "post-1", "newest", 1, 10], rootPage, { updatedAt });
+    queryClient.setQueryData(["replies", "post-1", "root-1"], { pages: [replyPage], pageParams: [1] }, { updatedAt });
+    const { result } = renderHook(() => {
+      const roots = usePaginatedComments("post-1", "newest", 1);
+      const replies = useInfiniteReplies("post-1", "root-1", true);
+      return { rootsFetching: roots.isFetching, repliesFetching: replies.isFetching };
+    }, {
+      wrapper: ({ children }) => (
+        <ThreadSpoolProvider adapter={adapter} sessionKey={null} queryClient={queryClient}
+          config={{ allowAnonymous: true, commentsStaleTimeMs: staleTime }}>
+          <ReplyBatcherProvider discussionId="post-1">{children}</ReplyBatcherProvider>
+        </ThreadSpoolProvider>
+      ),
+    });
+    await waitFor(() => {
+      expect(result.current.rootsFetching).toBe(false);
+      expect(result.current.repliesFetching).toBe(false);
+    });
+    expect(adapter.list).toHaveBeenCalledTimes(refetch ? 1 : 0);
+    expect(adapter.listFirstRepliesBatch).toHaveBeenCalledTimes(refetch ? 1 : 0);
+    expect(queryClient.getDefaultOptions().queries?.staleTime).toBe(123_000);
+  });
 });

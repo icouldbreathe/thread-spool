@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
 import { useThreadSpoolSession } from "../context/SessionContext";
@@ -9,5 +10,14 @@ export function useViewerCommentPolicy() {
   const { sessionKey } = useThreadSpoolSession();
   const { policyCacheTimeMs } = useThreadSpoolConfig();
 
-  return useQuery(viewerPolicyOptions(adapter, sessionKey, policyCacheTimeMs));
+  const query = useQuery({
+    ...viewerPolicyOptions(adapter, sessionKey, policyCacheTimeMs),
+    throwOnError: false,
+  });
+  const { error, isError, errorUpdatedAt } = query;
+  useEffect(() => {
+    if (!isError) return;
+    console.error("Failed to load viewer policy:", error);
+  }, [error, isError, errorUpdatedAt]);
+  return query;
 }

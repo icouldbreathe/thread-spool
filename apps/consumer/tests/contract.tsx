@@ -6,6 +6,7 @@ import type {
   ThreadSpoolClassNames,
   ThreadSpoolComponents,
   ThreadSpoolProps,
+  ThreadSpoolConfig,
 } from "@icouldbreathe/thread-spool";
 
 // This file is checked independently against the package's public declarations,
@@ -23,3 +24,5 @@ const failureOptions: OperationErrorOptions = { userMessage: "Translated validat
 export const failure = new OperationError(failureKind, failureOptions);
 // @ts-expect-error Backend-specific codes are not shared failure meanings.
 new OperationError("character-limit");
+
+export const freshnessConfig: ThreadSpoolConfig = { allowAnonymous: true, commentsStaleTimeMs: 60_000 };

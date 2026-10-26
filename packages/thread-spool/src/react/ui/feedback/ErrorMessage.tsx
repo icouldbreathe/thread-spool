@@ -2,24 +2,24 @@ import styles from "./feedback.module.css";
 import { joinClasses } from "../utils/classNames";
 
 interface ErrorMessageProps {
-  error?: string | null;
+  message?: string | null;
   retry?: () => void;
   variant?: "inline" | "block";
   className?: string;
 }
 
 export default function ErrorMessage({
-  error,
+  message,
   retry,
   variant = "block",
   className = "",
 }: ErrorMessageProps) {
-  if (!error) return null;
+  if (!message) return null;
 
   if (variant === "inline") {
     return (
       <p className={joinClasses(styles.status, className)} data-status="error" role="alert">
-        {error}
+        {message}
       </p>
     );
   }
@@ -32,7 +32,7 @@ export default function ErrorMessage({
         {"(´•︵•`)"}
       </span>
       <p className={styles.title}>Something went wrong</p>
-      <p className={styles.detail}>{error}</p>
+      <p className={styles.detail}>{message}</p>
       {retry && (
         <button
           onClick={retry}

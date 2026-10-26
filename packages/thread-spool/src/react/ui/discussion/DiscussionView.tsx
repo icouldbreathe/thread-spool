@@ -57,7 +57,7 @@ export default function DiscussionView({ discussionId, children }: {
         <ErrorBoundary
           fallbackRender={({ error, resetErrorBoundary }) => (
             <ErrorMessage
-              error={getErrorMessage(error, "Something went wrong while displaying the discussion.")}
+              message={getErrorMessage(error, "Something went wrong while displaying the discussion.")}
               retry={resetErrorBoundary}
             />
           )}

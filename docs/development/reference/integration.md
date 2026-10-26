@@ -117,10 +117,16 @@ The legacy adapter maps 401/403/404, 400/422, 429 and 500/502/503/504 to the
 corresponding kinds. Only nonblank string `error` fields on validation responses
 become display overrides. Status and response data remain diagnostic cause;
 malformed error JSON does not erase a recognized HTTP status. Fetch connectivity
-failures map to `unavailable`; malformed request URLs/headers are validated
-separately as integration errors. When the supplied signal is aborted, the adapter
+failures map to `unavailable`; native `Request` construction validates URLs,
+headers and credentials before connectivity classification. Relative endpoints
+work in browsers; server runtimes require an absolute endpoint. The adapter
+accepts only HTTP/HTTPS requests. When the supplied signal is aborted, the adapter
 preserves the rejection instead of mapping it to a service or response failure.
 Other statuses and malformed successful responses remain ordinary diagnostic errors.
+Successful list/batch responses must contain a `comments` array, including `[]`
+for an empty result. Comment fields consumed by conversion are type-checked;
+optional counts must be nonnegative integers. Malformed data is rejected before
+entering the query cache.
 Pass query signals through to the underlying transport; TanStack owns requested
 query cancellation. An independent `AbortError` is not automatically silent.
 
@@ -129,6 +135,8 @@ twice. A host-supplied QueryClient retains its read defaults. Create/edit/delete
 explicitly disable automatic retry, even when host mutation defaults allow it;
 a failed write may already have reached the server. Request failures stay local
 to lists, replies, forms or actions, even with a host `throwOnError` default.
+Policy-query failures also stay local and log their original diagnostics; they add
+no banner and retain the existing missing/cached-policy affordance behavior.
 Authentication/session recovery remains host-owned.
 
 ## Provider and section props
@@ -206,6 +214,8 @@ export interface ThreadSpoolConfig {
   maxDisplayNameLength?: number;
   /** Persist in-progress form input to browser storage. Defaults to `true`. */
   draftsEnabled?: boolean;
+  /** Freshness of comment/reply data in ms; defaults to 30 seconds. Does not enable polling. */
+  commentsStaleTimeMs?: number;
   /** How long (in ms) to cache the viewer policy before refetching. Default is 5 minutes. */
   policyCacheTimeMs?: number;
 }
@@ -225,8 +235,15 @@ using plain-text backends should set it to `"text/plain"`.
 | `maxCommentLength` | `5000` |
 | `maxDisplayNameLength` | `80` |
 | `inputMimeType` | `"text/markdown"` |
+| `commentsStaleTimeMs` | `30000` milliseconds |
 | `policyCacheTimeMs` | `300000` milliseconds |
 | `draftsEnabled` | `true` |
+
+`commentsStaleTimeMs` controls how long fetched comments and replies remain fresh,
+including when using a host-supplied QueryClient. Use the same configuration for
+SSR prefetch and rendering. Setting it to `0` makes data immediately stale;
+this setting does not start polling or schedule an automatic refresh when time
+expires. Existing mount, invalidation and manual-refetch behavior still applies.
 
 `policyCacheTimeMs` supplies the policy query's stale time. Moderation and edit
 windows come from [viewer policy](comment-model.md#viewer-policy-and-affordances),

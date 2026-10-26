@@ -34,9 +34,12 @@ function Replies({
     isLoading,
     error,
     isError,
+    refetch,
+    isFetching,
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
   } = useInfiniteReplies(
     discussionId,
     parentId,
@@ -66,7 +69,7 @@ function Replies({
 
       {expanded && (
         <div
-          aria-busy={isLoading}
+          aria-busy={isFetching}
         >
           <CommentLoading loading={isLoading} count={2} />
 
@@ -90,17 +93,29 @@ function Replies({
             </ul>
           )}
 
-          {hasNextPage && (
+          {hasNextPage && !isFetchNextPageError && (
             <button
               onClick={() => fetchNextPage()}
-              disabled={isFetchingNextPage}
+              disabled={isFetching}
               className={styles.loadMore}
             >
               {isFetchingNextPage ? <Throbber /> : "Load more replies.."}
             </button>
           )}
 
-          {isError && <ErrorMessage error={getErrorMessage(error, "Something went wrong while loading replies. Please try again.")} variant="inline" />}
+          {isError && (
+            <>
+              <ErrorMessage message={getErrorMessage(error, "Something went wrong while loading replies. Please try again.")} variant="inline" />
+              <button
+                type="button"
+                onClick={() => isFetchNextPageError ? fetchNextPage() : refetch()}
+                disabled={isFetching}
+                className={styles.loadMore}
+              >
+                Try again
+              </button>
+            </>
+          )}
         </div>
       )}
     </div>

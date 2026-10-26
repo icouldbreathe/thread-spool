@@ -5,8 +5,6 @@ import type {
   ThreadSpoolAdapterListInput,
 } from "@/core/types";
 
-export const COMMENTS_STALE_TIME_MS = 30_000;
-
 export const threadSpoolKeys = {
   comments: (discussionId: string) => ["comments", discussionId] as const,
   commentPage: (discussionId: string, sortBy: CommentSortBy, page: number, limit: number) =>
@@ -19,7 +17,8 @@ export const threadSpoolKeys = {
 
 export function commentPageOptions(
   adapter: ThreadSpoolAdapter,
-  { discussionId, sortBy, page, limit }: Omit<ThreadSpoolAdapterListInput, "parentId" | "signal">
+  { discussionId, sortBy, page, limit }: Omit<ThreadSpoolAdapterListInput, "parentId" | "signal">,
+  staleTime: number
 ) {
   const normalizedSortBy =
     sortBy === "desc" ? "newest" : sortBy === "asc" ? "oldest" : sortBy;
@@ -33,7 +32,7 @@ export function commentPageOptions(
       limit,
       signal,
     }),
-    staleTime: COMMENTS_STALE_TIME_MS,
+    staleTime,
   });
 }
 

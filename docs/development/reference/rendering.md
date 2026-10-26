@@ -63,7 +63,8 @@ await prefetchThreadSpoolQueries(queryClient, props);
 `prefetchThreadSpoolQueries(queryClient, props): Promise<void>` seeds root page
 one with newest ordering, session-keyed viewer policy, and first reply pages
 for roots with direct replies. It uses the configured root/reply page sizes and
-policy stale time. Root comments use a 30-second stale time. Reply seeds use the
+policy stale time. Comment freshness uses `commentsStaleTimeMs`, defaulting to
+30 seconds, consistently with root/reply observers during hydration. Reply seeds use the
 infinite-query `{ pages, pageParams }` shape; a missing parent in the batch
 response is replaced with an empty page. Root/policy/batch adapter failures reject prefetch with the original failure after their respective query behavior; the host owns SSR reporting.
 
@@ -97,13 +98,17 @@ does not remove cleanup, focus or mount/unmount paths.
 Comment/reply requests explicitly keep failures in local feedback; mutation
 failures keep input intact and display beside their form/action. UI resolves safe
 overrides or standard kind messages, with generic contextual text for unknowns.
-Client terminal-error effects and mutation callbacks log original diagnostics;
+Client terminal-error effects (including viewer policy) and mutation callbacks log original diagnostics;
 message selection and rendering do not log. TanStack manages requested query
 cancellation through its supplied signal and restores query state. UI and mutation
 handlers do not classify cancellation by error name: an adapter independently
 rejecting with `AbortError` is an ordinary failure with generic feedback and
 original diagnostics. Mutation hooks do not initiate cancellation.
 See [operation failures](integration.md#operation-failures).
+
+Reply errors include a local retry button. Initial-load and refresh failures
+refetch the reply query; failed incremental loads retry the missing next page.
+Previously loaded replies remain mounted, and retry is disabled while fetching.
 
 `DiscussionView` handles actual render exceptions with generic feedback, logs
 the original exception and delegates reset to the client hook

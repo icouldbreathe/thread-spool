@@ -36,7 +36,7 @@ export const adapter: ThreadSpoolAdapter = {
   delete: async () => {},
 };
 export const queryClient = new QueryClient();
-export const props: ThreadSpoolSSRProps = { adapter, discussionId: "packed", sessionKey: null };
+export const props: ThreadSpoolSSRProps = { adapter, discussionId: "packed", sessionKey: null, config: { allowAnonymous: true, commentsStaleTimeMs: 60_000 } };
 export const provider: ThreadSpoolProviderProps = { ...props, sessionKey: null, queryClient };
 export const session: ThreadSpoolSession = { sessionKey: null, viewer: null };
 export const prepare = () => prefetchThreadSpoolQueries(queryClient, props);

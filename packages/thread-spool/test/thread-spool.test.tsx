@@ -3,9 +3,9 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest";
 import { ThreadSpool, ThreadSpoolProvider } from "@/index";
 import { OperationError } from "@/core/errors";
-import type { ThreadSpoolAdapter } from "@/core/types";
+import type { CommentPage, ThreadSpoolAdapter } from "@/core/types";
 
-import { rootComment } from "./fixtures/comments";
+import { replyOne, replyTwo, rootComment } from "./fixtures/comments";
 
 function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
   return {
@@ -195,4 +195,94 @@ it.each([null, "private failure", new DOMException("cancelled", "AbortError")])(
   render(<ThreadSpool adapter={adapter} sessionKey={null} discussionId="post-1" queryClient={queryClient} />);
   await waitFor(() => expect(adapter.list).toHaveBeenCalled());
   await screen.findByText("Something went wrong while loading comments. Please try again.");
+});
+
+it("retains the discussion when viewer policy fails under host boundary defaults", async () => {
+  const adapter = createFakeAdapter({ getViewerCommentPolicy: vi.fn().mockRejectedValue(new Error("policy failure")) });
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, throwOnError: true } } });
+  render(<ThreadSpool adapter={adapter} sessionKey={null} discussionId="post-1" queryClient={queryClient} />);
+  await screen.findByText("Root comment");
+  await waitFor(() => expect(adapter.getViewerCommentPolicy).toHaveBeenCalled());
+  expect(screen.queryByText("Something went wrong while displaying the discussion.")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
+});
+
+describe("local reply recovery", () => {
+  it("offers a focusable retry when the first reply page fails", async () => {
+    const adapter = createFakeAdapter({
+      listFirstRepliesBatch: vi.fn()
+        .mockRejectedValueOnce(new OperationError("unavailable"))
+        .mockResolvedValue({ "root-1": { comments: [replyOne], page: 1, totalPages: 1 } }),
+    });
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<ThreadSpool adapter={adapter} sessionKey={null} discussionId="post-1" queryClient={queryClient} />);
+
+    await screen.findByText("We couldn’t confirm that the request completed.");
+    const retry = screen.getByRole("button", { name: "Try again" });
+    retry.focus();
+    expect(retry).toHaveFocus();
+    expect(screen.getByText("Root comment")).toBeInTheDocument();
+    fireEvent.click(retry);
+
+    await screen.findByText("First reply");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByText("Root comment")).toBeInTheDocument();
+  });
+
+  it("retries a failed later page while preserving loaded replies", async () => {
+    const adapter = createFakeAdapter({
+      list: vi.fn().mockImplementation(({ parentId }) => {
+        if (parentId) return Promise.reject(new OperationError("unavailable"));
+        return Promise.resolve({ comments: [rootComment], page: 1, totalPages: 1 });
+      }),
+      listFirstRepliesBatch: vi.fn().mockResolvedValue({ "root-1": { comments: [replyOne], page: 1, totalPages: 2 } }),
+    });
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<ThreadSpool adapter={adapter} sessionKey={null} discussionId="post-1" queryClient={queryClient} config={{ allowAnonymous: true, repliesPerPage: 1 }} />);
+
+    await screen.findByText("First reply");
+    fireEvent.click(screen.getByRole("button", { name: "Load more replies.." }));
+    const retry = await screen.findByRole("button", { name: "Try again" });
+    expect(screen.getByText("First reply")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Load more replies.." })).toBeNull();
+
+    let resolvePage!: (page: CommentPage) => void;
+    const pendingPage = new Promise<CommentPage>(resolve => { resolvePage = resolve; });
+    vi.mocked(adapter.list).mockReturnValueOnce(pendingPage);
+    fireEvent.click(retry);
+    await waitFor(() => expect(retry).toBeDisabled());
+    expect(screen.getByText("First reply")).toBeInTheDocument();
+    await act(async () => { resolvePage({ comments: [replyTwo], page: 2, totalPages: 2 }); });
+
+    await screen.findByText("Second reply");
+    expect(screen.getByText("First reply")).toBeInTheDocument();
+    expect(adapter.list).toHaveBeenLastCalledWith(expect.objectContaining({ parentId: "root-1", page: 2 }));
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("retries a failed refresh while keeping existing replies mounted", async () => {
+    const adapter = createFakeAdapter({
+      listFirstRepliesBatch: vi.fn()
+        .mockResolvedValueOnce({ "root-1": { comments: [replyOne], page: 1, totalPages: 1 } })
+        .mockRejectedValueOnce(new OperationError("unavailable")),
+    });
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<ThreadSpool adapter={adapter} sessionKey={null} discussionId="post-1" queryClient={queryClient} config={{ allowAnonymous: true, repliesPerPage: 1 }} />);
+
+    const existingReply = await screen.findByText("First reply");
+    await act(async () => { await queryClient.invalidateQueries({ queryKey: ["replies", "post-1", "root-1"] }); });
+    const retry = await screen.findByRole("button", { name: "Try again" });
+    expect(existingReply).toBeInTheDocument();
+    let resolvePages!: (pages: Readonly<Record<string, CommentPage>>) => void;
+    const pendingPages = new Promise<Readonly<Record<string, CommentPage>>>(resolve => { resolvePages = resolve; });
+    vi.mocked(adapter.listFirstRepliesBatch).mockReturnValueOnce(pendingPages);
+    fireEvent.click(retry);
+    await waitFor(() => expect(retry).toBeDisabled());
+    expect(screen.getByRole("button", { name: "Load more replies.." })).toBeDisabled();
+    await act(async () => { resolvePages({ "root-1": { comments: [replyOne], page: 1, totalPages: 2 } }); });
+
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+    expect(screen.getByText("First reply")).toBe(existingReply);
+  });
 });
