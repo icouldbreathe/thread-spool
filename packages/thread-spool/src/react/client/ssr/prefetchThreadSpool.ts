@@ -1,11 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
-import type { CommentPage, ThreadSpoolAdapter } from "@/core/types";
-import type { ThreadSpoolProps } from "../../ThreadSpool";
-
-// Mirrors the hard-coded stale time of usePaginatedComments and
-// useInfiniteReplies in client/hooks/useCommentsQuery.ts.
-const COMMENTS_STALE_TIME_MS = 30_000;
+import type { CommentPage, ThreadSpoolAdapter, ThreadSpoolConfig } from "@/core/types";
+import { commentPageOptions, threadSpoolKeys, viewerPolicyOptions } from "../queries";
 
 /**
  * The SSR-relevant `ThreadSpool` props. Pass one object to
@@ -13,10 +9,12 @@ const COMMENTS_STALE_TIME_MS = 30_000;
  * `<ThreadSpool>` so the seeded cache keys and the rendered component stay
  * in sync.
  */
-export type ThreadSpoolSSRProps = Pick<
-  ThreadSpoolProps,
-  "discussionId" | "sessionKey" | "config"
-> & { adapter: ThreadSpoolAdapter };
+export interface ThreadSpoolSSRProps {
+  discussionId: string;
+  sessionKey?: string | null;
+  config?: ThreadSpoolConfig;
+  adapter: ThreadSpoolAdapter;
+}
 
 /**
  * Warms the package's query cache for content SSR.
@@ -48,34 +46,25 @@ export async function prefetchThreadSpoolQueries(
   queryClient: QueryClient,
   { adapter, discussionId, sessionKey, config }: ThreadSpoolSSRProps
 ): Promise<void> {
-  const { commentsPerPage, repliesPerPage, policyCacheTimeMs } = {
+  const { commentsPerPage, repliesPerPage, commentsStaleTimeMs, policyCacheTimeMs } = {
     ...THREAD_SPOOL_DEFAULTS,
     ...config,
+    commentsStaleTimeMs: config?.commentsStaleTimeMs ?? THREAD_SPOOL_DEFAULTS.commentsStaleTimeMs,
   };
 
   // Root page one: same key/option shape as the first usePaginatedComments
   // call (ThreadSpoolInner defaults to "newest", page 1).
-  const rootPage = await queryClient.fetchQuery({
-    queryKey: ["comments", discussionId, "newest", 1, commentsPerPage],
-    queryFn: ({ signal }): Promise<CommentPage> =>
-      adapter.list({
-        discussionId,
-        sortBy: "newest",
-        page: 1,
-        limit: commentsPerPage,
-        signal,
-      }),
-    staleTime: COMMENTS_STALE_TIME_MS,
-  });
+  const rootPage = await queryClient.fetchQuery(commentPageOptions(adapter, {
+    discussionId,
+    sortBy: "newest",
+    page: 1,
+    limit: commentsPerPage,
+  }, commentsStaleTimeMs));
 
   // Viewer policy: same key/option shape as useViewerCommentPolicy.
   // `sessionKey` is optional on the props bag; ThreadSpoolProvider defaults
   // it to null, so normalize the same way.
-  await queryClient.fetchQuery({
-    queryKey: ["viewerPolicy", sessionKey ?? null],
-    queryFn: ({ signal }) => adapter.getViewerCommentPolicy(signal),
-    staleTime: policyCacheTimeMs,
-  });
+  await queryClient.fetchQuery(viewerPolicyOptions(adapter, sessionKey ?? null, policyCacheTimeMs));
 
   // First reply pages: useInfiniteReplies observers mount for expanded
   // threads with direct replies, and their page one normally resolves
@@ -98,7 +87,7 @@ export async function prefetchThreadSpoolQueries(
       page: 1,
       totalPages: 1,
     };
-    queryClient.setQueryData(["replies", discussionId, parentId], {
+    queryClient.setQueryData(threadSpoolKeys.replyPage(discussionId, parentId), {
       pages: [page],
       pageParams: [1],
     });

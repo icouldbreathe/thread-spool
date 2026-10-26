@@ -1,7 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createLegacyThreadSpoolAdapter } from "@/adapters/fetch";
-import { AuthError, ValidationError } from "@/core/errors";
+import { createLegacyThreadSpoolAdapter as createAdapter, type CreateLegacyThreadSpoolAdapterOptions } from "@/adapters/fetch";
+import { OperationError } from "@/core/errors";
 import { rootComment, replyOne, replyTwo } from "../fixtures/legacyComments";
+
+// jsdom uses Node's Request implementation, which requires absolute URLs.
+function createLegacyThreadSpoolAdapter(options: CreateLegacyThreadSpoolAdapterOptions = {}) {
+  return createAdapter({ endpoint: "https://example.com/api/comments", ...options });
+}
+
+function sentRequest(): Request {
+  expect(fetch).toHaveBeenCalledTimes(1);
+  const input = vi.mocked(fetch).mock.calls[0]?.[0];
+  if (!(input instanceof Request)) throw new Error("Expected a validated request");
+  return input;
+}
 
 function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -28,10 +40,9 @@ describe("createLegacyThreadSpoolAdapter", () => {
       limit: 5,
     });
 
-    expect(fetch).toHaveBeenCalledWith(
-      "/api/comments?post_slug=post-1&order=desc&page=2&limit=5",
-      expect.objectContaining({ method: "GET" })
-    );
+    const request = sentRequest();
+    expect(request.url).toBe("https://example.com/api/comments?post_slug=post-1&order=desc&page=2&limit=5");
+    expect(request.method).toBe("GET");
     expect(page).toEqual({
       comments: [
         expect.objectContaining({
@@ -62,10 +73,9 @@ describe("createLegacyThreadSpoolAdapter", () => {
       limit: 10,
     });
 
-    expect(fetch).toHaveBeenCalledWith(
-      expect.stringContaining("parent_ids=root-1%2Croot-2"),
-      expect.objectContaining({ method: "GET" })
-    );
+    const request = sentRequest();
+    expect(request.url).toContain("parent_ids=root-1%2Croot-2");
+    expect(request.method).toBe("GET");
     expect(results["root-1"]?.comments).toEqual([
       expect.objectContaining({
         comment: expect.objectContaining({ id: "reply-1" }),
@@ -98,18 +108,10 @@ describe("createLegacyThreadSpoolAdapter", () => {
       },
     });
 
-    expect(fetch).toHaveBeenCalledWith(
-      "/api/comments",
-      expect.objectContaining({
-        method: "POST",
-        body: JSON.stringify({
-          post_slug: "post-1",
-          content_markdown: "Hello",
-          display_name: "Guest",
-          parent_id: null,
-        }),
-      })
-    );
+    const request = sentRequest();
+    expect(request.url).toBe("https://example.com/api/comments");
+    expect(request.method).toBe("POST");
+    expect(await request.json()).toEqual({ post_slug: "post-1", content_markdown: "Hello", display_name: "Guest", parent_id: null });
     expect(commentView.comment.id).toBe("root-1");
     expect(commentView.directReplyCount).toBe(2);
     expect(commentView.comment.body.source.value).toBe("Root comment");
@@ -132,13 +134,10 @@ describe("createLegacyThreadSpoolAdapter", () => {
       },
     });
 
-    expect(fetch).toHaveBeenCalledWith(
-      "/api/comments",
-      expect.objectContaining({
-        method: "PUT",
-        body: JSON.stringify({ id: "root-1", content_markdown: "Edited" }),
-      })
-    );
+    const request = sentRequest();
+    expect(request.url).toBe("https://example.com/api/comments");
+    expect(request.method).toBe("PUT");
+    expect(await request.json()).toEqual({ id: "root-1", content_markdown: "Edited" });
     expect(commentView.comment.id).toBe("root-1");
   });
 
@@ -148,13 +147,9 @@ describe("createLegacyThreadSpoolAdapter", () => {
 
     await api.delete({ commentId: "root-1" });
 
-    expect(fetch).toHaveBeenCalledWith(
-      "/api/comments",
-      expect.objectContaining({
-        method: "DELETE",
-        body: JSON.stringify({ id: "root-1" }),
-      })
-    );
+    const request = sentRequest();
+    expect(request.method).toBe("DELETE");
+    expect(await request.json()).toEqual({ id: "root-1" });
   });
 
   it("forwards auth headers from getAuthHeaders", async () => {
@@ -175,15 +170,10 @@ describe("createLegacyThreadSpoolAdapter", () => {
       },
     });
 
-    expect(fetch).toHaveBeenCalledWith(
-      "/api/comments",
-      expect.objectContaining({
-        headers: expect.objectContaining({ Authorization: "Bearer token-123" }),
-      })
-    );
+    expect(sentRequest().headers.get("Authorization")).toBe("Bearer token-123");
   });
 
-  it("maps a 401 response to an AuthError", async () => {
+  it("maps a 401 response to an unauthenticated error", async () => {
     vi.mocked(fetch).mockResolvedValue(
       jsonResponse({ error: "Unauthorized" }, 401)
     );
@@ -201,10 +191,10 @@ describe("createLegacyThreadSpoolAdapter", () => {
           },
         },
       })
-    ).rejects.toBeInstanceOf(AuthError);
+    ).rejects.toMatchObject({ kind: "unauthenticated" });
   });
 
-  it("maps a 400 response to a ValidationError", async () => {
+  it("maps a 400 response to an invalid-input error", async () => {
     vi.mocked(fetch).mockResolvedValue(
       jsonResponse({ error: "Comment cannot be empty" }, 400)
     );
@@ -224,6 +214,103 @@ describe("createLegacyThreadSpoolAdapter", () => {
           },
         },
       })
-    ).rejects.toBeInstanceOf(ValidationError);
+    ).rejects.toMatchObject({ kind: "invalid-input", userMessage: "Comment cannot be empty" });
+  });
+});
+
+const listInput = { discussionId: "post-1", sortBy: "newest", page: 1, limit: 10 };
+describe("legacy failure normalization", () => {
+  it.each([
+    [401, "unauthenticated"], [403, "forbidden"], [404, "not-found"],
+    [400, "invalid-input"], [422, "invalid-input"], [429, "rate-limited"],
+    [500, "unavailable"], [502, "unavailable"], [503, "unavailable"], [504, "unavailable"],
+  ])("maps HTTP %i and retains response diagnostics", async (status, kind) => {
+    const body = { error: "Character limit is 100", code: "max_length" };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(body, status)));
+    await expect(createLegacyThreadSpoolAdapter().list(listInput)).rejects.toMatchObject({
+      kind, cause: { status, data: body },
+      userMessage: kind === "invalid-input" ? body.error : undefined,
+    });
+  });
+  it.each([undefined, 42, "   "])("ignores unsafe/empty validation overrides: %s", async error => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({ error }, 422)));
+    await expect(createLegacyThreadSpoolAdapter().list(listInput)).rejects.toMatchObject({ kind: "invalid-input", userMessage: undefined });
+  });
+  it("keeps an unknown status diagnostic-only", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({ error: "private detail" }, 409)));
+    await expect(createLegacyThreadSpoolAdapter().list(listInput)).rejects.not.toBeInstanceOf(OperationError);
+  });
+  it("uses the status even when the error body is malformed JSON", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("invalid", { status: 401, headers: { "content-type": "application/json" } })));
+    await expect(createLegacyThreadSpoolAdapter().list(listInput)).rejects.toMatchObject({ kind: "unauthenticated", cause: { status: 401 } });
+  });
+  it.each(["fetch", "body"])("preserves the supplied signal's cancellation reason during %s", async stage => {
+    const controller = new AbortController();
+    const error = new TypeError("caller cancellation reason");
+    const response = jsonResponse({}, 401);
+    vi.spyOn(response, "json").mockImplementation(async () => {
+      controller.abort(error);
+      throw error;
+    });
+    vi.stubGlobal("fetch", stage === "fetch" ? vi.fn().mockImplementation(async () => {
+      controller.abort(error);
+      throw error;
+    }) : vi.fn().mockResolvedValue(response));
+    await expect(createLegacyThreadSpoolAdapter().list({ ...listInput, signal: controller.signal })).rejects.toBe(error);
+  });
+  it("preserves connectivity diagnostics without classifying arbitrary exceptions", async () => {
+    const error = new TypeError("Failed to fetch");
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(error));
+    await expect(createLegacyThreadSpoolAdapter().list(listInput)).rejects.toMatchObject({ kind: "unavailable", cause: error });
+    const bug = new Error("integration bug");
+    vi.mocked(fetch).mockRejectedValue(bug);
+    await expect(createLegacyThreadSpoolAdapter().list(listInput)).rejects.toBe(bug);
+  });
+});
+
+it.each([
+  { endpoint: "http://[" },
+  { getAuthHeaders: () => ({ "bad header": "value" }) },
+  { endpoint: "ftp://example.com/comments" },
+  { endpoint: "https://user:pass@example.com/comments" },
+])("does not classify invalid request configuration as unavailable: %s", async options => {
+  vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed")));
+  const error = await createLegacyThreadSpoolAdapter(options).list(listInput).catch(error => error);
+  expect(error).toBeInstanceOf(Error);
+  expect(error).not.toBeInstanceOf(OperationError);
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+describe("legacy success payload validation", () => {
+  async function listResponse(body: unknown) {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(body)));
+    return createLegacyThreadSpoolAdapter().list(listInput);
+  }
+
+  it.each([{ wrong: "schema" }, { comments: null }, { comments: {} }])("rejects malformed list containers %s", async body => {
+    const error = await listResponse(body).catch(error => error);
+    expect(error).toBeInstanceOf(Error);
+    expect(error).not.toBeInstanceOf(OperationError);
+  });
+  it.each(["id", "content_markdown", "content_html", "created_at", "display_name"])("rejects a nonstring %s before exposing a comment", async field => {
+    await expect(listResponse({ comments: [{ ...rootComment, [field]: {} }] })).rejects.toThrow("Invalid response format");
+  });
+  it.each([
+    ["parent_id", 1], ["updated_at", {}], ["avatar_url", 42], ["user_name", {}],
+    ["authenticated", true], ["total_replies", -1], ["total_replies", 1.5],
+  ])("rejects malformed optional comment field %s=%s", async (field, value) => {
+    await expect(listResponse({ comments: [{ ...rootComment, [field]: value }] })).rejects.toThrow("Invalid response format");
+  });
+  it.each([{ total_pages: "2" }, { total: -1 }])("rejects malformed pagination %s", async pagination => {
+    await expect(listResponse({ comments: [], ...pagination })).rejects.toThrow("Invalid response format");
+  });
+  it("accepts an explicit empty page and omitted optional fields", async () => {
+    await expect(listResponse({ comments: [] })).resolves.toEqual({ comments: [], page: 1, totalPages: 1 });
+    const comment = { id: "minimal", content_markdown: "text", content_html: "<p>text</p>", created_at: "2026-01-01", display_name: "Guest", parent_id: null };
+    await expect(listResponse({ comments: [comment] })).resolves.toMatchObject({ comments: [{ directReplyCount: 0, comment: { id: "minimal", parentId: null } }] });
+  });
+  it("rejects malformed mutation payloads before returning a CommentView", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({ comment: { ...rootComment, display_name: {} } })));
+    await expect(createLegacyThreadSpoolAdapter().update({ commentId: "root-1", draft: { body: { source: { value: "edit", mimeType: "text/plain" } } } })).rejects.toThrow("Invalid API response format");
   });
 });

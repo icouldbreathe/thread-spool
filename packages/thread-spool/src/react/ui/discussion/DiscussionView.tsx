@@ -1,3 +1,4 @@
+import { getErrorMessage } from "../feedback/errorMessages";
 import styles from "./discussion.module.css";
 import controls from "../primitives/primitives.module.css";
 import { useState, useId, type ReactNode } from "react";
@@ -56,14 +57,11 @@ export default function DiscussionView({ discussionId, children }: {
         <ErrorBoundary
           fallbackRender={({ error, resetErrorBoundary }) => (
             <ErrorMessage
-              error={
-                error instanceof Error
-                  ? error
-                  : "An unexpected error occurred"
-              }
+              message={getErrorMessage(error, "Something went wrong while displaying the discussion.")}
               retry={resetErrorBoundary}
             />
           )}
+          onError={error => console.error("Failed to render discussion:", error)}
           onReset={onReset}
         >
           {children}

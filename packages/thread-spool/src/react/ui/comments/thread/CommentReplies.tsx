@@ -1,3 +1,4 @@
+import { getErrorMessage } from "../../feedback/errorMessages";
 import styles from "./thread.module.css";
 import { useInfiniteReplies } from "../../../client/hooks/useCommentsQuery";
 import CommentCard from "../card/CommentCard";
@@ -32,9 +33,13 @@ function Replies({
     data,
     isLoading,
     error,
+    isError,
+    refetch,
+    isFetching,
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
   } = useInfiniteReplies(
     discussionId,
     parentId,
@@ -64,7 +69,7 @@ function Replies({
 
       {expanded && (
         <div
-          aria-busy={isLoading}
+          aria-busy={isFetching}
         >
           <CommentLoading loading={isLoading} count={2} />
 
@@ -88,17 +93,29 @@ function Replies({
             </ul>
           )}
 
-          {hasNextPage && (
+          {hasNextPage && !isFetchNextPageError && (
             <button
               onClick={() => fetchNextPage()}
-              disabled={isFetchingNextPage}
+              disabled={isFetching}
               className={styles.loadMore}
             >
               {isFetchingNextPage ? <Throbber /> : "Load more replies.."}
             </button>
           )}
 
-          {error && <ErrorMessage error={error} variant="inline" />}
+          {isError && (
+            <>
+              <ErrorMessage message={getErrorMessage(error, "Something went wrong while loading replies. Please try again.")} variant="inline" />
+              <button
+                type="button"
+                onClick={() => isFetchNextPageError ? fetchNextPage() : refetch()}
+                disabled={isFetching}
+                className={styles.loadMore}
+              >
+                Try again
+              </button>
+            </>
+          )}
         </div>
       )}
     </div>

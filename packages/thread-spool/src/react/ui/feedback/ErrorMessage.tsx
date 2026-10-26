@@ -1,28 +1,20 @@
 import styles from "./feedback.module.css";
 import { joinClasses } from "../utils/classNames";
-import { AppError } from "@/core/errors";
 
 interface ErrorMessageProps {
-  error?: Error | AppError | string | null;
+  message?: string | null;
   retry?: () => void;
   variant?: "inline" | "block";
   className?: string;
 }
 
 export default function ErrorMessage({
-  error,
+  message,
   retry,
   variant = "block",
   className = "",
 }: ErrorMessageProps) {
-  if (!error) return null;
-
-  const message =
-    typeof error === "string"
-      ? error
-      : error instanceof AppError
-        ? error.userFriendlyMessage
-        : error.message;
+  if (!message) return null;
 
   if (variant === "inline") {
     return (

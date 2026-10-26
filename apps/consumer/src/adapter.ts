@@ -1,3 +1,4 @@
+import { OperationError } from "@icouldbreathe/thread-spool";
 import type {
   Comment,
   CommentAuthor,
@@ -70,7 +71,7 @@ export function createFixtureAdapter(controls: FixtureControls): ThreadSpoolAdap
     await new Promise(resolve => setTimeout(resolve, controls.delayMs));
     if (mutation && controls.failNextMutation) {
       controls.failNextMutation = false;
-      throw new Error("Fixture rejected this mutation. Please try again.");
+      throw new OperationError("invalid-input", { userMessage: "Fixture rejected this mutation. Please try again." });
     }
     if (!mutation && controls.failNextRead) {
       controls.failNextRead = false;

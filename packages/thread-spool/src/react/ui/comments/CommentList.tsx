@@ -1,3 +1,4 @@
+import { getErrorMessage } from "../feedback/errorMessages";
 import styles from "./comments.module.css";
 import { memo, useRef, useEffect } from "react";
 import CommentLoading from "./CommentLoading";
@@ -31,7 +32,7 @@ function CommentList({
   const commentListRef = useRef<HTMLUListElement | null>(null);
   const { commentsPerPage } = useThreadSpoolConfig();
 
-  const { data, isLoading, isFetching, error, refetch } = usePaginatedComments(
+  const { data, isLoading, isFetching, error, isError, refetch } = usePaginatedComments(
     discussionId,
     sortBy,
     page,
@@ -45,8 +46,8 @@ function CommentList({
     onTotalPagesChange?.(totalPages);
   }, [totalPages, onTotalPagesChange]);
 
-  if (error) {
-    return <ErrorMessage error={error} retry={refetch} />;
+  if (isError) {
+    return <ErrorMessage message={getErrorMessage(error, "Something went wrong while loading comments. Please try again.")} retry={refetch} />;
   }
 
   const showLoadingSkeleton =

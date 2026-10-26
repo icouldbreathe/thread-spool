@@ -35,6 +35,8 @@ test("fixture supports create, escaping, update, delete and a fresh reset", asyn
 test("fixture consumes one-shot failures and tracks viewer and empty controls", async () => {
   const state = controls();
   const adapter = createFixtureAdapter(state);
+  state.failNextMutation = true;
+  await assert.rejects(adapter.delete({ commentId: "fixture-root-1" }), error => error.kind === "invalid-input" && error.userMessage.startsWith("Fixture rejected"));
   state.failNextRead = true;
   await assert.rejects(adapter.list(list), /Fixture read failed/);
   assert.equal((await adapter.list(list)).comments.length, 2);

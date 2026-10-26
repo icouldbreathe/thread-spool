@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { ThreadSpoolProvider } from "@/react/client/context/ThreadSpoolContext";
-import { useEditComment } from "@/react/client/hooks/useEditComment";
+import { useCommentMutations } from "@/react/client/hooks/useCommentMutations";
 import { useSubmitComment } from "@/react/client/hooks/useSubmitComment";
 import type { CommentCreateDraft, ThreadSpoolAdapter } from "@/core/types";
 import { rootComment } from "./fixtures/comments";
@@ -51,6 +51,11 @@ describe("comment mutations", () => {
     const adapter = createFakeAdapter({ create: vi.fn().mockResolvedValue(rootComment) });
     const { queryClient, Wrapper } = createWrapper(adapter);
     const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries");
+    queryClient.setQueryData(["comments", "post-1", "newest", 1, 10], { comments: [rootComment] });
+    queryClient.setQueryData(["comments", "post-1", "oldest", 2, 10], { comments: [rootComment] });
+    queryClient.setQueryData(["replies", "post-1", "root-1"], { pages: [] });
+    queryClient.setQueryData(["replies", "post-1", "other-parent"], { pages: [] });
+    queryClient.setQueryData(["comments", "other-post", "newest", 1, 10], { comments: [] });
     const { result } = renderHook(() => useSubmitComment("post-1"), {
       wrapper: Wrapper,
     });
@@ -79,6 +84,10 @@ describe("comment mutations", () => {
     expect(invalidateQueries).toHaveBeenCalledWith({
       queryKey: ["comments", "post-1"],
     });
+    expect(queryClient.getQueryState(["comments", "post-1", "newest", 1, 10])?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(["comments", "post-1", "oldest", 2, 10])?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(["replies", "post-1", "root-1"])?.isInvalidated).toBe(false);
+    expect(queryClient.getQueryState(["comments", "other-post", "newest", 1, 10])?.isInvalidated).toBe(false);
     consoleLog.mockRestore();
   });
 
@@ -130,9 +139,14 @@ describe("comment mutations", () => {
     const adapter = createFakeAdapter({ delete: vi.fn().mockResolvedValue(undefined) });
     const { queryClient, Wrapper } = createWrapper(adapter);
     const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries");
+    queryClient.setQueryData(["comments", "post-1", "newest", 1, 10], { comments: [rootComment] });
+    queryClient.setQueryData(["comments", "post-1", "oldest", 2, 10], { comments: [rootComment] });
+    queryClient.setQueryData(["replies", "post-1", "root-1"], { pages: [] });
+    queryClient.setQueryData(["replies", "post-1", "other-parent"], { pages: [] });
+    queryClient.setQueryData(["comments", "other-post", "newest", 1, 10], { comments: [] });
     const { result } = renderHook(
       () =>
-        useEditComment({
+        useCommentMutations({
           commentId: "reply-1",
           discussionId: "post-1",
           parentId: "root-1",
@@ -158,5 +172,33 @@ describe("comment mutations", () => {
     expect(invalidateQueries).toHaveBeenCalledWith({
       queryKey: ["comments", "post-1"],
     });
+    expect(queryClient.getQueryState(["comments", "post-1", "newest", 1, 10])?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(["comments", "post-1", "oldest", 2, 10])?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(["replies", "post-1", "root-1"])?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(["replies", "post-1", "other-parent"])?.isInvalidated).toBe(false);
+    expect(queryClient.getQueryState(["comments", "other-post", "newest", 1, 10])?.isInvalidated).toBe(false);
   });
+});
+
+it.each([new Error("private mutation detail"), new DOMException("private mutation detail", "AbortError")])("never replays writes and forwards independent failures: %s", async error => {
+  const adapter = createFakeAdapter({ create: vi.fn().mockRejectedValue(error), update: vi.fn().mockRejectedValue(error), delete: vi.fn().mockRejectedValue(error) });
+  const { queryClient, Wrapper } = createWrapper(adapter);
+  queryClient.setDefaultOptions({ mutations: { retry: 2, retryDelay: 0, throwOnError: true } });
+  const onError = vi.fn();
+  const report = vi.spyOn(console, "error").mockImplementation(() => {});
+  const { result } = renderHook(() => ({
+    create: useSubmitComment("post-1"),
+    other: useCommentMutations({ commentId: "root-1", onError }),
+  }), { wrapper: Wrapper });
+  const body = { source: { value: "draft", mimeType: "text/plain" } };
+  await act(async () => {
+    await expect(result.current.create.submitCommentAsync({ parentId: null, author: { type: "guest", displayName: "Guest" }, body })).rejects.toBe(error);
+    await expect(result.current.other.editCommentAsync({ body })).rejects.toBe(error);
+    await expect(result.current.other.deleteCommentAsync()).rejects.toBe(error);
+  });
+  expect(adapter.create).toHaveBeenCalledTimes(1);
+  expect(adapter.update).toHaveBeenCalledTimes(1);
+  expect(adapter.delete).toHaveBeenCalledTimes(1);
+  expect(onError).toHaveBeenCalledWith(error);
+  expect(report).toHaveBeenCalledWith("Failed to post comment:", error);
 });

@@ -6,6 +6,7 @@ export const THREAD_SPOOL_DEFAULTS = {
   maxCommentLength: 5_000,
   maxDisplayNameLength: 80,
   inputMimeType: "text/markdown",
+  commentsStaleTimeMs: 30_000,
   policyCacheTimeMs: 5 * 60 * 1000,
   draftsEnabled: true,
 } as const satisfies Required<

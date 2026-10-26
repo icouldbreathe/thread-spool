@@ -204,9 +204,9 @@ describe("SSR (node environment)", () => {
         })
       );
 
-      const listCalls = adapter.list.mock.calls.length;
-      const policyCalls = adapter.getViewerCommentPolicy.mock.calls.length;
-      const batchCalls = adapter.listFirstRepliesBatch.mock.calls.length;
+      expect(adapter.list).toHaveBeenCalledTimes(1);
+      expect(adapter.getViewerCommentPolicy).toHaveBeenCalledTimes(1);
+      expect(adapter.listFirstRepliesBatch).toHaveBeenCalledTimes(1);
 
       const html = renderToString(
         <ThreadSpool
@@ -225,11 +225,9 @@ describe("SSR (node environment)", () => {
 
       // The warmed cache satisfies every query the render runs, so the
       // server render performs no fetches of its own.
-      expect(adapter.list.mock.calls.length).toBe(listCalls);
-      expect(adapter.getViewerCommentPolicy.mock.calls.length).toBe(
-        policyCalls
-      );
-      expect(adapter.listFirstRepliesBatch.mock.calls.length).toBe(batchCalls);
+      expect(adapter.list).toHaveBeenCalledTimes(1);
+      expect(adapter.getViewerCommentPolicy).toHaveBeenCalledTimes(1);
+      expect(adapter.listFirstRepliesBatch).toHaveBeenCalledTimes(1);
     });
 
     it("seeds matching keys when a custom config is shared with the component", async () => {
@@ -254,8 +252,8 @@ describe("SSR (node environment)", () => {
         sessionKey: SESSION_KEY,
         config: {
           allowAnonymous: true,
-          commentsPerPage: 5,
-          repliesPerPage: 5,
+          commentsPerPage: 7,
+          repliesPerPage: 2,
         },
       };
 
@@ -263,15 +261,15 @@ describe("SSR (node environment)", () => {
 
       // The helper resolves config like ThreadSpoolProvider does.
       expect(adapter.list).toHaveBeenCalledWith(
-        expect.objectContaining({ limit: 5 })
+        expect.objectContaining({ limit: 7 })
       );
       expect(adapter.listFirstRepliesBatch).toHaveBeenCalledWith(
-        expect.objectContaining({ limit: 5 })
+        expect.objectContaining({ limit: 2 })
       );
 
-      const listCalls = adapter.list.mock.calls.length;
-      const policyCalls = adapter.getViewerCommentPolicy.mock.calls.length;
-      const batchCalls = adapter.listFirstRepliesBatch.mock.calls.length;
+      expect(adapter.list).toHaveBeenCalledTimes(1);
+      expect(adapter.getViewerCommentPolicy).toHaveBeenCalledTimes(1);
+      expect(adapter.listFirstRepliesBatch).toHaveBeenCalledTimes(1);
 
       // Spreading the same props object into the component keeps the cache
       // keys in sync: content renders from the warmed cache.
@@ -284,11 +282,30 @@ describe("SSR (node environment)", () => {
       expect(html).toContain("First reply");
       expect(html).not.toContain("Loading comments..");
 
-      expect(adapter.list.mock.calls.length).toBe(listCalls);
-      expect(adapter.getViewerCommentPolicy.mock.calls.length).toBe(
-        policyCalls
-      );
-      expect(adapter.listFirstRepliesBatch.mock.calls.length).toBe(batchCalls);
+      expect(adapter.list).toHaveBeenCalledTimes(1);
+      expect(adapter.getViewerCommentPolicy).toHaveBeenCalledTimes(1);
+      expect(adapter.listFirstRepliesBatch).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not batch replies when the prefetched roots have none", async () => {
+      const adapter = {
+        ...createUnreachableAdapter(),
+        list: vi.fn().mockResolvedValue({ ...ROOT_PAGE, comments: [{ ...rootComment, directReplyCount: 0 }] }),
+        getViewerCommentPolicy: vi.fn().mockResolvedValue(ANONYMOUS_POLICY),
+      };
+      const queryClient = new QueryClient();
+      const props = { adapter, discussionId: DISCUSSION_ID, sessionKey: null };
+      await prefetchThreadSpoolQueries(queryClient, props);
+      expect(adapter.list).toHaveBeenCalledTimes(1);
+      expect(adapter.getViewerCommentPolicy).toHaveBeenCalledTimes(1);
+      expect(adapter.listFirstRepliesBatch).not.toHaveBeenCalled();
+
+      const html = renderToString(<ThreadSpool {...props} queryClient={queryClient} />);
+      expect(html).toContain("Root Author");
+      expect(html).not.toContain("Loading comments..");
+      expect(adapter.list).toHaveBeenCalledTimes(1);
+      expect(adapter.getViewerCommentPolicy).toHaveBeenCalledTimes(1);
+      expect(adapter.listFirstRepliesBatch).not.toHaveBeenCalled();
     });
 
     it("resolves a missing sessionKey to null like ThreadSpoolProvider", async () => {

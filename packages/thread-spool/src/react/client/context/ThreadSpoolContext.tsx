@@ -55,6 +55,8 @@ export function ThreadSpoolProvider({
       allowAnonymous: true,
       ...THREAD_SPOOL_DEFAULTS,
       ...config,
+      commentsStaleTimeMs:
+        config?.commentsStaleTimeMs ?? THREAD_SPOOL_DEFAULTS.commentsStaleTimeMs,
       inputMimeType:
         config?.inputMimeType ?? THREAD_SPOOL_DEFAULTS.inputMimeType,
     }),

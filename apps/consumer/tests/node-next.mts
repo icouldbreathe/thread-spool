@@ -1,3 +1,4 @@
+import { OperationError, type OperationErrorKind, type OperationErrorOptions } from "@icouldbreathe/thread-spool";
 import { createElement } from "react";
 import { QueryClient } from "@tanstack/react-query";
 import {
@@ -35,9 +36,15 @@ export const adapter: ThreadSpoolAdapter = {
   delete: async () => {},
 };
 export const queryClient = new QueryClient();
-export const props: ThreadSpoolSSRProps = { adapter, discussionId: "packed", sessionKey: null };
+export const props: ThreadSpoolSSRProps = { adapter, discussionId: "packed", sessionKey: null, config: { allowAnonymous: true, commentsStaleTimeMs: 60_000 } };
 export const provider: ThreadSpoolProviderProps = { ...props, sessionKey: null, queryClient };
 export const session: ThreadSpoolSession = { sessionKey: null, viewer: null };
 export const prepare = () => prefetchThreadSpoolQueries(queryClient, props);
 export const element = createElement(ThreadSpoolProvider, provider,
   createElement(ThreadSpool, { discussionId: "packed", ...customization }));
+
+const failureKind: OperationErrorKind = "invalid-input";
+const failureOptions: OperationErrorOptions = { userMessage: "Translated validation", cause: new Error("backend") };
+export const failure = new OperationError(failureKind, failureOptions);
+// @ts-expect-error Backend-specific codes are not shared failure meanings.
+new OperationError("character-limit");

@@ -1,8 +1,10 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import type { CommentPage, CommentSortBy } from "@/core/types";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
-import { NetworkError } from "@/core/errors";
+import { useEffect } from "react";
 import { useReplyBatcher } from "../context/ReplyBatcherContext";
+import { useThreadSpoolConfig } from "../context/ThreadSpoolContext";
+import { commentPageOptions, threadSpoolKeys } from "../queries";
 
 // Paginated comments (top-level)
 export function usePaginatedComments(
@@ -12,24 +14,19 @@ export function usePaginatedComments(
   limit = 10
 ) {
   const adapter = useThreadSpoolAdapter();
+  const { commentsStaleTimeMs } = useThreadSpoolConfig();
 
-  const normalizedSortBy =
-    sortBy === "desc" ? "newest" : sortBy === "asc" ? "oldest" : sortBy;
-
-  return useQuery<CommentPage, Error>({
-    queryKey: ["comments", discussionId, normalizedSortBy, page, limit],
-    queryFn: ({ signal }): Promise<CommentPage> =>
-      adapter.list({
-        discussionId,
-        sortBy: normalizedSortBy,
-        page,
-        limit,
-        signal,
-      }),
-    staleTime: 30000, // Consider data fresh for 30 seconds
+  const query = useQuery({
+    ...commentPageOptions(adapter, { discussionId, sortBy, page, limit }, commentsStaleTimeMs),
     placeholderData: previousData => previousData, // Keep previous data while loading
-    throwOnError: error => error instanceof NetworkError,
+    throwOnError: false,
   });
+  const { error, isError, errorUpdatedAt } = query;
+  useEffect(() => {
+    if (!isError) return;
+    console.error("Failed to load comments:", error);
+  }, [error, isError, errorUpdatedAt]);
+  return query;
 }
 
 // Infinite scroll comments (replies)
@@ -41,10 +38,11 @@ export function useInfiniteReplies(
   totalReplies?: number
 ) {
   const adapter = useThreadSpoolAdapter();
+  const { commentsStaleTimeMs } = useThreadSpoolConfig();
   const batcher = useReplyBatcher();
 
-  return useInfiniteQuery<CommentPage, Error>({
-    queryKey: ["replies", discussionId, parentId],
+  const query = useInfiniteQuery<CommentPage, unknown>({
+    queryKey: threadSpoolKeys.replyPage(discussionId, parentId),
     queryFn: ({ pageParam = 1, signal }): Promise<CommentPage> => {
       const page = typeof pageParam === "number" ? pageParam : 1;
       if (page === 1) {
@@ -78,9 +76,15 @@ export function useInfiniteReplies(
       return nextPage <= lastPage.totalPages ? nextPage : undefined;
     },
     enabled,
-    staleTime: 30000,
+    staleTime: commentsStaleTimeMs,
     gcTime: 0,
     refetchOnMount: true,
-    throwOnError: error => error instanceof NetworkError,
+    throwOnError: false,
   });
+  const { error, isError, errorUpdatedAt } = query;
+  useEffect(() => {
+    if (!isError) return;
+    console.error("Failed to load replies:", error);
+  }, [error, isError, errorUpdatedAt]);
+  return query;
 }
