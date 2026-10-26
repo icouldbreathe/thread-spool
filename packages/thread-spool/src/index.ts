@@ -53,3 +53,6 @@ export type {
   ThreadSpoolClassNames,
   ThreadSpoolComponents,
 } from "./react/ui/types";
+
+export { OperationError } from "./core/errors";
+export type { OperationErrorKind, OperationErrorOptions } from "./core/errors";

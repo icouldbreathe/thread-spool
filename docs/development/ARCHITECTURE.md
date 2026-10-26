@@ -51,6 +51,15 @@ self-contained or externally provided client context.
 owns the root, heading, collapse and error boundary; query recovery lives in the
 [client reset hook](../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts).
 
+Core owns the public `OperationError` meanings and optional safe message contract.
+Adapters interpret backend failures; client hooks own retries, mutation state and
+request diagnostics while forwarding original failures. UI owns standard wording,
+contextual fallbacks and placement through its private
+[message resolver](../../packages/thread-spool/src/react/ui/feedback/errorMessages.ts).
+The host owns authentication recovery and translation of custom message strings.
+Local validators retain their existing English input messages; dynamic localization
+is not implemented. See [operation failures](reference/integration.md#operation-failures).
+
 ## Presentation dependencies
 
 UI areas are discussion, comments (card and thread subareas), forms, navigation,

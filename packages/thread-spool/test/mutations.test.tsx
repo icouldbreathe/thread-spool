@@ -179,3 +179,26 @@ describe("comment mutations", () => {
     expect(queryClient.getQueryState(["comments", "other-post", "newest", 1, 10])?.isInvalidated).toBe(false);
   });
 });
+
+it.each([new Error("private mutation detail"), new DOMException("private mutation detail", "AbortError")])("never replays writes and forwards independent failures: %s", async error => {
+  const adapter = createFakeAdapter({ create: vi.fn().mockRejectedValue(error), update: vi.fn().mockRejectedValue(error), delete: vi.fn().mockRejectedValue(error) });
+  const { queryClient, Wrapper } = createWrapper(adapter);
+  queryClient.setDefaultOptions({ mutations: { retry: 2, retryDelay: 0, throwOnError: true } });
+  const onError = vi.fn();
+  const report = vi.spyOn(console, "error").mockImplementation(() => {});
+  const { result } = renderHook(() => ({
+    create: useSubmitComment("post-1"),
+    other: useCommentMutations({ commentId: "root-1", onError }),
+  }), { wrapper: Wrapper });
+  const body = { source: { value: "draft", mimeType: "text/plain" } };
+  await act(async () => {
+    await expect(result.current.create.submitCommentAsync({ parentId: null, author: { type: "guest", displayName: "Guest" }, body })).rejects.toBe(error);
+    await expect(result.current.other.editCommentAsync({ body })).rejects.toBe(error);
+    await expect(result.current.other.deleteCommentAsync()).rejects.toBe(error);
+  });
+  expect(adapter.create).toHaveBeenCalledTimes(1);
+  expect(adapter.update).toHaveBeenCalledTimes(1);
+  expect(adapter.delete).toHaveBeenCalledTimes(1);
+  expect(onError).toHaveBeenCalledWith(error);
+  expect(report).toHaveBeenCalledWith("Failed to post comment:", error);
+});

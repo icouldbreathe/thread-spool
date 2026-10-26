@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
-import { AppError } from "@/core/errors";
+import { OperationError } from "@/core/errors";
 import { COMMENTS_STALE_TIME_MS } from "../queries";
 
 export function QueryProvider({
@@ -18,18 +18,10 @@ export function QueryProvider({
           queries: {
             staleTime: COMMENTS_STALE_TIME_MS,
             refetchOnWindowFocus: false,
-            // Smart retry based on error type
-            retry: (failureCount, error) => {
-              // Don't retry non-retryable errors (validation, auth)
-              if (error instanceof AppError) {
-                if (!error.retryable) return false;
-                // Fail fast on offline errors
-                if (error.code === "OFFLINE") return false;
-              }
-
-              // Retry network errors up to 2 times
-              return failureCount < 2;
-            },
+            retry: (failureCount, error) =>
+              error instanceof OperationError &&
+              error.kind === "unavailable" &&
+              failureCount < 2,
             retryDelay: attemptIndex => {
               // Exponential backoff: 1s, 2s, 4s
               return Math.min(1000 * 2 ** attemptIndex, 30000);

@@ -1,7 +1,9 @@
+import { getErrorMessage } from "../../feedback/errorMessages";
+import ErrorMessage from "../../feedback/ErrorMessage";
 import styles from "./card.module.css";
 import proseStyles from "./prose.module.css";
 import IconGithubBrand from "@/react/ui/primitives/icons/IconGithubBrand";
-import { memo } from "react";
+import { memo, useState } from "react";
 import type { Comment, CommentView } from "@/core/types";
 import { formatRelativeTime } from "@/core/time";
 import { useCommentAffordances } from "../../../client/hooks/useCommentAffordances";
@@ -36,6 +38,7 @@ function CommentCard({
   onDeleteClick,
 }: Props) {
   const comment = view.comment;
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const {
     activeAction,
     setActiveAction,
@@ -71,13 +74,16 @@ function CommentCard({
     commentId: comment.id,
     discussionId,
     parentId: comment.parentId || undefined,
+    onError: error => setDeleteError(getErrorMessage(error, "Something went wrong while deleting the comment. Check the discussion before trying again.")),
     onSuccess: () => {
+      setDeleteError(null);
       onDeleteSuccess?.(comment.parentId || undefined, comment.id);
       setIsEditing(false);
     },
   });
 
   const handleDelete = () => {
+    setDeleteError(null);
     if (onDeleteClick) {
       onDeleteClick();
     } else {
@@ -118,6 +124,7 @@ function CommentCard({
           />
         </SlideExpand>
 
+        <ErrorMessage error={deleteError} variant="inline" />
         <CommentCardFooter
           comment={comment}
           isReplying={isReplying}

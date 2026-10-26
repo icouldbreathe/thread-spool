@@ -65,7 +65,7 @@ one with newest ordering, session-keyed viewer policy, and first reply pages
 for roots with direct replies. It uses the configured root/reply page sizes and
 policy stale time. Root comments use a 30-second stale time. Reply seeds use the
 infinite-query `{ pages, pageParams }` shape; a missing parent in the batch
-response is replaced with an empty page. Root/policy/batch adapter failures reject prefetch after their respective query behavior.
+response is replaced with an empty page. Root/policy/batch adapter failures reject prefetch with the original failure after their respective query behavior; the host owns SSR reporting.
 
 Use the same discussion, session and configuration for prefetch and render.
 Transfer the dehydrated cache and hydrate before the browser's initial render,
@@ -94,7 +94,19 @@ does not remove cleanup, focus or mount/unmount paths.
 
 ## Error recovery
 
-`DiscussionView` owns the error boundary and delegates reset to the client hook
+Comment/reply requests explicitly keep failures in local feedback; mutation
+failures keep input intact and display beside their form/action. UI resolves safe
+overrides or standard kind messages, with generic contextual text for unknowns.
+Client terminal-error effects and mutation callbacks log original diagnostics;
+message selection and rendering do not log. TanStack manages requested query
+cancellation through its supplied signal and restores query state. UI and mutation
+handlers do not classify cancellation by error name: an adapter independently
+rejecting with `AbortError` is an ordinary failure with generic feedback and
+original diagnostics. Mutation hooks do not initiate cancellation.
+See [operation failures](integration.md#operation-failures).
+
+`DiscussionView` handles actual render exceptions with generic feedback, logs
+the original exception and delegates reset to the client hook
 `useDiscussionReset`. Reset directly refetches comments/replies for the discussion
 and viewer policy for the session. Fallback content has unmounted the observers;
 observer-dependent invalidation alone would not start the needed fetch.

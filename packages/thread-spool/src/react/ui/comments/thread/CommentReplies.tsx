@@ -1,3 +1,4 @@
+import { getErrorMessage } from "../../feedback/errorMessages";
 import styles from "./thread.module.css";
 import { useInfiniteReplies } from "../../../client/hooks/useCommentsQuery";
 import CommentCard from "../card/CommentCard";
@@ -32,6 +33,7 @@ function Replies({
     data,
     isLoading,
     error,
+    isError,
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage,
@@ -98,7 +100,7 @@ function Replies({
             </button>
           )}
 
-          {error && <ErrorMessage error={error} variant="inline" />}
+          {isError && <ErrorMessage error={getErrorMessage(error, "Something went wrong while loading replies. Please try again.")} variant="inline" />}
         </div>
       )}
     </div>

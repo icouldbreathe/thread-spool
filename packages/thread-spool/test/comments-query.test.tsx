@@ -10,7 +10,7 @@ import {
   useInfiniteReplies,
   usePaginatedComments,
 } from "@/react/client/hooks/useCommentsQuery";
-import type { ThreadSpoolAdapter } from "@/core/types";
+import type { CommentPage, ThreadSpoolAdapter } from "@/core/types";
 import { replyOne, replyTwo, rootComment } from "./fixtures/comments";
 
 function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
@@ -178,4 +178,66 @@ describe("usePaginatedComments", () => {
       ]);
     });
   });
+});
+
+describe("query failure policy", () => {
+  it.each(["unavailable", "forbidden", "rate-limited", "unknown"])("handles %s reads with bounded retries and terminal diagnostics", async kind => {
+    const { OperationError } = await import("@/core/errors");
+    const error = kind === "unknown" ? new Error("private detail") : new OperationError(kind as "unavailable" | "forbidden" | "rate-limited");
+    const report = vi.spyOn(console, "error").mockImplementation(() => {});
+    const adapter = createFakeAdapter({ list: vi.fn().mockRejectedValue(error) });
+    const { result } = renderHook(() => usePaginatedComments("post-1", "newest", 1), {
+      wrapper: ({ children }) => <ThreadSpoolProvider adapter={adapter} sessionKey={null}>{children}</ThreadSpoolProvider>,
+    });
+    await waitFor(() => expect(result.current.isError).toBe(true), { timeout: 5000 });
+    expect(adapter.list).toHaveBeenCalledTimes(kind === "unavailable" ? 3 : 1);
+    expect(report).toHaveBeenCalledWith("Failed to load comments:", error);
+  });
+  it("preserves a host's read retry policy", async () => {
+    const adapter = createFakeAdapter({ list: vi.fn().mockRejectedValue(new Error("unknown")) });
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, retryDelay: 0, throwOnError: true } } });
+    const { result } = renderHook(() => usePaginatedComments("post-1", "newest", 1), { wrapper: createWrapper(adapter, queryClient) });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(adapter.list).toHaveBeenCalledTimes(2);
+    expect(queryClient.getDefaultOptions().queries?.throwOnError).toBe(true);
+  });
+});
+
+it("keeps reply errors local under a host throwOnError default", async () => {
+  const error = new Error("private replies detail");
+  const report = vi.spyOn(console, "error").mockImplementation(() => {});
+  const adapter = createFakeAdapter({ listFirstRepliesBatch: vi.fn().mockRejectedValue(error) });
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, throwOnError: true } } });
+  const { result } = renderHook(() => useInfiniteReplies("post-1", "root-1", true), {
+    wrapper: ({ children }) => <QueryClientProvider client={queryClient}><ThreadSpoolAdapterProvider adapter={adapter}><ReplyBatcherProvider discussionId="post-1">{children}</ReplyBatcherProvider></ThreadSpoolAdapterProvider></QueryClientProvider>,
+  });
+  await waitFor(() => expect(result.current.isError).toBe(true));
+  expect(result.current.error).toBe(error);
+  expect(report).toHaveBeenCalledWith("Failed to load replies:", error);
+});
+
+it("reports an independent AbortError as a query failure", async () => {
+  const report = vi.spyOn(console, "error").mockImplementation(() => {});
+  const error = new DOMException("cancelled", "AbortError");
+  const adapter = createFakeAdapter({ list: vi.fn().mockRejectedValue(error) });
+  const { result } = renderHook(() => usePaginatedComments("post-1", "newest", 1), { wrapper: createWrapper(adapter) });
+  await waitFor(() => expect(result.current.isError).toBe(true));
+  expect(report).toHaveBeenCalledWith("Failed to load comments:", error);
+});
+
+it("lets TanStack cancel its signal without reporting a request failure", async () => {
+  const report = vi.spyOn(console, "error").mockImplementation(() => {});
+  const adapter = createFakeAdapter({
+    list: ({ signal }) => new Promise<CommentPage>((_resolve, reject) => {
+      if (!signal) throw new Error("Missing query signal");
+      signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+    }),
+  });
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const { result } = renderHook(() => usePaginatedComments("post-1", "newest", 1), { wrapper: createWrapper(adapter, queryClient) });
+  await waitFor(() => expect(result.current.isFetching).toBe(true));
+  await act(async () => { await queryClient.cancelQueries({ queryKey: ["comments", "post-1"] }); });
+  await waitFor(() => expect(result.current.fetchStatus).toBe("idle"));
+  expect(result.current.isError).toBe(false);
+  expect(report).not.toHaveBeenCalled();
 });

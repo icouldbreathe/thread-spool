@@ -39,17 +39,22 @@ test("public package supports replies, collapse, themes, narrow prose and mutati
   await form.getByRole("textbox", { name: "Comment text", exact: true }).fill("Recovery comment");
   await form.getByRole("button", { name: "Post", exact: true }).click();
   await expect(day.getByText(/Fixture rejected this mutation/)).toBeVisible();
+  await expect(form.getByRole("textbox", { name: "Comment text", exact: true })).toHaveValue("Recovery comment");
   await form.getByRole("button", { name: "Post", exact: true }).click();
   await expect(day.getByText("Recovery comment", { exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
 test("failed reads recover through retry", async ({ page }) => {
+  const diagnostics: string[] = [];
+  page.on("console", message => { if (message.type() === "error") diagnostics.push(message.text()); });
   await page.goto("/");
   const day = page.locator('[data-fixture="default"]');
   await expect(day.getByText("Reply 1: open and collapsed branches align with avatars.", { exact: true })).toBeVisible();
   await day.getByRole("button", { name: "Fail next read", exact: true }).click();
-  await expect(day.getByText(/Fixture read failed/)).toBeVisible();
+  await expect(day.getByText("Something went wrong while loading comments. Please try again.")).toBeVisible();
+  await expect(day.getByText(/Fixture read failed/)).toHaveCount(0);
+  expect(diagnostics.some(message => message.includes("Fixture read failed"))).toBe(true);
   await day.getByRole("button", { name: /Try again|Retry/i }).click();
   await expect(day.getByText("Reply 1: open and collapsed branches align with avatars.", { exact: true })).toBeVisible();
 });

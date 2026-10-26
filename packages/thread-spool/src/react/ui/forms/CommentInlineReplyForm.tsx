@@ -1,3 +1,4 @@
+import { getErrorMessage } from "../feedback/errorMessages";
 import styles from "./forms.module.css";
 import controls from "../primitives/primitives.module.css";
 import { memo, useEffect, useRef, useId } from "react";
@@ -81,8 +82,8 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
             onSuccess?.();
           }, 1000);
         },
-        onError: (error: Error) => {
-          setErrorMsg(error.message);
+        onError: error => {
+          setErrorMsg(getErrorMessage(error, "Something went wrong while posting. Check the discussion before trying again."));
         },
       }
     );

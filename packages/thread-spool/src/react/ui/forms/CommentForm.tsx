@@ -1,3 +1,4 @@
+import { getErrorMessage } from "../feedback/errorMessages";
 import styles from "./forms.module.css";
 import { memo, useEffect, useRef } from "react";
 import { useCommentInput } from "../../client/hooks/useCommentInput";
@@ -63,8 +64,8 @@ function CommentForm() {
             setSuccessMsg(null);
           }, 1000);
         },
-        onError: (error: Error) => {
-          setErrorMsg(error.message);
+        onError: error => {
+          setErrorMsg(getErrorMessage(error, "Something went wrong while posting. Check the discussion before trying again."));
         },
       }
     );

@@ -2,19 +2,13 @@ import { threadSpoolKeys } from "../queries";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
 import type { CommentUpdateDraft, CommentView } from "@/core/types";
-import {
-  getErrorMessage,
-  ValidationError,
-  AuthError,
-  AppError,
-} from "@/core/errors";
 
 export interface UseCommentMutationsOptions {
   commentId: string;
   discussionId?: string;
   parentId?: string;
   onSuccess?: (updatedComment?: CommentView) => void;
-  onError?: (msg: string) => void;
+  onError?: (error: unknown) => void;
 }
 
 export type CommentMutationVariables = CommentUpdateDraft | { draft: CommentUpdateDraft };
@@ -29,7 +23,9 @@ export function useCommentMutations({
   const adapter = useThreadSpoolAdapter();
   const queryClient = useQueryClient();
 
-  const editMutation = useMutation<CommentView, Error, CommentMutationVariables>({
+  const editMutation = useMutation<CommentView, unknown, CommentMutationVariables>({
+    retry: false,
+    throwOnError: false,
     mutationFn: variables => {
       const draft = "draft" in variables ? variables.draft : variables;
       return adapter.update({ commentId, draft });
@@ -53,23 +49,14 @@ export function useCommentMutations({
       if (onSuccess) onSuccess(data);
     },
     onError: err => {
-      let message: string;
-
-      if (err instanceof AuthError) {
-        message = "You must sign in to edit this comment";
-      } else if (err instanceof ValidationError) {
-        message = getErrorMessage(err);
-      } else if (err instanceof AppError) {
-        message = err.userFriendlyMessage;
-      } else {
-        message = getErrorMessage(err);
-      }
-
-      if (onError) onError(message);
+      console.error("Failed to edit comment:", err);
+      onError?.(err);
     },
   });
 
-  const deleteMutation = useMutation<void, Error>({
+  const deleteMutation = useMutation<void, unknown>({
+    retry: false,
+    throwOnError: false,
     mutationFn: () => adapter.delete({ commentId }),
     onSuccess: async () => {
       // Refetch both queries - replies for the thread and comments for total_replies count
@@ -86,19 +73,8 @@ export function useCommentMutations({
       if (onSuccess) onSuccess();
     },
     onError: err => {
-      let message: string;
-
-      if (err instanceof AuthError) {
-        message = "You must sign in to delete this comment";
-      } else if (err instanceof ValidationError) {
-        message = getErrorMessage(err);
-      } else if (err instanceof AppError) {
-        message = err.userFriendlyMessage;
-      } else {
-        message = getErrorMessage(err);
-      }
-
-      if (onError) onError(message);
+      console.error("Failed to delete comment:", err);
+      onError?.(err);
     },
   });
 

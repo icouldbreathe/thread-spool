@@ -9,6 +9,7 @@ assert.equal(typeof window, "undefined");
 assert.equal(typeof document, "undefined");
 assert.equal(typeof localStorage, "undefined");
 assert.deepEqual(Object.keys(library).sort(), [
+  "OperationError",
   "ThreadSpool",
   "ThreadSpoolAdapterProvider",
   "ThreadSpoolProvider",
@@ -75,3 +76,11 @@ assert(renderToString(createElement(ThreadSpool, props)).includes("Loading comme
 assert.deepEqual(calls, prefetchCalls, "SSR render must not fetch");
 queryClient.clear();
 console.log(`Public stylesheet resolution, loading/seeded SSR and provider modes passed on Node ${process.versions.node}.`);
+
+const originalFailure = new library.OperationError("forbidden", { cause: new Error("SSR backend detail") });
+const failedClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+await assert.rejects(prefetchThreadSpoolQueries(failedClient, {
+  ...props,
+  adapter: { ...adapter, list: async () => { throw originalFailure; } },
+}), error => error === originalFailure);
+failedClient.clear();

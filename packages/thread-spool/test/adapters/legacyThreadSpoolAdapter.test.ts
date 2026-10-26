@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createLegacyThreadSpoolAdapter } from "@/adapters/fetch";
-import { AuthError, ValidationError } from "@/core/errors";
+import { OperationError } from "@/core/errors";
 import { rootComment, replyOne, replyTwo } from "../fixtures/legacyComments";
 
 function jsonResponse(body: unknown, status = 200) {
@@ -183,7 +183,7 @@ describe("createLegacyThreadSpoolAdapter", () => {
     );
   });
 
-  it("maps a 401 response to an AuthError", async () => {
+  it("maps a 401 response to an unauthenticated error", async () => {
     vi.mocked(fetch).mockResolvedValue(
       jsonResponse({ error: "Unauthorized" }, 401)
     );
@@ -201,10 +201,10 @@ describe("createLegacyThreadSpoolAdapter", () => {
           },
         },
       })
-    ).rejects.toBeInstanceOf(AuthError);
+    ).rejects.toMatchObject({ kind: "unauthenticated" });
   });
 
-  it("maps a 400 response to a ValidationError", async () => {
+  it("maps a 400 response to an invalid-input error", async () => {
     vi.mocked(fetch).mockResolvedValue(
       jsonResponse({ error: "Comment cannot be empty" }, 400)
     );
@@ -224,6 +224,69 @@ describe("createLegacyThreadSpoolAdapter", () => {
           },
         },
       })
-    ).rejects.toBeInstanceOf(ValidationError);
+    ).rejects.toMatchObject({ kind: "invalid-input", userMessage: "Comment cannot be empty" });
   });
+});
+
+const listInput = { discussionId: "post-1", sortBy: "newest", page: 1, limit: 10 };
+describe("legacy failure normalization", () => {
+  it.each([
+    [401, "unauthenticated"], [403, "forbidden"], [404, "not-found"],
+    [400, "invalid-input"], [422, "invalid-input"], [429, "rate-limited"],
+    [500, "unavailable"], [502, "unavailable"], [503, "unavailable"], [504, "unavailable"],
+  ])("maps HTTP %i and retains response diagnostics", async (status, kind) => {
+    const body = { error: "Character limit is 100", code: "max_length" };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(body, status)));
+    await expect(createLegacyThreadSpoolAdapter().list(listInput)).rejects.toMatchObject({
+      kind, cause: { status, data: body },
+      userMessage: kind === "invalid-input" ? body.error : undefined,
+    });
+  });
+  it.each([undefined, 42, "   "])("ignores unsafe/empty validation overrides: %s", async error => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({ error }, 422)));
+    await expect(createLegacyThreadSpoolAdapter().list(listInput)).rejects.toMatchObject({ kind: "invalid-input", userMessage: undefined });
+  });
+  it("keeps an unknown status diagnostic-only", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({ error: "private detail" }, 409)));
+    await expect(createLegacyThreadSpoolAdapter().list(listInput)).rejects.not.toBeInstanceOf(OperationError);
+  });
+  it("uses the status even when the error body is malformed JSON", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("invalid", { status: 401, headers: { "content-type": "application/json" } })));
+    await expect(createLegacyThreadSpoolAdapter().list(listInput)).rejects.toMatchObject({ kind: "unauthenticated", cause: { status: 401 } });
+  });
+  it.each(["fetch", "body"])("preserves the supplied signal's cancellation reason during %s", async stage => {
+    const controller = new AbortController();
+    const error = new TypeError("caller cancellation reason");
+    const response = jsonResponse({}, 401);
+    vi.spyOn(response, "json").mockImplementation(async () => {
+      controller.abort(error);
+      throw error;
+    });
+    vi.stubGlobal("fetch", stage === "fetch" ? vi.fn().mockImplementation(async () => {
+      controller.abort(error);
+      throw error;
+    }) : vi.fn().mockResolvedValue(response));
+    await expect(createLegacyThreadSpoolAdapter().list({ ...listInput, signal: controller.signal })).rejects.toBe(error);
+  });
+  it("preserves connectivity diagnostics without classifying arbitrary exceptions", async () => {
+    const error = new TypeError("Failed to fetch");
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(error));
+    await expect(createLegacyThreadSpoolAdapter().list(listInput)).rejects.toMatchObject({ kind: "unavailable", cause: error });
+    const bug = new Error("integration bug");
+    vi.mocked(fetch).mockRejectedValue(bug);
+    await expect(createLegacyThreadSpoolAdapter().list(listInput)).rejects.toBe(bug);
+  });
+});
+
+it.each([
+  { endpoint: "http://[" },
+  { getAuthHeaders: () => ({ "bad header": "value" }) },
+  { endpoint: "ftp://example.com/comments" },
+  { endpoint: "https://user:pass@example.com/comments" },
+])("does not classify invalid request configuration as unavailable: %s", async options => {
+  vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed")));
+  const error = await createLegacyThreadSpoolAdapter(options).list(listInput).catch(error => error);
+  expect(error).toBeInstanceOf(Error);
+  expect(error).not.toBeInstanceOf(OperationError);
+  expect(fetch).not.toHaveBeenCalled();
 });

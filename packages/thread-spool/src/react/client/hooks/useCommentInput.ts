@@ -3,7 +3,6 @@ import {
   validateCommentContent,
   validateDisplayName,
 } from "@/core/validation";
-import { getErrorMessage, ValidationError } from "@/core/errors";
 import { useThreadSpoolConfig } from "../context/ThreadSpoolContext";
 import { useThreadSpoolSession } from "../context/SessionContext";
 import { readDraft, writeDraft } from "../drafts";
@@ -81,41 +80,18 @@ export function useCommentInput({
   // Validate only the comment content (useful for edit flows where display name
   // is not relevant).
   function validateContent(): boolean {
-    try {
-      validateCommentContent(input, maxCommentLength);
-      setErrorMsg(null);
-      return true;
-    } catch (err) {
-      if (err instanceof ValidationError) {
-        setErrorMsg(getErrorMessage(err));
-      } else {
-        setErrorMsg("Validation failed. Please check your input.");
-      }
-      return false;
-    }
+    const message = validateCommentContent(input, maxCommentLength);
+    setErrorMsg(message ?? null);
+    return !message;
   }
 
-  // Validate both content and (when appropriate) display name. This is the
-  // default validate behavior previously exposed by the hook.
+  // Validate both content and (when appropriate) display name.
   function validateAll(): boolean {
-    try {
-      validateCommentContent(input, maxCommentLength);
-      if (!viewer && allowAnonymous) {
-        validateDisplayName(displayName, maxDisplayNameLength);
-      }
-      if (!viewer && !allowAnonymous) {
-        throw new ValidationError("You must sign in to post a comment");
-      }
-      setErrorMsg(null);
-      return true;
-    } catch (err) {
-      if (err instanceof ValidationError) {
-        setErrorMsg(getErrorMessage(err));
-      } else {
-        setErrorMsg("Validation failed. Please check your input.");
-      }
-      return false;
-    }
+    const message = validateCommentContent(input, maxCommentLength)
+      ?? (!viewer && allowAnonymous ? validateDisplayName(displayName, maxDisplayNameLength) : undefined)
+      ?? (!viewer && !allowAnonymous ? "You must sign in to post a comment" : undefined);
+    setErrorMsg(message ?? null);
+    return !message;
   }
 
   // Backwards-compatible alias

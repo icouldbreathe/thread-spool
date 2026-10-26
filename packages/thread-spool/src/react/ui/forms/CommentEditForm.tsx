@@ -1,3 +1,4 @@
+import { getErrorMessage } from "../feedback/errorMessages";
 import styles from "./forms.module.css";
 import { memo, useEffect, useRef, useId } from "react";
 import { useCommentInput } from "../../client/hooks/useCommentInput";
@@ -49,7 +50,7 @@ function CommentEdit({ comment, setIsEditing }: Props) {
         onEditSuccess?.(comment.parentId || undefined, updatedComment);
       }, 1000);
     },
-    onError: setErrorMsg,
+    onError: error => setErrorMsg(getErrorMessage(error, "Something went wrong while saving your changes. Check the comment before trying again.")),
   });
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);

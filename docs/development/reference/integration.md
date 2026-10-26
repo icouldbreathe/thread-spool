@@ -18,7 +18,7 @@ records the host boundary.
 - [Session context](../../../packages/thread-spool/src/react/client/context/SessionContext.tsx) and [policy query](../../../packages/thread-spool/src/react/client/hooks/useViewerCommentPolicy.ts): session-key scoping.
 - [Form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx), [form input](../../../packages/thread-spool/src/react/ui/forms/CommentFormInput.tsx) and [input hook](../../../packages/thread-spool/src/react/client/hooks/useCommentInput.ts): authentication UI and validation.
 - [Legacy adapter](../../../packages/thread-spool/src/adapters/fetch/createLegacyThreadSpoolAdapter.ts): REST translation and fixed policy.
-- [Errors](../../../packages/thread-spool/src/core/errors.ts), [HTTP error translation](../../../packages/thread-spool/src/adapters/fetch/httpErrors.ts) and [exports](../../../packages/thread-spool/src/index.ts): internal errors and public export surface.
+- [Errors](../../../packages/thread-spool/src/core/errors.ts), [HTTP error translation](../../../packages/thread-spool/src/adapters/fetch/httpErrors.ts) and [exports](../../../packages/thread-spool/src/index.ts): public failure contract and export surface.
 
 ## Thread Spool Adapter
 
@@ -76,10 +76,60 @@ invalidate and refetch affected query families; v2 does not use optimistic
 rows or client-side mutation correlation. Delete may reject according to the
 server's thread, validation, or authorization rules.
 
-Adapters normalize expected authentication, validation and transport errors at
-the boundary. The internal `AppError` hierarchy supports package error handling;
-these error classes are not root exports. The legacy adapter can also throw
-plain errors for malformed responses. Backend error shapes do not belong in UI.
+## Operation failures
+
+Core exports `OperationError`, `OperationErrorKind` and `OperationErrorOptions`.
+Adapters map recognized backend failures to these framework-neutral meanings:
+
+| Kind | Meaning |
+| --- | --- |
+| `unauthenticated` | Sign-in is required. |
+| `forbidden` | The current viewer lacks permission. |
+| `invalid-input` | The submitted input was rejected. |
+| `not-found` | The requested comment/discussion could not be found. |
+| `rate-limited` | Too many requests were made. |
+| `unavailable` | A connection/service failure prevents confirming completion. |
+
+```ts
+import { OperationError } from "@icouldbreathe/thread-spool";
+
+throw new OperationError("invalid-input", {
+  userMessage: "Comments cannot exceed 500 characters.",
+  cause: backendError,
+});
+```
+
+`userMessage` is optional, safe display text. Hosts may translate it in their
+adapter using the active language; it is a string snapshot, not a reactive
+translation callback. Without an override, UI owns standard wording for each
+kind. Unknown errors receive the display site's generic fallback; raw messages
+and causes are never displayed. Original failures are logged to the console by
+client handlers and the render boundary. Internal code can use the same meanings;
+unexpected failures remain ordinary errors.
+
+Backend-specific distinctions stay adapter-owned: a character-limit rejection
+can map to `invalid-input` with precise text, and known temporary database
+unavailability can map to `unavailable`. Preserve the original failure in `cause`;
+do not parse it in UI or create a shared kind for every backend code. Unexpected
+database/integration bugs remain unknown errors.
+
+The legacy adapter maps 401/403/404, 400/422, 429 and 500/502/503/504 to the
+corresponding kinds. Only nonblank string `error` fields on validation responses
+become display overrides. Status and response data remain diagnostic cause;
+malformed error JSON does not erase a recognized HTTP status. Fetch connectivity
+failures map to `unavailable`; malformed request URLs/headers are validated
+separately as integration errors. When the supplied signal is aborted, the adapter
+preserves the rejection instead of mapping it to a service or response failure.
+Other statuses and malformed successful responses remain ordinary diagnostic errors.
+Pass query signals through to the underlying transport; TanStack owns requested
+query cancellation. An independent `AbortError` is not automatically silent.
+
+The internally created query client retries only `unavailable` reads, at most
+twice. A host-supplied QueryClient retains its read defaults. Create/edit/delete
+explicitly disable automatic retry, even when host mutation defaults allow it;
+a failed write may already have reached the server. Request failures stay local
+to lists, replies, forms or actions, even with a host `throwOnError` default.
+Authentication/session recovery remains host-owned.
 
 ## Provider and section props
 

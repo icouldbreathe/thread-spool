@@ -1,31 +1,16 @@
 import { describe, expect, it } from "vitest";
-import {
-  AuthError,
-  ValidationError,
-} from "@/core/errors";
-import { handleHttpError } from "@/adapters/fetch/httpErrors";
+import { OperationError } from "@/core/errors";
 
-describe("expected HTTP errors", () => {
-  it("maps authentication failures to a non-retryable AuthError", () => {
-    expect.assertions(3);
-    try {
-      handleHttpError(401, { error: "Unauthorized" });
-    } catch (error) {
-      expect(error).toBeInstanceOf(AuthError);
-      expect((error as AuthError).retryable).toBe(false);
-      expect((error as AuthError).userFriendlyMessage).toBe(
-        "Please sign in to continue."
-      );
-    }
-  });
-
-  it("maps client failures to a non-retryable ValidationError", () => {
-    expect.assertions(2);
-    try {
-      handleHttpError(422, { error: "Invalid input" });
-    } catch (error) {
-      expect(error).toBeInstanceOf(ValidationError);
-      expect((error as ValidationError).retryable).toBe(false);
-    }
+describe("OperationError", () => {
+  it("retains a recognized meaning, optional display text and original diagnostics", () => {
+    const cause = new Error("backend detail");
+    const error = new OperationError("invalid-input", { userMessage: "Too long", cause });
+    expect(error).toBeInstanceOf(Error);
+    expect(error.name).toBe("OperationError");
+    expect(error.message).toBe("Operation failed: invalid-input");
+    expect(error.kind).toBe("invalid-input");
+    expect(error.userMessage).toBe("Too long");
+    expect(error.cause).toBe(cause);
+    expect(new OperationError("forbidden").userMessage).toBeUndefined();
   });
 });

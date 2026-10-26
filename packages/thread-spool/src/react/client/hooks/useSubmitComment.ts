@@ -4,7 +4,6 @@ import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
 import { useThreadSpoolConfig } from "../context/ThreadSpoolContext";
 import { clearDraft } from "../drafts";
 import type { CommentCreateDraft, CommentView } from "@/core/types";
-import { AppError } from "@/core/errors";
 
 export type SubmitCommentVariables = CommentCreateDraft | { draft: CommentCreateDraft };
 
@@ -13,7 +12,9 @@ export function useSubmitComment(discussionId: string) {
   const queryClient = useQueryClient();
   const { draftsEnabled } = useThreadSpoolConfig();
 
-  const mutation = useMutation<CommentView, Error, SubmitCommentVariables>({
+  const mutation = useMutation<CommentView, unknown, SubmitCommentVariables>({
+    retry: false,
+    throwOnError: false,
     mutationFn: variables => {
       const draft = "draft" in variables ? variables.draft : variables;
       return adapter.create({
@@ -41,16 +42,7 @@ export function useSubmitComment(discussionId: string) {
       }
     },
     onError: err => {
-      const message =
-        err instanceof AppError
-          ? err.userFriendlyMessage
-          : "An unexpected error occurred";
-      const retryable = err instanceof AppError ? err.retryable : true;
-
-      console.error("Failed to post comment:", {
-        message,
-        retryable,
-      });
+      console.error("Failed to post comment:", err);
     },
   });
 

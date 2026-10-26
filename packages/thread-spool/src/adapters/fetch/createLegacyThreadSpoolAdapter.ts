@@ -10,20 +10,8 @@ import type {
   CommentAuthor,
   ViewerCommentPolicy,
 } from "@/core/types";
-import { ApiError, NetworkError } from "@/core/errors";
+import { OperationError } from "@/core/errors";
 import { handleHttpError } from "./httpErrors";
-
-const handleFetchError = (error: Error): never => {
-  // Don't transform AbortErrors - let them bubble up to be handled by the caller
-  if (error.name === "AbortError") {
-    throw error;
-  }
-
-  if (typeof window !== "undefined" && !navigator.onLine) {
-    throw new NetworkError("Offline", "OFFLINE");
-  }
-  throw new NetworkError("Server unreachable", "UNREACHABLE");
-};
 
 interface LegacyComment {
   id: string;
@@ -160,17 +148,32 @@ export function createLegacyThreadSpoolAdapter(
   ): Promise<T> {
     const authHeaders = (await options.getAuthHeaders?.()) ?? {};
 
+    // Validate construction separately: fetch also uses TypeError for invalid
+    // URLs/headers, which are integration errors rather than service failures.
+    // The base validates relative route syntax without changing fetch's URL.
+    const url = new URL(input.url, "https://thread-spool.invalid");
+    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
+      throw new Error("Invalid legacy adapter request URL");
+    }
+    const headers = { ...DEFAULT_HEADERS, ...authHeaders };
+    new Headers(headers);
+
     const response = await fetch(input.url, {
       method,
-      headers: {
-        ...DEFAULT_HEADERS,
-        ...authHeaders,
-      },
+      headers,
       ...(input.body !== undefined
         ? { body: JSON.stringify(input.body) }
         : {}),
       signal: input.signal,
-    }).catch(handleFetchError);
+    }).catch((error: unknown) => {
+      if (input.signal?.aborted) throw error;
+      // Native fetch connectivity failures use TypeError; request construction
+      // was validated above, outside this network-error mapping.
+      if (error instanceof TypeError) {
+        throw new OperationError("unavailable", { cause: error });
+      }
+      throw error;
+    });
 
     if (response.status === 204) {
       return {} as T;
@@ -183,18 +186,19 @@ export function createLegacyThreadSpoolAdapter(
     if (isJson) {
       try {
         data = await response.json();
-      } catch {
-        throw new ApiError("Invalid JSON response", response.status);
+      } catch (error) {
+        if (input.signal?.aborted) throw error;
+        if (!response.ok) handleHttpError(response.status, { parseError: error });
+        throw new Error("Invalid JSON response", { cause: error });
       }
     } else {
       const text = await response.text();
       if (!response.ok) {
-        data = { error: text || `HTTP ERROR: ${response.status}` };
+        data = { body: text };
       } else {
-        throw new ApiError(
-          "Expected JSON response but got non-JSON content",
-          response.status
-        );
+        throw new Error("Expected JSON response but got non-JSON content", {
+          cause: { status: response.status },
+        });
       }
     }
 
