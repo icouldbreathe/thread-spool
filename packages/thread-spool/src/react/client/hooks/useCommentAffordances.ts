@@ -11,7 +11,7 @@ export function useCommentAffordances(
   const affordances = getCommentAffordances(comment, policy);
 
   useEffect(() => {
-    if (!affordances.canEdit || !policy || policy.canModerate || !policy.editWindowSeconds) {
+    if (!affordances.canEdit || !policy || policy.canModerate) {
       return;
     }
 
@@ -20,12 +20,12 @@ export function useCommentAffordances(
     const expiryTime = createdAt + policy.editWindowSeconds * 1000;
     const timeUntilExpiry = expiryTime - now;
 
-    if (timeUntilExpiry > 0) {
-      const timer = setTimeout(() => {
-        setTick(t => t + 1);
-      }, timeUntilExpiry);
-      return () => clearTimeout(timer);
-    }
+    // Core policy includes the exact expiry millisecond. The effect may run
+    // after that deadline even if the render still allowed owner actions.
+    const timer = setTimeout(() => {
+      setTick(t => t + 1);
+    }, Math.max(0, timeUntilExpiry + 1));
+    return () => clearTimeout(timer);
   }, [comment, policy, affordances.canEdit]);
 
   return affordances;

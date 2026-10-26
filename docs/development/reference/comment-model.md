@@ -247,9 +247,11 @@ cannot authorize a mutation. Reply is not gated by this check; a locked or
 otherwise unavailable thread is handled by cache invalidation and the
 mutation endpoint's rejection.
 
-The client hook schedules a rerender at the next positive owner expiry when
-the policy has a nonzero edit window and the viewer is not a moderator. This
-uses a browser timer; scheduling for unusually long windows is not guaranteed.
+The client hook schedules a rerender one millisecond after owner expiry,
+including when mounted at the exact expiry boundary. This preserves the core
+policy's inclusive deadline and removes controls once that deadline has passed.
+Moderators need no expiry timer. This uses a browser timer; scheduling for
+unusually long windows is not guaranteed.
 
 A missing viewer policy yields no affordances (`canEdit` and `canDelete` are
 false) while policy loads; a policy parameter is optional by design. The
@@ -316,6 +318,8 @@ query that produced them, including parent comment and sort order.
 
 Pagination is a transport concern rather than a core comment-model concern.
 The UI uses numbered root-page navigation and incremental reply loading. It
+returns to the last valid root page when a successful response reports that the
+selected page no longer exists, such as after deleting its final comment. It
 displays roots and one level of replies; reply cards do not recursively render
 children. The nullable `parentId` data shape itself does not impose that UI limit.
 See [thread assembly](../../../packages/thread-spool/src/react/ui/comments/thread/CommentThread.tsx)

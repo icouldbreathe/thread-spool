@@ -1,5 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ThreadSpool, ThreadSpoolProvider } from "@/index";
 import { OperationError } from "@/core/errors";
@@ -284,5 +284,63 @@ describe("local reply recovery", () => {
 
     await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
     expect(screen.getByText("First reply")).toBe(existingReply);
+  });
+});
+
+describe("bounded interaction fixes", () => {
+  it("keeps a posted inline reply disabled until its success state closes", async () => {
+    const adapter = createFakeAdapter({ create: vi.fn().mockResolvedValue(replyOne) });
+    render(<ThreadSpool adapter={adapter} discussionId="post-1" sessionKey={null} />);
+    await screen.findByText("Root comment");
+    fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+    const form = within(await screen.findByRole("form", { name: "Reply form" }));
+    const input = form.getByRole("textbox", { name: "Reply" });
+    fireEvent.change(input, { target: { value: "A single reply" } });
+    fireEvent.change(form.getByRole("textbox", { name: "Name" }), { target: { value: "Guest" } });
+    fireEvent.click(form.getByRole("button", { name: "Reply" }));
+    await form.findByText("Posted!");
+
+    const submit = form.getByRole("button", { name: "Reply" });
+    expect(submit).toBeDisabled();
+    expect(input).toBeDisabled();
+    fireEvent.click(submit);
+    expect(adapter.create).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.queryByRole("form", { name: "Reply form" })).toBeNull());
+  });
+
+  it("provides a focusable toggle for expanded and collapsed replies", async () => {
+    const adapter = createFakeAdapter({ listFirstRepliesBatch: vi.fn().mockResolvedValue({ "root-1": { comments: [replyOne], page: 1, totalPages: 1 } }) });
+    render(<ThreadSpool adapter={adapter} discussionId="post-1" sessionKey={null} />);
+    await screen.findByText("First reply");
+    const hide = screen.getByRole("button", { name: "Hide 2 replies" });
+    hide.focus();
+    expect(hide).toHaveFocus();
+    expect(hide).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(hide);
+    const show = screen.getByRole("button", { name: "View 2 replies" });
+    expect(show).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText("First reply")).toBeNull();
+    fireEvent.click(show);
+    await screen.findByText("First reply");
+    expect(screen.getByRole("button", { name: "Hide 2 replies" })).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it.each([2, 3])("returns to remaining comments after deleting the sole comment on page %i", async lastPage => {
+    let deleted = false;
+    const last = { ...rootComment, directReplyCount: 0, comment: { ...rootComment.comment, id: "last", body: { source: { value: "Last comment", mimeType: "text/plain" } } } };
+    const adapter = createFakeAdapter({
+      list: vi.fn().mockImplementation(({ page }) => Promise.resolve({ comments: page === 1 ? [{ ...rootComment, directReplyCount: 0 }] : deleted ? [] : [last], page, totalPages: deleted ? 1 : lastPage })),
+      getViewerCommentPolicy: vi.fn().mockResolvedValue({ identity: null, canModerate: true, editWindowSeconds: 3600 }),
+      delete: vi.fn().mockImplementation(async () => { deleted = true; }),
+    });
+    render(<ThreadSpool adapter={adapter} discussionId="post-1" sessionKey={null} />);
+    await screen.findByText("Root comment");
+    fireEvent.click(screen.getByRole("button", { name: String(lastPage) }));
+    await screen.findByText("Last comment");
+    fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+
+    await screen.findByText("Root comment");
+    expect(screen.queryByText(/No comments yet/)).toBeNull();
+    expect(screen.getByRole("button", { name: "1" })).toHaveAttribute("aria-current", "page");
   });
 });

@@ -53,18 +53,15 @@ function Replies({
   return (
     <div className={styles.replies}>
       <div className={expanded ? undefined : styles.collapsedReplies}>
-        {!expanded && (
-          <>
-            <CollapsedThreadBranch onClick={() => setExpanded(!expanded)} />
-            <button
-              onClick={() => setExpanded(!expanded)}
-              className={styles.toggle}
-              aria-expanded={expanded}
-            >
-              {`View ${totalReplies} repl${totalReplies === 1 ? "y" : "ies"}`}
-            </button>
-          </>
-        )}
+        {!expanded && <CollapsedThreadBranch onClick={() => setExpanded(!expanded)} />}
+        <button
+          type="button"
+          onClick={() => setExpanded(!expanded)}
+          className={styles.toggle}
+          aria-expanded={expanded}
+        >
+          {`${expanded ? "Hide" : "View"} ${totalReplies} repl${totalReplies === 1 ? "y" : "ies"}`}
+        </button>
       </div>
 
       {expanded && (

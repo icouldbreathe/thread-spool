@@ -35,8 +35,9 @@ aliases or repository files. The SSR entry needs no browser globals or CSS loade
 
 ## Dependencies
 
-React and React DOM are external peers (`>=18`), including runtime subpaths
-such as `react/jsx-runtime` and `react/jsx-dev-runtime`. React Query is an
+React and React DOM are external peers (`>=19.2`), including runtime subpaths
+such as `react/jsx-runtime` and `react/jsx-dev-runtime`. Collapsible UI uses
+React's `Activity`, which requires this peer floor. React Query is an
 external peer (`^5.102.8`) used by the public QueryClient integration. A provider
 can create its own QueryClient without host provider setup.
 

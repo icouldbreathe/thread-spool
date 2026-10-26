@@ -37,6 +37,8 @@ Without a seeded cache, the server renders loading markup and the client
 fetches on mount. Matching unseeded server/client inputs preserve that path.
 Replies use plain markup with incremental loading. Keeping reply cards mounted
 avoids the unfinished-form loss caused by remounting virtualized cards.
+Reply threads expose a native toggle button in both expanded and collapsed
+states, with `aria-expanded` reporting their current state.
 
 ## Content SSR
 
@@ -109,6 +111,12 @@ See [operation failures](integration.md#operation-failures).
 Reply errors include a local retry button. Initial-load and refresh failures
 refetch the reply query; failed incremental loads retry the missing next page.
 Previously loaded replies remain mounted, and retry is disabled while fetching.
+
+After a successful inline reply, the submitted input is cleared and further
+input/submission stays disabled during the brief success message. Cancelling or
+unmounting the form cancels its delayed success callback.
+Hiding and reopening a discussion resumes the success state without leaving the
+reply form disabled indefinitely.
 
 `DiscussionView` handles actual render exceptions with generic feedback, logs
 the original exception and delegates reset to the client hook
