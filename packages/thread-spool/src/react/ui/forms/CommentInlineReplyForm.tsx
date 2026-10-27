@@ -46,6 +46,7 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
     setSuccessMsg,
     validateAll,
   } = useCommentInput();
+  const busy = loading || successMsg !== null;
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -55,8 +56,18 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
     return () => clearTimeout(timeout);
   }, []);
 
+  useEffect(() => {
+    if (successMsg === null) return;
+    const timeout = setTimeout(() => {
+      setSuccessMsg(null);
+      onSuccess?.();
+    }, 1000);
+    return () => clearTimeout(timeout);
+  }, [successMsg, onSuccess, setSuccessMsg]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     if (!validateAll()) return;
 
     const draft: CommentCreateDraft = {
@@ -74,13 +85,9 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
       { draft },
       {
         onSuccess: comment => {
+          setInput("");
           setSuccessMsg("Posted!");
           onNewComment(comment);
-          setTimeout(() => {
-            setSuccessMsg(null);
-            setInput("");
-            onSuccess?.();
-          }, 1000);
         },
         onError: error => {
           setErrorMsg(getErrorMessage(error, "Something went wrong while posting. Check the discussion before trying again."));
@@ -109,7 +116,7 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
                   setDisplayName(e.target.value);
                   setErrorMsg(null);
                 }}
-                disabled={!allowAnonymous || loading}
+                disabled={!allowAnonymous || busy}
                 maxLength={maxDisplayNameLength}
                 className={styles.field}
                 aria-label="Name"
@@ -132,7 +139,7 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
               setInput(e.target.value);
               setErrorMsg(null);
             }}
-            disabled={loading}
+            disabled={busy}
           />
         </div>
 
@@ -147,13 +154,16 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
         <div className={styles.actions}>
           <button
             type="submit"
-            disabled={loading || !input.trim()}
+            disabled={busy || !input.trim()}
           >
             Reply
           </button>
           <button
             type="button"
-            onClick={onCancel}
+            onClick={() => {
+              setSuccessMsg(null);
+              onCancel();
+            }}
             disabled={loading}
           >
             Cancel

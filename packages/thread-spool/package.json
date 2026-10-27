@@ -24,8 +24,8 @@
     "verify": "pnpm test:summary && pnpm typecheck && pnpm lint"
   },
   "peerDependencies": {
-    "react": ">=18",
-    "react-dom": ">=18",
+    "react": ">=19.2",
+    "react-dom": ">=19.2",
     "@tanstack/react-query": "^5.102.8"
   },
   "devDependencies": {

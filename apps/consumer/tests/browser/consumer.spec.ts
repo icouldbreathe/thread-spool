@@ -1,5 +1,22 @@
 import { expect, test } from "@playwright/test";
 
+test("reply threads can collapse and expand using the keyboard", async ({ page }) => {
+  await page.goto("/");
+  const day = page.locator('[data-fixture="default"]');
+  const reply = day.getByText("Reply 1: open and collapsed branches align with avatars.", { exact: true });
+  await expect(reply).toBeVisible();
+  const hide = day.getByRole("button", { name: "Hide 5 replies", exact: true });
+  await hide.focus();
+  await expect(hide).toBeFocused();
+  await hide.press("Enter");
+  const show = day.getByRole("button", { name: "View 5 replies", exact: true });
+  await expect(show).toHaveAttribute("aria-expanded", "false");
+  await expect(reply).toBeHidden();
+  await show.press("Space");
+  await expect(day.getByRole("button", { name: "Hide 5 replies", exact: true })).toHaveAttribute("aria-expanded", "true");
+  await expect(reply).toBeVisible();
+});
+
 test("public package supports replies, collapse, themes, narrow prose and mutation recovery", async ({ page }, testInfo) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));

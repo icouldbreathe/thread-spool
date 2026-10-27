@@ -32,7 +32,7 @@ function CommentList({
   const commentListRef = useRef<HTMLUListElement | null>(null);
   const { commentsPerPage } = useThreadSpoolConfig();
 
-  const { data, isLoading, isFetching, error, isError, refetch } = usePaginatedComments(
+  const { data, isLoading, isFetching, isPlaceholderData, error, isError, refetch } = usePaginatedComments(
     discussionId,
     sortBy,
     page,
@@ -46,12 +46,18 @@ function CommentList({
     onTotalPagesChange?.(totalPages);
   }, [totalPages, onTotalPagesChange]);
 
+  useEffect(() => {
+    if (data && !isPlaceholderData && !isError && page > Math.max(1, totalPages)) {
+      setPage(Math.max(1, totalPages));
+    }
+  }, [data, isPlaceholderData, isError, page, totalPages, setPage]);
+
   if (isError) {
     return <ErrorMessage message={getErrorMessage(error, "Something went wrong while loading comments. Please try again.")} retry={refetch} />;
   }
 
   const showLoadingSkeleton =
-    (isLoading || isFetching) && comments.length === 0;
+    (isLoading || isFetching || page > Math.max(1, totalPages)) && comments.length === 0;
 
   if (showLoadingSkeleton) {
     return (

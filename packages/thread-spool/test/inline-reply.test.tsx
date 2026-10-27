@@ -1,0 +1,70 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { Activity } from "react";
+import { afterEach, expect, it, vi } from "vitest";
+import { ThreadSpoolProvider } from "@/react/client/context/ThreadSpoolContext";
+import { CommentActionProvider } from "@/react/client/context/CommentActionContext";
+import InlineReplyForm from "@/react/ui/forms/CommentInlineReplyForm";
+import type { ThreadSpoolAdapter } from "@/core/types";
+import { replyOne } from "./fixtures/comments";
+
+afterEach(() => vi.useRealTimers());
+
+it.each(["unmount", "cancel"])("cancels delayed success handling after %s", async action => {
+  vi.useFakeTimers();
+  const adapter: ThreadSpoolAdapter = {
+    list: vi.fn(), listFirstRepliesBatch: vi.fn(), getViewerCommentPolicy: vi.fn(),
+    create: vi.fn().mockResolvedValue(replyOne), update: vi.fn(), delete: vi.fn(),
+  };
+  const onSuccess = vi.fn();
+  const { unmount } = render(
+    <ThreadSpoolProvider adapter={adapter} sessionKey={null}>
+      <CommentActionProvider value={{ discussionId: "post-1", onNewComment: vi.fn(), activeAction: null, setActiveAction: vi.fn(), highlightedCommentId: null }}>
+        <InlineReplyForm parentId="root-1" onCancel={vi.fn()} onSuccess={onSuccess} />
+      </CommentActionProvider>
+    </ThreadSpoolProvider>
+  );
+  fireEvent.change(screen.getByRole("textbox", { name: "Reply" }), { target: { value: "A single reply" } });
+  fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: "Guest" } });
+  await act(async () => {
+    fireEvent.submit(screen.getByRole("form", { name: "Reply form" }));
+    await vi.advanceTimersByTimeAsync(1);
+  });
+  expect(screen.getByText("Posted!")).toBeInTheDocument();
+  if (action === "unmount") unmount();
+  else fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+  expect(onSuccess).not.toHaveBeenCalled();
+});
+
+it("finishes the success state when a hidden reply form becomes visible again", async () => {
+  vi.useFakeTimers();
+  const adapter: ThreadSpoolAdapter = {
+    list: vi.fn(), listFirstRepliesBatch: vi.fn(), getViewerCommentPolicy: vi.fn(),
+    create: vi.fn().mockResolvedValue(replyOne), update: vi.fn(), delete: vi.fn(),
+  };
+  const onSuccess = vi.fn();
+  const form = (mode: "visible" | "hidden") => (
+    <Activity mode={mode}>
+      <ThreadSpoolProvider adapter={adapter} sessionKey={null}>
+        <CommentActionProvider value={{ discussionId: "post-1", onNewComment: vi.fn(), activeAction: null, setActiveAction: vi.fn(), highlightedCommentId: null }}>
+          <InlineReplyForm parentId="root-1" onCancel={vi.fn()} onSuccess={onSuccess} />
+        </CommentActionProvider>
+      </ThreadSpoolProvider>
+    </Activity>
+  );
+  const { rerender } = render(form("visible"));
+  fireEvent.change(screen.getByRole("textbox", { name: "Reply" }), { target: { value: "A single reply" } });
+  fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: "Guest" } });
+  await act(async () => {
+    fireEvent.submit(screen.getByRole("form", { name: "Reply form" }));
+    await vi.advanceTimersByTimeAsync(1);
+  });
+  expect(screen.getByText("Posted!")).toBeInTheDocument();
+  rerender(form("hidden"));
+  await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+  expect(onSuccess).not.toHaveBeenCalled();
+  rerender(form("visible"));
+  await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+  expect(onSuccess).toHaveBeenCalledOnce();
+  expect(screen.getByRole("textbox", { name: "Reply" })).toBeEnabled();
+});
