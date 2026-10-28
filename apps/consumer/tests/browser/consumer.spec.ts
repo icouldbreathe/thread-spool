@@ -96,3 +96,28 @@ test("loading, empty, viewer controls and reduced motion use the production styl
   await day.getByLabel("Empty discussion", { exact: true }).check();
   await expect(day.locator(".thread-spool-comment")).toHaveCount(0);
 });
+
+test("unfinished input is not restored after reload", async ({ page }) => {
+  const saved = JSON.stringify({ input: "Legacy text", displayName: "Legacy guest" });
+  await page.addInitScript(({ key, saved }) => {
+    // Seed once: reseeding after reload could hide accidental writes/deletion.
+    if (!sessionStorage.getItem("legacy-input-seeded")) {
+      localStorage.setItem(key, saved);
+      sessionStorage.setItem("legacy-input-seeded", "true");
+    }
+  }, { key: "thread-spool:draft:night-fixture", saved });
+  await page.goto("/");
+  const form = page.locator('[data-fixture="night"]').getByRole("form", { name: "Comment form", exact: true });
+  const input = form.getByRole("textbox", { name: "Comment text", exact: true });
+  const name = form.getByRole("textbox", { name: "Name", exact: true });
+  await expect(input).toHaveValue("");
+  await expect(name).toHaveValue("");
+  await input.fill("Temporary text");
+  await name.fill("Temporary guest");
+  await expect(input).toHaveValue("Temporary text");
+  await expect(name).toHaveValue("Temporary guest");
+  await page.reload();
+  await expect(input).toHaveValue("");
+  await expect(name).toHaveValue("");
+  expect(await page.evaluate(() => localStorage.getItem("thread-spool:draft:night-fixture"))).toBe(saved);
+});
