@@ -14,7 +14,7 @@ it.each(["self-contained", "surrounding"])("hydrates the skeleton and loads brow
     listFirstRepliesBatch: vi.fn().mockResolvedValue({ "root-1": { comments: [replyOne], page: 1, totalPages: 1 } }),
     create: vi.fn(), update: vi.fn(), delete: vi.fn(),
   };
-  const props = { adapter, discussionId: "hydration", sessionKey: null, config: { allowAnonymous: true, draftsEnabled: false } };
+  const props = { adapter, discussionId: "hydration", sessionKey: null, config: { allowAnonymous: true } };
   const element = mode === "self-contained" ? <ThreadSpool {...props} />
     : <ThreadSpoolProvider {...props}><ThreadSpool discussionId="hydration" /></ThreadSpoolProvider>;
   const container = document.createElement("div");

@@ -109,7 +109,7 @@ No application-global Nano Stores atom provides library state.
 
 [Integration](reference/integration.md#provider-and-section-props) describes
 query-client ownership in both provider modes. [Rendering](reference/rendering.md)
-describes SSR, browser effects, recovery and draft storage. The respective
+describes SSR, browser effects, recovery and in-memory unfinished input. The respective
 rationale is in [ADR-0005](decisions/0005-host-integration-and-layering.md),
 [ADR-0011](decisions/0011-internal-cache-and-browser-loading.md), and
-[ADR-0010](decisions/0010-draft-persistence.md).
+[ADR-0012](decisions/0012-in-memory-comment-input.md).

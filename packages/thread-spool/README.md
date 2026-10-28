@@ -72,21 +72,15 @@ Content SSR is deferred. There is no public prefetch, initial-state, cache-injec
 or cache-hydration API. See the [rendering reference](https://github.com/icouldbreathe/thread-spool/blob/main/docs/development/reference/rendering.md)
 for browser lifecycle and verification details.
 
-### Draft Persistence
+### Unfinished Input
 
-By default, the library persists in-progress form inputs to browser local storage scoped per discussion. You can control this behavior via the `draftsEnabled` configuration option in `ThreadSpoolProvider`:
+Unfinished comment, reply and edit input stays in memory. Reloading the page or
+unmounting a form discards its unfinished changes; edit forms initialize from the
+comment's source when opened. The library does not save or restore input or guest
+names in browser storage. Existing saved entries are left untouched and ignored.
 
-```tsx
-<ThreadSpoolProvider
-  adapter={adapter}
-  sessionKey={sessionKey}
-  config={{ draftsEnabled: false }} // opt-out of draft persistence
->
-  ...
-</ThreadSpoolProvider>
-```
-
-This feature acts as a no-op during SSR and requires no special handling.
+Recoverable submission failures retain the current input. For rendering and
+lifecycle details, see the [rendering reference](https://github.com/icouldbreathe/thread-spool/blob/main/docs/development/reference/rendering.md#unfinished-input).
 
 ## Documentation & Contribution
 

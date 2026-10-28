@@ -345,3 +345,53 @@ describe("bounded interaction fixes", () => {
     expect(screen.getByRole("button", { name: "1" })).toHaveAttribute("aria-current", "page");
   });
 });
+
+// Legacy records must not become form state or be modified by the library.
+it.each([
+  JSON.stringify({ input: "Saved text", displayName: "Saver" }),
+  JSON.stringify({ input: "", displayName: "Saver" }),
+  "{not json",
+])("ignores legacy browser input across typing and session changes: %s", async saved => {
+  const key = "thread-spool:draft:post-1";
+  localStorage.setItem(key, saved);
+  const get = vi.spyOn(Storage.prototype, "getItem");
+  const set = vi.spyOn(Storage.prototype, "setItem");
+  const remove = vi.spyOn(Storage.prototype, "removeItem");
+  const adapter = createFakeAdapter();
+  try {
+    const { rerender, unmount } = render(<ThreadSpool adapter={adapter} discussionId="post-1" sessionKey={null} />);
+    const input = await screen.findByRole("textbox", { name: "Comment text" });
+    const name = screen.getByRole("textbox", { name: "Name" });
+    expect(input).toHaveValue("");
+    expect(name).toHaveValue("");
+    fireEvent.change(input, { target: { value: "Fresh comment" } });
+    fireEvent.change(name, { target: { value: "Fresh guest" } });
+    rerender(<ThreadSpool adapter={adapter} discussionId="post-1" sessionKey="signed-in" viewer={{ displayName: "Signed In" }} />);
+    expect(await screen.findByRole("textbox", { name: "Comment text" })).toHaveValue("Fresh comment");
+    unmount();
+    expect(get).not.toHaveBeenCalled();
+    expect(set).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalled();
+  } finally {
+    get.mockRestore();
+    set.mockRestore();
+    remove.mockRestore();
+  }
+  expect(localStorage.getItem(key)).toBe(saved);
+});
+
+it("successful inline reply preserves unfinished main input", async () => {
+  const adapter = createFakeAdapter({ create: vi.fn().mockResolvedValue(replyOne) });
+  render(<ThreadSpool adapter={adapter} discussionId="post-1" sessionKey={null} />);
+  const main = within(await screen.findByRole("form", { name: "Comment form" }));
+  fireEvent.change(main.getByRole("textbox", { name: "Comment text" }), { target: { value: "Main work in progress" } });
+  fireEvent.change(main.getByRole("textbox", { name: "Name" }), { target: { value: "Main guest" } });
+  fireEvent.click(await screen.findByRole("button", { name: "Reply" }));
+  const reply = within(await screen.findByRole("form", { name: "Reply form" }));
+  fireEvent.change(reply.getByRole("textbox", { name: "Reply" }), { target: { value: "Separate reply" } });
+  fireEvent.change(reply.getByRole("textbox", { name: "Name" }), { target: { value: "Reply guest" } });
+  fireEvent.submit(screen.getByRole("form", { name: "Reply form" }));
+  await screen.findByText("Posted!");
+  expect(main.getByRole("textbox", { name: "Comment text" })).toHaveValue("Main work in progress");
+  expect(main.getByRole("textbox", { name: "Name" })).toHaveValue("Main guest");
+});

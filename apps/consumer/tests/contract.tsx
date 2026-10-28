@@ -34,3 +34,6 @@ export const cacheProp: ThreadSpoolProps["queryClient"] = undefined;
 export const providerCacheProp: import("@icouldbreathe/thread-spool").ThreadSpoolProviderProps["queryClient"] = undefined;
 // @ts-expect-error There is no replacement public prefetch interface.
 export type RemovedSSRProps = import("@icouldbreathe/thread-spool").ThreadSpoolSSRProps;
+
+// @ts-expect-error Unfinished input persistence is no longer configurable.
+export const removedDraftOption: ThreadSpoolConfig["draftsEnabled"] = false;

@@ -2,17 +2,19 @@
 title: Optional discussion-scoped browser draft persistence
 type: decision
 id: ADR-0010
-status: approved
+status: superseded
 date: "2026-10-24"
 supersedes: null
-superseded_by: null
+superseded_by:
+  - ADR-0012
 ---
 
 # Decision 0010: Optional discussion-scoped browser draft persistence
 
 ## Status and scope
 
-Approved on 2026-10-24. This concerns saving unfinished form input, not the
+Approved on 2026-10-24; superseded in full by
+[ADR-0012](0012-in-memory-comment-input.md). This concerns saving unfinished form input, not the
 submission draft domain types
 defined by [ADR-0002](0002-comment-domain-and-content.md).
 
@@ -51,4 +53,4 @@ storage. Revisit the public seam when a real host needs a different mechanism.
 
 - [Original alternatives and rationale](https://github.com/icouldbreathe/thread-spool/blob/cd68e8f831b8e4cbaeac8157f07d55dd8dd0731f/docs/plans/package-extraction/phase-05-ssr-browser-service-hardening.md#implementation-decisions)
 - [Configuration reference](../reference/integration.md#configuration)
-- [Internal storage helper](../../../packages/thread-spool/src/react/client/drafts.ts)
+- [Internal storage helper](https://github.com/icouldbreathe/thread-spool/blob/f2c091800a1ed3ddffbc19950d74d16f085d4775/packages/thread-spool/src/react/client/drafts.ts)

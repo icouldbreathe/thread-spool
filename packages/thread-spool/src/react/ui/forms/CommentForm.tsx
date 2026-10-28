@@ -22,10 +22,7 @@ function CommentForm() {
   
   const { inputMimeType } = useThreadSpoolConfig();
 
-  const commentInputState = useCommentInput({
-    draftEnabled: true,
-    discussionId,
-  });
+  const commentInputState = useCommentInput();
   const { viewer, onSignIn, onSignOut } = useThreadSpoolSession();
   const submitMutation = useSubmitComment(discussionId);
   const { submitComment } = submitMutation;
