@@ -19,3 +19,4 @@ and [schema.md](../../schema.md) for lifecycle/metadata rules.
 | [ADR-0009](0009-consumer-and-archive-verification.md) | One built-package consumer and independent archive verification |
 | [ADR-0010](0010-draft-persistence.md) | Optional discussion-scoped browser draft persistence |
 | [ADR-0011](0011-internal-cache-and-browser-loading.md) | Internal cache ownership and browser content loading |
+| [ADR-0012](0012-in-memory-comment-input.md) | In-memory unfinished comment input |
