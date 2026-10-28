@@ -18,3 +18,4 @@ and [schema.md](../../schema.md) for lifecycle/metadata rules.
 | [ADR-0008](0008-package-delivery.md) | ESM-only delivery and explicit runtime dependencies |
 | [ADR-0009](0009-consumer-and-archive-verification.md) | One built-package consumer and independent archive verification |
 | [ADR-0010](0010-draft-persistence.md) | Optional discussion-scoped browser draft persistence |
+| [ADR-0011](0011-internal-cache-and-browser-loading.md) | Internal cache ownership and browser content loading |

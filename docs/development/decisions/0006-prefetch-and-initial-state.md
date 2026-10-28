@@ -2,15 +2,22 @@
 title: Framework-neutral prefetch state with internal cache ownership
 type: decision
 id: ADR-0006
-status: approved
+status: superseded
 date: "2026-10-24"
 supersedes: null
-superseded_by: null
+superseded_by:
+  - ADR-0011
 ---
 
 # Decision 0006: Framework-neutral prefetch state with internal cache ownership
 
 ## Status and scope
+
+Superseded on 2026-10-28 by
+[ADR-0011](0011-internal-cache-and-browser-loading.md), which retains internal
+cache ownership and replaces the public prefetch/initial-state direction with
+browser content loading and skeleton server rendering. The original decision
+and rationale below are preserved as history.
 
 Approved on 2026-10-24. This records the framework-neutral prefetch/state choice
 and internal cache ownership.
@@ -77,8 +84,8 @@ preserving observable behavior, not just the state type.
 
 ## Evidence and related decisions
 
-- [Content SSR reference](../reference/rendering.md#content-ssr)
-- [Prefetch source](../../../packages/thread-spool/src/react/client/ssr/prefetchThreadSpool.ts)
+- [Content SSR reference](https://github.com/icouldbreathe/thread-spool/blob/f440bcf08f4835d972fe2796c8f9f41ee271689c/docs/development/reference/rendering.md#content-ssr)
+- [Prefetch source](https://github.com/icouldbreathe/thread-spool/blob/f440bcf08f4835d972fe2796c8f9f41ee271689c/packages/thread-spool/src/react/client/ssr/prefetchThreadSpool.ts)
 - [Original prefetch rationale](https://github.com/icouldbreathe/thread-spool/blob/cd68e8f831b8e4cbaeac8157f07d55dd8dd0731f/docs/plans/package-extraction/phase-05-ssr-browser-service-hardening.md#implementation-decisions)
 - [Public SSR checks](../../../apps/consumer/tests/package-ssr.mjs)
 - [Package dependency decision](0008-package-delivery.md)

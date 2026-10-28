@@ -12,8 +12,7 @@ superseded_by: null
 
 ## Status and scope
 
-Approved on 2026-10-24. The React Query interface and internal-dependency choice
-is governed by [ADR-0006](0006-prefetch-and-initial-state.md).
+Approved on 2026-10-24.
 
 ## Context
 
@@ -37,10 +36,7 @@ targets in the archive. Importing/rendering the ESM entry during SSR requires
 neither browser globals nor a CSS loader.
 
 Keep React and React DOM, including runtime subpaths, as external peers so the
-React implementation uses the host runtime. Under ADR-0006, keep React Query
-as an ordinary internal React-client dependency without public QueryClient
-integration. A public cache-client interface would couple hosts and public
-types to that cache library; its peer classification is not a permanent requirement.
+React implementation uses the host runtime.
 
 Keep Floating UI and the error boundary as ordinary implementation dependencies.
 Keep Devtools consumer-owned and development-only, outside published library
