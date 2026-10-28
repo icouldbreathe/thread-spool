@@ -1,6 +1,5 @@
 import { lazy, Suspense, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { QueryClient } from "@tanstack/react-query";
 import {
   ThreadSpool,
   ThreadSpoolProvider,
@@ -37,11 +36,9 @@ function Discussion({ night, width }: { night: boolean; width: string }) {
   controls.current.empty = empty;
   controls.current.delayMs = slow ? 1000 : 40;
   const adapter = useMemo(() => createFixtureAdapter(controls.current), [reset, empty]);
-  const queryClient = useMemo(() => new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 30_000 } } }), [reset, empty]);
   const discussionId = night ? "night-fixture" : "default-fixture";
   const session = {
     adapter,
-    queryClient,
     sessionKey: `${signedIn ? "alice" : "guest"}-${reset}`,
     viewer: signedIn ? { displayName: "Alice (Author)", avatarUrl: fixtureAvatar } : null,
     onSignIn: () => setSignedIn(true),
@@ -51,24 +48,25 @@ function Discussion({ night, width }: { night: boolean; width: string }) {
 
   return (
     <article className="consumer-panel" style={{ maxWidth: width === "fluid" ? undefined : `${width}px` }} data-fixture={night ? "night" : "default"}>
-      <h2 className="consumer-panel-title">{night ? "Night theme · external provider · Avatar override" : "Default theme · self-contained"}</h2>
+      <h2 className="consumer-panel-title">{night ? "Night theme · provider · Avatar override" : "Default theme · provider"}</h2>
       <div className="consumer-controls">
         <button type="button" onClick={() => setSignedIn(value => !value)}>{signedIn ? "Use guest viewer" : "Use Alice viewer"}</button>
         <label><input type="checkbox" checked={allowAnonymous} onChange={event => setAllowAnonymous(event.target.checked)} /> Guest posting</label>
         <label><input type="checkbox" checked={slow} onChange={event => setSlow(event.target.checked)} /> Slow requests</label>
         <label><input type="checkbox" checked={empty} onChange={event => setEmpty(event.target.checked)} /> Empty discussion</label>
         <button type="button" onClick={() => { controls.current.failNextMutation = true; }}>Reject next mutation</button>
-        <button type="button" onClick={() => { controls.current.failNextRead = true; void queryClient.refetchQueries({ queryKey: ["comments", discussionId], type: "active" }); }}>Fail next read</button>
+        <button type="button" onClick={() => { controls.current.failNextRead = true; }}>Fail next read</button>
         <button type="button" onClick={() => { controls.current.failNextRead = false; controls.current.failNextMutation = false; setReset(value => value + 1); }}>Reset fixture</button>
       </div>
-      {Devtools && !night && <Suspense fallback={null}><Devtools client={queryClient} initialIsOpen={false} /></Suspense>}
-      {night ? (
-        <ThreadSpoolProvider {...session}>
-          <ThreadSpool key={`${reset}-${empty}`} discussionId={discussionId} discussionAuthorIdentity={{ provider: "github", id: "alice" }} classNames={nightClasses} components={{ Avatar: HostAvatar }} />
-        </ThreadSpoolProvider>
-      ) : (
-        <ThreadSpool key={`${reset}-${empty}`} {...session} discussionId={discussionId} discussionAuthorIdentity={{ provider: "github", id: "alice" }} />
-      )}
+      <ThreadSpoolProvider key={`${reset}-${empty}`} {...session}>
+        <ThreadSpool
+          discussionId={discussionId}
+          discussionAuthorIdentity={{ provider: "github", id: "alice" }}
+          classNames={night ? nightClasses : undefined}
+          components={night ? { Avatar: HostAvatar } : undefined}
+        />
+        {Devtools && <Suspense fallback={null}><Devtools initialIsOpen={false} buttonPosition={night ? "bottom-right" : "bottom-left"} /></Suspense>}
+      </ThreadSpoolProvider>
     </article>
   );
 }

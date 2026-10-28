@@ -130,11 +130,10 @@ entering the query cache.
 Pass query signals through to the underlying transport; TanStack owns requested
 query cancellation. An independent `AbortError` is not automatically silent.
 
-The internally created query client retries only `unavailable` reads, at most
-twice. A host-supplied QueryClient retains its read defaults. Create/edit/delete
-explicitly disable automatic retry, even when host mutation defaults allow it;
+The internal query client retries only `unavailable` reads, at most
+twice. Create/edit/delete explicitly disable automatic retry;
 a failed write may already have reached the server. Request failures stay local
-to lists, replies, forms or actions, even with a host `throwOnError` default.
+to lists, replies, forms or actions.
 Policy-query failures also stay local and log their original diagnostics; they add
 no banner and retain the existing missing/cached-policy affordance behavior.
 Authentication/session recovery remains host-owned.
@@ -150,7 +149,6 @@ export interface ThreadSpoolProviderProps {
   onSignIn?: () => void | Promise<void>;
   onSignOut?: () => void | Promise<void>;
   config?: ThreadSpoolConfig;
-  queryClient?: QueryClient;
 }
 
 export interface ThreadSpoolProps
@@ -240,8 +238,7 @@ using plain-text backends should set it to `"text/plain"`.
 | `draftsEnabled` | `true` |
 
 `commentsStaleTimeMs` controls how long fetched comments and replies remain fresh,
-including when using a host-supplied QueryClient. Use the same configuration for
-SSR prefetch and rendering. Setting it to `0` makes data immediately stale;
+within the internal cache. Setting it to `0` makes data immediately stale;
 this setting does not start polling or schedule an automatic refresh when time
 expires. Existing mount, invalidation and manual-refetch behavior still applies.
 
@@ -255,16 +252,39 @@ not `adminUsernames` or `editWindowMinutes` configuration.
 ```tsx
 <ThreadSpool adapter={adapter} sessionKey={sessionKey} discussionId={slug} />
 
-<ThreadSpoolProvider adapter={adapter} sessionKey={sessionKey} queryClient={queryClient}>
+<ThreadSpoolProvider adapter={adapter} sessionKey={sessionKey}>
   <ThreadSpool discussionId={slug} />
 </ThreadSpoolProvider>
 ```
 
 Passing an adapter to `ThreadSpool` selects self-contained provider mode; omitting
-it uses the surrounding provider. `queryClient` is optional: the provider creates
-a client when none is supplied. Use consistent discussion/session/config values
-for [content SSR](rendering.md#content-ssr). Presentation props remain local to
-each `ThreadSpool` in either mode.
+it uses the surrounding `ThreadSpoolProvider`. Presentation props remain local
+to each section in either mode.
+
+Each mounted provider owns one stable internal query client. Sections under one
+provider share its cache; separate providers have separate caches even when
+discussion IDs and session keys match. Hosts do not install React Query as a
+peer, create clients, inject caches or transfer cache state. An unrelated host
+query provider does not configure Thread Spool.
+
+A provider lifetime represents one backend scope. Ordinary rerenders, including
+new adapter object identities, retain the client. When switching backend or
+tenant, remount the provider with a new React `key` (or key the self-contained
+section). This starts with a fresh cache:
+
+```tsx
+<ThreadSpoolProvider key={backendScope} adapter={adapter} sessionKey={sessionKey}>
+  <ThreadSpool discussionId={slug} />
+</ThreadSpoolProvider>
+```
+
+Session changes keep the provider and viewer-independent comments, selecting
+policy through `sessionKey` as described above. A backend scope is distinct from
+a session key. Changing `discussionId` in place does not establish a fresh local
+form/action lifetime; discussion-switching behavior is tracked separately in
+[issue #27](https://github.com/icouldbreathe/thread-spool/issues/27).
+Server rendering uses the [loading skeleton](rendering.md#server-rendering-and-hydration),
+and comments load in the browser.
 
 ## Adapter boundary
 

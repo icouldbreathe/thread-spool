@@ -26,3 +26,11 @@ export const failure = new OperationError(failureKind, failureOptions);
 new OperationError("character-limit");
 
 export const freshnessConfig: ThreadSpoolConfig = { allowAnonymous: true, commentsStaleTimeMs: 60_000 };
+
+// Cache infrastructure is private in both integration modes.
+// @ts-expect-error Hosts cannot supply a cache client.
+export const cacheProp: ThreadSpoolProps["queryClient"] = undefined;
+// @ts-expect-error Providers own their cache client.
+export const providerCacheProp: import("@icouldbreathe/thread-spool").ThreadSpoolProviderProps["queryClient"] = undefined;
+// @ts-expect-error There is no replacement public prefetch interface.
+export type RemovedSSRProps = import("@icouldbreathe/thread-spool").ThreadSpoolSSRProps;

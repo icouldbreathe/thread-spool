@@ -46,7 +46,7 @@ access to browser globals.
 
 [ThreadSpool.tsx](../../packages/thread-spool/src/react/ThreadSpool.tsx) assembles
 client providers and presentation, owns page/sort and action state, and selects
-self-contained or externally provided client context.
+self-contained or surrounding ThreadSpoolProvider context.
 [DiscussionView](../../packages/thread-spool/src/react/ui/discussion/DiscussionView.tsx)
 owns the root, heading, collapse and error boundary; query recovery lives in the
 [client reset hook](../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts).
@@ -99,7 +99,10 @@ reserves rendered-content sanitization to the backend. The
 ## State ownership
 
 Core values are framework-neutral. React Query holds server comments/replies,
-viewer policy, mutation lifecycle and invalidation. Local React state holds
+viewer policy, mutation lifecycle and invalidation. Each mounted provider owns
+a stable internal client; sections within it share its cache. Separate providers
+are isolated, and backend scope changes require a keyed remount. Server rendering
+produces a skeleton and comments load in the browser. Local React state holds
 page/sort, collapse/expansion, active forms, highlights, inputs, validation and
 success messages. The client reply batcher holds its queue and resolver maps.
 No application-global Nano Stores atom provides library state.
@@ -108,5 +111,5 @@ No application-global Nano Stores atom provides library state.
 query-client ownership in both provider modes. [Rendering](reference/rendering.md)
 describes SSR, browser effects, recovery and draft storage. The respective
 rationale is in [ADR-0005](decisions/0005-host-integration-and-layering.md),
-[ADR-0006](decisions/0006-prefetch-and-initial-state.md), and
+[ADR-0011](decisions/0011-internal-cache-and-browser-loading.md), and
 [ADR-0010](decisions/0010-draft-persistence.md).

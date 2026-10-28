@@ -2,7 +2,7 @@
   "name": "thread-spool-workspace",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.9.1",
+  "packageManager": "pnpm@12.15.0",
   "scripts": {
     "dev": "pnpm build && pnpm --parallel --filter @icouldbreathe/thread-spool --filter @thread-spool/consumer dev",
     "build": "pnpm --filter @icouldbreathe/thread-spool build",

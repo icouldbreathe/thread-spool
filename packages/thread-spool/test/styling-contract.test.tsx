@@ -4,6 +4,7 @@ import slideStyles from "@/react/ui/primitives/primitives.module.css";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
+import { CachedDiscussion } from "./helpers/cache";
 import { ThreadSpool, ThreadSpoolProvider, type AvatarProps, type CommentContentProps, type SignInPromptProps, type ThreadSpoolAdapter } from "@/index";
 import InfoButton from "@/react/ui/primitives/InfoButton";
 import { rootComment, replyOne } from "./fixtures/comments";
@@ -115,7 +116,7 @@ describe("presentation customization through the public entry", () => {
     let finish: (value: typeof page) => void = () => {};
     const pending = new Promise<typeof page>(resolve => { finish = resolve; });
     adapter.list = vi.fn().mockResolvedValueOnce(page).mockReturnValueOnce(pending);
-    render(<ThreadSpool adapter={adapter} queryClient={queryClient} discussionId="refresh" />);
+    render(<CachedDiscussion adapter={adapter} queryClient={queryClient} discussionId="refresh" />);
     await screen.findByText("Root comment");
     act(() => { void queryClient.refetchQueries({ queryKey: ["comments", "refresh"] }); });
     expect(await screen.findByRole("status")).toHaveTextContent("Updating comments");

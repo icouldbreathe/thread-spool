@@ -1,4 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
+import { CachedDiscussion } from "./helpers/cache";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ThreadSpool, ThreadSpoolProvider } from "@/index";
@@ -100,7 +101,7 @@ describe("ThreadSpool component", () => {
     const refetchQueries = vi.spyOn(queryClient, "refetchQueries");
 
     render(
-      <ThreadSpool
+      <CachedDiscussion
         adapter={adapter}
         sessionKey="test-session"
         discussionId="test-discussion"
@@ -134,7 +135,7 @@ describe("ThreadSpool component", () => {
     expect(list).toHaveBeenCalledTimes(2);
   });
 
-  it("keeps request failures local even with host throwOnError enabled", async () => {
+  it("keeps request failures local even with internal throwOnError enabled", async () => {
     const list = vi.fn().mockRejectedValue(new OperationError("unavailable"));
     const adapter = createFakeAdapter({ list });
     const queryClient = new QueryClient({
@@ -142,7 +143,7 @@ describe("ThreadSpool component", () => {
     });
 
     render(
-      <ThreadSpool
+      <CachedDiscussion
         adapter={adapter}
         sessionKey="test-session"
         discussionId="test-discussion"
@@ -192,15 +193,15 @@ it("displays a failed delete beside its comment", async () => {
 it.each([null, "private failure", new DOMException("cancelled", "AbortError")])("handles nonstandard read rejection without leaking it: %s", async error => {
   const adapter = createFakeAdapter({ list: vi.fn().mockRejectedValue(error) });
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(<ThreadSpool adapter={adapter} sessionKey={null} discussionId="post-1" queryClient={queryClient} />);
+  render(<CachedDiscussion adapter={adapter} sessionKey={null} discussionId="post-1" queryClient={queryClient} />);
   await waitFor(() => expect(adapter.list).toHaveBeenCalled());
   await screen.findByText("Something went wrong while loading comments. Please try again.");
 });
 
-it("retains the discussion when viewer policy fails under host boundary defaults", async () => {
+it("retains the discussion when viewer policy fails under internal boundary defaults", async () => {
   const adapter = createFakeAdapter({ getViewerCommentPolicy: vi.fn().mockRejectedValue(new Error("policy failure")) });
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, throwOnError: true } } });
-  render(<ThreadSpool adapter={adapter} sessionKey={null} discussionId="post-1" queryClient={queryClient} />);
+  render(<CachedDiscussion adapter={adapter} sessionKey={null} discussionId="post-1" queryClient={queryClient} />);
   await screen.findByText("Root comment");
   await waitFor(() => expect(adapter.getViewerCommentPolicy).toHaveBeenCalled());
   expect(screen.queryByText("Something went wrong while displaying the discussion.")).toBeNull();
@@ -216,7 +217,7 @@ describe("local reply recovery", () => {
         .mockResolvedValue({ "root-1": { comments: [replyOne], page: 1, totalPages: 1 } }),
     });
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    render(<ThreadSpool adapter={adapter} sessionKey={null} discussionId="post-1" queryClient={queryClient} />);
+    render(<CachedDiscussion adapter={adapter} sessionKey={null} discussionId="post-1" queryClient={queryClient} />);
 
     await screen.findByText("We couldn’t confirm that the request completed.");
     const retry = screen.getByRole("button", { name: "Try again" });
@@ -239,7 +240,7 @@ describe("local reply recovery", () => {
       listFirstRepliesBatch: vi.fn().mockResolvedValue({ "root-1": { comments: [replyOne], page: 1, totalPages: 2 } }),
     });
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    render(<ThreadSpool adapter={adapter} sessionKey={null} discussionId="post-1" queryClient={queryClient} config={{ allowAnonymous: true, repliesPerPage: 1 }} />);
+    render(<CachedDiscussion adapter={adapter} sessionKey={null} discussionId="post-1" queryClient={queryClient} config={{ allowAnonymous: true, repliesPerPage: 1 }} />);
 
     await screen.findByText("First reply");
     fireEvent.click(screen.getByRole("button", { name: "Load more replies.." }));
@@ -268,7 +269,7 @@ describe("local reply recovery", () => {
         .mockRejectedValueOnce(new OperationError("unavailable")),
     });
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    render(<ThreadSpool adapter={adapter} sessionKey={null} discussionId="post-1" queryClient={queryClient} config={{ allowAnonymous: true, repliesPerPage: 1 }} />);
+    render(<CachedDiscussion adapter={adapter} sessionKey={null} discussionId="post-1" queryClient={queryClient} config={{ allowAnonymous: true, repliesPerPage: 1 }} />);
 
     const existingReply = await screen.findByText("First reply");
     await act(async () => { await queryClient.invalidateQueries({ queryKey: ["replies", "post-1", "root-1"] }); });

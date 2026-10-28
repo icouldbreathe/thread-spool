@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { ThreadSpoolProvider } from "@/react/client/context/ThreadSpoolContext";
+import { CacheTestProvider } from "./helpers/cache";
 import { useViewerCommentPolicy } from "@/react/client/hooks/useViewerCommentPolicy";
 import { ReplyBatcherProvider } from "@/react/client/context/ReplyBatcherContext";
 import {
@@ -30,9 +31,9 @@ function createWrapper(adapter: ThreadSpoolAdapter, queryClient = new QueryClien
 
   return function Wrapper({ children }: { children: ReactNode }) {
     return (
-      <ThreadSpoolProvider adapter={adapter} sessionKey={null} queryClient={queryClient}>
+      <CacheTestProvider adapter={adapter} sessionKey={null} queryClient={queryClient}>
         {children}
-      </ThreadSpoolProvider>
+      </CacheTestProvider>
     );
   };
 }
@@ -64,9 +65,9 @@ describe("usePaginatedComments", () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     let sessionKey: string | null = null;
     const Wrapper = ({ children }: { children: ReactNode }) => (
-      <ThreadSpoolProvider adapter={adapter} sessionKey={sessionKey} queryClient={queryClient}>
+      <CacheTestProvider adapter={adapter} sessionKey={sessionKey} queryClient={queryClient}>
         {children}
-      </ThreadSpoolProvider>
+      </CacheTestProvider>
     );
     const { result, rerender } = renderHook(() => useViewerCommentPolicy(), { wrapper: Wrapper });
     await waitFor(() => expect(result.current.data).toEqual(anonymous));
@@ -135,9 +136,9 @@ describe("usePaginatedComments", () => {
         defaultOptions: { queries: { retry: false } },
       });
       const Wrapper = ({ children }: { children: ReactNode }) => (
-        <ThreadSpoolProvider adapter={adapter} sessionKey={null} queryClient={queryClient}>
+        <CacheTestProvider adapter={adapter} sessionKey={null} queryClient={queryClient}>
           <ReplyBatcherProvider discussionId="post-1">{children}</ReplyBatcherProvider>
-        </ThreadSpoolProvider>
+        </CacheTestProvider>
       );
 
       const { result } = renderHook(
@@ -188,23 +189,22 @@ describe("query failure policy", () => {
     expect(adapter.list).toHaveBeenCalledTimes(kind === "unavailable" ? 3 : 1);
     expect(report).toHaveBeenCalledWith("Failed to load comments:", error);
   });
-  it("preserves a host's read retry policy", async () => {
+  it("uses read retry defaults in isolated hook tests", async () => {
     const adapter = createFakeAdapter({ list: vi.fn().mockRejectedValue(new Error("unknown")) });
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, retryDelay: 0, throwOnError: true } } });
     const { result } = renderHook(() => usePaginatedComments("post-1", "newest", 1), { wrapper: createWrapper(adapter, queryClient) });
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(adapter.list).toHaveBeenCalledTimes(2);
-    expect(queryClient.getDefaultOptions().queries?.throwOnError).toBe(true);
   });
 });
 
-it("keeps reply errors local under a host throwOnError default", async () => {
+it("keeps reply errors local under a throwOnError default in isolated hook tests", async () => {
   const error = new Error("private replies detail");
   const report = vi.spyOn(console, "error").mockImplementation(() => {});
   const adapter = createFakeAdapter({ listFirstRepliesBatch: vi.fn().mockRejectedValue(error) });
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, throwOnError: true } } });
   const { result } = renderHook(() => useInfiniteReplies("post-1", "root-1", true), {
-    wrapper: ({ children }) => <ThreadSpoolProvider adapter={adapter} sessionKey={null} queryClient={queryClient}><ReplyBatcherProvider discussionId="post-1">{children}</ReplyBatcherProvider></ThreadSpoolProvider>,
+    wrapper: ({ children }) => <CacheTestProvider adapter={adapter} sessionKey={null} queryClient={queryClient}><ReplyBatcherProvider discussionId="post-1">{children}</ReplyBatcherProvider></CacheTestProvider>,
   });
   await waitFor(() => expect(result.current.isError).toBe(true));
   expect(result.current.error).toBe(error);
@@ -237,13 +237,13 @@ it("lets TanStack cancel its signal without reporting a request failure", async 
   expect(report).not.toHaveBeenCalled();
 });
 
-it("keeps policy lookup failures local under host throwOnError and logs their cause", async () => {
+it("keeps policy lookup failures local under throwOnError in isolated hook tests and logs their cause", async () => {
   const error = new Error("private policy detail");
   const report = vi.spyOn(console, "error").mockImplementation(() => {});
   const adapter = createFakeAdapter({ getViewerCommentPolicy: vi.fn().mockRejectedValue(error) });
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, throwOnError: true } } });
   const { result } = renderHook(() => useViewerCommentPolicy(), {
-    wrapper: ({ children }) => <ThreadSpoolProvider adapter={adapter} sessionKey={null} queryClient={queryClient}>{children}</ThreadSpoolProvider>,
+    wrapper: ({ children }) => <CacheTestProvider adapter={adapter} sessionKey={null} queryClient={queryClient}>{children}</CacheTestProvider>,
   });
   await waitFor(() => expect(result.current.isError).toBe(true));
   expect(result.current.data).toBeUndefined();
@@ -273,10 +273,10 @@ describe("configured comment freshness", () => {
       return { rootsFetching: roots.isFetching, repliesFetching: replies.isFetching };
     }, {
       wrapper: ({ children }) => (
-        <ThreadSpoolProvider adapter={adapter} sessionKey={null} queryClient={queryClient}
+        <CacheTestProvider adapter={adapter} sessionKey={null} queryClient={queryClient}
           config={{ allowAnonymous: true, commentsStaleTimeMs: staleTime }}>
           <ReplyBatcherProvider discussionId="post-1">{children}</ReplyBatcherProvider>
-        </ThreadSpoolProvider>
+        </CacheTestProvider>
       ),
     });
     await waitFor(() => {
@@ -285,6 +285,5 @@ describe("configured comment freshness", () => {
     });
     expect(adapter.list).toHaveBeenCalledTimes(refetch ? 1 : 0);
     expect(adapter.listFirstRepliesBatch).toHaveBeenCalledTimes(refetch ? 1 : 0);
-    expect(queryClient.getDefaultOptions().queries?.staleTime).toBe(123_000);
   });
 });

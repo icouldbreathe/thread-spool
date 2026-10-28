@@ -1,15 +1,13 @@
 import { OperationError, type OperationErrorKind, type OperationErrorOptions } from "@icouldbreathe/thread-spool";
 import { createElement } from "react";
-import { QueryClient } from "@tanstack/react-query";
 import {
   ThreadSpool,
   ThreadSpoolProvider,
-  prefetchThreadSpoolQueries,
   type CommentView,
   type CommentPage,
   type ThreadSpoolAdapter,
   type ThreadSpoolProviderProps,
-  type ThreadSpoolSSRProps,
+  type ThreadSpoolProps,
   type ThreadSpoolSession,
 } from "@icouldbreathe/thread-spool";
 import { customization } from "./contract.js";
@@ -35,11 +33,9 @@ export const adapter: ThreadSpoolAdapter = {
   update: async () => view,
   delete: async () => {},
 };
-export const queryClient = new QueryClient();
-export const props: ThreadSpoolSSRProps = { adapter, discussionId: "packed", sessionKey: null, config: { allowAnonymous: true, commentsStaleTimeMs: 60_000 } };
-export const provider: ThreadSpoolProviderProps = { ...props, sessionKey: null, queryClient };
+export const props: ThreadSpoolProps = { adapter, discussionId: "packed", sessionKey: null, config: { allowAnonymous: true, commentsStaleTimeMs: 60_000 } };
+export const provider: ThreadSpoolProviderProps = { ...props, adapter, sessionKey: null };
 export const session: ThreadSpoolSession = { sessionKey: null, viewer: null };
-export const prepare = () => prefetchThreadSpoolQueries(queryClient, props);
 export const element = createElement(ThreadSpoolProvider, provider,
   createElement(ThreadSpool, { discussionId: "packed", ...customization }));
 

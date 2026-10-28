@@ -1,4 +1,6 @@
+# pnpm must equal packageManager in package.json (CI reads it via pnpm/action-setup).
+# node tracks the tested 24.x line; CI pins 24.15.0 (ADR-0008 development floor).
 [tools]
-node = "lts"
-pnpm = "latest"
+node = "24"
+pnpm = "12.15.0"
 lychee = "latest"
