@@ -9,15 +9,14 @@ This reference describes SSR, hydration, browser effects, portal lifecycle and d
 See [integration](integration.md) for provider/config inputs and [styling](styling.md)
 for overlay appearance, layout and reduced motion. Related decisions are
 [ADR-0005](../decisions/0005-host-integration-and-layering.md),
-[ADR-0006](../decisions/0006-prefetch-and-initial-state.md),
+[ADR-0011](../decisions/0011-internal-cache-and-browser-loading.md),
 [ADR-0007](../decisions/0007-styling-and-customization.md) and
 [ADR-0010](../decisions/0010-draft-persistence.md).
 
 ## Key source modules
 
-- [Cache definitions](../../../packages/thread-spool/src/react/client/queries.ts): query keys and root/policy options shared by hooks and prefetch.
-- [Prefetch](../../../packages/thread-spool/src/react/client/ssr/prefetchThreadSpool.ts): `ThreadSpoolSSRProps`, `prefetchThreadSpoolQueries` and cache seeds.
-- [Provider](../../../packages/thread-spool/src/react/client/context/ThreadSpoolContext.tsx), [queries](../../../packages/thread-spool/src/react/client/hooks/useCommentsQuery.ts) and [public SSR tests](../../../apps/consumer/tests/package-ssr.mjs): loading and content SSR in both provider modes.
+- [Cache definitions](../../../packages/thread-spool/src/react/client/queries.ts): internal query keys and root/policy options.
+- [Provider](../../../packages/thread-spool/src/react/client/context/ThreadSpoolContext.tsx), [queries](../../../packages/thread-spool/src/react/client/hooks/useCommentsQuery.ts) and [public SSR tests](../../../apps/consumer/tests/package-ssr.mjs): skeleton SSR in both provider modes.
 - [DiscussionView](../../../packages/thread-spool/src/react/ui/discussion/DiscussionView.tsx), [form input](../../../packages/thread-spool/src/react/ui/forms/CommentFormInput.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/CommentInlineReplyForm.tsx), [edit form](../../../packages/thread-spool/src/react/ui/forms/CommentEditForm.tsx): `useId` and accessibility wiring.
 - [Presentation context](../../../packages/thread-spool/src/react/ui/context/PresentationContext.tsx), [InfoButton](../../../packages/thread-spool/src/react/ui/primitives/InfoButton.tsx) and [SlideExpand](../../../packages/thread-spool/src/react/ui/primitives/SlideExpand.tsx): root registration, portals, focus and collapse.
 - [Reset hook](../../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts): explicit query-family refetch.
@@ -33,50 +32,39 @@ run in effects or event handlers, rather than module evaluation or server render
 The stylesheet is a [separate consumer import](package-delivery.md).
 Sign-in redirects and post-login scrolling remain host concerns.
 
-Without a seeded cache, the server renders loading markup and the client
-fetches on mount. Matching unseeded server/client inputs preserve that path.
+The server renders loading markup and the client fetches on mount.
+Matching server/client inputs preserve that path.
 Replies use plain markup with incremental loading. Keeping reply cards mounted
 avoids the unfinished-form loss caused by remounting virtualized cards.
 Reply threads expose a native toggle button in both expanded and collapsed
 states, with `aria-expanded` reporting their current state.
 
-## Content SSR
+## Server rendering and hydration
 
 ```tsx
-import { QueryClient } from "@tanstack/react-query";
-import {
-  prefetchThreadSpoolQueries,
-  ThreadSpool,
-  type ThreadSpoolSSRProps,
-} from "@icouldbreathe/thread-spool";
+import { ThreadSpool } from "@icouldbreathe/thread-spool";
+import "@icouldbreathe/thread-spool/style.css";
 
-const props: ThreadSpoolSSRProps = {
-  adapter,
-  discussionId: slug,
-  sessionKey,
-  config: { allowAnonymous: true },
-};
-const queryClient = new QueryClient();
-await prefetchThreadSpoolQueries(queryClient, props);
-// renderToString(<ThreadSpool {...props} queryClient={queryClient} />)
-// dehydrate(queryClient) → transfer through the host framework → hydrate client
+<ThreadSpool adapter={adapter} discussionId={slug} sessionKey={sessionKey} />
 ```
 
-`prefetchThreadSpoolQueries(queryClient, props): Promise<void>` seeds root page
-one with newest ordering, session-keyed viewer policy, and first reply pages
-for roots with direct replies. It uses the configured root/reply page sizes and
-policy stale time. Comment freshness uses `commentsStaleTimeMs`, defaulting to
-30 seconds, consistently with root/reply observers during hydration. Reply seeds use the
-infinite-query `{ pages, pageParams }` shape; a missing parent in the batch
-response is replaced with an empty page. Root/policy/batch adapter failures reject prefetch with the original failure after their respective query behavior; the host owns SSR reporting.
+Both [provider modes](integration.md#provider-modes) render a loading skeleton
+on the server without invoking the adapter. Comments and viewer policy load
+through the adapter in the browser; replies use the existing first-page batcher
+and later-page reads. The library owns its cache throughout subsequent mutations,
+refresh and error recovery.
 
-Use the same discussion, session and configuration for prefetch and render.
-Transfer the dehydrated cache and hydrate before the browser's initial render,
-using the same state as the server. Request-scoped clients keep viewer policy
-isolated; do not share session-bearing caches as public content. No separate
-`initialViewerPolicy` prop is present. Policy otherwise resolves through the
-client query after mount. The external QueryClient is optional in both
-[provider modes](integration.md#provider-modes).
+Use matching discussion, session/viewer, configuration and presentation inputs
+for the server and initial browser render. Hydrate the server markup through
+the host framework's normal React integration. There is no package prefetch,
+initial-state, cache-injection or cache-hydration API. Content SSR is deferred;
+clients that do not run JavaScript receive the skeleton rather than comments.
+
+The [hydration checks](../../../packages/thread-spool/test/hydration.test.tsx)
+hydrate both provider modes with pending browser reads, verify matching skeleton
+markup and no recoverable hydration errors, then verify loaded roots and replies.
+The [public SSR check](../../../apps/consumer/tests/package-ssr.mjs) additionally
+checks the built package without browser globals or a CSS loader.
 
 ## Portals, IDs and accessibility
 

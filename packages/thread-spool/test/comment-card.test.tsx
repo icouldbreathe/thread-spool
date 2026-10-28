@@ -1,5 +1,3 @@
-import { useState } from "react";
-import { QueryClient } from "@tanstack/react-query";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import CommentCard from "@/react/ui/comments/card/CommentCard";
@@ -39,20 +37,10 @@ function Wrapper({
   discussionAuthorIdentity,
   children,
 }: WrapperProps) {
-  const [queryClient] = useState(
-    () =>
-      new QueryClient({
-        defaultOptions: {
-          queries: { retry: false },
-        },
-      })
-  );
-
   return (
     <ThreadSpoolProvider
       adapter={adapter}
       sessionKey="test-session"
-      queryClient={queryClient}
       config={{
         allowAnonymous: true,
         maxCommentLength: 1000,

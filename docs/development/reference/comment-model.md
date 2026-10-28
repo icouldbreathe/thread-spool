@@ -232,9 +232,8 @@ function getCommentAffordances(
 `policyCacheTimeMs` as its stale time (default five minutes). Changing the key
 selects another policy cache entry; it does not explicitly invalidate the old
 entry. Returning to a still-fresh key can reuse its cached policy. A stale entry
-can refetch within the same session under the QueryClient's query lifecycle.
-The package-owned client disables refetch on window focus; host-supplied clients
-can have different defaults.
+can refetch within the same session under the internal client's query lifecycle.
+The internal client disables refetch on window focus.
 
 The host must change `sessionKey` when authentication or capabilities change,
 using a new key when fresh policy is required. Comment queries do not include

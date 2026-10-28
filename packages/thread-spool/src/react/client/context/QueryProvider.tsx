@@ -4,13 +4,10 @@ import { OperationError } from "@/core/errors";
 
 export function QueryProvider({
   children,
-  queryClient: externalQueryClient,
 }: {
   children: React.ReactNode;
-  /** Reuse an existing TanStack Query client instead of the package-managed default. */
-  queryClient?: QueryClient;
 }) {
-  const [defaultQueryClient] = useState(
+  const [queryClient] = useState(
     () =>
       new QueryClient({
         defaultOptions: {
@@ -28,8 +25,6 @@ export function QueryProvider({
         },
       })
   );
-
-  const queryClient = externalQueryClient ?? defaultQueryClient;
 
   return (
     <QueryClientProvider client={queryClient}>

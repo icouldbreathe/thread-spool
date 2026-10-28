@@ -141,7 +141,6 @@ export default function ThreadSpool(props: ThreadSpoolProps) {
     onSignIn,
     onSignOut,
     config,
-    queryClient,
     classNames,
     components,
   } = props;
@@ -166,7 +165,6 @@ export default function ThreadSpool(props: ThreadSpoolProps) {
         onSignIn={onSignIn}
         onSignOut={onSignOut}
         config={config}
-        queryClient={queryClient}
       >
         {view}
       </ThreadSpoolProvider>

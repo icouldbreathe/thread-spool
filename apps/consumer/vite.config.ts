@@ -6,6 +6,7 @@ export default defineConfig({
   root: fileURLToPath(new URL(".", import.meta.url)),
   plugins: [react()],
   resolve: { dedupe: ["react", "react-dom", "@tanstack/react-query"] },
-  optimizeDeps: { exclude: ["@icouldbreathe/thread-spool"] },
+  // The excluded linked package and lazy Devtools must share one query context.
+  optimizeDeps: { exclude: ["@icouldbreathe/thread-spool"], include: ["@tanstack/react-query"] },
   build: { outDir: "production", emptyOutDir: true },
 });

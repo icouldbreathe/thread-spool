@@ -79,7 +79,7 @@ type ThreadSpoolComponents = {
 ```
 
 `classNames` and `components` are props on `ThreadSpool`, available in both its
-self-contained and externally provided client-context modes. Their types and
+self-contained and surrounding-provider modes. Their types and
 context belong to the presentation layer; they do not extend the React-free
 `ThreadSpoolConfig` or client provider. Custom classes supplement package classes.
 Overrides receive the relevant data/callback and package class name.

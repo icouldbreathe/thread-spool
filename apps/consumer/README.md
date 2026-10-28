@@ -11,8 +11,17 @@ The application is served at `/`.
 
 The gallery covers independent default/night themes, viewer/guest controls,
 request delays and one-shot failures, reset, empty discussions, replies,
-pagination, semantic prose, widths and public Avatar/class overrides. Devtools
-use the default discussion's QueryClient and load only during development.
+pagination, semantic prose, widths and public Avatar/class overrides. Arm a read
+failure with "Fail next read", then navigate to an uncached page to exercise
+recovery. Each discussion has its own provider and library-owned cache. During
+development, each provider renders TanStack Query Devtools using its internal
+client through context. The default instance opens from the bottom-left corner;
+the night instance opens from the bottom-right. React Query and Devtools
+are pinned development dependencies in this consumer. Vite deduplicates and
+prebundles React Query so the linked package and Devtools share its context.
+Devtools load only during development and are excluded from production output.
+Self-contained section mode remains covered by the library integration and
+hydration tests and the consumer’s public SSR checks.
 The retired live-backend proxy belongs to the future host integration example.
 
 ## Checks
@@ -22,8 +31,9 @@ Root `pnpm check` builds the library, then runs this project's checks:
 - `typecheck`: strict bundler, NodeNext and tooling/browser-test configurations.
   The editor extends the bundler config. Browser stylesheet declarations stay
   out of the NodeNext checks; `skipLibCheck` is false.
-- `test:ssr`: loading and seeded rendering, public stylesheet resolution,
-  host-created QueryClient, provider modes and no browser globals/CSS loaders.
+- `test:ssr`: skeleton rendering in both provider modes, public exports and
+  stylesheet resolution, and no browser globals/CSS loaders or adapter calls.
+  Library source tests separately verify skeleton hydration and browser loading.
 - `test:adapter`: paging, batched replies, mutations, escaping, failures and reset.
 - `build`: the ordinary Vite production build, written to `production/`.
 - `test:browser`: Playwright serves that production build and checks replies,

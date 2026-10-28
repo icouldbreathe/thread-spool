@@ -69,11 +69,13 @@ test("failed reads recover through retry", async ({ page }) => {
   const day = page.locator('[data-fixture="default"]');
   await expect(day.getByText("Reply 1: open and collapsed branches align with avatars.", { exact: true })).toBeVisible();
   await day.getByRole("button", { name: "Fail next read", exact: true }).click();
+  // Navigate to an uncached root page through the public UI.
+  await day.getByRole("button", { name: "2", exact: true }).first().click();
   await expect(day.getByText("Something went wrong while loading comments. Please try again.")).toBeVisible();
   await expect(day.getByText(/Fixture read failed/)).toHaveCount(0);
   expect(diagnostics.some(message => message.includes("Fixture read failed"))).toBe(true);
   await day.getByRole("button", { name: /Try again|Retry/i }).click();
-  await expect(day.getByText("Reply 1: open and collapsed branches align with avatars.", { exact: true })).toBeVisible();
+  await expect(day.getByText("Fixture comment 3. Test reply, edit, delete and pagination.", { exact: true })).toBeVisible();
 });
 
 test("loading, empty, viewer controls and reduced motion use the production stylesheet", async ({ page }) => {

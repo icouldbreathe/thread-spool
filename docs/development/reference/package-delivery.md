@@ -37,21 +37,25 @@ aliases or repository files. The SSR entry needs no browser globals or CSS loade
 
 React and React DOM are external peers (`>=19.2`), including runtime subpaths
 such as `react/jsx-runtime` and `react/jsx-dev-runtime`. Collapsible UI uses
-React's `Activity`, which requires this peer floor. React Query is an
-external peer (`^5.102.8`) used by the public QueryClient integration. A provider
-can create its own QueryClient without host provider setup.
+React's `Activity`, which requires this peer floor. React Query (`^5.102.8`) is
+an ordinary implementation dependency, externalized from the ESM bundle. Each
+provider owns its client. Public declarations expose no TanStack cache types,
+and hosts need no React Query peer dependency.
 
 `@floating-ui/react` and `react-error-boundary` are ordinary implementation
 dependencies, also externalized from the ESM bundle. Supabase and Nano Stores
-are absent as mandatory runtime dependencies. React Query Devtools belong to
-the private consumer's development dependencies, use its existing client, and
-are loaded/rendered only in development. The consumer uses built public exports;
+are absent as mandatory runtime dependencies. The private consumer pins React
+Query and Devtools as development dependencies. Each gallery instance has its
+own provider and loads Devtools only during development, using its internal
+client through shared TanStack context. This fixture does not promise a public
+Devtools interface or a single TanStack installation in other hosts. Devtools are absent from production
+consumer output and published library source. The consumer uses built public exports;
 there is no separate playground or app that imports private source.
 
 ## Verification
 
 `pnpm check` covers source behaviour, strict public declarations under bundler
-and NodeNext resolution (`skipLibCheck: false`), loading/seeded SSR, the fixture
+and NodeNext resolution (`skipLibCheck: false`), skeleton SSR and hydration, the fixture
 adapter, and production browser interactions, themes and reduced motion.
 `pnpm check:package` uses the actual pnpm archive with publint and attw to check
 package metadata, export targets and type resolution. It leaves

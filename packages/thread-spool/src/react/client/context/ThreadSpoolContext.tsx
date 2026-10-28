@@ -1,6 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useMemo, type ReactNode } from "react";
-import type { QueryClient } from "@tanstack/react-query";
 import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
 import type {
   ThreadSpoolAdapter,
@@ -19,7 +18,7 @@ const ThreadSpoolConfigContext = createContext<ResolvedThreadSpoolConfig | null>
 
 export interface ThreadSpoolProviderProps {
   children?: ReactNode;
-  /** Host-supplied comments backend. See docs/development/reference/integration.md. */
+  /** Host backend for this provider lifetime. Remount with a new key to change backend scope. */
   adapter: ThreadSpoolAdapter;
   /** Changes whenever the host session changes; used to refresh session-scoped state. */
   sessionKey: string | null;
@@ -30,8 +29,6 @@ export interface ThreadSpoolProviderProps {
   /** Invoked when the visitor requests to sign out. The host owns the auth flow. */
   onSignOut?: () => void | Promise<void>;
   config?: ThreadSpoolConfig;
-  /** Reuse an existing TanStack Query client instead of the package-managed default. */
-  queryClient?: QueryClient;
 }
 
 export function ThreadSpoolProvider({
@@ -42,7 +39,6 @@ export function ThreadSpoolProvider({
   onSignIn,
   onSignOut,
   config,
-  queryClient,
 }: ThreadSpoolProviderProps) {
   if (!adapter) {
     throw new Error(
@@ -72,7 +68,7 @@ export function ThreadSpoolProvider({
     <ThreadSpoolConfigContext.Provider value={resolvedConfig}>
       <ThreadSpoolAdapterProvider adapter={adapter}>
         <SessionProvider session={session}>
-          <QueryProvider queryClient={queryClient}>{children}</QueryProvider>
+          <QueryProvider>{children}</QueryProvider>
         </SessionProvider>
       </ThreadSpoolAdapterProvider>
     </ThreadSpoolConfigContext.Provider>

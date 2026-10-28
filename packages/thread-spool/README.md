@@ -15,12 +15,15 @@ Thread Spool separates comment presentation from data fetching and backend mecha
 ## Installation
 
 ```bash
-pnpm add @icouldbreathe/thread-spool react react-dom @tanstack/react-query
+pnpm add @icouldbreathe/thread-spool react react-dom
 ```
 
 The package is ESM only. Import its stylesheet explicitly as shown below.
-React Query is a peer (`^5.102.8`); the package can create its own QueryClient or
-reuse one supplied by your application. Devtools belong to the host application.
+React and React DOM are peers (`>=19.2`). React Query is an internal runtime
+dependency; hosts do not create or supply its client. Each mounted provider owns
+one stable cache, shared by the sections beneath it. Separate providers have
+separate caches. To change backend or tenant, remount the provider with a new
+React `key`; session changes retain comments and select session-scoped policy.
 
 ## Basic Usage
 
@@ -59,25 +62,15 @@ export function Comments({
 
 The library is safe to import and render during SSR.
 
-### Content SSR
+The server renders a loading skeleton without calling the adapter. Comments
+and viewer policy load in the browser after hydration. Supply matching discussion,
+session/viewer, configuration and presentation inputs for the server and initial
+browser render. Both self-contained and surrounding-provider modes follow this
+behavior.
 
-By default, without a seeded cache, the server renders a loading skeleton and the client fetches on mount.
-
-For full content SSR, you can warm the package's query cache on the server before rendering:
-
-```tsx
-import { QueryClient } from "@tanstack/react-query";
-import { prefetchThreadSpoolQueries, ThreadSpool } from "@icouldbreathe/thread-spool";
-
-const queryClient = new QueryClient();
-await prefetchThreadSpoolQueries(queryClient, {
-  adapter,
-  discussionId: "my-discussion",
-  sessionKey: null,
-});
-// renderToString(<ThreadSpool discussionId="my-discussion" adapter={adapter} queryClient={queryClient} />)
-// dehydrate(queryClient) -> pass to the client -> hydrate
-```
+Content SSR is deferred. There is no public prefetch, initial-state, cache-injection
+or cache-hydration API. See the [rendering reference](https://github.com/icouldbreathe/thread-spool/blob/main/docs/development/reference/rendering.md)
+for browser lifecycle and verification details.
 
 ### Draft Persistence
 

@@ -2,7 +2,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { ThreadSpoolProvider } from "@/react/client/context/ThreadSpoolContext";
+import { CacheTestProvider } from "./helpers/cache";
 import { useCommentMutations } from "@/react/client/hooks/useCommentMutations";
 import { useSubmitComment } from "@/react/client/hooks/useSubmitComment";
 import type { CommentCreateDraft, ThreadSpoolAdapter } from "@/core/types";
@@ -32,14 +32,14 @@ function createWrapper(adapter: ThreadSpoolAdapter) {
     queryClient,
     Wrapper({ children }: { children: ReactNode }) {
       return (
-        <ThreadSpoolProvider
+        <CacheTestProvider
           adapter={adapter}
           sessionKey={null}
           config={{ allowAnonymous: true }}
           queryClient={queryClient}
         >
           {children}
-        </ThreadSpoolProvider>
+        </CacheTestProvider>
       );
     },
   };
