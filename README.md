@@ -7,8 +7,7 @@ comment presentation, replies, pagination, and client state.
 
 Thread Spool is in pre-release development. Public APIs may change before 1.0.
 
-For installation, usage examples, SSR, and unfinished input, see the
-[library README](packages/thread-spool/README.md).
+For installation, usage examples, see the [library README](packages/thread-spool/README.md).
 
 ## Repository layout
 
@@ -16,7 +15,7 @@ For installation, usage examples, SSR, and unfinished input, see the
 | -------------------------------------------------- | ------------------------------------------------------------------------ |
 | [`packages/thread-spool/`](packages/thread-spool/) | The published `@icouldbreathe/thread-spool` library and its source tests |
 | [`apps/consumer/`](apps/consumer/)                 | Private development gallery and public integration tests                 |
-| [`docs/`](docs/)                                   | User and development documentation                                    |
+| [`docs/`](docs/)                                   | User and development documentation                                       |
 
 The workspace root and consumer app are private. Publish only from
 `packages/thread-spool/`. The consumer uses the library's built public exports
