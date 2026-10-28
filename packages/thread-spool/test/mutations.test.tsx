@@ -91,48 +91,49 @@ describe("comment mutations", () => {
     consoleLog.mockRestore();
   });
 
-  it("clears the discussion draft on a successful post", async () => {
-    const consoleLog = vi.spyOn(console, "log").mockImplementation(() => {});
-    const adapter = createFakeAdapter({
-      create: vi.fn().mockResolvedValue(rootComment),
-    });
-    const { Wrapper } = createWrapper(adapter);
-
-    const draftKey = "thread-spool:draft:post-1";
+  it.each([null, "root-1"])("submits with parent %s without accessing saved input", async parentId => {
+    const adapter = createFakeAdapter({ create: vi.fn().mockResolvedValue(rootComment) });
+    const { queryClient, Wrapper } = createWrapper(adapter);
+    const commentsKey = ["comments", "post-1", "newest", 1, 10];
+    const repliesKey = ["replies", "post-1", "root-1"];
+    const otherRepliesKey = ["replies", "post-1", "other-parent"];
+    const otherCommentsKey = ["comments", "other-post", "newest", 1, 10];
+    for (const key of [commentsKey, repliesKey, otherRepliesKey, otherCommentsKey]) {
+      queryClient.setQueryData(key, { comments: [] });
+    }
+    const saved = JSON.stringify({ input: "Legacy input", displayName: "Guest" });
+    const key = "thread-spool:draft:post-1";
     const otherKey = "thread-spool:draft:other-post";
-    localStorage.setItem(
-      draftKey,
-      JSON.stringify({ input: "Draft text", displayName: "Guest" })
-    );
-    localStorage.setItem(
-      otherKey,
-      JSON.stringify({ input: "Other draft", displayName: "Guest" })
-    );
-
-    const { result } = renderHook(() => useSubmitComment("post-1"), {
-      wrapper: Wrapper,
-    });
-
-    const draft: CommentCreateDraft = {
-      parentId: null,
-      author: { type: "guest", displayName: "Guest" },
-      body: {
-        source: {
-          value: "New root comment",
-          mimeType: "text/markdown",
-        },
-      },
-    };
-
-    act(() => {
-      result.current.submitComment({ draft });
-    });
-
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-
-    expect(localStorage.getItem(draftKey)).toBeNull();
-    expect(localStorage.getItem(otherKey)).not.toBeNull();
-    consoleLog.mockRestore();
+    localStorage.setItem(key, saved);
+    localStorage.setItem(otherKey, saved);
+    const get = vi.spyOn(Storage.prototype, "getItem");
+    const set = vi.spyOn(Storage.prototype, "setItem");
+    const remove = vi.spyOn(Storage.prototype, "removeItem");
+    try {
+      const { result, unmount } = renderHook(() => useSubmitComment("post-1"), { wrapper: Wrapper });
+      const draft: CommentCreateDraft = {
+        parentId,
+        author: { type: "guest", displayName: "Guest" },
+        body: { source: { value: "New comment", mimeType: "text/markdown" } },
+      };
+      act(() => { result.current.submitComment({ draft }); });
+      await waitFor(() => expect(result.current.isSuccess).toBe(true));
+      expect(adapter.create).toHaveBeenCalledWith({ discussionId: "post-1", draft });
+      expect(queryClient.getQueryState(commentsKey)?.isInvalidated).toBe(true);
+      expect(queryClient.getQueryState(repliesKey)?.isInvalidated).toBe(parentId !== null);
+      expect(queryClient.getQueryState(otherRepliesKey)?.isInvalidated).toBe(false);
+      expect(queryClient.getQueryState(otherCommentsKey)?.isInvalidated).toBe(false);
+      unmount();
+      expect(get).not.toHaveBeenCalled();
+      expect(set).not.toHaveBeenCalled();
+      expect(remove).not.toHaveBeenCalled();
+    } finally {
+      get.mockRestore();
+      set.mockRestore();
+      remove.mockRestore();
+    }
+    expect(localStorage.getItem(key)).toBe(saved);
+    expect(localStorage.getItem(otherKey)).toBe(saved);
   });
 
   it("refreshes a reply and its parent roots after deleting a reply", async () => {

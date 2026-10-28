@@ -53,7 +53,7 @@ describe("useCommentInput", () => {
       result.current.setDisplayName("Guest");
     });
 
-    expect(result.current.validateAll()).toBe(true);
+    act(() => { expect(result.current.validateAll()).toBe(true); });
   });
 
   it("reports a validation error when the guest name is missing", () => {
@@ -80,158 +80,46 @@ describe("useCommentInput", () => {
       result.current.setInput("Hello");
     });
 
-    expect(result.current.validateAll()).toBe(true);
+    act(() => { expect(result.current.validateAll()).toBe(true); });
   });
 
-  describe("drafts", () => {
-    const draftKey = (discussionId: string) =>
-      `thread-spool:draft:${discussionId}`;
-
-    it("restores a saved draft for its discussion on mount", () => {
-      localStorage.setItem(
-        draftKey("post-1"),
-        JSON.stringify({ input: "Saved text", displayName: "Saver" })
-      );
-
-      const { result } = renderHook(
-        () => useCommentInput({ draftEnabled: true, discussionId: "post-1" }),
-        { wrapper: createWrapper() }
-      );
-
-      expect(result.current.input).toBe("Saved text");
-      expect(result.current.displayName).toBe("Saver");
+  it("keeps edited input through rerenders and uses initial values on a fresh mount", () => {
+    const options = { initialInput: "Original source", initialDisplayName: "Original author" };
+    const wrapper = createWrapper();
+    const { result, rerender, unmount } = renderHook(() => useCommentInput(options), { wrapper });
+    expect(result.current.input).toBe("Original source");
+    expect(result.current.displayName).toBe("Original author");
+    act(() => {
+      result.current.setInput("Changed source");
+      result.current.setDisplayName("Changed author");
     });
+    rerender();
+    expect(result.current.input).toBe("Changed source");
+    expect(result.current.displayName).toBe("Changed author");
+    unmount();
+    const fresh = renderHook(() => useCommentInput(options), { wrapper });
+    expect(fresh.result.current.input).toBe("Original source");
+    expect(fresh.result.current.displayName).toBe("Original author");
+  });
 
-    it("leaves the stored draft intact while restoring it on mount", () => {
-      const saved = JSON.stringify({
-        input: "Saved text",
-        displayName: "Saver",
-      });
-      localStorage.setItem(draftKey("post-1"), saved);
+  it.each([
+    { input: "x".repeat(100), name: "g".repeat(40), valid: true },
+    { input: "x".repeat(101), name: "Guest", valid: false },
+    { input: "Hello", name: "g".repeat(41), valid: false },
+  ])("validates configured content and guest-name limits: $input.length/$name.length", ({ input, name, valid }) => {
+    const { result } = renderHook(() => useCommentInput({ initialInput: input, initialDisplayName: name }), { wrapper: createWrapper() });
+    act(() => { expect(result.current.validateAll()).toBe(valid); });
+  });
 
-      // The pre-restore state must never reach storage. A delete here destroys
-      // the draft and a blank write here clobbers it; today both are only
-      // survivable because a follow-up render happens to rewrite them, which
-      // is incidental rather than guaranteed.
-      const removeItemSpy = vi.spyOn(Storage.prototype, "removeItem");
+  it("validates edit content without requiring a guest name", () => {
+    const { result } = renderHook(() => useCommentInput({ initialInput: "Edited source" }), { wrapper: createWrapper() });
+    act(() => { expect(result.current.validateContent()).toBe(true); });
+    expect(result.current.errorMsg).toBeNull();
+  });
 
-      try {
-        renderHook(
-          () =>
-            useCommentInput({ draftEnabled: true, discussionId: "post-1" }),
-          { wrapper: createWrapper() }
-        );
-
-        expect(removeItemSpy).not.toHaveBeenCalled();
-        expect(localStorage.getItem(draftKey("post-1"))).toBe(saved);
-      } finally {
-        removeItemSpy.mockRestore();
-      }
-    });
-
-    it("preserves a display-name-only draft when a signed-in viewer mounts it", () => {
-      // A signed-in viewer does not restore displayName, and the empty input
-      // restores to the value it already holds, so this draft produces no
-      // state change and therefore no follow-up write. Any pre-restore write
-      // during mount would be the last write and would destroy the draft.
-      const saved = JSON.stringify({ input: "", displayName: "Alice" });
-      localStorage.setItem(draftKey("post-1"), saved);
-
-      renderHook(
-        () => useCommentInput({ draftEnabled: true, discussionId: "post-1" }),
-        { wrapper: createWrapper({ displayName: "Signed In User" }) }
-      );
-
-      expect(localStorage.getItem(draftKey("post-1"))).toBe(saved);
-    });
-
-    it("does not restore a draft saved under another discussion", () => {
-      localStorage.setItem(
-        draftKey("post-1"),
-        JSON.stringify({ input: "Other draft", displayName: "Saver" })
-      );
-
-      const { result } = renderHook(
-        () => useCommentInput({ draftEnabled: true, discussionId: "post-2" }),
-        { wrapper: createWrapper() }
-      );
-
-      expect(result.current.input).toBe("");
-      // The other discussion's draft is untouched by this form.
-      expect(JSON.parse(localStorage.getItem(draftKey("post-1"))!)).toMatchObject({
-        input: "Other draft",
-      });
-    });
-
-    it("persists input and display name under the discussion-scoped key", () => {
-      const { result } = renderHook(
-        () => useCommentInput({ draftEnabled: true, discussionId: "post-1" }),
-        { wrapper: createWrapper() }
-      );
-
-      act(() => {
-        result.current.setInput("Drafting...");
-        result.current.setDisplayName("Guest");
-      });
-
-      expect(JSON.parse(localStorage.getItem(draftKey("post-1"))!)).toMatchObject({
-        input: "Drafting...",
-        displayName: "Guest",
-      });
-    });
-
-    it("does not persist drafts when draftsEnabled is false", () => {
-      const { result } = renderHook(
-        () => useCommentInput({ draftEnabled: true, discussionId: "post-1" }),
-        { wrapper: createWrapper(null, { draftsEnabled: false }) }
-      );
-
-      act(() => {
-        result.current.setInput("No drafts here");
-      });
-
-      expect(localStorage.getItem(draftKey("post-1"))).toBeNull();
-    });
-
-    it("ignores a corrupted saved draft", () => {
-      localStorage.setItem(draftKey("post-1"), "{not json");
-
-      const { result } = renderHook(
-        () => useCommentInput({ draftEnabled: true, discussionId: "post-1" }),
-        { wrapper: createWrapper() }
-      );
-
-      expect(result.current.input).toBe("");
-    });
-
-    it("degrades to a silent no-op when storage is blocked", () => {
-      const setItemSpy = vi
-        .spyOn(Storage.prototype, "setItem")
-        .mockImplementation(() => {
-          throw new Error("SecurityError: storage blocked");
-        });
-      const getItemSpy = vi
-        .spyOn(Storage.prototype, "getItem")
-        .mockImplementation(() => {
-          throw new Error("SecurityError: storage blocked");
-        });
-
-      try {
-        const { result } = renderHook(
-          () => useCommentInput({ draftEnabled: true, discussionId: "post-1" }),
-          { wrapper: createWrapper() }
-        );
-
-        expect(() =>
-          act(() => {
-            result.current.setInput("Hello");
-          })
-        ).not.toThrow();
-        expect(result.current.input).toBe("Hello");
-      } finally {
-        setItemSpy.mockRestore();
-        getItemSpy.mockRestore();
-      }
-    });
+  it("requires sign-in when anonymous posting is disabled", () => {
+    const { result } = renderHook(() => useCommentInput({ initialInput: "Hello" }), { wrapper: createWrapper(null, { allowAnonymous: false }) });
+    act(() => { expect(result.current.validateAll()).toBe(false); });
+    expect(result.current.errorMsg).toBe("You must sign in to post a comment");
   });
 });

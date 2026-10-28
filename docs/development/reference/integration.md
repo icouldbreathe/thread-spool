@@ -210,8 +210,6 @@ export interface ThreadSpoolConfig {
   repliesPerPage?: number;
   maxCommentLength?: number;
   maxDisplayNameLength?: number;
-  /** Persist in-progress form input to browser storage. Defaults to `true`. */
-  draftsEnabled?: boolean;
   /** Freshness of comment/reply data in ms; defaults to 30 seconds. Does not enable polling. */
   commentsStaleTimeMs?: number;
   /** How long (in ms) to cache the viewer policy before refetching. Default is 5 minutes. */
@@ -235,7 +233,6 @@ using plain-text backends should set it to `"text/plain"`.
 | `inputMimeType` | `"text/markdown"` |
 | `commentsStaleTimeMs` | `30000` milliseconds |
 | `policyCacheTimeMs` | `300000` milliseconds |
-| `draftsEnabled` | `true` |
 
 `commentsStaleTimeMs` controls how long fetched comments and replies remain fresh,
 within the internal cache. Setting it to `0` makes data immediately stale;
@@ -245,7 +242,7 @@ expires. Existing mount, invalidation and manual-refetch behavior still applies.
 `policyCacheTimeMs` supplies the policy query's stale time. Moderation and edit
 windows come from [viewer policy](comment-model.md#viewer-policy-and-affordances),
 not `adminUsernames` or `editWindowMinutes` configuration.
-[Rendering](rendering.md#draft-persistence) owns browser draft behavior.
+[Rendering](rendering.md#unfinished-input) describes in-memory unfinished input.
 
 ## Provider modes
 

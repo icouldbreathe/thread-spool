@@ -43,7 +43,7 @@ function Discussion({ night, width }: { night: boolean; width: string }) {
     viewer: signedIn ? { displayName: "Alice (Author)", avatarUrl: fixtureAvatar } : null,
     onSignIn: () => setSignedIn(true),
     onSignOut: () => setSignedIn(false),
-    config: { allowAnonymous, commentsPerPage: 2, repliesPerPage: 2, maxCommentLength: 2000, maxDisplayNameLength: 50, draftsEnabled: false },
+    config: { allowAnonymous, commentsPerPage: 2, repliesPerPage: 2, maxCommentLength: 2000, maxDisplayNameLength: 50 },
   };
 
   return (

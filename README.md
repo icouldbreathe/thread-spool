@@ -7,7 +7,7 @@ comment presentation, replies, pagination, and client state.
 
 Thread Spool is in pre-release development. Public APIs may change before 1.0.
 
-For installation, usage examples, SSR, and draft persistence, see the
+For installation, usage examples, SSR, and unfinished input, see the
 [library README](packages/thread-spool/README.md).
 
 ## Repository layout

@@ -5,13 +5,13 @@ type: reference
 
 # Rendering and browser lifecycle
 
-This reference describes SSR, hydration, browser effects, portal lifecycle and draft persistence.
+This reference describes SSR, hydration, browser effects, portal lifecycle and unfinished input.
 See [integration](integration.md) for provider/config inputs and [styling](styling.md)
 for overlay appearance, layout and reduced motion. Related decisions are
 [ADR-0005](../decisions/0005-host-integration-and-layering.md),
 [ADR-0011](../decisions/0011-internal-cache-and-browser-loading.md),
 [ADR-0007](../decisions/0007-styling-and-customization.md) and
-[ADR-0010](../decisions/0010-draft-persistence.md).
+[ADR-0012](../decisions/0012-in-memory-comment-input.md).
 
 ## Key source modules
 
@@ -20,15 +20,15 @@ for overlay appearance, layout and reduced motion. Related decisions are
 - [DiscussionView](../../../packages/thread-spool/src/react/ui/discussion/DiscussionView.tsx), [form input](../../../packages/thread-spool/src/react/ui/forms/CommentFormInput.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/CommentInlineReplyForm.tsx), [edit form](../../../packages/thread-spool/src/react/ui/forms/CommentEditForm.tsx): `useId` and accessibility wiring.
 - [Presentation context](../../../packages/thread-spool/src/react/ui/context/PresentationContext.tsx), [InfoButton](../../../packages/thread-spool/src/react/ui/primitives/InfoButton.tsx) and [SlideExpand](../../../packages/thread-spool/src/react/ui/primitives/SlideExpand.tsx): root registration, portals, focus and collapse.
 - [Reset hook](../../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts): explicit query-family refetch.
-- [Submit hook](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts): saved-draft clearing after create.
-- [Draft storage](../../../packages/thread-spool/src/react/client/drafts.ts), [input hook](../../../packages/thread-spool/src/react/client/hooks/useCommentInput.ts) and [main form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx): storage and opt-in.
+- [Submit hook](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts): create submissions and query invalidation.
+- [Input hook](../../../packages/thread-spool/src/react/client/hooks/useCommentInput.ts) and [main form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx): local input, validation and form feedback.
 - [Reply list](../../../packages/thread-spool/src/react/ui/comments/thread/CommentReplies.tsx) and [browser checks](../../../apps/consumer/tests/browser/consumer.spec.ts): incremental replies and interactions.
 
 ## SSR safety
 
 The built ESM entry imports and renders through `react-dom/server` without DOM
-globals or a CSS loader. Browser storage, focus, measurements and animation work
-run in effects or event handlers, rather than module evaluation or server render.
+globals or a CSS loader. Focus, measurements and animation work run in effects or event handlers, rather
+than module evaluation or server render. Forms do not use browser storage.
 The stylesheet is a [separate consumer import](package-delivery.md).
 Sign-in redirects and post-login scrolling remain host concerns.
 
@@ -112,18 +112,24 @@ the original exception and delegates reset to the client hook
 and viewer policy for the session. Fallback content has unmounted the observers;
 observer-dependent invalidation alone would not start the needed fetch.
 
-## Draft persistence
+## Unfinished input
 
-The main comment form opts into saving input and guest display name in browser
-`localStorage`. Reply/edit forms do not opt in. The host's `draftsEnabled`
-configuration defaults to true and can disable persistence. Keys are
-`thread-spool:draft:<discussionId>`, scoped by discussion rather than user.
-Input can survive sign-in and remains until cleared in that browser.
+Main-comment, reply and edit forms keep unfinished input in local React state.
+Actual unmounting or browser reload discards unfinished changes. Edit forms start
+from the comment's source and author display name; fresh main/reply forms start
+empty. Guest names are local form input, not saved browser preferences.
 
-The input hook restores in an effect before enabling writes. Saved text is
-bounded by `maxCommentLength` when written; successful create submissions
-(including inline replies) clear the discussion's saved draft through the shared
-submit hook.
-Disabled storage, SSR, missing browser globals, blocked/quota-failing access and
-corrupt records degrade to ordinary in-memory form use. These helpers are
-internal; there is no public storage adapter.
+There are no browser draft reads, writes or submission-time deletions, and no
+persistence configuration. Legacy saved entries are left untouched and ignored.
+`CommentCreateDraft` and `CommentUpdateDraft` still describe adapter submission
+payloads; they are unrelated to browser persistence.
+
+Recoverable submission failures retain current input. Successful main/reply
+submission clears the submitted text, and replying does not clear independently
+typed main-form input. Existing guest-name and viewer validation remains in use.
+
+This storage removal does not establish a fresh lifecycle when `discussionId`
+changes in place, protect replacement state from late operations, or fix input
+loss during root-refresh failure. Those lifecycle/recovery changes remain
+separate work under [issue #27](https://github.com/icouldbreathe/thread-spool/issues/27)
+and [issue #28](https://github.com/icouldbreathe/thread-spool/issues/28).
