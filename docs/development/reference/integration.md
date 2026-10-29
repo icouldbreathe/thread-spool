@@ -63,8 +63,10 @@ export interface ThreadSpoolAdapter {
 ```
 
 `list` returns a one-based `CommentPage` for root comments when `parentId` is
-omitted and for one parent's replies when it is supplied. `totalPages` applies
-only to the ordered query context that produced the page.
+omitted and for one parent's replies when it is supplied. `page` must equal the
+requested one-based page number, including an empty result; each first-reply
+batch result reports page one. Reply reveal checks use this numbered coverage.
+`totalPages` applies only to the ordered query context that produced the page.
 
 `listFirstRepliesBatch` fetches page one for several root-comment parents. It
 must return a `CommentPage` for every requested parent ID, including empty
@@ -279,11 +281,17 @@ peer, create clients, inject caches or transfer cache state. An unrelated host
 query provider does not configure Thread Spool.
 
 A provider lifetime owns one exact adapter instance and one query client.
+Fixing the adapter keeps deferred writes and shared reads bound to the same
+backend for that client's lifetime.
 Keep the adapter stable, for example with a lazy `useState(() => createAdapter())`
 factory or an externally stable instance. A different reference, including a
 clone for the same backend, throws a diagnostic requiring a keyed remount.
-Session, configuration and presentation updates with the same adapter preserve
-local work and cache. To replace the adapter, remount the provider with a new
+Session and presentation updates with the same adapter preserve local work and
+the provider cache. Configuration updates also keep those owners, but changing
+`commentsPerPage` selects a different root-query entry; changing `repliesPerPage`
+selects a different reply-query entry and resets local reveal depth to one page.
+Configuration changes that leave page sizes unchanged preserve that query
+identity. To replace the adapter, remount the provider with a new
 React `key` (or key the self-contained section). This starts with fresh UI and cache:
 
 ```tsx

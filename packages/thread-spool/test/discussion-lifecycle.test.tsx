@@ -79,6 +79,7 @@ describe.each(modes)("discussion lifecycle in %s mode", mode => {
     const { view } = setup(mode, 2);
     const { rerender } = render(view("A"));
     fireEvent.click(await screen.findByRole("button", { name: "Hide 2 replies" }));
+    expect(screen.getByRole("button", { name: "View 2 replies" })).toHaveAttribute("aria-expanded", "false");
     rerender(view("B"));
     expect(await screen.findByRole("button", { name: "Hide 2 replies" })).toHaveAttribute("aria-expanded", "true");
   });

@@ -81,10 +81,8 @@ describe("provider cache lifetime", () => {
 
   it.each(["self-contained", "surrounding"])("rejects a new adapter reference on a surviving provider in %s mode", async mode => {
     const first = adapter("Backend A");
-    const diagnostic = "ThreadSpoolProvider adapter cannot change during its lifetime. Remount the provider with a new key to use a different adapter.";
-    const report = vi.spyOn(console, "error").mockImplementation((error, ...args) => {
-      if (![error, ...args].some(value => value instanceof Error && value.message === diagnostic)) throw new Error(`Unexpected diagnostic: ${String(error)} ${String(args)}`);
-    });
+    const diagnostic = "ThreadSpoolProvider adapter cannot change during its lifetime. Remount ThreadSpoolProvider (or the self-contained ThreadSpool) with a new key to use a different adapter.";
+    const report = vi.spyOn(console, "error").mockImplementation(() => {});
     const view = (backend: ThreadSpoolAdapter) => <AdapterErrorBoundary>{mode === "self-contained"
       ? <ThreadSpool adapter={backend} discussionId="same" />
       : <ThreadSpoolProvider adapter={backend} sessionKey={null}><ThreadSpool discussionId="same" /></ThreadSpoolProvider>}</AdapterErrorBoundary>;
@@ -93,6 +91,10 @@ describe("provider cache lifetime", () => {
       await screen.findByText("Backend A");
       rerender(view({ ...first }));
       expect(screen.getByRole("alert")).toHaveTextContent(diagnostic);
+      expect(report.mock.calls.length).toBeGreaterThan(0);
+      for (const call of report.mock.calls) {
+        expect(call).toEqual(expect.arrayContaining([expect.objectContaining({ message: diagnostic })]));
+      }
       expect(first.list).toHaveBeenCalledTimes(1);
     } finally { report.mockRestore(); }
   });

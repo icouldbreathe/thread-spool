@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { UI_MOTION } from "@/react/ui/utils/motion";
 import { Activity } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ThreadSpool, ThreadSpoolProvider } from "@/index";
@@ -177,4 +178,32 @@ it("does not postpone edit completion when the discussion rerenders", async () =
   expect(screen.queryByRole("form", { name: "Edit form" })).toBeNull();
   await act(async () => { await vi.advanceTimersByTimeAsync(350); });
   expect(screen.queryByText("Updated!")).toBeNull();
+});
+
+it("highlights a posted comment until its dwell ends and restarts that lifetime on a second post", async () => {
+  const adapter = lifecycleAdapter({}, 0);
+  const { container } = render(<ThreadSpool adapter={adapter} discussionId="A" />);
+  await screen.findByText("A newest 1");
+  vi.useFakeTimers();
+  const form = within(screen.getByRole("form", { name: "Comment form" }));
+  const post = async (text: string) => {
+    fireEvent.change(form.getByRole("textbox", { name: "Comment text" }), { target: { value: text } });
+    fireEvent.change(form.getByRole("textbox", { name: "Name" }), { target: { value: "Guest" } });
+    await act(async () => {
+      fireEvent.submit(form.getByRole("button", { name: "Post" }).closest("form")!);
+      await vi.advanceTimersByTimeAsync(0);
+    });
+  };
+  await post("First post");
+  const card = container.querySelector('[data-highlighted="true"]');
+  expect(card).not.toBeNull();
+  await act(async () => { await vi.advanceTimersByTimeAsync(UI_MOTION.highlightDwell / 2); });
+  await post("Second post");
+  expect(card).toHaveAttribute("data-highlighted", "true");
+  await act(async () => { await vi.advanceTimersByTimeAsync(UI_MOTION.highlightDwell / 2); });
+  expect(card).toHaveAttribute("data-highlighted", "true");
+  await act(async () => { await vi.advanceTimersByTimeAsync(UI_MOTION.highlightDwell / 2 - 1); });
+  expect(card).toHaveAttribute("data-highlighted", "true");
+  await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+  expect(card).toHaveAttribute("data-highlighted", "false");
 });

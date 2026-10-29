@@ -46,6 +46,8 @@ describe("presentation customization through the public entry", () => {
     function Content(props: CommentContentProps) { content(props); return <div className={props.className}>{props.comment.body.source.value}</div>; }
     function Prompt(props: SignInPromptProps) { prompt(props); return <aside className={props.className}><button onClick={props.onSignIn}>Host sign in</button></aside>; }
     const { container } = render(<ThreadSpool adapter={fakeAdapter()} sessionKey={null} discussionId="one" config={{ allowAnonymous: true }} classNames={classes} components={{ Avatar, CommentContent: Content, SignInPrompt: Prompt }} onSignIn={onSignIn} />);
+    // Root and batched-reply loading are separate readiness stages; each keeps
+    // its normal condition timeout under concurrent jsdom workers.
     await screen.findByText("Root comment");
     await screen.findByText("First reply");
     expect(container.querySelector("section")).toHaveClass("thread-spool-root", "host-root");

@@ -217,7 +217,7 @@ describe("operation invocation scope", () => {
     const newSuccess = vi.fn();
     for (const id of ["A", "B"]) {
       queryClient.setQueryData(["comments", id, "newest", 1, 10], { comments: [] });
-      queryClient.setQueryData(["replies", id, "root-1"], { pages: [] });
+      queryClient.setQueryData(["replies", id, "root-1", 3], { pages: [] });
     }
     const { result, rerender } = renderHook(({ id, onSuccess }) => ({
       create: useSubmitComment(id),
@@ -234,8 +234,8 @@ describe("operation invocation scope", () => {
     await act(async () => { pending.resolve(rootComment); });
     await waitFor(() => expect(queryClient.getQueryState(["comments", "A", "newest", 1, 10])?.isInvalidated).toBe(true));
     expect(queryClient.getQueryState(["comments", "B", "newest", 1, 10])?.isInvalidated).toBe(false);
-    expect(queryClient.getQueryState(["replies", "A", "root-1"])?.isInvalidated).toBe(kind !== "root");
-    expect(queryClient.getQueryState(["replies", "B", "root-1"])?.isInvalidated).toBe(false);
+    expect(queryClient.getQueryState(["replies", "A", "root-1", 3])?.isInvalidated).toBe(kind !== "root");
+    expect(queryClient.getQueryState(["replies", "B", "root-1", 3])?.isInvalidated).toBe(false);
     expect(oldSuccess).toHaveBeenCalledOnce();
     expect(newSuccess).not.toHaveBeenCalled();
     queryClient.clear();
