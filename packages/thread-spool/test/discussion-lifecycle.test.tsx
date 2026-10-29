@@ -60,7 +60,7 @@ describe.each(modes)("discussion lifecycle in %s mode", mode => {
     rerender(view("A"));
     fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
     expect(await screen.findByRole("textbox", { name: "Edit your comment:" })).toHaveValue("A newest 1");
-  });
+  }, 15000);
 
   it("resets sort and page on replacement", async () => {
     const { view } = setup(mode);

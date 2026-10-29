@@ -118,8 +118,9 @@ observer-dependent invalidation alone would not start the needed fetch.
 Each section keys its complete local presentation subtree by discussionId, below
 its stable provider. Changing A to B and back to A creates fresh forms, page/sort,
 actions, reply expansion and error-boundary state. A same-ID host remount also
-starts fresh; ordinary same-ID rerenders and hiding/reopening preserve state.
-Presentation root/portal references belong to the new subtree.
+starts fresh; ordinary same-ID rerenders and host hiding that preserves the
+subtree keep state. Host unmounting ends it. Presentation root/portal references
+belong to the new subtree.
 
 The host owns whole-discussion hiding, including any explicit Activity boundary.
 The library renders heading/help/content without a whole-discussion collapse
@@ -175,6 +176,11 @@ finish after navigation or unmount. Success invalidates the original discussion'
 root family and the original reply parent where applicable; it cannot target a
 replacement provider or a newly selected discussion. Other observers of the
 original data can receive refreshed canonical content.
+
+Offline-paused writes on a fully unmounted provider's client do not automatically
+resume on reconnect: TanStack disconnects that client's online subscription.
+Original ownership when resumed is preserved; automatic recovery after provider
+removal is not provided.
 
 Local completion updates only its originating React state owners. A keyed
 replacement has different setters, so old completion cannot clear its input,

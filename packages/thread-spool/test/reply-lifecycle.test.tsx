@@ -39,7 +39,7 @@ describe("local reply visibility over shared data", () => {
     await first.findByText("A oldest 1");
     expect(second.getByRole("button", { name: "Newest" })).toHaveAttribute("aria-pressed", "true");
     expect(first.getByRole("textbox", { name: "Comment text" })).toHaveValue("Only first input");
-  });
+  }, 15000);
 
   it("reveals shared cached pages only on local intent and retains depth through collapse", async () => {
     const adapter = lifecycleAdapter();

@@ -46,6 +46,7 @@ describe("presentation customization through the public entry", () => {
     function Content(props: CommentContentProps) { content(props); return <div className={props.className}>{props.comment.body.source.value}</div>; }
     function Prompt(props: SignInPromptProps) { prompt(props); return <aside className={props.className}><button onClick={props.onSignIn}>Host sign in</button></aside>; }
     const { container } = render(<ThreadSpool adapter={fakeAdapter()} sessionKey={null} discussionId="one" config={{ allowAnonymous: true }} classNames={classes} components={{ Avatar, CommentContent: Content, SignInPrompt: Prompt }} onSignIn={onSignIn} />);
+    await screen.findByText("Root comment");
     await screen.findByText("First reply");
     expect(container.querySelector("section")).toHaveClass("thread-spool-root", "host-root");
     expect(container.querySelectorAll(".thread-spool-comment.host-comment")).toHaveLength(2);
@@ -68,6 +69,7 @@ describe("presentation customization through the public entry", () => {
         <ThreadSpool discussionId="external" classNames={classes} />
       </ThreadSpoolProvider>
     </>);
+    await waitFor(() => expect(screen.getAllByText("Root comment")).toHaveLength(2));
     await waitFor(() => expect(screen.getAllByText("First reply")).toHaveLength(2));
     const roots = Array.from(container.querySelectorAll<HTMLElement>(".thread-spool-root"));
     roots.forEach(expectLocalReferences);
