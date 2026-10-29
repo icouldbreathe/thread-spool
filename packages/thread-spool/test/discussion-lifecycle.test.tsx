@@ -17,6 +17,16 @@ function setup(mode: typeof modes[number], replies = 0) {
 }
 
 describe.each(modes)("discussion lifecycle in %s mode", mode => {
+  it("renders the heading, help and form with whole-discussion visibility owned by the host", async () => {
+    const { view } = setup(mode);
+    render(view("A"));
+    expect(screen.getByRole("heading", { name: "Comments" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Information" })).toBeInTheDocument();
+    expect(await screen.findByRole("form", { name: "Comment form" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Collapse comments" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Expand comments" })).toBeNull();
+  });
+
   it("resets main and reply inputs on A -> B -> A", async () => {
     const { view, adapter } = setup(mode);
     const { rerender } = render(view("A"));
@@ -65,26 +75,22 @@ describe.each(modes)("discussion lifecycle in %s mode", mode => {
     expect(screen.getByRole("button", { name: "1" })).toHaveAttribute("aria-current", "page");
   });
 
-  it("resets discussion collapse and reply expansion", async () => {
+  it("resets reply expansion on discussion replacement", async () => {
     const { view } = setup(mode, 2);
     const { rerender } = render(view("A"));
     fireEvent.click(await screen.findByRole("button", { name: "Hide 2 replies" }));
-    fireEvent.click(screen.getByRole("button", { name: "Collapse comments" }));
     rerender(view("B"));
-    expect(screen.getByRole("button", { name: "Collapse comments" })).toHaveAttribute("aria-expanded", "true");
     expect(await screen.findByRole("button", { name: "Hide 2 replies" })).toHaveAttribute("aria-expanded", "true");
   });
 });
 
-it("preserves local input on session and presentation rerenders and collapse", async () => {
+it("preserves local input on session and presentation rerenders", async () => {
   const adapter = lifecycleAdapter();
   const view = (changed: boolean) => <ThreadSpool adapter={adapter} discussionId="A" sessionKey={changed ? "new-session" : null} classNames={changed ? { root: "updated" } : {}} />;
   const { rerender } = render(view(false));
   const input = await screen.findByRole("textbox", { name: "Comment text" });
   fireEvent.change(input, { target: { value: "Keep this input" } });
   rerender(view(true));
-  fireEvent.click(screen.getByRole("button", { name: "Collapse comments" }));
-  fireEvent.click(screen.getByRole("button", { name: "Expand comments" }));
   expect(await screen.findByRole("textbox", { name: "Comment text" })).toHaveValue("Keep this input");
   expect(adapter.list).toHaveBeenCalledTimes(1);
 });

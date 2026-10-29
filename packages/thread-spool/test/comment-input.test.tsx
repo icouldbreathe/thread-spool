@@ -23,10 +23,11 @@ function createWrapper(
   viewer: ThreadSpoolViewer | null = null,
   config: Partial<ThreadSpoolConfig> = {}
 ) {
+  const adapter = createFakeAdapter();
   return function Wrapper({ children }: { children: React.ReactNode }) {
     return (
       <ThreadSpoolProvider
-        adapter={createFakeAdapter()}
+        adapter={adapter}
         sessionKey={null}
         viewer={viewer}
         config={{

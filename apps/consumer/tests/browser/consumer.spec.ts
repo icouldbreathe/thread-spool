@@ -17,7 +17,7 @@ test("reply threads can collapse and expand using the keyboard", async ({ page }
   await expect(reply).toBeVisible();
 });
 
-test("public package supports replies, collapse, themes, narrow prose and mutation recovery", async ({ page }, testInfo) => {
+test("public package supports replies, themes, narrow prose and mutation recovery", async ({ page }, testInfo) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/");
@@ -33,11 +33,11 @@ test("public package supports replies, collapse, themes, narrow prose and mutati
   for (const fixture of [day, night]) {
     expect(await fixture.locator(".thread-spool-root").evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
   }
-  await day.getByRole("button", { name: "Collapse comments", exact: true }).click();
-  await expect(day.getByRole("textbox", { name: "Comment text", exact: true })).toBeHidden();
-  await expect(night.getByRole("textbox", { name: "Comment text", exact: true })).toBeVisible();
-  await day.getByRole("button", { name: "Expand comments", exact: true }).click();
-  await expect(day.getByRole("textbox", { name: "Comment text", exact: true })).toBeVisible();
+  for (const fixture of [day, night]) {
+    await expect(fixture.getByRole("button", { name: "Collapse comments", exact: true })).toHaveCount(0);
+    await expect(fixture.getByRole("button", { name: "Expand comments", exact: true })).toHaveCount(0);
+    await expect(fixture.getByRole("textbox", { name: "Comment text", exact: true })).toBeVisible();
+  }
   const replyToggle = day.getByRole("button", { name: /View 5 replies/ });
   if (await replyToggle.isVisible()) await replyToggle.click();
   await expect(day.getByText("Reply 1: open and collapsed branches align with avatars.", { exact: true })).toBeVisible();

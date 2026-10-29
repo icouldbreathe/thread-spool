@@ -18,7 +18,7 @@ for overlay appearance, layout and reduced motion. Related decisions are
 - [Cache definitions](../../../packages/thread-spool/src/react/client/queries.ts): internal query keys and root/policy options.
 - [Provider](../../../packages/thread-spool/src/react/client/context/ThreadSpoolContext.tsx), [queries](../../../packages/thread-spool/src/react/client/hooks/useCommentsQuery.ts) and [public SSR tests](../../../apps/consumer/tests/package-ssr.mjs): skeleton SSR in both provider modes.
 - [DiscussionView](../../../packages/thread-spool/src/react/ui/discussion/DiscussionView.tsx), [form input](../../../packages/thread-spool/src/react/ui/forms/CommentFormInput.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/CommentInlineReplyForm.tsx), [edit form](../../../packages/thread-spool/src/react/ui/forms/CommentEditForm.tsx): `useId` and accessibility wiring.
-- [Presentation context](../../../packages/thread-spool/src/react/ui/context/PresentationContext.tsx), [InfoButton](../../../packages/thread-spool/src/react/ui/primitives/InfoButton.tsx) and [SlideExpand](../../../packages/thread-spool/src/react/ui/primitives/SlideExpand.tsx): root registration, portals, focus and collapse.
+- [Presentation context](../../../packages/thread-spool/src/react/ui/context/PresentationContext.tsx), [InfoButton](../../../packages/thread-spool/src/react/ui/primitives/InfoButton.tsx) and [SlideExpand](../../../packages/thread-spool/src/react/ui/primitives/SlideExpand.tsx): root registration, portals, focus and transitions.
 - [Reset hook](../../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts): explicit query-family refetch.
 - [Submit hook](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts): create submissions and query invalidation.
 - [Input hook](../../../packages/thread-spool/src/react/client/hooks/useCommentInput.ts) and [main form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx): local input, validation and form feedback.
@@ -78,9 +78,10 @@ Headings and form/field/description/status relationships use React `useId`.
 [Styling checks](../../../packages/thread-spool/test/styling-contract.test.tsx)
 exercise distinct IDs and local label/description targets in both provider modes.
 When a host renders multiple independent React roots, it owns React's matching
-server/client identifier-prefix setup. Collapse marks content `aria-hidden` and
-inert, blurs focus inside closing content, and uses React Activity to hide it
-after the lifecycle delay. Visual [reduced motion](styling.md#reduced-motion)
+server/client identifier-prefix setup. Closing SlideExpand marks content
+`aria-hidden` and inert and blurs focus inside it immediately. It unmounts after
+the transition only when its caller requests `unmountOnExit`; otherwise content
+and its effects remain connected. Reopening cancels stale exit timers. Visual [reduced motion](styling.md#reduced-motion)
 does not remove cleanup, focus or mount/unmount paths.
 
 ## Error recovery
@@ -116,9 +117,14 @@ observer-dependent invalidation alone would not start the needed fetch.
 
 Each section keys its complete local presentation subtree by discussionId, below
 its stable provider. Changing A to B and back to A creates fresh forms, page/sort,
-actions, collapse/expansion and error-boundary state. A same-ID host remount also
+actions, reply expansion and error-boundary state. A same-ID host remount also
 starts fresh; ordinary same-ID rerenders and hiding/reopening preserve state.
 Presentation root/portal references belong to the new subtree.
+
+The host owns whole-discussion hiding, including any explicit Activity boundary.
+The library renders heading/help/content without a whole-discussion collapse
+control. Reply toggles and form/status transitions remain local; SlideExpand
+contains no implicit Activity boundary.
 
 Replacement unsubscribes that section's query observers without clearing the
 provider cache or broadly cancelling reads. Compatible reads continue for other

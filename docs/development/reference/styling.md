@@ -109,7 +109,11 @@ not depend on a viewport breakpoint or hiding overflow to conceal defects.
 
 ## Reduced motion
 
-Reduced motion suppresses collapse/chevron/color transitions and skeleton pulse,
+Whole-discussion visibility belongs to the host. Reply toggles and form/status
+transitions remain library-owned; SlideExpand supplies visual/accessibility and
+caller-selected unmounting behavior without an Activity boundary.
+
+Reduced motion suppresses collapse/color transitions and skeleton pulse,
 shows a static text spinner, and makes pagination scrolling instant. Focus,
 cleanup, message dwell and mount/unmount lifecycle paths remain active; see
 [rendering lifecycle](rendering.md#portals-ids-and-accessibility).

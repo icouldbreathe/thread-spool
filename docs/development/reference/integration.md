@@ -294,9 +294,10 @@ React `key` (or key the self-contained section). This starts with fresh UI and c
 
 Session changes keep the provider and viewer-independent comments, selecting
 policy through `sessionKey` as described above. A backend scope is distinct from
-a session key. Changing `discussionId` in place does not establish a fresh local
-form/action lifetime; discussion-switching behavior is tracked separately in
-[issue #27](https://github.com/icouldbreathe/thread-spool/issues/27).
+a session key. Changing `discussionId` keys a fresh local presentation subtree
+below the provider; forms, actions and reply reveal intent reset while the
+provider's cache survives. Returning to a prior ID starts fresh local work.
+See [discussion identity](rendering.md#discussion-identity).
 Server rendering uses the [loading skeleton](rendering.md#server-rendering-and-hydration),
 and comments load in the browser.
 

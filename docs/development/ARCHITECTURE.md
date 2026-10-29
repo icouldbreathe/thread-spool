@@ -49,7 +49,7 @@ client providers and presentation, owns page/sort and action state, keys the ful
 discussion ID, and selects
 self-contained or surrounding ThreadSpoolProvider context.
 [DiscussionView](../../packages/thread-spool/src/react/ui/discussion/DiscussionView.tsx)
-owns the root, heading, collapse and error boundary; query recovery lives in the
+owns the root, heading, help and error boundary; query recovery lives in the
 [client reset hook](../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts).
 
 Core owns the public `OperationError` meanings and optional safe message contract.
@@ -102,18 +102,19 @@ reserves rendered-content sanitization to the backend. The
 Core values are framework-neutral. React Query holds server comments/replies,
 viewer policy, mutation lifecycle and invalidation. Each mounted provider owns
 one exact adapter instance and a stable internal client; sections within it
-share its cache. Separate providers
-are isolated, and backend scope changes require a keyed remount. Server rendering
+share its cache. Separate providers are isolated, and backend scope changes require a keyed remount. Server rendering
 produces a skeleton and comments load in the browser. Local React state holds
-page/sort, collapse/expansion, active forms, highlights, inputs, validation and
+page/sort, reply expansion, active forms, highlights, inputs, validation and
 success messages. Reply hooks keep revealed page count and incremental feedback
-local while sharing size-scoped canonical pages. Reply lists own local reveal intent over shared pages. Inactive reply queries
+local while sharing size-scoped canonical pages. Inactive reply queries
 use normal five-minute browser retention, without automatic reconstruction
 after expiry; active observers retain their pages. The client reply batcher
 holds its queue and resolver maps. Changing a section's
-discussion ID remounts its full local subtree, including collapse/error state,
+discussion ID remounts its full local subtree, including reply expansion/error state,
 forms and batching; its provider and query cache survive. Returning to a prior
 ID starts fresh local interaction state. Ordinary same-ID rerenders preserve it.
+The host owns whole-discussion visibility. SlideExpand handles visual
+transitions, accessibility and caller-selected unmounting without Activity.
 No application-global Nano Stores atom provides library state.
 
 [Integration](reference/integration.md#provider-and-section-props) describes
