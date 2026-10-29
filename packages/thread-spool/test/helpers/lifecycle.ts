@@ -9,10 +9,10 @@ export function deferred<T>() {
   return { promise, resolve, reject };
 }
 
-export function lifecycleAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
+export function lifecycleAdapter(overrides: Partial<ThreadSpoolAdapter> = {}, rootReplyCount = 2): ThreadSpoolAdapter {
   return {
     list: vi.fn().mockImplementation(async ({ discussionId, parentId, sortBy, page }): Promise<CommentPage> => ({
-      comments: parentId ? [replyTwo] : [{ ...rootComment, comment: { ...rootComment.comment, body: { source: { value: `${discussionId} ${sortBy} ${page}`, mimeType: "text/plain" } } } }],
+      comments: parentId ? [replyTwo] : [{ ...rootComment, directReplyCount: rootReplyCount, comment: { ...rootComment.comment, body: { source: { value: `${discussionId} ${sortBy} ${page}`, mimeType: "text/plain" } } } }],
       page, totalPages: 2,
     })),
     listFirstRepliesBatch: vi.fn().mockImplementation(async ({ discussionId, parentIds }) => Object.fromEntries(parentIds.map((id: string) => [id, {

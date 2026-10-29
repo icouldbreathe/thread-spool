@@ -126,7 +126,10 @@ export function useInfiniteReplies(
         const result = await query.fetchNextPage({ cancelRefetch: false, throwOnError: true });
         if (currentScope.current !== scope) return;
         data = queryClient.getQueryData<InfiniteData<CommentPage>>(queryKey);
-        if (!includesPage(data, requestedPage) && !result.hasNextPage) return;
+        if (!includesPage(data, requestedPage) && !result.hasNextPage) {
+          update(current => ({ ...current, failure: null }));
+          return;
+        }
         // With cancelRefetch:false this may have joined a page-one refresh.
         // Only actual page coverage can acknowledge this instance's reveal.
       }

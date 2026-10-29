@@ -23,13 +23,14 @@ function hookWrapper(adapter: ThreadSpoolAdapter, client: QueryClient) {
 }
 
 describe("local reply visibility over shared data", () => {
-  it("keeps same-ID inputs, actions, navigation and revealed depth independent", async () => {
-    const adapter = lifecycleAdapter();
+  it("keeps same-ID inputs, actions and navigation independent", async () => {
+    const adapter = lifecycleAdapter({}, 0);
     const { container } = render(pair(adapter));
-    await waitFor(() => expect(screen.getAllByText("A First reply")).toHaveLength(2));
     const sections = container.querySelectorAll("section");
     const first = within(sections[0]);
     const second = within(sections[1]);
+    await first.findByText("A newest 1");
+    await second.findByText("A newest 1");
     fireEvent.change(first.getByRole("textbox", { name: "Comment text" }), { target: { value: "Only first input" } });
     fireEvent.click(first.getByRole("button", { name: "Reply" }));
     expect(second.queryByRole("form", { name: "Reply form" })).toBeNull();
@@ -37,6 +38,16 @@ describe("local reply visibility over shared data", () => {
     fireEvent.click(first.getByRole("button", { name: "Oldest" }));
     await first.findByText("A oldest 1");
     expect(second.getByRole("button", { name: "Newest" })).toHaveAttribute("aria-pressed", "true");
+    expect(first.getByRole("textbox", { name: "Comment text" })).toHaveValue("Only first input");
+  });
+
+  it("reveals shared cached pages only on local intent and retains depth through collapse", async () => {
+    const adapter = lifecycleAdapter();
+    const { container } = render(pair(adapter));
+    await waitFor(() => expect(screen.getAllByText("A First reply")).toHaveLength(2));
+    const sections = container.querySelectorAll("section");
+    const first = within(sections[0]);
+    const second = within(sections[1]);
     fireEvent.click(first.getByRole("button", { name: "Load more replies.." }));
     await first.findByText("Second reply");
     expect(second.queryByText("Second reply")).toBeNull();
@@ -48,8 +59,7 @@ describe("local reply visibility over shared data", () => {
     fireEvent.click(first.getByRole("button", { name: "Hide 2 replies" }));
     fireEvent.click(first.getByRole("button", { name: "View 2 replies" }));
     expect(first.getByText("Second reply")).toBeInTheDocument();
-    expect(first.getByRole("textbox", { name: "Comment text" })).toHaveValue("Only first input");
-  }, 15000);
+  });
 
   it("returns to A at one visible page without discarding another A's cached pages", async () => {
     const adapter = lifecycleAdapter();
@@ -169,6 +179,26 @@ describe("local reply visibility over shared data", () => {
     expect(result.current.moving.visibleReplies).toHaveLength(1);
     expect(result.current.staying.visibleReplies).toHaveLength(1);
     unmount(); client.clear();
+  });
+
+
+  it("clears a failed Load more after shared refresh confirms the sequence ended", async () => {
+    const report = vi.spyOn(console, "error").mockImplementation(() => {});
+    const first = { comments: [replyOne], page: 1, totalPages: 2 };
+    const adapter = lifecycleAdapter({ list: vi.fn().mockRejectedValue(new OperationError("forbidden")) });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryData(["replies", "A", "root-1", 1], { pages: [first], pageParams: [1] });
+    const { result, unmount } = renderHook(() => useInfiniteReplies("A", "root-1", true, 1), { wrapper: hookWrapper(adapter, client) });
+    try {
+      await act(async () => { await result.current.loadMoreReplies(); });
+      expect(result.current.hasReplyError).toBe(true);
+      act(() => { client.setQueryData(["replies", "A", "root-1", 1], { pages: [{ ...first, totalPages: 1 }], pageParams: [1] }); });
+      await act(async () => { await result.current.retryReplies(); });
+      expect(result.current.hasReplyError).toBe(false);
+      expect(result.current.hasMoreVisibleReplies).toBe(false);
+      expect(result.current.visibleReplies).toHaveLength(1);
+      expect(adapter.list).toHaveBeenCalledOnce();
+    } finally { unmount(); client.clear(); report.mockRestore(); }
   });
 
 });

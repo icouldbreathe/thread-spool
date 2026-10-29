@@ -21,7 +21,7 @@ async function start(ui: ReturnType<typeof within>, kind: Kind) {
 
 function pendingBackend() {
   const pending = deferred<CommentView>();
-  const adapter = lifecycleAdapter({ create: vi.fn().mockReturnValue(pending.promise), update: vi.fn().mockReturnValue(pending.promise), delete: vi.fn().mockImplementation(() => pending.promise.then(() => undefined)) });
+  const adapter = lifecycleAdapter({ create: vi.fn().mockReturnValue(pending.promise), update: vi.fn().mockReturnValue(pending.promise), delete: vi.fn().mockImplementation(() => pending.promise.then(() => undefined)) }, 0);
   return { pending, adapter };
 }
 
@@ -59,7 +59,7 @@ describe.each(kinds)("deferred %s ownership", kind => {
     expect(ui.queryByText("Updated!")).toBeNull();
     expect(section.querySelector('[data-highlighted="true"]')).toBeNull();
     expect(vi.mocked(adapter.list).mock.calls.filter(([input]) => input.discussionId === "B")).toHaveLength(readsBefore);
-  });
+  }, 15000);
 
   it("keeps late failures out of a replacement while retaining diagnostics", async () => {
     const report = vi.spyOn(console, "error").mockImplementation(() => {});

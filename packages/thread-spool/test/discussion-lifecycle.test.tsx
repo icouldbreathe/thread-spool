@@ -8,8 +8,8 @@ import { rootComment, replyOne } from "./fixtures/comments";
 const modes = ["self-contained", "surrounding"] as const;
 afterEach(() => vi.useRealTimers());
 
-function setup(mode: typeof modes[number]) {
-  const adapter = lifecycleAdapter();
+function setup(mode: typeof modes[number], replies = 0) {
+  const adapter = lifecycleAdapter({}, replies);
   const view = (id: string, extra: Partial<ThreadSpoolProps> = {}) => mode === "self-contained"
     ? <ThreadSpool adapter={adapter} discussionId={id} {...extra} />
     : <ThreadSpoolProvider adapter={adapter} sessionKey={null}><ThreadSpool discussionId={id} {...extra} /></ThreadSpoolProvider>;
@@ -66,7 +66,7 @@ describe.each(modes)("discussion lifecycle in %s mode", mode => {
   });
 
   it("resets discussion collapse and reply expansion", async () => {
-    const { view } = setup(mode);
+    const { view } = setup(mode, 2);
     const { rerender } = render(view("A"));
     fireEvent.click(await screen.findByRole("button", { name: "Hide 2 replies" }));
     fireEvent.click(screen.getByRole("button", { name: "Collapse comments" }));
