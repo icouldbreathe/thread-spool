@@ -18,7 +18,7 @@ const ThreadSpoolConfigContext = createContext<ResolvedThreadSpoolConfig | null>
 
 export interface ThreadSpoolProviderProps {
   children?: ReactNode;
-  /** Host backend for this provider lifetime. Remount with a new key to change backend scope. */
+  /** Exact adapter instance for this provider lifetime. Remount with a new key to replace it. */
   adapter: ThreadSpoolAdapter;
   /** Changes whenever the host session changes; used to refresh session-scoped state. */
   sessionKey: string | null;

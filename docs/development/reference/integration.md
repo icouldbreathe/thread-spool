@@ -63,8 +63,10 @@ export interface ThreadSpoolAdapter {
 ```
 
 `list` returns a one-based `CommentPage` for root comments when `parentId` is
-omitted and for one parent's replies when it is supplied. `totalPages` applies
-only to the ordered query context that produced the page.
+omitted and for one parent's replies when it is supplied. `page` must equal the
+requested one-based page number, including an empty result; each first-reply
+batch result reports page one. Reply reveal checks use this numbered coverage.
+`totalPages` applies only to the ordered query context that produced the page.
 
 `listFirstRepliesBatch` fetches page one for several root-comment parents. It
 must return a `CommentPage` for every requested parent ID, including empty
@@ -179,6 +181,20 @@ tokens remain host or adapter concerns.
 backend remains authoritative for every submission and may reject an otherwise
 visible guest form.
 
+Root query identity includes discussion, sort, page and page size. Reply query
+identity includes discussion, parent and page size. Sections sharing compatible
+entries still own their input, navigation, expansion/revealed depth and local
+submission/action feedback independently. Shared reads are released by observer
+unsubscription; local teardown does not clear or broadly cancel provider data.
+
+Changing discussionId replaces the section's local interaction/UI subtree while
+retaining this provider's cache. Returning to a prior discussion starts fresh
+local input/action/navigation state and can reuse correctly scoped cached data.
+A started write retains its original operation scope through completion. It may
+refresh that original discussion's shared data, but cannot apply UI effects to
+a replacement section or invalidate a new backend provider. See
+[discussion identity and pending operations](rendering.md#discussion-identity).
+
 ## Authentication
 
 The host owns
@@ -264,10 +280,19 @@ discussion IDs and session keys match. Hosts do not install React Query as a
 peer, create clients, inject caches or transfer cache state. An unrelated host
 query provider does not configure Thread Spool.
 
-A provider lifetime represents one backend scope. Ordinary rerenders, including
-new adapter object identities, retain the client. When switching backend or
-tenant, remount the provider with a new React `key` (or key the self-contained
-section). This starts with a fresh cache:
+A provider lifetime owns one exact adapter instance and one query client.
+Fixing the adapter keeps deferred writes and shared reads bound to the same
+backend for that client's lifetime.
+Keep the adapter stable, for example with a lazy `useState(() => createAdapter())`
+factory or an externally stable instance. A different reference, including a
+clone for the same backend, throws a diagnostic requiring a keyed remount.
+Session and presentation updates with the same adapter preserve local work and
+the provider cache. Configuration updates also keep those owners, but changing
+`commentsPerPage` selects a different root-query entry; changing `repliesPerPage`
+selects a different reply-query entry and resets local reveal depth to one page.
+Configuration changes that leave page sizes unchanged preserve that query
+identity. To replace the adapter, remount the provider with a new
+React `key` (or key the self-contained section). This starts with fresh UI and cache:
 
 ```tsx
 <ThreadSpoolProvider key={backendScope} adapter={adapter} sessionKey={sessionKey}>
@@ -277,9 +302,10 @@ section). This starts with a fresh cache:
 
 Session changes keep the provider and viewer-independent comments, selecting
 policy through `sessionKey` as described above. A backend scope is distinct from
-a session key. Changing `discussionId` in place does not establish a fresh local
-form/action lifetime; discussion-switching behavior is tracked separately in
-[issue #27](https://github.com/icouldbreathe/thread-spool/issues/27).
+a session key. Changing `discussionId` keys a fresh local presentation subtree
+below the provider; forms, actions and reply reveal intent reset while the
+provider's cache survives. Returning to a prior ID starts fresh local work.
+See [discussion identity](rendering.md#discussion-identity).
 Server rendering uses the [loading skeleton](rendering.md#server-rendering-and-hydration),
 and comments load in the browser.
 

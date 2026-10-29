@@ -1,89 +1,66 @@
-import { threadSpoolKeys } from "../queries";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
+import { invalidateCommentReads } from "../invalidateCommentReads";
 import type { CommentUpdateDraft, CommentView } from "@/core/types";
 
-export interface UseCommentMutationsOptions {
-  commentId: string;
-  discussionId?: string;
-  parentId?: string;
+interface CommentMutationCallbacks {
   onSuccess?: (updatedComment?: CommentView) => void;
   onError?: (error: unknown) => void;
 }
 
-export type CommentMutationVariables = CommentUpdateDraft | { draft: CommentUpdateDraft };
+export interface UseCommentMutationsOptions extends CommentMutationCallbacks {
+  commentId: string;
+  discussionId: string;
+  parentId?: string;
+}
 
-export function useCommentMutations({
-  commentId,
-  discussionId = "",
-  parentId,
-  onSuccess,
-  onError,
-}: UseCommentMutationsOptions) {
+interface EditSubmission extends UseCommentMutationsOptions {
+  draft: CommentUpdateDraft;
+}
+
+type DeleteSubmission = UseCommentMutationsOptions;
+
+export function useCommentMutations({ commentId, discussionId, parentId, onSuccess, onError }: UseCommentMutationsOptions) {
   const adapter = useThreadSpoolAdapter();
-  const queryClient = useQueryClient();
-
-  const editMutation = useMutation<CommentView, unknown, CommentMutationVariables>({
+  const editMutation = useMutation<CommentView, unknown, EditSubmission>({
     retry: false,
     throwOnError: false,
-    mutationFn: variables => {
-      const draft = "draft" in variables ? variables.draft : variables;
-      return adapter.update({ commentId, draft });
+    mutationFn: submission => adapter.update({ commentId: submission.commentId, draft: submission.draft }),
+    onSuccess: async (data, submission, _result, { client }) => {
+      await invalidateCommentReads(client, submission);
+      submission.onSuccess?.(data);
     },
-    onSuccess: async data => {
-      // Invalidate relevant queries to update UI
-      if (parentId) {
-        await Promise.all([
-          queryClient.invalidateQueries({
-            queryKey: threadSpoolKeys.replyPage(discussionId, parentId),
-          }),
-          queryClient.invalidateQueries({
-            queryKey: threadSpoolKeys.comments(discussionId),
-          }),
-        ]);
-      } else {
-        await queryClient.invalidateQueries({
-          queryKey: threadSpoolKeys.comments(discussionId),
-        });
-      }
-      if (onSuccess) onSuccess(data);
+    onError: (error, submission) => {
+      console.error("Failed to edit comment:", error);
+      submission.onError?.(error);
     },
-    onError: err => {
-      console.error("Failed to edit comment:", err);
-      onError?.(err);
+  });
+  const deleteMutation = useMutation<void, unknown, DeleteSubmission>({
+    retry: false,
+    throwOnError: false,
+    mutationFn: submission => adapter.delete({ commentId: submission.commentId }),
+    onSuccess: async (_data, submission, _result, { client }) => {
+      await invalidateCommentReads(client, submission);
+      submission.onSuccess?.();
+    },
+    onError: (error, submission) => {
+      console.error("Failed to delete comment:", error);
+      submission.onError?.(error);
     },
   });
 
-  const deleteMutation = useMutation<void, unknown>({
-    retry: false,
-    throwOnError: false,
-    mutationFn: () => adapter.delete({ commentId }),
-    onSuccess: async () => {
-      // Refetch both queries - replies for the thread and comments for total_replies count
-      await Promise.all([
-        parentId
-          ? queryClient.invalidateQueries({
-              queryKey: threadSpoolKeys.replyPage(discussionId, parentId),
-            })
-          : Promise.resolve(),
-        queryClient.invalidateQueries({
-          queryKey: threadSpoolKeys.comments(discussionId),
-        }),
-      ]);
-      if (onSuccess) onSuccess();
-    },
-    onError: err => {
-      console.error("Failed to delete comment:", err);
-      onError?.(err);
-    },
-  });
-
+  function deleteSubmission(): DeleteSubmission {
+    return { commentId, discussionId, parentId, onSuccess, onError };
+  }
+  function editSubmission(draft: CommentUpdateDraft): EditSubmission {
+    return { commentId, discussionId, parentId, draft, onSuccess, onError };
+  }
   return {
     loading: editMutation.isPending || deleteMutation.isPending,
-    editComment: editMutation.mutate,
-    editCommentAsync: editMutation.mutateAsync,
-    deleteComment: deleteMutation.mutate,
-    deleteCommentAsync: deleteMutation.mutateAsync,
+    editComment: (draft: CommentUpdateDraft) => editMutation.mutate(editSubmission(draft)),
+    editCommentAsync: (draft: CommentUpdateDraft) => editMutation.mutateAsync(editSubmission(draft)),
+    deleteComment: () => deleteMutation.mutate(deleteSubmission()),
+    deleteCommentAsync: () => deleteMutation.mutateAsync(deleteSubmission()),
     isEditLoading: editMutation.isPending,
     isDeleteLoading: deleteMutation.isPending,
   };

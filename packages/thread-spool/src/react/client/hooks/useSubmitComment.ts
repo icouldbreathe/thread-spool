@@ -1,51 +1,41 @@
-import { threadSpoolKeys } from "../queries";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { invalidateCommentReads } from "../invalidateCommentReads";
+import { useMutation } from "@tanstack/react-query";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
 import type { CommentCreateDraft, CommentView } from "@/core/types";
 
-export type SubmitCommentVariables = CommentCreateDraft | { draft: CommentCreateDraft };
+interface SubmitCommentCallbacks {
+  onSuccess?: (comment: CommentView) => void;
+  onError?: (error: unknown) => void;
+}
+
+interface CreateSubmission extends SubmitCommentCallbacks {
+  discussionId: string;
+  draft: CommentCreateDraft;
+}
 
 export function useSubmitComment(discussionId: string) {
   const adapter = useThreadSpoolAdapter();
-  const queryClient = useQueryClient();
-
-  const mutation = useMutation<CommentView, unknown, SubmitCommentVariables>({
+  const mutation = useMutation<CommentView, unknown, CreateSubmission>({
     retry: false,
     throwOnError: false,
-    mutationFn: variables => {
-      const draft = "draft" in variables ? variables.draft : variables;
-      return adapter.create({
-        discussionId,
-        draft,
-      });
+    mutationFn: submission => adapter.create({ discussionId: submission.discussionId, draft: submission.draft }),
+    onSuccess: async (data, submission, _result, { client }) => {
+      await invalidateCommentReads(client, { discussionId: submission.discussionId, parentId: submission.draft.parentId });
+      // These callbacks update their original React state owners only. Unlike
+      // observer notifications, they also survive Activity hiding. After a keyed
+      // replacement React ignores the obsolete setters; effects own all timers.
+      submission.onSuccess?.(data);
     },
-    onSuccess: async (_data, variables) => {
-      const draft = "draft" in variables ? variables.draft : variables;
-      // Force refetch / invalidate relevant queries using parentId from the draft
-      if (draft.parentId) {
-        await Promise.all([
-          queryClient.invalidateQueries({
-            queryKey: threadSpoolKeys.replyPage(discussionId, draft.parentId),
-          }),
-          queryClient.invalidateQueries({
-            queryKey: threadSpoolKeys.comments(discussionId),
-          }),
-        ]);
-      } else {
-        await queryClient.invalidateQueries({
-          queryKey: threadSpoolKeys.comments(discussionId),
-        });
-      }
-    },
-    onError: err => {
-      console.error("Failed to post comment:", err);
+    onError: (error, submission) => {
+      console.error("Failed to post comment:", error);
+      submission.onError?.(error);
     },
   });
 
   return {
     loading: mutation.isPending,
-    submitComment: mutation.mutate,
-    submitCommentAsync: mutation.mutateAsync,
+    submitComment: (draft: CommentCreateDraft, callbacks?: SubmitCommentCallbacks) => mutation.mutate({ discussionId, draft, ...callbacks }),
+    submitCommentAsync: (draft: CommentCreateDraft, callbacks?: SubmitCommentCallbacks) => mutation.mutateAsync({ discussionId, draft, ...callbacks }),
     isSuccess: mutation.isSuccess,
     isError: mutation.isError,
     error: mutation.error,

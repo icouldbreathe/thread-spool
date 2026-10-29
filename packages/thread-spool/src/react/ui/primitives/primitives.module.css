@@ -19,14 +19,6 @@
       block-size: 1.25rem;
     }
 
-    .chevron {
-      transition: transform var(--_thread-spool-collapse-duration) ease-out;
-    }
-
-    [aria-expanded="true"] > .chevron {
-      transform: rotate(90deg);
-    }
-
     .visuallyHidden {
       position: absolute;
       inline-size: 1px;
@@ -37,12 +29,6 @@
       clip-path: inset(50%);
       white-space: nowrap;
       border: 0;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .chevron {
-        transition: none;
-      }
     }
 
     .expand {

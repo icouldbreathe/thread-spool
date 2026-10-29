@@ -1,9 +1,9 @@
 import { getErrorMessage } from "../feedback/errorMessages";
 import styles from "./forms.module.css";
-import { memo, useEffect, useRef, useId } from "react";
+import { memo, useEffect, useEffectEvent, useRef, useId, useState } from "react";
 import { useCommentInput } from "../../client/hooks/useCommentInput";
 import { useCommentMutations } from "../../client/hooks/useCommentMutations";
-import type { Comment, CommentUpdateDraft } from "@/core/types";
+import type { Comment, CommentUpdateDraft, CommentView } from "@/core/types";
 import { useCommentActions } from "../../client/context/CommentActionContext";
 import { StatusMessage } from "../feedback/StatusMessage";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolContext";
@@ -36,22 +36,33 @@ function CommentEdit({ comment, setIsEditing }: Props) {
   });
 
   const { discussionId } = useCommentActions();
+  const [completion, setCompletion] = useState<{ comment?: CommentView } | null>(null);
 
   const { loading, editComment } = useCommentMutations({
     commentId: comment.id,
     discussionId,
     parentId: comment.parentId || undefined,
     onSuccess: updatedComment => {
-      // Edit success
       setSuccessMsg("Updated!");
-      setTimeout(() => {
-        setSuccessMsg(null);
-        setIsEditing(false);
-        onEditSuccess?.(comment.parentId || undefined, updatedComment);
-      }, 1000);
+      setCompletion({ comment: updatedComment });
     },
     onError: error => setErrorMsg(getErrorMessage(error, "Something went wrong while saving your changes. Check the comment before trying again.")),
   });
+
+  const finishEdit = useEffectEvent((completed: { comment?: CommentView }) => {
+    setSuccessMsg(null);
+    setCompletion(null);
+    setIsEditing(false);
+    onEditSuccess?.(comment.parentId || undefined, completed.comment);
+  });
+
+  useEffect(() => {
+    if (completion === null) return;
+    const timer = setTimeout(() => {
+      finishEdit(completion);
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [completion]);
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -80,7 +91,7 @@ function CommentEdit({ comment, setIsEditing }: Props) {
         },
       },
     };
-    editComment({ draft });
+    editComment(draft);
   };
 
   return (

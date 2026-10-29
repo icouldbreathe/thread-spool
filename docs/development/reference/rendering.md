@@ -18,7 +18,7 @@ for overlay appearance, layout and reduced motion. Related decisions are
 - [Cache definitions](../../../packages/thread-spool/src/react/client/queries.ts): internal query keys and root/policy options.
 - [Provider](../../../packages/thread-spool/src/react/client/context/ThreadSpoolContext.tsx), [queries](../../../packages/thread-spool/src/react/client/hooks/useCommentsQuery.ts) and [public SSR tests](../../../apps/consumer/tests/package-ssr.mjs): skeleton SSR in both provider modes.
 - [DiscussionView](../../../packages/thread-spool/src/react/ui/discussion/DiscussionView.tsx), [form input](../../../packages/thread-spool/src/react/ui/forms/CommentFormInput.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/CommentInlineReplyForm.tsx), [edit form](../../../packages/thread-spool/src/react/ui/forms/CommentEditForm.tsx): `useId` and accessibility wiring.
-- [Presentation context](../../../packages/thread-spool/src/react/ui/context/PresentationContext.tsx), [InfoButton](../../../packages/thread-spool/src/react/ui/primitives/InfoButton.tsx) and [SlideExpand](../../../packages/thread-spool/src/react/ui/primitives/SlideExpand.tsx): root registration, portals, focus and collapse.
+- [Presentation context](../../../packages/thread-spool/src/react/ui/context/PresentationContext.tsx), [InfoButton](../../../packages/thread-spool/src/react/ui/primitives/InfoButton.tsx) and [SlideExpand](../../../packages/thread-spool/src/react/ui/primitives/SlideExpand.tsx): root registration, portals, focus and transitions.
 - [Reset hook](../../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts): explicit query-family refetch.
 - [Submit hook](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts): create submissions and query invalidation.
 - [Input hook](../../../packages/thread-spool/src/react/client/hooks/useCommentInput.ts) and [main form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx): local input, validation and form feedback.
@@ -78,9 +78,10 @@ Headings and form/field/description/status relationships use React `useId`.
 [Styling checks](../../../packages/thread-spool/test/styling-contract.test.tsx)
 exercise distinct IDs and local label/description targets in both provider modes.
 When a host renders multiple independent React roots, it owns React's matching
-server/client identifier-prefix setup. Collapse marks content `aria-hidden` and
-inert, blurs focus inside closing content, and uses React Activity to hide it
-after the lifecycle delay. Visual [reduced motion](styling.md#reduced-motion)
+server/client identifier-prefix setup. Closing SlideExpand marks content
+`aria-hidden` and inert and blurs focus inside it immediately. It unmounts after
+the transition only when its caller requests `unmountOnExit`; otherwise content
+and its effects remain connected. Reopening cancels stale exit timers. Visual [reduced motion](styling.md#reduced-motion)
 does not remove cleanup, focus or mount/unmount paths.
 
 ## Error recovery
@@ -112,6 +113,88 @@ the original exception and delegates reset to the client hook
 and viewer policy for the session. Fallback content has unmounted the observers;
 observer-dependent invalidation alone would not start the needed fetch.
 
+## Discussion identity
+
+Each section keys its complete local presentation subtree by discussionId, below
+its stable provider. Changing A to B and back to A creates fresh forms, page/sort,
+actions, reply expansion and error-boundary state. A same-ID host remount also
+starts fresh; ordinary same-ID rerenders and host hiding that preserves the
+subtree keep state. Host unmounting ends it. Presentation root/portal references
+belong to the new subtree.
+
+The host owns whole-discussion hiding, including any explicit Activity boundary.
+The library renders heading/help/content without a whole-discussion collapse
+control. Reply toggles and form/status transitions remain local; SlideExpand
+contains no implicit Activity boundary.
+
+Replacement unsubscribes that section's query observers without clearing the
+provider cache or broadly cancelling reads. Compatible reads continue for other
+observers. TanStack owns cancellation when the final observer leaves. An old
+reply batcher's queued/in-flight work can still serve a remaining observer and
+settles with its original discussion/adapter; its timers/resolvers are not
+cleared just because its originating section leaves.
+
+## Reply visibility and shared reads
+
+Reply query entries include discussion, parent and page size; mutation invalidation
+still uses discussion/parent prefixes. Canonical pages can be shared while each
+mounted reply list owns how many pages it reveals. Loading another instance's
+next page does not reveal it here. A local Load more can reveal an already-cached
+page without another read. Hiding/reopening retains that local depth. A fresh
+local instance starts at one page and can reveal retained cached pages through
+explicit Load more. Changing discussion ID also starts at the first page.
+
+Inactive queries use normal TanStack retention (five minutes in the browser).
+An actively observed thread does not lose pages or refetch merely because that
+time passes. A host-owned Activity can disconnect the final observer while
+preserving local reveal intent. If its cache actually expires, reopening fetches
+page one without automatically reconstructing later pages. Explicit load/retry
+still requests page coverage; no automatic depth clamp or broader long-hidden
+host reset policy is defined.
+
+A Load more action advances depth only when the requested numbered page is
+present. Joining an ongoing refresh does not itself acknowledge that page.
+Compatible next-page actions share their read without cancelling one another;
+incremental failure/retry feedback belongs to the requesting instance. A sibling's
+successful read clears obsolete local failure feedback without revealing its page.
+Existing visible replies stay mounted during a failed incremental request or refresh.
+Retention starts after the final observer leaves; freshness remains separate
+and does not enable polling.
+
+The existing batcher's overlapping-response/handler ownership defect remains
+tracked separately in [issue #29](https://github.com/icouldbreathe/thread-spool/issues/29).
+Size-specific cache identity and local lifecycle replacement do not repair it.
+
+## Pending operations and local effects
+
+Each provider fixes its adapter for its lifetime. Create, edit and delete
+submissions capture discussion, parent/comment IDs, submitted input and original
+callbacks. TanStack supplies the original mutation client to the success handler
+for awaited invalidation before local completion. No submission carries a cache
+or adapter, and no completion reads a replacement provider. A started write can
+finish after navigation or unmount. Success invalidates the original discussion's
+root family and the original reply parent where applicable; it cannot target a
+replacement provider or a newly selected discussion. Other observers of the
+original data can receive refreshed canonical content.
+
+Offline-paused writes on a fully unmounted provider's client do not automatically
+resume on reconnect: TanStack disconnects that client's online subscription.
+Original ownership when resumed is preserved; automatic recovery after provider
+removal is not provided.
+
+Local completion updates only its originating React state owners. A keyed
+replacement has different setters, so old completion cannot clear its input,
+close its action, navigate, highlight or show feedback there—even if the new
+section uses the same discussion ID. Hidden Activity state still receives its
+own completion and shows the outcome on reopening. Mutation observer subscription
+is not used as a lifecycle test.
+
+Success/highlight timers run in React effects with cleanup; mutation callbacks
+do not start timers or manipulate DOM. Hidden effects resume on reopening, while
+unmounted owners cannot start new local work. Write failures keep original
+input/diagnostics without adding feedback to a replacement. Writes remain
+uncancelled and are never automatically replayed.
+
 ## Unfinished input
 
 Main-comment, reply and edit forms keep unfinished input in local React state.
@@ -128,8 +211,6 @@ Recoverable submission failures retain current input. Successful main/reply
 submission clears the submitted text, and replying does not clear independently
 typed main-form input. Existing guest-name and viewer validation remains in use.
 
-This storage removal does not establish a fresh lifecycle when `discussionId`
-changes in place, protect replacement state from late operations, or fix input
-loss during root-refresh failure. Those lifecycle/recovery changes remain
-separate work under [issue #27](https://github.com/icouldbreathe/thread-spool/issues/27)
-and [issue #28](https://github.com/icouldbreathe/thread-spool/issues/28).
+Local identity reset and original-operation completion are described above.
+Input loss during root-refresh failure remains tracked in
+[issue #28](https://github.com/icouldbreathe/thread-spool/issues/28).

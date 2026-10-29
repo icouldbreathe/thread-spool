@@ -1,6 +1,6 @@
 import { getErrorMessage } from "../feedback/errorMessages";
 import styles from "./forms.module.css";
-import { memo, useEffect, useRef } from "react";
+import { memo, useEffect } from "react";
 import { useCommentInput } from "../../client/hooks/useCommentInput";
 import { useSubmitComment } from "../../client/hooks/useSubmitComment";
 import { useCommentActions } from "../../client/context/CommentActionContext";
@@ -15,7 +15,6 @@ import { DefaultSignInPrompt } from "./DefaultSignInPrompt";
 function CommentForm() {
   const { components } = usePresentation();
   const SignInPrompt = components.SignInPrompt ?? DefaultSignInPrompt;
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { discussionId, replyTo, setReplyTo, onNewComment } =
     useCommentActions();
@@ -27,12 +26,14 @@ function CommentForm() {
   const submitMutation = useSubmitComment(discussionId);
   const { submitComment } = submitMutation;
 
-  const { input, setInput, validateAll, displayName, setSuccessMsg, setErrorMsg } =
+  const { input, setInput, validateAll, displayName, successMsg, setSuccessMsg, setErrorMsg } =
     commentInputState;
 
   useEffect(() => {
-    return () => clearTimeout(timeoutRef.current!);
-  }, []);
+    if (successMsg === null) return;
+    const timer = setTimeout(() => setSuccessMsg(null), 1000);
+    return () => clearTimeout(timer);
+  }, [successMsg, setSuccessMsg]);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -50,16 +51,13 @@ function CommentForm() {
     };
 
     submitComment(
-      { draft },
+      draft,
       {
         onSuccess: comment => {
           setReplyTo?.(null);
           setInput("");
           setSuccessMsg("Posted!");
           onNewComment(comment);
-          timeoutRef.current = setTimeout(() => {
-            setSuccessMsg(null);
-          }, 1000);
         },
         onError: error => {
           setErrorMsg(getErrorMessage(error, "Something went wrong while posting. Check the discussion before trying again."));

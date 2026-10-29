@@ -1,5 +1,5 @@
 import styles from "./primitives.module.css";
-import { memo, useEffect, useState, useRef, Activity } from "react";
+import { memo, useEffect, useState, useRef } from "react";
 import { UI_MOTION, type PrivateStyle } from "../utils/motion";
 import { joinClasses } from "../utils/classNames";
 
@@ -63,18 +63,16 @@ function SlideExpand({
   if (unmountOnExit && !shouldRender) return null;
 
   return (
-    <Activity mode={shouldRender ? "visible" : "hidden"}>
-      <div
-        ref={containerRef}
-        className={joinClasses(styles.expand, className)}
-        data-expanded={isExpanded}
-        style={{ "--_thread-spool-collapse-duration": `${transitionDuration}ms` } as PrivateStyle}
-        aria-hidden={!isExpanded}
-        inert={!isExpanded ? true : undefined}
-      >
-        <div className={styles.content}>{children}</div>
-      </div>
-    </Activity>
+    <div
+      ref={containerRef}
+      className={joinClasses(styles.expand, className)}
+      data-expanded={isExpanded}
+      style={{ "--_thread-spool-collapse-duration": `${transitionDuration}ms` } as PrivateStyle}
+      aria-hidden={!isExpanded}
+      inert={!isExpanded ? true : undefined}
+    >
+      <div className={styles.content}>{children}</div>
+    </div>
   );
 }
 

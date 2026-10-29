@@ -10,8 +10,10 @@ export const threadSpoolKeys = {
   commentPage: (discussionId: string, sortBy: CommentSortBy, page: number, limit: number) =>
     ["comments", discussionId, sortBy, page, limit] as const,
   replies: (discussionId: string) => ["replies", discussionId] as const,
-  replyPage: (discussionId: string, parentId: string) =>
+  replyPrefix: (discussionId: string, parentId: string) =>
     ["replies", discussionId, parentId] as const,
+  replyPages: (discussionId: string, parentId: string, limit: number) =>
+    ["replies", discussionId, parentId, limit] as const,
   viewerPolicy: (sessionKey: string | null) => ["viewerPolicy", sessionKey] as const,
 };
 
