@@ -40,6 +40,9 @@ export function ReplyBatcherProvider({
 }: ReplyBatcherProviderProps) {
   const adapter = useThreadSpoolAdapter();
 
+  // This provider is keyed with the local discussion subtree. Queued/in-flight
+  // work may still serve another query observer after this section leaves:
+  // let its original promises settle rather than clearing them on unmount.
   // Batching state
   const queue = useRef<Set<string>>(new Set());
   const promises = useRef<

@@ -112,6 +112,21 @@ the original exception and delegates reset to the client hook
 and viewer policy for the session. Fallback content has unmounted the observers;
 observer-dependent invalidation alone would not start the needed fetch.
 
+## Discussion identity
+
+Each section keys its complete local presentation subtree by discussionId, below
+its stable provider. Changing A to B and back to A creates fresh forms, page/sort,
+actions, collapse/expansion and error-boundary state. A same-ID host remount also
+starts fresh; ordinary same-ID rerenders and hiding/reopening preserve state.
+Presentation root/portal references belong to the new subtree.
+
+Replacement unsubscribes that section's query observers without clearing the
+provider cache or broadly cancelling reads. Compatible reads continue for other
+observers. TanStack owns cancellation when the final observer leaves. An old
+reply batcher's queued/in-flight work can still serve a remaining observer and
+settles with its original discussion/adapter; its timers/resolvers are not
+cleared just because its originating section leaves.
+
 ## Unfinished input
 
 Main-comment, reply and edit forms keep unfinished input in local React state.
@@ -128,8 +143,7 @@ Recoverable submission failures retain current input. Successful main/reply
 submission clears the submitted text, and replying does not clear independently
 typed main-form input. Existing guest-name and viewer validation remains in use.
 
-This storage removal does not establish a fresh lifecycle when `discussionId`
-changes in place, protect replacement state from late operations, or fix input
-loss during root-refresh failure. Those lifecycle/recovery changes remain
-separate work under [issue #27](https://github.com/icouldbreathe/thread-spool/issues/27)
-and [issue #28](https://github.com/icouldbreathe/thread-spool/issues/28).
+The local identity reset is described above. Original-operation completion
+protection remains separate work under [issue #27](https://github.com/icouldbreathe/thread-spool/issues/27);
+input loss during root-refresh failure remains tracked in
+[issue #28](https://github.com/icouldbreathe/thread-spool/issues/28).

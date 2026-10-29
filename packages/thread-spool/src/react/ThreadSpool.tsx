@@ -146,7 +146,7 @@ export default function ThreadSpool(props: ThreadSpoolProps) {
   } = props;
 
   const view = (
-    <PresentationProvider classNames={classNames} components={components}>
+    <PresentationProvider key={discussionId} classNames={classNames} components={components}>
       <DiscussionView discussionId={discussionId}>
         <ThreadSpoolContent
           discussionId={discussionId}
