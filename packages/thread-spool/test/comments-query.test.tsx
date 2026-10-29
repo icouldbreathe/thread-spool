@@ -203,7 +203,7 @@ it("keeps reply errors local under a throwOnError default in isolated hook tests
   const report = vi.spyOn(console, "error").mockImplementation(() => {});
   const adapter = createFakeAdapter({ listFirstRepliesBatch: vi.fn().mockRejectedValue(error) });
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, throwOnError: true } } });
-  const { result } = renderHook(() => useInfiniteReplies("post-1", "root-1", true), {
+  const { result } = renderHook(() => useInfiniteReplies("post-1", "root-1", true, 10), {
     wrapper: ({ children }) => <CacheTestProvider adapter={adapter} sessionKey={null} queryClient={queryClient}><ReplyBatcherProvider discussionId="post-1">{children}</ReplyBatcherProvider></CacheTestProvider>,
   });
   await waitFor(() => expect(result.current.hasReplyError).toBe(true));
@@ -269,7 +269,7 @@ describe("configured comment freshness", () => {
     queryClient.setQueryData(["replies", "post-1", "root-1", 10], { pages: [replyPage], pageParams: [1] }, { updatedAt });
     const { result } = renderHook(() => {
       const roots = usePaginatedComments("post-1", "newest", 1);
-      const replies = useInfiniteReplies("post-1", "root-1", true);
+      const replies = useInfiniteReplies("post-1", "root-1", true, 10);
       return { rootsFetching: roots.isFetching, repliesFetching: replies.isFetching };
     }, {
       wrapper: ({ children }) => (

@@ -28,7 +28,7 @@ export function useSubmitComment(discussionId: string) {
       const { queryClient, discussionId, draft } = operation;
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: threadSpoolKeys.comments(discussionId) }),
-        ...(draft.parentId ? [queryClient.invalidateQueries({ queryKey: threadSpoolKeys.replyPage(discussionId, draft.parentId) })] : []),
+        ...(draft.parentId ? [queryClient.invalidateQueries({ queryKey: threadSpoolKeys.replyPrefix(discussionId, draft.parentId) })] : []),
       ]);
       // These callbacks update their original React state owners only. Unlike
       // observer notifications, they also survive Activity hiding. After a keyed

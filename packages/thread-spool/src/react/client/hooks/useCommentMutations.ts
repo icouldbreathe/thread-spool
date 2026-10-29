@@ -22,7 +22,7 @@ interface WriteScope extends UseCommentMutationsOptions {
 async function refresh(scope: WriteScope) {
   await Promise.all([
     scope.queryClient.invalidateQueries({ queryKey: threadSpoolKeys.comments(scope.discussionId) }),
-    ...(scope.parentId ? [scope.queryClient.invalidateQueries({ queryKey: threadSpoolKeys.replyPage(scope.discussionId, scope.parentId) })] : []),
+    ...(scope.parentId ? [scope.queryClient.invalidateQueries({ queryKey: threadSpoolKeys.replyPrefix(scope.discussionId, scope.parentId) })] : []),
   ]);
 }
 

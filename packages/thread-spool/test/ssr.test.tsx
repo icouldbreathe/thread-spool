@@ -20,6 +20,7 @@ import type {
   ThreadSpoolAdapter,
   ViewerCommentPolicy,
 } from "@/core/types";
+import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
 import CommentForm from "@/react/ui/forms/CommentForm";
 import CommentList from "@/react/ui/comments/CommentList";
 import CommentCard from "@/react/ui/comments/card/CommentCard";
@@ -63,7 +64,7 @@ function seedThreadSpoolCache(queryClient: QueryClient): void {
   );
   queryClient.setQueryData(["viewerPolicy", SESSION_KEY], ANONYMOUS_POLICY);
   queryClient.setQueryData(
-    ["replies", DISCUSSION_ID, ROOT_PARENT_ID, 3],
+    ["replies", DISCUSSION_ID, ROOT_PARENT_ID, THREAD_SPOOL_DEFAULTS.repliesPerPage],
     {
       pages: [
         {

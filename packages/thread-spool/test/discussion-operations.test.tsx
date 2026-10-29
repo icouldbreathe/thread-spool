@@ -29,6 +29,7 @@ function writeMethod(adapter: ThreadSpoolAdapter, kind: Kind) {
   return kind === "edit" ? adapter.update : kind === "delete" ? adapter.delete : adapter.create;
 }
 
+// remount-A characterizes fresh-instance isolation; B/return-A exercise the in-place identity change.
 describe.each(kinds)("deferred %s ownership", kind => {
   it.each(["B", "return-A", "remount-A"])("keeps replacement %s interaction independent on success", async replacement => {
     const { adapter, pending } = pendingBackend();
@@ -144,7 +145,8 @@ it("keeps UI effects obsolete when replacement happens during invalidation", asy
   expect(ui.queryByText("Posted!")).toBeNull();
 });
 
-it("keeps completed writes attached to their original provider after backend remount", async () => {
+// Characterizes provider-remount isolation; in-place scope capture is covered by B/return-A and hook tests.
+it("preserves provider-remount isolation for a completed write", async () => {
   const { adapter: original, pending } = pendingBackend();
   const replacement = lifecycleAdapter();
   const view = (adapter: ThreadSpoolAdapter, key: string) => <ThreadSpoolProvider key={key} adapter={adapter} sessionKey={null}><ThreadSpool discussionId="A" /></ThreadSpoolProvider>;
@@ -158,4 +160,21 @@ it("keeps completed writes attached to their original provider after backend rem
   expect(replacement.list).toHaveBeenCalledOnce();
   expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue("New backend input");
   expect(screen.queryByText("Posted!")).toBeNull();
+});
+
+it("does not postpone edit completion when the discussion rerenders", async () => {
+  const { adapter, pending } = pendingBackend();
+  const view = (className: string) => <ThreadSpool adapter={adapter} discussionId="A" classNames={{ root: className }} />;
+  const { rerender, container } = render(view("original"));
+  await start(within(container.querySelector("section")!), "edit");
+  await waitFor(() => expect(adapter.update).toHaveBeenCalledOnce());
+  vi.useFakeTimers();
+  await act(async () => { pending.resolve(rootComment); });
+  expect(screen.getByText("Updated!")).toBeInTheDocument();
+  await act(async () => { await vi.advanceTimersByTimeAsync(600); });
+  rerender(view("rerendered"));
+  await act(async () => { await vi.advanceTimersByTimeAsync(400); });
+  expect(screen.queryByRole("form", { name: "Edit form" })).toBeNull();
+  await act(async () => { await vi.advanceTimersByTimeAsync(350); });
+  expect(screen.queryByText("Updated!")).toBeNull();
 });

@@ -133,14 +133,17 @@ Reply query entries include discussion, parent and page size; mutation invalidat
 still uses discussion/parent prefixes. Canonical pages can be shared while each
 mounted reply list owns how many pages it reveals. Loading another instance's
 next page does not reveal it here. A local Load more can reveal an already-cached
-page without another read. Hiding/reopening retains that local depth; changing
-discussion ID starts at the first page.
+page without another read. Hiding/reopening retains that local depth. If the
+shared cache was collected while hidden, reopening restores pages up to the
+retained depth before another Load more increment. A failed restoration retries
+that same depth. Changing discussion ID starts at the first page.
 
 A Load more action advances depth only when the requested numbered page is
 present. Joining an ongoing refresh does not itself acknowledge that page.
 Compatible next-page actions share their read without cancelling one another;
-incremental failure/retry feedback belongs to the requesting instance. Existing
-visible replies stay mounted during a failed incremental request or refresh.
+incremental failure/retry feedback belongs to the requesting instance. A sibling's
+successful read clears obsolete local failure feedback without revealing its page.
+Existing visible replies stay mounted during a failed incremental request or refresh.
 Reply cache retention remains unchanged: an entry can be collected when its final
 observer leaves (`gcTime: 0`).
 

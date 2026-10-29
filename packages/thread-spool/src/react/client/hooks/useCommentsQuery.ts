@@ -1,7 +1,7 @@
 import { isCancelledError, useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import type { CommentPage, CommentSortBy } from "@/core/types";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { useReplyBatcher } from "../context/ReplyBatcherContext";
 import { useThreadSpoolConfig } from "../context/ThreadSpoolContext";
 import { commentPageOptions, threadSpoolKeys } from "../queries";
@@ -33,7 +33,7 @@ interface ReplyVisibility {
   scope: { key: string };
   pages: number;
   pending: boolean;
-  failure: { error: unknown } | null;
+  failure: { error: unknown; page: number } | null;
 }
 
 function initialVisibility(key: string): ReplyVisibility {
@@ -49,7 +49,7 @@ export function useInfiniteReplies(
   discussionId: string,
   parentId: string,
   enabled: boolean,
-  limit = 10,
+  limit: number,
   totalReplies?: number
 ) {
   const adapter = useThreadSpoolAdapter();
@@ -112,9 +112,13 @@ export function useInfiniteReplies(
     if (!isError) return;
     console.error("Failed to load replies:", error);
   }, [error, isError, errorUpdatedAt]);
-  async function loadMoreReplies() {
+  // Shared success makes a failed local request obsolete, without revealing it.
+  if (visibility.scope.key === contextKey && !visibility.pending && visibility.failure !== null && includesPage(query.data, visibility.failure.page)) {
+    setVisibility({ ...visibility, failure: null });
+  }
+
+  async function revealReplies(requestedPage: number) {
     const scope = visibility.scope;
-    const requestedPage = visibility.pages + 1;
     const update = (change: (current: ReplyVisibility) => ReplyVisibility) => {
       setVisibility(current => current.scope === scope ? change(current) : current);
     };
@@ -135,14 +139,28 @@ export function useInfiniteReplies(
       }
       update(current => ({ ...current, pages: Math.max(current.pages, requestedPage), failure: null }));
     } catch (error) {
-      if (!isCancelledError(error)) update(current => ({ ...current, failure: { error } }));
+      if (!isCancelledError(error)) update(current => ({ ...current, failure: { error, page: requestedPage } }));
     } finally {
       update(current => ({ ...current, pending: false }));
     }
   }
 
+  function loadMoreReplies() {
+    return revealReplies(visibility.pages + 1);
+  }
+
+  // Activity retains reveal intent while gcTime:0 may collect its shared pages.
+  // Restore that coverage before accepting another increment of local depth.
+  const restoreRevealedReplies = useEffectEvent(() => { void revealReplies(visibility.pages); });
+  useEffect(() => {
+    if (enabled && query.data && query.data.pages.length < visibility.pages && query.hasNextPage &&
+      !query.isFetching && !query.isError && !visibility.pending && visibility.failure === null) {
+      restoreRevealedReplies();
+    }
+  }, [enabled, query.data, query.hasNextPage, query.isFetching, query.isError, visibility.pages, visibility.pending, visibility.failure]);
+
   async function retryReplies() {
-    if (visibility.failure !== null) await loadMoreReplies();
+    if (visibility.failure !== null) await revealReplies(visibility.failure.page);
     else await query.refetch({ cancelRefetch: false });
   }
 

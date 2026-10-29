@@ -1,6 +1,6 @@
 import { getErrorMessage } from "../feedback/errorMessages";
 import styles from "./forms.module.css";
-import { memo, useEffect, useRef, useId, useState } from "react";
+import { memo, useEffect, useEffectEvent, useRef, useId, useState } from "react";
 import { useCommentInput } from "../../client/hooks/useCommentInput";
 import { useCommentMutations } from "../../client/hooks/useCommentMutations";
 import type { Comment, CommentUpdateDraft, CommentView } from "@/core/types";
@@ -49,16 +49,20 @@ function CommentEdit({ comment, setIsEditing }: Props) {
     onError: error => setErrorMsg(getErrorMessage(error, "Something went wrong while saving your changes. Check the comment before trying again.")),
   });
 
+  const finishEdit = useEffectEvent((completed: { comment?: CommentView }) => {
+    setSuccessMsg(null);
+    setCompletion(null);
+    setIsEditing(false);
+    onEditSuccess?.(comment.parentId || undefined, completed.comment);
+  });
+
   useEffect(() => {
     if (completion === null) return;
     const timer = setTimeout(() => {
-      setSuccessMsg(null);
-      setCompletion(null);
-      setIsEditing(false);
-      onEditSuccess?.(comment.parentId || undefined, completion.comment);
+      finishEdit(completion);
     }, 1000);
     return () => clearTimeout(timer);
-  }, [completion, setSuccessMsg, setIsEditing, onEditSuccess, comment.parentId]);
+  }, [completion]);
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 

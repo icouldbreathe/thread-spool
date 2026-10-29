@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { act, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { Activity, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { ThreadSpool, ThreadSpoolProvider } from "@/index";
 import type { CommentPage, ThreadSpoolAdapter } from "@/core/types";
@@ -61,6 +61,59 @@ describe("local reply visibility over shared data", () => {
     expect(first.getByText("Second reply")).toBeInTheDocument();
   });
 
+  it.each(["success", "retry"])("restores revealed reply pages after Activity collects the final observer's cache (%s)", async outcome => {
+    const report = vi.spyOn(console, "error").mockImplementation(() => {});
+    const adapter = lifecycleAdapter({
+      list: vi.fn().mockImplementation(async ({ page }) => ({ comments: [replyTwo], page, totalPages: 3 })),
+      listFirstRepliesBatch: vi.fn().mockResolvedValue({ "root-1": { comments: [replyOne], page: 1, totalPages: 3 } }),
+    });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    let mode: "visible" | "hidden" = "visible";
+    const wrapper = ({ children }: { children: ReactNode }) => <CacheTestProvider adapter={adapter} queryClient={client} sessionKey={null}>
+      <ReplyBatcherProvider discussionId="A"><Activity mode={mode}>{children}</Activity></ReplyBatcherProvider>
+    </CacheTestProvider>;
+    const { result, rerender, unmount } = renderHook(() => useInfiniteReplies("A", "root-1", true, 1, 3), { wrapper });
+    try {
+      await waitFor(() => expect(result.current.visibleReplies).toHaveLength(1));
+      await act(async () => { await result.current.loadMoreReplies(); });
+      expect(result.current.visibleReplies).toHaveLength(2);
+      mode = "hidden";
+      rerender();
+      await waitFor(() => expect(client.getQueryData(["replies", "A", "root-1", 1])).toBeUndefined());
+      if (outcome === "retry") vi.mocked(adapter.list).mockRejectedValueOnce(new OperationError("forbidden"));
+      mode = "visible";
+      rerender();
+      if (outcome === "retry") {
+        await waitFor(() => expect(result.current.hasReplyError).toBe(true));
+        await act(async () => { await result.current.retryReplies(); });
+      }
+      await waitFor(() => expect(result.current.visibleReplies).toHaveLength(2));
+      expect(result.current.hasReplyError).toBe(false);
+      await act(async () => { await result.current.loadMoreReplies(); });
+      expect(result.current.visibleReplies).toHaveLength(3);
+      expect(vi.mocked(adapter.list).mock.calls.map(([input]) => input.page)).toEqual(outcome === "retry" ? [2, 2, 2, 3] : [2, 2, 3]);
+    } finally { unmount(); client.clear(); report.mockRestore(); }
+  });
+
+  it("clears obsolete local failure when a sibling loads the missing page without revealing it", async () => {
+    const report = vi.spyOn(console, "error").mockImplementation(() => {});
+    const adapter = lifecycleAdapter({ list: vi.fn().mockRejectedValueOnce(new OperationError("forbidden")).mockResolvedValue({ comments: [replyTwo], page: 2, totalPages: 2 }) });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result, unmount } = renderHook(() => ({ first: useInfiniteReplies("A", "root-1", true, 1, 2), second: useInfiniteReplies("A", "root-1", true, 1, 2) }), { wrapper: hookWrapper(adapter, client) });
+    try {
+      await waitFor(() => expect(result.current.first.visibleReplies).toHaveLength(1));
+      await act(async () => { await result.current.first.loadMoreReplies(); });
+      expect(result.current.first.hasReplyError).toBe(true);
+      await act(async () => { await result.current.second.loadMoreReplies(); });
+      expect(result.current.first.hasReplyError).toBe(false);
+      expect(result.current.first.visibleReplies).toHaveLength(1);
+      expect(result.current.first.hasMoreVisibleReplies).toBe(true);
+      await act(async () => { await result.current.first.loadMoreReplies(); });
+      expect(result.current.first.visibleReplies).toHaveLength(2);
+      expect(adapter.list).toHaveBeenCalledTimes(2);
+    } finally { unmount(); client.clear(); report.mockRestore(); }
+  });
+
   it("returns to A at one visible page without discarding another A's cached pages", async () => {
     const adapter = lifecycleAdapter();
     const { container, rerender } = render(pair(adapter));
@@ -113,16 +166,23 @@ describe("local reply visibility over shared data", () => {
     const adapter = lifecycleAdapter();
     const list = adapter.list;
     adapter.list = vi.fn().mockImplementation(input => input.parentId ? next.promise : list(input));
-    const { container } = render(pair(adapter));
-    await waitFor(() => expect(screen.getAllByText("A First reply")).toHaveLength(2));
-    const sections = container.querySelectorAll("section");
-    act(() => {
-      fireEvent.click(within(sections[0]).getByRole("button", { name: "Load more replies.." }));
-      fireEvent.click(within(sections[1]).getByRole("button", { name: "Load more replies.." }));
-    });
-    await act(async () => { next.resolve({ comments: [replyTwo], page: 2, totalPages: 2 }); });
-    await waitFor(() => expect(screen.getAllByText("Second reply")).toHaveLength(2));
-    expect(vi.mocked(adapter.list).mock.calls.filter(([input]) => input.parentId)).toHaveLength(1);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result, unmount } = renderHook(() => ({ first: useInfiniteReplies("A", "root-1", true, 1, 2), second: useInfiniteReplies("A", "root-1", true, 1, 2) }), { wrapper: hookWrapper(adapter, client) });
+    try {
+      await waitFor(() => expect(result.current.first.visibleReplies).toHaveLength(1));
+      let first: Promise<void> | undefined;
+      let second: Promise<void> | undefined;
+      act(() => {
+        first = result.current.first.loadMoreReplies();
+        second = result.current.second.loadMoreReplies();
+      });
+      expect(result.current.first.isLoadingMoreReplies).toBe(true);
+      expect(result.current.second.isLoadingMoreReplies).toBe(true);
+      await act(async () => { next.resolve({ comments: [replyTwo], page: 2, totalPages: 2 }); await Promise.all([first, second]); });
+      expect(result.current.first.visibleReplies).toHaveLength(2);
+      expect(result.current.second.visibleReplies).toHaveLength(2);
+      expect(vi.mocked(adapter.list).mock.calls.filter(([input]) => input.parentId)).toHaveLength(1);
+    } finally { unmount(); client.clear(); }
   });
 
   it("separates different reply limits within one batch window", async () => {

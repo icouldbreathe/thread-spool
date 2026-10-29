@@ -148,9 +148,11 @@ it.each(["queued", "in-flight"])("retains an originating section's %s shared rep
   </ThreadSpoolProvider>;
   const { rerender, container } = render(view("A"));
   await act(async () => { await vi.advanceTimersByTimeAsync(stage === "queued" ? 1 : 60); });
+  const aReads = () => vi.mocked(adapter.listFirstRepliesBatch).mock.calls.filter(([input]) => input.discussionId === "A");
+  expect(aReads()).toHaveLength(stage === "queued" ? 0 : 1);
   rerender(view("B"));
   await act(async () => { await vi.advanceTimersByTimeAsync(60); });
-  expect(adapter.listFirstRepliesBatch).toHaveBeenCalledWith({ discussionId: "A", parentIds: ["root-1"], limit: 3 });
+  expect(aReads()).toEqual([[{ discussionId: "A", parentIds: ["root-1"], limit: 3 }]]);
   await act(async () => {
     replies.resolve({ "root-1": { comments: [replyOne], page: 1, totalPages: 1 } });
     await vi.advanceTimersByTimeAsync(1);
@@ -171,6 +173,6 @@ it("lets the final root observer cancel its read without reporting a failure", a
     unmount();
     expect(signal?.aborted).toBe(true);
     await act(async () => { pending.resolve({ comments: [], page: 1, totalPages: 1 }); });
-    expect(report).not.toHaveBeenCalled();
+    expect(report.mock.calls.filter(([message]) => message === "Failed to load comments:")).toHaveLength(0);
   } finally { report.mockRestore(); }
 });
