@@ -76,9 +76,9 @@ describe.each(modes)("discussion lifecycle in %s mode", mode => {
   });
 });
 
-it("preserves local input on session, presentation and adapter-object rerenders and collapse", async () => {
+it("preserves local input on session and presentation rerenders and collapse", async () => {
   const adapter = lifecycleAdapter();
-  const view = (changed: boolean) => <ThreadSpool adapter={changed ? { ...adapter } : adapter} discussionId="A" sessionKey={changed ? "new-session" : null} classNames={changed ? { root: "updated" } : {}} />;
+  const view = (changed: boolean) => <ThreadSpool adapter={adapter} discussionId="A" sessionKey={changed ? "new-session" : null} classNames={changed ? { root: "updated" } : {}} />;
   const { rerender } = render(view(false));
   const input = await screen.findByRole("textbox", { name: "Comment text" });
   fireEvent.change(input, { target: { value: "Keep this input" } });

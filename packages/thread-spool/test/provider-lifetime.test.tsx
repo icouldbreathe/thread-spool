@@ -1,5 +1,6 @@
+import { Component, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, within, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ThreadSpool, ThreadSpoolProvider, type ThreadSpoolAdapter } from "@/index";
 import { rootComment } from "./fixtures/comments";
@@ -11,6 +12,12 @@ function adapter(text: string, canModerate = false): ThreadSpoolAdapter {
     listFirstRepliesBatch: vi.fn().mockResolvedValue({}),
     create: vi.fn(), update: vi.fn(), delete: vi.fn(),
   };
+}
+
+class AdapterErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state: { error: Error | null } = { error: null };
+  static getDerivedStateFromError(error: Error) { return { error }; }
+  render() { return this.state.error ? <p role="alert">{this.state.error.message}</p> : this.props.children; }
 }
 
 describe("provider cache lifetime", () => {
@@ -51,21 +58,42 @@ describe("provider cache lifetime", () => {
     expect(backend.list).toHaveBeenCalledTimes(2);
   });
 
-  it.each(["self-contained", "surrounding"])("retains data across adapter rerenders and resets on a keyed backend remount in %s mode", async mode => {
+  it.each(["self-contained", "surrounding"])("retains input and data across session/config/presentation updates and resets on a keyed backend remount in %s mode", async mode => {
     const first = adapter("Backend A");
     const replacement = adapter("Backend B");
-    const view = (backend: ThreadSpoolAdapter, key: string) => mode === "self-contained"
-      ? <ThreadSpool key={key} adapter={backend} discussionId="same" />
-      : <ThreadSpoolProvider key={key} adapter={backend} sessionKey={null}><ThreadSpool discussionId="same" /></ThreadSpoolProvider>;
+    const view = (backend: ThreadSpoolAdapter, key: string, changed = false) => mode === "self-contained"
+      ? <ThreadSpool key={key} adapter={backend} discussionId="same" sessionKey={changed ? "signed-in" : null} config={{ allowAnonymous: true, maxCommentLength: changed ? 1000 : 5000 }} classNames={{ root: changed ? "updated" : "initial" }} />
+      : <ThreadSpoolProvider key={key} adapter={backend} sessionKey={changed ? "signed-in" : null} config={{ allowAnonymous: true, maxCommentLength: changed ? 1000 : 5000 }}><ThreadSpool discussionId="same" classNames={{ root: changed ? "updated" : "initial" }} /></ThreadSpoolProvider>;
     const { rerender } = render(view(first, "a"));
     await screen.findByText("Backend A");
-    rerender(view({ ...first }, "a"));
+    fireEvent.change(screen.getByRole("textbox", { name: "Comment text" }), { target: { value: "Keep input" } });
+    rerender(view(first, "a", true));
+    expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue("Keep input");
     expect(screen.getByText("Backend A")).toBeInTheDocument();
     expect(first.list).toHaveBeenCalledTimes(1);
     rerender(view(replacement, "b"));
     await screen.findByText("Backend B");
+    expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue("");
     expect(screen.queryByText("Backend A")).toBeNull();
     expect(replacement.getViewerCommentPolicy).toHaveBeenCalledTimes(1);
     expect(replacement.list).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["self-contained", "surrounding"])("rejects a new adapter reference on a surviving provider in %s mode", async mode => {
+    const first = adapter("Backend A");
+    const diagnostic = "ThreadSpoolProvider adapter cannot change during its lifetime. Remount the provider with a new key to use a different adapter.";
+    const report = vi.spyOn(console, "error").mockImplementation((error, ...args) => {
+      if (![error, ...args].some(value => value instanceof Error && value.message === diagnostic)) throw new Error(`Unexpected diagnostic: ${String(error)} ${String(args)}`);
+    });
+    const view = (backend: ThreadSpoolAdapter) => <AdapterErrorBoundary>{mode === "self-contained"
+      ? <ThreadSpool adapter={backend} discussionId="same" />
+      : <ThreadSpoolProvider adapter={backend} sessionKey={null}><ThreadSpool discussionId="same" /></ThreadSpoolProvider>}</AdapterErrorBoundary>;
+    try {
+      const { rerender } = render(view(first));
+      await screen.findByText("Backend A");
+      rerender(view({ ...first }));
+      expect(screen.getByRole("alert")).toHaveTextContent(diagnostic);
+      expect(first.list).toHaveBeenCalledTimes(1);
+    } finally { report.mockRestore(); }
   });
 });

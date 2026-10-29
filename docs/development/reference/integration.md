@@ -278,10 +278,13 @@ discussion IDs and session keys match. Hosts do not install React Query as a
 peer, create clients, inject caches or transfer cache state. An unrelated host
 query provider does not configure Thread Spool.
 
-A provider lifetime represents one backend scope. Ordinary rerenders, including
-new adapter object identities, retain the client. When switching backend or
-tenant, remount the provider with a new React `key` (or key the self-contained
-section). This starts with a fresh cache:
+A provider lifetime owns one exact adapter instance and one query client.
+Keep the adapter stable, for example with a lazy `useState(() => createAdapter())`
+factory or an externally stable instance. A different reference, including a
+clone for the same backend, throws a diagnostic requiring a keyed remount.
+Session, configuration and presentation updates with the same adapter preserve
+local work and cache. To replace the adapter, remount the provider with a new
+React `key` (or key the self-contained section). This starts with fresh UI and cache:
 
 ```tsx
 <ThreadSpoolProvider key={backendScope} adapter={adapter} sessionKey={sessionKey}>
