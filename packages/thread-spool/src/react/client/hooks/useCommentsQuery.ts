@@ -1,7 +1,7 @@
 import { isCancelledError, useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import type { CommentPage, CommentSortBy } from "@/core/types";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useReplyBatcher } from "../context/ReplyBatcherContext";
 import { useThreadSpoolConfig } from "../context/ThreadSpoolContext";
 import { commentPageOptions, threadSpoolKeys } from "../queries";
@@ -30,14 +30,14 @@ export function usePaginatedComments(
 }
 
 interface ReplyVisibility {
-  scope: { key: string };
+  viewIdentity: { key: string };
   pages: number;
   pending: boolean;
   failure: { error: unknown; page: number } | null;
 }
 
 function initialVisibility(key: string): ReplyVisibility {
-  return { scope: { key }, pages: 1, pending: false, failure: null };
+  return { viewIdentity: { key }, pages: 1, pending: false, failure: null };
 }
 
 function includesPage(data: InfiniteData<CommentPage> | undefined, page: number) {
@@ -57,15 +57,15 @@ export function useInfiniteReplies(
   const batcher = useReplyBatcher();
   const queryClient = useQueryClient();
   const queryKey = threadSpoolKeys.replyPages(discussionId, parentId, limit);
-  const contextKey = JSON.stringify(queryKey);
-  const [visibility, setVisibility] = useState(() => initialVisibility(contextKey));
-  if (visibility.scope.key !== contextKey) {
-    setVisibility(initialVisibility(contextKey));
+  const queryIdentityKey = JSON.stringify(queryKey);
+  const [visibility, setVisibility] = useState(() => initialVisibility(queryIdentityKey));
+  if (visibility.viewIdentity.key !== queryIdentityKey) {
+    setVisibility(initialVisibility(queryIdentityKey));
   }
   // A query-context change is distinct from hiding/unmounting. No cleanup flips
   // this ref: Activity can disconnect effects while preserving local state.
-  const currentScope = useRef(visibility.scope);
-  useLayoutEffect(() => { currentScope.current = visibility.scope; }, [visibility.scope]);
+  const committedViewIdentity = useRef(visibility.viewIdentity);
+  useLayoutEffect(() => { committedViewIdentity.current = visibility.viewIdentity; }, [visibility.viewIdentity]);
 
   const query = useInfiniteQuery<CommentPage, unknown>({
     queryKey,
@@ -103,7 +103,6 @@ export function useInfiniteReplies(
     },
     enabled,
     staleTime: commentsStaleTimeMs,
-    gcTime: 0,
     refetchOnMount: true,
     throwOnError: false,
   });
@@ -113,22 +112,22 @@ export function useInfiniteReplies(
     console.error("Failed to load replies:", error);
   }, [error, isError, errorUpdatedAt]);
   // Shared success makes a failed local request obsolete, without revealing it.
-  if (visibility.scope.key === contextKey && !visibility.pending && visibility.failure !== null && includesPage(query.data, visibility.failure.page)) {
+  if (visibility.viewIdentity.key === queryIdentityKey && !visibility.pending && visibility.failure !== null && includesPage(query.data, visibility.failure.page)) {
     setVisibility({ ...visibility, failure: null });
   }
 
   async function revealReplies(requestedPage: number) {
-    const scope = visibility.scope;
+    const viewIdentity = visibility.viewIdentity;
     const update = (change: (current: ReplyVisibility) => ReplyVisibility) => {
-      setVisibility(current => current.scope === scope ? change(current) : current);
+      setVisibility(current => current.viewIdentity === viewIdentity ? change(current) : current);
     };
     update(current => ({ ...current, pending: true }));
     try {
       let data = queryClient.getQueryData<InfiniteData<CommentPage>>(queryKey);
       while (!includesPage(data, requestedPage)) {
-        if (currentScope.current !== scope) return;
+        if (committedViewIdentity.current !== viewIdentity) return;
         const result = await query.fetchNextPage({ cancelRefetch: false, throwOnError: true });
-        if (currentScope.current !== scope) return;
+        if (committedViewIdentity.current !== viewIdentity) return;
         data = queryClient.getQueryData<InfiniteData<CommentPage>>(queryKey);
         if (!includesPage(data, requestedPage) && !result.hasNextPage) {
           update(current => ({ ...current, failure: null }));
@@ -148,16 +147,6 @@ export function useInfiniteReplies(
   function loadMoreReplies() {
     return revealReplies(visibility.pages + 1);
   }
-
-  // Activity retains reveal intent while gcTime:0 may collect its shared pages.
-  // Restore that coverage before accepting another increment of local depth.
-  const restoreRevealedReplies = useEffectEvent(() => { void revealReplies(visibility.pages); });
-  useEffect(() => {
-    if (enabled && query.data && query.data.pages.length < visibility.pages && query.hasNextPage &&
-      !query.isFetching && !query.isError && !visibility.pending && visibility.failure === null) {
-      restoreRevealedReplies();
-    }
-  }, [enabled, query.data, query.hasNextPage, query.isFetching, query.isError, visibility.pages, visibility.pending, visibility.failure]);
 
   async function retryReplies() {
     if (visibility.failure !== null) await revealReplies(visibility.failure.page);

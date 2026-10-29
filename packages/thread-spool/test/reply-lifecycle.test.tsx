@@ -61,38 +61,85 @@ describe("local reply visibility over shared data", () => {
     expect(first.getByText("Second reply")).toBeInTheDocument();
   });
 
-  it.each(["success", "retry"])("restores revealed reply pages after Activity collects the final observer's cache (%s)", async outcome => {
-    const report = vi.spyOn(console, "error").mockImplementation(() => {});
-    const adapter = lifecycleAdapter({
-      list: vi.fn().mockImplementation(async ({ page }) => ({ comments: [replyTwo], page, totalPages: 3 })),
-      listFirstRepliesBatch: vi.fn().mockResolvedValue({ "root-1": { comments: [replyOne], page: 1, totalPages: 3 } }),
-    });
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  it("retains inactive reply data for five minutes after the final observer leaves", async () => {
+    const adapter = lifecycleAdapter();
+    const client = new QueryClient();
+    const { result, unmount } = renderHook(() => useInfiniteReplies("A", "root-1", true, 1, 2), { wrapper: hookWrapper(adapter, client) });
+    try {
+      await waitFor(() => expect(result.current.visibleReplies).toHaveLength(1));
+      vi.useFakeTimers();
+      unmount();
+      await act(async () => { await vi.advanceTimersByTimeAsync(299999); });
+      expect(client.getQueryData(["replies", "A", "root-1", 1])).toBeDefined();
+      await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+      expect(client.getQueryData(["replies", "A", "root-1", 1])).toBeUndefined();
+    } finally { unmount(); client.clear(); vi.useRealTimers(); }
+  });
+
+  it("keeps two actively revealed pages without fetching when five minutes pass", async () => {
+    const adapter = lifecycleAdapter();
+    const client = new QueryClient();
+    const { result, unmount } = renderHook(() => useInfiniteReplies("A", "root-1", true, 1, 2), { wrapper: hookWrapper(adapter, client) });
+    try {
+      await waitFor(() => expect(result.current.visibleReplies).toHaveLength(1));
+      await act(async () => { await result.current.loadMoreReplies(); });
+      const reads = vi.mocked(adapter.list).mock.calls.length;
+      const batches = vi.mocked(adapter.listFirstRepliesBatch).mock.calls.length;
+      vi.useFakeTimers();
+      await act(async () => { await vi.advanceTimersByTimeAsync(300001); });
+      expect(result.current.visibleReplies).toHaveLength(2);
+      expect(adapter.list).toHaveBeenCalledTimes(reads);
+      expect(adapter.listFirstRepliesBatch).toHaveBeenCalledTimes(batches);
+    } finally { unmount(); client.clear(); vi.useRealTimers(); }
+  });
+
+  it("fetches only page one when host Activity reopens after cache expiry", async () => {
+    const adapter = lifecycleAdapter();
+    const client = new QueryClient();
     let mode: "visible" | "hidden" = "visible";
     const wrapper = ({ children }: { children: ReactNode }) => <CacheTestProvider adapter={adapter} queryClient={client} sessionKey={null}>
       <ReplyBatcherProvider discussionId="A"><Activity mode={mode}>{children}</Activity></ReplyBatcherProvider>
     </CacheTestProvider>;
-    const { result, rerender, unmount } = renderHook(() => useInfiniteReplies("A", "root-1", true, 1, 3), { wrapper });
+    const { result, rerender, unmount } = renderHook(() => useInfiniteReplies("A", "root-1", true, 1, 2), { wrapper });
     try {
       await waitFor(() => expect(result.current.visibleReplies).toHaveLength(1));
       await act(async () => { await result.current.loadMoreReplies(); });
       expect(result.current.visibleReplies).toHaveLength(2);
-      mode = "hidden";
-      rerender();
-      await waitFor(() => expect(client.getQueryData(["replies", "A", "root-1", 1])).toBeUndefined());
-      if (outcome === "retry") vi.mocked(adapter.list).mockRejectedValueOnce(new OperationError("forbidden"));
-      mode = "visible";
-      rerender();
-      if (outcome === "retry") {
-        await waitFor(() => expect(result.current.hasReplyError).toBe(true));
-        await act(async () => { await result.current.retryReplies(); });
-      }
-      await waitFor(() => expect(result.current.visibleReplies).toHaveLength(2));
-      expect(result.current.hasReplyError).toBe(false);
+      vi.useFakeTimers();
+      mode = "hidden"; rerender();
+      await act(async () => { await vi.advanceTimersByTimeAsync(300001); });
+      expect(client.getQueryData(["replies", "A", "root-1", 1])).toBeUndefined();
+      mode = "visible"; rerender();
+      await act(async () => { await vi.advanceTimersByTimeAsync(100); });
+      expect(result.current.visibleReplies).toHaveLength(1);
+      expect(adapter.listFirstRepliesBatch).toHaveBeenCalledTimes(2);
+      expect(vi.mocked(adapter.list).mock.calls.map(([input]) => input.page)).toEqual([2]);
+    } finally { unmount(); client.clear(); vi.useRealTimers(); }
+  });
+
+  it("starts a fresh local instance at one page and reveals retained page two on explicit intent", async () => {
+    const adapter = lifecycleAdapter();
+    const client = new QueryClient();
+    let instance = "first";
+    let mounted = true;
+    const wrapper = ({ children }: { children: ReactNode }) => <CacheTestProvider adapter={adapter} queryClient={client} sessionKey={null}>
+      <ReplyBatcherProvider discussionId="A">{mounted && <div key={instance}>{children}</div>}</ReplyBatcherProvider>
+    </CacheTestProvider>;
+    const { result, rerender, unmount } = renderHook(() => useInfiniteReplies("A", "root-1", true, 1, 2), { wrapper });
+    try {
+      await waitFor(() => expect(result.current.visibleReplies).toHaveLength(1));
       await act(async () => { await result.current.loadMoreReplies(); });
-      expect(result.current.visibleReplies).toHaveLength(3);
-      expect(vi.mocked(adapter.list).mock.calls.map(([input]) => input.page)).toEqual(outcome === "retry" ? [2, 2, 2, 3] : [2, 2, 3]);
-    } finally { unmount(); client.clear(); report.mockRestore(); }
+      expect(result.current.visibleReplies).toHaveLength(2);
+      vi.useFakeTimers();
+      mounted = false; rerender();
+      await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+      instance = "second"; mounted = true; rerender();
+      expect(result.current.visibleReplies).toHaveLength(1);
+      await act(async () => { await result.current.loadMoreReplies(); });
+      expect(result.current.visibleReplies).toHaveLength(2);
+      expect(adapter.list).toHaveBeenCalledOnce();
+      expect(adapter.listFirstRepliesBatch).toHaveBeenCalledOnce();
+    } finally { unmount(); client.clear(); vi.useRealTimers(); }
   });
 
   it("clears obsolete local failure when a sibling loads the missing page without revealing it", async () => {
@@ -218,26 +265,32 @@ describe("local reply visibility over shared data", () => {
     unmount(); client.clear();
   });
 
-  it("does not continue an old Load more against a replacement hook query", async () => {
+  it.each(["page-size", "A -> B -> A"])("does not continue an old Load more against a replacement hook query (%s)", async replacement => {
     const refresh = deferred<Record<string, CommentPage>>();
     const first = { comments: [replyOne], page: 1, totalPages: 2 };
     const bFirst = { ...first, comments: [{ ...replyOne, comment: { ...replyOne.comment, body: { source: { value: "B first", mimeType: "text/plain" } } } }] };
     const adapter = lifecycleAdapter({ listFirstRepliesBatch: vi.fn().mockReturnValue(refresh.promise), list: vi.fn().mockResolvedValue({ comments: [replyTwo], page: 2, totalPages: 2 }) });
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     client.setQueryData(["replies", "A", "root-1", 1], { pages: [first], pageParams: [1] });
-    client.setQueryData(["replies", "B", "root-1", 1], { pages: [bFirst], pageParams: [1] });
-    const { result, rerender, unmount } = renderHook(({ id }) => ({ moving: useInfiniteReplies(id, "root-1", true, 1, 2), staying: useInfiniteReplies("A", "root-1", true, 1, 2) }), { wrapper: hookWrapper(adapter, client), initialProps: { id: "A" } });
+    client.setQueryData(["replies", "B", "root-1", 2], { pages: [bFirst], pageParams: [1] });
+    client.setQueryData(["replies", "A", "root-1", 2], { pages: [first], pageParams: [1] });
+    const { result, rerender, unmount } = renderHook(({ id, limit }) => ({ moving: useInfiniteReplies(id, "root-1", true, limit, 2), staying: useInfiniteReplies("A", "root-1", true, 1, 2) }), { wrapper: hookWrapper(adapter, client), initialProps: { id: "A", limit: 1 } });
     let more: Promise<void> | undefined;
     act(() => {
       void client.refetchQueries({ queryKey: ["replies", "A", "root-1", 1] });
       more = result.current.moving.loadMoreReplies();
     });
-    rerender({ id: "B" });
-    await waitFor(() => expect(result.current.moving.visibleReplies[0]?.comment.body.source.value).toBe("B first"));
+    if (replacement === "A -> B -> A") {
+      rerender({ id: "B", limit: 2 });
+      expect(result.current.moving.visibleReplies[0]?.comment.body.source.value).toBe("B first");
+      rerender({ id: "A", limit: 1 });
+    } else rerender({ id: "A", limit: 2 });
     await act(async () => { refresh.resolve({ "root-1": first }); await more; });
     expect(adapter.list).not.toHaveBeenCalled();
     expect(result.current.moving.visibleReplies).toHaveLength(1);
     expect(result.current.staying.visibleReplies).toHaveLength(1);
+    expect(result.current.moving.isLoadingMoreReplies).toBe(false);
+    expect(result.current.moving.hasReplyError).toBe(false);
     unmount(); client.clear();
   });
 

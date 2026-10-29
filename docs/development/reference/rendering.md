@@ -133,10 +133,17 @@ Reply query entries include discussion, parent and page size; mutation invalidat
 still uses discussion/parent prefixes. Canonical pages can be shared while each
 mounted reply list owns how many pages it reveals. Loading another instance's
 next page does not reveal it here. A local Load more can reveal an already-cached
-page without another read. Hiding/reopening retains that local depth. If the
-shared cache was collected while hidden, reopening restores pages up to the
-retained depth before another Load more increment. A failed restoration retries
-that same depth. Changing discussion ID starts at the first page.
+page without another read. Hiding/reopening retains that local depth. A fresh
+local instance starts at one page and can reveal retained cached pages through
+explicit Load more. Changing discussion ID also starts at the first page.
+
+Inactive queries use normal TanStack retention (five minutes in the browser).
+An actively observed thread does not lose pages or refetch merely because that
+time passes. A host-owned Activity can disconnect the final observer while
+preserving local reveal intent. If its cache actually expires, reopening fetches
+page one without automatically reconstructing later pages. Explicit load/retry
+still requests page coverage; no automatic depth clamp or broader long-hidden
+host reset policy is defined.
 
 A Load more action advances depth only when the requested numbered page is
 present. Joining an ongoing refresh does not itself acknowledge that page.
@@ -144,8 +151,8 @@ Compatible next-page actions share their read without cancelling one another;
 incremental failure/retry feedback belongs to the requesting instance. A sibling's
 successful read clears obsolete local failure feedback without revealing its page.
 Existing visible replies stay mounted during a failed incremental request or refresh.
-Reply cache retention remains unchanged: an entry can be collected when its final
-observer leaves (`gcTime: 0`).
+Retention starts after the final observer leaves; freshness remains separate
+and does not enable polling.
 
 The existing batcher's overlapping-response/handler ownership defect remains
 tracked separately in [issue #29](https://github.com/icouldbreathe/thread-spool/issues/29).
