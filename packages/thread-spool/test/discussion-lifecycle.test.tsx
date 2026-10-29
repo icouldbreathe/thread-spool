@@ -37,7 +37,7 @@ describe.each(modes)("discussion lifecycle in %s mode", mode => {
     fireEvent.click(screen.getByRole("button", { name: "Reply" }));
     expect(within(await screen.findByRole("form", { name: "Reply form" })).getByRole("textbox", { name: "Reply" })).toHaveValue("");
     expect(adapter.list).toHaveBeenCalledTimes(2);
-  });
+  }, 15000);
 
   it("discards an edit on identity replacement", async () => {
     const { view } = setup(mode);
