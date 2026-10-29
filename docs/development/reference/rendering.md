@@ -127,6 +127,27 @@ reply batcher's queued/in-flight work can still serve a remaining observer and
 settles with its original discussion/adapter; its timers/resolvers are not
 cleared just because its originating section leaves.
 
+## Reply visibility and shared reads
+
+Reply query entries include discussion, parent and page size; mutation invalidation
+still uses discussion/parent prefixes. Canonical pages can be shared while each
+mounted reply list owns how many pages it reveals. Loading another instance's
+next page does not reveal it here. A local Load more can reveal an already-cached
+page without another read. Hiding/reopening retains that local depth; changing
+discussion ID starts at the first page.
+
+A Load more action advances depth only when the requested numbered page is
+present. Joining an ongoing refresh does not itself acknowledge that page.
+Compatible next-page actions share their read without cancelling one another;
+incremental failure/retry feedback belongs to the requesting instance. Existing
+visible replies stay mounted during a failed incremental request or refresh.
+Reply cache retention remains unchanged: an entry can be collected when its final
+observer leaves (`gcTime: 0`).
+
+The existing batcher's overlapping-response/handler ownership defect remains
+tracked separately in [issue #29](https://github.com/icouldbreathe/thread-spool/issues/29).
+Size-specific cache identity and local lifecycle replacement do not repair it.
+
 ## Pending operations and local effects
 
 A started create, edit or delete captures its adapter, provider client, discussion,

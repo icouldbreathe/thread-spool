@@ -105,7 +105,8 @@ a stable internal client; sections within it share its cache. Separate providers
 are isolated, and backend scope changes require a keyed remount. Server rendering
 produces a skeleton and comments load in the browser. Local React state holds
 page/sort, collapse/expansion, active forms, highlights, inputs, validation and
-success messages. The client reply batcher holds its queue and resolver maps. Changing a section's
+success messages. Reply hooks keep revealed page count and incremental feedback
+local while sharing size-scoped canonical pages. The client reply batcher holds its queue and resolver maps. Changing a section's
 discussion ID remounts its full local subtree, including collapse/error state,
 forms and batching; its provider and query cache survive. Returning to a prior
 ID starts fresh local interaction state. Ordinary same-ID rerenders preserve it.

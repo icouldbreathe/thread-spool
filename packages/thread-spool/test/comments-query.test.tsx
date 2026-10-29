@@ -146,18 +146,18 @@ describe("usePaginatedComments", () => {
         { wrapper: Wrapper }
       );
 
-      await waitFor(() => expect(result.current.isSuccess).toBe(true));
-      expect(result.current.data?.pages[0]?.comments).toEqual([
+      await waitFor(() => expect(result.current.visibleReplies).toHaveLength(1));
+      expect(result.current.visibleReplies).toEqual([
         expect.objectContaining({
           comment: expect.objectContaining({ id: "reply-1" }),
         }),
       ]);
 
       await act(async () => {
-        await result.current.fetchNextPage();
+        await result.current.loadMoreReplies();
       });
 
-      await waitFor(() => expect(result.current.data?.pages).toHaveLength(2));
+      await waitFor(() => expect(result.current.visibleReplies).toHaveLength(2));
       expect(adapter.list).toHaveBeenCalledWith(
         expect.objectContaining({
           discussionId: "post-1",
@@ -167,7 +167,7 @@ describe("usePaginatedComments", () => {
           limit: 1,
         })
       );
-      expect(result.current.data?.pages[1]?.comments).toEqual([
+      expect(result.current.visibleReplies.slice(1)).toEqual([
         expect.objectContaining({
           comment: expect.objectContaining({ id: "reply-2" }),
         }),
@@ -206,8 +206,8 @@ it("keeps reply errors local under a throwOnError default in isolated hook tests
   const { result } = renderHook(() => useInfiniteReplies("post-1", "root-1", true), {
     wrapper: ({ children }) => <CacheTestProvider adapter={adapter} sessionKey={null} queryClient={queryClient}><ReplyBatcherProvider discussionId="post-1">{children}</ReplyBatcherProvider></CacheTestProvider>,
   });
-  await waitFor(() => expect(result.current.isError).toBe(true));
-  expect(result.current.error).toBe(error);
+  await waitFor(() => expect(result.current.hasReplyError).toBe(true));
+  expect(result.current.replyError).toBe(error);
   expect(report).toHaveBeenCalledWith("Failed to load replies:", error);
 });
 
@@ -266,7 +266,7 @@ describe("configured comment freshness", () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 123_000 } } });
     const updatedAt = Date.now() - age;
     queryClient.setQueryData(["comments", "post-1", "newest", 1, 10], rootPage, { updatedAt });
-    queryClient.setQueryData(["replies", "post-1", "root-1"], { pages: [replyPage], pageParams: [1] }, { updatedAt });
+    queryClient.setQueryData(["replies", "post-1", "root-1", 10], { pages: [replyPage], pageParams: [1] }, { updatedAt });
     const { result } = renderHook(() => {
       const roots = usePaginatedComments("post-1", "newest", 1);
       const replies = useInfiniteReplies("post-1", "root-1", true);

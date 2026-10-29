@@ -30,16 +30,15 @@ function Replies({
   const { classNames } = usePresentation();
   const { repliesPerPage } = useThreadSpoolConfig();
   const {
-    data,
+    visibleReplies: replies,
     isLoading,
-    error,
-    isError,
-    refetch,
+    replyError: error,
+    hasReplyError: isError,
+    retryReplies,
     isFetching,
-    hasNextPage,
-    fetchNextPage,
-    isFetchingNextPage,
-    isFetchNextPageError,
+    hasMoreVisibleReplies: hasNextPage,
+    loadMoreReplies,
+    isLoadingMoreReplies,
   } = useInfiniteReplies(
     discussionId,
     parentId,
@@ -48,7 +47,6 @@ function Replies({
     totalReplies
   );
 
-  const replies = data?.pages.flatMap(page => page.comments) ?? [];
 
   return (
     <div className={styles.replies}>
@@ -90,13 +88,13 @@ function Replies({
             </ul>
           )}
 
-          {hasNextPage && !isFetchNextPageError && (
+          {hasNextPage && (
             <button
-              onClick={() => fetchNextPage()}
-              disabled={isFetching}
+              onClick={() => void loadMoreReplies()}
+              disabled={isFetching || isLoadingMoreReplies}
               className={styles.loadMore}
             >
-              {isFetchingNextPage ? <Throbber /> : "Load more replies.."}
+              {isLoadingMoreReplies ? <Throbber /> : "Load more replies.."}
             </button>
           )}
 
@@ -105,8 +103,8 @@ function Replies({
               <ErrorMessage message={getErrorMessage(error, "Something went wrong while loading replies. Please try again.")} variant="inline" />
               <button
                 type="button"
-                onClick={() => isFetchNextPageError ? fetchNextPage() : refetch()}
-                disabled={isFetching}
+                onClick={() => void retryReplies()}
+                disabled={isFetching || isLoadingMoreReplies}
                 className={styles.loadMore}
               >
                 Try again

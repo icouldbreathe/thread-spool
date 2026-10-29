@@ -43,7 +43,7 @@ const ROOT_PARENT_ID = rootComment.comment.id;
 // Key shapes mirror the package's hooks:
 // - usePaginatedComments: ["comments", discussionId, sortBy, page, limit]
 // - useViewerCommentPolicy: ["viewerPolicy", sessionKey]
-// - useInfiniteReplies: ["replies", discussionId, parentId]
+// - useInfiniteReplies: ["replies", discussionId, parentId, limit]
 const ROOT_PAGE: CommentPage = {
   comments: [rootComment],
   page: 1,
@@ -63,7 +63,7 @@ function seedThreadSpoolCache(queryClient: QueryClient): void {
   );
   queryClient.setQueryData(["viewerPolicy", SESSION_KEY], ANONYMOUS_POLICY);
   queryClient.setQueryData(
-    ["replies", DISCUSSION_ID, ROOT_PARENT_ID],
+    ["replies", DISCUSSION_ID, ROOT_PARENT_ID, 3],
     {
       pages: [
         {

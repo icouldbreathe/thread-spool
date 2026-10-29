@@ -12,6 +12,8 @@ export const threadSpoolKeys = {
   replies: (discussionId: string) => ["replies", discussionId] as const,
   replyPage: (discussionId: string, parentId: string) =>
     ["replies", discussionId, parentId] as const,
+  replyPages: (discussionId: string, parentId: string, limit: number) =>
+    ["replies", discussionId, parentId, limit] as const,
   viewerPolicy: (sessionKey: string | null) => ["viewerPolicy", sessionKey] as const,
 };
 

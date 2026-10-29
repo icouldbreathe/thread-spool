@@ -179,6 +179,12 @@ tokens remain host or adapter concerns.
 backend remains authoritative for every submission and may reject an otherwise
 visible guest form.
 
+Root query identity includes discussion, sort, page and page size. Reply query
+identity includes discussion, parent and page size. Sections sharing compatible
+entries still own their input, navigation, expansion/revealed depth and local
+submission/action feedback independently. Shared reads are released by observer
+unsubscription; local teardown does not clear or broadly cancel provider data.
+
 Changing discussionId replaces the section's local interaction/UI subtree while
 retaining this provider's cache. Returning to a prior discussion starts fresh
 local input/action/navigation state and can reuse correctly scoped cached data.
