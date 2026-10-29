@@ -1,9 +1,9 @@
 import { getErrorMessage } from "../feedback/errorMessages";
 import styles from "./forms.module.css";
-import { memo, useEffect, useRef, useId } from "react";
+import { memo, useEffect, useRef, useId, useState } from "react";
 import { useCommentInput } from "../../client/hooks/useCommentInput";
 import { useCommentMutations } from "../../client/hooks/useCommentMutations";
-import type { Comment, CommentUpdateDraft } from "@/core/types";
+import type { Comment, CommentUpdateDraft, CommentView } from "@/core/types";
 import { useCommentActions } from "../../client/context/CommentActionContext";
 import { StatusMessage } from "../feedback/StatusMessage";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolContext";
@@ -36,22 +36,29 @@ function CommentEdit({ comment, setIsEditing }: Props) {
   });
 
   const { discussionId } = useCommentActions();
+  const [completion, setCompletion] = useState<{ comment?: CommentView } | null>(null);
 
   const { loading, editComment } = useCommentMutations({
     commentId: comment.id,
     discussionId,
     parentId: comment.parentId || undefined,
     onSuccess: updatedComment => {
-      // Edit success
       setSuccessMsg("Updated!");
-      setTimeout(() => {
-        setSuccessMsg(null);
-        setIsEditing(false);
-        onEditSuccess?.(comment.parentId || undefined, updatedComment);
-      }, 1000);
+      setCompletion({ comment: updatedComment });
     },
     onError: error => setErrorMsg(getErrorMessage(error, "Something went wrong while saving your changes. Check the comment before trying again.")),
   });
+
+  useEffect(() => {
+    if (completion === null) return;
+    const timer = setTimeout(() => {
+      setSuccessMsg(null);
+      setCompletion(null);
+      setIsEditing(false);
+      onEditSuccess?.(comment.parentId || undefined, completion.comment);
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [completion, setSuccessMsg, setIsEditing, onEditSuccess, comment.parentId]);
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 

@@ -127,6 +127,28 @@ reply batcher's queued/in-flight work can still serve a remaining observer and
 settles with its original discussion/adapter; its timers/resolvers are not
 cleared just because its originating section leaves.
 
+## Pending operations and local effects
+
+A started create, edit or delete captures its adapter, provider client, discussion,
+parent/comment identity and local state-update callbacks at invocation. It can
+finish after navigation or unmount. Success invalidates the original discussion's
+root family and the original reply parent where applicable; it cannot target a
+replacement provider or a newly selected discussion. Other observers of the
+original data can receive refreshed canonical content.
+
+Local completion updates only its originating React state owners. A keyed
+replacement has different setters, so old completion cannot clear its input,
+close its action, navigate, highlight or show feedback there—even if the new
+section uses the same discussion ID. Hidden Activity state still receives its
+own completion and shows the outcome on reopening. Mutation observer subscription
+is not used as a lifecycle test.
+
+Success/highlight timers run in React effects with cleanup; mutation callbacks
+do not start timers or manipulate DOM. Hidden effects resume on reopening, while
+unmounted owners cannot start new local work. Write failures keep original
+input/diagnostics without adding feedback to a replacement. Writes remain
+uncancelled and are never automatically replayed.
+
 ## Unfinished input
 
 Main-comment, reply and edit forms keep unfinished input in local React state.
@@ -143,7 +165,6 @@ Recoverable submission failures retain current input. Successful main/reply
 submission clears the submitted text, and replying does not clear independently
 typed main-form input. Existing guest-name and viewer validation remains in use.
 
-The local identity reset is described above. Original-operation completion
-protection remains separate work under [issue #27](https://github.com/icouldbreathe/thread-spool/issues/27);
-input loss during root-refresh failure remains tracked in
+Local identity reset and original-operation completion are described above.
+Input loss during root-refresh failure remains tracked in
 [issue #28](https://github.com/icouldbreathe/thread-spool/issues/28).

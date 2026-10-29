@@ -7,6 +7,7 @@ import { useCommentMutations } from "@/react/client/hooks/useCommentMutations";
 import { useSubmitComment } from "@/react/client/hooks/useSubmitComment";
 import type { CommentCreateDraft, ThreadSpoolAdapter } from "@/core/types";
 import { rootComment } from "./fixtures/comments";
+import { deferred } from "./helpers/lifecycle";
 
 function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
   return {
@@ -202,4 +203,41 @@ it.each([new Error("private mutation detail"), new DOMException("private mutatio
   expect(adapter.delete).toHaveBeenCalledTimes(1);
   expect(onError).toHaveBeenCalledWith(error);
   expect(report).toHaveBeenCalledWith("Failed to post comment:", error);
+});
+
+
+describe("operation invocation scope", () => {
+  it.each(["root", "reply", "edit", "delete"])("retains original IDs and callbacks for %s after hook rerender", async kind => {
+    const pending = deferred<typeof rootComment>();
+    const adapter = createFakeAdapter({
+      create: vi.fn().mockReturnValue(pending.promise), update: vi.fn().mockReturnValue(pending.promise), delete: vi.fn().mockImplementation(() => pending.promise.then(() => undefined)),
+    });
+    const { Wrapper, queryClient } = createWrapper(adapter);
+    const oldSuccess = vi.fn();
+    const newSuccess = vi.fn();
+    for (const id of ["A", "B"]) {
+      queryClient.setQueryData(["comments", id, "newest", 1, 10], { comments: [] });
+      queryClient.setQueryData(["replies", id, "root-1"], { pages: [] });
+    }
+    const { result, rerender } = renderHook(({ id, onSuccess }) => ({
+      create: useSubmitComment(id),
+      other: useCommentMutations({ discussionId: id, commentId: id === "A" ? "original" : "replacement", parentId: "root-1", onSuccess }),
+    }), { wrapper: Wrapper, initialProps: { id: "A", onSuccess: oldSuccess } });
+    const draft: CommentCreateDraft = { parentId: kind === "reply" ? "root-1" : null, author: { type: "guest", displayName: "Guest" }, body: { source: { value: "Original input", mimeType: "text/plain" } } };
+    act(() => {
+      if (kind === "root" || kind === "reply") result.current.create.submitComment(draft, { onSuccess: oldSuccess });
+      else if (kind === "edit") result.current.other.editComment({ body: draft.body });
+      else result.current.other.deleteComment();
+    });
+    await waitFor(() => expect(kind === "edit" ? adapter.update : kind === "delete" ? adapter.delete : adapter.create).toHaveBeenCalledOnce());
+    rerender({ id: "B", onSuccess: newSuccess });
+    await act(async () => { pending.resolve(rootComment); });
+    await waitFor(() => expect(queryClient.getQueryState(["comments", "A", "newest", 1, 10])?.isInvalidated).toBe(true));
+    expect(queryClient.getQueryState(["comments", "B", "newest", 1, 10])?.isInvalidated).toBe(false);
+    expect(queryClient.getQueryState(["replies", "A", "root-1"])?.isInvalidated).toBe(kind !== "root");
+    expect(queryClient.getQueryState(["replies", "B", "root-1"])?.isInvalidated).toBe(false);
+    expect(oldSuccess).toHaveBeenCalledOnce();
+    expect(newSuccess).not.toHaveBeenCalled();
+    queryClient.clear();
+  });
 });

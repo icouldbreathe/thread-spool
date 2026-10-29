@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import CommentForm from "./ui/forms/CommentForm";
 import CommentList from "./ui/comments/CommentList";
 import {
@@ -46,9 +46,15 @@ function ThreadSpoolInner({
   const [sortBy, setSortBy] = useState<CommentSortBy>("newest");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [highlightedCommentId, setHighlightedCommentId] = useState<
-    string | null
-  >(null);
+  const [highlight, setHighlight] = useState<{ id: string } | null>(null);
+  const highlightedCommentId = highlight?.id ?? null;
+  useEffect(() => {
+    if (!highlight) return;
+    const timer = setTimeout(() => {
+      setHighlight(current => current === highlight ? null : current);
+    }, UI_MOTION.highlightDwell);
+    return () => clearTimeout(timer);
+  }, [highlight]);
 
   const onNewComment = useCallback(
     (newComment?: CommentView | Comment) => {
@@ -60,10 +66,7 @@ function ThreadSpoolInner({
             ? newComment.comment.parentId
             : newComment.parentId;
 
-        setHighlightedCommentId(id);
-        setTimeout(() => {
-          setHighlightedCommentId(null);
-        }, UI_MOTION.highlightDwell);
+        setHighlight({ id });
 
         if (!parentId) {
           if (sortBy === "newest") {

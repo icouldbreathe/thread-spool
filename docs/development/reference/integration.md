@@ -179,6 +179,14 @@ tokens remain host or adapter concerns.
 backend remains authoritative for every submission and may reject an otherwise
 visible guest form.
 
+Changing discussionId replaces the section's local interaction/UI subtree while
+retaining this provider's cache. Returning to a prior discussion starts fresh
+local input/action/navigation state and can reuse correctly scoped cached data.
+A started write retains its original operation scope through completion. It may
+refresh that original discussion's shared data, but cannot apply UI effects to
+a replacement section or invalidate a new backend provider. See
+[discussion identity and pending operations](rendering.md#discussion-identity).
+
 ## Authentication
 
 The host owns
