@@ -82,7 +82,7 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
     };
 
     submitComment(
-      { draft },
+      draft,
       {
         onSuccess: comment => {
           setInput("");

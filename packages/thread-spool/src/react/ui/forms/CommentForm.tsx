@@ -51,7 +51,7 @@ function CommentForm() {
     };
 
     submitComment(
-      { draft },
+      draft,
       {
         onSuccess: comment => {
           setReplyTo?.(null);

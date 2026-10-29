@@ -91,7 +91,7 @@ function CommentEdit({ comment, setIsEditing }: Props) {
         },
       },
     };
-    editComment({ draft });
+    editComment(draft);
   };
 
   return (

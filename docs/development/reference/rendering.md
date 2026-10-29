@@ -153,8 +153,11 @@ Size-specific cache identity and local lifecycle replacement do not repair it.
 
 ## Pending operations and local effects
 
-A started create, edit or delete captures its adapter, provider client, discussion,
-parent/comment identity and local state-update callbacks at invocation. It can
+Each provider fixes its adapter for its lifetime. Create, edit and delete
+submissions capture discussion, parent/comment IDs, submitted input and original
+callbacks. TanStack supplies the original mutation client to the success handler
+for awaited invalidation before local completion. No submission carries a cache
+or adapter, and no completion reads a replacement provider. A started write can
 finish after navigation or unmount. Success invalidates the original discussion's
 root family and the original reply parent where applicable; it cannot target a
 replacement provider or a newly selected discussion. Other observers of the
