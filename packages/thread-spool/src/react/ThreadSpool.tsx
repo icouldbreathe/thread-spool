@@ -1,21 +1,13 @@
 import { useState, useCallback, useEffect } from "react";
 import CommentForm from "./ui/forms/CommentForm";
 import CommentList from "./ui/comments/CommentList";
-import {
-  CommentActionProvider,
-  type ActiveAction,
-} from "./client/context/CommentActionContext";
+import { CommentActionProvider, type ActiveAction } from "./client/context/CommentActionContext";
 import {
   ThreadSpoolProvider,
   type ThreadSpoolProviderProps,
 } from "./client/context/ThreadSpoolContext";
 import { ReplyBatcherProvider } from "./client/context/ReplyBatcherContext";
-import type {
-  Comment,
-  CommentView,
-  CommentSortBy,
-  DiscussionAuthorIdentity,
-} from "@/core/types";
+import type { Comment, CommentView, CommentSortBy, DiscussionAuthorIdentity } from "@/core/types";
 
 import DiscussionView from "./ui/discussion/DiscussionView";
 import "./ui/styles.css";
@@ -23,8 +15,7 @@ import type { ThreadSpoolClassNames, ThreadSpoolComponents } from "./ui/types";
 import { PresentationProvider } from "./ui/context/PresentationContext";
 import { UI_MOTION } from "./ui/utils/motion";
 
-export interface ThreadSpoolProps
-  extends Partial<Omit<ThreadSpoolProviderProps, "children">> {
+export interface ThreadSpoolProps extends Partial<Omit<ThreadSpoolProviderProps, "children">> {
   /**
    * The identifier for the discussion being rendered. Renamed to
    * `discussionId` in strategic refactor 4 alongside the v2 model.
@@ -35,13 +26,8 @@ export interface ThreadSpoolProps
   components?: ThreadSpoolComponents;
 }
 
-function ThreadSpoolInner({
-  discussionId,
-  discussionAuthorIdentity,
-}: ThreadSpoolProps) {
-  const [replyTo, setReplyTo] = useState<{ id: string; name: string } | null>(
-    null
-  );
+function ThreadSpoolInner({ discussionId, discussionAuthorIdentity }: ThreadSpoolProps) {
+  const [replyTo, setReplyTo] = useState<{ id: string; name: string } | null>(null);
   const [activeAction, setActiveAction] = useState<ActiveAction>(null);
   const [sortBy, setSortBy] = useState<CommentSortBy>("newest");
   const [page, setPage] = useState(1);
@@ -51,7 +37,7 @@ function ThreadSpoolInner({
   useEffect(() => {
     if (!highlight) return;
     const timer = setTimeout(() => {
-      setHighlight(current => current === highlight ? null : current);
+      setHighlight((current) => (current === highlight ? null : current));
     }, UI_MOTION.highlightDwell);
     return () => clearTimeout(timer);
   }, [highlight]);
@@ -59,12 +45,9 @@ function ThreadSpoolInner({
   const onNewComment = useCallback(
     (newComment?: CommentView | Comment) => {
       if (newComment) {
-        const id =
-          "comment" in newComment ? newComment.comment.id : newComment.id;
+        const id = "comment" in newComment ? newComment.comment.id : newComment.id;
         const parentId =
-          "comment" in newComment
-            ? newComment.comment.parentId
-            : newComment.parentId;
+          "comment" in newComment ? newComment.comment.parentId : newComment.parentId;
 
         setHighlight({ id });
 
@@ -77,10 +60,10 @@ function ThreadSpoolInner({
         }
       }
     },
-    [sortBy, totalPages]
+    [sortBy, totalPages],
   );
-  const onEditSuccess = useCallback(() => { }, []);
-  const onDeleteSuccess = useCallback(() => { }, []);
+  const onEditSuccess = useCallback(() => {}, []);
+  const onDeleteSuccess = useCallback(() => {}, []);
 
   return (
     <CommentActionProvider

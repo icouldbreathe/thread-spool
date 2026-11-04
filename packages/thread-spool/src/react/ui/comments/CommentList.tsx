@@ -32,12 +32,8 @@ function CommentList({
   const commentListRef = useRef<HTMLUListElement | null>(null);
   const { commentsPerPage } = useThreadSpoolConfig();
 
-  const { data, isLoading, isFetching, isPlaceholderData, error, isError, refetch } = usePaginatedComments(
-    discussionId,
-    sortBy,
-    page,
-    commentsPerPage
-  );
+  const { data, isLoading, isFetching, isPlaceholderData, error, isError, refetch } =
+    usePaginatedComments(discussionId, sortBy, page, commentsPerPage);
 
   const comments = data?.comments ?? [];
   const totalPages = data?.totalPages ?? 1;
@@ -53,7 +49,15 @@ function CommentList({
   }, [data, isPlaceholderData, isError, page, totalPages, setPage]);
 
   if (isError) {
-    return <ErrorMessage message={getErrorMessage(error, "Something went wrong while loading comments. Please try again.")} retry={refetch} />;
+    return (
+      <ErrorMessage
+        message={getErrorMessage(
+          error,
+          "Something went wrong while loading comments. Please try again.",
+        )}
+        retry={refetch}
+      />
+    );
   }
 
   const showLoadingSkeleton =
@@ -92,14 +96,14 @@ function CommentList({
         />
       )}
 
-      {isReloading && <p className={styles.refreshStatus} role="status"><Throbber /> Updating comments…</p>}
+      {isReloading && (
+        <p className={styles.refreshStatus} role="status">
+          <Throbber /> Updating comments…
+        </p>
+      )}
       <ul className={styles.list} ref={commentListRef}>
-        {comments.map(c => (
-          <CommentThread
-            key={c.comment.id}
-            view={c}
-            discussionId={discussionId}
-          />
+        {comments.map((c) => (
+          <CommentThread key={c.comment.id} view={c} discussionId={discussionId} />
         ))}
       </ul>
 

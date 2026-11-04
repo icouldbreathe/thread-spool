@@ -11,11 +11,24 @@ import { createFixtureAdapter, fixtureAvatar, type FixtureControls } from "./ada
 import "./shell.css";
 
 const Devtools = import.meta.env.DEV
-  ? lazy(() => import("@tanstack/react-query-devtools").then(module => ({ default: module.ReactQueryDevtools })))
+  ? lazy(() =>
+      import("@tanstack/react-query-devtools").then((module) => ({
+        default: module.ReactQueryDevtools,
+      })),
+    )
   : null;
 
 function HostAvatar({ author, size, className }: AvatarProps) {
-  return <span className={[className, "consumer-avatar"].filter(Boolean).join(" ")} style={{ width: size, height: size }} role="img" aria-label={`${author.displayName}'s custom avatar`}>{author.displayName.slice(0, 1)}</span>;
+  return (
+    <span
+      className={[className, "consumer-avatar"].filter(Boolean).join(" ")}
+      style={{ width: size, height: size }}
+      role="img"
+      aria-label={`${author.displayName}'s custom avatar`}
+    >
+      {author.displayName.slice(0, 1)}
+    </span>
+  );
 }
 
 const nightClasses: ThreadSpoolClassNames = {
@@ -31,7 +44,13 @@ function Discussion({ night, width }: { night: boolean; width: string }) {
   const [slow, setSlow] = useState(false);
   const [empty, setEmpty] = useState(false);
   const [reset, setReset] = useState(0);
-  const controls = useRef<FixtureControls>({ delayMs: 40, failNextMutation: false, failNextRead: false, signedIn, empty });
+  const controls = useRef<FixtureControls>({
+    delayMs: 40,
+    failNextMutation: false,
+    failNextRead: false,
+    signedIn,
+    empty,
+  });
   controls.current.signedIn = signedIn;
   controls.current.empty = empty;
   controls.current.delayMs = slow ? 1000 : 40;
@@ -43,20 +62,78 @@ function Discussion({ night, width }: { night: boolean; width: string }) {
     viewer: signedIn ? { displayName: "Alice (Author)", avatarUrl: fixtureAvatar } : null,
     onSignIn: () => setSignedIn(true),
     onSignOut: () => setSignedIn(false),
-    config: { allowAnonymous, commentsPerPage: 2, repliesPerPage: 2, maxCommentLength: 2000, maxDisplayNameLength: 50 },
+    config: {
+      allowAnonymous,
+      commentsPerPage: 2,
+      repliesPerPage: 2,
+      maxCommentLength: 2000,
+      maxDisplayNameLength: 50,
+    },
   };
 
   return (
-    <article className="consumer-panel" style={{ maxWidth: width === "fluid" ? undefined : `${width}px` }} data-fixture={night ? "night" : "default"}>
-      <h2 className="consumer-panel-title">{night ? "Night theme · provider · Avatar override" : "Default theme · provider"}</h2>
+    <article
+      className="consumer-panel"
+      style={{ maxWidth: width === "fluid" ? undefined : `${width}px` }}
+      data-fixture={night ? "night" : "default"}
+    >
+      <h2 className="consumer-panel-title">
+        {night ? "Night theme · provider · Avatar override" : "Default theme · provider"}
+      </h2>
       <div className="consumer-controls">
-        <button type="button" onClick={() => setSignedIn(value => !value)}>{signedIn ? "Use guest viewer" : "Use Alice viewer"}</button>
-        <label><input type="checkbox" checked={allowAnonymous} onChange={event => setAllowAnonymous(event.target.checked)} /> Guest posting</label>
-        <label><input type="checkbox" checked={slow} onChange={event => setSlow(event.target.checked)} /> Slow requests</label>
-        <label><input type="checkbox" checked={empty} onChange={event => setEmpty(event.target.checked)} /> Empty discussion</label>
-        <button type="button" onClick={() => { controls.current.failNextMutation = true; }}>Reject next mutation</button>
-        <button type="button" onClick={() => { controls.current.failNextRead = true; }}>Fail next read</button>
-        <button type="button" onClick={() => { controls.current.failNextRead = false; controls.current.failNextMutation = false; setReset(value => value + 1); }}>Reset fixture</button>
+        <button type="button" onClick={() => setSignedIn((value) => !value)}>
+          {signedIn ? "Use guest viewer" : "Use Alice viewer"}
+        </button>
+        <label>
+          <input
+            type="checkbox"
+            checked={allowAnonymous}
+            onChange={(event) => setAllowAnonymous(event.target.checked)}
+          />{" "}
+          Guest posting
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={slow}
+            onChange={(event) => setSlow(event.target.checked)}
+          />{" "}
+          Slow requests
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={empty}
+            onChange={(event) => setEmpty(event.target.checked)}
+          />{" "}
+          Empty discussion
+        </label>
+        <button
+          type="button"
+          onClick={() => {
+            controls.current.failNextMutation = true;
+          }}
+        >
+          Reject next mutation
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            controls.current.failNextRead = true;
+          }}
+        >
+          Fail next read
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            controls.current.failNextRead = false;
+            controls.current.failNextMutation = false;
+            setReset((value) => value + 1);
+          }}
+        >
+          Reset fixture
+        </button>
       </div>
       <ThreadSpoolProvider key={`${reset}-${empty}`} {...session}>
         <ThreadSpool
@@ -65,7 +142,14 @@ function Discussion({ night, width }: { night: boolean; width: string }) {
           classNames={night ? nightClasses : undefined}
           components={night ? { Avatar: HostAvatar } : undefined}
         />
-        {Devtools && <Suspense fallback={null}><Devtools initialIsOpen={false} buttonPosition={night ? "bottom-right" : "bottom-left"} /></Suspense>}
+        {Devtools && (
+          <Suspense fallback={null}>
+            <Devtools
+              initialIsOpen={false}
+              buttonPosition={night ? "bottom-right" : "bottom-left"}
+            />
+          </Suspense>
+        )}
       </ThreadSpoolProvider>
     </article>
   );
@@ -76,8 +160,21 @@ function Consumer() {
   return (
     <main className="consumer-shell">
       <h1>Isolated package consumer</h1>
-      <p>Built package and public CSS only. Both discussions have independent session, data and theme scopes.</p>
-      <label className="consumer-width">Discussion width <select value={width} onChange={event => setWidth(event.target.value)}><option value="fluid">Fluid</option>{[320, 390, 640, 768].map(value => <option key={value} value={value}>{value}px</option>)}</select></label>
+      <p>
+        Built package and public CSS only. Both discussions have independent session, data and theme
+        scopes.
+      </p>
+      <label className="consumer-width">
+        Discussion width{" "}
+        <select value={width} onChange={(event) => setWidth(event.target.value)}>
+          <option value="fluid">Fluid</option>
+          {[320, 390, 640, 768].map((value) => (
+            <option key={value} value={value}>
+              {value}px
+            </option>
+          ))}
+        </select>
+      </label>
       <div className="consumer-instances">
         <Discussion night={false} width={width} />
         <Discussion night width={width} />

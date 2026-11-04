@@ -12,10 +12,7 @@ export const validateDisplayName = (name: string, maxLength: number): string | u
   }
 };
 
-export const validateCommentContent = (
-  content: string,
-  maxLength: number
-): string | undefined => {
+export const validateCommentContent = (content: string, maxLength: number): string | undefined => {
   const trimmed = content.trim();
   if (trimmed.length > maxLength) {
     return `Comment cannot exceed ${maxLength} characters`;

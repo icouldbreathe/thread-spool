@@ -15,5 +15,8 @@ export const motionStyle: PrivateStyle = {
 
 /** Read only from interaction handlers, never during render or module setup. */
 export function shouldReduceMotion(): boolean {
-  return typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  return (
+    typeof window !== "undefined" &&
+    Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+  );
 }

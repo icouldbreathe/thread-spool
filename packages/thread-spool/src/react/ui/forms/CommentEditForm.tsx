@@ -22,18 +22,11 @@ function CommentEdit({ comment, setIsEditing }: Props) {
   const { classNames } = usePresentation();
   const { maxCommentLength, inputMimeType } = useThreadSpoolConfig();
   const { onEditSuccess } = useCommentActions();
-  const {
-    input,
-    setInput,
-    errorMsg,
-    setErrorMsg,
-    successMsg,
-    setSuccessMsg,
-    validateContent,
-  } = useCommentInput({
-    initialDisplayName: comment.author.displayName,
-    initialInput: comment.body.source.value,
-  });
+  const { input, setInput, errorMsg, setErrorMsg, successMsg, setSuccessMsg, validateContent } =
+    useCommentInput({
+      initialDisplayName: comment.author.displayName,
+      initialInput: comment.body.source.value,
+    });
 
   const { discussionId } = useCommentActions();
   const [completion, setCompletion] = useState<{ comment?: CommentView } | null>(null);
@@ -42,11 +35,17 @@ function CommentEdit({ comment, setIsEditing }: Props) {
     commentId: comment.id,
     discussionId,
     parentId: comment.parentId || undefined,
-    onSuccess: updatedComment => {
+    onSuccess: (updatedComment) => {
       setSuccessMsg("Updated!");
       setCompletion({ comment: updatedComment });
     },
-    onError: error => setErrorMsg(getErrorMessage(error, "Something went wrong while saving your changes. Check the comment before trying again.")),
+    onError: (error) =>
+      setErrorMsg(
+        getErrorMessage(
+          error,
+          "Something went wrong while saving your changes. Check the comment before trying again.",
+        ),
+      ),
   });
 
   const finishEdit = useEffectEvent((completed: { comment?: CommentView }) => {
@@ -71,7 +70,7 @@ function CommentEdit({ comment, setIsEditing }: Props) {
       textareaRef.current?.focus();
       textareaRef.current?.setSelectionRange(
         textareaRef.current.value.length,
-        textareaRef.current.value.length
+        textareaRef.current.value.length,
       );
     }, UI_MOTION.collapse);
 
@@ -95,7 +94,11 @@ function CommentEdit({ comment, setIsEditing }: Props) {
   };
 
   return (
-    <form className={joinClasses("thread-spool-form", styles.form, classNames.form)} onSubmit={handleEdit} aria-label="Edit form">
+    <form
+      className={joinClasses("thread-spool-form", styles.form, classNames.form)}
+      onSubmit={handleEdit}
+      aria-label="Edit form"
+    >
       <label id={`${id}-label`} htmlFor={`${id}-text`} className={styles.label}>
         Edit your comment:
       </label>
@@ -108,7 +111,7 @@ function CommentEdit({ comment, setIsEditing }: Props) {
         maxLength={maxCommentLength}
         aria-label="Edit comment text"
         aria-labelledby={`${id}-label`}
-        onChange={e => {
+        onChange={(e) => {
           setInput(e.target.value);
           setErrorMsg(null);
         }}
@@ -124,17 +127,11 @@ function CommentEdit({ comment, setIsEditing }: Props) {
       <div className={styles.actions}>
         <button
           type="submit"
-          disabled={
-            loading || !input.trim() || input === comment.body.source.value
-          }
+          disabled={loading || !input.trim() || input === comment.body.source.value}
         >
           Save
         </button>
-        <button
-          type="button"
-          onClick={() => setIsEditing(false)}
-          disabled={loading}
-        >
+        <button type="button" onClick={() => setIsEditing(false)} disabled={loading}>
           Cancel
         </button>
       </div>

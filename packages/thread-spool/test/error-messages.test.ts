@@ -15,21 +15,36 @@ describe("UI failure messages", () => {
     const error = new OperationError(kind, { cause: new Error("private") });
     expect(getErrorMessage(error, "load fallback")).toBe(message);
     expect(getErrorMessage(error, "write fallback")).toBe(message);
-    expect(getErrorMessage(new OperationError(kind, { userMessage: "  Translated detail  " }), "fallback")).toBe("Translated detail");
+    expect(
+      getErrorMessage(
+        new OperationError(kind, { userMessage: "  Translated detail  " }),
+        "fallback",
+      ),
+    ).toBe("Translated detail");
     for (const userMessage of ["   ", 123, null]) {
       Object.defineProperty(error, "userMessage", { value: userMessage, configurable: true });
       expect(getErrorMessage(error, "fallback")).toBe(message);
     }
   });
-  it.each([new Error("secret"), "secret", null, undefined, 42, { kind: "forbidden", userMessage: "secret" }])("hides unknown diagnostics %s", error => {
+  it.each([
+    new Error("secret"),
+    "secret",
+    null,
+    undefined,
+    42,
+    { kind: "forbidden", userMessage: "secret" },
+  ])("hides unknown diagnostics %s", (error) => {
     expect(getErrorMessage(error, "load fallback")).toBe("load fallback");
     expect(getErrorMessage(error, "write fallback")).toBe("write fallback");
   });
-  it.each(["database", "toString", "__proto__"])("rejects unsupported runtime kind %s even with display text", kind => {
-    const error = new OperationError("forbidden", { userMessage: "secret" });
-    Object.defineProperty(error, "kind", { value: kind });
-    expect(getErrorMessage(error, "fallback")).toBe("fallback");
-  });
+  it.each(["database", "toString", "__proto__"])(
+    "rejects unsupported runtime kind %s even with display text",
+    (kind) => {
+      const error = new OperationError("forbidden", { userMessage: "secret" });
+      Object.defineProperty(error, "kind", { value: kind });
+      expect(getErrorMessage(error, "fallback")).toBe("fallback");
+    },
+  );
   it("returns local validation messages without remote error exceptions", () => {
     expect(validateCommentContent(" ", 100)).toBe("Comment cannot be empty");
     expect(validateDisplayName("<b>x</b>", 100)).toBe("Name contains invalid characters");

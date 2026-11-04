@@ -3,11 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import CommentCard from "@/react/ui/comments/card/CommentCard";
 import { ThreadSpoolProvider } from "@/react/client/context/ThreadSpoolContext";
 import { CommentActionProvider } from "@/react/client/context/CommentActionContext";
-import type {
-  CommentView,
-  ThreadSpoolAdapter,
-  DiscussionAuthorIdentity,
-} from "@/core/types";
+import type { CommentView, ThreadSpoolAdapter, DiscussionAuthorIdentity } from "@/core/types";
 import { rootComment } from "./fixtures/comments";
 
 function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
@@ -32,11 +28,7 @@ interface WrapperProps {
   children: React.ReactNode;
 }
 
-function Wrapper({
-  adapter,
-  discussionAuthorIdentity,
-  children,
-}: WrapperProps) {
+function Wrapper({ adapter, discussionAuthorIdentity, children }: WrapperProps) {
   return (
     <ThreadSpoolProvider
       adapter={adapter}
@@ -76,7 +68,7 @@ describe("CommentCard affordances & UI wiring", () => {
     render(
       <Wrapper adapter={adapter}>
         <CommentCard view={rootComment} />
-      </Wrapper>
+      </Wrapper>,
     );
 
     expect(await screen.findByRole("button", { name: "Edit" })).toBeInTheDocument();
@@ -106,7 +98,7 @@ describe("CommentCard affordances & UI wiring", () => {
     render(
       <Wrapper adapter={adapter}>
         <CommentCard view={recentComment} />
-      </Wrapper>
+      </Wrapper>,
     );
 
     expect(await screen.findByRole("button", { name: "Edit" })).toBeInTheDocument();
@@ -135,7 +127,7 @@ describe("CommentCard affordances & UI wiring", () => {
     render(
       <Wrapper adapter={adapter}>
         <CommentCard view={expiredComment} />
-      </Wrapper>
+      </Wrapper>,
     );
 
     expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
@@ -154,7 +146,7 @@ describe("CommentCard affordances & UI wiring", () => {
     render(
       <Wrapper adapter={adapter}>
         <CommentCard view={rootComment} />
-      </Wrapper>
+      </Wrapper>,
     );
 
     await waitFor(() => expect(adapter.getViewerCommentPolicy).toHaveBeenCalled());
@@ -176,7 +168,7 @@ describe("CommentCard affordances & UI wiring", () => {
     render(
       <Wrapper adapter={adapter}>
         <CommentCard view={rootComment} />
-      </Wrapper>
+      </Wrapper>,
     );
 
     const deleteButton = await screen.findByRole("button", { name: "Delete" });
@@ -200,7 +192,7 @@ describe("CommentCard affordances & UI wiring", () => {
     render(
       <Wrapper adapter={adapter}>
         <CommentCard view={rootComment} onDeleteClick={onDeleteClick} />
-      </Wrapper>
+      </Wrapper>,
     );
 
     const deleteButton = await screen.findByRole("button", { name: "Delete" });
@@ -218,7 +210,7 @@ describe("CommentCard affordances & UI wiring", () => {
         discussionAuthorIdentity={{ provider: "github", id: "root-author" }}
       >
         <CommentCard view={rootComment} />
-      </Wrapper>
+      </Wrapper>,
     );
 
     expect(screen.getByText("Author")).toBeInTheDocument();
@@ -233,7 +225,7 @@ describe("CommentCard affordances & UI wiring", () => {
         discussionAuthorIdentity={{ provider: "github", id: "someone-else" }}
       >
         <CommentCard view={rootComment} />
-      </Wrapper>
+      </Wrapper>,
     );
 
     expect(screen.queryByText("Author")).not.toBeInTheDocument();
@@ -263,7 +255,7 @@ describe("CommentCard affordances & UI wiring", () => {
         discussionAuthorIdentity={{ provider: "github", id: "root-author" }}
       >
         <CommentCard view={guestComment} />
-      </Wrapper>
+      </Wrapper>,
     );
 
     expect(screen.queryByText("Author")).not.toBeInTheDocument();
@@ -294,7 +286,7 @@ describe("CommentCard affordances & UI wiring", () => {
     render(
       <Wrapper adapter={adapter}>
         <CommentCard view={gitlabComment} />
-      </Wrapper>
+      </Wrapper>,
     );
 
     expect(screen.getByText("(Authenticated)")).toBeInTheDocument();

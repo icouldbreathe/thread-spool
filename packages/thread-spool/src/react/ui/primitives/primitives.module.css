@@ -35,7 +35,9 @@
       display: grid;
       grid-template-rows: 0fr;
       opacity: 0;
-      transition: grid-template-rows var(--_thread-spool-collapse-duration) ease-out, opacity var(--_thread-spool-collapse-duration) ease-out;
+      transition:
+        grid-template-rows var(--_thread-spool-collapse-duration) ease-out,
+        opacity var(--_thread-spool-collapse-duration) ease-out;
     }
 
     .expand[data-expanded="true"] {

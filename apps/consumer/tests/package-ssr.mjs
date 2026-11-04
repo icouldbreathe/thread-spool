@@ -20,15 +20,24 @@ assert.deepEqual(Object.keys(library).sort(), [
 assert(import.meta.resolve("@icouldbreathe/thread-spool/style.css").endsWith("/dist/style.css"));
 
 const calls = [];
-const unreachable = method => () => {
+const unreachable = (method) => () => {
   calls.push(method);
   throw new Error(`Unexpected adapter call during SSR: ${method}`);
 };
-const adapter = Object.fromEntries(["list", "listFirstRepliesBatch", "getViewerCommentPolicy", "create", "update", "delete"].map(method => [method, unreachable(method)]));
+const adapter = Object.fromEntries(
+  ["list", "listFirstRepliesBatch", "getViewerCommentPolicy", "create", "update", "delete"].map(
+    (method) => [method, unreachable(method)],
+  ),
+);
 const props = { adapter, discussionId: "packed-ssr", sessionKey: null };
 const direct = renderToString(createElement(ThreadSpool, props));
-const provider = renderToString(createElement(ThreadSpoolProvider, { adapter, sessionKey: null },
-  createElement(ThreadSpool, { discussionId: props.discussionId })));
+const provider = renderToString(
+  createElement(
+    ThreadSpoolProvider,
+    { adapter, sessionKey: null },
+    createElement(ThreadSpool, { discussionId: props.discussionId }),
+  ),
+);
 for (const html of [direct, provider]) {
   assert(html.includes("Loading comments.."));
   assert(html.includes("Comments"));
@@ -36,4 +45,6 @@ for (const html of [direct, provider]) {
 }
 assert.equal(direct, provider, "Both integration modes render matching skeleton markup");
 assert.deepEqual(calls, [], "Server rendering must not invoke the adapter");
-console.log(`Public exports, stylesheet resolution and skeleton SSR in both provider modes passed on Node ${process.versions.node}.`);
+console.log(
+  `Public exports, stylesheet resolution and skeleton SSR in both provider modes passed on Node ${process.versions.node}.`,
+);

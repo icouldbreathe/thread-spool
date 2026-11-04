@@ -1,4 +1,8 @@
-import { OperationError, type OperationErrorKind, type OperationErrorOptions } from "@icouldbreathe/thread-spool";
+import {
+  OperationError,
+  type OperationErrorKind,
+  type OperationErrorOptions,
+} from "@icouldbreathe/thread-spool";
 import type {
   AvatarProps,
   CommentContentProps,
@@ -11,27 +15,52 @@ import type {
 
 // This file is checked independently against the package's public declarations,
 // including library declarations (skipLibCheck:false), never against src/.
-const Avatar = ({ author, size, className }: AvatarProps) => <span className={className} style={{ width: size, height: size }}>{author.displayName}</span>;
-const CommentContent = ({ comment, className }: CommentContentProps) => <div className={className}>{comment.body.source.value}</div>;
-const SignInPrompt = ({ onSignIn, className }: SignInPromptProps) => <button className={className} onClick={() => void onSignIn()}>Sign in</button>;
+const Avatar = ({ author, size, className }: AvatarProps) => (
+  <span className={className} style={{ width: size, height: size }}>
+    {author.displayName}
+  </span>
+);
+const CommentContent = ({ comment, className }: CommentContentProps) => (
+  <div className={className}>{comment.body.source.value}</div>
+);
+const SignInPrompt = ({ onSignIn, className }: SignInPromptProps) => (
+  <button className={className} onClick={() => void onSignIn()}>
+    Sign in
+  </button>
+);
 
-export const classNames: ThreadSpoolClassNames = { root: "host-root", comment: "host-comment", form: "host-form", reply: "host-reply" };
+export const classNames: ThreadSpoolClassNames = {
+  root: "host-root",
+  comment: "host-comment",
+  form: "host-form",
+  reply: "host-reply",
+};
 export const components: ThreadSpoolComponents = { Avatar, CommentContent, SignInPrompt };
-export const customization: Pick<ThreadSpoolProps, "classNames" | "components"> = { classNames, components };
+export const customization: Pick<ThreadSpoolProps, "classNames" | "components"> = {
+  classNames,
+  components,
+};
 
 const failureKind: OperationErrorKind = "invalid-input";
-const failureOptions: OperationErrorOptions = { userMessage: "Translated validation", cause: new Error("backend") };
+const failureOptions: OperationErrorOptions = {
+  userMessage: "Translated validation",
+  cause: new Error("backend"),
+};
 export const failure = new OperationError(failureKind, failureOptions);
 // @ts-expect-error Backend-specific codes are not shared failure meanings.
 new OperationError("character-limit");
 
-export const freshnessConfig: ThreadSpoolConfig = { allowAnonymous: true, commentsStaleTimeMs: 60_000 };
+export const freshnessConfig: ThreadSpoolConfig = {
+  allowAnonymous: true,
+  commentsStaleTimeMs: 60_000,
+};
 
 // Cache infrastructure is private in both integration modes.
 // @ts-expect-error Hosts cannot supply a cache client.
 export const cacheProp: ThreadSpoolProps["queryClient"] = undefined;
 // @ts-expect-error Providers own their cache client.
-export const providerCacheProp: import("@icouldbreathe/thread-spool").ThreadSpoolProviderProps["queryClient"] = undefined;
+export const providerCacheProp: import("@icouldbreathe/thread-spool").ThreadSpoolProviderProps["queryClient"] =
+  undefined;
 // @ts-expect-error There is no replacement public prefetch interface.
 export type RemovedSSRProps = import("@icouldbreathe/thread-spool").ThreadSpoolSSRProps;
 

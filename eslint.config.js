@@ -1,14 +1,14 @@
-import js from '@eslint/js'
-import globals from 'globals'
-import reactHooks from 'eslint-plugin-react-hooks'
-import reactRefresh from 'eslint-plugin-react-refresh'
-import tseslint from 'typescript-eslint'
-import { defineConfig, globalIgnores } from 'eslint/config'
+import js from "@eslint/js";
+import globals from "globals";
+import reactHooks from "eslint-plugin-react-hooks";
+import reactRefresh from "eslint-plugin-react-refresh";
+import tseslint from "typescript-eslint";
+import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(["dist"]),
   {
-    files: ['**/*.{ts,tsx}'],
+    files: ["**/*.{ts,tsx}"],
     extends: [
       js.configs.recommended,
       tseslint.configs.recommended,
@@ -20,28 +20,95 @@ export default defineConfig([
     },
   },
   {
-    files: ['packages/thread-spool/src/core/**/*.{ts,tsx}'],
+    files: ["packages/thread-spool/src/core/**/*.{ts,tsx}"],
     rules: {
-      'no-restricted-imports': ['error', { patterns: ['react', 'react/*', 'react-dom', 'react-dom/*', '@/react/**', '**/react/**', '@/adapters/**', '**/adapters/**', '@tanstack/react-query', '@tanstack/react-query/*'] }],
-      'no-restricted-globals': ['error', 'window', 'document', 'localStorage', 'sessionStorage', 'fetch', 'XMLHttpRequest', 'WebSocket'],
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            "react",
+            "react/*",
+            "react-dom",
+            "react-dom/*",
+            "@/react/**",
+            "**/react/**",
+            "@/adapters/**",
+            "**/adapters/**",
+            "@tanstack/react-query",
+            "@tanstack/react-query/*",
+          ],
+        },
+      ],
+      "no-restricted-globals": [
+        "error",
+        "window",
+        "document",
+        "localStorage",
+        "sessionStorage",
+        "fetch",
+        "XMLHttpRequest",
+        "WebSocket",
+      ],
     },
   },
   {
-    files: ['packages/thread-spool/src/react/client/**/*.{ts,tsx}'],
+    files: ["packages/thread-spool/src/react/client/**/*.{ts,tsx}"],
     rules: {
-      'no-restricted-imports': ['error', { patterns: ['@/react/ui/**', '**/ui/**', '**/ThreadSpool', '**/ThreadSpool.*', '@/adapters/**', '**/adapters/**', '@/index', '@/index.*', '**/../index', '**/../index.*'] }],
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            "@/react/ui/**",
+            "**/ui/**",
+            "**/ThreadSpool",
+            "**/ThreadSpool.*",
+            "@/adapters/**",
+            "**/adapters/**",
+            "@/index",
+            "@/index.*",
+            "**/../index",
+            "**/../index.*",
+          ],
+        },
+      ],
     },
   },
   {
-    files: ['packages/thread-spool/src/react/ui/**/*.{ts,tsx}'],
+    files: ["packages/thread-spool/src/react/ui/**/*.{ts,tsx}"],
     rules: {
-      'no-restricted-imports': ['error', { patterns: ['@tanstack/react-query', '@tanstack/react-query/*', '@/adapters/**', '**/adapters/**', '@/index', '@/index.*', '**/../index', '**/../index.*'] }],
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            "@tanstack/react-query",
+            "@tanstack/react-query/*",
+            "@/adapters/**",
+            "**/adapters/**",
+            "@/index",
+            "@/index.*",
+            "**/../index",
+            "**/../index.*",
+          ],
+        },
+      ],
     },
   },
   {
-    files: ['packages/thread-spool/src/adapters/fetch/**/*.{ts,tsx}'],
+    files: ["packages/thread-spool/src/adapters/fetch/**/*.{ts,tsx}"],
     rules: {
-      'no-restricted-imports': ['error', { patterns: ['@/react/**', '**/react/**', '@/index', '@/index.*', '**/../index', '**/../index.*'] }],
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            "@/react/**",
+            "**/react/**",
+            "@/index",
+            "@/index.*",
+            "**/../index",
+            "**/../index.*",
+          ],
+        },
+      ],
     },
   },
-])
+]);

@@ -25,19 +25,12 @@ export default function ErrorMessage({
   }
 
   return (
-    <div
-      className={joinClasses(styles.error, className)}
-    >
-      <span className={styles.title}>
-        {"(´•︵•`)"}
-      </span>
+    <div className={joinClasses(styles.error, className)}>
+      <span className={styles.title}>{"(´•︵•`)"}</span>
       <p className={styles.title}>Something went wrong</p>
       <p className={styles.detail}>{message}</p>
       {retry && (
-        <button
-          onClick={retry}
-          className={styles.retry}
-        >
+        <button onClick={retry} className={styles.retry}>
           Try again
         </button>
       )}

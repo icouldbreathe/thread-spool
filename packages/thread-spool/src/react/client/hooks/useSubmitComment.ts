@@ -18,9 +18,13 @@ export function useSubmitComment(discussionId: string) {
   const mutation = useMutation<CommentView, unknown, CreateSubmission>({
     retry: false,
     throwOnError: false,
-    mutationFn: submission => adapter.create({ discussionId: submission.discussionId, draft: submission.draft }),
+    mutationFn: (submission) =>
+      adapter.create({ discussionId: submission.discussionId, draft: submission.draft }),
     onSuccess: async (data, submission, _result, { client }) => {
-      await invalidateCommentReads(client, { discussionId: submission.discussionId, parentId: submission.draft.parentId });
+      await invalidateCommentReads(client, {
+        discussionId: submission.discussionId,
+        parentId: submission.draft.parentId,
+      });
       // These callbacks update their original React state owners only. Unlike
       // observer notifications, they also survive Activity hiding. After a keyed
       // replacement React ignores the obsolete setters; effects own all timers.
@@ -34,8 +38,10 @@ export function useSubmitComment(discussionId: string) {
 
   return {
     loading: mutation.isPending,
-    submitComment: (draft: CommentCreateDraft, callbacks?: SubmitCommentCallbacks) => mutation.mutate({ discussionId, draft, ...callbacks }),
-    submitCommentAsync: (draft: CommentCreateDraft, callbacks?: SubmitCommentCallbacks) => mutation.mutateAsync({ discussionId, draft, ...callbacks }),
+    submitComment: (draft: CommentCreateDraft, callbacks?: SubmitCommentCallbacks) =>
+      mutation.mutate({ discussionId, draft, ...callbacks }),
+    submitCommentAsync: (draft: CommentCreateDraft, callbacks?: SubmitCommentCallbacks) =>
+      mutation.mutateAsync({ discussionId, draft, ...callbacks }),
     isSuccess: mutation.isSuccess,
     isError: mutation.isError,
     error: mutation.error,

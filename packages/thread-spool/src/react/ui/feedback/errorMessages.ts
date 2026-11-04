@@ -11,5 +11,7 @@ const messages: Record<OperationErrorKind, string> = {
 
 export function getErrorMessage(error: unknown, fallback: string): string {
   if (!(error instanceof OperationError) || !Object.hasOwn(messages, error.kind)) return fallback;
-  return (typeof error.userMessage === "string" && error.userMessage.trim()) || messages[error.kind];
+  return (
+    (typeof error.userMessage === "string" && error.userMessage.trim()) || messages[error.kind]
+  );
 }

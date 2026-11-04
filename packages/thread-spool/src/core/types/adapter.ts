@@ -39,10 +39,9 @@ export interface ThreadSpoolAdapter {
   getViewerCommentPolicy(signal?: AbortSignal): Promise<ViewerCommentPolicy>;
   list(input: ThreadSpoolAdapterListInput): Promise<CommentPage>;
   listFirstRepliesBatch(
-    input: ThreadSpoolAdapterFirstRepliesBatchInput
+    input: ThreadSpoolAdapterFirstRepliesBatchInput,
   ): Promise<Readonly<Record<string, CommentPage>>>;
   create(input: ThreadSpoolAdapterCreateInput): Promise<CommentView>;
   update(input: ThreadSpoolAdapterUpdateInput): Promise<CommentView>;
   delete(input: ThreadSpoolAdapterDeleteInput): Promise<void>;
 }
-

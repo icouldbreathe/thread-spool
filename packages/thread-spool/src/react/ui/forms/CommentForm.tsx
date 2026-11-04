@@ -16,9 +16,8 @@ function CommentForm() {
   const { components } = usePresentation();
   const SignInPrompt = components.SignInPrompt ?? DefaultSignInPrompt;
 
-  const { discussionId, replyTo, setReplyTo, onNewComment } =
-    useCommentActions();
-  
+  const { discussionId, replyTo, setReplyTo, onNewComment } = useCommentActions();
+
   const { inputMimeType } = useThreadSpoolConfig();
 
   const commentInputState = useCommentInput();
@@ -50,20 +49,22 @@ function CommentForm() {
       },
     };
 
-    submitComment(
-      draft,
-      {
-        onSuccess: comment => {
-          setReplyTo?.(null);
-          setInput("");
-          setSuccessMsg("Posted!");
-          onNewComment(comment);
-        },
-        onError: error => {
-          setErrorMsg(getErrorMessage(error, "Something went wrong while posting. Check the discussion before trying again."));
-        },
-      }
-    );
+    submitComment(draft, {
+      onSuccess: (comment) => {
+        setReplyTo?.(null);
+        setInput("");
+        setSuccessMsg("Posted!");
+        onNewComment(comment);
+      },
+      onError: (error) => {
+        setErrorMsg(
+          getErrorMessage(
+            error,
+            "Something went wrong while posting. Check the discussion before trying again.",
+          ),
+        );
+      },
+    });
   };
 
   const contextValue = {

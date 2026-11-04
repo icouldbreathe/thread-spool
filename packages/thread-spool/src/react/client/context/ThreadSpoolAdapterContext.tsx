@@ -14,7 +14,7 @@ export function ThreadSpoolAdapterProvider({
   const [initialAdapter] = useState(() => adapter);
   if (adapter !== initialAdapter) {
     throw new Error(
-      "ThreadSpoolProvider adapter cannot change during its lifetime. Remount ThreadSpoolProvider (or the self-contained ThreadSpool) with a new key to use a different adapter."
+      "ThreadSpoolProvider adapter cannot change during its lifetime. Remount ThreadSpoolProvider (or the self-contained ThreadSpool) with a new key to use a different adapter.",
     );
   }
   return (
@@ -27,9 +27,7 @@ export function ThreadSpoolAdapterProvider({
 export function useThreadSpoolAdapter(): ThreadSpoolAdapter {
   const adapter = useContext(ThreadSpoolAdapterContext);
   if (!adapter) {
-    throw new Error(
-      "useThreadSpoolAdapter must be used within a ThreadSpoolProvider"
-    );
+    throw new Error("useThreadSpoolAdapter must be used within a ThreadSpoolProvider");
   }
   return adapter;
 }

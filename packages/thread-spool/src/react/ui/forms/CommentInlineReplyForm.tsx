@@ -24,14 +24,10 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
   const id = useId();
   const { classNames } = usePresentation();
   const { viewer } = useThreadSpoolSession();
-  const {
-    allowAnonymous,
-    maxCommentLength,
-    maxDisplayNameLength,
-    inputMimeType,
-  } = useThreadSpoolConfig();
+  const { allowAnonymous, maxCommentLength, maxDisplayNameLength, inputMimeType } =
+    useThreadSpoolConfig();
   const { discussionId, onNewComment } = useCommentActions();
-  
+
   const { loading, submitComment } = useSubmitComment(discussionId);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -81,23 +77,29 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
       },
     };
 
-    submitComment(
-      draft,
-      {
-        onSuccess: comment => {
-          setInput("");
-          setSuccessMsg("Posted!");
-          onNewComment(comment);
-        },
-        onError: error => {
-          setErrorMsg(getErrorMessage(error, "Something went wrong while posting. Check the discussion before trying again."));
-        },
-      }
-    );
+    submitComment(draft, {
+      onSuccess: (comment) => {
+        setInput("");
+        setSuccessMsg("Posted!");
+        onNewComment(comment);
+      },
+      onError: (error) => {
+        setErrorMsg(
+          getErrorMessage(
+            error,
+            "Something went wrong while posting. Check the discussion before trying again.",
+          ),
+        );
+      },
+    });
   };
 
   return (
-    <form onSubmit={handleSubmit} className={joinClasses("thread-spool-form", styles.form, classNames.form)} aria-label="Reply form">
+    <form
+      onSubmit={handleSubmit}
+      className={joinClasses("thread-spool-form", styles.form, classNames.form)}
+      aria-label="Reply form"
+    >
       <div>
         <div>
           {!viewer && (
@@ -108,11 +110,9 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
               <input
                 id={`${id}-name`}
                 type="text"
-                placeholder={
-                  allowAnonymous ? "Name" : "Sign in to post"
-                }
+                placeholder={allowAnonymous ? "Name" : "Sign in to post"}
                 value={displayName}
-                onChange={e => {
+                onChange={(e) => {
                   setDisplayName(e.target.value);
                   setErrorMsg(null);
                 }}
@@ -135,7 +135,7 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
             placeholder="Write a reply..."
             value={input}
             maxLength={maxCommentLength}
-            onChange={e => {
+            onChange={(e) => {
               setInput(e.target.value);
               setErrorMsg(null);
             }}
@@ -152,10 +152,7 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
         />
 
         <div className={styles.actions}>
-          <button
-            type="submit"
-            disabled={busy || !input.trim()}
-          >
+          <button type="submit" disabled={busy || !input.trim()}>
             Reply
           </button>
           <button

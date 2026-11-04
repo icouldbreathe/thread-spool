@@ -4,8 +4,5 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext"
   },
-  "include": [
-    "tests/node-next.mts",
-    "tests/contract.tsx"
-  ]
+  "include": ["tests/node-next.mts", "tests/contract.tsx"]
 }

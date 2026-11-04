@@ -3,7 +3,7 @@ import type { Comment, ViewerCommentPolicy, CommentAffordances } from "./types";
 export function getCommentAffordances(
   comment: Comment,
   policy: ViewerCommentPolicy | undefined,
-  now: Date = new Date()
+  now: Date = new Date(),
 ): CommentAffordances {
   if (!policy) {
     return { canEdit: false, canDelete: false };
