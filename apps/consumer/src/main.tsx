@@ -45,6 +45,7 @@ function Discussion({ night, width }: { night: boolean; width: string }) {
   const [empty, setEmpty] = useState(false);
   const [omitRootCount, setOmitRootCount] = useState(false);
   const [reset, setReset] = useState(0);
+
   const controls = useRef<FixtureControls>({
     delayMs: 40,
     failNextMutation: false,
@@ -60,6 +61,7 @@ function Discussion({ night, width }: { night: boolean; width: string }) {
     () => createFixtureAdapter(controls.current),
     [reset, empty, omitRootCount],
   );
+
   const discussionId = night ? "night-fixture" : "default-fixture";
   const session = {
     adapter,

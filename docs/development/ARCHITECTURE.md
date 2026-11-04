@@ -15,6 +15,7 @@ See the [development guide](../../DEVELOPMENT.md) for task routing and
 | --- | --- |
 | [Root manifest](../../package.json) | Private workspace orchestration |
 | [packages/thread-spool/](../../packages/thread-spool/) | The published library and source tests |
+| [examples/supabase/](../../examples/supabase/README.md) | Private runnable backend integration and its tests |
 | [apps/consumer/](../../apps/consumer/README.md) | Private gallery and public integration checks using built exports |
 
 One installable React package contains the source layers below. The host lives
@@ -91,7 +92,7 @@ Under [ADR-0014](decisions/0014-host-integration-and-layering.md#decision), the
 host owns runtime integration, authentication providers/tokens, routes,
 redirects and session lifecycle. The framework-neutral `ThreadSpoolAdapter`
 and session props form the seam. React layers contain no Supabase, Astro,
-Nano Stores, host configuration or fixed endpoint integration. Concrete backend configuration belongs to hosts.
+Nano Stores, host configuration or fixed endpoint integration. Concrete backend configuration belongs to the host integration example.
 See [integration](reference/integration.md) for adapter and session behavior.
 
 ## Backend authority
@@ -142,3 +143,19 @@ depth from capped indentation and renders tombstones structurally.
 The controlled consumer implements the contract deterministically. The legacy
 REST adapter is retired; the library ships the interface, models and shared
 transport helper, with concrete integrations owned by hosts/examples.
+
+## Supabase example
+
+[examples/supabase](../../examples/supabase/README.md) is a private runnable app.
+It owns the concrete SDK adapter, response validation, cancellation and backend
+error translation, along with its client, Auth session and provider wiring.
+It uses only public library exports and requires the companion backend's RPCs
+and authenticated Markdown write Edge Function. It is not a generic Supabase
+adapter or a separately published package.
+
+The controlled consumer remains the deterministic proof and independent archive
+consumer. Example checks cover mocked SDK behavior, types and build; live browser
+and backend smoke tests are explicit opt-ins. The core/UI package has no Supabase
+dependency. Server rendering uses the
+[loading skeleton](reference/rendering.md#server-rendering-and-hydration), and
+comments load in the browser.

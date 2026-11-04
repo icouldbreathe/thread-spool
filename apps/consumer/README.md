@@ -10,7 +10,7 @@ modules, so TypeScript and CSS changes refresh the browser. Ctrl-C stops both.
 The application is served at `/`.
 
 The gallery covers independent default/night themes, viewer/guest controls,
-request delays and one-shot failures, reset, empty discussions, nested replies, deleted markers,
+request delays and one-shot failures, reset, empty discussions, nested replies, tombstones,
 pagination, semantic prose, widths and public Avatar/class overrides. Arm a read
 failure with "Fail next read", then navigate to an uncached page to exercise
 recovery. Each discussion has its own provider and library-owned cache. During
@@ -22,11 +22,11 @@ prebundles React Query so the linked package and Devtools share its context.
 Devtools load only during development and are excluded from production output.
 Self-contained section mode remains covered by the library integration and
 hydration tests and the consumer’s public SSR checks.
-The retired live-backend proxy belongs to the future host integration example.
+Live backend configuration belongs to the private Supabase example.
 
 ## Checks
 
-Root `pnpm check` builds the library, then runs this project's checks:
+Root `pnpm check` verifies formatting, builds the library, then runs this project's checks:
 
 - `typecheck`: strict bundler, NodeNext and tooling/browser-test configurations.
   The editor extends the bundler config. Browser stylesheet declarations stay

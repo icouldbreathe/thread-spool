@@ -6,11 +6,12 @@
   "scripts": {
     "dev": "pnpm build && pnpm --parallel --filter @icouldbreathe/thread-spool --filter @thread-spool/consumer dev",
     "build": "pnpm --filter @icouldbreathe/thread-spool build",
-    "test": "pnpm --filter @icouldbreathe/thread-spool test",
-    "check": "pnpm format:check && pnpm build && pnpm --filter @icouldbreathe/thread-spool verify && pnpm --filter @thread-spool/consumer check && pnpm --filter @thread-spool/consumer test:browser",
-    "check:package": "pnpm build && pnpm --dir packages/thread-spool pack --out /tmp/thread-spool.tgz && publint run /tmp/thread-spool.tgz --strict && attw /tmp/thread-spool.tgz --profile esm-only --entrypoints . schema",
+    "test": "pnpm build && pnpm --filter @icouldbreathe/thread-spool test && pnpm --filter @thread-spool/example-supabase test",
     "format": "prettier --write \"**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,css,json}\"",
-    "format:check": "prettier --check \"**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,css,json}\""
+    "format:check": "prettier --check \"**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,css,json}\"",
+    "check": "pnpm format:check && pnpm build && pnpm --filter @icouldbreathe/thread-spool verify && pnpm --filter @thread-spool/consumer check && pnpm --filter @thread-spool/example-supabase check && pnpm --filter @thread-spool/consumer test:browser",
+    "check:package": "pnpm build && pnpm --dir packages/thread-spool pack --out /tmp/thread-spool.tgz && publint run /tmp/thread-spool.tgz --strict && attw /tmp/thread-spool.tgz --profile esm-only --entrypoints . schema",
+    "dev:supabase": "pnpm build && pnpm --parallel --filter @icouldbreathe/thread-spool --filter @thread-spool/example-supabase dev"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",
@@ -19,9 +20,9 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.4",
     "globals": "^17.11.0",
-    "typescript-eslint": "^8.67.0",
-    "typescript": "~6.0.2",
+    "prettier": "3.6.2",
     "publint": "0.3.25",
-    "prettier": "3.6.2"
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.67.0"
   }
 }

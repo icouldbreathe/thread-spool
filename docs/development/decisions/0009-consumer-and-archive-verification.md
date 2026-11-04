@@ -39,7 +39,8 @@ production build and browser interactions. Library tests may inspect private
 modules. The original host, `davidcio-me`, supplied the initial live integration
 context. Live backend checks may instead belong to the optional private reference
 example, consuming built public exports. Keep its environment and opt-in live
-writes separate from controlled consumer and archive checks.
+writes separate from controlled consumer and archive checks. The current example
+is described in the [architecture](../ARCHITECTURE.md#supabase-example).
 
 Reuse the consumer's checked-in configuration/tests in two contexts: ordinary
 workspace consumption and installation of the actual packed archive outside
