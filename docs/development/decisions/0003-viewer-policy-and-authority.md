@@ -28,11 +28,13 @@ pages, and permission flags can become stale while a page stays open.
 
 ## Decision
 
-Fetch `ViewerCommentPolicy` once per session, separately from comments. It
-contains nullable authenticated identity, global moderation capability and the
-edit window in seconds. Authentication/session changes refresh policy without
-refetching viewer-independent comments. Other policy changes follow the host's
-session-policy refresh strategy.
+Fetch `ViewerCommentPolicy` separately from comments and cache it by session
+key with configurable freshness. It contains nullable authenticated identity,
+global moderation capability and the edit window in seconds. Authentication or
+capability changes select the host's new session key without refetching
+viewer-independent comments. A still-fresh key can reuse policy; stale policy
+may refetch within the same session, and explicit error recovery refetches it.
+The host supplies a new key when fresh session policy is required.
 
 Compute edit/delete affordances from policy, stable public author identity and
 creation time. Moderators may edit/delete; authenticated owners may do so

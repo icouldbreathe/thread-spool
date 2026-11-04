@@ -2,16 +2,21 @@
 title: Numbered pagination, first-reply batching and mutation refresh
 type: decision
 id: ADR-0004
-status: approved
+status: superseded
 date: "2026-10-24"
 supersedes:
   - ADR-0001
-superseded_by: null
+superseded_by:
+  - ADR-0013
 ---
 
 # Decision 0004: Numbered pagination, first-reply batching and mutation refresh
 
 ## Status and scope
+
+Superseded on 2026-11-03 by
+[ADR-0013](0013-comment-collections-and-mutation-consistency.md).
+The original decision and rationale below are preserved as history.
 
 Approved on 2026-10-24. This
 replaces [ADR-0001](0001-comment-model-v2.md)'s read shape, reply batching and
@@ -63,5 +68,5 @@ transport routes such as legacy `parent_ids` stay inside adapters.
 
 - [Original pagination, mutation and batching rationale](0001-comment-model-v2.md#pagination)
 - [Read and mutation integration contract](../reference/integration.md#thread-spool-adapter)
-- [Query implementation](../../../packages/thread-spool/src/react/client/hooks/useCommentsQuery.ts)
-- [Reply batcher](../../../packages/thread-spool/src/react/client/context/ReplyBatcherContext.tsx)
+- [Query implementation](https://github.com/icouldbreathe/thread-spool/blob/b114de05473f4c5824239a5af3ad9e16b061c461/packages/thread-spool/src/react/client/hooks/useCommentsQuery.ts)
+- [Reply batcher](https://github.com/icouldbreathe/thread-spool/blob/b114de05473f4c5824239a5af3ad9e16b061c461/packages/thread-spool/src/react/client/context/ReplyBatcherContext.tsx)
