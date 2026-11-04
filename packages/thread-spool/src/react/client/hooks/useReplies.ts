@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { isCancelledError, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { ThreadSpoolError } from "@/core/errors";
-import type { ReplySlice } from "@/core/types";
+import type { ReplySlice } from "@/core/models/commentTree";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
 import { useThreadSpoolConfig } from "../context/ThreadSpoolContext";
 import { useDiscussionId } from "../context/CommentActionContext";
@@ -13,6 +13,7 @@ interface RepliesOptions {
   directReplyCount: number;
   active: boolean;
 }
+
 interface RevealState {
   identity: { key: string };
   started: boolean;
@@ -21,6 +22,7 @@ interface RevealState {
   pending: boolean;
   failure: { error: unknown } | null;
 }
+
 function initialState(key: string, visible: number): RevealState {
   return {
     identity: { key },
@@ -34,8 +36,8 @@ function initialState(key: string, visible: number): RevealState {
 
 // Server coverage is shared; this observer owns reveal intent and branch feedback.
 export function useReplies({ parentId, preview, directReplyCount, active }: RepliesOptions) {
-  const adapter = useThreadSpoolAdapter(),
-    client = useQueryClient();
+  const adapter = useThreadSpoolAdapter();
+  const client = useQueryClient();
   const discussionId = useDiscussionId();
   const { replyFetchSize, replyRevealIncrement, commentsStaleTimeMs } = useThreadSpoolConfig();
   const options = repliesOptions(
@@ -60,6 +62,7 @@ export function useReplies({ parentId, preview, directReplyCount, active }: Repl
     throwOnError: false,
   });
   const { error, isError, errorUpdatedAt } = query;
+
   useEffect(() => {
     if (isError) console.error("Failed to load replies:", error);
   }, [error, isError, errorUpdatedAt]);
@@ -85,6 +88,7 @@ export function useReplies({ parentId, preview, directReplyCount, active }: Repl
     // Shared coverage clears obsolete feedback, without adopting its reveal intent.
     setState({ ...state, failure: null, target: null });
   }
+
   const hasMore =
     state.started && sequence !== undefined
       ? sequence.length > visible || continuation != null
@@ -101,9 +105,11 @@ export function useReplies({ parentId, preview, directReplyCount, active }: Repl
         previous.identity === identity ? { ...previous, ...change } : previous,
       );
     update({ started: true, visible, pending: true, target, failure: null });
+
     const data = () => client.getQueryData(options.queryKey);
     const coverage = () => data()?.pages.reduce((count, page) => count + page.items.length, 0) ?? 0;
     const complete = () => data()?.pages.at(-1)?.continuation === null;
+
     async function advance() {
       if (coverage() >= target || complete()) return;
       const before = data()?.pages.length ?? 0;
@@ -147,11 +153,13 @@ export function useReplies({ parentId, preview, directReplyCount, active }: Repl
       if (current()) update({ pending: false });
     }
   }
+
   async function retry() {
     if (state.failure || state.target !== null)
       return revealTo(state.target ?? visible + replyRevealIncrement);
     await query.refetch({ cancelRefetch: false });
   }
+
   return {
     items,
     hasMore,

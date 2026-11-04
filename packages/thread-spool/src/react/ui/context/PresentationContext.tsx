@@ -16,6 +16,7 @@ interface Presentation {
   rootElement: HTMLElement | null;
   setRoot: (element: HTMLElement | null) => void;
 }
+
 const PresentationContext = createContext<Presentation | null>(null);
 
 export function PresentationProvider({

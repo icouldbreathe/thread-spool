@@ -19,13 +19,18 @@ import { useReplies } from "@/react/client/hooks/useReplies";
 import { threadSpoolKeys } from "@/react/client/queries";
 import { deferred, lifecycleAdapter } from "./helpers/lifecycle";
 import { commentNode, replyOne, replyTwo } from "./fixtures/comments";
+
 afterEach(() => vi.useRealTimers());
+
 vi.setConfig({ testTimeout: 15000 });
+
 const preview: ReplySlice = { items: [commentNode(replyOne)], continuation: "more" };
+
 const full: ReplySlice = {
   items: [commentNode(replyOne), commentNode(replyTwo)],
   continuation: null,
 };
+
 const action = (discussionId: string) => ({
   discussionId,
   onNewComment: () => {},
@@ -33,6 +38,7 @@ const action = (discussionId: string) => ({
   setActiveAction: () => {},
   highlightedCommentId: null,
 });
+
 function hookWrapper(adapter: ThreadSpoolAdapter, client: QueryClient) {
   return ({ children }: { children: ReactNode }) => (
     <CacheTestProvider adapter={adapter} queryClient={client} sessionKey={null}>
@@ -40,8 +46,10 @@ function hookWrapper(adapter: ThreadSpoolAdapter, client: QueryClient) {
     </CacheTestProvider>
   );
 }
+
 const useTestReplies = () =>
   useReplies({ parentId: "root-1", preview, directReplyCount: 2, active: true });
+
 function pair(adapter: ThreadSpoolAdapter, id = "A") {
   return (
     <ThreadSpoolProvider adapter={adapter} sessionKey={null}>
@@ -50,13 +58,15 @@ function pair(adapter: ThreadSpoolAdapter, id = "A") {
     </ThreadSpoolProvider>
   );
 }
+
 it("keeps same-ID input/actions/navigation independent and cached reveals local across A→B→A", async () => {
   const adapter = lifecycleAdapter();
   const { container, rerender } = render(pair(adapter));
   await waitFor(() => expect(screen.getAllByText("A newest 1")).toHaveLength(2));
   let sections = container.querySelectorAll("section");
-  let first = within(sections[0]),
-    second = within(sections[1]);
+  let first = within(sections[0]);
+  let second = within(sections[1]);
+
   fireEvent.change(first.getByRole("textbox", { name: "Comment text" }), {
     target: { value: "only first" },
   });
@@ -72,6 +82,7 @@ it("keeps same-ID input/actions/navigation independent and cached reveals local 
   sections = container.querySelectorAll("section");
   first = within(sections[0]);
   second = within(sections[1]);
+
   await first.findByText("A newest 1");
   expect(first.queryByText("Second reply")).toBeNull();
   expect(second.getByText("Second reply")).toBeVisible();
@@ -83,6 +94,7 @@ it("keeps same-ID input/actions/navigation independent and cached reveals local 
   fireEvent.click(first.getByRole("button", { name: "View 2 replies" }));
   expect(first.getByText("Second reply")).toBeVisible();
 });
+
 it("retains inactive collections for five minutes after the final observer leaves", async () => {
   const adapter = lifecycleAdapter();
   const client = new QueryClient();
@@ -96,6 +108,7 @@ it("retains inactive collections for five minutes after the final observer leave
   expect(client.getQueryData(threadSpoolKeys.replyPages("A", "root-1", 15))).toBeUndefined();
   client.clear();
 });
+
 it("does not schedule reads when an active collection ages beyond retention", async () => {
   const adapter = lifecycleAdapter();
   const client = new QueryClient();
@@ -109,6 +122,7 @@ it("does not schedule reads when an active collection ages beyond retention", as
   unmount();
   client.clear();
 });
+
 it("reopens an expired Activity collection from its start without reconstructing further slices", async () => {
   const adapter = lifecycleAdapter({
     getReplies: vi
@@ -149,6 +163,7 @@ it("reopens an expired Activity collection from its start without reconstructing
   unmount();
   client.clear();
 });
+
 it("clears obsolete failure after a sibling supplies coverage without revealing its suffix", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   const adapter = lifecycleAdapter({
@@ -175,6 +190,7 @@ it("clears obsolete failure after a sibling supplies coverage without revealing 
   unmount();
   client.clear();
 });
+
 it("keeps loaded content through a failed background reply refresh and retries the branch", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   const adapter = lifecycleAdapter({
@@ -196,13 +212,16 @@ it("keeps loaded content through a failed background reply refresh and retries t
   unmount();
   client.clear();
 });
+
 it("shares compatible pending expansion without cancelling another observer's request", async () => {
   const pending = deferred<ReplySlice>();
   const adapter = lifecycleAdapter({ getReplies: vi.fn().mockReturnValue(pending.promise) });
   const client = new QueryClient();
-  const a = renderHook(useTestReplies, { wrapper: hookWrapper(adapter, client) }),
-    b = renderHook(useTestReplies, { wrapper: hookWrapper(adapter, client) });
-  let one: Promise<void> | undefined, two: Promise<void> | undefined;
+  const a = renderHook(useTestReplies, { wrapper: hookWrapper(adapter, client) });
+  const b = renderHook(useTestReplies, { wrapper: hookWrapper(adapter, client) });
+  let one: Promise<void> | undefined;
+  let two: Promise<void> | undefined;
+
   act(() => {
     one = a.result.current.reveal();
     two = b.result.current.reveal();

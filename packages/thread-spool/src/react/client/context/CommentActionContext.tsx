@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext } from "react";
-import type { Comment, CommentView, DiscussionAuthorIdentity } from "@/core/types";
+import type { Comment, CommentView } from "@/core/models/comment";
+import type { DiscussionAuthorIdentity } from "@/core/policy";
 
 export type ActiveAction = {
   type: "reply" | "edit";

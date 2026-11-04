@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, type ReactNode } from "react";
-import type { ThreadSpoolViewer } from "@/core/types";
+import type { ThreadSpoolViewer } from "@/core/session";
 
 export interface ThreadSpoolSession {
   /** Changes whenever the host session changes (sign-in, sign-out, refresh). */

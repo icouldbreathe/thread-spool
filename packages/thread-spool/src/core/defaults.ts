@@ -1,4 +1,4 @@
-import type { ThreadSpoolConfig } from "./types/config";
+import type { ThreadSpoolConfig } from "./config";
 
 export const THREAD_SPOOL_DEFAULTS = {
   commentsPerPage: 10,

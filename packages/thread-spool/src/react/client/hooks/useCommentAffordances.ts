@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { getCommentAffordances } from "@/core/policy";
-import type { Comment, ViewerCommentPolicy, CommentAffordances } from "@/core/types";
+import type { Comment } from "@/core/models/comment";
+import type { ViewerCommentPolicy } from "@/core/models/viewerPolicy";
+import type { CommentAffordances } from "@/core/policy";
 
 export function useCommentAffordances(
   comment: Comment,

@@ -4,6 +4,7 @@ import {
   type ThreadSpoolErrorOptions,
 } from "@icouldbreathe/thread-spool";
 import type {
+  CommentNode,
   AvatarProps,
   CommentContentProps,
   SignInPromptProps,
@@ -20,9 +21,11 @@ const Avatar = ({ author, size, className }: AvatarProps) => (
     {author.displayName}
   </span>
 );
+
 const CommentContent = ({ comment, className }: CommentContentProps) => (
   <div className={className}>{comment.body.source.value}</div>
 );
+
 const SignInPrompt = ({ onSignIn, className }: SignInPromptProps) => (
   <button className={className} onClick={() => void onSignIn()}>
     Sign in
@@ -35,18 +38,22 @@ export const classNames: ThreadSpoolClassNames = {
   form: "host-form",
   reply: "host-reply",
 };
+
 export const components: ThreadSpoolComponents = { Avatar, CommentContent, SignInPrompt };
+
 export const customization: Pick<ThreadSpoolProps, "classNames" | "components"> = {
   classNames,
   components,
 };
 
-const failureKind: ThreadSpoolErrorCode = "invalid-input";
+const failureCode: ThreadSpoolErrorCode = "invalid-input";
+
 const failureOptions: ThreadSpoolErrorOptions = {
   userMessage: "Translated validation",
   cause: new Error("backend"),
 };
-export const failure = new ThreadSpoolError(failureKind, failureOptions);
+
+export const failure = new ThreadSpoolError(failureCode, failureOptions);
 // @ts-expect-error Backend-specific codes are not shared failure meanings.
 new ThreadSpoolError("character-limit");
 
@@ -58,9 +65,11 @@ export const freshnessConfig: ThreadSpoolConfig = {
 // Cache infrastructure is private in both integration modes.
 // @ts-expect-error Hosts cannot supply a cache client.
 export const cacheProp: ThreadSpoolProps["queryClient"] = undefined;
+
 // @ts-expect-error Providers own their cache client.
 export const providerCacheProp: import("@icouldbreathe/thread-spool").ThreadSpoolProviderProps["queryClient"] =
   undefined;
+
 // @ts-expect-error There is no replacement public prefetch interface.
 export type RemovedSSRProps = import("@icouldbreathe/thread-spool").ThreadSpoolSSRProps;
 
@@ -76,10 +85,76 @@ export const treeConfig: ThreadSpoolConfig = {
   maxReplyDepth: null,
   maxIndentationDepth: 3,
 };
+
 export const continuationFailure = new ThreadSpoolError("invalid-continuation");
+
 // @ts-expect-error Numeric reply-page configuration was replaced.
 export type RemovedReplyPageSize = ThreadSpoolConfig["repliesPerPage"];
+
 // @ts-expect-error The superseded result type has no compatibility alias.
 export type RemovedCommentPage = import("@icouldbreathe/thread-spool").CommentPage;
+
 // @ts-expect-error Adapters expose bounded root/reply operations directly.
 export type RemovedList = import("@icouldbreathe/thread-spool").ThreadSpoolAdapter["list"];
+
+import { isThreadSpoolErrorCode } from "@icouldbreathe/thread-spool";
+import { rootCommentPageSchema, replySliceSchema } from "@icouldbreathe/thread-spool/schema";
+
+export const decodedRootPage: import("@icouldbreathe/thread-spool").RootCommentPage =
+  rootCommentPageSchema.parse({ items: [], page: 1, hasNextPage: false });
+export const decodedReplySlice: import("@icouldbreathe/thread-spool").ReplySlice =
+  replySliceSchema.parse({
+    items: [],
+    continuation: null,
+  });
+export function decodeFailureKind(
+  value: unknown,
+): import("@icouldbreathe/thread-spool").ThreadSpoolErrorCode | undefined {
+  return isThreadSpoolErrorCode(value) ? value : undefined;
+}
+
+import {
+  normalizeThreadSpoolError,
+  type NormalizeThreadSpoolErrorOptions,
+} from "@icouldbreathe/thread-spool";
+const normalizationOptions: NormalizeThreadSpoolErrorOptions = {
+  status: 403,
+  code: "forbidden",
+  userMessage: "Safe denial",
+};
+export const normalizedFailure: Error = normalizeThreadSpoolError(
+  new Error("backend"),
+  normalizationOptions,
+);
+// @ts-expect-error Backend codes require adapter-specific classification.
+normalizeThreadSpoolError(null, { code: "42501" });
+
+// @ts-expect-error Error classification uses code; kind is not an option.
+normalizeThreadSpoolError(null, { kind: "forbidden" });
+
+// @ts-expect-error Error classification uses code; type is not an option.
+normalizeThreadSpoolError(null, { type: "forbidden" });
+
+export const tombstone: CommentNode = {
+  kind: "tombstone",
+  id: "removed",
+  parentId: null,
+  directReplyCount: 1,
+  replies: null,
+};
+// @ts-expect-error The former deleted discriminant has no compatibility alias.
+export const removedDeletedVariant: CommentNode = { ...tombstone, kind: "deleted" };
+
+export function inspectReadonlyModelCollections(
+  page: import("@icouldbreathe/thread-spool").RootCommentPage,
+  slice: import("@icouldbreathe/thread-spool").ReplySlice,
+) {
+  // @ts-expect-error Inferred root collections retain readonly items.
+  page.items.push(tombstone);
+  // @ts-expect-error Inferred reply collections retain readonly items.
+  slice.items.push(tombstone);
+  // @ts-expect-error Root elements retain the inferred node shape in declarations.
+  page.items[0].missingField;
+  // @ts-expect-error Reply elements retain the inferred node shape in declarations.
+  slice.items[0].missingField;
+}

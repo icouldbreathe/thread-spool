@@ -6,7 +6,9 @@ import {
   ThreadSpoolProvider,
   type ThreadSpoolProviderProps,
 } from "./client/context/ThreadSpoolContext";
-import type { Comment, CommentView, CommentSortBy, DiscussionAuthorIdentity } from "@/core/types";
+import type { Comment, CommentView } from "@/core/models/comment";
+import type { CommentSortBy } from "@/core/adapter";
+import type { DiscussionAuthorIdentity } from "@/core/policy";
 
 import DiscussionView from "./ui/discussion/DiscussionView";
 import "./ui/styles.css";
@@ -32,6 +34,7 @@ function ThreadSpoolInner({ discussionId, discussionAuthorIdentity }: ThreadSpoo
   const [page, setPage] = useState(1);
   const [highlight, setHighlight] = useState<{ id: string } | null>(null);
   const highlightedCommentId = highlight?.id ?? null;
+
   useEffect(() => {
     if (!highlight) return;
     const timer = setTimeout(() => {

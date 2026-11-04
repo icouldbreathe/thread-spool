@@ -3,28 +3,23 @@ export type {
   CommentAuthor,
   GuestAuthor,
   AuthenticatedAuthor,
-  CommentAuthorIdentity,
   CommentBody,
   CommentBodyRepresentation,
   CommentMimeType,
   CommentTimestamps,
-} from "./comment";
-export type { CommentView, CommentSortBy } from "./commentView";
-export type {
-  ViewerCommentPolicy,
-  CommentAffordances,
-  DiscussionAuthorIdentity,
-  ViewerIdentity,
-} from "./commentPolicy";
+} from "../models/comment";
+export type { CommentView } from "../models/comment";
+export type { CommentSortBy } from "../adapter";
+export type { CommentAffordances, DiscussionAuthorIdentity } from "../policy";
 export type {
   CommentCreateDraft,
   CommentUpdateDraft,
   CommentDraftAuthor,
   GuestDraftAuthor,
   AuthenticatedDraftAuthor,
-} from "./commentDraft";
-export type { ThreadSpoolConfig } from "./config";
-export type { ThreadSpoolViewer } from "./session";
+} from "../models/commentDraft";
+export type { ThreadSpoolConfig } from "../config";
+export type { ThreadSpoolViewer } from "../session";
 export type {
   ThreadSpoolAdapter,
   RootCommentsParams,
@@ -32,6 +27,9 @@ export type {
   CreateCommentParams,
   UpdateCommentParams,
   DeleteCommentParams,
-} from "./adapter";
+} from "../adapter";
 
-export type { CommentNode, ReplySlice, RootCommentPage } from "./commentTree";
+export type { CommentNode, ReplySlice, RootCommentPage } from "../models/commentTree";
+
+export type { CommentAuthorIdentity, ViewerIdentity } from "../models/identity";
+export type { ViewerCommentPolicy } from "../models/viewerPolicy";

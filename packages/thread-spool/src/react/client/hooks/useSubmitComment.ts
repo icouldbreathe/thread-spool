@@ -2,8 +2,8 @@ import { useDiscussionId } from "../context/CommentActionContext";
 import { invalidateDiscussionComments } from "../queries";
 import { useMutation } from "@tanstack/react-query";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
-import type { CommentCreateDraft } from "@/core/types";
-import type { CommentView } from "@/core/types";
+import type { CommentCreateDraft } from "@/core/models/commentDraft";
+import type { CommentView } from "@/core/models/comment";
 
 interface SubmitCommentCallbacks {
   onSuccess?: (comment: CommentView) => void;

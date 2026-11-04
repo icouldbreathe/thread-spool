@@ -12,12 +12,13 @@ records the host boundary.
 
 ## Key source modules
 
-- [Adapter types](../../../packages/thread-spool/src/core/types/adapter.ts): `ThreadSpoolAdapter` and input types.
+- [Adapter types](../../../packages/thread-spool/src/core/adapter.ts): `ThreadSpoolAdapter` and input types.
+- [Operation-error normalizer](../../../packages/thread-spool/src/transport/httpErrors.ts): shared status defaults and diagnostic cause preservation.
+- [Response schemas](../../../packages/thread-spool/src/schema.ts): optional runtime validation of canonical results.
 - [Provider](../../../packages/thread-spool/src/react/client/context/ThreadSpoolContext.tsx), [query provider](../../../packages/thread-spool/src/react/client/context/QueryProvider.tsx) and [ThreadSpool](../../../packages/thread-spool/src/react/ThreadSpool.tsx): props and provider selection.
-- [Config](../../../packages/thread-spool/src/core/types/config.ts), [defaults](../../../packages/thread-spool/src/core/defaults.ts) and [viewer](../../../packages/thread-spool/src/core/types/session.ts): config and session UI.
+- [Config](../../../packages/thread-spool/src/core/config.ts), [defaults](../../../packages/thread-spool/src/core/defaults.ts) and [viewer](../../../packages/thread-spool/src/core/session.ts): config and session UI.
 - [Session context](../../../packages/thread-spool/src/react/client/context/SessionContext.tsx) and [policy query](../../../packages/thread-spool/src/react/client/hooks/useViewerCommentPolicy.ts): session-key scoping.
 - [Form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx), [form input](../../../packages/thread-spool/src/react/ui/forms/CommentFormInput.tsx) and [input hook](../../../packages/thread-spool/src/react/client/hooks/useCommentInput.ts): authentication UI and validation.
-- [Operation-error normalizer](../../../packages/thread-spool/src/transport/httpErrors.ts): shared status defaults and diagnostic cause preservation.
 - [Errors](../../../packages/thread-spool/src/core/errors.ts) and [exports](../../../packages/thread-spool/src/index.ts): public failure contract and export surface.
 
 ## Thread Spool Adapter
@@ -52,6 +53,41 @@ Each logical read succeeds completely or rejects; required preview-call failures
 cannot become intentional empty results. Forward abort signals where supported.
 One logical read does not imply one transport/database operation. Writes retain
 their canonical inputs/results and backend authority.
+
+## Runtime response validation
+
+Canonical data models are defined by schemas in `core/models/`; model types are
+inferred using `z.output`. Optional schema fields permit omission or explicit
+`undefined`, reflected in inferred types even with `exactOptionalPropertyTypes`.
+Creation/update drafts and their author variants are also schema-defined models.
+Adapter interfaces, operation parameter objects and configuration remain
+handwritten contracts in named core modules. Internal
+consumers use type-only model imports. The type export index aggregates both
+groups without loading the schema implementation into the UI runtime.
+
+Adapters can import optional result validators from
+`@icouldbreathe/thread-spool/schema`: `commentViewSchema`, `commentNodeSchema`,
+`replySliceSchema`, `rootCommentPageSchema` and `viewerCommentPolicySchema`.
+Calling `.parse(unknownResponse)` returns the corresponding public type or throws
+on malformed data; `.safeParse(...)` exposes a validation result instead.
+
+The Zod schemas validate nonempty strings, parseable timestamps, nonnegative safe
+integer counts, positive page numbers and the required discriminated shapes.
+They strip unknown object fields, preserve optional root totals and distinguish
+unread (`null`) replies from fetched empty slices. They do not enforce backend
+permissions, content-length policy, cursor progression or pagination completeness.
+
+The tree schemas are recursive and impose no fixed nesting-depth policy.
+Adapters construct preview size and nesting according to the
+[bounded-preview contract](comment-model.md#bounded-collections-and-navigation);
+the schemas do not enforce that response budget. `maxReplyDepth`
+controls presentation independently of response validation.
+
+```ts
+import { rootCommentPageSchema } from "@icouldbreathe/thread-spool/schema";
+
+const page = rootCommentPageSchema.parse(await readBackendPage());
+```
 
 ## Operation failures
 
@@ -167,9 +203,9 @@ Comment query keys remain viewer-independent. See
 `onSignIn` is a generic UI callback. OAuth, OTP, redirects, session types, and
 tokens remain host or adapter concerns.
 
-`allowAnonymous` remains a required `ThreadSpoolConfig` UI decision. The
-backend remains authoritative for every submission and may reject an otherwise
-visible guest form.
+`allowAnonymous` is a required host UI setting when configuration is supplied.
+Omitting configuration permits guest submission. The backend remains
+authoritative for every submission and may reject an otherwise visible guest form.
 
 Root query identity includes discussion, sort, page, root limit and preview limit.
 Reply identity includes discussion, parent and fetch size; reveal increment is
@@ -185,6 +221,31 @@ A started write retains its original operation scope through completion. It may
 refresh that original discussion's shared data, but cannot apply UI effects to
 a replacement section or invalidate a new backend provider. See
 [discussion identity and pending operations](rendering.md#discussion-identity).
+
+## Public context access
+
+The package exports context helpers for host components rendered beneath a
+`ThreadSpoolProvider`:
+
+| Export | Contract |
+| --- | --- |
+| `useThreadSpoolConfig()` | Returns `Required<ThreadSpoolConfig>` with defaults resolved. |
+| `useThreadSpoolAdapter()` | Returns the provider's exact `ThreadSpoolAdapter` instance. |
+| `useThreadSpoolSession()` | Returns the current `ThreadSpoolSession`. |
+
+`ThreadSpoolSession` contains `sessionKey: string | null`,
+`viewer: ThreadSpoolViewer | null`, and optional `onSignIn`/`onSignOut` callbacks
+returning `void` or `Promise<void>`. These hooks throw when their required context
+is absent. They expose configuration, adapter and session values, without
+exposing the internal query client or viewer-policy query.
+
+`ThreadSpoolAdapterProvider` is also exported as a lower-level composition
+primitive with required `adapter: ThreadSpoolAdapter` and `children: ReactNode`
+props. It supplies only the adapter context and requires the same adapter
+instance throughout its mounted lifetime; replace its React key to change it.
+It does not establish configuration, session or query-cache context, so it is
+not a substitute for `ThreadSpoolProvider` when rendering a discussion. Use the
+[provider modes](#provider-modes) for complete integration.
 
 ## Authentication
 
@@ -236,7 +297,7 @@ using plain-text backends should set it to `"text/plain"`.
 
 | Field | Default |
 | --- | --- |
-| `allowAnonymous` | `true` when config is omitted; required when supplying `ThreadSpoolConfig` |
+| `allowAnonymous` | `true` when configuration is omitted; required in supplied configuration |
 | `commentsPerPage` | `10` |
 | `replyPreviewSize` | `3` |
 | `replyFetchSize` | `15` |
@@ -317,12 +378,12 @@ and comments load in the browser.
 
 Host adapters implement the current bounded root/reply contract. The controlled
 [consumer adapter](../../../apps/consumer/src/adapter.ts) exercises numbered roots,
-optional totals, direct previews, nested replies, deleted markers, detached
+optional totals, direct previews, nested replies, tombstones, detached
 snapshots, scoped offset continuations and explicit failures/cancellation.
 Its mutable in-memory collection uses timestamp order with an ID tie-breaker;
 concurrent insertions/deletions can shift offset positions. Tokens have no expiry
 unless the fixture deliberately reports an unusable continuation. It makes no
 snapshot-isolation guarantee.
 
-The legacy REST adapter is retired. Concrete integrations implement the public
-adapter interface and belong to hosts.
+The library ships no concrete backend adapter. The legacy REST implementation
+has been retired. Hosts implement `ThreadSpoolAdapter`.

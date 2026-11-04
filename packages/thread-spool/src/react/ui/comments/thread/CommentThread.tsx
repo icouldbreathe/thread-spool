@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState } from "react";
-import type { CommentNode } from "@/core/types";
+import type { CommentNode } from "@/core/models/commentTree";
 import { useCommentActions } from "../../../client/context/CommentActionContext";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolContext";
 import { usePresentation } from "../../context/PresentationContext";

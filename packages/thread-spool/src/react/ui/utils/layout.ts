@@ -30,6 +30,7 @@ export const COMMENT_LAYOUT = {
     return this.CONTENT_INDENT - this.LINE_POSITION;
   },
 };
+
 export const layoutStyle: PrivateStyle = {
   "--_thread-spool-avatar-size": `${COMMENT_LAYOUT.AVATAR_SIZE}px`,
   "--_thread-spool-avatar-gap": `${COMMENT_LAYOUT.GAP}px`,

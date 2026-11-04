@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef } from "react";
-import type { CommentSortBy } from "@/core/types";
+import type { CommentSortBy } from "@/core/adapter";
 import { useRootComments } from "../../client/hooks/useRootComments";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolContext";
 import CommentThread from "./thread/CommentThread";
@@ -16,6 +16,7 @@ interface Props {
   page: number;
   setPage: (page: number) => void;
 }
+
 function CommentList({ sortBy, setSortBy, page, setPage }: Props) {
   const listRef = useRef<HTMLUListElement | null>(null);
   const { commentsPerPage } = useThreadSpoolConfig();
@@ -25,6 +26,7 @@ function CommentList({ sortBy, setSortBy, page, setPage }: Props) {
     data?.totalRootCount === undefined
       ? undefined
       : Math.ceil(data.totalRootCount / commentsPerPage);
+
   useEffect(() => {
     if (
       data &&
@@ -35,6 +37,7 @@ function CommentList({ sortBy, setSortBy, page, setPage }: Props) {
     )
       setPage(Math.max(1, totalPages));
   }, [data, isPlaceholderData, isError, totalPages, page, setPage]);
+
   const failure = isError ? (
     <ErrorMessage
       message={getErrorMessage(
@@ -52,6 +55,7 @@ function CommentList({ sortBy, setSortBy, page, setPage }: Props) {
         </div>
       )
     );
+
   const nav = (
     <CommentNav
       sortBy={sortBy}
@@ -63,6 +67,7 @@ function CommentList({ sortBy, setSortBy, page, setPage }: Props) {
       scrollToTopRef={null}
     />
   );
+
   return (
     <>
       {nav}

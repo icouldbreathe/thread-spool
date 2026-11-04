@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import type { CommentSortBy } from "@/core/types";
+import type { CommentSortBy } from "@/core/adapter";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
 import { useThreadSpoolConfig } from "../context/ThreadSpoolContext";
 import { useDiscussionId } from "../context/CommentActionContext";

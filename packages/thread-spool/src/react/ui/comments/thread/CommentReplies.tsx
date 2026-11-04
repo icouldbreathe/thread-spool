@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { ReplySlice } from "@/core/types";
+import type { ReplySlice } from "@/core/models/commentTree";
 import { useReplies } from "../../../client/hooks/useReplies";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolContext";
 import ErrorMessage from "../../feedback/ErrorMessage";

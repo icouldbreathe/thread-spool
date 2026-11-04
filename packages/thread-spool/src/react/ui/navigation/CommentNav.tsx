@@ -2,7 +2,7 @@ import styles from "./navigation.module.css";
 import IconArrowLeft from "@/react/ui/primitives/icons/IconArrowLeft";
 import IconArrowRight from "@/react/ui/primitives/icons/IconArrowRight";
 import { memo } from "react";
-import type { CommentSortBy } from "@/core/types";
+import type { CommentSortBy } from "@/core/adapter";
 import { shouldReduceMotion, UI_MOTION } from "../utils/motion";
 
 interface Props {
@@ -140,4 +140,5 @@ export default function CommentNav({
 }
 
 const IconArrowLeftMemo = memo(IconArrowLeft);
+
 const IconArrowRightMemo = memo(IconArrowRight);

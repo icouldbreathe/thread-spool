@@ -1,4 +1,15 @@
-import type { Comment, ViewerCommentPolicy, CommentAffordances } from "./types";
+import type { Comment } from "./models/comment";
+import type { ViewerCommentPolicy } from "./models/viewerPolicy";
+
+export interface CommentAffordances {
+  canEdit: boolean;
+  canDelete: boolean;
+}
+
+export interface DiscussionAuthorIdentity {
+  provider: string;
+  id: string;
+}
 
 export function getCommentAffordances(
   comment: Comment,

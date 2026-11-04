@@ -426,11 +426,13 @@ describe("operation invocation scope", () => {
       else if (kind === "edit") result.current.other.editComment({ body: draft.body });
       else result.current.other.deleteComment();
     });
-    await waitFor(() =>
-      expect(
-        kind === "edit" ? adapter.update : kind === "delete" ? adapter.delete : adapter.create,
-      ).toHaveBeenCalledOnce(),
-    );
+
+    await waitFor(() => {
+      if (kind === "edit") expect(adapter.update).toHaveBeenCalledOnce();
+      else if (kind === "delete") expect(adapter.delete).toHaveBeenCalledOnce();
+      else expect(adapter.create).toHaveBeenCalledOnce();
+    });
+
     setDiscussionId(id);
     rerender({ id, onSuccess: newSuccess });
     await act(async () => {
@@ -524,8 +526,14 @@ describe.each(["root", "reply", "edit", "delete"])("original mutation ownership:
         }),
         { wrapper },
       );
-      const write =
-        kind === "edit" ? original.update : kind === "delete" ? original.delete : original.create;
+      let write:
+        | ThreadSpoolAdapter["create"]
+        | ThreadSpoolAdapter["update"]
+        | ThreadSpoolAdapter["delete"];
+      if (kind === "edit") write = original.update;
+      else if (kind === "delete") write = original.delete;
+      else write = original.create;
+
       const draft: CommentCreateDraft = {
         parentId: kind === "reply" ? "root-1" : null,
         author: { type: "guest", displayName: "Guest" },

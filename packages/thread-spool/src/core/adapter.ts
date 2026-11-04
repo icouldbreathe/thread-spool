@@ -1,7 +1,9 @@
-import type { CommentView, CommentSortBy } from "./commentView";
-import type { RootCommentPage, ReplySlice } from "./commentTree";
-import type { CommentCreateDraft, CommentUpdateDraft } from "./commentDraft";
-import type { ViewerCommentPolicy } from "./commentPolicy";
+import type { CommentView } from "./models/comment";
+import type { CommentCreateDraft, CommentUpdateDraft } from "./models/commentDraft";
+import type { RootCommentPage, ReplySlice } from "./models/commentTree";
+import type { ViewerCommentPolicy } from "./models/viewerPolicy";
+
+export type CommentSortBy = "newest" | "oldest" | (string & {});
 
 export interface RootCommentsParams {
   discussionId: string;

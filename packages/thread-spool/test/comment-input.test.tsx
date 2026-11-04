@@ -90,6 +90,7 @@ describe("useCommentInput", () => {
     const { result, rerender, unmount } = renderHook(() => useCommentInput(options), { wrapper });
     expect(result.current.input).toBe("Original source");
     expect(result.current.displayName).toBe("Original author");
+
     act(() => {
       result.current.setInput("Changed source");
       result.current.setDisplayName("Changed author");
@@ -97,6 +98,7 @@ describe("useCommentInput", () => {
     rerender();
     expect(result.current.input).toBe("Changed source");
     expect(result.current.displayName).toBe("Changed author");
+
     unmount();
     const fresh = renderHook(() => useCommentInput(options), { wrapper });
     expect(fresh.result.current.input).toBe("Original source");
@@ -114,6 +116,7 @@ describe("useCommentInput", () => {
         () => useCommentInput({ initialInput: input, initialDisplayName: name }),
         { wrapper: createWrapper() },
       );
+
       act(() => {
         expect(result.current.validateAll()).toBe(valid);
       });
@@ -124,6 +127,7 @@ describe("useCommentInput", () => {
     const { result } = renderHook(() => useCommentInput({ initialInput: "Edited source" }), {
       wrapper: createWrapper(),
     });
+
     act(() => {
       expect(result.current.validateContent()).toBe(true);
     });
@@ -134,6 +138,7 @@ describe("useCommentInput", () => {
     const { result } = renderHook(() => useCommentInput({ initialInput: "Hello" }), {
       wrapper: createWrapper(null, { allowAnonymous: false }),
     });
+
     act(() => {
       expect(result.current.validateAll()).toBe(false);
     });
