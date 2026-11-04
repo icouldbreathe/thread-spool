@@ -82,7 +82,7 @@ it("supports unknown totals, empty completion, detached snapshots, deletion mark
   expect(first.view.comment.body.source.value).not.toBe("changed");
   await adapter.delete({ commentId: "fixture-root-1" });
   const deleted = (await adapter.getRootComments(params)).items[0];
-  expect(deleted.kind).toBe("deleted");
+  expect(deleted.kind).toBe("tombstone");
   await expect(
     adapter.create({
       discussionId: "fixture",

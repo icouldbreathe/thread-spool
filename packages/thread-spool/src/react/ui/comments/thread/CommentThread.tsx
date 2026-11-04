@@ -15,6 +15,7 @@ interface Props {
   active: boolean;
   isLast?: boolean;
 }
+
 function CommentThread({ node, depth, active, isLast = false }: Props) {
   const { highlightedCommentId } = useCommentActions();
   const { maxReplyDepth, maxIndentationDepth } = useThreadSpoolConfig();
@@ -33,6 +34,7 @@ function CommentThread({ node, depth, active, isLast = false }: Props) {
       console.warn(`ThreadSpool: replies beyond maxReplyDepth at ${id}`);
     }
   }, [mismatch, id]);
+
   return (
     <li
       className={joinClasses(
@@ -45,18 +47,12 @@ function CommentThread({ node, depth, active, isLast = false }: Props) {
       {depth > 0 && depth <= maxIndentationDepth && (
         <ReplyThreadBranch isLast={isLast} onClick={() => setExpanded((value) => !value)} />
       )}
-      {node.kind === "comment" ? (
-        <CommentCard
-          view={node.view}
-          canReply={canDescend}
-          isHighlighted={highlightedCommentId === id}
-          onToggleReplies={canDescend ? () => setExpanded((value) => !value) : undefined}
-        />
-      ) : (
-        <div className="thread-spool-comment">
-          <p>Deleted comment</p>
-        </div>
-      )}
+      <CommentCard
+        node={node}
+        canReply={canDescend}
+        isHighlighted={highlightedCommentId === id}
+        onToggleReplies={canDescend ? () => setExpanded((value) => !value) : undefined}
+      />
       {canDescend && (
         <Replies
           parentId={id}

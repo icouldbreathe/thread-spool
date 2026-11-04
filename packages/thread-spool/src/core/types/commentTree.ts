@@ -3,7 +3,7 @@ import type { CommentView } from "./commentView";
 export type CommentNode =
   | { kind: "comment"; view: CommentView; replies: ReplySlice | null }
   | {
-      kind: "deleted";
+      kind: "tombstone";
       id: string;
       parentId: string | null;
       directReplyCount: number;

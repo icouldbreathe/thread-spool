@@ -17,7 +17,7 @@
       min-inline-size: 0;
     }
 
-    .collapsedReplies {
+    .controlRow {
       position: relative;
       min-block-size: var(--_thread-spool-collapsed-height);
       display: flex;
@@ -32,7 +32,6 @@
     .loadMore {
       color: var(--_thread-spool-secondary);
       font-size: var(--_thread-spool-type-secondary);
-      margin-block-start: var(--_thread-spool-space-sm);
     }
 
     .line {
@@ -53,12 +52,8 @@
       inset-inline-start: var(--_thread-spool-line-position);
     }
 
-    .reply:last-child > .line {
-      block-size: calc(var(--_thread-spool-branch-y) + var(--_thread-spool-seam));
-    }
-
-    .collapsedBranch {
-      block-size: var(--_thread-spool-collapsed-height);
+    .controlBranch {
+      pointer-events: none;
     }
   }
 }

@@ -3,7 +3,7 @@ import type { CommentNode, CommentView, ReplySlice, RootCommentPage } from "@/co
 
 it("keeps unread, complete empty and deleted values distinct in the public model", () => {
   const unread: CommentNode = {
-    kind: "deleted",
+    kind: "tombstone",
     id: "gone",
     parentId: null,
     directReplyCount: 1,

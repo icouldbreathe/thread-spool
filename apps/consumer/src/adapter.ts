@@ -179,7 +179,7 @@ export function createFixtureAdapter(controls: FixtureControls): ThreadSpoolAdap
     const result = view(discussionId, comment);
     return deleted.get(discussionId)?.has(comment.id)
       ? {
-          kind: "deleted",
+          kind: "tombstone",
           id: comment.id,
           parentId: comment.parentId,
           directReplyCount: result.directReplyCount,

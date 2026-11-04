@@ -305,7 +305,7 @@ author badges; hosts that need them compute them from their own data.
 ```ts
 type CommentNode =
   | { kind: "comment"; view: CommentView; replies: ReplySlice | null }
-  | { kind: "deleted"; id: string; parentId: string | null;
+  | { kind: "tombstone"; id: string; parentId: string | null;
       directReplyCount: number; replies: ReplySlice | null };
 interface ReplySlice {
   items: readonly CommentNode[];

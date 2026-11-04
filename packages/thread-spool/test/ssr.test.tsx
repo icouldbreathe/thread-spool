@@ -179,7 +179,10 @@ describe("SSR (node environment)", () => {
       const queryClient = new QueryClient();
       seedThreadSpoolCache(queryClient);
 
-      const html = renderSubtree(<CommentCard view={rootComment} />, queryClient);
+      const html = renderSubtree(
+        <CommentCard node={{ kind: "comment", view: rootComment, replies: null }} />,
+        queryClient,
+      );
 
       expect(html).toContain("Root Author");
       expect(html).toContain("<p>Root comment</p>");
@@ -197,7 +200,7 @@ describe("SSR (node environment)", () => {
         },
       };
 
-      const html = renderSubtree(<CommentCard view={view} />);
+      const html = renderSubtree(<CommentCard node={{ kind: "comment", view, replies: null }} />);
 
       expect(html).toContain("&lt;img src=x onerror=alert(1)&gt; &amp; source");
       expect(html).not.toContain(source);

@@ -108,5 +108,5 @@ test("fixture writes target the comment's owning discussion", async () => {
   assert.equal((await readB()).items[0].view.comment.body.source.value, "Edited in B");
   await adapter.delete({ commentId: bId });
   assert.equal((await readA()).items[0].kind, "comment");
-  assert.equal((await readB()).items[0].kind, "deleted");
+  assert.equal((await readB()).items[0].kind, "tombstone");
 });

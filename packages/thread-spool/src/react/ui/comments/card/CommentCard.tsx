@@ -5,6 +5,7 @@ import proseStyles from "./prose.module.css";
 import IconGithubBrand from "@/react/ui/primitives/icons/IconGithubBrand";
 import { memo, useState } from "react";
 import type { Comment, CommentView } from "@/core/types";
+import type { CommentNode } from "@/core/types";
 import { formatRelativeTime } from "@/core/time";
 import { useCommentAffordances } from "../../../client/hooks/useCommentAffordances";
 import CommentEdit from "../../forms/CommentEditForm";
@@ -24,20 +25,40 @@ import { DefaultCommentContent } from "./DefaultCommentContent";
 const IconGithubBrandMemo = memo(IconGithubBrand);
 
 interface Props {
-  view: CommentView;
+  node: CommentNode;
   onToggleReplies?: () => void;
   canReply?: boolean;
   isHighlighted?: boolean;
   onDeleteClick?: () => void;
 }
 
-function CommentCard({
+function CommentCard({ node, onToggleReplies, isHighlighted = false, ...props }: Props) {
+  const { classNames } = usePresentation();
+  const directReplyCount =
+    node.kind === "comment" ? node.view.directReplyCount : node.directReplyCount;
+
+  return (
+    <div
+      className={joinClasses("thread-spool-comment", styles.card, classNames.comment)}
+      data-highlighted={isHighlighted}
+    >
+      {directReplyCount > 0 && <ParentThreadLine onClick={onToggleReplies} />}
+      {node.kind === "comment" ? (
+        <CommentCardContent view={node.view} {...props} />
+      ) : (
+        <div className={styles.content}>
+          <p>Deleted comment</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CommentCardContent({
   view,
-  onToggleReplies,
   canReply = true,
-  isHighlighted = false,
   onDeleteClick,
-}: Props) {
+}: Pick<Props, "canReply" | "onDeleteClick"> & { view: CommentView }) {
   const comment = view.comment;
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const { activeAction, setActiveAction, onDeleteSuccess } = useCommentActions();
@@ -90,15 +111,11 @@ function CommentCard({
     }
   };
 
-  const { classNames, components } = usePresentation();
+  const { components } = usePresentation();
   const Content = components.CommentContent ?? DefaultCommentContent;
 
   return (
-    <div
-      className={joinClasses("thread-spool-comment", styles.card, classNames.comment)}
-      data-highlighted={isHighlighted}
-    >
-      {view.directReplyCount > 0 && <ParentThreadLine onClick={onToggleReplies} />}
+    <>
       <CommentCardHeader comment={comment} />
 
       <div className={styles.content}>
@@ -138,7 +155,7 @@ function CommentCard({
           isDeleting={isDeleteLoading}
         />
       </div>
-    </div>
+    </>
   );
 }
 
