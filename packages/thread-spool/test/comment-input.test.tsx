@@ -40,6 +40,29 @@ function createWrapper(
 }
 
 describe("useCommentInput", () => {
+  it.each([
+    { config: undefined, allowed: false },
+    { config: {}, allowed: false },
+    { config: { allowAnonymous: true }, allowed: true },
+    { config: { allowAnonymous: false }, allowed: false },
+  ])("requires explicit guest opt-in with config $config", ({ config, allowed }) => {
+    const adapter = createFakeAdapter();
+    const { result } = renderHook(
+      () => useCommentInput({ initialInput: "Hello", initialDisplayName: "Guest" }),
+      {
+        wrapper: ({ children }) => (
+          <ThreadSpoolProvider adapter={adapter} sessionKey={null} config={config}>
+            {children}
+          </ThreadSpoolProvider>
+        ),
+      },
+    );
+    act(() => {
+      expect(result.current.validateAll()).toBe(allowed);
+    });
+    expect(result.current.errorMsg).toBe(allowed ? null : "You must sign in to post a comment");
+  });
+
   it("accepts a guest comment with content and a display name", () => {
     const { result } = renderHook(() => useCommentInput(), {
       wrapper: createWrapper(),

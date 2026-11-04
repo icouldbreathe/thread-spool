@@ -43,7 +43,7 @@ export function ThreadSpoolProvider({
   }
 
   const resolvedConfig = useMemo<ResolvedThreadSpoolConfig>(() => {
-    const values = { allowAnonymous: true, ...THREAD_SPOOL_DEFAULTS, ...config };
+    const values = { ...THREAD_SPOOL_DEFAULTS, ...config };
     for (const key of Object.keys(
       THREAD_SPOOL_DEFAULTS,
     ) as (keyof typeof THREAD_SPOOL_DEFAULTS)[]) {

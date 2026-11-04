@@ -203,8 +203,8 @@ Comment query keys remain viewer-independent. See
 `onSignIn` is a generic UI callback. OAuth, OTP, redirects, session types, and
 tokens remain host or adapter concerns.
 
-`allowAnonymous` is a required host UI setting when configuration is supplied.
-Omitting configuration permits guest submission. The backend remains
+`allowAnonymous` is an optional `ThreadSpoolConfig` UI setting that defaults to
+`false`. Hosts explicitly enable guest submission. The backend remains
 authoritative for every submission and may reject an otherwise visible guest form.
 
 Root query identity includes discussion, sort, page, root limit and preview limit.
@@ -271,7 +271,7 @@ Provider configuration supplies package behavior independently of host config:
 
 ```ts
 export interface ThreadSpoolConfig {
-  allowAnonymous: boolean;
+  allowAnonymous?: boolean;
   /** MIME type submitted with drafts. Defaults to "text/markdown". */
   inputMimeType?: CommentMimeType;
   commentsPerPage?: number;
@@ -297,7 +297,7 @@ using plain-text backends should set it to `"text/plain"`.
 
 | Field | Default |
 | --- | --- |
-| `allowAnonymous` | `true` when configuration is omitted; required in supplied configuration |
+| `allowAnonymous` | `false` (guest submission requires explicit opt-in) |
 | `commentsPerPage` | `10` |
 | `replyPreviewSize` | `3` |
 | `replyFetchSize` | `15` |
