@@ -1,4 +1,49 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
+
+async function armFailure(fixture: Locator, target: string) {
+  await fixture.getByLabel("Failure target", { exact: true }).selectOption(target);
+  await fixture.getByRole("button", { name: "Arm failure", exact: true }).click();
+}
+
+test("harness preserves live work and resets only the chosen instance", async ({ page }) => {
+  await page.goto("/");
+  const day = page.locator('[data-fixture="default"]');
+  const night = page.locator('[data-fixture="night"]');
+  const form = day.getByRole("form", { name: "Comment form", exact: true });
+  const input = form.getByRole("textbox", { name: "Comment text", exact: true });
+  await input.fill("Persisted in this runtime");
+  await form.getByRole("button", { name: "Post", exact: true }).click();
+  await expect(day.getByText("Persisted in this runtime", { exact: true })).toBeVisible();
+  await input.fill("Unfinished input");
+  await day.getByLabel("Theme", { exact: true }).selectOption("night");
+  await day.getByRole("button", { name: "Use guest viewer", exact: true }).click();
+  await expect(input).toHaveValue("Unfinished input");
+  await day.getByLabel("Request delay (ms)", { exact: true }).fill("100");
+  const otherInput = night.getByRole("textbox", { name: "Comment text", exact: true });
+  await otherInput.fill("Other runtime input");
+  await day.getByRole("button", { name: "Reset data", exact: true }).click();
+  await expect(input).toHaveValue("");
+  await expect(day.getByText("Persisted in this runtime", { exact: true })).toHaveCount(0);
+  await expect(day.getByRole("textbox", { name: "Name", exact: true })).toBeVisible();
+  await expect(day.getByLabel("Theme", { exact: true })).toHaveValue("night");
+  await expect(day.getByLabel("Request delay (ms)", { exact: true })).toHaveValue("100");
+  await expect(otherInput).toHaveValue("Other runtime input");
+  await day.getByLabel("Root comments", { exact: true }).fill("0");
+  await expect(day.locator(".thread-spool-comment")).toHaveCount(0);
+});
+
+test("reset disconnects an unfinished delayed write", async ({ page }) => {
+  await page.goto("/");
+  const day = page.locator('[data-fixture="default"]');
+  const form = day.getByRole("form", { name: "Comment form", exact: true });
+  await form.getByRole("textbox", { name: "Comment text", exact: true }).fill("Old delayed write");
+  await day.getByLabel("Request delay (ms)", { exact: true }).fill("1000");
+  await form.getByRole("button", { name: "Post", exact: true }).click();
+  await day.getByRole("button", { name: "Reset data", exact: true }).click();
+  await expect(form.getByRole("textbox", { name: "Comment text", exact: true })).toBeVisible();
+  await expect(day.getByText("Old delayed write", { exact: true })).toHaveCount(0);
+  await expect(form.getByRole("textbox", { name: "Comment text", exact: true })).toHaveValue("");
+});
 
 test("reply threads can collapse and expand using the keyboard", async ({ page }) => {
   await page.goto("/");
@@ -89,7 +134,7 @@ test("public package supports replies, themes, narrow prose and mutation recover
     3,
   );
 
-  await day.getByRole("button", { name: "Reject next mutation", exact: true }).click();
+  await armFailure(day, "create");
   const form = day.getByRole("form", { name: "Comment form", exact: true });
   await form.getByRole("textbox", { name: "Comment text", exact: true }).fill("Recovery comment");
   await form.getByRole("button", { name: "Post", exact: true }).click();
@@ -116,7 +161,7 @@ test("failed reads recover through retry", async ({ page }) => {
     day.getByText("Reply 1: open and collapsed branches align with avatars.", { exact: true }),
   ).toBeVisible();
 
-  await day.getByRole("button", { name: "Fail next read", exact: true }).click();
+  await armFailure(day, "getRootComments");
   // Navigate to an uncached root page through the public UI.
   await day.getByRole("button", { name: "2", exact: true }).first().click();
   await expect(
@@ -139,8 +184,8 @@ test("loading, empty, viewer controls and reduced motion use the production styl
 
   const day = page.locator('[data-fixture="default"]');
   await expect(day.getByRole("textbox", { name: "Comment text", exact: true })).toBeVisible();
-  await day.getByLabel("Slow requests", { exact: true }).check();
-  await day.getByRole("button", { name: "Reset fixture", exact: true }).click();
+  await day.getByLabel("Request delay (ms)", { exact: true }).fill("1000");
+  await day.getByRole("button", { name: "Reset data", exact: true }).click();
   await expect(day.getByText("Loading comments..", { exact: true })).toBeVisible();
 
   const animations = await day
@@ -157,7 +202,7 @@ test("loading, empty, viewer controls and reduced motion use the production styl
   await expect(day.getByRole("textbox", { name: "Name", exact: true })).toBeVisible();
   await day.getByLabel("Guest posting", { exact: true }).uncheck();
   await expect(day.getByRole("button", { name: /Sign in/i }).last()).toBeVisible();
-  await day.getByLabel("Empty discussion", { exact: true }).check();
+  await day.getByLabel("Root comments", { exact: true }).fill("0");
   await expect(day.locator(".thread-spool-comment")).toHaveCount(0);
 });
 
@@ -244,7 +289,7 @@ test("supports unknown root totals using Previous/Next without numbered last-pag
   await page.goto("/");
 
   const day = page.locator('[data-fixture="default"]');
-  await day.getByLabel("Omit root total", { exact: true }).check();
+  await day.getByLabel("Include root total", { exact: true }).uncheck();
   await expect(day.getByText("Page 1", { exact: true })).toBeVisible();
   await expect(day.getByRole("button", { name: "12", exact: true })).toHaveCount(0);
 

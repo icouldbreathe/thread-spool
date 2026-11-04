@@ -11,8 +11,8 @@ The application is served at `/`.
 
 The gallery covers independent default/night themes, viewer/guest controls,
 request delays and one-shot failures, reset, empty discussions, nested replies, tombstones,
-pagination, semantic prose, widths and public Avatar/class overrides. Arm a read
-failure with "Fail next read", then navigate to an uncached page to exercise
+pagination, semantic prose, widths and public Avatar/class overrides. Arm a Root read
+failure using the fixture command strip, then navigate to an uncached page to exercise
 recovery. Each discussion has its own provider and library-owned cache. During
 development, each provider renders TanStack Query Devtools using its internal
 client through context. The default instance opens from the bottom-left corner;
@@ -63,8 +63,11 @@ runs on Node 22.0.0. All development/tooling checks use Node 24.15+.
 
 ## Comment-tree fixture
 
-The existing adapter now supplies two independent discussions, 24 roots,
-45 oldest-first replies beneath the first root, deeper branches, deterministic
-timestamp ties and a deleted parent. Root previews never trigger autonomous
-nested reads. Read recording, optional root totals, short slices, cancellation
-and deliberate read/continuation failures are fixture controls, not library APIs.
+The framework-independent fixture runtime in [src/fixture/runtime.ts](src/fixture/runtime.ts)
+owns an exact adapter, data and request simulation. The React harness in
+[src/workbench/DiscussionHarness.tsx](src/workbench/DiscussionHarness.tsx) coordinates
+adapter and provider replacement. Live viewer, latency, appearance and library
+configuration changes preserve data; seed changes and Reset data start a fresh
+generation while preserving selected settings. Failure commands target a single
+operation, and a bounded journal records starts and outcomes. Short reply slices,
+scoped continuations and cancellation remain available to fixture/source tests.

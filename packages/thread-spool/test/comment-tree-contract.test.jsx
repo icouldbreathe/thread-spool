@@ -1,24 +1,16 @@
 import { describe, it, expect, vi } from "vitest";
 import { render } from "@testing-library/react";
-import { createFixtureAdapter } from "../../../apps/consumer/src/adapter";
+import { createTestFixture } from "./helpers/fixture";
 import { ThreadSpoolProvider } from "@/react/client/context/ThreadSpoolContext";
 
 vi.mock("@icouldbreathe/thread-spool", () => import("@/core/errors"));
-
-const controls = () => ({
-  delayMs: 0,
-  failNextMutation: false,
-  failNextRead: false,
-  signedIn: true,
-  empty: false,
-});
 
 const params = { discussionId: "fixture", sortBy: "newest", page: 1, limit: 10, previewLimit: 3 };
 
 const id = (node) => (node.kind === "comment" ? node.view.comment.id : node.id);
 
 it("bounds roots/previews, counts only roots and keeps every preview child's collection unread", async () => {
-  const adapter = createFixtureAdapter(controls());
+  const { adapter } = createTestFixture();
   expect(typeof adapter.getRootComments).toBe("function");
   const roots = await adapter.getRootComments(params);
   expect(roots.totalRootCount).toBe(24);
@@ -38,7 +30,7 @@ it("bounds roots/previews, counts only roots and keeps every preview child's col
 });
 
 it("reaches every reply with opaque repeated scoped tokens and changing logical limits", async () => {
-  const adapter = createFixtureAdapter(controls());
+  const { adapter } = createTestFixture();
   expect(typeof adapter.getReplies).toBe("function");
   const input = { discussionId: "fixture", parentId: "fixture-root-1", limit: 15 };
   const start = await adapter.getReplies(input);
@@ -69,9 +61,8 @@ it("reaches every reply with opaque repeated scoped tokens and changing logical 
 });
 
 it("supports unknown totals, empty completion, detached snapshots, tombstones and isolated discussions", async () => {
-  const state = controls();
-  state.omitRootCount = true;
-  const adapter = createFixtureAdapter(state);
+  const runtime = createTestFixture({ includeRootTotal: false });
+  const { adapter } = runtime;
   expect(typeof adapter.getRootComments).toBe("function");
   const roots = await adapter.getRootComments(params);
   expect(roots.totalRootCount).toBeUndefined();
@@ -101,16 +92,15 @@ it("supports unknown totals, empty completion, detached snapshots, tombstones an
   expect(
     await adapter.getReplies({ discussionId: "fixture", parentId: "absent", limit: 15 }),
   ).toEqual({ items: [], continuation: null });
-  state.empty = true;
-  const empty = await createFixtureAdapter(state).getRootComments(params);
+  const empty = await createTestFixture({ seed: { rootCount: 0 } }).adapter.getRootComments(params);
   expect(empty).toMatchObject({ items: [], page: 1, hasNextPage: false });
 });
 
 it("forwards cancellable fixture reads and models short or empty progressing slices", async () => {
-  const state = controls();
-  const adapter = createFixtureAdapter(state);
+  const runtime = createTestFixture();
+  const { adapter } = runtime;
   expect(typeof adapter.getReplies).toBe("function");
-  state.nextReplySize = 0;
+  runtime.limitNextReply(0);
   const empty = await adapter.getReplies({
     discussionId: "fixture",
     parentId: "fixture-root-1",
@@ -128,7 +118,7 @@ it("forwards cancellable fixture reads and models short or empty progressing sli
       })
     ).items,
   ).toHaveLength(15);
-  state.delayMs = 100;
+  runtime.configure({ delayMs: 100 });
   const controller = new AbortController();
   const read = adapter.getRootComments({ ...params, signal: controller.signal });
   controller.abort();
@@ -156,7 +146,7 @@ describe("provider read/depth configuration", () => {
     expect(() =>
       render(
         <ThreadSpoolProvider
-          adapter={createFixtureAdapter(controls())}
+          adapter={createTestFixture().adapter}
           sessionKey={null}
           config={{ allowAnonymous: true, [key]: value }}
         />,
@@ -170,7 +160,7 @@ describe("provider read/depth configuration", () => {
       expect(() =>
         render(
           <ThreadSpoolProvider
-            adapter={createFixtureAdapter(controls())}
+            adapter={createTestFixture().adapter}
             sessionKey={null}
             config={{
               allowAnonymous: true,

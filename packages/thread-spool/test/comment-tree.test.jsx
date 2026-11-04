@@ -3,23 +3,16 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { QueryClient } from "@tanstack/react-query";
 import { ThreadSpool } from "@/index";
 import { CachedDiscussion } from "./helpers/cache";
-import { createFixtureAdapter } from "../../../apps/consumer/src/adapter";
+import { createTestFixture, fixtureReads } from "./helpers/fixture";
 import { invalidateDiscussionComments } from "@/react/client/queries";
 
 vi.mock("@icouldbreathe/thread-spool", () => import("@/core/errors"));
 
 vi.setConfig({ testTimeout: 15000 });
 
-const controls = () => ({
-  delayMs: 0,
-  failNextMutation: false,
-  failNextRead: false,
-  signedIn: true,
-  empty: false,
-});
-
-function setup(config = {}, state = controls()) {
-  const adapter = createFixtureAdapter(state);
+function setup(config = {}, options = {}) {
+  const runtime = createTestFixture(options);
+  const { adapter } = runtime;
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
   });
@@ -32,7 +25,7 @@ function setup(config = {}, state = controls()) {
       queryClient={client}
     />,
   );
-  return { adapter, client, state, ...view };
+  return { adapter, client, runtime, ...view };
 }
 
 const roots = (container) => container.querySelectorAll('li[data-depth="0"]');
@@ -40,11 +33,11 @@ const roots = (container) => container.querySelectorAll('li[data-depth="0"]');
 const card = (node) => within(node.querySelector(".thread-spool-comment"));
 
 it("renders bounded previews with no autonomous parent reads and replaces numbered roots", async () => {
-  const { container, state } = setup();
+  const { container, runtime } = setup();
   await screen.findByText("Readable", { exact: false });
   await waitFor(() => expect(roots(container)).toHaveLength(10));
   expect(container.querySelectorAll('li[data-depth="1"]').length).toBeLessThanOrEqual(30);
-  expect((state.reads ?? []).filter((r) => r.operation === "replies")).toHaveLength(0);
+  expect(fixtureReads(runtime, "getReplies")).toHaveLength(0);
 
   fireEvent.click(screen.getAllByRole("button", { name: "Next page" })[0]);
   await waitFor(() => expect(roots(container)[0]).toHaveTextContent("Fixture comment 11"));
@@ -52,7 +45,7 @@ it("renders bounded previews with no autonomous parent reads and replaces number
 });
 
 it("keeps the same unfinished reply form through short-prefix handoff and refresh failure", async () => {
-  const { container, state, client } = setup({ replyFetchSize: 2 });
+  const { container, runtime, client } = setup({ replyFetchSize: 2 });
   await waitFor(() => expect(roots(container)).toHaveLength(10));
   const parent = roots(container)[0];
   const previewReply = parent.querySelector('li[data-depth="1"]');
@@ -67,14 +60,14 @@ it("keeps the same unfinished reply form through short-prefix handoff and refres
   await waitFor(() => expect(parent.querySelectorAll('li[data-depth="1"]')).toHaveLength(4));
   expect(screen.getByRole("textbox", { name: "Reply" })).toBe(input);
 
-  state.failNextRead = true;
+  runtime.armFailure({ target: "getRootComments", kind: "default" });
   await act(() => invalidateDiscussionComments(client, "fixture"));
   expect(input).toHaveValue("keep this input");
   expect(input).toBeInTheDocument();
 });
 
 it("opens deeper collections explicitly and keeps allowed descendants under a deleted parent replyable", async () => {
-  const { container, state } = setup();
+  const { container, runtime } = setup();
   await waitFor(() => expect(roots(container)).toHaveLength(10));
   const parent = roots(container)[0];
   const reply = parent.querySelector('li[data-depth="1"]');
@@ -82,9 +75,7 @@ it("opens deeper collections explicitly and keeps allowed descendants under a de
   expect(reply.querySelector('li[data-depth="2"]')).toBeNull();
   fireEvent.click(within(reply).getByRole("button", { name: "Load more replies" }));
   await screen.findByText("Nested reply 1");
-  expect((state.reads ?? []).filter((r) => r.operation === "replies")).toMatchObject([
-    { parentId: "fixture-reply-1" },
-  ]);
+  expect(fixtureReads(runtime, "getReplies")).toMatchObject([{ parentId: "fixture-reply-1" }]);
   const marker = roots(container)[2];
   expect(marker).toHaveTextContent("Deleted comment");
   const markerCard = marker.querySelector(".thread-spool-comment");
@@ -102,9 +93,8 @@ it("opens deeper collections explicitly and keeps allowed descendants under a de
 });
 
 it("handles absent totals and an empty later page without inventing a last-page jump", async () => {
-  const state = controls();
-  state.omitRootCount = true;
-  const { container, adapter, client } = setup({}, state);
+  const options = { includeRootTotal: false };
+  const { container, adapter, client } = setup({}, options);
   await waitFor(() => expect(roots(container)).toHaveLength(10));
   expect(screen.getAllByText("Page 1")).not.toHaveLength(0);
   fireEvent.click(screen.getAllByRole("button", { name: "Next page" })[0]);
@@ -124,11 +114,11 @@ it("handles absent totals and an empty later page without inventing a last-page 
 
 it("keeps roots at depth zero without reply controls and reports structural mismatch only to developers", async () => {
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-  const { container, state } = setup({ maxReplyDepth: 0 });
+  const { container, runtime } = setup({ maxReplyDepth: 0 });
   await waitFor(() => expect(roots(container)).toHaveLength(10));
   expect(container.querySelectorAll('li[data-depth="1"]')).toHaveLength(0);
   expect(screen.queryByRole("button", { name: "Reply" })).toBeNull();
-  expect((state.reads ?? []).filter((r) => r.operation === "replies")).toHaveLength(0);
+  expect(fixtureReads(runtime, "getReplies")).toHaveLength(0);
   expect(warn).toHaveBeenCalled();
 });
 
@@ -154,10 +144,10 @@ it("confirms persisted submission while the original discussion refresh is still
 });
 
 it("provides a local retry after a failed expansion while preserving the preview", async () => {
-  const { container, state } = setup({ commentsPerPage: 1 });
+  const { container, runtime } = setup({ commentsPerPage: 1 });
   await waitFor(() => expect(roots(container)).toHaveLength(1));
   const parent = roots(container)[0];
-  state.failNextRead = true;
+  runtime.armFailure({ target: "getReplies", kind: "default" });
   fireEvent.click(within(parent).getAllByRole("button", { name: "Load more replies" }).at(-1));
   const retry = await within(parent).findByRole("button", { name: "Try again" });
   expect(parent.querySelectorAll('li[data-depth="1"]')).toHaveLength(3);
@@ -168,9 +158,8 @@ it("provides a local retry after a failed expansion while preserving the preview
 it.each([false, true])(
   "preserves oldest root page after posting with omitted count=%s",
   async (omitRootCount) => {
-    const state = controls();
-    state.omitRootCount = omitRootCount;
-    const { container } = setup({ commentsPerPage: 2 }, state);
+    const options = { includeRootTotal: !omitRootCount };
+    const { container } = setup({ commentsPerPage: 2 }, options);
     await waitFor(() => expect(roots(container)).toHaveLength(2));
     fireEvent.click(screen.getByRole("button", { name: "Oldest" }));
     await waitFor(() => expect(roots(container)[0]).toHaveTextContent("Fixture comment 24"));
@@ -190,11 +179,11 @@ it.each([false, true])(
 );
 
 it("drops an old known total and corrects a known empty page only from authoritative results", async () => {
-  const { container, state, client, adapter } = setup({ commentsPerPage: 2 });
+  const { container, runtime, client, adapter } = setup({ commentsPerPage: 2 });
   await waitFor(() => expect(roots(container)).toHaveLength(2));
   fireEvent.click(screen.getByRole("button", { name: "Next page" }));
   await waitFor(() => expect(roots(container)[0]).toHaveTextContent("Deleted comment"));
-  state.omitRootCount = true;
+  runtime.configure({ includeRootTotal: false });
   await act(() => invalidateDiscussionComments(client, "fixture"));
   expect(await screen.findByText("Page 2")).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "12" })).toBeNull();

@@ -1,7 +1,7 @@
 import { it, expect, vi } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient } from "@tanstack/react-query";
-import { createFixtureAdapter } from "../../../apps/consumer/src/adapter";
+import { createTestFixture, fixtureReads } from "./helpers/fixture";
 import { ThreadSpoolProvider } from "@/react/client/context/ThreadSpoolContext";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { CommentActionProvider } from "@/react/client/context/CommentActionContext";
@@ -11,17 +11,9 @@ import { invalidateDiscussionComments } from "@/react/client/queries";
 
 vi.mock("@icouldbreathe/thread-spool", () => import("@/core/errors"));
 
-const controls = () => ({
-  delayMs: 0,
-  failNextMutation: false,
-  failNextRead: false,
-  signedIn: true,
-  empty: false,
-});
-
 async function setup(config = {}) {
-  const state = controls();
-  const adapter = createFixtureAdapter(state);
+  const runtime = createTestFixture();
+  const { adapter } = runtime;
 
   const roots = await adapter.getRootComments({
     discussionId: "fixture",
@@ -61,47 +53,47 @@ async function setup(config = {}) {
         }),
       { wrapper, initialProps: props },
     );
-  return { state, adapter, preview, client, mount };
+  return { runtime, adapter, preview, client, mount };
 }
 
-const replyReads = (state) => (state.reads ?? []).filter((read) => read.operation === "replies");
+const replyReads = (runtime) => fixtureReads(runtime, "getReplies");
 
 it("shows previews without reads, starts at fifteen and reveals 3→8→13 locally", async () => {
-  const { state, mount } = await setup();
+  const { runtime, mount } = await setup();
   const hook = mount();
   expect(hook.result.current.items).toHaveLength(3);
-  expect(replyReads(state)).toHaveLength(0);
+  expect(replyReads(runtime)).toHaveLength(0);
   await act(() => hook.result.current.reveal());
   expect(hook.result.current.items).toHaveLength(8);
-  expect(replyReads(state)).toMatchObject([{ limit: 15, continuation: undefined }]);
+  expect(replyReads(runtime)).toMatchObject([{ limit: 15, continuation: undefined }]);
   await act(() => hook.result.current.reveal());
   expect(hook.result.current.items).toHaveLength(13);
-  expect(replyReads(state)).toHaveLength(1);
+  expect(replyReads(runtime)).toHaveLength(1);
 });
 
 it("retains a short incomplete preview fallback and pending retry target without chasing", async () => {
-  const { state, mount } = await setup({ replyFetchSize: 2 });
+  const { runtime, mount } = await setup({ replyFetchSize: 2 });
   const hook = mount();
   await act(() => hook.result.current.reveal());
   expect(hook.result.current.items).toHaveLength(3);
-  expect(replyReads(state)).toHaveLength(1);
-  state.failNextRead = true;
+  expect(replyReads(runtime)).toHaveLength(1);
+  runtime.armFailure({ target: "getReplies", kind: "default" });
   await act(() => hook.result.current.reveal());
   expect(hook.result.current.items).toHaveLength(3);
   expect(hook.result.current.hasError).toBe(true);
   await act(() => hook.result.current.retry());
   expect(hook.result.current.items).toHaveLength(4);
-  expect(replyReads(state)).toHaveLength(3);
+  expect(replyReads(runtime)).toHaveLength(3);
 });
 
 it("uses completion rather than stale counts or short-slice length", async () => {
-  const { state, mount } = await setup();
+  const { runtime, mount } = await setup();
   const complete = mount({ preview: { items: [], continuation: null }, directReplyCount: 100 });
   expect(complete.result.current.hasMore).toBe(false);
-  expect(replyReads(state)).toHaveLength(0);
+  expect(replyReads(runtime)).toHaveLength(0);
 
   const short = mount({ directReplyCount: 0 });
-  state.nextReplySize = 0;
+  runtime.limitNextReply(0);
 
   await act(() => short.result.current.reveal());
   expect(short.result.current.items).toHaveLength(3);
@@ -111,7 +103,7 @@ it("uses completion rather than stale counts or short-slice length", async () =>
 });
 
 it("shares fetched data while retaining independent local reveal counts", async () => {
-  const { state, mount } = await setup();
+  const { runtime, mount } = await setup();
   const a = mount();
   const b = mount();
 
@@ -120,13 +112,13 @@ it("shares fetched data while retaining independent local reveal counts", async 
   expect(b.result.current.items).toHaveLength(3);
   await act(() => b.result.current.reveal());
   expect(b.result.current.items).toHaveLength(8);
-  expect(replyReads(state)).toHaveLength(1);
+  expect(replyReads(runtime)).toHaveLength(1);
 });
 
 it("keeps preview content on start failure and retry does not add another reveal increment", async () => {
-  const { state, mount } = await setup();
+  const { runtime, mount } = await setup();
   const hook = mount();
-  state.failNextRead = true;
+  runtime.armFailure({ target: "getReplies", kind: "default" });
   await act(() => hook.result.current.reveal());
   expect(hook.result.current.items).toHaveLength(3);
   expect(hook.result.current.hasError).toBe(true);
@@ -135,43 +127,43 @@ it("keeps preview content on start failure and retry does not add another reveal
 });
 
 it("refreshes three loaded slices sequentially and defers hidden collections", async () => {
-  const { state, client, mount } = await setup({ replyRevealIncrement: 15 });
+  const { runtime, client, mount } = await setup({ replyRevealIncrement: 15 });
   const hook = mount();
   await act(() => hook.result.current.reveal());
   await act(() => hook.result.current.reveal());
   await act(() => hook.result.current.reveal());
   expect(hook.result.current.items).toHaveLength(45);
-  state.reads = [];
+  runtime.clearJournal();
   await act(() => invalidateDiscussionComments(client, "fixture"));
-  expect(replyReads(state)).toHaveLength(3);
+  expect(replyReads(runtime)).toHaveLength(3);
   expect(hook.result.current.items).toHaveLength(45);
   hook.rerender({ active: false });
-  state.reads = [];
+  runtime.clearJournal();
   await act(() => invalidateDiscussionComments(client, "fixture"));
-  expect(replyReads(state)).toHaveLength(0);
+  expect(replyReads(runtime)).toHaveLength(0);
   hook.rerender({ active: true });
-  await waitFor(() => expect(replyReads(state)).toHaveLength(3));
+  await waitFor(() => expect(replyReads(runtime)).toHaveLength(3));
 });
 
 it("recovers one invalid continuation from the start without losing the reveal target", async () => {
-  const { state, mount } = await setup({ replyRevealIncrement: 15 });
+  const { runtime, mount } = await setup({ replyRevealIncrement: 15 });
   const hook = mount();
   await act(() => hook.result.current.reveal());
-  state.failNextContinuation = true;
-  state.reads = [];
+  runtime.armFailure({ target: "continuation", kind: "default" });
+  runtime.clearJournal();
   await act(() => hook.result.current.reveal());
   expect(hook.result.current.items).toHaveLength(30);
   expect(hook.result.current.hasError).toBe(false);
-  expect(replyReads(state)).toHaveLength(3);
-  expect(replyReads(state)[1].continuation).toBeUndefined();
+  expect(replyReads(runtime)).toHaveLength(3);
+  expect(replyReads(runtime)[1].continuation).toBeUndefined();
 });
 
 it("checks actual coverage when a reveal joins a refresh", async () => {
-  const { state, client, mount } = await setup();
+  const { runtime, client, mount } = await setup();
   const hook = mount();
   await act(() => hook.result.current.reveal());
   await act(() => hook.result.current.reveal());
-  state.delayMs = 20;
+  runtime.configure({ delayMs: 20 });
   let refresh;
   act(() => {
     refresh = invalidateDiscussionComments(client, "fixture");
@@ -184,10 +176,10 @@ it("checks actual coverage when a reveal joins a refresh", async () => {
 });
 
 it("does not cancel a shared request when one observer leaves", async () => {
-  const { state, mount } = await setup();
+  const { runtime, mount } = await setup();
   const a = mount();
   const b = mount();
-  state.delayMs = 20;
+  runtime.configure({ delayMs: 20 });
   let one;
   let two;
 
@@ -200,11 +192,11 @@ it("does not cancel a shared request when one observer leaves", async () => {
     await Promise.all([one, two]);
   });
   expect(b.result.current.items).toHaveLength(8);
-  expect(replyReads(state)).toHaveLength(1);
+  expect(replyReads(runtime)).toHaveLength(1);
 });
 
 it("does not interpret arbitrary error code fields as a declared continuation failure", async () => {
-  const { state, adapter, mount } = await setup({ replyRevealIncrement: 15 });
+  const { runtime, adapter, mount } = await setup({ replyRevealIncrement: 15 });
   const hook = mount();
   await act(() => hook.result.current.reveal());
   const read = adapter.getReplies;
@@ -223,7 +215,7 @@ it("does not interpret arbitrary error code fields as a declared continuation fa
   expect(hook.result.current.hasError).toBe(true);
   expect(spy).toHaveBeenCalledTimes(1);
   spy.mockRestore();
-  state.failNextContinuation = true;
+  runtime.armFailure({ target: "continuation", kind: "default" });
   await act(() => hook.result.current.retry());
   expect(hook.result.current.items).toHaveLength(30);
 });
