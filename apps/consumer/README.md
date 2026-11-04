@@ -26,8 +26,9 @@ Live backend configuration belongs to the private Supabase example.
 
 ## Checks
 
-Root `pnpm check` verifies formatting, builds the library, then runs this project's checks:
+Root `pnpm check` verifies formatting, builds the library, then runs root `pnpm lint:consumer` and this project's checks:
 
+- `lint:consumer` (from the workspace root): ESLint for consumer `.ts`/`.tsx` source, tooling and type/browser fixtures. It uses the root configuration and is separate from the independently copied archive consumer.
 - `typecheck`: strict bundler, NodeNext and tooling/browser-test configurations.
   The editor extends the bundler config. Browser stylesheet declarations stay
   out of the NodeNext checks; `skipLibCheck` is false.

@@ -20,6 +20,11 @@ export default defineConfig([
     },
   },
   {
+    // The mounting entry point and compile-only fixtures are not Fast Refresh boundaries.
+    files: ["apps/consumer/src/main.tsx", "apps/consumer/tests/contract.tsx"],
+    rules: { "react-refresh/only-export-components": "off" },
+  },
+  {
     files: ["packages/thread-spool/src/core/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [

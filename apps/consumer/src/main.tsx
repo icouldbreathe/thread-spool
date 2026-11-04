@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ThreadSpool,
@@ -46,29 +46,35 @@ function Discussion({ night, width }: { night: boolean; width: string }) {
   const [omitRootCount, setOmitRootCount] = useState(false);
   const [reset, setReset] = useState(0);
 
-  const controls = useRef<FixtureControls>({
-    delayMs: 40,
-    failNextMutation: false,
-    failNextRead: false,
-    signedIn,
-    empty,
+  const [fixture, setFixture] = useState(() => {
+    const controls: FixtureControls = {
+      delayMs: 40,
+      failNextMutation: false,
+      failNextRead: false,
+      signedIn: !night,
+      empty: false,
+    };
+    return { controls, adapter: createFixtureAdapter(controls) };
   });
-  controls.current.signedIn = signedIn;
-  controls.current.empty = empty;
-  controls.current.omitRootCount = omitRootCount;
-  controls.current.delayMs = slow ? 1000 : 40;
-  const adapter = useMemo(
-    () => createFixtureAdapter(controls.current),
-    [reset, empty, omitRootCount],
-  );
+  const controls = useRef(fixture.controls);
+  const adapter = fixture.adapter;
+
+  function resetAdapter() {
+    setFixture({ controls: controls.current, adapter: createFixtureAdapter(controls.current) });
+  }
+
+  function changeViewer(value: boolean) {
+    controls.current.signedIn = value;
+    setSignedIn(value);
+  }
 
   const discussionId = night ? "night-fixture" : "default-fixture";
   const session = {
     adapter,
     sessionKey: `${signedIn ? "alice" : "guest"}-${reset}`,
     viewer: signedIn ? { displayName: "Alice (Author)", avatarUrl: fixtureAvatar } : null,
-    onSignIn: () => setSignedIn(true),
-    onSignOut: () => setSignedIn(false),
+    onSignIn: () => changeViewer(true),
+    onSignOut: () => changeViewer(false),
     config: {
       allowAnonymous,
       commentsPerPage: 2,
@@ -90,7 +96,7 @@ function Discussion({ night, width }: { night: boolean; width: string }) {
         {night ? "Night theme · provider · Avatar override" : "Default theme · provider"}
       </h2>
       <div className="consumer-controls">
-        <button type="button" onClick={() => setSignedIn((value) => !value)}>
+        <button type="button" onClick={() => changeViewer(!signedIn)}>
           {signedIn ? "Use guest viewer" : "Use Alice viewer"}
         </button>
         <label>
@@ -105,7 +111,10 @@ function Discussion({ night, width }: { night: boolean; width: string }) {
           <input
             type="checkbox"
             checked={slow}
-            onChange={(event) => setSlow(event.target.checked)}
+            onChange={(event) => {
+              controls.current.delayMs = event.target.checked ? 1000 : 40;
+              setSlow(event.target.checked);
+            }}
           />{" "}
           Slow requests
         </label>
@@ -113,7 +122,11 @@ function Discussion({ night, width }: { night: boolean; width: string }) {
           <input
             type="checkbox"
             checked={empty}
-            onChange={(event) => setEmpty(event.target.checked)}
+            onChange={(event) => {
+              controls.current.empty = event.target.checked;
+              setEmpty(event.target.checked);
+              resetAdapter();
+            }}
           />{" "}
           Empty discussion
         </label>
@@ -121,7 +134,11 @@ function Discussion({ night, width }: { night: boolean; width: string }) {
           <input
             type="checkbox"
             checked={omitRootCount}
-            onChange={(event) => setOmitRootCount(event.target.checked)}
+            onChange={(event) => {
+              controls.current.omitRootCount = event.target.checked;
+              setOmitRootCount(event.target.checked);
+              resetAdapter();
+            }}
           />{" "}
           Omit root total
         </label>
@@ -146,6 +163,7 @@ function Discussion({ night, width }: { night: boolean; width: string }) {
           onClick={() => {
             controls.current.failNextRead = false;
             controls.current.failNextMutation = false;
+            resetAdapter();
             setReset((value) => value + 1);
           }}
         >
