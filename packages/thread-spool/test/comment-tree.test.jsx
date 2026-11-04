@@ -4,9 +4,12 @@ import { QueryClient } from "@tanstack/react-query";
 import { ThreadSpool } from "@/index";
 import { CachedDiscussion } from "./helpers/cache";
 import { createFixtureAdapter } from "../../../apps/consumer/src/adapter";
-import { invalidateCommentReads } from "@/react/client/invalidateCommentReads";
+import { invalidateDiscussionComments } from "@/react/client/queries";
+
 vi.mock("@icouldbreathe/thread-spool", () => import("@/core/errors"));
+
 vi.setConfig({ testTimeout: 15000 });
+
 const controls = () => ({
   delayMs: 0,
   failNextMutation: false,
@@ -14,6 +17,7 @@ const controls = () => ({
   signedIn: true,
   empty: false,
 });
+
 function setup(config = {}, state = controls()) {
   const adapter = createFixtureAdapter(state);
   const client = new QueryClient({
@@ -30,7 +34,9 @@ function setup(config = {}, state = controls()) {
   );
   return { adapter, client, state, ...view };
 }
+
 const roots = (container) => container.querySelectorAll('li[data-depth="0"]');
+
 const card = (node) => within(node.querySelector(".thread-spool-comment"));
 
 it("renders bounded previews with no autonomous parent reads and replaces numbered roots", async () => {
@@ -39,10 +45,12 @@ it("renders bounded previews with no autonomous parent reads and replaces number
   await waitFor(() => expect(roots(container)).toHaveLength(10));
   expect(container.querySelectorAll('li[data-depth="1"]').length).toBeLessThanOrEqual(30);
   expect((state.reads ?? []).filter((r) => r.operation === "replies")).toHaveLength(0);
+
   fireEvent.click(screen.getAllByRole("button", { name: "Next page" })[0]);
   await waitFor(() => expect(roots(container)[0]).toHaveTextContent("Fixture comment 11"));
   expect(roots(container)).toHaveLength(10);
 });
+
 it("keeps the same unfinished reply form through short-prefix handoff and refresh failure", async () => {
   const { container, state, client } = setup({ replyFetchSize: 2 });
   await waitFor(() => expect(roots(container)).toHaveLength(10));
@@ -58,16 +66,19 @@ it("keeps the same unfinished reply form through short-prefix handoff and refres
   fireEvent.click(load);
   await waitFor(() => expect(parent.querySelectorAll('li[data-depth="1"]')).toHaveLength(4));
   expect(screen.getByRole("textbox", { name: "Reply" })).toBe(input);
+
   state.failNextRead = true;
-  await act(() => invalidateCommentReads(client, { discussionId: "fixture" }));
+  await act(() => invalidateDiscussionComments(client, "fixture"));
   expect(input).toHaveValue("keep this input");
   expect(input).toBeInTheDocument();
 });
+
 it("opens deeper collections explicitly and keeps allowed descendants under a deleted parent replyable", async () => {
   const { container, state } = setup();
   await waitFor(() => expect(roots(container)).toHaveLength(10));
-  const parent = roots(container)[0],
-    reply = parent.querySelector('li[data-depth="1"]');
+  const parent = roots(container)[0];
+  const reply = parent.querySelector('li[data-depth="1"]');
+
   expect(reply.querySelector('li[data-depth="2"]')).toBeNull();
   fireEvent.click(within(reply).getByRole("button", { name: "Load more replies" }));
   await screen.findByText("Nested reply 1");
@@ -76,11 +87,20 @@ it("opens deeper collections explicitly and keeps allowed descendants under a de
   ]);
   const marker = roots(container)[2];
   expect(marker).toHaveTextContent("Deleted comment");
+  const markerCard = marker.querySelector(".thread-spool-comment");
+  const liveCard = parent.querySelector(".thread-spool-comment");
+  expect(markerCard.className).toBe(liveCard.className);
+  const markerLine = markerCard.querySelector("svg");
+  expect(markerLine).not.toBeNull();
+  fireEvent.click(markerLine);
+  expect(within(marker).getByRole("button", { name: "View 1 reply" })).toBeInTheDocument();
+  fireEvent.click(markerLine);
   expect(within(marker.querySelector(".thread-spool-comment")).queryByRole("button")).toBeNull();
   expect(
     card(marker.querySelector('li[data-depth="1"]')).getByRole("button", { name: "Reply" }),
   ).toBeEnabled();
 });
+
 it("handles absent totals and an empty later page without inventing a last-page jump", async () => {
   const state = controls();
   state.omitRootCount = true;
@@ -95,12 +115,13 @@ it("handles absent totals and an empty later page without inventing a last-page 
     items: [],
     hasNextPage: false,
   });
-  await act(() => invalidateCommentReads(client, { discussionId: "fixture" }));
+  await act(() => invalidateDiscussionComments(client, "fixture"));
   await waitFor(() => expect(roots(container)).toHaveLength(0));
   expect(screen.getByText("Page 2")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Previous page" })).toBeEnabled();
   expect(screen.getByRole("button", { name: "Next page" })).toBeDisabled();
 });
+
 it("keeps roots at depth zero without reply controls and reports structural mismatch only to developers", async () => {
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   const { container, state } = setup({ maxReplyDepth: 0 });
@@ -110,6 +131,7 @@ it("keeps roots at depth zero without reply controls and reports structural mism
   expect((state.reads ?? []).filter((r) => r.operation === "replies")).toHaveLength(0);
   expect(warn).toHaveBeenCalled();
 });
+
 it("confirms persisted submission while the original discussion refresh is still pending", async () => {
   const { adapter, container } = setup();
   await waitFor(() => expect(roots(container)).toHaveLength(10));
@@ -166,13 +188,14 @@ it.each([false, true])(
     else expect(screen.getByRole("button", { name: "2" })).toHaveAttribute("aria-current", "page");
   },
 );
+
 it("drops an old known total and corrects a known empty page only from authoritative results", async () => {
   const { container, state, client, adapter } = setup({ commentsPerPage: 2 });
   await waitFor(() => expect(roots(container)).toHaveLength(2));
   fireEvent.click(screen.getByRole("button", { name: "Next page" }));
   await waitFor(() => expect(roots(container)[0]).toHaveTextContent("Deleted comment"));
   state.omitRootCount = true;
-  await act(() => invalidateCommentReads(client, { discussionId: "fixture" }));
+  await act(() => invalidateDiscussionComments(client, "fixture"));
   expect(await screen.findByText("Page 2")).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "12" })).toBeNull();
   adapter.getRootComments = async (params) => ({
@@ -181,12 +204,13 @@ it("drops an old known total and corrects a known empty page only from authorita
     totalRootCount: 0,
     hasNextPage: false,
   });
-  await act(() => invalidateCommentReads(client, { discussionId: "fixture" }));
+  await act(() => invalidateDiscussionComments(client, "fixture"));
   await waitFor(() =>
     expect(screen.getByRole("button", { name: "1" })).toHaveAttribute("aria-current", "page"),
   );
   expect(await screen.findByText(/No comments yet/)).toBeInTheDocument();
 });
+
 it("retains independent descendants on root refresh and caps indentation while allowing deeper replies", async () => {
   const { container, client } = setup({ commentsPerPage: 1 });
   await waitFor(() => expect(roots(container)).toHaveLength(1));
@@ -199,9 +223,10 @@ it("retains independent descendants on root refresh and caps indentation while a
   }
   expect(card(parent).getByRole("button", { name: "Reply" })).toBeEnabled();
   expect(parent.parentElement.parentElement.parentElement.style.marginInlineStart).toBe("0px");
-  await act(() => invalidateCommentReads(client, { discussionId: "fixture" }));
+  await act(() => invalidateDiscussionComments(client, "fixture"));
   expect(screen.getByText("Nested reply 5")).toBeInTheDocument();
 });
+
 it("reflects confirmed branch removal even while preserving other loaded cards", async () => {
   const { container, client, adapter } = setup({ commentsPerPage: 2 });
   await waitFor(() => expect(roots(container)).toHaveLength(2));
@@ -217,8 +242,8 @@ it("reflects confirmed branch removal even while preserving other loaded cards",
       totalRootCount: 23,
     };
   };
-  await act(() => invalidateCommentReads(client, { discussionId: "fixture" }));
-  expect(roots(container)).toHaveLength(1);
+  await act(() => invalidateDiscussionComments(client, "fixture"));
+  await waitFor(() => expect(roots(container)).toHaveLength(1));
   expect(roots(container)[0]).toBe(survivor);
   expect(screen.queryByText("Readable", { exact: false })).toBeNull();
 });

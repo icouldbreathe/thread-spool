@@ -1,8 +1,9 @@
 import { useDiscussionId } from "../context/CommentActionContext";
 import { useMutation } from "@tanstack/react-query";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
-import { invalidateCommentReads } from "../invalidateCommentReads";
-import type { CommentUpdateDraft, CommentView } from "@/core/types";
+import { invalidateDiscussionComments } from "../queries";
+import type { CommentUpdateDraft } from "@/core/types";
+import type { CommentView } from "@/core/types";
 
 interface CommentMutationCallbacks {
   onSuccess?: (updatedComment?: CommentView) => void;
@@ -36,7 +37,7 @@ export function useCommentMutations({
     mutationFn: (submission) =>
       adapter.update({ commentId: submission.commentId, draft: submission.draft }),
     onSuccess: (data, submission, _result, { client }) => {
-      void invalidateCommentReads(client, submission);
+      void invalidateDiscussionComments(client, submission.discussionId);
       submission.onSuccess?.(data);
     },
     onError: (error, submission) => {
@@ -49,7 +50,7 @@ export function useCommentMutations({
     throwOnError: false,
     mutationFn: (submission) => adapter.delete({ commentId: submission.commentId }),
     onSuccess: (_data, submission, _result, { client }) => {
-      void invalidateCommentReads(client, submission);
+      void invalidateDiscussionComments(client, submission.discussionId);
       submission.onSuccess?.();
     },
     onError: (error, submission) => {

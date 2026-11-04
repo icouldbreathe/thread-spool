@@ -7,9 +7,10 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { CommentActionProvider } from "@/react/client/context/CommentActionContext";
 import { useReplies } from "@/react/client/hooks/useReplies";
 import { OperationError } from "@/core/errors";
-import { invalidateCommentReads } from "@/react/client/invalidateCommentReads";
+import { invalidateDiscussionComments } from "@/react/client/queries";
 
 vi.mock("@icouldbreathe/thread-spool", () => import("@/core/errors"));
+
 const controls = () => ({
   delayMs: 0,
   failNextMutation: false,
@@ -17,9 +18,11 @@ const controls = () => ({
   signedIn: true,
   empty: false,
 });
+
 async function setup(config = {}) {
-  const state = controls(),
-    adapter = createFixtureAdapter(state);
+  const state = controls();
+  const adapter = createFixtureAdapter(state);
+
   const roots = await adapter.getRootComments({
     discussionId: "fixture",
     sortBy: "newest",
@@ -28,6 +31,7 @@ async function setup(config = {}) {
     previewLimit: 3,
   });
   const preview = roots.items[0].replies;
+
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
   });
@@ -44,6 +48,7 @@ async function setup(config = {}) {
       </QueryClientProvider>
     </ThreadSpoolProvider>
   );
+
   const mount = (props = {}) =>
     renderHook(
       (p) =>
@@ -58,6 +63,7 @@ async function setup(config = {}) {
     );
   return { state, adapter, preview, client, mount };
 }
+
 const replyReads = (state) => (state.reads ?? []).filter((read) => read.operation === "replies");
 
 it("shows previews without reads, starts at fifteen and reveals 3→8→13 locally", async () => {
@@ -72,6 +78,7 @@ it("shows previews without reads, starts at fifteen and reveals 3→8→13 local
   expect(hook.result.current.items).toHaveLength(13);
   expect(replyReads(state)).toHaveLength(1);
 });
+
 it("retains a short incomplete preview fallback and pending retry target without chasing", async () => {
   const { state, mount } = await setup({ replyFetchSize: 2 });
   const hook = mount();
@@ -86,23 +93,28 @@ it("retains a short incomplete preview fallback and pending retry target without
   expect(hook.result.current.items).toHaveLength(4);
   expect(replyReads(state)).toHaveLength(3);
 });
+
 it("uses completion rather than stale counts or short-slice length", async () => {
   const { state, mount } = await setup();
   const complete = mount({ preview: { items: [], continuation: null }, directReplyCount: 100 });
   expect(complete.result.current.hasMore).toBe(false);
   expect(replyReads(state)).toHaveLength(0);
+
   const short = mount({ directReplyCount: 0 });
   state.nextReplySize = 0;
+
   await act(() => short.result.current.reveal());
   expect(short.result.current.items).toHaveLength(3);
   expect(short.result.current.hasMore).toBe(true);
   await act(() => short.result.current.reveal());
   expect(short.result.current.items).toHaveLength(8);
 });
+
 it("shares fetched data while retaining independent local reveal counts", async () => {
   const { state, mount } = await setup();
-  const a = mount(),
-    b = mount();
+  const a = mount();
+  const b = mount();
+
   await act(() => a.result.current.reveal());
   expect(a.result.current.items).toHaveLength(8);
   expect(b.result.current.items).toHaveLength(3);
@@ -110,6 +122,7 @@ it("shares fetched data while retaining independent local reveal counts", async 
   expect(b.result.current.items).toHaveLength(8);
   expect(replyReads(state)).toHaveLength(1);
 });
+
 it("keeps preview content on start failure and retry does not add another reveal increment", async () => {
   const { state, mount } = await setup();
   const hook = mount();
@@ -120,6 +133,7 @@ it("keeps preview content on start failure and retry does not add another reveal
   await act(() => hook.result.current.retry());
   expect(hook.result.current.items).toHaveLength(8);
 });
+
 it("refreshes three loaded slices sequentially and defers hidden collections", async () => {
   const { state, client, mount } = await setup({ replyRevealIncrement: 15 });
   const hook = mount();
@@ -128,16 +142,17 @@ it("refreshes three loaded slices sequentially and defers hidden collections", a
   await act(() => hook.result.current.reveal());
   expect(hook.result.current.items).toHaveLength(45);
   state.reads = [];
-  await act(() => invalidateCommentReads(client, { discussionId: "fixture" }));
+  await act(() => invalidateDiscussionComments(client, "fixture"));
   expect(replyReads(state)).toHaveLength(3);
   expect(hook.result.current.items).toHaveLength(45);
   hook.rerender({ active: false });
   state.reads = [];
-  await act(() => invalidateCommentReads(client, { discussionId: "fixture" }));
+  await act(() => invalidateDiscussionComments(client, "fixture"));
   expect(replyReads(state)).toHaveLength(0);
   hook.rerender({ active: true });
   await waitFor(() => expect(replyReads(state)).toHaveLength(3));
 });
+
 it("recovers one invalid continuation from the start without losing the reveal target", async () => {
   const { state, mount } = await setup({ replyRevealIncrement: 15 });
   const hook = mount();
@@ -150,6 +165,7 @@ it("recovers one invalid continuation from the start without losing the reveal t
   expect(replyReads(state)).toHaveLength(3);
   expect(replyReads(state)[1].continuation).toBeUndefined();
 });
+
 it("checks actual coverage when a reveal joins a refresh", async () => {
   const { state, client, mount } = await setup();
   const hook = mount();
@@ -158,7 +174,7 @@ it("checks actual coverage when a reveal joins a refresh", async () => {
   state.delayMs = 20;
   let refresh;
   act(() => {
-    refresh = invalidateCommentReads(client, { discussionId: "fixture" });
+    refresh = invalidateDiscussionComments(client, "fixture");
   });
   await act(async () => {
     await hook.result.current.reveal();
@@ -166,12 +182,15 @@ it("checks actual coverage when a reveal joins a refresh", async () => {
   });
   expect(hook.result.current.items).toHaveLength(18);
 });
+
 it("does not cancel a shared request when one observer leaves", async () => {
   const { state, mount } = await setup();
-  const a = mount(),
-    b = mount();
+  const a = mount();
+  const b = mount();
   state.delayMs = 20;
-  let one, two;
+  let one;
+  let two;
+
   act(() => {
     one = a.result.current.reveal();
     two = b.result.current.reveal();
@@ -184,7 +203,7 @@ it("does not cancel a shared request when one observer leaves", async () => {
   expect(replyReads(state)).toHaveLength(1);
 });
 
-it("does not interpret arbitrary error kind fields as a declared continuation failure", async () => {
+it("does not interpret arbitrary error code fields as a declared continuation failure", async () => {
   const { state, adapter, mount } = await setup({ replyRevealIncrement: 15 });
   const hook = mount();
   await act(() => hook.result.current.reveal());
@@ -194,7 +213,7 @@ it("does not interpret arbitrary error kind fields as a declared continuation fa
       ? read(params)
       : Promise.reject(
           new (class extends Error {
-            kind = "invalid-continuation";
+            code = "invalid-continuation";
           })(),
         ),
   );

@@ -1,4 +1,4 @@
-import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
+import { infiniteQueryOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
 import type { ThreadSpoolAdapter, RootCommentsParams } from "@/core/types";
 
 export const threadSpoolKeys = {
@@ -15,6 +15,13 @@ export const threadSpoolKeys = {
     ["comments", discussionId, "replies", parentId, limit] as const,
   viewerPolicy: (sessionKey: string | null) => ["viewerPolicy", sessionKey] as const,
 };
+
+export function invalidateDiscussionComments(
+  client: QueryClient,
+  discussionId: string,
+): Promise<void> {
+  return client.invalidateQueries({ queryKey: threadSpoolKeys.comments(discussionId) });
+}
 
 export function rootCommentsOptions(
   adapter: ThreadSpoolAdapter,
