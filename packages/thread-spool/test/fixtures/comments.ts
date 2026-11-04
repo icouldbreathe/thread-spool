@@ -72,6 +72,7 @@ export const replyTwo: CommentView = {
 export function commentNode(view: CommentView, replies: ReplySlice | null = null): CommentNode {
   return { kind: "comment", view, replies };
 }
+
 export function rootResult(
   views: readonly CommentView[],
   page = 1,

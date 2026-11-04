@@ -1,8 +1,8 @@
-import type { CommentMimeType } from "./comment";
+import type { CommentMimeType } from "./models/comment";
 
 export interface ThreadSpoolConfig {
-  /** Whether an unauthenticated visitor may submit a comment with a name/email. */
-  allowAnonymous: boolean;
+  /** Whether an unauthenticated visitor may submit with a display name. Defaults to false. */
+  allowAnonymous?: boolean;
 
   /** Maximum number of characters allowed in a comment. */
   maxCommentLength?: number;

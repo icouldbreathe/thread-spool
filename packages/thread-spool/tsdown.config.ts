@@ -2,7 +2,7 @@ import { resolve } from "node:path";
 import { defineConfig } from "tsdown";
 
 export default defineConfig({
-  entry: { index: "src/index.ts" },
+  entry: { index: "src/index.ts", schema: "src/schema.ts" },
   outDir: "dist",
   platform: "neutral",
   format: "esm",
@@ -14,7 +14,7 @@ export default defineConfig({
   alias: { "@": resolve(import.meta.dirname, "src") },
   deps: {
     neverBundle: [
-      /^(?:react|react-dom|@tanstack\/react-query|@floating-ui\/react|react-error-boundary)(?:\/|$)/,
+      /^(?:react|react-dom|@tanstack\/react-query|@floating-ui\/react|react-error-boundary|zod)(?:\/|$)/,
     ],
   },
   css: {

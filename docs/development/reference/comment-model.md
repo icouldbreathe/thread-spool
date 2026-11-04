@@ -13,7 +13,11 @@ choices are [ADR-0002](../decisions/0002-comment-domain-and-content.md),
 
 ## Key source modules
 
-- [Core types](../../../packages/thread-spool/src/core/types/index.ts): model, draft, tree, collection and policy definitions.
+- [Core types](../../../packages/thread-spool/src/core/types/index.ts): public type export index.
+- [Models](../../../packages/thread-spool/src/core/models/): authoritative schemas and inferred canonical data types.
+- [Draft models](../../../packages/thread-spool/src/core/models/commentDraft.ts): creation/update input schemas and inferred types.
+- [Adapter contracts](../../../packages/thread-spool/src/core/adapter.ts): operation parameters and ordering.
+- [Policy calculations](../../../packages/thread-spool/src/core/policy.ts): affordances and host discussion-author identity.
 - [Public exports](../../../packages/thread-spool/src/index.ts): root type exports. Helper shapes shown below are structural definitions, not extra root exports; `CommentAuthorIdentity`, `CommentBodyRepresentation`, `CommentMimeType`, `CommentDraftAuthor` and `CommentAffordances` are internal types.
 - [Policy calculation](../../../packages/thread-spool/src/core/policy.ts): internal `getCommentAffordances`.
 - [Expiry hook](../../../packages/thread-spool/src/react/client/hooks/useCommentAffordances.ts): owner timer.
@@ -38,8 +42,9 @@ choices are [ADR-0002](../decisions/0002-comment-domain-and-content.md),
 - There is no moderator or supporter author-role concept. The only author
   distinction the UI renders is discussion author, determined by stable
   identity against a host-supplied `DiscussionAuthorIdentity`.
-- Ordinary read nodes contain canonical `CommentView` values. Deleted markers
-  carry structural identity and counts, without inventing ordinary comment fields.
+- Ordinary read nodes contain canonical `CommentView` values. A tombstone is the
+  structural placeholder left by a deleted comment. It carries identity, reply
+  counts and reply availability, without content, author or timestamps.
   Transport models remain adapter-owned.
 - Providers and MIME types use extensible string types so a host or server can
   introduce new values without a package release.
@@ -256,7 +261,8 @@ unusually long windows is not guaranteed.
 A missing viewer policy yields no affordances (`canEdit` and `canDelete` are
 false) while policy loads; a policy parameter is optional by design. The
 comment card derives its display handle from `CommentAuthorIdentity.id`, so
-adapters should supply a human-readable identity id.
+a provider whose stable identity is a public login can use that login as the
+readable handle. Other providers retain their stable backend ID.
 
 ## Host integration: discussion-author identity
 
@@ -324,9 +330,12 @@ is fetched and complete. Counts describe direct replies; after a read,
 continuations determine further pagination. Short or empty slices can still
 have a progressing continuation. Cached response values are treated immutably.
 
-`getRootComments` returns a numbered root page with one direct-reply preview
-level. Returned replies have their own collections unread. Defaults bound an
-initial result to ten roots and three previews per root (at most forty nodes).
+The standard adapter shape for `getRootComments` is a numbered root page with
+one direct-reply preview level; previewed replies have their own collections
+unread. With this shape, defaults bound an initial result to ten roots and three
+previews per root (at most forty nodes). Recursive schemas and rendering also
+accept supplied nested collections; they do not enforce preview depth or that
+initial node budget. Adapters remain responsible for bounded previews.
 Roots default to newest first and also support oldest first. Adapters must
 provide deterministic ties and deliberately support any additional sort modes.
 Root pages replace one another. With a known count, navigation calculates
@@ -361,8 +370,8 @@ depth limits reading and reply creation. Known excess availability produces a
 developer diagnostic and hides out-of-limit descendants/controls, without
 flattening relationships or fetching to audit depth.
 
-The backend chooses removal, rejection or a deleted marker with descendants.
-Markers have no Reply/Edit/Delete actions or fabricated body/author/timestamps.
+The backend chooses removal, rejection or a tombstone with descendants.
+Tombstones have no Reply/Edit/Delete actions or fabricated body/author/timestamps.
 Surviving ordinary descendants remain replyable under normal depth and backend
 rules. Authoritative removal unmounts that branch; cached-content retention does
 not keep confirmed removed comments on screen.
@@ -388,7 +397,10 @@ Posting confirmation does not depend on the new comment being visible. Replies
 also confirm success without traversing the oldest-first collection to locate
 the new reply. Highlighting applies only when the created comment is rendered.
 
-Explicit discussion refresh uses the same comment invalidation. A known unusable
+Error-boundary recovery directly refetches the discussion's comment/reply queries
+and the current session's viewer policy, including eligible inactive queries
+whose content observers are unmounted. Mutation success uses invalidation instead.
+See [render recovery](rendering.md#error-recovery). A known unusable
 continuation gets at most one automatic parent restart/resume per reveal action;
 repeated failure retains content and the target with ordinary branch retry.
 Other transient retries follow the [operation failure policy](integration.md#operation-failures).

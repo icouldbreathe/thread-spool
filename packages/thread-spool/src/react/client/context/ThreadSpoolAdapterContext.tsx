@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState, type ReactNode } from "react";
-import type { ThreadSpoolAdapter } from "@/core/types";
+import type { ThreadSpoolAdapter } from "@/core/adapter";
 
 const ThreadSpoolAdapterContext = createContext<ThreadSpoolAdapter | null>(null);
 
@@ -31,5 +31,3 @@ export function useThreadSpoolAdapter(): ThreadSpoolAdapter {
   }
   return adapter;
 }
-
-// Backwards-compatible aliases for transitional support

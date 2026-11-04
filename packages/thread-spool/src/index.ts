@@ -43,7 +43,10 @@ export type {
   ThreadSpoolComponents,
 } from "./react/ui/types";
 
-export { OperationError } from "./core/errors";
-export type { OperationErrorKind, OperationErrorOptions } from "./core/errors";
+export { ThreadSpoolError, isThreadSpoolErrorCode } from "./core/errors";
+export type { ThreadSpoolErrorCode, ThreadSpoolErrorOptions } from "./core/errors";
 
-export type { CommentNode, ReplySlice, RootCommentPage } from "./core/types/commentTree";
+export type { CommentNode, ReplySlice, RootCommentPage } from "./core/models/commentTree";
+
+export { normalizeThreadSpoolError } from "./transport/httpErrors";
+export type { NormalizeThreadSpoolErrorOptions } from "./transport/httpErrors";

@@ -1,4 +1,4 @@
-import { OperationError } from "@icouldbreathe/thread-spool";
+import { ThreadSpoolError } from "@icouldbreathe/thread-spool";
 import type {
   Comment,
   CommentAuthor,
@@ -154,7 +154,7 @@ export function createFixtureAdapter(controls: FixtureControls): ThreadSpoolAdap
 
     if (mutation && controls.failNextMutation) {
       controls.failNextMutation = false;
-      throw new OperationError("invalid-input", {
+      throw new ThreadSpoolError("invalid-input", {
         userMessage: "Fixture rejected this mutation. Please try again.",
       });
     }
@@ -215,7 +215,7 @@ export function createFixtureAdapter(controls: FixtureControls): ThreadSpoolAdap
           throw new Error("scope");
         offset = parsed[2];
       } catch (cause) {
-        throw new OperationError("invalid-continuation", { cause });
+        throw new ThreadSpoolError("invalid-continuation", { cause });
       }
     }
 
@@ -235,7 +235,7 @@ export function createFixtureAdapter(controls: FixtureControls): ThreadSpoolAdap
       const comment = comments.find((item) => item.id === id);
       if (comment) return { discussionId, comment };
     }
-    throw new OperationError("not-found");
+    throw new ThreadSpoolError("not-found");
   }
 
   return {
@@ -251,7 +251,7 @@ export function createFixtureAdapter(controls: FixtureControls): ThreadSpoolAdap
       await before(false, input.signal);
 
       if (input.sortBy !== "newest" && input.sortBy !== "oldest")
-        throw new OperationError("invalid-input");
+        throw new ThreadSpoolError("invalid-input");
 
       const roots = ordered(input.discussionId, null, input.sortBy === "oldest");
 
@@ -288,7 +288,7 @@ export function createFixtureAdapter(controls: FixtureControls): ThreadSpoolAdap
 
       if (input.continuation && controls.failNextContinuation) {
         controls.failNextContinuation = false;
-        throw new OperationError("invalid-continuation");
+        throw new ThreadSpoolError("invalid-continuation");
       }
 
       return slice(input);
@@ -302,7 +302,7 @@ export function createFixtureAdapter(controls: FixtureControls): ThreadSpoolAdap
         (!comments.some((item) => item.id === draft.parentId) ||
           deleted.get(discussionId)?.has(draft.parentId))
       )
-        throw new OperationError("invalid-input");
+        throw new ThreadSpoolError("invalid-input");
 
       const comment: Comment = {
         id: `fixture-created-${nextId++}`,
@@ -328,7 +328,7 @@ export function createFixtureAdapter(controls: FixtureControls): ThreadSpoolAdap
       await before(true, signal);
 
       const { discussionId, comment } = find(commentId);
-      if (deleted.get(discussionId)?.has(commentId)) throw new OperationError("not-found");
+      if (deleted.get(discussionId)?.has(commentId)) throw new ThreadSpoolError("not-found");
 
       comment.body = {
         source: structuredClone(draft.body.source),

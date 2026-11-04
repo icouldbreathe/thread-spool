@@ -1,7 +1,9 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
-import type { ThreadSpoolAdapter, ThreadSpoolConfig, ThreadSpoolViewer } from "@/core/types";
+import type { ThreadSpoolAdapter } from "@/core/adapter";
+import type { ThreadSpoolConfig } from "@/core/config";
+import type { ThreadSpoolViewer } from "@/core/session";
 import { ThreadSpoolAdapterProvider } from "./ThreadSpoolAdapterContext";
 import { SessionProvider } from "./SessionContext";
 import { QueryProvider } from "./QueryProvider";
@@ -41,7 +43,7 @@ export function ThreadSpoolProvider({
   }
 
   const resolvedConfig = useMemo<ResolvedThreadSpoolConfig>(() => {
-    const values = { allowAnonymous: true, ...THREAD_SPOOL_DEFAULTS, ...config };
+    const values = { ...THREAD_SPOOL_DEFAULTS, ...config };
     for (const key of Object.keys(
       THREAD_SPOOL_DEFAULTS,
     ) as (keyof typeof THREAD_SPOOL_DEFAULTS)[]) {

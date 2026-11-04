@@ -25,6 +25,13 @@ describes the output.
 
 ## Layer responsibilities
 
+Within core, `models/` owns canonical data schemas, including creation/update
+drafts, and their inferred types.
+Named modules such as `adapter.ts`, `config.ts` and `session.ts` own handwritten
+behavioral contracts. `policy.ts` owns affordance calculations and their contract;
+`types/index.ts` is the type-only export index. Runtime model validation is
+available through the optional schema entry and remains adapter-owned.
+
 Source paths below are relative to `packages/thread-spool/`.
 [ADR-0014](decisions/0014-host-integration-and-layering.md#decision) governs
 these responsibilities and dependency constraints.
@@ -34,10 +41,11 @@ these responsibilities and dependency constraints.
 | [src/core/](../../packages/thread-spool/src/core/) | Framework-neutral domain types, validation, defaults, policy and adapter/error contracts | React, DOM APIs or network transport logic |
 | [src/react/client/](../../packages/thread-spool/src/react/client/) | Adapter/session contexts, React Query hooks, root/reply collections, local reveal, mutations and policy refresh | UI components or host-specific integration |
 | [src/react/ui/](../../packages/thread-spool/src/react/ui/) | Components, forms, layout, accessibility and styles | Backend APIs, transport details or React Query internals; consumes client hooks/contexts |
+| [src/transport/](../../packages/thread-spool/src/transport/) | Shared HTTP failure defaults and error normalization | React UI or host-specific backend protocols |
 
 The existing library lint command enforces static import restrictions between
 these layers, including type imports and re-exports. Client code cannot import
-the `ThreadSpool` assembly; client, UI and fetch modules cannot import through
+the `ThreadSpool` assembly; client and UI modules cannot import through
 the package entry point. Core also rejects direct browser and transport globals.
 These checks cover the source's alias and relative path conventions, not full
 dependency resolution, dynamic imports, `require` calls, or aliased/`globalThis`
@@ -51,7 +59,7 @@ self-contained or surrounding ThreadSpoolProvider context.
 owns the root, heading, help and error boundary; query recovery lives in the
 [client reset hook](../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts).
 
-Core owns the public `OperationError` meanings and optional safe message contract.
+Core owns the public `ThreadSpoolError` meanings and optional safe message contract.
 Adapters interpret backend failures; client hooks own retries, mutation state and
 request diagnostics while forwarding original failures. UI owns standard wording,
 contextual fallbacks and placement through its private
@@ -83,7 +91,7 @@ Under [ADR-0014](decisions/0014-host-integration-and-layering.md#decision), the
 host owns runtime integration, authentication providers/tokens, routes,
 redirects and session lifecycle. The framework-neutral `ThreadSpoolAdapter`
 and session props form the seam. React layers contain no Supabase, Astro,
-Nano Stores, host configuration or fixed endpoint integration. Concrete backend configuration belongs to host integrations.
+Nano Stores, host configuration or fixed endpoint integration. Concrete backend configuration belongs to hosts.
 See [integration](reference/integration.md) for adapter and session behavior.
 
 ## Backend authority
@@ -129,7 +137,8 @@ bounded numbered roots with direct previews and explicit oldest-first parent
 reads. [Root queries](../../packages/thread-spool/src/react/client/hooks/useRootComments.ts)
 and [reply collections](../../packages/thread-spool/src/react/client/hooks/useReplies.ts)
 replace the old hook/batcher. The recursive thread renderer separates actual
-depth from capped indentation and renders deleted markers structurally.
+depth from capped indentation and renders tombstones structurally.
 
-The controlled consumer implements the contract. The legacy REST adapter is
-retired; concrete integrations belong to hosts.
+The controlled consumer implements the contract deterministically. The legacy
+REST adapter is retired; the library ships the interface, models and shared
+transport helper, with concrete integrations owned by hosts/examples.

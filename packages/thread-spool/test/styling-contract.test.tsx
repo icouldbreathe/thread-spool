@@ -36,6 +36,7 @@ function fakeAdapter(): ThreadSpoolAdapter {
     delete: vi.fn(),
   };
 }
+
 const classes = {
   root: "host-root",
   comment: "host-comment",
@@ -46,6 +47,7 @@ const classes = {
 function expectLocalReferences(root: HTMLElement) {
   const allIds = Array.from(document.querySelectorAll("[id]")).map((e) => e.id);
   expect(new Set(allIds).size).toBe(allIds.length);
+
   for (const element of root.querySelectorAll(
     "[aria-describedby], [aria-labelledby], label[for]",
   )) {
@@ -102,6 +104,7 @@ describe("presentation customization through the public entry", () => {
         onSignIn={onSignIn}
       />,
     );
+
     // Root and batched-reply loading are separate readiness stages; each keeps
     // its normal condition timeout under concurrent jsdom workers.
     await screen.findByText("Root comment");

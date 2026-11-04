@@ -4,7 +4,7 @@ import { CachedDiscussion } from "./helpers/cache";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ThreadSpool, ThreadSpoolProvider } from "@/index";
-import { OperationError } from "@/core/errors";
+import { ThreadSpoolError } from "@/core/errors";
 import type { ThreadSpoolAdapter } from "@/core/types";
 
 import { replyOne, rootComment } from "./fixtures/comments";
@@ -130,7 +130,7 @@ describe("ThreadSpool component", () => {
   });
 
   it("keeps request failures local even with internal throwOnError enabled", async () => {
-    const getRootComments = vi.fn().mockRejectedValue(new OperationError("unavailable"));
+    const getRootComments = vi.fn().mockRejectedValue(new ThreadSpoolError("unavailable"));
     const adapter = createFakeAdapter({ getRootComments });
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false, throwOnError: true } },
@@ -167,7 +167,14 @@ it.each([
   async (error) => {
     const report = vi.spyOn(console, "error").mockImplementation(() => {});
     const adapter = createFakeAdapter({ create: vi.fn().mockRejectedValue(error) });
-    render(<ThreadSpool adapter={adapter} sessionKey={null} discussionId="post-1" />);
+    render(
+      <ThreadSpool
+        adapter={adapter}
+        sessionKey={null}
+        discussionId="post-1"
+        config={{ allowAnonymous: true }}
+      />,
+    );
     const input = await screen.findByRole("textbox", { name: "Comment text" });
     fireEvent.change(input, { target: { value: "Unsaved comment" } });
     fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: "Guest" } });
@@ -186,7 +193,7 @@ it("displays a failed delete beside its comment", async () => {
     getViewerCommentPolicy: vi
       .fn()
       .mockResolvedValue({ identity: null, canModerate: true, editWindowSeconds: 300 }),
-    delete: vi.fn().mockRejectedValue(new OperationError("forbidden")),
+    delete: vi.fn().mockRejectedValue(new ThreadSpoolError("forbidden")),
   });
   render(<ThreadSpool adapter={adapter} sessionKey={null} discussionId="post-1" />);
   fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
@@ -239,7 +246,14 @@ it("retains the discussion when viewer policy fails under internal boundary defa
 describe("bounded interaction fixes", () => {
   it("keeps a posted inline reply disabled until its success state closes", async () => {
     const adapter = createFakeAdapter({ create: vi.fn().mockResolvedValue(replyOne) });
-    render(<ThreadSpool adapter={adapter} discussionId="post-1" sessionKey={null} />);
+    render(
+      <ThreadSpool
+        adapter={adapter}
+        discussionId="post-1"
+        sessionKey={null}
+        config={{ allowAnonymous: true }}
+      />,
+    );
     await screen.findByText("Root comment");
     fireEvent.click(screen.getByRole("button", { name: "Reply" }));
     const form = within(await screen.findByRole("form", { name: "Reply form" }));
@@ -297,17 +311,12 @@ describe("bounded interaction fixes", () => {
         },
       };
       const adapter = createFakeAdapter({
-        getRootComments: vi
-          .fn()
-          .mockImplementation(({ page }) =>
-            Promise.resolve(
-              rootResult(
-                page === 1 ? [{ ...rootComment, directReplyCount: 0 }] : deleted ? [] : [last],
-                1,
-                (deleted ? 1 : lastPage) * 10,
-              ),
-            ),
-          ),
+        getRootComments: vi.fn().mockImplementation(({ page }) => {
+          const total = (deleted ? 1 : lastPage) * 10;
+          if (page === 1)
+            return Promise.resolve(rootResult([{ ...rootComment, directReplyCount: 0 }], 1, total));
+          return Promise.resolve(rootResult(deleted ? [] : [last], 1, total));
+        }),
         getViewerCommentPolicy: vi
           .fn()
           .mockResolvedValue({ identity: null, canModerate: true, editWindowSeconds: 3600 }),
@@ -375,7 +384,14 @@ it.each([
 
 it("successful inline reply preserves unfinished main input", async () => {
   const adapter = createFakeAdapter({ create: vi.fn().mockResolvedValue(replyOne) });
-  render(<ThreadSpool adapter={adapter} discussionId="post-1" sessionKey={null} />);
+  render(
+    <ThreadSpool
+      adapter={adapter}
+      discussionId="post-1"
+      sessionKey={null}
+      config={{ allowAnonymous: true }}
+    />,
+  );
   const main = within(await screen.findByRole("form", { name: "Comment form" }));
   fireEvent.change(main.getByRole("textbox", { name: "Comment text" }), {
     target: { value: "Main work in progress" },

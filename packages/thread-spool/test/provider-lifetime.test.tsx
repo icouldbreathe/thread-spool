@@ -47,6 +47,7 @@ describe("provider cache lifetime", () => {
   it("isolates identical discussion and session keys across providers and ignores a host cache", async () => {
     const hostClient = new QueryClient({ defaultOptions: { queries: { enabled: false } } });
     hostClient.setQueryData(["comments", "same", "newest", 1, 10], rootResult([rootComment], 1));
+
     const { container } = render(
       <QueryClientProvider client={hostClient}>
         <ThreadSpool adapter={adapter("Backend A", true)} discussionId="same" />
@@ -55,9 +56,11 @@ describe("provider cache lifetime", () => {
         </ThreadSpoolProvider>
       </QueryClientProvider>,
     );
+
     await screen.findByText("Backend A");
     await screen.findByText("Backend B");
     const sections = container.querySelectorAll("section");
+
     expect(await within(sections[0]).findByRole("button", { name: "Edit" })).toBeInTheDocument();
     expect(within(sections[1]).queryByRole("button", { name: "Edit" })).toBeNull();
     expect(screen.queryByText("Root comment")).toBeNull();

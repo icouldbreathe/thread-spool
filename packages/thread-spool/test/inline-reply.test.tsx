@@ -21,7 +21,7 @@ it.each(["unmount", "cancel"])("cancels delayed success handling after %s", asyn
   };
   const onSuccess = vi.fn();
   const { unmount } = render(
-    <ThreadSpoolProvider adapter={adapter} sessionKey={null}>
+    <ThreadSpoolProvider adapter={adapter} sessionKey={null} config={{ allowAnonymous: true }}>
       <CommentActionProvider
         value={{
           discussionId: "post-1",
@@ -65,7 +65,7 @@ it("finishes the success state when a hidden reply form becomes visible again", 
   const onSuccess = vi.fn();
   const form = (mode: "visible" | "hidden") => (
     <Activity mode={mode}>
-      <ThreadSpoolProvider adapter={adapter} sessionKey={null}>
+      <ThreadSpoolProvider adapter={adapter} sessionKey={null} config={{ allowAnonymous: true }}>
         <CommentActionProvider
           value={{
             discussionId: "post-1",

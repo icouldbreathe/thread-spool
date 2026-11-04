@@ -8,7 +8,7 @@ import { useThreadSpoolSession } from "../../client/context/SessionContext";
 import { CommentFormProvider } from "../../client/context/CommentFormContext";
 import { CommentFormInput } from "./CommentFormInput";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolContext";
-import type { CommentCreateDraft } from "@/core/types";
+import type { CommentCreateDraft } from "@/core/models/commentDraft";
 import { usePresentation } from "../context/PresentationContext";
 import { DefaultSignInPrompt } from "./DefaultSignInPrompt";
 

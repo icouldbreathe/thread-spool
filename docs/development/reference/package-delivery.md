@@ -22,7 +22,8 @@ for SSR usage, and [styling](styling.md) for the stylesheet API. The rationale i
 
 One published package, `@icouldbreathe/thread-spool`, exposes a root with `types`
 pointing to `dist/index.d.ts` and an ESM `import` condition pointing to
-`dist/index.js`. `./style.css` points to `dist/style.css`. The manifest includes
+`dist/index.js`. The optional `./schema` entry points to `dist/schema.js` and
+`dist/schema.d.ts`; `./style.css` points to `dist/style.css`. The manifest includes
 `dist` and marks CSS as side-effectful. There is no require condition, CJS, UMD,
 AMD or browser-global artifact.
 
@@ -34,6 +35,11 @@ installed archive checks verify export targets rather than depending on source
 aliases or repository files. The SSR entry needs no browser globals or CSS loader.
 
 ## Dependencies
+
+Canonical model declarations are inferred from Zod schemas and can reference Zod
+types in generated declarations. Model imports used only as types are erased;
+the root UI JavaScript entry does not import Zod. Runtime validators remain in
+the separate `./schema` entry.
 
 React and React DOM are external peers (`>=19.2`), including runtime subpaths
 such as `react/jsx-runtime` and `react/jsx-dev-runtime`. Effect-owned form
@@ -52,9 +58,15 @@ Devtools interface or a single TanStack installation in other hosts. Devtools ar
 consumer output and published library source. The consumer uses built public exports;
 there is no separate playground or app that imports private source.
 
+Zod is an ordinary dependency used by the optional schema entry and externalized
+from its ESM output. The default UI entry does not import the schema implementation
+or Zod. Installing the package still installs Zod; importing the UI does not load
+it. Schemas are framework-neutral and share the existing public result types.
+
 ## Verification
 
-`pnpm check` covers source behaviour, strict public declarations under bundler
+`pnpm check` first verifies formatting with `prettier --check`, then covers
+source behaviour, strict public declarations under bundler
 and NodeNext resolution (`skipLibCheck: false`), skeleton SSR and hydration, the fixture
 adapter, and production browser interactions, themes and reduced motion.
 `pnpm check:package` uses the actual pnpm archive with publint and attw to check

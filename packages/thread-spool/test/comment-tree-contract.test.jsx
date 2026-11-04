@@ -4,6 +4,7 @@ import { createFixtureAdapter } from "../../../apps/consumer/src/adapter";
 import { ThreadSpoolProvider } from "@/react/client/context/ThreadSpoolContext";
 
 vi.mock("@icouldbreathe/thread-spool", () => import("@/core/errors"));
+
 const controls = () => ({
   delayMs: 0,
   failNextMutation: false,
@@ -11,7 +12,9 @@ const controls = () => ({
   signedIn: true,
   empty: false,
 });
+
 const params = { discussionId: "fixture", sortBy: "newest", page: 1, limit: 10, previewLimit: 3 };
+
 const id = (node) => (node.kind === "comment" ? node.view.comment.id : node.id);
 
 it("bounds roots/previews, counts only roots and keeps every preview child's collection unread", async () => {
@@ -58,14 +61,14 @@ it("reaches every reply with opaque repeated scoped tokens and changing logical 
   expect(ids).toEqual(Array.from({ length: 45 }, (_, i) => `fixture-reply-${i + 1}`));
   await expect(
     adapter.getReplies({ ...input, parentId: "other", continuation: start.continuation }),
-  ).rejects.toMatchObject({ kind: "invalid-continuation" });
+  ).rejects.toMatchObject({ code: "invalid-continuation" });
   await expect(
     adapter.getReplies({ ...input, discussionId: "other", continuation: start.continuation }),
-  ).rejects.toMatchObject({ kind: "invalid-continuation" });
+  ).rejects.toMatchObject({ code: "invalid-continuation" });
   expect(await adapter.getReplies(input)).toEqual(start);
 });
 
-it("supports unknown totals, empty completion, detached snapshots, deletion markers and isolated discussions", async () => {
+it("supports unknown totals, empty completion, detached snapshots, tombstones and isolated discussions", async () => {
   const state = controls();
   state.omitRootCount = true;
   const adapter = createFixtureAdapter(state);
@@ -81,8 +84,8 @@ it("supports unknown totals, empty completion, detached snapshots, deletion mark
   if (first.kind !== "comment") throw new Error("Expected comment");
   expect(first.view.comment.body.source.value).not.toBe("changed");
   await adapter.delete({ commentId: "fixture-root-1" });
-  const deleted = (await adapter.getRootComments(params)).items[0];
-  expect(deleted.kind).toBe("tombstone");
+  const tombstone = (await adapter.getRootComments(params)).items[0];
+  expect(tombstone.kind).toBe("tombstone");
   await expect(
     adapter.create({
       discussionId: "fixture",
@@ -147,6 +150,7 @@ describe("provider read/depth configuration", () => {
       "maxReplyDepth",
     ].flatMap((key) => [-1, 0.5, NaN, Infinity].map((value) => [key, value])),
   ];
+
   it.each(cases)("rejects invalid %s=%s", (key, value) => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(() =>
@@ -160,6 +164,7 @@ describe("provider read/depth configuration", () => {
     ).toThrow();
     spy.mockRestore();
   });
+
   it("accepts zero previews/indentation/depth and unlimited structural depth", () => {
     for (const maxReplyDepth of [0, null])
       expect(() =>

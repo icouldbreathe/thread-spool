@@ -40,6 +40,29 @@ function createWrapper(
 }
 
 describe("useCommentInput", () => {
+  it.each([
+    { config: undefined, allowed: false },
+    { config: {}, allowed: false },
+    { config: { allowAnonymous: true }, allowed: true },
+    { config: { allowAnonymous: false }, allowed: false },
+  ])("requires explicit guest opt-in with config $config", ({ config, allowed }) => {
+    const adapter = createFakeAdapter();
+    const { result } = renderHook(
+      () => useCommentInput({ initialInput: "Hello", initialDisplayName: "Guest" }),
+      {
+        wrapper: ({ children }) => (
+          <ThreadSpoolProvider adapter={adapter} sessionKey={null} config={config}>
+            {children}
+          </ThreadSpoolProvider>
+        ),
+      },
+    );
+    act(() => {
+      expect(result.current.validateAll()).toBe(allowed);
+    });
+    expect(result.current.errorMsg).toBe(allowed ? null : "You must sign in to post a comment");
+  });
+
   it("accepts a guest comment with content and a display name", () => {
     const { result } = renderHook(() => useCommentInput(), {
       wrapper: createWrapper(),
@@ -90,6 +113,7 @@ describe("useCommentInput", () => {
     const { result, rerender, unmount } = renderHook(() => useCommentInput(options), { wrapper });
     expect(result.current.input).toBe("Original source");
     expect(result.current.displayName).toBe("Original author");
+
     act(() => {
       result.current.setInput("Changed source");
       result.current.setDisplayName("Changed author");
@@ -97,6 +121,7 @@ describe("useCommentInput", () => {
     rerender();
     expect(result.current.input).toBe("Changed source");
     expect(result.current.displayName).toBe("Changed author");
+
     unmount();
     const fresh = renderHook(() => useCommentInput(options), { wrapper });
     expect(fresh.result.current.input).toBe("Original source");
@@ -114,6 +139,7 @@ describe("useCommentInput", () => {
         () => useCommentInput({ initialInput: input, initialDisplayName: name }),
         { wrapper: createWrapper() },
       );
+
       act(() => {
         expect(result.current.validateAll()).toBe(valid);
       });
@@ -124,6 +150,7 @@ describe("useCommentInput", () => {
     const { result } = renderHook(() => useCommentInput({ initialInput: "Edited source" }), {
       wrapper: createWrapper(),
     });
+
     act(() => {
       expect(result.current.validateContent()).toBe(true);
     });
@@ -134,6 +161,7 @@ describe("useCommentInput", () => {
     const { result } = renderHook(() => useCommentInput({ initialInput: "Hello" }), {
       wrapper: createWrapper(null, { allowAnonymous: false }),
     });
+
     act(() => {
       expect(result.current.validateAll()).toBe(false);
     });

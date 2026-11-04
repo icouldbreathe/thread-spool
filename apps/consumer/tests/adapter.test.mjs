@@ -76,7 +76,7 @@ test("fixture consumes one-shot failures and tracks viewer and empty controls", 
   state.failNextMutation = true;
   await assert.rejects(
     adapter.delete({ commentId: "fixture-root-1" }),
-    (error) => error.kind === "invalid-input" && error.userMessage.startsWith("Fixture rejected"),
+    (error) => error.code === "invalid-input" && error.userMessage.startsWith("Fixture rejected"),
   );
   state.failNextRead = true;
   await assert.rejects(adapter.getRootComments(list), /Fixture read failed/);

@@ -12,9 +12,11 @@ records the host boundary.
 
 ## Key source modules
 
-- [Adapter types](../../../packages/thread-spool/src/core/types/adapter.ts): `ThreadSpoolAdapter` and input types.
+- [Adapter types](../../../packages/thread-spool/src/core/adapter.ts): `ThreadSpoolAdapter` and input types.
+- [Operation-error normalizer](../../../packages/thread-spool/src/transport/httpErrors.ts): shared status defaults and diagnostic cause preservation.
+- [Response schemas](../../../packages/thread-spool/src/schema.ts): optional runtime validation of canonical results.
 - [Provider](../../../packages/thread-spool/src/react/client/context/ThreadSpoolContext.tsx), [query provider](../../../packages/thread-spool/src/react/client/context/QueryProvider.tsx) and [ThreadSpool](../../../packages/thread-spool/src/react/ThreadSpool.tsx): props and provider selection.
-- [Config](../../../packages/thread-spool/src/core/types/config.ts), [defaults](../../../packages/thread-spool/src/core/defaults.ts) and [viewer](../../../packages/thread-spool/src/core/types/session.ts): config and session UI.
+- [Config](../../../packages/thread-spool/src/core/config.ts), [defaults](../../../packages/thread-spool/src/core/defaults.ts) and [viewer](../../../packages/thread-spool/src/core/session.ts): config and session UI.
 - [Session context](../../../packages/thread-spool/src/react/client/context/SessionContext.tsx) and [policy query](../../../packages/thread-spool/src/react/client/hooks/useViewerCommentPolicy.ts): session-key scoping.
 - [Form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx), [form input](../../../packages/thread-spool/src/react/ui/forms/CommentFormInput.tsx) and [input hook](../../../packages/thread-spool/src/react/client/hooks/useCommentInput.ts): authentication UI and validation.
 - [Errors](../../../packages/thread-spool/src/core/errors.ts) and [exports](../../../packages/thread-spool/src/index.ts): public failure contract and export surface.
@@ -52,12 +54,50 @@ cannot become intentional empty results. Forward abort signals where supported.
 One logical read does not imply one transport/database operation. Writes retain
 their canonical inputs/results and backend authority.
 
+## Runtime response validation
+
+Canonical data models are defined by schemas in `core/models/`; model types are
+inferred using `z.output`. Optional schema fields permit omission or explicit
+`undefined`, reflected in inferred types even with `exactOptionalPropertyTypes`.
+Creation/update drafts and their author variants are also schema-defined models.
+Adapter interfaces, operation parameter objects and configuration remain
+handwritten contracts in named core modules. Internal
+consumers use type-only model imports. The type export index aggregates both
+groups without loading the schema implementation into the UI runtime.
+
+Adapters can import optional result validators from
+`@icouldbreathe/thread-spool/schema`: `commentViewSchema`, `commentNodeSchema`,
+`replySliceSchema`, `rootCommentPageSchema` and `viewerCommentPolicySchema`.
+Calling `.parse(unknownResponse)` returns the corresponding public type or throws
+on malformed data; `.safeParse(...)` exposes a validation result instead.
+
+The Zod schemas validate nonempty strings, parseable timestamps, nonnegative safe
+integer counts, positive page numbers and the required discriminated shapes.
+They strip unknown object fields, preserve optional root totals and distinguish
+unread (`null`) replies from fetched empty slices. They do not enforce backend
+permissions, content-length policy, cursor progression or pagination completeness.
+
+The tree schemas are recursive and impose no fixed nesting-depth policy.
+Adapters construct preview size and nesting according to the
+[bounded-preview contract](comment-model.md#bounded-collections-and-navigation);
+the schemas do not enforce that response budget. `maxReplyDepth`
+controls presentation independently of response validation.
+
+```ts
+import { rootCommentPageSchema } from "@icouldbreathe/thread-spool/schema";
+
+const page = rootCommentPageSchema.parse(await readBackendPage());
+```
+
 ## Operation failures
 
-Core exports `OperationError`, `OperationErrorKind` and `OperationErrorOptions`.
+Core exports `ThreadSpoolError`, `ThreadSpoolErrorCode`, `ThreadSpoolErrorOptions` and
+`isThreadSpoolErrorCode`. The guard narrows unknown values to the recognized shared
+failure meanings; it does not translate backend codes or establish that a message
+is safe to display.
 Adapters map recognized backend failures to these framework-neutral meanings:
 
-| Kind | Meaning |
+| Code | Meaning |
 | --- | --- |
 | `unauthenticated` | Sign-in is required. |
 | `forbidden` | The current viewer lacks permission. |
@@ -68,9 +108,9 @@ Adapters map recognized backend failures to these framework-neutral meanings:
 | `invalid-continuation` | The adapter knows that a reply position cannot be used; branch recovery restarts once. |
 
 ```ts
-import { OperationError } from "@icouldbreathe/thread-spool";
+import { ThreadSpoolError } from "@icouldbreathe/thread-spool";
 
-throw new OperationError("invalid-input", {
+throw new ThreadSpoolError("invalid-input", {
   userMessage: "Comments cannot exceed 500 characters.",
   cause: backendError,
 });
@@ -79,15 +119,40 @@ throw new OperationError("invalid-input", {
 `userMessage` is optional, safe display text. Hosts may translate it in their
 adapter using the active language; it is a string snapshot, not a reactive
 translation callback. Without an override, UI owns standard wording for each
-kind. Unknown errors receive the display site's generic fallback; raw messages
+code. Unknown errors receive the display site's generic fallback; raw messages
 and causes are never displayed. Original failures are logged to the console by
 client handlers and the render boundary. Internal code can use the same meanings;
 unexpected failures remain ordinary errors.
 
+`normalizeThreadSpoolError(cause, { code?, status?, userMessage? })` is an optional
+shared adapter helper. It preserves an existing `ThreadSpoolError` unchanged;
+otherwise an explicit recognized code takes precedence over HTTP defaults.
+Statuses 400/422 map to `invalid-input`, 401 to `unauthenticated`, 403 to
+`forbidden`, 404 to `not-found`, 429 to `rate-limited`, and 500–599 to
+`unavailable`. An adapter can explicitly pass status zero when no response was
+received. The helper does not infer connectivity failures from `TypeError` or
+inspect backend payloads.
+
+For unrecognized failures, an existing `Error` is returned unchanged; other
+causes are wrapped in an ordinary `Error`. Newly created errors preserve the
+original cause. Display text is used only when explicitly supplied through
+`userMessage`; a raw cause's `message` or `code` fields are never interpreted.
+Response decoding and signal checks stay in the transport, including a check
+after asynchronous error-body parsing so cancellation preserves its reason.
+
+```ts
+import { normalizeThreadSpoolError } from "@icouldbreathe/thread-spool";
+
+throw normalizeThreadSpoolError(backendError, {
+  code: classifyBackendFailure(backendError),
+  status: response.status,
+});
+```
+
 Backend-specific distinctions stay adapter-owned: a character-limit rejection
 can map to `invalid-input` with precise text, and known temporary database
 unavailability can map to `unavailable`. Preserve the original failure in `cause`;
-do not parse it in UI or create a shared kind for every backend code. Unexpected
+do not parse it in UI or create a shared error code for every backend distinction. Unexpected
 database/integration bugs remain unknown errors.
 
 Pass query signals through to the underlying transport; TanStack owns requested
@@ -138,9 +203,9 @@ Comment query keys remain viewer-independent. See
 `onSignIn` is a generic UI callback. OAuth, OTP, redirects, session types, and
 tokens remain host or adapter concerns.
 
-`allowAnonymous` remains a required `ThreadSpoolConfig` UI decision. The
-backend remains authoritative for every submission and may reject an otherwise
-visible guest form.
+`allowAnonymous` is an optional `ThreadSpoolConfig` UI setting that defaults to
+`false`. Hosts explicitly enable guest submission. The backend remains
+authoritative for every submission and may reject an otherwise visible guest form.
 
 Root query identity includes discussion, sort, page, root limit and preview limit.
 Reply identity includes discussion, parent and fetch size; reveal increment is
@@ -156,6 +221,31 @@ A started write retains its original operation scope through completion. It may
 refresh that original discussion's shared data, but cannot apply UI effects to
 a replacement section or invalidate a new backend provider. See
 [discussion identity and pending operations](rendering.md#discussion-identity).
+
+## Public context access
+
+The package exports context helpers for host components rendered beneath a
+`ThreadSpoolProvider`:
+
+| Export | Contract |
+| --- | --- |
+| `useThreadSpoolConfig()` | Returns `Required<ThreadSpoolConfig>` with defaults resolved. |
+| `useThreadSpoolAdapter()` | Returns the provider's exact `ThreadSpoolAdapter` instance. |
+| `useThreadSpoolSession()` | Returns the current `ThreadSpoolSession`. |
+
+`ThreadSpoolSession` contains `sessionKey: string | null`,
+`viewer: ThreadSpoolViewer | null`, and optional `onSignIn`/`onSignOut` callbacks
+returning `void` or `Promise<void>`. These hooks throw when their required context
+is absent. They expose configuration, adapter and session values, without
+exposing the internal query client or viewer-policy query.
+
+`ThreadSpoolAdapterProvider` is also exported as a lower-level composition
+primitive with required `adapter: ThreadSpoolAdapter` and `children: ReactNode`
+props. It supplies only the adapter context and requires the same adapter
+instance throughout its mounted lifetime; replace its React key to change it.
+It does not establish configuration, session or query-cache context, so it is
+not a substitute for `ThreadSpoolProvider` when rendering a discussion. Use the
+[provider modes](#provider-modes) for complete integration.
 
 ## Authentication
 
@@ -181,7 +271,7 @@ Provider configuration supplies package behavior independently of host config:
 
 ```ts
 export interface ThreadSpoolConfig {
-  allowAnonymous: boolean;
+  allowAnonymous?: boolean;
   /** MIME type submitted with drafts. Defaults to "text/markdown". */
   inputMimeType?: CommentMimeType;
   commentsPerPage?: number;
@@ -207,7 +297,7 @@ using plain-text backends should set it to `"text/plain"`.
 
 | Field | Default |
 | --- | --- |
-| `allowAnonymous` | `true` when config is omitted; required when supplying `ThreadSpoolConfig` |
+| `allowAnonymous` | `false` (guest submission requires explicit opt-in) |
 | `commentsPerPage` | `10` |
 | `replyPreviewSize` | `3` |
 | `replyFetchSize` | `15` |
@@ -288,12 +378,12 @@ and comments load in the browser.
 
 Host adapters implement the current bounded root/reply contract. The controlled
 [consumer adapter](../../../apps/consumer/src/adapter.ts) exercises numbered roots,
-optional totals, direct previews, nested replies, deleted markers, detached
+optional totals, direct previews, nested replies, tombstones, detached
 snapshots, scoped offset continuations and explicit failures/cancellation.
 Its mutable in-memory collection uses timestamp order with an ID tie-breaker;
 concurrent insertions/deletions can shift offset positions. Tokens have no expiry
 unless the fixture deliberately reports an unusable continuation. It makes no
 snapshot-isolation guarantee.
 
-The legacy REST adapter is retired. Concrete integrations implement the public
-adapter interface and belong to hosts.
+The library ships no concrete backend adapter. The legacy REST implementation
+has been retired. Hosts implement `ThreadSpoolAdapter`.

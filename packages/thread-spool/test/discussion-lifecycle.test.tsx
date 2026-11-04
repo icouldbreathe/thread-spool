@@ -7,6 +7,7 @@ import { deferred, lifecycleAdapter } from "./helpers/lifecycle";
 import { rootComment } from "./fixtures/comments";
 
 const modes = ["self-contained", "surrounding"] as const;
+
 afterEach(() => vi.useRealTimers());
 
 function setup(mode: (typeof modes)[number], replies = 0) {

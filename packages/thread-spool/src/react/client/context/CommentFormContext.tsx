@@ -2,9 +2,10 @@
 import { createContext, useContext } from "react";
 import type { useCommentInput } from "../hooks/useCommentInput";
 import type { useSubmitComment } from "../hooks/useSubmitComment";
-import type { ThreadSpoolViewer } from "@/core/types";
+import type { ThreadSpoolViewer } from "@/core/session";
 
 type UseCommentInputReturn = ReturnType<typeof useCommentInput>;
+
 type UseSubmitCommentReturn = ReturnType<typeof useSubmitComment>;
 
 interface CommentFormContextProps extends UseCommentInputReturn, UseSubmitCommentReturn {

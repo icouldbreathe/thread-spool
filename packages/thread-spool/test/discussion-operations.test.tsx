@@ -10,6 +10,7 @@ import { rootComment, replyOne } from "./fixtures/comments";
 
 const kinds = ["root", "reply", "edit", "delete"] as const;
 type Kind = (typeof kinds)[number];
+
 afterEach(() => vi.useRealTimers());
 
 async function start(ui: ReturnType<typeof within>, kind: Kind) {
@@ -17,26 +18,23 @@ async function start(ui: ReturnType<typeof within>, kind: Kind) {
     fireEvent.click(await ui.findByRole("button", { name: "Delete" }));
     return;
   }
+
+  const labels = {
+    root: { form: "Comment form", textbox: "Comment text", submit: "Post" },
+    reply: { form: "Reply form", textbox: "Reply", submit: "Reply" },
+    edit: { form: "Edit form", textbox: "Edit your comment:", submit: "Save" },
+  }[kind];
+
   if (kind !== "root")
     fireEvent.click(await ui.findByRole("button", { name: kind === "edit" ? "Edit" : "Reply" }));
-  const form = within(
-    await ui.findByRole("form", {
-      name: kind === "root" ? "Comment form" : kind === "reply" ? "Reply form" : "Edit form",
-    }),
-  );
-  fireEvent.change(
-    await form.findByRole("textbox", {
-      name: kind === "root" ? "Comment text" : kind === "reply" ? "Reply" : "Edit your comment:",
-    }),
-    { target: { value: "Original input" } },
-  );
+
+  const form = within(await ui.findByRole("form", { name: labels.form }));
+  fireEvent.change(await form.findByRole("textbox", { name: labels.textbox }), {
+    target: { value: "Original input" },
+  });
   if (kind !== "edit")
     fireEvent.change(form.getByRole("textbox", { name: "Name" }), { target: { value: "Guest" } });
-  fireEvent.submit(
-    form
-      .getByRole("button", { name: kind === "root" ? "Post" : kind === "reply" ? "Reply" : "Save" })
-      .closest("form")!,
-  );
+  fireEvent.submit(form.getByRole("button", { name: labels.submit }).closest("form")!);
 }
 
 function pendingBackend() {
@@ -53,7 +51,9 @@ function pendingBackend() {
 }
 
 function writeMethod(adapter: ThreadSpoolAdapter, kind: Kind) {
-  return kind === "edit" ? adapter.update : kind === "delete" ? adapter.delete : adapter.create;
+  if (kind === "edit") return adapter.update;
+  if (kind === "delete") return adapter.delete;
+  return adapter.create;
 }
 
 // remount-A characterizes fresh-instance isolation; B/return-A exercise the in-place identity change.
@@ -62,12 +62,14 @@ describe.each(kinds)("deferred %s ownership", (kind) => {
     "keeps replacement %s interaction independent on success",
     async (replacement) => {
       const { adapter, pending } = pendingBackend();
+
       const view = (id: string, key = "original") => (
-        <ThreadSpoolProvider adapter={adapter} sessionKey={null}>
+        <ThreadSpoolProvider adapter={adapter} sessionKey={null} config={{ allowAnonymous: true }}>
           <ThreadSpool key={key} discussionId={id} />
           <ThreadSpool key="observer" discussionId="A" />
         </ThreadSpoolProvider>
       );
+
       const { container, rerender } = render(view("A"));
       await start(within(container.querySelectorAll("section")[0]), kind);
       await waitFor(() => expect(writeMethod(adapter, kind)).toHaveBeenCalledOnce());
@@ -76,6 +78,7 @@ describe.each(kinds)("deferred %s ownership", (kind) => {
       rerender(view(id, replacement === "remount-A" ? "replacement" : "original"));
       const section = container.querySelectorAll("section")[0];
       const ui = within(section);
+
       fireEvent.click(await ui.findByRole("button", { name: "Oldest" }));
       await ui.findByText(`${id} oldest 1`);
       fireEvent.change(ui.getByRole("textbox", { name: "Comment text" }), {
@@ -99,6 +102,7 @@ describe.each(kinds)("deferred %s ownership", (kind) => {
             .mock.calls.filter(([input]) => input.discussionId === "A").length,
         ).toBeGreaterThan(1),
       );
+
       expect(ui.getByRole("textbox", { name: "Comment text" })).toHaveValue("Replacement input");
       expect(reply.getByRole("textbox", { name: "Reply" })).toHaveValue("Replacement reply");
       expect(ui.getByRole("button", { name: "Oldest" })).toHaveAttribute("aria-pressed", "true");
@@ -118,7 +122,9 @@ describe.each(kinds)("deferred %s ownership", (kind) => {
     const report = vi.spyOn(console, "error").mockImplementation(() => {});
     const { adapter, pending } = pendingBackend();
     const failure = new Error("old write failure");
-    const view = (id: string) => <ThreadSpool adapter={adapter} discussionId={id} />;
+    const view = (id: string) => (
+      <ThreadSpool adapter={adapter} discussionId={id} config={{ allowAnonymous: true }} />
+    );
     try {
       const { rerender, container } = render(view("A"));
       await start(within(container.querySelector("section")!), kind);
@@ -143,7 +149,7 @@ it.each(["root", "reply", "edit"] as const)(
   async (kind) => {
     const { adapter, pending } = pendingBackend();
     const view = (mode: "visible" | "hidden") => (
-      <ThreadSpoolProvider adapter={adapter} sessionKey={null}>
+      <ThreadSpoolProvider adapter={adapter} sessionKey={null} config={{ allowAnonymous: true }}>
         <Activity mode={mode}>
           <ThreadSpool discussionId="A" />
         </Activity>
@@ -184,7 +190,7 @@ it.each(["root", "reply", "edit"] as const)(
     const report = vi.spyOn(console, "error").mockImplementation(() => {});
     const { adapter, pending } = pendingBackend();
     const view = (mode: "visible" | "hidden") => (
-      <ThreadSpoolProvider adapter={adapter} sessionKey={null}>
+      <ThreadSpoolProvider adapter={adapter} sessionKey={null} config={{ allowAnonymous: true }}>
         <Activity mode={mode}>
           <ThreadSpool discussionId="A" />
         </Activity>
@@ -201,14 +207,13 @@ it.each(["root", "reply", "edit"] as const)(
       rerender(view("visible"));
       const form = within(
         await screen.findByRole("form", {
-          name: kind === "root" ? "Comment form" : kind === "reply" ? "Reply form" : "Edit form",
+          name: { root: "Comment form", reply: "Reply form", edit: "Edit form" }[kind],
         }),
       );
       expect(await form.findByRole("alert")).toBeInTheDocument();
       expect(
         form.getByRole("textbox", {
-          name:
-            kind === "root" ? "Comment text" : kind === "reply" ? "Reply" : "Edit your comment:",
+          name: { root: "Comment text", reply: "Reply", edit: "Edit your comment:" }[kind],
         }),
       ).toHaveValue("Original input");
       expect(writeMethod(adapter, kind)).toHaveBeenCalledOnce();
@@ -229,7 +234,7 @@ it("keeps UI effects obsolete when replacement happens during invalidation", asy
       refreshing && input.discussionId === "A" ? refresh.promise : originalList(input),
     );
   const view = (id: string) => (
-    <ThreadSpoolProvider adapter={adapter} sessionKey={null}>
+    <ThreadSpoolProvider adapter={adapter} sessionKey={null} config={{ allowAnonymous: true }}>
       <ThreadSpool key="moving" discussionId={id} />
       <ThreadSpool key="observer" discussionId="A" />
     </ThreadSpoolProvider>
@@ -263,7 +268,12 @@ it("preserves provider-remount isolation for a completed write", async () => {
   const { adapter: original, pending } = pendingBackend();
   const replacement = lifecycleAdapter();
   const view = (adapter: ThreadSpoolAdapter, key: string) => (
-    <ThreadSpoolProvider key={key} adapter={adapter} sessionKey={null}>
+    <ThreadSpoolProvider
+      key={key}
+      adapter={adapter}
+      sessionKey={null}
+      config={{ allowAnonymous: true }}
+    >
       <ThreadSpool discussionId="A" />
     </ThreadSpoolProvider>
   );
@@ -312,7 +322,9 @@ it("does not postpone edit completion when the discussion rerenders", async () =
 
 it("highlights a posted comment until its dwell ends and restarts that lifetime on a second post", async () => {
   const adapter = lifecycleAdapter({}, 0);
-  const { container } = render(<ThreadSpool adapter={adapter} discussionId="A" />);
+  const { container } = render(
+    <ThreadSpool adapter={adapter} discussionId="A" config={{ allowAnonymous: true }} />,
+  );
   await screen.findByText("A newest 1");
   vi.useFakeTimers();
   const form = within(screen.getByRole("form", { name: "Comment form" }));

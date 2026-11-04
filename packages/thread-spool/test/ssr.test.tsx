@@ -122,6 +122,7 @@ describe("SSR (node environment)", () => {
         const hostClient = new QueryClient();
         seedThreadSpoolCache(hostClient);
         const props = { adapter, sessionKey: SESSION_KEY, discussionId: DISCUSSION_ID };
+
         const html = renderToString(
           <QueryClientProvider client={hostClient}>
             {mode === "self-contained" ? (
@@ -200,7 +201,9 @@ describe("SSR (node environment)", () => {
         },
       };
 
-      const html = renderSubtree(<CommentCard node={{ kind: "comment", view, replies: null }} />);
+      const html = renderSubtree(
+        <CommentCard node={{ kind: "comment", view: view, replies: null }} />,
+      );
 
       expect(html).toContain("&lt;img src=x onerror=alert(1)&gt; &amp; source");
       expect(html).not.toContain(source);

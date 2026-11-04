@@ -1,6 +1,6 @@
-import { OperationError, type OperationErrorKind } from "@/core/errors";
+import { ThreadSpoolError, type ThreadSpoolErrorCode } from "@/core/errors";
 
-const messages: Record<OperationErrorKind, string> = {
+const messages: Record<ThreadSpoolErrorCode, string> = {
   unauthenticated: "Please sign in to continue.",
   forbidden: "You don’t have permission to do that.",
   "invalid-input": "Check your input and try again.",
@@ -11,8 +11,8 @@ const messages: Record<OperationErrorKind, string> = {
 };
 
 export function getErrorMessage(error: unknown, fallback: string): string {
-  if (!(error instanceof OperationError) || !Object.hasOwn(messages, error.kind)) return fallback;
+  if (!(error instanceof ThreadSpoolError) || !Object.hasOwn(messages, error.code)) return fallback;
   return (
-    (typeof error.userMessage === "string" && error.userMessage.trim()) || messages[error.kind]
+    (typeof error.userMessage === "string" && error.userMessage.trim()) || messages[error.code]
   );
 }

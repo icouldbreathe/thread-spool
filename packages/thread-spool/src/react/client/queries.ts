@@ -1,5 +1,5 @@
 import { infiniteQueryOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
-import type { ThreadSpoolAdapter, RootCommentsParams } from "@/core/types";
+import type { ThreadSpoolAdapter, RootCommentsParams } from "@/core/adapter";
 
 export const threadSpoolKeys = {
   comments: (discussionId: string) => ["comments", discussionId] as const,

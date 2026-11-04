@@ -1,7 +1,7 @@
 import {
-  OperationError,
-  type OperationErrorKind,
-  type OperationErrorOptions,
+  ThreadSpoolError,
+  type ThreadSpoolErrorCode,
+  type ThreadSpoolErrorOptions,
 } from "@icouldbreathe/thread-spool";
 import { createElement } from "react";
 import {
@@ -34,12 +34,15 @@ export const view: CommentView = {
   },
   directReplyCount: 0,
 };
+
 export const page: RootCommentPage = {
   items: [{ kind: "comment", view, replies: null }],
   page: 1,
   hasNextPage: false,
 };
+
 export const replies: ReplySlice = { items: [], continuation: null };
+
 export const adapter: ThreadSpoolAdapter = {
   getRootComments: async (_params: RootCommentsParams) => page,
   getReplies: async (_params: RepliesParams) => replies,
@@ -52,25 +55,69 @@ export const adapter: ThreadSpoolAdapter = {
   update: async (_params: UpdateCommentParams) => view,
   delete: async (_params: DeleteCommentParams) => {},
 };
+
 export const props: ThreadSpoolProps = {
   adapter,
   discussionId: "packed",
   sessionKey: null,
   config: { allowAnonymous: true, commentsStaleTimeMs: 60_000 },
 };
+
 export const provider: ThreadSpoolProviderProps = { ...props, adapter, sessionKey: null };
+
 export const session: ThreadSpoolSession = { sessionKey: null, viewer: null };
+
 export const element = createElement(
   ThreadSpoolProvider,
   provider,
   createElement(ThreadSpool, { discussionId: "packed", ...customization }),
 );
 
-const failureKind: OperationErrorKind = "invalid-input";
-const failureOptions: OperationErrorOptions = {
+const failureCode: ThreadSpoolErrorCode = "invalid-input";
+
+const failureOptions: ThreadSpoolErrorOptions = {
   userMessage: "Translated validation",
   cause: new Error("backend"),
 };
-export const failure = new OperationError(failureKind, failureOptions);
+
+export const failure = new ThreadSpoolError(failureCode, failureOptions);
 // @ts-expect-error Backend-specific codes are not shared failure meanings.
-new OperationError("character-limit");
+new ThreadSpoolError("character-limit");
+
+import { isThreadSpoolErrorCode } from "@icouldbreathe/thread-spool";
+import { rootCommentPageSchema, replySliceSchema } from "@icouldbreathe/thread-spool/schema";
+
+export const decodedRootPage: import("@icouldbreathe/thread-spool").RootCommentPage =
+  rootCommentPageSchema.parse({ items: [], page: 1, hasNextPage: false });
+export const decodedReplySlice: import("@icouldbreathe/thread-spool").ReplySlice =
+  replySliceSchema.parse({
+    items: [],
+    continuation: null,
+  });
+export function decodeFailureKind(
+  value: unknown,
+): import("@icouldbreathe/thread-spool").ThreadSpoolErrorCode | undefined {
+  return isThreadSpoolErrorCode(value) ? value : undefined;
+}
+
+import {
+  normalizeThreadSpoolError,
+  type NormalizeThreadSpoolErrorOptions,
+} from "@icouldbreathe/thread-spool";
+const normalizationOptions: NormalizeThreadSpoolErrorOptions = {
+  status: 403,
+  code: "forbidden",
+  userMessage: "Safe denial",
+};
+export const normalizedFailure: Error = normalizeThreadSpoolError(
+  new Error("backend"),
+  normalizationOptions,
+);
+// @ts-expect-error Backend codes require adapter-specific classification.
+normalizeThreadSpoolError(null, { code: "42501" });
+
+// @ts-expect-error Error classification uses code; kind is not an option.
+normalizeThreadSpoolError(null, { kind: "forbidden" });
+
+// @ts-expect-error Error classification uses code; type is not an option.
+normalizeThreadSpoolError(null, { type: "forbidden" });

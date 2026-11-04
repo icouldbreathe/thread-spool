@@ -36,8 +36,10 @@ The server renders loading markup and the client fetches on mount.
 Matching server/client inputs preserve that path.
 Replies use plain markup with incremental loading. Keeping reply cards mounted
 avoids the unfinished-form loss caused by remounting virtualized cards.
-Reply threads expose a native toggle button in both expanded and collapsed
-states, with `aria-expanded` reporting their current state.
+Once at least one reply is loaded, reply threads expose a native toggle button
+in both expanded and collapsed states, with `aria-expanded` reporting their
+current state. An unread branch with no preview items initially exposes only
+Load more replies.
 
 ## Server rendering and hydration
 
@@ -88,7 +90,7 @@ does not remove cleanup, focus or mount/unmount paths.
 
 Comment/reply requests explicitly keep failures in local feedback; mutation
 failures keep input intact and display beside their form/action. UI resolves safe
-overrides or standard kind messages, with generic contextual text for unknowns.
+overrides or standard error-code messages, with generic contextual text for unknowns.
 Client terminal-error effects (including viewer policy) and mutation callbacks log original diagnostics;
 message selection and rendering do not log. TanStack manages requested query
 cancellation through its supplied signal and restores query state. UI and mutation
