@@ -2,15 +2,20 @@
 title: Host-owned integration and framework-specific client layers
 type: decision
 id: ADR-0005
-status: approved
+status: superseded
 date: "2026-10-24"
 supersedes: null
-superseded_by: null
+superseded_by:
+  - ADR-0014
 ---
 
 # Decision 0005: Host-owned integration and framework-specific client layers
 
 ## Status and scope
+
+Superseded on 2026-11-03 by
+[ADR-0014](0014-host-integration-and-layering.md).
+The original decision and rationale below are preserved as history.
 
 Approved on 2026-10-24. This records integration and dependency choices without
 requiring a package split or another framework implementation.

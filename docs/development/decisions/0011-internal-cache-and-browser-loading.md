@@ -42,7 +42,7 @@ comment-section scope with a smaller integration contract.
 - Preserve backend authority and the adapter boundary. Authentication,
   permissions, validation and persistence remain server-authoritative behind
   the adapter; the host continues to own authentication/session integration
-  under ADR-0005. Ongoing UI rendering and interaction stay in the client.
+  under ADR-0014. Ongoing UI rendering and interaction stay in the client.
 - Reconsider public cache integration, prefetch or content SSR only when a
   concrete host requirement warrants a new decision. Do not add speculative
   extension points for that possibility.
@@ -76,7 +76,7 @@ Do not rewrite current-behavior reference docs ahead of implementation.
 
 ## References
 
-- [ADR-0005: Host integration and layering](0005-host-integration-and-layering.md)
+- [ADR-0014: Host integration and layering](0014-host-integration-and-layering.md)
 - [ADR-0003: Viewer policy and authority](0003-viewer-policy-and-authority.md)
 - [ADR-0008: Package delivery](0008-package-delivery.md)
 - [Rendering reference](../reference/rendering.md)

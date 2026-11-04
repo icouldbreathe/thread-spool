@@ -25,17 +25,21 @@ application installs and uses the library.
 ## Decision
 
 Keep a small pnpm workspace with one published library, one private interactive
-consumer, and a private orchestration root. Each project declares its own
+consumer, and a private orchestration root. An optional private backend example
+may live alongside these projects without becoming another published library
+or replacing the controlled consumer. Each project declares its own
 dependencies; share one pnpm lockfile. Introduce no monorepo/release framework
 solely to coordinate these projects.
 
 The consumer imports built public root/stylesheet exports, with no source
 aliases or fallback. It owns interactive development and public integration
-checks: bundler/NodeNext types, loading/seeded SSR, fixture adapter behavior,
+checks: bundler/NodeNext types, skeleton SSR as selected by
+[ADR-0011](0011-internal-cache-and-browser-loading.md), fixture adapter behavior,
 production build and browser interactions. Library tests may inspect private
-modules. Live backend integration is verified in the original host,
-`davidcio-me`, consuming the standalone package through built public exports;
-a separate reference example is optional.
+modules. The original host, `davidcio-me`, supplied the initial live integration
+context. Live backend checks may instead belong to the optional private reference
+example, consuming built public exports. Keep its environment and opt-in live
+writes separate from controlled consumer and archive checks.
 
 Reuse the consumer's checked-in configuration/tests in two contexts: ordinary
 workspace consumption and installation of the actual packed archive outside
