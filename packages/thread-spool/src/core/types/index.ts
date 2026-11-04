@@ -9,7 +9,7 @@ export type {
   CommentMimeType,
   CommentTimestamps,
 } from "./comment";
-export type { CommentView, CommentPage, CommentSortBy } from "./commentView";
+export type { CommentView, CommentSortBy } from "./commentView";
 export type {
   ViewerCommentPolicy,
   CommentAffordances,
@@ -27,9 +27,11 @@ export type { ThreadSpoolConfig } from "./config";
 export type { ThreadSpoolViewer } from "./session";
 export type {
   ThreadSpoolAdapter,
-  ThreadSpoolAdapterListInput,
-  ThreadSpoolAdapterFirstRepliesBatchInput,
-  ThreadSpoolAdapterCreateInput,
-  ThreadSpoolAdapterUpdateInput,
-  ThreadSpoolAdapterDeleteInput,
+  RootCommentsParams,
+  RepliesParams,
+  CreateCommentParams,
+  UpdateCommentParams,
+  DeleteCommentParams,
 } from "./adapter";
+
+export type { CommentNode, ReplySlice, RootCommentPage } from "./commentTree";

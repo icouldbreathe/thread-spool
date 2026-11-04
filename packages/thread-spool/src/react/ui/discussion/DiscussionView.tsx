@@ -10,16 +10,10 @@ import { joinClasses } from "../utils/classNames";
 import { layoutStyle } from "../utils/layout";
 import { motionStyle } from "../utils/motion";
 
-export default function DiscussionView({
-  discussionId,
-  children,
-}: {
-  discussionId: string;
-  children: ReactNode;
-}) {
+export default function DiscussionView({ children }: { children: ReactNode }) {
   const headingId = useId();
   const { classNames, setRoot } = usePresentation();
-  const onReset = useDiscussionReset(discussionId);
+  const onReset = useDiscussionReset();
 
   return (
     <section

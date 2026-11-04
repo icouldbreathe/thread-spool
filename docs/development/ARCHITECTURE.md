@@ -26,15 +26,14 @@ describes the output.
 ## Layer responsibilities
 
 Source paths below are relative to `packages/thread-spool/`.
-[ADR-0005](decisions/0005-host-integration-and-layering.md#decision) governs
+[ADR-0014](decisions/0014-host-integration-and-layering.md#decision) governs
 these responsibilities and dependency constraints.
 
 | Layer | Owns | Must not import |
 | --- | --- | --- |
 | [src/core/](../../packages/thread-spool/src/core/) | Framework-neutral domain types, validation, defaults, policy and adapter/error contracts | React, DOM APIs or network transport logic |
-| [src/react/client/](../../packages/thread-spool/src/react/client/) | Adapter/session contexts, React Query hooks, pagination, mutations, policy refresh and first-page reply batching | UI components or host-specific integration |
+| [src/react/client/](../../packages/thread-spool/src/react/client/) | Adapter/session contexts, React Query hooks, root/reply collections, local reveal, mutations and policy refresh | UI components or host-specific integration |
 | [src/react/ui/](../../packages/thread-spool/src/react/ui/) | Components, forms, layout, accessibility and styles | Backend APIs, transport details or React Query internals; consumes client hooks/contexts |
-| [src/adapters/fetch/](../../packages/thread-spool/src/adapters/fetch/) | Optional legacy REST translation, including auth-header callback | React UI internals or host auth-provider APIs |
 
 The existing library lint command enforces static import restrictions between
 these layers, including type imports and re-exports. Client code cannot import
@@ -80,12 +79,11 @@ layers, theme, baseline and control transitions. See the
 
 ## Host boundary
 
-Under [ADR-0005](decisions/0005-host-integration-and-layering.md#decision), the
+Under [ADR-0014](decisions/0014-host-integration-and-layering.md#decision), the
 host owns runtime integration, authentication providers/tokens, routes,
 redirects and session lifecycle. The framework-neutral `ThreadSpoolAdapter`
 and session props form the seam. React layers contain no Supabase, Astro,
-Nano Stores, host configuration or fixed endpoint integration. The optional
-fetch adapter contains its own legacy endpoint default, outside those layers.
+Nano Stores, host configuration or fixed endpoint integration. Concrete backend configuration belongs to host integrations.
 See [integration](reference/integration.md) for adapter and session behavior.
 
 ## Backend authority
@@ -100,18 +98,18 @@ reserves rendered-content sanitization to the backend. The
 ## State ownership
 
 Core values are framework-neutral. React Query holds server comments/replies,
-viewer policy, mutation lifecycle and invalidation. Each mounted provider owns
+viewer policy, mutation lifecycle and discussion-wide invalidation. Each mounted provider owns
 one exact adapter instance and a stable internal client; sections within it
 share its cache. Separate providers are isolated, and backend scope changes require a keyed remount. Server rendering
 produces a skeleton and comments load in the browser. Local React state holds
 page/sort, reply expansion, active forms, highlights, inputs, validation and
-success messages. Reply hooks keep revealed page count and incremental feedback
-local while sharing size-scoped canonical pages. Inactive reply queries
+success messages. Reply hooks keep visible counts, pending targets and feedback local while
+sharing fetch-size-scoped parent collections. Root responses own their direct
+previews; first expansion starts a separate parent sequence without seeding. Inactive reply queries
 use normal five-minute browser retention, without automatic reconstruction
-after expiry; active observers retain their pages. The client reply batcher
-holds its queue and resolver maps. Changing a section's
+after expiry; active observers retain their pages. Changing a section's
 discussion ID remounts its full local subtree, including reply expansion/error state,
-forms and batching; its provider and query cache survive. Returning to a prior
+forms and reveal state; its provider and query cache survive. Returning to a prior
 ID starts fresh local interaction state. Ordinary same-ID rerenders preserve it.
 The host owns whole-discussion visibility. SlideExpand handles visual
 transitions, accessibility and caller-selected unmounting without Activity.
@@ -120,6 +118,18 @@ No application-global Nano Stores atom provides library state.
 [Integration](reference/integration.md#provider-and-section-props) describes
 query-client ownership in both provider modes. [Rendering](reference/rendering.md)
 describes SSR, browser effects, recovery and in-memory unfinished input. The respective
-rationale is in [ADR-0005](decisions/0005-host-integration-and-layering.md),
+rationale is in [ADR-0014](decisions/0014-host-integration-and-layering.md),
 [ADR-0011](decisions/0011-internal-cache-and-browser-loading.md), and
 [ADR-0012](decisions/0012-in-memory-comment-input.md).
+
+## Comment collection cutover
+
+[ADR-0013](decisions/0013-comment-collections-and-mutation-consistency.md) governs
+bounded numbered roots with direct previews and explicit oldest-first parent
+reads. [Root queries](../../packages/thread-spool/src/react/client/hooks/useRootComments.ts)
+and [reply collections](../../packages/thread-spool/src/react/client/hooks/useReplies.ts)
+replace the old hook/batcher. The recursive thread renderer separates actual
+depth from capped indentation and renders deleted markers structurally.
+
+The controlled consumer implements the contract. The legacy REST adapter is
+retired; concrete integrations belong to hosts.

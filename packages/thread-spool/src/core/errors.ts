@@ -4,7 +4,8 @@ export type OperationErrorKind =
   | "invalid-input"
   | "not-found"
   | "rate-limited"
-  | "unavailable";
+  | "unavailable"
+  | "invalid-continuation";
 
 export interface OperationErrorOptions extends ErrorOptions {
   /** Safe display text, already translated for the current language. */

@@ -24,7 +24,7 @@ mutation consistency decisions without changing them.
 [ADR-0002](0002-comment-domain-and-content.md) and
 [ADR-0003](0003-viewer-policy-and-authority.md) replace its other areas. The
 full behavior is specified in the living
-[model contract](../reference/comment-model.md#pagination).
+[model contract](../reference/comment-model.md#bounded-collections-and-navigation).
 
 ## Context
 

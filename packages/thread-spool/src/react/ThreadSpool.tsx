@@ -6,7 +6,6 @@ import {
   ThreadSpoolProvider,
   type ThreadSpoolProviderProps,
 } from "./client/context/ThreadSpoolContext";
-import { ReplyBatcherProvider } from "./client/context/ReplyBatcherContext";
 import type { Comment, CommentView, CommentSortBy, DiscussionAuthorIdentity } from "@/core/types";
 
 import DiscussionView from "./ui/discussion/DiscussionView";
@@ -31,7 +30,6 @@ function ThreadSpoolInner({ discussionId, discussionAuthorIdentity }: ThreadSpoo
   const [activeAction, setActiveAction] = useState<ActiveAction>(null);
   const [sortBy, setSortBy] = useState<CommentSortBy>("newest");
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const [highlight, setHighlight] = useState<{ id: string } | null>(null);
   const highlightedCommentId = highlight?.id ?? null;
   useEffect(() => {
@@ -54,13 +52,11 @@ function ThreadSpoolInner({ discussionId, discussionAuthorIdentity }: ThreadSpoo
         if (!parentId) {
           if (sortBy === "newest") {
             setPage(1);
-          } else {
-            setPage(totalPages);
           }
         }
       }
     },
-    [sortBy, totalPages],
+    [sortBy],
   );
   const onEditSuccess = useCallback(() => {}, []);
   const onDeleteSuccess = useCallback(() => {}, []);
@@ -80,33 +76,11 @@ function ThreadSpoolInner({ discussionId, discussionAuthorIdentity }: ThreadSpoo
         highlightedCommentId,
       }}
     >
-      <CommentForm />
-      <CommentList
-        discussionId={discussionId}
-        sortBy={sortBy}
-        setSortBy={setSortBy}
-        page={page}
-        setPage={setPage}
-        onTotalPagesChange={setTotalPages}
-      />
+      <DiscussionView>
+        <CommentForm />
+        <CommentList sortBy={sortBy} setSortBy={setSortBy} page={page} setPage={setPage} />
+      </DiscussionView>
     </CommentActionProvider>
-  );
-}
-
-function ThreadSpoolContent({
-  discussionId,
-  discussionAuthorIdentity,
-}: {
-  discussionId: string;
-  discussionAuthorIdentity?: DiscussionAuthorIdentity;
-}) {
-  return (
-    <ReplyBatcherProvider discussionId={discussionId}>
-      <ThreadSpoolInner
-        discussionId={discussionId}
-        discussionAuthorIdentity={discussionAuthorIdentity}
-      />
-    </ReplyBatcherProvider>
   );
 }
 
@@ -133,12 +107,10 @@ export default function ThreadSpool(props: ThreadSpoolProps) {
 
   const view = (
     <PresentationProvider key={discussionId} classNames={classNames} components={components}>
-      <DiscussionView discussionId={discussionId}>
-        <ThreadSpoolContent
-          discussionId={discussionId}
-          discussionAuthorIdentity={discussionAuthorIdentity}
-        />
-      </DiscussionView>
+      <ThreadSpoolInner
+        discussionId={discussionId}
+        discussionAuthorIdentity={discussionAuthorIdentity}
+      />
     </PresentationProvider>
   );
 

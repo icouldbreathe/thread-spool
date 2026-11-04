@@ -16,13 +16,13 @@ function CommentForm() {
   const { components } = usePresentation();
   const SignInPrompt = components.SignInPrompt ?? DefaultSignInPrompt;
 
-  const { discussionId, replyTo, setReplyTo, onNewComment } = useCommentActions();
+  const { replyTo, setReplyTo, onNewComment } = useCommentActions();
 
   const { inputMimeType } = useThreadSpoolConfig();
 
   const commentInputState = useCommentInput();
   const { viewer, onSignIn, onSignOut } = useThreadSpoolSession();
-  const submitMutation = useSubmitComment(discussionId);
+  const submitMutation = useSubmitComment();
   const { submitComment } = submitMutation;
 
   const { input, setInput, validateAll, displayName, successMsg, setSuccessMsg, setErrorMsg } =

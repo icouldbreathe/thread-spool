@@ -7,15 +7,15 @@ test("reply threads can collapse and expand using the keyboard", async ({ page }
     exact: true,
   });
   await expect(reply).toBeVisible();
-  const hide = day.getByRole("button", { name: "Hide 5 replies", exact: true });
+  const hide = day.getByRole("button", { name: "Hide 45 replies", exact: true });
   await hide.focus();
   await expect(hide).toBeFocused();
   await hide.press("Enter");
-  const show = day.getByRole("button", { name: "View 5 replies", exact: true });
+  const show = day.getByRole("button", { name: "View 45 replies", exact: true });
   await expect(show).toHaveAttribute("aria-expanded", "false");
   await expect(reply).toBeHidden();
   await show.press("Space");
-  await expect(day.getByRole("button", { name: "Hide 5 replies", exact: true })).toHaveAttribute(
+  await expect(day.getByRole("button", { name: "Hide 45 replies", exact: true })).toHaveAttribute(
     "aria-expanded",
     "true",
   );
@@ -58,7 +58,7 @@ test("public package supports replies, themes, narrow prose and mutation recover
     );
     await expect(fixture.getByRole("textbox", { name: "Comment text", exact: true })).toBeVisible();
   }
-  const replyToggle = day.getByRole("button", { name: /View 5 replies/ });
+  const replyToggle = day.getByRole("button", { name: /View 45 replies/ });
   if (await replyToggle.isVisible()) await replyToggle.click();
   await expect(
     day.getByText("Reply 1: open and collapsed branches align with avatars.", { exact: true }),
@@ -72,9 +72,11 @@ test("public package supports replies, themes, narrow prose and mutation recover
   const replySubmit = replyForm.getByRole("button", { name: "Reply", exact: true });
   await expect(replySubmit).toBeEnabled();
   await replySubmit.click();
-  await expect(
-    day.getByText("Browser reply through public adapter", { exact: true }),
-  ).toBeVisible();
+  await expect(replyForm.getByText("Posted!", { exact: true })).toBeVisible();
+  // A canonical refresh may place the new reply inside the bounded preview.
+  await expect(day.locator('li[data-depth="0"]').first().locator('li[data-depth="1"]')).toHaveCount(
+    3,
+  );
   await day.getByRole("button", { name: "Reject next mutation", exact: true }).click();
   const form = day.getByRole("form", { name: "Comment form", exact: true });
   await form.getByRole("textbox", { name: "Comment text", exact: true }).fill("Recovery comment");
@@ -108,7 +110,7 @@ test("failed reads recover through retry", async ({ page }) => {
   expect(diagnostics.some((message) => message.includes("Fixture read failed"))).toBe(true);
   await day.getByRole("button", { name: /Try again|Retry/i }).click();
   await expect(
-    day.getByText("Fixture comment 3. Test reply, edit, delete and pagination.", { exact: true }),
+    day.getByText("Fixture comment 4. Test reply, edit, delete and pagination.", { exact: true }),
   ).toBeVisible();
 });
 
@@ -169,4 +171,51 @@ test("unfinished input is not restored after reload", async ({ page }) => {
   expect(await page.evaluate(() => localStorage.getItem("thread-spool:draft:night-fixture"))).toBe(
     saved,
   );
+});
+
+test("bounded previews reveal 3→8→13, expand explicitly and cap deep indentation", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("combobox").first().selectOption("320");
+  const day = page.locator('[data-fixture="default"]');
+  const root = day.locator('li[data-depth="0"]').first();
+  const replies = root.locator('li[data-depth="1"]');
+  await expect(replies).toHaveCount(3);
+  await expect(root.locator('li[data-depth="2"]')).toHaveCount(0);
+  await root.getByRole("button", { name: "Load more replies", exact: true }).last().click();
+  await expect(replies).toHaveCount(8);
+  await root.getByRole("button", { name: "Load more replies", exact: true }).last().click();
+  await expect(replies).toHaveCount(13);
+  let parent = replies.first();
+  for (let n = 1; n <= 5; n++) {
+    await parent.getByRole("button", { name: "Load more replies", exact: true }).click();
+    await expect(day.getByText(`Nested reply ${n}`, { exact: true })).toBeVisible();
+    parent = root.locator(`li[data-depth="${n + 1}"]`);
+  }
+  const left = await root
+    .locator('li[data-depth="3"] > .thread-spool-comment')
+    .evaluate((element) => element.getBoundingClientRect().left);
+  const deepLeft = await root
+    .locator('li[data-depth="6"] > .thread-spool-comment')
+    .evaluate((element) => element.getBoundingClientRect().left);
+  expect(Math.abs(left - deepLeft)).toBeLessThanOrEqual(1);
+  expect(
+    await day
+      .locator(".thread-spool-root")
+      .evaluate((element) => element.scrollWidth <= element.clientWidth + 1),
+  ).toBe(true);
+  await expect(parent.getByRole("button", { name: "Reply", exact: true })).toBeEnabled();
+});
+test("supports unknown root totals using Previous/Next without numbered last-page controls", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const day = page.locator('[data-fixture="default"]');
+  await day.getByLabel("Omit root total", { exact: true }).check();
+  await expect(day.getByText("Page 1", { exact: true })).toBeVisible();
+  await expect(day.getByRole("button", { name: "12", exact: true })).toHaveCount(0);
+  await day.getByRole("button", { name: "Next page", exact: true }).click();
+  await expect(day.getByText("Page 2", { exact: true })).toBeVisible();
+  await expect(day.getByRole("button", { name: "Previous page", exact: true })).toBeEnabled();
 });

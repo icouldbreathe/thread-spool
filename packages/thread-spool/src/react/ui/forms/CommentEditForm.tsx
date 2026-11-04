@@ -28,12 +28,10 @@ function CommentEdit({ comment, setIsEditing }: Props) {
       initialInput: comment.body.source.value,
     });
 
-  const { discussionId } = useCommentActions();
   const [completion, setCompletion] = useState<{ comment?: CommentView } | null>(null);
 
   const { loading, editComment } = useCommentMutations({
     commentId: comment.id,
-    discussionId,
     parentId: comment.parentId || undefined,
     onSuccess: (updatedComment) => {
       setSuccessMsg("Updated!");

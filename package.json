@@ -7,7 +7,7 @@
     "dev": "pnpm build && pnpm --parallel --filter @icouldbreathe/thread-spool --filter @thread-spool/consumer dev",
     "build": "pnpm --filter @icouldbreathe/thread-spool build",
     "test": "pnpm --filter @icouldbreathe/thread-spool test",
-    "check": "pnpm format:check && pnpm --filter @icouldbreathe/thread-spool verify && pnpm build && pnpm --filter @thread-spool/consumer check && pnpm --filter @thread-spool/consumer test:browser",
+    "check": "pnpm format:check && pnpm build && pnpm --filter @icouldbreathe/thread-spool verify && pnpm --filter @thread-spool/consumer check && pnpm --filter @thread-spool/consumer test:browser",
     "check:package": "pnpm build && pnpm --dir packages/thread-spool pack --out /tmp/thread-spool.tgz && publint run /tmp/thread-spool.tgz --strict && attw /tmp/thread-spool.tgz --profile esm-only --entrypoints .",
     "format": "prettier --write \"**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,css,json}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,css,json}\""

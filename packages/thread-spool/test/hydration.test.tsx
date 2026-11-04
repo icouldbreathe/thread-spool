@@ -1,3 +1,5 @@
+import { commentNode } from "./fixtures/comments";
+import { rootResult } from "./fixtures/comments";
 import { act, waitFor } from "@testing-library/react";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
@@ -5,7 +7,7 @@ import { expect, it, vi } from "vitest";
 import {
   ThreadSpool,
   ThreadSpoolProvider,
-  type CommentPage,
+  type RootCommentPage,
   type ThreadSpoolAdapter,
 } from "@/index";
 import { rootComment, replyOne } from "./fixtures/comments";
@@ -13,18 +15,16 @@ import { rootComment, replyOne } from "./fixtures/comments";
 it.each(["self-contained", "surrounding"])(
   "hydrates the skeleton and loads browser content in %s mode",
   async (mode) => {
-    let resolvePage!: (page: CommentPage) => void;
-    const page = new Promise<CommentPage>((resolve) => {
+    let resolvePage!: (page: RootCommentPage) => void;
+    const page = new Promise<RootCommentPage>((resolve) => {
       resolvePage = resolve;
     });
     const adapter: ThreadSpoolAdapter = {
-      list: vi.fn().mockReturnValue(page),
+      getRootComments: vi.fn().mockReturnValue(page),
       getViewerCommentPolicy: vi
         .fn()
         .mockResolvedValue({ identity: null, canModerate: false, editWindowSeconds: 300 }),
-      listFirstRepliesBatch: vi
-        .fn()
-        .mockResolvedValue({ "root-1": { comments: [replyOne], page: 1, totalPages: 1 } }),
+      getReplies: vi.fn().mockResolvedValue({ items: [commentNode(replyOne)], continuation: null }),
       create: vi.fn(),
       update: vi.fn(),
       delete: vi.fn(),
@@ -47,7 +47,7 @@ it.each(["self-contained", "surrounding"])(
     document.body.appendChild(container);
     container.innerHTML = renderToString(element);
     expect(container.textContent).toContain("Loading comments..");
-    expect(adapter.list).not.toHaveBeenCalled();
+    expect(adapter.getRootComments).not.toHaveBeenCalled();
     expect(adapter.getViewerCommentPolicy).not.toHaveBeenCalled();
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     const onRecoverableError = vi.fn();
@@ -61,7 +61,9 @@ it.each(["self-contained", "surrounding"])(
         .filter((message) => /hydrated|didn't match/i.test(message));
       expect(hydrationWarnings).toEqual([]);
       await act(async () => {
-        resolvePage({ comments: [rootComment], page: 1, totalPages: 1 });
+        resolvePage(
+          rootResult([rootComment], 1, 1, { items: [commentNode(replyOne)], continuation: null }),
+        );
       });
       await waitFor(() => expect(container.textContent).toContain("Root comment"));
       await waitFor(() => expect(container.textContent).toContain("First reply"));

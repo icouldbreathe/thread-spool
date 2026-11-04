@@ -1,35 +1,46 @@
-import { queryOptions } from "@tanstack/react-query";
-import type { CommentSortBy, ThreadSpoolAdapter, ThreadSpoolAdapterListInput } from "@/core/types";
+import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
+import type { ThreadSpoolAdapter, RootCommentsParams } from "@/core/types";
 
 export const threadSpoolKeys = {
   comments: (discussionId: string) => ["comments", discussionId] as const,
-  commentPage: (discussionId: string, sortBy: CommentSortBy, page: number, limit: number) =>
-    ["comments", discussionId, sortBy, page, limit] as const,
-  replies: (discussionId: string) => ["replies", discussionId] as const,
-  replyPrefix: (discussionId: string, parentId: string) =>
-    ["replies", discussionId, parentId] as const,
+  rootPage: ({
+    discussionId,
+    sortBy,
+    page,
+    limit,
+    previewLimit,
+  }: Omit<RootCommentsParams, "signal">) =>
+    ["comments", discussionId, "roots", sortBy, page, limit, previewLimit] as const,
   replyPages: (discussionId: string, parentId: string, limit: number) =>
-    ["replies", discussionId, parentId, limit] as const,
+    ["comments", discussionId, "replies", parentId, limit] as const,
   viewerPolicy: (sessionKey: string | null) => ["viewerPolicy", sessionKey] as const,
 };
 
-export function commentPageOptions(
+export function rootCommentsOptions(
   adapter: ThreadSpoolAdapter,
-  { discussionId, sortBy, page, limit }: Omit<ThreadSpoolAdapterListInput, "parentId" | "signal">,
+  params: Omit<RootCommentsParams, "signal">,
   staleTime: number,
 ) {
-  const normalizedSortBy = sortBy === "desc" ? "newest" : sortBy === "asc" ? "oldest" : sortBy;
-
   return queryOptions({
-    queryKey: threadSpoolKeys.commentPage(discussionId, normalizedSortBy, page, limit),
-    queryFn: ({ signal }) =>
-      adapter.list({
-        discussionId,
-        sortBy: normalizedSortBy,
-        page,
-        limit,
-        signal,
-      }),
+    queryKey: threadSpoolKeys.rootPage(params),
+    queryFn: ({ signal }) => adapter.getRootComments({ ...params, signal }),
+    staleTime,
+  });
+}
+
+export function repliesOptions(
+  adapter: ThreadSpoolAdapter,
+  discussionId: string,
+  parentId: string,
+  limit: number,
+  staleTime: number,
+) {
+  return infiniteQueryOptions({
+    queryKey: threadSpoolKeys.replyPages(discussionId, parentId, limit),
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam, signal }) =>
+      adapter.getReplies({ discussionId, parentId, limit, continuation: pageParam, signal }),
+    getNextPageParam: (last) => last.continuation ?? undefined,
     staleTime,
   });
 }

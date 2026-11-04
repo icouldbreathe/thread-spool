@@ -10,7 +10,7 @@ modules, so TypeScript and CSS changes refresh the browser. Ctrl-C stops both.
 The application is served at `/`.
 
 The gallery covers independent default/night themes, viewer/guest controls,
-request delays and one-shot failures, reset, empty discussions, replies,
+request delays and one-shot failures, reset, empty discussions, nested replies, deleted markers,
 pagination, semantic prose, widths and public Avatar/class overrides. Arm a read
 failure with "Fail next read", then navigate to an uncached page to exercise
 recovery. Each discussion has its own provider and library-owned cache. During
@@ -34,7 +34,7 @@ Root `pnpm check` builds the library, then runs this project's checks:
 - `test:ssr`: skeleton rendering in both provider modes, public exports and
   stylesheet resolution, and no browser globals/CSS loaders or adapter calls.
   Library source tests separately verify skeleton hydration and browser loading.
-- `test:adapter`: paging, batched replies, mutations, escaping, failures and reset.
+- `test:adapter`: bounded roots/previews, continuation replies, mutations, escaping, failures and reset.
 - `build`: the ordinary Vite production build, written to `production/`.
 - `test:browser`: Playwright serves that production build and checks replies,
   collapse, read/mutation recovery, themes, narrow layout, viewer controls,
@@ -59,3 +59,11 @@ consumer dependency versions are pinned; npm resolves transitive dependencies
 normally. No custom dependency graph or emitted-artifact parsers are involved.
 The workspace browser suite runs once, and the archive's SSR test additionally
 runs on Node 22.0.0. All development/tooling checks use Node 24.15+.
+
+## Comment-tree fixture
+
+The existing adapter now supplies two independent discussions, 24 roots,
+45 oldest-first replies beneath the first root, deeper branches, deterministic
+timestamp ties and a deleted parent. Root previews never trigger autonomous
+nested reads. Read recording, optional root totals, short slices, cancellation
+and deliberate read/continuation failures are fixture controls, not library APIs.

@@ -7,7 +7,7 @@ type: reference
 
 This reference describes the adapter, host session signals, provider modes and configuration.
 See [comment behavior](comment-model.md), [rendering](rendering.md) and
-[customization](styling.md). [ADR-0005](../decisions/0005-host-integration-and-layering.md)
+[customization](styling.md). [ADR-0014](../decisions/0014-host-integration-and-layering.md)
 records the host boundary.
 
 ## Key source modules
@@ -17,66 +17,40 @@ records the host boundary.
 - [Config](../../../packages/thread-spool/src/core/types/config.ts), [defaults](../../../packages/thread-spool/src/core/defaults.ts) and [viewer](../../../packages/thread-spool/src/core/types/session.ts): config and session UI.
 - [Session context](../../../packages/thread-spool/src/react/client/context/SessionContext.tsx) and [policy query](../../../packages/thread-spool/src/react/client/hooks/useViewerCommentPolicy.ts): session-key scoping.
 - [Form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx), [form input](../../../packages/thread-spool/src/react/ui/forms/CommentFormInput.tsx) and [input hook](../../../packages/thread-spool/src/react/client/hooks/useCommentInput.ts): authentication UI and validation.
-- [Legacy adapter](../../../packages/thread-spool/src/adapters/fetch/createLegacyThreadSpoolAdapter.ts): REST translation and fixed policy.
-- [Errors](../../../packages/thread-spool/src/core/errors.ts), [HTTP error translation](../../../packages/thread-spool/src/adapters/fetch/httpErrors.ts) and [exports](../../../packages/thread-spool/src/index.ts): public failure contract and export surface.
+- [Errors](../../../packages/thread-spool/src/core/errors.ts) and [exports](../../../packages/thread-spool/src/index.ts): public failure contract and export surface.
 
 ## Thread Spool Adapter
 
 ```ts
 export interface ThreadSpoolAdapter {
-  list(input: {
-    discussionId: string;
-    parentId?: string;
-    /** Extensible sort mode; interpretation belongs to the adapter. */
-    sortBy: "newest" | "oldest" | (string & {});
-    page: number;
-    limit: number;
-    signal?: AbortSignal;
-  }): Promise<CommentPage>;
-
-  listFirstRepliesBatch(input: {
-    discussionId: string;
-    parentIds: readonly string[];
-    limit: number;
-    signal?: AbortSignal;
-  }): Promise<Readonly<Record<string, CommentPage>>>;
-
-  create(input: {
-    discussionId: string;
-    draft: CommentCreateDraft;
-    signal?: AbortSignal;
-  }): Promise<CommentView>;
-
-  update(input: {
-    commentId: string;
-    draft: CommentUpdateDraft;
-    signal?: AbortSignal;
-  }): Promise<CommentView>;
-
-  delete(input: {
-    commentId: string;
-    signal?: AbortSignal;
-  }): Promise<void>;
-
+  getRootComments(params: RootCommentsParams): Promise<RootCommentPage>;
+  getReplies(params: RepliesParams): Promise<ReplySlice>;
+  create(params: CreateCommentParams): Promise<CommentView>;
+  update(params: UpdateCommentParams): Promise<CommentView>;
+  delete(params: DeleteCommentParams): Promise<void>;
   getViewerCommentPolicy(signal?: AbortSignal): Promise<ViewerCommentPolicy>;
 }
 ```
 
-`list` returns a one-based `CommentPage` for root comments when `parentId` is
-omitted and for one parent's replies when it is supplied. `page` must equal the
-requested one-based page number, including an empty result; each first-reply
-batch result reports page one. Reply reveal checks use this numbered coverage.
-`totalPages` applies only to the ordered query context that produced the page.
+`RootCommentsParams` contains discussion ID, sort, one-based page, root limit,
+preview limit and optional abort signal. `RepliesParams` contains discussion
+ID, parent ID, limit, optional continuation and optional signal. Root results
+contain optional `totalRootCount` and required `hasNextPage`; no `totalPages`
+is returned. See [collection behavior](comment-model.md#bounded-collections-and-navigation).
 
-`listFirstRepliesBatch` fetches page one for several root-comment parents. It
-must return a `CommentPage` for every requested parent ID, including empty
-pages. Adapters own their batch-size limits; the TypeScript interface exposes no
-maximum-size field. Later reply pages use `list`.
+Continuations belong to their discussion, parent and ordering. Omission starts
+independently; null in a response means complete. Repeated valid tokens are safe
+to read. Changing a logical limit must preserve the position, including any
+unreturned native-batch remainder. Adapters own pagination translation, token
+lifetime and concurrent-change guarantees and document those guarantees. The
+library does not infer completion from counts or short slices, require native
+cursors/snapshots, or repair undetected offset shifts. Unsupported sorts must
+be rejected, rather than silently mapped to another order.
 
-Create and update return canonical server `CommentView` values. Mutations
-invalidate and refetch affected query families; v2 does not use optimistic
-rows or client-side mutation correlation. Delete may reject according to the
-server's thread, validation, or authorization rules.
+Each logical read succeeds completely or rejects; required preview-call failures
+cannot become intentional empty results. Forward abort signals where supported.
+One logical read does not imply one transport/database operation. Writes retain
+their canonical inputs/results and backend authority.
 
 ## Operation failures
 
@@ -91,6 +65,7 @@ Adapters map recognized backend failures to these framework-neutral meanings:
 | `not-found` | The requested comment/discussion could not be found. |
 | `rate-limited` | Too many requests were made. |
 | `unavailable` | A connection/service failure prevents confirming completion. |
+| `invalid-continuation` | The adapter knows that a reply position cannot be used; branch recovery restarts once. |
 
 ```ts
 import { OperationError } from "@icouldbreathe/thread-spool";
@@ -115,20 +90,6 @@ unavailability can map to `unavailable`. Preserve the original failure in `cause
 do not parse it in UI or create a shared kind for every backend code. Unexpected
 database/integration bugs remain unknown errors.
 
-The legacy adapter maps 401/403/404, 400/422, 429 and 500/502/503/504 to the
-corresponding kinds. Only nonblank string `error` fields on validation responses
-become display overrides. Status and response data remain diagnostic cause;
-malformed error JSON does not erase a recognized HTTP status. Fetch connectivity
-failures map to `unavailable`; native `Request` construction validates URLs,
-headers and credentials before connectivity classification. Relative endpoints
-work in browsers; server runtimes require an absolute endpoint. The adapter
-accepts only HTTP/HTTPS requests. When the supplied signal is aborted, the adapter
-preserves the rejection instead of mapping it to a service or response failure.
-Other statuses and malformed successful responses remain ordinary diagnostic errors.
-Successful list/batch responses must contain a `comments` array, including `[]`
-for an empty result. Comment fields consumed by conversion are type-checked;
-optional counts must be nonnegative integers. Malformed data is rejected before
-entering the query cache.
 Pass query signals through to the underlying transport; TanStack owns requested
 query cancellation. An independent `AbortError` is not automatically silent.
 
@@ -181,8 +142,9 @@ tokens remain host or adapter concerns.
 backend remains authoritative for every submission and may reject an otherwise
 visible guest form.
 
-Root query identity includes discussion, sort, page and page size. Reply query
-identity includes discussion, parent and page size. Sections sharing compatible
+Root query identity includes discussion, sort, page, root limit and preview limit.
+Reply identity includes discussion, parent and fetch size; reveal increment is
+local visibility, not server-data identity. Sections sharing compatible
 entries still own their input, navigation, expansion/revealed depth and local
 submission/action feedback independently. Shared reads are released by observer
 unsubscription; local teardown does not clear or broadly cancel provider data.
@@ -223,7 +185,11 @@ export interface ThreadSpoolConfig {
   /** MIME type submitted with drafts. Defaults to "text/markdown". */
   inputMimeType?: CommentMimeType;
   commentsPerPage?: number;
-  repliesPerPage?: number;
+  replyPreviewSize?: number;
+  replyFetchSize?: number;
+  replyRevealIncrement?: number;
+  maxReplyDepth?: number | null;
+  maxIndentationDepth?: number;
   maxCommentLength?: number;
   maxDisplayNameLength?: number;
   /** Freshness of comment/reply data in ms; defaults to 30 seconds. Does not enable polling. */
@@ -243,12 +209,21 @@ using plain-text backends should set it to `"text/plain"`.
 | --- | --- |
 | `allowAnonymous` | `true` when config is omitted; required when supplying `ThreadSpoolConfig` |
 | `commentsPerPage` | `10` |
-| `repliesPerPage` | `3` |
+| `replyPreviewSize` | `3` |
+| `replyFetchSize` | `15` |
+| `replyRevealIncrement` | `5` |
+| `maxReplyDepth` | `null` (unlimited) |
+| `maxIndentationDepth` | `3` |
 | `maxCommentLength` | `5000` |
 | `maxDisplayNameLength` | `80` |
 | `inputMimeType` | `"text/markdown"` |
 | `commentsStaleTimeMs` | `30000` milliseconds |
 | `policyCacheTimeMs` | `300000` milliseconds |
+
+Root/fetch/reveal sizes are positive integers. Preview size and indentation
+are nonnegative integers; structural depth is null or a nonnegative integer.
+Omitted/undefined values use defaults. The provider throws an Error for invalid
+size/depth configuration rather than clamping it. Roots have depth zero.
 
 `commentsStaleTimeMs` controls how long fetched comments and replies remain fresh,
 within the internal cache. Setting it to `0` makes data immediately stale;
@@ -288,8 +263,8 @@ factory or an externally stable instance. A different reference, including a
 clone for the same backend, throws a diagnostic requiring a keyed remount.
 Session and presentation updates with the same adapter preserve local work and
 the provider cache. Configuration updates also keep those owners, but changing
-`commentsPerPage` selects a different root-query entry; changing `repliesPerPage`
-selects a different reply-query entry and resets local reveal depth to one page.
+`commentsPerPage` selects a different root-query entry; changing `replyPreviewSize` selects a different root entry; changing
+`replyFetchSize` selects a different parent entry and resets local reveal intent.
 Configuration changes that leave page sizes unchanged preserve that query
 identity. To replace the adapter, remount the provider with a new
 React `key` (or key the self-contained section). This starts with fresh UI and cache:
@@ -311,34 +286,14 @@ and comments load in the browser.
 
 ## Adapter boundary
 
-The optional fetch adapter may translate these operations to the legacy REST
-profile:
+Host adapters implement the current bounded root/reply contract. The controlled
+[consumer adapter](../../../apps/consumer/src/adapter.ts) exercises numbered roots,
+optional totals, direct previews, nested replies, deleted markers, detached
+snapshots, scoped offset continuations and explicit failures/cancellation.
+Its mutable in-memory collection uses timestamp order with an ID tie-breaker;
+concurrent insertions/deletions can shift offset positions. Tokens have no expiry
+unless the fixture deliberately reports an unusable continuation. It makes no
+snapshot-isolation guarantee.
 
-| Contract operation | Legacy transport detail |
-|---|---|
-| `list` roots | `GET /api/comments?post_slug&order&page&limit` |
-| `list` replies | `GET /api/comments?post_slug&parent_id&order&page&limit` |
-| `listFirstRepliesBatch` | `GET /api/comments?post_slug&parent_ids=...&order=asc&limit` |
-| `create`, `update`, `delete` | `POST`, `PUT`, and `DELETE /api/comments` |
-
-Legacy snake_case payloads and fields remain inside the adapter. They are
-converted to camelCase v2 values before data enters React Query or UI code.
-
-`createLegacyThreadSpoolAdapter({ endpoint?, getAuthHeaders? })` is a root export.
-Its endpoint defaults to `/api/comments`; auth headers are host-supplied.
-It maps newest to descending order and every other sort string to ascending;
-unknown sort modes therefore do not fall back to newest in this adapter.
-The package reply hook supplies `oldest`, producing ascending reply reads; the
-bulk first-reply operation fixes ascending order itself.
-List results use the requested page. Bulk reply results have page/totalPages
-set to one, and include an empty page for each requested parent without replies.
-
-Legacy `total_replies` maps to `directReplyCount`; `is_author` does not determine
-discussion authorship. Authenticated identities use `authenticated` as provider
-and `user_name` (or `"unknown"`) as id, with a GitHub profile URL when available.
-Markdown/source and HTML/rendered MIME types are assigned during translation;
-the backend still owns [sanitization](comment-model.md#core-model).
-The adapter's policy method returns a fixed anonymous policy (null identity,
-no moderation, 300-second window); a host needing session policy supplies its
-own integration. This compatibility adapter does not make the legacy payload
-the domain model.
+The legacy REST adapter is retired. Concrete integrations implement the public
+adapter interface and belong to hosts.

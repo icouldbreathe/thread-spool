@@ -26,14 +26,21 @@ const IconGithubBrandMemo = memo(IconGithubBrand);
 interface Props {
   view: CommentView;
   onToggleReplies?: () => void;
+  canReply?: boolean;
   isHighlighted?: boolean;
   onDeleteClick?: () => void;
 }
 
-function CommentCard({ view, onToggleReplies, isHighlighted = false, onDeleteClick }: Props) {
+function CommentCard({
+  view,
+  onToggleReplies,
+  canReply = true,
+  isHighlighted = false,
+  onDeleteClick,
+}: Props) {
   const comment = view.comment;
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const { activeAction, setActiveAction, discussionId, onDeleteSuccess } = useCommentActions();
+  const { activeAction, setActiveAction, onDeleteSuccess } = useCommentActions();
 
   const isEditing = activeAction?.type === "edit" && activeAction.commentId === comment.id;
   const isReplying = activeAction?.type === "reply" && activeAction.commentId === comment.id;
@@ -59,7 +66,6 @@ function CommentCard({ view, onToggleReplies, isHighlighted = false, onDeleteCli
 
   const { deleteComment, isDeleteLoading } = useCommentMutations({
     commentId: comment.id,
-    discussionId,
     parentId: comment.parentId || undefined,
     onError: (error) =>
       setDeleteError(
@@ -125,6 +131,7 @@ function CommentCard({ view, onToggleReplies, isHighlighted = false, onDeleteCli
           setIsReplying={setIsReplying}
           isEditing={isEditing}
           setIsEditing={setIsEditing}
+          canReply={canReply}
           canEdit={canEdit}
           canDelete={canDelete}
           onDelete={handleDelete}
@@ -255,6 +262,7 @@ const CommentCardFooter = memo(
     setIsReplying,
     isEditing,
     setIsEditing,
+    canReply,
     canEdit,
     canDelete,
     onDelete,
@@ -265,6 +273,7 @@ const CommentCardFooter = memo(
     setIsReplying: (replying: boolean) => void;
     isEditing: boolean;
     setIsEditing: (editing: boolean) => void;
+    canReply: boolean;
     canEdit: boolean;
     canDelete: boolean;
     onDelete: () => void;
@@ -282,7 +291,7 @@ const CommentCardFooter = memo(
           </span>
         )}
 
-        {!comment.parentId && !isReplying && (
+        {canReply && !isReplying && (
           <>
             <span>&middot;</span>
             <button type="button" onClick={() => setIsReplying(true)}>

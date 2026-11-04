@@ -66,3 +66,20 @@ export type RemovedSSRProps = import("@icouldbreathe/thread-spool").ThreadSpoolS
 
 // @ts-expect-error Unfinished input persistence is no longer configurable.
 export const removedDraftOption: ThreadSpoolConfig["draftsEnabled"] = false;
+
+export const treeConfig: ThreadSpoolConfig = {
+  allowAnonymous: true,
+  commentsPerPage: 10,
+  replyPreviewSize: 3,
+  replyFetchSize: 15,
+  replyRevealIncrement: 5,
+  maxReplyDepth: null,
+  maxIndentationDepth: 3,
+};
+export const continuationFailure = new OperationError("invalid-continuation");
+// @ts-expect-error Numeric reply-page configuration was replaced.
+export type RemovedReplyPageSize = ThreadSpoolConfig["repliesPerPage"];
+// @ts-expect-error The superseded result type has no compatibility alias.
+export type RemovedCommentPage = import("@icouldbreathe/thread-spool").CommentPage;
+// @ts-expect-error Adapters expose bounded root/reply operations directly.
+export type RemovedList = import("@icouldbreathe/thread-spool").ThreadSpoolAdapter["list"];

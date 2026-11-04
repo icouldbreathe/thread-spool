@@ -10,7 +10,7 @@ Thread Spool separates comment presentation from data fetching and backend mecha
 
 - **Host Agnostic**: Backends integrate through a typed `ThreadSpoolAdapter` contract. The library makes no assumptions about database schemas, API routes, or auth systems.
 - **Layer Separation**: Pure domain types and validation (`src/core/`) remain framework-neutral, while React client logic (`src/react/client/`) and presentation components (`src/react/ui/`) remain decoupled.
-- **Threaded Discussions**: Supports hierarchical threads, pagination, batch reply fetching, and optimistic UI affordances.
+- **Threaded Discussions**: Supports numbered roots, bounded direct-reply previews, explicit nested expansion, and policy-derived UI affordances.
 
 ## Installation
 
@@ -36,17 +36,17 @@ import { adapter } from "./myAdapter";
 
 export function Comments({
   discussionId,
-  sessionKey,
+  currentUser,
   authorIdentity
 }: {
   discussionId: string;
-  sessionKey: string | null;
+  currentUser?: User;
   authorIdentity?: DiscussionAuthorIdentity;
 }) {
   return (
     <ThreadSpoolProvider
       adapter={adapter}
-      sessionKey={sessionKey}
+      sessionKey={currentUser?.id ?? null}
       config={{ allowAnonymous: true }}
     >
       <ThreadSpool

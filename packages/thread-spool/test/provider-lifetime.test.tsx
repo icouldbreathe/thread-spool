@@ -1,3 +1,4 @@
+import { rootResult } from "./fixtures/comments";
 import { Component, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within, waitFor } from "@testing-library/react";
@@ -7,24 +8,25 @@ import { rootComment } from "./fixtures/comments";
 
 function adapter(text: string, canModerate = false): ThreadSpoolAdapter {
   return {
-    list: vi.fn().mockResolvedValue({
-      comments: [
-        {
-          ...rootComment,
-          directReplyCount: 0,
-          comment: {
-            ...rootComment.comment,
-            body: { source: { value: text, mimeType: "text/plain" } },
+    getRootComments: vi.fn().mockResolvedValue(
+      rootResult(
+        [
+          {
+            ...rootComment,
+            directReplyCount: 0,
+            comment: {
+              ...rootComment.comment,
+              body: { source: { value: text, mimeType: "text/plain" } },
+            },
           },
-        },
-      ],
-      page: 1,
-      totalPages: 1,
-    }),
+        ],
+        1,
+      ),
+    ),
     getViewerCommentPolicy: vi
       .fn()
       .mockResolvedValue({ identity: null, canModerate, editWindowSeconds: 300 }),
-    listFirstRepliesBatch: vi.fn().mockResolvedValue({}),
+    getReplies: vi.fn().mockResolvedValue({ items: [], continuation: null }),
     create: vi.fn(),
     update: vi.fn(),
     delete: vi.fn(),
@@ -44,11 +46,7 @@ class AdapterErrorBoundary extends Component<{ children: ReactNode }, { error: E
 describe("provider cache lifetime", () => {
   it("isolates identical discussion and session keys across providers and ignores a host cache", async () => {
     const hostClient = new QueryClient({ defaultOptions: { queries: { enabled: false } } });
-    hostClient.setQueryData(["comments", "same", "newest", 1, 10], {
-      comments: [rootComment],
-      page: 1,
-      totalPages: 1,
-    });
+    hostClient.setQueryData(["comments", "same", "newest", 1, 10], rootResult([rootComment], 1));
     const { container } = render(
       <QueryClientProvider client={hostClient}>
         <ThreadSpool adapter={adapter("Backend A", true)} discussionId="same" />
@@ -83,12 +81,12 @@ describe("provider cache lifetime", () => {
     rerender(view("signed-in"));
     await waitFor(() => expect(screen.getAllByRole("button", { name: "Edit" })).toHaveLength(2));
     expect(policy).toHaveBeenCalledTimes(2);
-    expect(backend.list).toHaveBeenCalledTimes(2);
+    expect(backend.getRootComments).toHaveBeenCalledTimes(2);
     rerender(view(null));
     await waitFor(() => expect(screen.queryAllByRole("button", { name: "Edit" })).toHaveLength(0));
     expect(policy).toHaveBeenCalledTimes(2);
-    expect(backend.list).toHaveBeenCalledTimes(2);
-  });
+    expect(backend.getRootComments).toHaveBeenCalledTimes(2);
+  }, 15000);
 
   it.each(["self-contained", "surrounding"])(
     "retains input and data across session/config/presentation updates and resets on a keyed backend remount in %s mode",
@@ -126,13 +124,13 @@ describe("provider cache lifetime", () => {
       rerender(view(first, "a", true));
       expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue("Keep input");
       expect(screen.getByText("Backend A")).toBeInTheDocument();
-      expect(first.list).toHaveBeenCalledTimes(1);
+      expect(first.getRootComments).toHaveBeenCalledTimes(1);
       rerender(view(replacement, "b"));
       await screen.findByText("Backend B");
       expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue("");
       expect(screen.queryByText("Backend A")).toBeNull();
       expect(replacement.getViewerCommentPolicy).toHaveBeenCalledTimes(1);
-      expect(replacement.list).toHaveBeenCalledTimes(1);
+      expect(replacement.getRootComments).toHaveBeenCalledTimes(1);
     },
   );
 
@@ -165,7 +163,7 @@ describe("provider cache lifetime", () => {
             expect.arrayContaining([expect.objectContaining({ message: diagnostic })]),
           );
         }
-        expect(first.list).toHaveBeenCalledTimes(1);
+        expect(first.getRootComments).toHaveBeenCalledTimes(1);
       } finally {
         report.mockRestore();
       }

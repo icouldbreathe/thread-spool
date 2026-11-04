@@ -6,6 +6,7 @@ const messages: Record<OperationErrorKind, string> = {
   "invalid-input": "Check your input and try again.",
   "not-found": "The requested comment or discussion couldn’t be found.",
   "rate-limited": "Too many requests. Please wait before trying again.",
+  "invalid-continuation": "Couldn’t load replies. Please try again.",
   unavailable: "We couldn’t confirm that the request completed.",
 };
 

@@ -8,7 +8,13 @@ import {
   ThreadSpool,
   ThreadSpoolProvider,
   type CommentView,
-  type CommentPage,
+  type RootCommentPage,
+  type ReplySlice,
+  type RootCommentsParams,
+  type RepliesParams,
+  type CreateCommentParams,
+  type UpdateCommentParams,
+  type DeleteCommentParams,
   type ThreadSpoolAdapter,
   type ThreadSpoolProviderProps,
   type ThreadSpoolProps,
@@ -28,18 +34,23 @@ export const view: CommentView = {
   },
   directReplyCount: 0,
 };
-export const page: CommentPage = { comments: [view], page: 1, totalPages: 1 };
+export const page: RootCommentPage = {
+  items: [{ kind: "comment", view, replies: null }],
+  page: 1,
+  hasNextPage: false,
+};
+export const replies: ReplySlice = { items: [], continuation: null };
 export const adapter: ThreadSpoolAdapter = {
-  list: async () => page,
-  listFirstRepliesBatch: async () => ({}),
+  getRootComments: async (_params: RootCommentsParams) => page,
+  getReplies: async (_params: RepliesParams) => replies,
   getViewerCommentPolicy: async () => ({
     identity: null,
     canModerate: false,
     editWindowSeconds: 300,
   }),
-  create: async () => view,
-  update: async () => view,
-  delete: async () => {},
+  create: async (_params: CreateCommentParams) => view,
+  update: async (_params: UpdateCommentParams) => view,
+  delete: async (_params: DeleteCommentParams) => {},
 };
 export const props: ThreadSpoolProps = {
   adapter,
