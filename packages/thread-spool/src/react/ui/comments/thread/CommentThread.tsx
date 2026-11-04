@@ -24,9 +24,9 @@ function CommentThread({ node, depth, active, isLast = false }: Props) {
   const id = node.kind === "comment" ? node.view.comment.id : node.id;
   const count = node.kind === "comment" ? node.view.directReplyCount : node.directReplyCount;
   const canDescend = maxReplyDepth === null || depth < maxReplyDepth;
-  const mismatch =
-    !canDescend &&
-    (count > 0 || (node.replies?.items.length ?? 0) > 0 || node.replies?.continuation != null);
+  const hasReplies =
+    count > 0 || (node.replies?.items.length ?? 0) > 0 || node.replies?.continuation != null;
+  const mismatch = !canDescend && hasReplies;
   const warned = useRef(false);
   useEffect(() => {
     if (mismatch && !warned.current) {
@@ -53,7 +53,7 @@ function CommentThread({ node, depth, active, isLast = false }: Props) {
         isHighlighted={highlightedCommentId === id}
         onToggleReplies={canDescend ? () => setExpanded((value) => !value) : undefined}
       />
-      {canDescend && (
+      {canDescend && hasReplies && (
         <Replies
           parentId={id}
           preview={node.replies}

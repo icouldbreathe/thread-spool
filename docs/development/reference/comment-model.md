@@ -367,6 +367,12 @@ Surviving ordinary descendants remain replyable under normal depth and backend
 rules. Authoritative removal unmounts that branch; cached-content retention does
 not keep confirmed removed comments on screen.
 
+Leaf comments do not mount a reply collection or create an empty reply query. A
+positive direct reply count, preview items or continuation mounts the collection.
+Collapsing a branch preserves its local reveal state. Refreshed parent data with
+no reply evidence unmounts the collection and clears that local state; existing
+query data remains subject to normal cache retention.
+
 ## Mutations and refresh
 
 Create/update return canonical persisted views. Persistence completes local
