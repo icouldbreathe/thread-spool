@@ -2,16 +2,19 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import * as library from "@icouldbreathe/thread-spool";
+
 const { ThreadSpool, ThreadSpoolProvider } = library;
 
 assert.equal(typeof window, "undefined");
 assert.equal(typeof document, "undefined");
 assert.equal(typeof localStorage, "undefined");
 assert.deepEqual(Object.keys(library).sort(), [
-  "OperationError",
   "ThreadSpool",
   "ThreadSpoolAdapterProvider",
+  "ThreadSpoolError",
   "ThreadSpoolProvider",
+  "isThreadSpoolErrorCode",
+  "normalizeThreadSpoolError",
   "useThreadSpoolAdapter",
   "useThreadSpoolConfig",
   "useThreadSpoolSession",
@@ -19,17 +22,22 @@ assert.deepEqual(Object.keys(library).sort(), [
 assert(import.meta.resolve("@icouldbreathe/thread-spool/style.css").endsWith("/dist/style.css"));
 
 const calls = [];
+
 const unreachable = (method) => () => {
   calls.push(method);
   throw new Error(`Unexpected adapter call during SSR: ${method}`);
 };
+
 const adapter = Object.fromEntries(
   ["getRootComments", "getReplies", "getViewerCommentPolicy", "create", "update", "delete"].map(
     (method) => [method, unreachable(method)],
   ),
 );
+
 const props = { adapter, discussionId: "packed-ssr", sessionKey: null };
+
 const direct = renderToString(createElement(ThreadSpool, props));
+
 const provider = renderToString(
   createElement(
     ThreadSpoolProvider,
@@ -37,11 +45,13 @@ const provider = renderToString(
     createElement(ThreadSpool, { discussionId: props.discussionId }),
   ),
 );
+
 for (const html of [direct, provider]) {
   assert(html.includes("Loading comments.."));
   assert(html.includes("Comments"));
   assert(!html.includes("No comments yet."));
 }
+
 assert.equal(direct, provider, "Both integration modes render matching skeleton markup");
 assert.deepEqual(calls, [], "Server rendering must not invoke the adapter");
 console.log(

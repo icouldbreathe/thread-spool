@@ -17,6 +17,7 @@ records the host boundary.
 - [Config](../../../packages/thread-spool/src/core/types/config.ts), [defaults](../../../packages/thread-spool/src/core/defaults.ts) and [viewer](../../../packages/thread-spool/src/core/types/session.ts): config and session UI.
 - [Session context](../../../packages/thread-spool/src/react/client/context/SessionContext.tsx) and [policy query](../../../packages/thread-spool/src/react/client/hooks/useViewerCommentPolicy.ts): session-key scoping.
 - [Form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx), [form input](../../../packages/thread-spool/src/react/ui/forms/CommentFormInput.tsx) and [input hook](../../../packages/thread-spool/src/react/client/hooks/useCommentInput.ts): authentication UI and validation.
+- [Operation-error normalizer](../../../packages/thread-spool/src/transport/httpErrors.ts): shared status defaults and diagnostic cause preservation.
 - [Errors](../../../packages/thread-spool/src/core/errors.ts) and [exports](../../../packages/thread-spool/src/index.ts): public failure contract and export surface.
 
 ## Thread Spool Adapter
@@ -54,10 +55,13 @@ their canonical inputs/results and backend authority.
 
 ## Operation failures
 
-Core exports `OperationError`, `OperationErrorKind` and `OperationErrorOptions`.
+Core exports `ThreadSpoolError`, `ThreadSpoolErrorCode`, `ThreadSpoolErrorOptions` and
+`isThreadSpoolErrorCode`. The guard narrows unknown values to the recognized shared
+failure meanings; it does not translate backend codes or establish that a message
+is safe to display.
 Adapters map recognized backend failures to these framework-neutral meanings:
 
-| Kind | Meaning |
+| Code | Meaning |
 | --- | --- |
 | `unauthenticated` | Sign-in is required. |
 | `forbidden` | The current viewer lacks permission. |
@@ -68,9 +72,9 @@ Adapters map recognized backend failures to these framework-neutral meanings:
 | `invalid-continuation` | The adapter knows that a reply position cannot be used; branch recovery restarts once. |
 
 ```ts
-import { OperationError } from "@icouldbreathe/thread-spool";
+import { ThreadSpoolError } from "@icouldbreathe/thread-spool";
 
-throw new OperationError("invalid-input", {
+throw new ThreadSpoolError("invalid-input", {
   userMessage: "Comments cannot exceed 500 characters.",
   cause: backendError,
 });
@@ -79,15 +83,40 @@ throw new OperationError("invalid-input", {
 `userMessage` is optional, safe display text. Hosts may translate it in their
 adapter using the active language; it is a string snapshot, not a reactive
 translation callback. Without an override, UI owns standard wording for each
-kind. Unknown errors receive the display site's generic fallback; raw messages
+code. Unknown errors receive the display site's generic fallback; raw messages
 and causes are never displayed. Original failures are logged to the console by
 client handlers and the render boundary. Internal code can use the same meanings;
 unexpected failures remain ordinary errors.
 
+`normalizeThreadSpoolError(cause, { code?, status?, userMessage? })` is an optional
+shared adapter helper. It preserves an existing `ThreadSpoolError` unchanged;
+otherwise an explicit recognized code takes precedence over HTTP defaults.
+Statuses 400/422 map to `invalid-input`, 401 to `unauthenticated`, 403 to
+`forbidden`, 404 to `not-found`, 429 to `rate-limited`, and 500–599 to
+`unavailable`. An adapter can explicitly pass status zero when no response was
+received. The helper does not infer connectivity failures from `TypeError` or
+inspect backend payloads.
+
+For unrecognized failures, an existing `Error` is returned unchanged; other
+causes are wrapped in an ordinary `Error`. Newly created errors preserve the
+original cause. Display text is used only when explicitly supplied through
+`userMessage`; a raw cause's `message` or `code` fields are never interpreted.
+Response decoding and signal checks stay in the transport, including a check
+after asynchronous error-body parsing so cancellation preserves its reason.
+
+```ts
+import { normalizeThreadSpoolError } from "@icouldbreathe/thread-spool";
+
+throw normalizeThreadSpoolError(backendError, {
+  code: classifyBackendFailure(backendError),
+  status: response.status,
+});
+```
+
 Backend-specific distinctions stay adapter-owned: a character-limit rejection
 can map to `invalid-input` with precise text, and known temporary database
 unavailability can map to `unavailable`. Preserve the original failure in `cause`;
-do not parse it in UI or create a shared kind for every backend code. Unexpected
+do not parse it in UI or create a shared error code for every backend distinction. Unexpected
 database/integration bugs remain unknown errors.
 
 Pass query signals through to the underlying transport; TanStack owns requested

@@ -6,7 +6,7 @@ import { ThreadSpoolProvider } from "@/react/client/context/ThreadSpoolContext";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { CommentActionProvider } from "@/react/client/context/CommentActionContext";
 import { useReplies } from "@/react/client/hooks/useReplies";
-import { OperationError } from "@/core/errors";
+import { ThreadSpoolError } from "@/core/errors";
 import { invalidateDiscussionComments } from "@/react/client/queries";
 
 vi.mock("@icouldbreathe/thread-spool", () => import("@/core/errors"));
@@ -248,7 +248,7 @@ it("permits one restart per reveal attempt and bounds repeated declared continua
     .spyOn(adapter, "getReplies")
     .mockImplementation((params) =>
       params.continuation !== undefined && fail
-        ? Promise.reject(new OperationError("invalid-continuation"))
+        ? Promise.reject(new ThreadSpoolError("invalid-continuation"))
         : read(params),
     );
   await act(() => hook.result.current.reveal());

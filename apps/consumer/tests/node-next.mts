@@ -1,7 +1,7 @@
 import {
-  OperationError,
-  type OperationErrorKind,
-  type OperationErrorOptions,
+  ThreadSpoolError,
+  type ThreadSpoolErrorCode,
+  type ThreadSpoolErrorOptions,
 } from "@icouldbreathe/thread-spool";
 import { createElement } from "react";
 import {
@@ -66,11 +66,11 @@ export const element = createElement(
   createElement(ThreadSpool, { discussionId: "packed", ...customization }),
 );
 
-const failureKind: OperationErrorKind = "invalid-input";
-const failureOptions: OperationErrorOptions = {
+const failureKind: ThreadSpoolErrorCode = "invalid-input";
+const failureOptions: ThreadSpoolErrorOptions = {
   userMessage: "Translated validation",
   cause: new Error("backend"),
 };
-export const failure = new OperationError(failureKind, failureOptions);
+export const failure = new ThreadSpoolError(failureKind, failureOptions);
 // @ts-expect-error Backend-specific codes are not shared failure meanings.
-new OperationError("character-limit");
+new ThreadSpoolError("character-limit");

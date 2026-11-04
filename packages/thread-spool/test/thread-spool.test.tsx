@@ -4,7 +4,7 @@ import { CachedDiscussion } from "./helpers/cache";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ThreadSpool, ThreadSpoolProvider } from "@/index";
-import { OperationError } from "@/core/errors";
+import { ThreadSpoolError } from "@/core/errors";
 import type { ThreadSpoolAdapter } from "@/core/types";
 
 import { replyOne, rootComment } from "./fixtures/comments";
@@ -130,7 +130,7 @@ describe("ThreadSpool component", () => {
   });
 
   it("keeps request failures local even with internal throwOnError enabled", async () => {
-    const getRootComments = vi.fn().mockRejectedValue(new OperationError("unavailable"));
+    const getRootComments = vi.fn().mockRejectedValue(new ThreadSpoolError("unavailable"));
     const adapter = createFakeAdapter({ getRootComments });
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false, throwOnError: true } },
@@ -186,7 +186,7 @@ it("displays a failed delete beside its comment", async () => {
     getViewerCommentPolicy: vi
       .fn()
       .mockResolvedValue({ identity: null, canModerate: true, editWindowSeconds: 300 }),
-    delete: vi.fn().mockRejectedValue(new OperationError("forbidden")),
+    delete: vi.fn().mockRejectedValue(new ThreadSpoolError("forbidden")),
   });
   render(<ThreadSpool adapter={adapter} sessionKey={null} discussionId="post-1" />);
   fireEvent.click(await screen.findByRole("button", { name: "Delete" }));

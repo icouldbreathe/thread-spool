@@ -51,7 +51,7 @@ self-contained or surrounding ThreadSpoolProvider context.
 owns the root, heading, help and error boundary; query recovery lives in the
 [client reset hook](../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts).
 
-Core owns the public `OperationError` meanings and optional safe message contract.
+Core owns the public `ThreadSpoolError` meanings and optional safe message contract.
 Adapters interpret backend failures; client hooks own retries, mutation state and
 request diagnostics while forwarding original failures. UI owns standard wording,
 contextual fallbacks and placement through its private

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { isCancelledError, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import { OperationError } from "@/core/errors";
+import { ThreadSpoolError } from "@/core/errors";
 import type { ReplySlice } from "@/core/types";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
 import { useThreadSpoolConfig } from "../context/ThreadSpoolContext";
@@ -124,8 +124,8 @@ export function useReplies({ parentId, preview, directReplyCount, active }: Repl
         await advance();
       } catch (failure) {
         if (
-          !(failure instanceof OperationError) ||
-          failure.kind !== "invalid-continuation" ||
+          !(failure instanceof ThreadSpoolError) ||
+          failure.code !== "invalid-continuation" ||
           !current()
         )
           throw failure;

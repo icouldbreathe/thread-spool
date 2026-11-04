@@ -32,8 +32,8 @@ export default defineConfig([
             "react-dom/*",
             "@/react/**",
             "**/react/**",
-            "@/adapters/**",
-            "**/adapters/**",
+            "@/transport/**",
+            "**/transport/**",
             "@tanstack/react-query",
             "@tanstack/react-query/*",
           ],
@@ -62,8 +62,8 @@ export default defineConfig([
             "**/ui/**",
             "**/ThreadSpool",
             "**/ThreadSpool.*",
-            "@/adapters/**",
-            "**/adapters/**",
+            "@/transport/**",
+            "**/transport/**",
             "@/index",
             "@/index.*",
             "**/../index",
@@ -82,8 +82,8 @@ export default defineConfig([
           patterns: [
             "@tanstack/react-query",
             "@tanstack/react-query/*",
-            "@/adapters/**",
-            "**/adapters/**",
+            "@/transport/**",
+            "**/transport/**",
             "@/index",
             "@/index.*",
             "**/../index",
@@ -94,7 +94,7 @@ export default defineConfig([
     },
   },
   {
-    files: ["packages/thread-spool/src/adapters/fetch/**/*.{ts,tsx}"],
+    files: ["packages/thread-spool/src/transport/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
         "error",

@@ -1,7 +1,7 @@
 import {
-  OperationError,
-  type OperationErrorKind,
-  type OperationErrorOptions,
+  ThreadSpoolError,
+  type ThreadSpoolErrorCode,
+  type ThreadSpoolErrorOptions,
 } from "@icouldbreathe/thread-spool";
 import type {
   AvatarProps,
@@ -41,14 +41,14 @@ export const customization: Pick<ThreadSpoolProps, "classNames" | "components"> 
   components,
 };
 
-const failureKind: OperationErrorKind = "invalid-input";
-const failureOptions: OperationErrorOptions = {
+const failureKind: ThreadSpoolErrorCode = "invalid-input";
+const failureOptions: ThreadSpoolErrorOptions = {
   userMessage: "Translated validation",
   cause: new Error("backend"),
 };
-export const failure = new OperationError(failureKind, failureOptions);
+export const failure = new ThreadSpoolError(failureKind, failureOptions);
 // @ts-expect-error Backend-specific codes are not shared failure meanings.
-new OperationError("character-limit");
+new ThreadSpoolError("character-limit");
 
 export const freshnessConfig: ThreadSpoolConfig = {
   allowAnonymous: true,
@@ -76,7 +76,7 @@ export const treeConfig: ThreadSpoolConfig = {
   maxReplyDepth: null,
   maxIndentationDepth: 3,
 };
-export const continuationFailure = new OperationError("invalid-continuation");
+export const continuationFailure = new ThreadSpoolError("invalid-continuation");
 // @ts-expect-error Numeric reply-page configuration was replaced.
 export type RemovedReplyPageSize = ThreadSpoolConfig["repliesPerPage"];
 // @ts-expect-error The superseded result type has no compatibility alias.

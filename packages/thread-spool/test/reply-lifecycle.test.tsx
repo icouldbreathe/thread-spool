@@ -12,7 +12,7 @@ import { Activity, type ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ThreadSpool, ThreadSpoolProvider } from "@/index";
 import type { ReplySlice, ThreadSpoolAdapter } from "@/core/types";
-import { OperationError } from "@/core/errors";
+import { ThreadSpoolError } from "@/core/errors";
 import { CacheTestProvider } from "./helpers/cache";
 import { CommentActionProvider } from "@/react/client/context/CommentActionContext";
 import { useReplies } from "@/react/client/hooks/useReplies";
@@ -154,7 +154,7 @@ it("clears obsolete failure after a sibling supplies coverage without revealing 
   const adapter = lifecycleAdapter({
     getReplies: vi
       .fn()
-      .mockRejectedValueOnce(new OperationError("forbidden"))
+      .mockRejectedValueOnce(new ThreadSpoolError("forbidden"))
       .mockResolvedValue(full),
   });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -181,7 +181,7 @@ it("keeps loaded content through a failed background reply refresh and retries t
     getReplies: vi
       .fn()
       .mockResolvedValueOnce(full)
-      .mockRejectedValueOnce(new OperationError("forbidden"))
+      .mockRejectedValueOnce(new ThreadSpoolError("forbidden"))
       .mockResolvedValue(full),
   });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

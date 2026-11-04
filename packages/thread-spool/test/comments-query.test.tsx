@@ -10,7 +10,7 @@ import { useRootComments } from "@/react/client/hooks/useRootComments";
 import { useReplies } from "@/react/client/hooks/useReplies";
 import { rootCommentsOptions, repliesOptions, threadSpoolKeys } from "@/react/client/queries";
 import type { ThreadSpoolAdapter, ThreadSpoolConfig, RootCommentPage } from "@/core/types";
-import { OperationError, type OperationErrorKind } from "@/core/errors";
+import { ThreadSpoolError, type ThreadSpoolErrorCode } from "@/core/errors";
 import { commentNode, rootResult, rootComment, replyOne } from "./fixtures/comments";
 import { lifecycleAdapter } from "./helpers/lifecycle";
 const action = {
@@ -93,7 +93,7 @@ it("selects session policy separately and reuses a fresh anonymous entry", async
   client.clear();
 });
 describe("read failures", () => {
-  it.each<OperationErrorKind | "unknown">([
+  it.each<ThreadSpoolErrorCode | "unknown">([
     "unavailable",
     "forbidden",
     "rate-limited",
@@ -102,7 +102,7 @@ describe("read failures", () => {
   ])(
     "handles %s with bounded retries and original diagnostics",
     async (kind) => {
-      const failure = kind === "unknown" ? new Error("private detail") : new OperationError(kind);
+      const failure = kind === "unknown" ? new Error("private detail") : new ThreadSpoolError(kind);
       const report = vi.spyOn(console, "error").mockImplementation(() => {});
       const adapter = lifecycleAdapter({ getRootComments: vi.fn().mockRejectedValue(failure) });
       const { result } = renderHook(() => useRootComments("newest", 1), {
