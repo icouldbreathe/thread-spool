@@ -1,4 +1,4 @@
-import type { Comment, CommentView } from "@/core/types";
+import type { Comment, CommentView, CommentNode, ReplySlice, RootCommentPage } from "@/core/types";
 
 export const rootCommentEntity: Comment = {
   id: "root-1",
@@ -68,3 +68,20 @@ export const replyTwo: CommentView = {
   comment: replyTwoEntity,
   directReplyCount: 0,
 };
+
+export function commentNode(view: CommentView, replies: ReplySlice | null = null): CommentNode {
+  return { kind: "comment", view, replies };
+}
+export function rootResult(
+  views: readonly CommentView[],
+  page = 1,
+  totalRootCount = views.length,
+  preview: ReplySlice | null = null,
+): RootCommentPage {
+  return {
+    items: views.map((view) => commentNode(view, preview)),
+    page,
+    totalRootCount,
+    hasNextPage: page * 10 < totalRootCount,
+  };
+}

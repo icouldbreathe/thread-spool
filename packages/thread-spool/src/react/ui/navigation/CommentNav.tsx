@@ -10,7 +10,8 @@ interface Props {
   setSortBy: (sortBy: CommentSortBy) => void;
   page: number;
   setPage: (page: number) => void;
-  totalPages: number;
+  totalPages?: number;
+  hasNextPage?: boolean;
   scrollToTopRef: React.RefObject<HTMLElement | null> | null;
 }
 
@@ -20,6 +21,7 @@ export default function CommentNav({
   page,
   setPage,
   totalPages,
+  hasNextPage = totalPages !== undefined && page < totalPages,
   scrollToTopRef,
 }: Props) {
   const getPageNumbers = () => {
@@ -27,7 +29,7 @@ export default function CommentNav({
     const range: (number | string)[] = [];
     const rangeWithDots: (number | string)[] = [];
 
-    for (let i = 1; i <= totalPages; i++) {
+    for (let i = 1; i <= (totalPages === undefined ? 0 : Math.max(1, totalPages)); i++) {
       if (i === 1 || i === totalPages || (i >= page - delta && i <= page + delta)) {
         range.push(i);
       }
@@ -98,6 +100,7 @@ export default function CommentNav({
         </button>
 
         <div className={styles.pages}>
+          {totalPages === undefined && <span aria-current="page">Page {page}</span>}
           {pages.map((p, i) =>
             p === "…" ? (
               <span key={`dots-${i}`} className={styles.ellipsis}>
@@ -121,10 +124,10 @@ export default function CommentNav({
 
         <button
           onClick={() => {
-            setPage(Math.min(totalPages, page + 1));
+            setPage(page + 1);
             scrollToTop();
           }}
-          disabled={page >= totalPages}
+          disabled={!hasNextPage}
           className={styles.arrow}
           aria-label="Next page"
           role="button"

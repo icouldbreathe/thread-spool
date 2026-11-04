@@ -13,6 +13,7 @@ const svgProps = {
   overflow: "visible",
   preserveAspectRatio: "none",
 } as const;
+
 const hitAreaProps = { stroke: "transparent", strokeWidth: L.HIT_STROKE, fill: "none" } as const;
 
 export const ParentThreadLine = memo(({ onClick }: { onClick?: () => void }) => (
@@ -43,15 +44,11 @@ export const ReplyThreadBranch = memo(
   },
 );
 
-export const CollapsedThreadBranch = memo(({ onClick }: { onClick?: () => void }) => {
+export const ReplyControlBranch = memo(({ continues }: { continues: boolean }) => {
   const curve = `M 0 0 Q 0 ${L.COLLAPSED_Y} ${L.RADIUS} ${L.COLLAPSED_Y} H ${L.COLLAPSED_REACH}`;
   return (
-    <svg
-      {...svgProps}
-      className={joinClasses(styles.line, styles.collapsedBranch)}
-      onClick={onClick}
-    >
-      <path d={curve} {...hitAreaProps} />
+    <svg {...svgProps} className={joinClasses(styles.line, styles.controlBranch)}>
+      {continues && <line x1="0" y1="0" x2="0" y2="100%" />}
       <path d={curve} />
     </svg>
   );

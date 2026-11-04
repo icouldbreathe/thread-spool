@@ -26,9 +26,9 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
   const { viewer } = useThreadSpoolSession();
   const { allowAnonymous, maxCommentLength, maxDisplayNameLength, inputMimeType } =
     useThreadSpoolConfig();
-  const { discussionId, onNewComment } = useCommentActions();
+  const { onNewComment } = useCommentActions();
 
-  const { loading, submitComment } = useSubmitComment(discussionId);
+  const { loading, submitComment } = useSubmitComment();
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const {

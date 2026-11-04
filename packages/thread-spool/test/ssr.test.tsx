@@ -10,8 +10,8 @@ import { renderToString } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { CacheTestProvider } from "./helpers/cache";
-import { ThreadSpool, ThreadSpoolProvider, createLegacyThreadSpoolAdapter } from "@/index";
-import type { CommentPage, ThreadSpoolAdapter, ViewerCommentPolicy } from "@/core/types";
+import { ThreadSpool, ThreadSpoolProvider } from "@/index";
+import type { RootCommentPage, ThreadSpoolAdapter, ViewerCommentPolicy } from "@/core/types";
 import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
 import CommentForm from "@/react/ui/forms/CommentForm";
 import CommentList from "@/react/ui/comments/CommentList";
@@ -22,21 +22,20 @@ import {
   CommentActionProvider,
   type CommentActionContextProps,
 } from "@/react/client/context/CommentActionContext";
-import { ReplyBatcherProvider } from "@/react/client/context/ReplyBatcherContext";
+import { threadSpoolKeys } from "@/react/client/queries";
+import { commentNode } from "./fixtures/comments";
 import { rootComment, replyOne, replyTwo } from "./fixtures/comments";
 
 const DISCUSSION_ID = "ssr-discussion";
 const SESSION_KEY = "ssr-session";
 const ROOT_PARENT_ID = rootComment.comment.id;
 
-// Key shapes mirror the package's hooks:
-// - usePaginatedComments: ["comments", discussionId, sortBy, page, limit]
-// - useViewerCommentPolicy: ["viewerPolicy", sessionKey]
-// - useInfiniteReplies: ["replies", discussionId, parentId, limit]
-const ROOT_PAGE: CommentPage = {
-  comments: [rootComment],
+const PREVIEW = { items: [commentNode(replyOne), commentNode(replyTwo)], continuation: null };
+const ROOT_PAGE: RootCommentPage = {
+  items: [commentNode(rootComment, PREVIEW)],
   page: 1,
-  totalPages: 1,
+  totalRootCount: 1,
+  hasNextPage: false,
 };
 
 const ANONYMOUS_POLICY: ViewerCommentPolicy = {
@@ -46,20 +45,20 @@ const ANONYMOUS_POLICY: ViewerCommentPolicy = {
 };
 
 function seedThreadSpoolCache(queryClient: QueryClient): void {
-  queryClient.setQueryData(["comments", DISCUSSION_ID, "newest", 1, 10], ROOT_PAGE);
-  queryClient.setQueryData(["viewerPolicy", SESSION_KEY], ANONYMOUS_POLICY);
   queryClient.setQueryData(
-    ["replies", DISCUSSION_ID, ROOT_PARENT_ID, THREAD_SPOOL_DEFAULTS.repliesPerPage],
-    {
-      pages: [
-        {
-          comments: [replyOne, replyTwo],
-          page: 1,
-          totalPages: 1,
-        },
-      ],
-      pageParams: [1],
-    },
+    threadSpoolKeys.rootPage({
+      discussionId: DISCUSSION_ID,
+      sortBy: "newest",
+      page: 1,
+      limit: 10,
+      previewLimit: 3,
+    }),
+    ROOT_PAGE,
+  );
+  queryClient.setQueryData(threadSpoolKeys.viewerPolicy(SESSION_KEY), ANONYMOUS_POLICY);
+  queryClient.setQueryData(
+    threadSpoolKeys.replyPages(DISCUSSION_ID, ROOT_PARENT_ID, THREAD_SPOOL_DEFAULTS.replyFetchSize),
+    { pages: [PREVIEW], pageParams: [undefined] },
   );
 }
 
@@ -77,8 +76,8 @@ function createUnreachableAdapter(): ThreadSpoolAdapter {
 
   return {
     getViewerCommentPolicy: vi.fn(unreachable("getViewerCommentPolicy")),
-    list: vi.fn(unreachable("list")),
-    listFirstRepliesBatch: vi.fn(unreachable("listFirstRepliesBatch")),
+    getRootComments: vi.fn(unreachable("getRootComments")),
+    getReplies: vi.fn(unreachable("getReplies")),
     create: vi.fn(unreachable("create")),
     update: vi.fn(unreachable("update")),
     delete: vi.fn(unreachable("delete")),
@@ -102,9 +101,7 @@ function renderSubtree(ui: ReactNode, queryClient?: QueryClient): string {
       sessionKey={SESSION_KEY}
       queryClient={queryClient ?? new QueryClient()}
     >
-      <ReplyBatcherProvider discussionId={DISCUSSION_ID}>
-        <CommentActionProvider value={createCommentActionValue()}>{ui}</CommentActionProvider>
-      </ReplyBatcherProvider>
+      <CommentActionProvider value={createCommentActionValue()}>{ui}</CommentActionProvider>
     </CacheTestProvider>,
   );
 }
@@ -115,7 +112,6 @@ describe("SSR (node environment)", () => {
     // assert the public API is intact.
     expect(typeof ThreadSpool).toBe("function");
     expect(typeof ThreadSpoolProvider).toBe("function");
-    expect(typeof createLegacyThreadSpoolAdapter).toBe("function");
   });
 
   describe("<ThreadSpool> full render", () => {
@@ -161,14 +157,7 @@ describe("SSR (node environment)", () => {
       seedThreadSpoolCache(queryClient);
 
       const html = renderSubtree(
-        <CommentList
-          discussionId={DISCUSSION_ID}
-          sortBy="newest"
-          setSortBy={() => {}}
-          page={1}
-          setPage={() => {}}
-          onTotalPagesChange={() => {}}
-        />,
+        <CommentList sortBy="newest" setSortBy={() => {}} page={1} setPage={() => {}} />,
         queryClient,
       );
 
@@ -190,7 +179,10 @@ describe("SSR (node environment)", () => {
       const queryClient = new QueryClient();
       seedThreadSpoolCache(queryClient);
 
-      const html = renderSubtree(<CommentCard view={rootComment} />, queryClient);
+      const html = renderSubtree(
+        <CommentCard node={{ kind: "comment", view: rootComment, replies: null }} />,
+        queryClient,
+      );
 
       expect(html).toContain("Root Author");
       expect(html).toContain("<p>Root comment</p>");
@@ -208,7 +200,7 @@ describe("SSR (node environment)", () => {
         },
       };
 
-      const html = renderSubtree(<CommentCard view={view} />);
+      const html = renderSubtree(<CommentCard node={{ kind: "comment", view, replies: null }} />);
 
       expect(html).toContain("&lt;img src=x onerror=alert(1)&gt; &amp; source");
       expect(html).not.toContain(source);
@@ -221,8 +213,10 @@ describe("SSR (node environment)", () => {
       const html = renderSubtree(
         <Replies
           parentId={ROOT_PARENT_ID}
-          discussionId={DISCUSSION_ID}
-          totalReplies={2}
+          directReplyCount={2}
+          preview={PREVIEW}
+          depth={0}
+          active
           expanded
           setExpanded={() => {}}
         />,

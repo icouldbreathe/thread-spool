@@ -8,7 +8,7 @@ type: reference
 This reference describes SSR, hydration, browser effects, portal lifecycle and unfinished input.
 See [integration](integration.md) for provider/config inputs and [styling](styling.md)
 for overlay appearance, layout and reduced motion. Related decisions are
-[ADR-0005](../decisions/0005-host-integration-and-layering.md),
+[ADR-0014](../decisions/0014-host-integration-and-layering.md),
 [ADR-0011](../decisions/0011-internal-cache-and-browser-loading.md),
 [ADR-0007](../decisions/0007-styling-and-customization.md) and
 [ADR-0012](../decisions/0012-in-memory-comment-input.md).
@@ -16,7 +16,7 @@ for overlay appearance, layout and reduced motion. Related decisions are
 ## Key source modules
 
 - [Cache definitions](../../../packages/thread-spool/src/react/client/queries.ts): internal query keys and root/policy options.
-- [Provider](../../../packages/thread-spool/src/react/client/context/ThreadSpoolContext.tsx), [queries](../../../packages/thread-spool/src/react/client/hooks/useCommentsQuery.ts) and [public SSR tests](../../../apps/consumer/tests/package-ssr.mjs): skeleton SSR in both provider modes.
+- [Provider](../../../packages/thread-spool/src/react/client/context/ThreadSpoolContext.tsx), [root queries](../../../packages/thread-spool/src/react/client/hooks/useRootComments.ts), [reply collections](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts) and [public SSR tests](../../../apps/consumer/tests/package-ssr.mjs): skeleton SSR in both provider modes.
 - [DiscussionView](../../../packages/thread-spool/src/react/ui/discussion/DiscussionView.tsx), [form input](../../../packages/thread-spool/src/react/ui/forms/CommentFormInput.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/CommentInlineReplyForm.tsx), [edit form](../../../packages/thread-spool/src/react/ui/forms/CommentEditForm.tsx): `useId` and accessibility wiring.
 - [Presentation context](../../../packages/thread-spool/src/react/ui/context/PresentationContext.tsx), [InfoButton](../../../packages/thread-spool/src/react/ui/primitives/InfoButton.tsx) and [SlideExpand](../../../packages/thread-spool/src/react/ui/primitives/SlideExpand.tsx): root registration, portals, focus and transitions.
 - [Reset hook](../../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts): explicit query-family refetch.
@@ -50,8 +50,8 @@ import "@icouldbreathe/thread-spool/style.css";
 
 Both [provider modes](integration.md#provider-modes) render a loading skeleton
 on the server without invoking the adapter. Comments and viewer policy load
-through the adapter in the browser; replies use the existing first-page batcher
-and later-page reads. The library owns its cache throughout subsequent mutations,
+through the adapter in the browser; direct previews arrive with roots and
+parent reads follow explicit interest. The library owns its cache throughout subsequent mutations,
 refresh and error recovery.
 
 Use matching discussion, session/viewer, configuration and presentation inputs
@@ -97,9 +97,12 @@ rejecting with `AbortError` is an ordinary failure with generic feedback and
 original diagnostics. Mutation hooks do not initiate cancellation.
 See [operation failures](integration.md#operation-failures).
 
-Reply errors include a local retry button. Initial-load and refresh failures
-refetch the reply query; failed incremental loads retry the missing next page.
-Previously loaded replies remain mounted, and retry is disabled while fetching.
+Reply failures retain previews/loaded siblings and expose a local retry button.
+Retry preserves the unfulfilled reveal target. A known unusable continuation
+permits one automatic restart/resume before ordinary local failure feedback.
+Loaded cards and unfinished forms remain mounted during background failures;
+a confirmed removal still removes its branch. Stable IDs, component types and
+parent paths preserve surviving forms through preview/query handoff and edits.
 
 After a successful inline reply, the submitted input is cleared and further
 input/submission stays disabled during the brief success message. Cancelling or
@@ -129,51 +132,47 @@ contains no implicit Activity boundary.
 
 Replacement unsubscribes that section's query observers without clearing the
 provider cache or broadly cancelling reads. Compatible reads continue for other
-observers. TanStack owns cancellation when the final observer leaves. An old
-reply batcher's queued/in-flight work can still serve a remaining observer and
-settles with its original discussion/adapter; its timers/resolvers are not
-cleared just because its originating section leaves.
+observers. TanStack owns cancellation when the final observer leaves. Parent reads belong to their query collection rather than a per-section batcher.
+One section leaving cannot cancel a compatible read still needed by another.
 
 ## Reply visibility and shared reads
 
-Reply query entries include discussion, parent and page size; mutation invalidation
-still uses discussion/parent prefixes. Canonical pages can be shared while each
-mounted reply list owns how many pages it reveals. Loading another instance's
-next page does not reveal it here. A local Load more can reveal an already-cached
-page without another read. Hiding/reopening retains that local depth. A fresh
-local instance starts at one page and can reveal retained cached pages through
-explicit Load more. Changing discussion ID also starts at the first page.
+Each parent uses an infinite query scoped by discussion, parent and fetch size.
+Root previews remain in their containing response. They never seed the parent
+query, and their continuation never starts it. Expansion starts from the
+beginning, retains fallback while coverage is insufficient, then replaces the
+preview with the independent query prefix. Every slice uses the configured
+fetch limit. A reveal action shows cached coverage or requests one slice;
+short/empty progressing slices need not fill its target.
 
-Inactive queries use normal TanStack retention (five minutes in the browser).
-An actively observed thread does not lose pages or refetch merely because that
-time passes. A host-owned Activity can disconnect the final observer while
-preserving local reveal intent. If its cache actually expires, reopening fetches
-page one without automatically reconstructing later pages. Explicit load/retry
-still requests page coverage; no automatic depth clamp or broader long-hidden
-host reset policy is defined.
+Fetched data can be shared while each hook instance owns visible count, pending
+target and feedback. A sibling read does not reveal its suffix here. Satisfied
+shared coverage clears obsolete local failure feedback without changing reveal
+intent. Collapse keeps cards/forms in a hidden subtree and disconnects branch
+subscriptions, including descendants, to defer background reads. Reopening
+uses normal freshness rules. Rendering a preview or unopened nested branch
+never starts a parent read.
 
-A Load more action advances depth only when the requested numbered page is
-present. Joining an ongoing refresh does not itself acknowledge that page.
-Compatible next-page actions share their read without cancelling one another;
-incremental failure/retry feedback belongs to the requesting instance. A sibling's
-successful read clears obsolete local failure feedback without revealing its page.
-Existing visible replies stay mounted during a failed incremental request or refresh.
-Retention starts after the final observer leaves; freshness remains separate
-and does not enable polling.
+After the final subscription leaves, normal five-minute browser retention
+applies. Active collections do not fetch merely because time passes. A host
+Activity can disconnect effects/subscriptions while preserving reveal intent;
+if cache expires, reopening starts a new first slice without reconstructing
+later slices automatically. Retention and freshness are distinct.
 
-The existing batcher's overlapping-response/handler ownership defect remains
-tracked separately in [issue #29](https://github.com/icouldbreathe/thread-spool/issues/29).
-Size-specific cache identity and local lifecycle replacement do not repair it.
+Refresh replays the loaded prefix sequentially using fresh continuations.
+Joining an existing refresh does not prove a requested next slice was appended;
+reveal rechecks coverage. Local cancellation does not broadly clear or cancel
+provider data. Comment invalidation spans the original discussion and leaves
+session policy and other discussions alone.
 
 ## Pending operations and local effects
 
 Each provider fixes its adapter for its lifetime. Create, edit and delete
 submissions capture discussion, parent/comment IDs, submitted input and original
 callbacks. TanStack supplies the original mutation client to the success handler
-for awaited invalidation before local completion. No submission carries a cache
+for background invalidation independent of local success. No submission carries a cache
 or adapter, and no completion reads a replacement provider. A started write can
-finish after navigation or unmount. Success invalidates the original discussion's
-root family and the original reply parent where applicable; it cannot target a
+finish after navigation or unmount. Success invalidates all comment collections of the original discussion; it cannot target a
 replacement provider or a newly selected discussion. Other observers of the
 original data can receive refreshed canonical content.
 
@@ -212,5 +211,6 @@ submission clears the submitted text, and replying does not clear independently
 typed main-form input. Existing guest-name and viewer validation remains in use.
 
 Local identity reset and original-operation completion are described above.
-Input loss during root-refresh failure remains tracked in
+Cached-content recovery now preserves surviving forms during root/reply refresh
+failures. The historical problem and rationale are in
 [issue #28](https://github.com/icouldbreathe/thread-spool/issues/28).

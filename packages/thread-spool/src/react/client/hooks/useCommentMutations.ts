@@ -1,7 +1,9 @@
+import { useDiscussionId } from "../context/CommentActionContext";
 import { useMutation } from "@tanstack/react-query";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
-import { invalidateCommentReads } from "../invalidateCommentReads";
-import type { CommentUpdateDraft, CommentView } from "@/core/types";
+import { invalidateDiscussionComments } from "../queries";
+import type { CommentUpdateDraft } from "@/core/types";
+import type { CommentView } from "@/core/types";
 
 interface CommentMutationCallbacks {
   onSuccess?: (updatedComment?: CommentView) => void;
@@ -10,31 +12,32 @@ interface CommentMutationCallbacks {
 
 export interface UseCommentMutationsOptions extends CommentMutationCallbacks {
   commentId: string;
-  discussionId: string;
+
   parentId?: string;
 }
 
 interface EditSubmission extends UseCommentMutationsOptions {
+  discussionId: string;
   draft: CommentUpdateDraft;
 }
 
-type DeleteSubmission = UseCommentMutationsOptions;
+type DeleteSubmission = UseCommentMutationsOptions & { discussionId: string };
 
 export function useCommentMutations({
   commentId,
-  discussionId,
   parentId,
   onSuccess,
   onError,
 }: UseCommentMutationsOptions) {
+  const discussionId = useDiscussionId();
   const adapter = useThreadSpoolAdapter();
   const editMutation = useMutation<CommentView, unknown, EditSubmission>({
     retry: false,
     throwOnError: false,
     mutationFn: (submission) =>
       adapter.update({ commentId: submission.commentId, draft: submission.draft }),
-    onSuccess: async (data, submission, _result, { client }) => {
-      await invalidateCommentReads(client, submission);
+    onSuccess: (data, submission, _result, { client }) => {
+      void invalidateDiscussionComments(client, submission.discussionId);
       submission.onSuccess?.(data);
     },
     onError: (error, submission) => {
@@ -46,8 +49,8 @@ export function useCommentMutations({
     retry: false,
     throwOnError: false,
     mutationFn: (submission) => adapter.delete({ commentId: submission.commentId }),
-    onSuccess: async (_data, submission, _result, { client }) => {
-      await invalidateCommentReads(client, submission);
+    onSuccess: (_data, submission, _result, { client }) => {
+      void invalidateDiscussionComments(client, submission.discussionId);
       submission.onSuccess?.();
     },
     onError: (error, submission) => {

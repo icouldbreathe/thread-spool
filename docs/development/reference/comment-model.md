@@ -9,18 +9,18 @@ This reference describes comment values, viewer policy, pagination and mutation 
 [Integration](integration.md) covers transport and provider inputs. The governing
 choices are [ADR-0002](../decisions/0002-comment-domain-and-content.md),
 [ADR-0003](../decisions/0003-viewer-policy-and-authority.md) and
-[ADR-0004](../decisions/0004-pagination-replies-and-mutations.md).
+[ADR-0013](../decisions/0013-comment-collections-and-mutation-consistency.md).
 
 ## Key source modules
 
-- [Core types](../../../packages/thread-spool/src/core/types/index.ts): model, draft, page and policy definitions.
+- [Core types](../../../packages/thread-spool/src/core/types/index.ts): model, draft, tree, collection and policy definitions.
 - [Public exports](../../../packages/thread-spool/src/index.ts): root type exports. Helper shapes shown below are structural definitions, not extra root exports; `CommentAuthorIdentity`, `CommentBodyRepresentation`, `CommentMimeType`, `CommentDraftAuthor` and `CommentAffordances` are internal types.
 - [Policy calculation](../../../packages/thread-spool/src/core/policy.ts): internal `getCommentAffordances`.
 - [Expiry hook](../../../packages/thread-spool/src/react/client/hooks/useCommentAffordances.ts): owner timer.
 - [Comment card](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx): identity comparison and display handles.
 - [Content renderer](../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx): sanitized HTML or literal source.
 - [Cache definitions](../../../packages/thread-spool/src/react/client/queries.ts): shared query keys, root/policy query options and comment freshness.
-- [Queries](../../../packages/thread-spool/src/react/client/hooks/useCommentsQuery.ts), [policy query](../../../packages/thread-spool/src/react/client/hooks/useViewerCommentPolicy.ts), [reply batcher](../../../packages/thread-spool/src/react/client/context/ReplyBatcherContext.tsx), [create](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts) and [edit/delete](../../../packages/thread-spool/src/react/client/hooks/useCommentMutations.ts): caching, batching and mutation refresh.
+- [Root queries](../../../packages/thread-spool/src/react/client/hooks/useRootComments.ts), [reply collections](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts), [policy query](../../../packages/thread-spool/src/react/client/hooks/useViewerCommentPolicy.ts), [create](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts) and [edit/delete](../../../packages/thread-spool/src/react/client/hooks/useCommentMutations.ts): collection caching and mutation refresh.
 
 ## Design boundaries
 
@@ -38,8 +38,9 @@ choices are [ADR-0002](../decisions/0002-comment-domain-and-content.md),
 - There is no moderator or supporter author-role concept. The only author
   distinction the UI renders is discussion author, determined by stable
   identity against a host-supplied `DiscussionAuthorIdentity`.
-- API and query caches contain `CommentView`, never a legacy transport model
-  or a bare `Comment` where view data is required.
+- Ordinary read nodes contain canonical `CommentView` values. Deleted markers
+  carry structural identity and counts, without inventing ordinary comment fields.
+  Transport models remain adapter-owned.
 - Providers and MIME types use extensible string types so a host or server can
   introduce new values without a package release.
 - `CommentBody.rendered` is optional. Backends that only store plain text omit
@@ -255,8 +256,7 @@ unusually long windows is not guaranteed.
 A missing viewer policy yields no affordances (`canEdit` and `canDelete` are
 false) while policy loads; a policy parameter is optional by design. The
 comment card derives its display handle from `CommentAuthorIdentity.id`, so
-adapters should supply a human-readable identity id (the legacy adapter
-supplies the provider login).
+adapters should supply a human-readable identity id.
 
 ## Host integration: discussion-author identity
 
@@ -300,42 +300,95 @@ A discussion author is not necessarily a moderator, and a moderator is not
 necessarily the discussion author. The library does not model additional
 author badges; hosts that need them compute them from their own data.
 
-## Pagination
+## Bounded collections and navigation
 
 ```ts
-export interface CommentPage {
-  comments: readonly CommentView[];
+type CommentNode =
+  | { kind: "comment"; view: CommentView; replies: ReplySlice | null }
+  | { kind: "tombstone"; id: string; parentId: string | null;
+      directReplyCount: number; replies: ReplySlice | null };
+interface ReplySlice {
+  items: readonly CommentNode[];
+  continuation: string | null;
+}
+interface RootCommentPage {
+  items: readonly CommentNode[];
   page: number;
-  totalPages: number;
+  totalRootCount?: number;
+  hasNextPage: boolean;
 }
 ```
 
-Root-comment and reply-list requests return `CommentPage`. `page` is
-one-based, and `totalPages` allows the client to provide numbered navigation
-and determine whether another page exists. Pages are scoped to the ordered
-query that produced them, including parent comment and sort order.
+`replies: null` is unread, while a slice with no items and a null continuation
+is fetched and complete. Counts describe direct replies; after a read,
+continuations determine further pagination. Short or empty slices can still
+have a progressing continuation. Cached response values are treated immutably.
 
-Pagination is a transport concern rather than a core comment-model concern.
-The UI uses numbered root-page navigation and incremental reply loading. It
-returns to the last valid root page when a successful response reports that the
-selected page no longer exists, such as after deleting its final comment. It
-displays roots and one level of replies; reply cards do not recursively render
-children. The nullable `parentId` data shape itself does not impose that UI limit.
-See [thread assembly](../../../packages/thread-spool/src/react/ui/comments/thread/CommentThread.tsx)
-and [reply cards](../../../packages/thread-spool/src/react/ui/comments/thread/CommentReplies.tsx).
+`getRootComments` returns a numbered root page with one direct-reply preview
+level. Returned replies have their own collections unread. Defaults bound an
+initial result to ten roots and three previews per root (at most forty nodes).
+Roots default to newest first and also support oldest first. Adapters must
+provide deterministic ties and deliberately support any additional sort modes.
+Root pages replace one another. With a known count, navigation calculates
+`Math.ceil(totalRootCount / commentsPerPage)` and corrects an out-of-range page,
+retaining page one for a known empty discussion. The count includes retained
+root markers and excludes replies. Without a count, Previous/Next uses the
+current page and required `hasNextPage`; no total or last page is guessed.
+An empty unknown-count page beyond page one retains Previous.
 
-## Mutations
+`getReplies` starts a parent's oldest-first collection when continuation is
+omitted, then follows opaque adapter-owned continuations. Preview-only rendering
+starts no parent reads. First expansion starts independently from the beginning,
+including previously previewed replies; every parent read uses the configured
+fetch size (default fifteen). The query replaces its preview once its prefix
+covers the shown preview or confirms completion. Until then the preview stays
+visible. Sources are not seeded, merged or deduplicated into each other.
 
-Mutations invalidate and refetch affected comment and reply queries rather than
-inserting optimistic list rows. Create/update return canonical server values.
+Each section reveals five more replies per action by default, using cached
+coverage first and otherwise requesting one next slice. Short slices need not
+fill that increment. Retry retains the target. Compatible sections share data
+but keep reveal counts, forms and feedback local. Refresh replays loaded slices
+sequentially from the start using fresh continuations; three loaded fifteen-item
+slices can require three logical reads. Logical reads may compose several
+backend calls. Hidden branches disconnect their subscriptions and defer reads.
 
-## Reply batching
+## Nesting and deletion
 
-The existing reply batcher remains a client-layer performance capability. When
-multiple root threads request their first reply page within its batching
-window, it combines their parent IDs into one bulk read. This prevents an N+1
-request pattern when several reply threads load together.
+The [thread renderer](../../../packages/thread-spool/src/react/ui/comments/thread/CommentThread.tsx)
+renders available nodes recursively without a fetch cascade. Structural depth
+is unlimited by default; visual indentation caps at three. A configured finite
+depth limits reading and reply creation. Known excess availability produces a
+developer diagnostic and hides out-of-limit descendants/controls, without
+flattening relationships or fetching to audit depth.
 
-The bulk operation returns a first `CommentPage` for every requested parent
-ID, including empty pages. It is limited to first pages; later pages use the
-normal single-parent reply request. Transport translation is described in [integration](integration.md#adapter-boundary).
+The backend chooses removal, rejection or a deleted marker with descendants.
+Markers have no Reply/Edit/Delete actions or fabricated body/author/timestamps.
+Surviving ordinary descendants remain replyable under normal depth and backend
+rules. Authoritative removal unmounts that branch; cached-content retention does
+not keep confirmed removed comments on screen.
+
+Leaf comments do not mount a reply collection or create an empty reply query. A
+positive direct reply count, preview items or continuation mounts the collection.
+Collapsing a branch preserves its local reveal state. Refreshed parent data with
+no reply evidence unmounts the collection and clears that local state; existing
+query data remains subject to normal cache retention.
+
+## Mutations and refresh
+
+Create/update return canonical persisted views. Persistence completes local
+submission success immediately; discussion-wide comment invalidation runs in
+the background, separate from session policy. Enabled active reads refresh and
+inactive reads defer. Read failure after persistence is reported with content,
+not as a failed write. There are no optimistic rows or automatic write retries.
+Operations retain their original adapter/client/discussion/parent and callbacks.
+
+Root creation selects page one for newest sorting and preserves the selected
+page for all other supported sorts, whether or not a total is available.
+Posting confirmation does not depend on the new comment being visible. Replies
+also confirm success without traversing the oldest-first collection to locate
+the new reply. Highlighting applies only when the created comment is rendered.
+
+Explicit discussion refresh uses the same comment invalidation. A known unusable
+continuation gets at most one automatic parent restart/resume per reveal action;
+repeated failure retains content and the target with ordinary branch retry.
+Other transient retries follow the [operation failure policy](integration.md#operation-failures).

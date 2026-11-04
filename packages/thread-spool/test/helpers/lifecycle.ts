@@ -1,6 +1,6 @@
 import { vi } from "vitest";
-import type { CommentPage, ThreadSpoolAdapter } from "@/core/types";
-import { rootComment, replyOne, replyTwo } from "../fixtures/comments";
+import type { ThreadSpoolAdapter } from "@/core/types";
+import { rootComment, replyOne, replyTwo, commentNode, rootResult } from "../fixtures/comments";
 
 export function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -17,48 +17,31 @@ export function lifecycleAdapter(
   rootReplyCount = 2,
 ): ThreadSpoolAdapter {
   return {
-    list: vi.fn().mockImplementation(
-      async ({ discussionId, parentId, sortBy, page }): Promise<CommentPage> => ({
-        comments: parentId
-          ? [replyTwo]
-          : [
-              {
-                ...rootComment,
-                directReplyCount: rootReplyCount,
-                comment: {
-                  ...rootComment.comment,
-                  body: {
-                    source: { value: `${discussionId} ${sortBy} ${page}`, mimeType: "text/plain" },
-                  },
-                },
-              },
-            ],
-        page,
-        totalPages: 2,
-      }),
-    ),
-    listFirstRepliesBatch: vi.fn().mockImplementation(async ({ discussionId, parentIds }) =>
-      Object.fromEntries(
-        parentIds.map((id: string) => [
-          id,
+    getRootComments: vi.fn().mockImplementation(async ({ discussionId, sortBy, page }) =>
+      rootResult(
+        [
           {
-            comments: [
-              {
-                ...replyOne,
-                comment: {
-                  ...replyOne.comment,
-                  body: {
-                    source: { value: `${discussionId} First reply`, mimeType: "text/plain" },
-                  },
-                },
+            ...rootComment,
+            directReplyCount: rootReplyCount,
+            comment: {
+              ...rootComment.comment,
+              body: {
+                source: { value: `${discussionId} ${sortBy} ${page}`, mimeType: "text/plain" },
               },
-            ],
-            page: 1,
-            totalPages: 2,
+            },
           },
-        ]),
+        ],
+        page,
+        20,
+        rootReplyCount > 0
+          ? { items: [commentNode(replyOne)], continuation: "more" }
+          : { items: [], continuation: null },
       ),
     ),
+    getReplies: vi.fn().mockResolvedValue({
+      items: [commentNode(replyOne), commentNode(replyTwo)],
+      continuation: null,
+    }),
     getViewerCommentPolicy: vi
       .fn()
       .mockResolvedValue({ identity: null, canModerate: true, editWindowSeconds: 300 }),

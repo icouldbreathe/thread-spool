@@ -5,6 +5,7 @@ import proseStyles from "./prose.module.css";
 import IconGithubBrand from "@/react/ui/primitives/icons/IconGithubBrand";
 import { memo, useState } from "react";
 import type { Comment, CommentView } from "@/core/types";
+import type { CommentNode } from "@/core/types";
 import { formatRelativeTime } from "@/core/time";
 import { useCommentAffordances } from "../../../client/hooks/useCommentAffordances";
 import CommentEdit from "../../forms/CommentEditForm";
@@ -24,16 +25,43 @@ import { DefaultCommentContent } from "./DefaultCommentContent";
 const IconGithubBrandMemo = memo(IconGithubBrand);
 
 interface Props {
-  view: CommentView;
+  node: CommentNode;
   onToggleReplies?: () => void;
+  canReply?: boolean;
   isHighlighted?: boolean;
   onDeleteClick?: () => void;
 }
 
-function CommentCard({ view, onToggleReplies, isHighlighted = false, onDeleteClick }: Props) {
+function CommentCard({ node, onToggleReplies, isHighlighted = false, ...props }: Props) {
+  const { classNames } = usePresentation();
+  const directReplyCount =
+    node.kind === "comment" ? node.view.directReplyCount : node.directReplyCount;
+
+  return (
+    <div
+      className={joinClasses("thread-spool-comment", styles.card, classNames.comment)}
+      data-highlighted={isHighlighted}
+    >
+      {directReplyCount > 0 && <ParentThreadLine onClick={onToggleReplies} />}
+      {node.kind === "comment" ? (
+        <CommentCardContent view={node.view} {...props} />
+      ) : (
+        <div className={styles.content}>
+          <p>Deleted comment</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CommentCardContent({
+  view,
+  canReply = true,
+  onDeleteClick,
+}: Pick<Props, "canReply" | "onDeleteClick"> & { view: CommentView }) {
   const comment = view.comment;
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const { activeAction, setActiveAction, discussionId, onDeleteSuccess } = useCommentActions();
+  const { activeAction, setActiveAction, onDeleteSuccess } = useCommentActions();
 
   const isEditing = activeAction?.type === "edit" && activeAction.commentId === comment.id;
   const isReplying = activeAction?.type === "reply" && activeAction.commentId === comment.id;
@@ -59,7 +87,6 @@ function CommentCard({ view, onToggleReplies, isHighlighted = false, onDeleteCli
 
   const { deleteComment, isDeleteLoading } = useCommentMutations({
     commentId: comment.id,
-    discussionId,
     parentId: comment.parentId || undefined,
     onError: (error) =>
       setDeleteError(
@@ -84,15 +111,11 @@ function CommentCard({ view, onToggleReplies, isHighlighted = false, onDeleteCli
     }
   };
 
-  const { classNames, components } = usePresentation();
+  const { components } = usePresentation();
   const Content = components.CommentContent ?? DefaultCommentContent;
 
   return (
-    <div
-      className={joinClasses("thread-spool-comment", styles.card, classNames.comment)}
-      data-highlighted={isHighlighted}
-    >
-      {view.directReplyCount > 0 && <ParentThreadLine onClick={onToggleReplies} />}
+    <>
       <CommentCardHeader comment={comment} />
 
       <div className={styles.content}>
@@ -125,13 +148,14 @@ function CommentCard({ view, onToggleReplies, isHighlighted = false, onDeleteCli
           setIsReplying={setIsReplying}
           isEditing={isEditing}
           setIsEditing={setIsEditing}
+          canReply={canReply}
           canEdit={canEdit}
           canDelete={canDelete}
           onDelete={handleDelete}
           isDeleting={isDeleteLoading}
         />
       </div>
-    </div>
+    </>
   );
 }
 
@@ -255,6 +279,7 @@ const CommentCardFooter = memo(
     setIsReplying,
     isEditing,
     setIsEditing,
+    canReply,
     canEdit,
     canDelete,
     onDelete,
@@ -265,6 +290,7 @@ const CommentCardFooter = memo(
     setIsReplying: (replying: boolean) => void;
     isEditing: boolean;
     setIsEditing: (editing: boolean) => void;
+    canReply: boolean;
     canEdit: boolean;
     canDelete: boolean;
     onDelete: () => void;
@@ -282,7 +308,7 @@ const CommentCardFooter = memo(
           </span>
         )}
 
-        {!comment.parentId && !isReplying && (
+        {canReply && !isReplying && (
           <>
             <span>&middot;</span>
             <button type="button" onClick={() => setIsReplying(true)}>

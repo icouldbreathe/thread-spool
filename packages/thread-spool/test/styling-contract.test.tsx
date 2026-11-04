@@ -1,3 +1,5 @@
+import { commentNode } from "./fixtures/comments";
+import { rootResult } from "./fixtures/comments";
 import forms from "@/react/ui/forms/forms.module.css";
 import avatarStyles from "@/react/ui/comments/card/card.module.css";
 import slideStyles from "@/react/ui/primitives/primitives.module.css";
@@ -23,10 +25,12 @@ function fakeAdapter(): ThreadSpoolAdapter {
       canModerate: true,
       editWindowSeconds: 60 * 60 * 24 * 365,
     }),
-    list: vi.fn().mockResolvedValue({ comments: [rootComment], page: 1, totalPages: 1 }),
-    listFirstRepliesBatch: vi.fn().mockResolvedValue({
-      [rootComment.comment.id]: { comments: [replyOne], page: 1, totalPages: 1 },
-    }),
+    getRootComments: vi
+      .fn()
+      .mockResolvedValue(
+        rootResult([rootComment], 1, 1, { items: [commentNode(replyOne)], continuation: null }),
+      ),
+    getReplies: vi.fn().mockResolvedValue({ items: [commentNode(replyOne)], continuation: null }),
     create: vi.fn().mockResolvedValue(rootComment),
     update: vi.fn().mockResolvedValue(rootComment),
     delete: vi.fn(),
@@ -167,7 +171,7 @@ describe("presentation customization through the public entry", () => {
         expectLocalReferences(root);
         fireEvent.click(within(form).getByRole("button", { name: "Cancel" }));
       } else {
-        fireEvent.click(buttons.getByRole("button", { name: "Reply" }));
+        fireEvent.click(buttons.getAllByRole("button", { name: "Reply" })[0]);
         const replyForm = await buttons.findByRole("form", { name: "Reply form" });
         expect(replyForm).toHaveClass("thread-spool-form", "host-form");
         expectLocalReferences(root);
@@ -213,12 +217,12 @@ describe("presentation customization through the public entry", () => {
   it("keeps cached comments visible and announces a pending refresh", async () => {
     const adapter = fakeAdapter();
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const page = { comments: [rootComment], page: 1, totalPages: 1 };
+    const page = rootResult([rootComment], 1);
     let finish: (value: typeof page) => void = () => {};
     const pending = new Promise<typeof page>((resolve) => {
       finish = resolve;
     });
-    adapter.list = vi.fn().mockResolvedValueOnce(page).mockReturnValueOnce(pending);
+    adapter.getRootComments = vi.fn().mockResolvedValueOnce(page).mockReturnValueOnce(pending);
     render(<CachedDiscussion adapter={adapter} queryClient={queryClient} discussionId="refresh" />);
     await screen.findByText("Root comment");
     act(() => {

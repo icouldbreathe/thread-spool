@@ -13,8 +13,16 @@ export interface ThreadSpoolConfig {
   /** Number of top-level comments to request per page. */
   commentsPerPage?: number;
 
-  /** Number of replies to request per reply page. */
-  repliesPerPage?: number;
+  /** Direct replies included with each root; zero leaves the collection unread. */
+  replyPreviewSize?: number;
+  /** Maximum direct replies fetched by a parent read. */
+  replyFetchSize?: number;
+  /** Additional replies revealed by one action. */
+  replyRevealIncrement?: number;
+  /** Structural reply depth; roots are zero and null means unlimited. */
+  maxReplyDepth?: number | null;
+  /** Visual indentation cap, independent of structural depth. */
+  maxIndentationDepth?: number;
 
   /** The MIME type for drafts created by the UI. */
   inputMimeType?: CommentMimeType;

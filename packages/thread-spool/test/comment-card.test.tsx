@@ -13,8 +13,8 @@ function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadS
       canModerate: false,
       editWindowSeconds: 3600,
     }),
-    list: vi.fn(),
-    listFirstRepliesBatch: vi.fn(),
+    getRootComments: vi.fn(),
+    getReplies: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
     delete: vi.fn().mockResolvedValue(undefined),
@@ -67,7 +67,7 @@ describe("CommentCard affordances & UI wiring", () => {
 
     render(
       <Wrapper adapter={adapter}>
-        <CommentCard view={rootComment} />
+        <CommentCard node={{ kind: "comment", view: rootComment, replies: null }} />
       </Wrapper>,
     );
 
@@ -97,7 +97,7 @@ describe("CommentCard affordances & UI wiring", () => {
 
     render(
       <Wrapper adapter={adapter}>
-        <CommentCard view={recentComment} />
+        <CommentCard node={{ kind: "comment", view: recentComment, replies: null }} />
       </Wrapper>,
     );
 
@@ -126,7 +126,7 @@ describe("CommentCard affordances & UI wiring", () => {
 
     render(
       <Wrapper adapter={adapter}>
-        <CommentCard view={expiredComment} />
+        <CommentCard node={{ kind: "comment", view: expiredComment, replies: null }} />
       </Wrapper>,
     );
 
@@ -145,7 +145,7 @@ describe("CommentCard affordances & UI wiring", () => {
 
     render(
       <Wrapper adapter={adapter}>
-        <CommentCard view={rootComment} />
+        <CommentCard node={{ kind: "comment", view: rootComment, replies: null }} />
       </Wrapper>,
     );
 
@@ -167,7 +167,7 @@ describe("CommentCard affordances & UI wiring", () => {
 
     render(
       <Wrapper adapter={adapter}>
-        <CommentCard view={rootComment} />
+        <CommentCard node={{ kind: "comment", view: rootComment, replies: null }} />
       </Wrapper>,
     );
 
@@ -191,7 +191,10 @@ describe("CommentCard affordances & UI wiring", () => {
 
     render(
       <Wrapper adapter={adapter}>
-        <CommentCard view={rootComment} onDeleteClick={onDeleteClick} />
+        <CommentCard
+          node={{ kind: "comment", view: rootComment, replies: null }}
+          onDeleteClick={onDeleteClick}
+        />
       </Wrapper>,
     );
 
@@ -209,7 +212,7 @@ describe("CommentCard affordances & UI wiring", () => {
         adapter={adapter}
         discussionAuthorIdentity={{ provider: "github", id: "root-author" }}
       >
-        <CommentCard view={rootComment} />
+        <CommentCard node={{ kind: "comment", view: rootComment, replies: null }} />
       </Wrapper>,
     );
 
@@ -224,7 +227,7 @@ describe("CommentCard affordances & UI wiring", () => {
         adapter={adapter}
         discussionAuthorIdentity={{ provider: "github", id: "someone-else" }}
       >
-        <CommentCard view={rootComment} />
+        <CommentCard node={{ kind: "comment", view: rootComment, replies: null }} />
       </Wrapper>,
     );
 
@@ -254,7 +257,7 @@ describe("CommentCard affordances & UI wiring", () => {
         adapter={adapter}
         discussionAuthorIdentity={{ provider: "github", id: "root-author" }}
       >
-        <CommentCard view={guestComment} />
+        <CommentCard node={{ kind: "comment", view: guestComment, replies: null }} />
       </Wrapper>,
     );
 
@@ -285,7 +288,7 @@ describe("CommentCard affordances & UI wiring", () => {
 
     render(
       <Wrapper adapter={adapter}>
-        <CommentCard view={gitlabComment} />
+        <CommentCard node={{ kind: "comment", view: gitlabComment, replies: null }} />
       </Wrapper>,
     );
 

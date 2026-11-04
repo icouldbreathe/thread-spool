@@ -1,8 +1,10 @@
+import { useDiscussionId } from "../context/CommentActionContext";
 import { threadSpoolKeys } from "../queries";
 import { useQueryClient } from "@tanstack/react-query";
 import { useThreadSpoolSession } from "../context/SessionContext";
 
-export function useDiscussionReset(discussionId: string) {
+export function useDiscussionReset() {
+  const discussionId = useDiscussionId();
   const queryClient = useQueryClient();
   const { sessionKey } = useThreadSpoolSession();
 
@@ -16,9 +18,6 @@ export function useDiscussionReset(discussionId: string) {
     void Promise.all([
       queryClient.refetchQueries({
         queryKey: threadSpoolKeys.comments(discussionId),
-      }),
-      queryClient.refetchQueries({
-        queryKey: threadSpoolKeys.replies(discussionId),
       }),
       queryClient.refetchQueries({
         queryKey: threadSpoolKeys.viewerPolicy(sessionKey),

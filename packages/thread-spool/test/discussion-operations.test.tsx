@@ -1,9 +1,10 @@
+import { rootResult } from "./fixtures/comments";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { UI_MOTION } from "@/react/ui/utils/motion";
 import { Activity } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ThreadSpool, ThreadSpoolProvider } from "@/index";
-import type { CommentPage, CommentView, ThreadSpoolAdapter } from "@/core/types";
+import type { RootCommentPage, CommentView, ThreadSpoolAdapter } from "@/core/types";
 import { deferred, lifecycleAdapter } from "./helpers/lifecycle";
 import { rootComment, replyOne } from "./fixtures/comments";
 
@@ -86,14 +87,16 @@ describe.each(kinds)("deferred %s ownership", (kind) => {
         target: { value: "Replacement reply" },
       });
       const readsBefore = vi
-        .mocked(adapter.list)
+        .mocked(adapter.getRootComments)
         .mock.calls.filter(([input]) => input.discussionId === "B").length;
       await act(async () => {
         pending.resolve(kind === "reply" ? replyOne : rootComment);
       });
       await waitFor(() =>
         expect(
-          vi.mocked(adapter.list).mock.calls.filter(([input]) => input.discussionId === "A").length,
+          vi
+            .mocked(adapter.getRootComments)
+            .mock.calls.filter(([input]) => input.discussionId === "A").length,
         ).toBeGreaterThan(1),
       );
       expect(ui.getByRole("textbox", { name: "Comment text" })).toHaveValue("Replacement input");
@@ -103,7 +106,9 @@ describe.each(kinds)("deferred %s ownership", (kind) => {
       expect(ui.queryByText("Updated!")).toBeNull();
       expect(section.querySelector('[data-highlighted="true"]')).toBeNull();
       expect(
-        vi.mocked(adapter.list).mock.calls.filter(([input]) => input.discussionId === "B"),
+        vi
+          .mocked(adapter.getRootComments)
+          .mock.calls.filter(([input]) => input.discussionId === "B"),
       ).toHaveLength(readsBefore);
     },
     15000,
@@ -214,11 +219,11 @@ it.each(["root", "reply", "edit"] as const)(
 );
 
 it("keeps UI effects obsolete when replacement happens during invalidation", async () => {
-  const refresh = deferred<CommentPage>();
+  const refresh = deferred<RootCommentPage>();
   const { adapter, pending } = pendingBackend();
-  const originalList = adapter.list;
+  const originalList = adapter.getRootComments;
   let refreshing = false;
-  adapter.list = vi
+  adapter.getRootComments = vi
     .fn()
     .mockImplementation((input) =>
       refreshing && input.discussionId === "A" ? refresh.promise : originalList(input),
@@ -238,7 +243,7 @@ it("keeps UI effects obsolete when replacement happens during invalidation", asy
   });
   await waitFor(() =>
     expect(
-      vi.mocked(adapter.list).mock.calls.filter(([input]) => input.discussionId === "A"),
+      vi.mocked(adapter.getRootComments).mock.calls.filter(([input]) => input.discussionId === "A"),
     ).toHaveLength(2),
   );
   rerender(view("B"));
@@ -247,7 +252,7 @@ it("keeps UI effects obsolete when replacement happens during invalidation", asy
     target: { value: "Replacement input" },
   });
   await act(async () => {
-    refresh.resolve({ comments: [rootComment], page: 1, totalPages: 1 });
+    refresh.resolve(rootResult([rootComment], 1));
   });
   expect(ui.getByRole("textbox", { name: "Comment text" })).toHaveValue("Replacement input");
   expect(ui.queryByText("Posted!")).toBeNull();
@@ -273,7 +278,7 @@ it("preserves provider-remount isolation for a completed write", async () => {
   await act(async () => {
     pending.resolve(rootComment);
   });
-  expect(replacement.list).toHaveBeenCalledOnce();
+  expect(replacement.getRootComments).toHaveBeenCalledOnce();
   expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue("New backend input");
   expect(screen.queryByText("Posted!")).toBeNull();
 });

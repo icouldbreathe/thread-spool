@@ -1,9 +1,10 @@
+import { rootResult } from "./fixtures/comments";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ThreadSpool, ThreadSpoolProvider, type ThreadSpoolProps } from "@/index";
-import type { CommentPage } from "@/core/types";
+import type { RootCommentPage } from "@/core/types";
 import { deferred, lifecycleAdapter } from "./helpers/lifecycle";
-import { rootComment, replyOne } from "./fixtures/comments";
+import { rootComment } from "./fixtures/comments";
 
 const modes = ["self-contained", "surrounding"] as const;
 afterEach(() => vi.useRealTimers());
@@ -63,7 +64,7 @@ describe.each(modes)("discussion lifecycle in %s mode", (mode) => {
         name: "Reply",
       }),
     ).toHaveValue("");
-    expect(adapter.list).toHaveBeenCalledTimes(2);
+    expect(adapter.getRootComments).toHaveBeenCalledTimes(2);
   }, 15000);
 
   it("discards an edit on identity replacement", async () => {
@@ -129,7 +130,7 @@ it("preserves local input on session and presentation rerenders", async () => {
   expect(await screen.findByRole("textbox", { name: "Comment text" })).toHaveValue(
     "Keep this input",
   );
-  expect(adapter.list).toHaveBeenCalledTimes(1);
+  expect(adapter.getRootComments).toHaveBeenCalledTimes(1);
 });
 
 it("starts fresh on a same-ID host remount while retaining provider data", async () => {
@@ -147,7 +148,7 @@ it("starts fresh on a same-ID host remount while retaining provider data", async
   rerender(view("second"));
   expect(await screen.findByRole("textbox", { name: "Comment text" })).toHaveValue("");
   expect(screen.getByText("A newest 1")).toBeInTheDocument();
-  expect(adapter.list).toHaveBeenCalledTimes(1);
+  expect(adapter.getRootComments).toHaveBeenCalledTimes(1);
 });
 
 it("replaces a render-error boundary with the discussion and its presentation root", async () => {
@@ -155,7 +156,7 @@ it("replaces a render-error boundary with the discussion and its presentation ro
   const adapter = lifecycleAdapter();
   const Broken: NonNullable<ThreadSpoolProps["components"]>["CommentContent"] = ({ comment }) => {
     if (comment.body.source.value.startsWith("A ")) throw new Error("A render failure");
-    return <p>Healthy B</p>;
+    return <p>{comment.parentId === null ? "Healthy B" : comment.body.source.value}</p>;
   };
   const view = (id: string) => (
     <ThreadSpool adapter={adapter} discussionId={id} components={{ CommentContent: Broken }} />
@@ -174,15 +175,15 @@ it("replaces a render-error boundary with the discussion and its presentation ro
 });
 
 it("retains a shared pending root read when its originating section leaves", async () => {
-  const page = deferred<CommentPage>();
+  const page = deferred<RootCommentPage>();
   let signal: AbortSignal | undefined;
   const adapter = lifecycleAdapter({
-    list: vi.fn().mockImplementation((input) => {
+    getRootComments: vi.fn().mockImplementation((input) => {
       if (input.discussionId === "A") {
         signal = input.signal;
         return page.promise;
       }
-      return Promise.resolve({ comments: [], page: 1, totalPages: 1 });
+      return Promise.resolve(rootResult([], 1));
     }),
   });
   const view = (id: string, keep = true) => (
@@ -196,60 +197,18 @@ it("retains a shared pending root read when its originating section leaves", asy
   rerender(view("B"));
   expect(signal?.aborted).toBe(false);
   await act(async () => {
-    page.resolve({ comments: [{ ...rootComment, directReplyCount: 0 }], page: 1, totalPages: 1 });
+    page.resolve(rootResult([{ ...rootComment, directReplyCount: 0 }], 1));
   });
   expect(await screen.findByText("Root comment")).toBeInTheDocument();
-  expect(adapter.list).toHaveBeenCalledTimes(2);
+  expect(adapter.getRootComments).toHaveBeenCalledTimes(2);
 });
-
-it.each(["queued", "in-flight"])(
-  "retains an originating section's %s shared reply read",
-  async (stage) => {
-    vi.useFakeTimers();
-    const replies = deferred<Record<string, CommentPage>>();
-    const adapter = lifecycleAdapter({
-      listFirstRepliesBatch: vi
-        .fn()
-        .mockImplementation(({ discussionId }) =>
-          discussionId === "A" ? replies.promise : Promise.resolve({}),
-        ),
-    });
-    const view = (id: string) => (
-      <ThreadSpoolProvider adapter={adapter} sessionKey={null}>
-        <ThreadSpool key="moving" discussionId={id} />
-        <ThreadSpool key="staying" discussionId="A" />
-      </ThreadSpoolProvider>
-    );
-    const { rerender, container } = render(view("A"));
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(stage === "queued" ? 1 : 60);
-    });
-    const aReads = () =>
-      vi
-        .mocked(adapter.listFirstRepliesBatch)
-        .mock.calls.filter(([input]) => input.discussionId === "A");
-    expect(aReads()).toHaveLength(stage === "queued" ? 0 : 1);
-    rerender(view("B"));
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(60);
-    });
-    expect(aReads()).toEqual([[{ discussionId: "A", parentIds: ["root-1"], limit: 3 }]]);
-    await act(async () => {
-      replies.resolve({ "root-1": { comments: [replyOne], page: 1, totalPages: 1 } });
-      await vi.advanceTimersByTimeAsync(1);
-    });
-    const sections = container.querySelectorAll("section");
-    expect(within(sections[1]).getByText("First reply")).toBeInTheDocument();
-    expect(within(sections[0]).queryByText("First reply")).toBeNull();
-  },
-);
 
 it("lets the final root observer cancel its read without reporting a failure", async () => {
   const report = vi.spyOn(console, "error").mockImplementation(() => {});
-  const pending = deferred<CommentPage>();
+  const pending = deferred<RootCommentPage>();
   let signal: AbortSignal | undefined;
   const adapter = lifecycleAdapter({
-    list: vi.fn().mockImplementation((input) => {
+    getRootComments: vi.fn().mockImplementation((input) => {
       signal = input.signal;
       return pending.promise;
     }),
@@ -260,7 +219,7 @@ it("lets the final root observer cancel its read without reporting a failure", a
     unmount();
     expect(signal?.aborted).toBe(true);
     await act(async () => {
-      pending.resolve({ comments: [], page: 1, totalPages: 1 });
+      pending.resolve(rootResult([], 1));
     });
     expect(
       report.mock.calls.filter(([message]) => message === "Failed to load comments:"),

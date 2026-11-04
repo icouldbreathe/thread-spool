@@ -1,3 +1,6 @@
+import { CommentActionProvider } from "@/react/client/context/CommentActionContext";
+import { threadSpoolKeys } from "@/react/client/queries";
+import { rootResult } from "./fixtures/comments";
 import { onlineManager, QueryClient, useQuery } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
@@ -5,15 +8,25 @@ import { describe, expect, it, vi } from "vitest";
 import { CacheTestProvider } from "./helpers/cache";
 import { useCommentMutations } from "@/react/client/hooks/useCommentMutations";
 import { useSubmitComment } from "@/react/client/hooks/useSubmitComment";
-import type { CommentCreateDraft, CommentPage, ThreadSpoolAdapter } from "@/core/types";
+import type { CommentCreateDraft, RootCommentPage, ThreadSpoolAdapter } from "@/core/types";
 import { rootComment } from "./fixtures/comments";
 import { deferred } from "./helpers/lifecycle";
+
+function actionValue(discussionId: string) {
+  return {
+    discussionId,
+    onNewComment: () => {},
+    activeAction: null,
+    setActiveAction: () => {},
+    highlightedCommentId: null,
+  };
+}
 
 function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
   return {
     getViewerCommentPolicy: vi.fn(),
-    list: vi.fn(),
-    listFirstRepliesBatch: vi.fn(),
+    getRootComments: vi.fn(),
+    getReplies: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
     delete: vi.fn(),
@@ -21,7 +34,8 @@ function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadS
   };
 }
 
-function createWrapper(adapter: ThreadSpoolAdapter) {
+function createWrapper(adapter: ThreadSpoolAdapter, initialDiscussionId = "post-1") {
+  let discussionId = initialDiscussionId;
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false },
@@ -31,6 +45,9 @@ function createWrapper(adapter: ThreadSpoolAdapter) {
 
   return {
     queryClient,
+    setDiscussionId(value: string) {
+      discussionId = value;
+    },
     Wrapper({ children }: { children: ReactNode }) {
       return (
         <CacheTestProvider
@@ -39,7 +56,9 @@ function createWrapper(adapter: ThreadSpoolAdapter) {
           config={{ allowAnonymous: true }}
           queryClient={queryClient}
         >
-          {children}
+          <CommentActionProvider value={actionValue(discussionId)}>
+            {children}
+          </CommentActionProvider>
         </CacheTestProvider>
       );
     },
@@ -52,12 +71,41 @@ describe("comment mutations", () => {
     const adapter = createFakeAdapter({ create: vi.fn().mockResolvedValue(rootComment) });
     const { queryClient, Wrapper } = createWrapper(adapter);
     const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries");
-    queryClient.setQueryData(["comments", "post-1", "newest", 1, 10], { comments: [rootComment] });
-    queryClient.setQueryData(["comments", "post-1", "oldest", 2, 10], { comments: [rootComment] });
-    queryClient.setQueryData(["replies", "post-1", "root-1"], { pages: [] });
-    queryClient.setQueryData(["replies", "post-1", "other-parent"], { pages: [] });
-    queryClient.setQueryData(["comments", "other-post", "newest", 1, 10], { comments: [] });
-    const { result } = renderHook(() => useSubmitComment("post-1"), {
+    queryClient.setQueryData(
+      threadSpoolKeys.rootPage({
+        discussionId: "post-1",
+        sortBy: "newest",
+        page: 1,
+        limit: 10,
+        previewLimit: 3,
+      }),
+      rootResult([rootComment]),
+    );
+    queryClient.setQueryData(
+      threadSpoolKeys.rootPage({
+        discussionId: "post-1",
+        sortBy: "oldest",
+        page: 2,
+        limit: 10,
+        previewLimit: 3,
+      }),
+      rootResult([rootComment]),
+    );
+    queryClient.setQueryData(threadSpoolKeys.replyPages("post-1", "root-1", 15), { pages: [] });
+    queryClient.setQueryData(threadSpoolKeys.replyPages("post-1", "other-parent", 15), {
+      pages: [],
+    });
+    queryClient.setQueryData(
+      threadSpoolKeys.rootPage({
+        discussionId: "other-post",
+        sortBy: "newest",
+        page: 1,
+        limit: 10,
+        previewLimit: 3,
+      }),
+      rootResult([]),
+    );
+    const { result } = renderHook(() => useSubmitComment(), {
       wrapper: Wrapper,
     });
 
@@ -85,15 +133,41 @@ describe("comment mutations", () => {
     expect(invalidateQueries).toHaveBeenCalledWith({
       queryKey: ["comments", "post-1"],
     });
-    expect(queryClient.getQueryState(["comments", "post-1", "newest", 1, 10])?.isInvalidated).toBe(
-      true,
-    );
-    expect(queryClient.getQueryState(["comments", "post-1", "oldest", 2, 10])?.isInvalidated).toBe(
-      true,
-    );
-    expect(queryClient.getQueryState(["replies", "post-1", "root-1"])?.isInvalidated).toBe(false);
     expect(
-      queryClient.getQueryState(["comments", "other-post", "newest", 1, 10])?.isInvalidated,
+      queryClient.getQueryState(
+        threadSpoolKeys.rootPage({
+          discussionId: "post-1",
+          sortBy: "newest",
+          page: 1,
+          limit: 10,
+          previewLimit: 3,
+        }),
+      )?.isInvalidated,
+    ).toBe(true);
+    expect(
+      queryClient.getQueryState(
+        threadSpoolKeys.rootPage({
+          discussionId: "post-1",
+          sortBy: "oldest",
+          page: 2,
+          limit: 10,
+          previewLimit: 3,
+        }),
+      )?.isInvalidated,
+    ).toBe(true);
+    expect(
+      queryClient.getQueryState(threadSpoolKeys.replyPages("post-1", "root-1", 15))?.isInvalidated,
+    ).toBe(true);
+    expect(
+      queryClient.getQueryState(
+        threadSpoolKeys.rootPage({
+          discussionId: "other-post",
+          sortBy: "newest",
+          page: 1,
+          limit: 10,
+          previewLimit: 3,
+        }),
+      )?.isInvalidated,
     ).toBe(false);
     consoleLog.mockRestore();
   });
@@ -103,12 +177,24 @@ describe("comment mutations", () => {
     async (parentId) => {
       const adapter = createFakeAdapter({ create: vi.fn().mockResolvedValue(rootComment) });
       const { queryClient, Wrapper } = createWrapper(adapter);
-      const commentsKey = ["comments", "post-1", "newest", 1, 10];
-      const repliesKey = ["replies", "post-1", "root-1"];
-      const otherRepliesKey = ["replies", "post-1", "other-parent"];
-      const otherCommentsKey = ["comments", "other-post", "newest", 1, 10];
+      const commentsKey = threadSpoolKeys.rootPage({
+        discussionId: "post-1",
+        sortBy: "newest",
+        page: 1,
+        limit: 10,
+        previewLimit: 3,
+      });
+      const repliesKey = threadSpoolKeys.replyPages("post-1", "root-1", 15);
+      const otherRepliesKey = threadSpoolKeys.replyPages("post-1", "other-parent", 15);
+      const otherCommentsKey = threadSpoolKeys.rootPage({
+        discussionId: "other-post",
+        sortBy: "newest",
+        page: 1,
+        limit: 10,
+        previewLimit: 3,
+      });
       for (const key of [commentsKey, repliesKey, otherRepliesKey, otherCommentsKey]) {
-        queryClient.setQueryData(key, { comments: [] });
+        queryClient.setQueryData(key, rootResult([]));
       }
       const saved = JSON.stringify({ input: "Legacy input", displayName: "Guest" });
       const key = "thread-spool:draft:post-1";
@@ -119,9 +205,7 @@ describe("comment mutations", () => {
       const set = vi.spyOn(Storage.prototype, "setItem");
       const remove = vi.spyOn(Storage.prototype, "removeItem");
       try {
-        const { result, unmount } = renderHook(() => useSubmitComment("post-1"), {
-          wrapper: Wrapper,
-        });
+        const { result, unmount } = renderHook(() => useSubmitComment(), { wrapper: Wrapper });
         const draft: CommentCreateDraft = {
           parentId,
           author: { type: "guest", displayName: "Guest" },
@@ -133,8 +217,8 @@ describe("comment mutations", () => {
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
         expect(adapter.create).toHaveBeenCalledWith({ discussionId: "post-1", draft });
         expect(queryClient.getQueryState(commentsKey)?.isInvalidated).toBe(true);
-        expect(queryClient.getQueryState(repliesKey)?.isInvalidated).toBe(parentId !== null);
-        expect(queryClient.getQueryState(otherRepliesKey)?.isInvalidated).toBe(false);
+        expect(queryClient.getQueryState(repliesKey)?.isInvalidated).toBe(true);
+        expect(queryClient.getQueryState(otherRepliesKey)?.isInvalidated).toBe(true);
         expect(queryClient.getQueryState(otherCommentsKey)?.isInvalidated).toBe(false);
         unmount();
         expect(get).not.toHaveBeenCalled();
@@ -154,16 +238,44 @@ describe("comment mutations", () => {
     const adapter = createFakeAdapter({ delete: vi.fn().mockResolvedValue(undefined) });
     const { queryClient, Wrapper } = createWrapper(adapter);
     const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries");
-    queryClient.setQueryData(["comments", "post-1", "newest", 1, 10], { comments: [rootComment] });
-    queryClient.setQueryData(["comments", "post-1", "oldest", 2, 10], { comments: [rootComment] });
-    queryClient.setQueryData(["replies", "post-1", "root-1"], { pages: [] });
-    queryClient.setQueryData(["replies", "post-1", "other-parent"], { pages: [] });
-    queryClient.setQueryData(["comments", "other-post", "newest", 1, 10], { comments: [] });
+    queryClient.setQueryData(
+      threadSpoolKeys.rootPage({
+        discussionId: "post-1",
+        sortBy: "newest",
+        page: 1,
+        limit: 10,
+        previewLimit: 3,
+      }),
+      rootResult([rootComment]),
+    );
+    queryClient.setQueryData(
+      threadSpoolKeys.rootPage({
+        discussionId: "post-1",
+        sortBy: "oldest",
+        page: 2,
+        limit: 10,
+        previewLimit: 3,
+      }),
+      rootResult([rootComment]),
+    );
+    queryClient.setQueryData(threadSpoolKeys.replyPages("post-1", "root-1", 15), { pages: [] });
+    queryClient.setQueryData(threadSpoolKeys.replyPages("post-1", "other-parent", 15), {
+      pages: [],
+    });
+    queryClient.setQueryData(
+      threadSpoolKeys.rootPage({
+        discussionId: "other-post",
+        sortBy: "newest",
+        page: 1,
+        limit: 10,
+        previewLimit: 3,
+      }),
+      rootResult([]),
+    );
     const { result } = renderHook(
       () =>
         useCommentMutations({
           commentId: "reply-1",
-          discussionId: "post-1",
           parentId: "root-1",
         }),
       { wrapper: Wrapper },
@@ -182,23 +294,47 @@ describe("comment mutations", () => {
 
     expect(adapter.delete).toHaveBeenCalledWith({ commentId: "reply-1" });
     expect(invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ["replies", "post-1", "root-1"],
-    });
-    expect(invalidateQueries).toHaveBeenCalledWith({
       queryKey: ["comments", "post-1"],
     });
-    expect(queryClient.getQueryState(["comments", "post-1", "newest", 1, 10])?.isInvalidated).toBe(
-      true,
-    );
-    expect(queryClient.getQueryState(["comments", "post-1", "oldest", 2, 10])?.isInvalidated).toBe(
-      true,
-    );
-    expect(queryClient.getQueryState(["replies", "post-1", "root-1"])?.isInvalidated).toBe(true);
-    expect(queryClient.getQueryState(["replies", "post-1", "other-parent"])?.isInvalidated).toBe(
-      false,
-    );
     expect(
-      queryClient.getQueryState(["comments", "other-post", "newest", 1, 10])?.isInvalidated,
+      queryClient.getQueryState(
+        threadSpoolKeys.rootPage({
+          discussionId: "post-1",
+          sortBy: "newest",
+          page: 1,
+          limit: 10,
+          previewLimit: 3,
+        }),
+      )?.isInvalidated,
+    ).toBe(true);
+    expect(
+      queryClient.getQueryState(
+        threadSpoolKeys.rootPage({
+          discussionId: "post-1",
+          sortBy: "oldest",
+          page: 2,
+          limit: 10,
+          previewLimit: 3,
+        }),
+      )?.isInvalidated,
+    ).toBe(true);
+    expect(
+      queryClient.getQueryState(threadSpoolKeys.replyPages("post-1", "root-1", 15))?.isInvalidated,
+    ).toBe(true);
+    expect(
+      queryClient.getQueryState(threadSpoolKeys.replyPages("post-1", "other-parent", 15))
+        ?.isInvalidated,
+    ).toBe(true);
+    expect(
+      queryClient.getQueryState(
+        threadSpoolKeys.rootPage({
+          discussionId: "other-post",
+          sortBy: "newest",
+          page: 1,
+          limit: 10,
+          previewLimit: 3,
+        }),
+      )?.isInvalidated,
     ).toBe(false);
   });
 });
@@ -218,8 +354,8 @@ it.each([
   const report = vi.spyOn(console, "error").mockImplementation(() => {});
   const { result } = renderHook(
     () => ({
-      create: useSubmitComment("post-1"),
-      other: useCommentMutations({ discussionId: "post-1", commentId: "root-1", onError }),
+      create: useSubmitComment(),
+      other: useCommentMutations({ commentId: "root-1", onError }),
     }),
     { wrapper: Wrapper },
   );
@@ -252,18 +388,26 @@ describe("operation invocation scope", () => {
       update: vi.fn().mockReturnValue(pending.promise),
       delete: vi.fn().mockImplementation(() => pending.promise.then(() => undefined)),
     });
-    const { Wrapper, queryClient } = createWrapper(adapter);
+    const { Wrapper, queryClient, setDiscussionId } = createWrapper(adapter, "A");
     const oldSuccess = vi.fn();
     const newSuccess = vi.fn();
     for (const id of ["A", "B"]) {
-      queryClient.setQueryData(["comments", id, "newest", 1, 10], { comments: [] });
-      queryClient.setQueryData(["replies", id, "root-1", 3], { pages: [] });
+      queryClient.setQueryData(
+        threadSpoolKeys.rootPage({
+          discussionId: id,
+          sortBy: "newest",
+          page: 1,
+          limit: 10,
+          previewLimit: 3,
+        }),
+        rootResult([]),
+      );
+      queryClient.setQueryData(threadSpoolKeys.replyPages(id, "root-1", 3), { pages: [] });
     }
     const { result, rerender } = renderHook(
       ({ id, onSuccess }) => ({
-        create: useSubmitComment(id),
+        create: useSubmitComment(),
         other: useCommentMutations({
-          discussionId: id,
           commentId: id === "A" ? "original" : "replacement",
           parentId: "root-1",
           onSuccess,
@@ -287,22 +431,41 @@ describe("operation invocation scope", () => {
         kind === "edit" ? adapter.update : kind === "delete" ? adapter.delete : adapter.create,
       ).toHaveBeenCalledOnce(),
     );
+    setDiscussionId(id);
     rerender({ id, onSuccess: newSuccess });
     await act(async () => {
       pending.resolve(rootComment);
     });
     await waitFor(() =>
-      expect(queryClient.getQueryState(["comments", "A", "newest", 1, 10])?.isInvalidated).toBe(
-        true,
-      ),
+      expect(
+        queryClient.getQueryState(
+          threadSpoolKeys.rootPage({
+            discussionId: "A",
+            sortBy: "newest",
+            page: 1,
+            limit: 10,
+            previewLimit: 3,
+          }),
+        )?.isInvalidated,
+      ).toBe(true),
     );
-    expect(queryClient.getQueryState(["comments", "B", "newest", 1, 10])?.isInvalidated).toBe(
-      false,
-    );
-    expect(queryClient.getQueryState(["replies", "A", "root-1", 3])?.isInvalidated).toBe(
-      kind !== "root",
-    );
-    expect(queryClient.getQueryState(["replies", "B", "root-1", 3])?.isInvalidated).toBe(false);
+    expect(
+      queryClient.getQueryState(
+        threadSpoolKeys.rootPage({
+          discussionId: "B",
+          sortBy: "newest",
+          page: 1,
+          limit: 10,
+          previewLimit: 3,
+        }),
+      )?.isInvalidated,
+    ).toBe(false);
+    expect(
+      queryClient.getQueryState(threadSpoolKeys.replyPages("A", "root-1", 3))?.isInvalidated,
+    ).toBe(true);
+    expect(
+      queryClient.getQueryState(threadSpoolKeys.replyPages("B", "root-1", 3))?.isInvalidated,
+    ).toBe(false);
     expect(oldSuccess).toHaveBeenCalledOnce();
     expect(newSuccess).not.toHaveBeenCalled();
     queryClient.clear();
@@ -327,10 +490,16 @@ describe.each(["root", "reply", "edit", "delete"])("original mutation ownership:
       });
       const oldClient = new QueryClient();
       const newClient = new QueryClient();
-      const roots = ["comments", "A", "newest", 1, 10];
-      const replies = ["replies", "A", "root-1", 1];
+      const roots = threadSpoolKeys.rootPage({
+        discussionId: "A",
+        sortBy: "newest",
+        page: 1,
+        limit: 10,
+        previewLimit: 3,
+      });
+      const replies = threadSpoolKeys.replyPages("A", "root-1", 1);
       for (const client of [oldClient, newClient])
-        for (const key of [roots, replies]) client.setQueryData(key, { comments: [] });
+        for (const key of [roots, replies]) client.setQueryData(key, rootResult([]));
       const oldSuccess = vi.fn();
       const newSuccess = vi.fn();
       let replaced = false;
@@ -341,14 +510,13 @@ describe.each(["root", "reply", "edit", "delete"])("original mutation ownership:
           queryClient={replaced ? newClient : oldClient}
           sessionKey={null}
         >
-          {children}
+          <CommentActionProvider value={actionValue("A")}>{children}</CommentActionProvider>
         </CacheTestProvider>
       );
       const { result, rerender, unmount } = renderHook(
         () => ({
-          create: useSubmitComment("A"),
+          create: useSubmitComment(),
           other: useCommentMutations({
-            discussionId: "A",
             commentId: "original",
             parentId: "root-1",
             onSuccess: replaced ? newSuccess : oldSuccess,
@@ -406,7 +574,7 @@ describe.each(["root", "reply", "edit", "delete"])("original mutation ownership:
           });
         else expect(write).toHaveBeenCalledWith({ commentId: "original" });
         expect(oldClient.getQueryState(roots)?.isInvalidated).toBe(true);
-        expect(oldClient.getQueryState(replies)?.isInvalidated).toBe(kind !== "root");
+        expect(oldClient.getQueryState(replies)?.isInvalidated).toBe(true);
         expect(newClient.getQueryState(roots)?.isInvalidated).toBe(false);
         expect(newClient.getQueryState(replies)?.isInvalidated).toBe(false);
       } finally {
@@ -421,24 +589,37 @@ describe.each(["root", "reply", "edit", "delete"])("original mutation ownership:
   );
 });
 
-it("keeps a write pending and withholds local success until its original refresh completes", async () => {
-  const refresh = deferred<CommentPage>();
+it("completes a persisted write before its original background refresh finishes", async () => {
+  const refresh = deferred<RootCommentPage>();
   const adapter = createFakeAdapter({
     create: vi.fn().mockResolvedValue(rootComment),
-    list: vi.fn().mockReturnValue(refresh.promise),
+    getRootComments: vi.fn().mockReturnValue(refresh.promise),
   });
-  const { queryClient, Wrapper } = createWrapper(adapter);
-  const key = ["comments", "A", "newest", 1, 10];
-  queryClient.setQueryData(key, { comments: [] });
+  const { queryClient, Wrapper } = createWrapper(adapter, "A");
+  const key = threadSpoolKeys.rootPage({
+    discussionId: "A",
+    sortBy: "newest",
+    page: 1,
+    limit: 10,
+    previewLimit: 3,
+  });
+  queryClient.setQueryData(key, rootResult([]));
   const onSuccess = vi.fn();
   const { result, unmount } = renderHook(
     () => {
       useQuery({
         queryKey: key,
-        queryFn: () => adapter.list({ discussionId: "A", sortBy: "newest", page: 1, limit: 10 }),
+        queryFn: () =>
+          adapter.getRootComments({
+            discussionId: "A",
+            sortBy: "newest",
+            page: 1,
+            limit: 10,
+            previewLimit: 3,
+          }),
         staleTime: Infinity,
       });
-      return useSubmitComment("A");
+      return useSubmitComment();
     },
     { wrapper: Wrapper },
   );
@@ -453,16 +634,16 @@ it("keeps a write pending and withholds local success until its original refresh
         { onSuccess },
       );
     });
-    await waitFor(() => expect(adapter.list).toHaveBeenCalledOnce());
-    expect(result.current.loading).toBe(true);
-    expect(onSuccess).not.toHaveBeenCalled();
+    await waitFor(() => expect(adapter.getRootComments).toHaveBeenCalledOnce());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(onSuccess).toHaveBeenCalledOnce();
     await act(async () => {
-      refresh.resolve({ comments: [rootComment], page: 1, totalPages: 1 });
+      refresh.resolve(rootResult([rootComment], 1));
     });
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(onSuccess).toHaveBeenCalledOnce();
   } finally {
-    refresh.resolve({ comments: [], page: 1, totalPages: 1 });
+    refresh.resolve(rootResult([], 1));
     unmount();
     queryClient.clear();
   }

@@ -12,8 +12,8 @@ afterEach(() => vi.useRealTimers());
 it.each(["unmount", "cancel"])("cancels delayed success handling after %s", async (action) => {
   vi.useFakeTimers();
   const adapter: ThreadSpoolAdapter = {
-    list: vi.fn(),
-    listFirstRepliesBatch: vi.fn(),
+    getRootComments: vi.fn(),
+    getReplies: vi.fn(),
     getViewerCommentPolicy: vi.fn(),
     create: vi.fn().mockResolvedValue(replyOne),
     update: vi.fn(),
@@ -55,8 +55,8 @@ it.each(["unmount", "cancel"])("cancels delayed success handling after %s", asyn
 it("finishes the success state when a hidden reply form becomes visible again", async () => {
   vi.useFakeTimers();
   const adapter: ThreadSpoolAdapter = {
-    list: vi.fn(),
-    listFirstRepliesBatch: vi.fn(),
+    getRootComments: vi.fn(),
+    getReplies: vi.fn(),
     getViewerCommentPolicy: vi.fn(),
     create: vi.fn().mockResolvedValue(replyOne),
     update: vi.fn(),

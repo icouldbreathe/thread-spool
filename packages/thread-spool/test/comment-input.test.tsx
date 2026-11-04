@@ -7,8 +7,8 @@ import type { ThreadSpoolAdapter, ThreadSpoolConfig, ThreadSpoolViewer } from "@
 function createFakeAdapter(): ThreadSpoolAdapter {
   return {
     getViewerCommentPolicy: vi.fn(),
-    list: vi.fn(),
-    listFirstRepliesBatch: vi.fn(),
+    getRootComments: vi.fn(),
+    getReplies: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
     delete: vi.fn(),

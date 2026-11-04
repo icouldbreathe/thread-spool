@@ -1,47 +1,47 @@
-import type { CommentView, CommentPage, CommentSortBy } from "./commentView";
+import type { CommentView, CommentSortBy } from "./commentView";
+import type { RootCommentPage, ReplySlice } from "./commentTree";
 import type { CommentCreateDraft, CommentUpdateDraft } from "./commentDraft";
 import type { ViewerCommentPolicy } from "./commentPolicy";
 
-export interface ThreadSpoolAdapterListInput {
+export interface RootCommentsParams {
   discussionId: string;
-  parentId?: string;
   sortBy: CommentSortBy;
   page: number;
   limit: number;
+  previewLimit: number;
   signal?: AbortSignal;
 }
 
-export interface ThreadSpoolAdapterFirstRepliesBatchInput {
+export interface RepliesParams {
   discussionId: string;
-  parentIds: readonly string[];
+  parentId: string;
+  continuation?: string;
   limit: number;
   signal?: AbortSignal;
 }
 
-export interface ThreadSpoolAdapterCreateInput {
+export interface CreateCommentParams {
   discussionId: string;
   draft: CommentCreateDraft;
   signal?: AbortSignal;
 }
 
-export interface ThreadSpoolAdapterUpdateInput {
+export interface UpdateCommentParams {
   commentId: string;
   draft: CommentUpdateDraft;
   signal?: AbortSignal;
 }
 
-export interface ThreadSpoolAdapterDeleteInput {
+export interface DeleteCommentParams {
   commentId: string;
   signal?: AbortSignal;
 }
 
 export interface ThreadSpoolAdapter {
+  getRootComments(params: RootCommentsParams): Promise<RootCommentPage>;
+  getReplies(params: RepliesParams): Promise<ReplySlice>;
+  create(params: CreateCommentParams): Promise<CommentView>;
+  update(params: UpdateCommentParams): Promise<CommentView>;
+  delete(params: DeleteCommentParams): Promise<void>;
   getViewerCommentPolicy(signal?: AbortSignal): Promise<ViewerCommentPolicy>;
-  list(input: ThreadSpoolAdapterListInput): Promise<CommentPage>;
-  listFirstRepliesBatch(
-    input: ThreadSpoolAdapterFirstRepliesBatchInput,
-  ): Promise<Readonly<Record<string, CommentPage>>>;
-  create(input: ThreadSpoolAdapterCreateInput): Promise<CommentView>;
-  update(input: ThreadSpoolAdapterUpdateInput): Promise<CommentView>;
-  delete(input: ThreadSpoolAdapterDeleteInput): Promise<void>;
 }

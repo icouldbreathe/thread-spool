@@ -1,7 +1,9 @@
-import { invalidateCommentReads } from "../invalidateCommentReads";
+import { useDiscussionId } from "../context/CommentActionContext";
+import { invalidateDiscussionComments } from "../queries";
 import { useMutation } from "@tanstack/react-query";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
-import type { CommentCreateDraft, CommentView } from "@/core/types";
+import type { CommentCreateDraft } from "@/core/types";
+import type { CommentView } from "@/core/types";
 
 interface SubmitCommentCallbacks {
   onSuccess?: (comment: CommentView) => void;
@@ -13,18 +15,16 @@ interface CreateSubmission extends SubmitCommentCallbacks {
   draft: CommentCreateDraft;
 }
 
-export function useSubmitComment(discussionId: string) {
+export function useSubmitComment() {
+  const discussionId = useDiscussionId();
   const adapter = useThreadSpoolAdapter();
   const mutation = useMutation<CommentView, unknown, CreateSubmission>({
     retry: false,
     throwOnError: false,
     mutationFn: (submission) =>
       adapter.create({ discussionId: submission.discussionId, draft: submission.draft }),
-    onSuccess: async (data, submission, _result, { client }) => {
-      await invalidateCommentReads(client, {
-        discussionId: submission.discussionId,
-        parentId: submission.draft.parentId,
-      });
+    onSuccess: (data, submission, _result, { client }) => {
+      void invalidateDiscussionComments(client, submission.discussionId);
       // These callbacks update their original React state owners only. Unlike
       // observer notifications, they also survive Activity hiding. After a keyed
       // replacement React ignores the obsolete setters; effects own all timers.

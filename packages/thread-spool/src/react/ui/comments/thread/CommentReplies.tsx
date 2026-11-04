@@ -1,87 +1,87 @@
-import { getErrorMessage } from "../../feedback/errorMessages";
-import styles from "./thread.module.css";
-import { useInfiniteReplies } from "../../../client/hooks/useCommentsQuery";
-import CommentCard from "../card/CommentCard";
-import ErrorMessage from "../../feedback/ErrorMessage";
-import CommentLoading from "../CommentLoading";
-import { ReplyThreadBranch, CollapsedThreadBranch } from "./ThreadLines";
-import { usePresentation } from "../../context/PresentationContext";
-import { joinClasses } from "../../utils/classNames";
-import { useCommentActions } from "../../../client/context/CommentActionContext";
+import type { ReactNode } from "react";
+import type { ReplySlice } from "@/core/types";
+import { useReplies } from "../../../client/hooks/useReplies";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolContext";
+import ErrorMessage from "../../feedback/ErrorMessage";
+import { getErrorMessage } from "../../feedback/errorMessages";
 import Throbber from "../../primitives/Throbber";
+import CommentThread from "./CommentThread";
+import { ReplyControlBranch } from "./ThreadLines";
+import styles from "./thread.module.css";
 
-interface RepliesProps {
+interface Props {
   parentId: string;
-  discussionId: string;
-  totalReplies: number;
+  preview: ReplySlice | null;
+  directReplyCount: number;
+  depth: number;
+  active: boolean;
   expanded: boolean;
-  setExpanded: (expanded: boolean) => void;
+  setExpanded: (value: boolean) => void;
 }
 
-function Replies({ parentId, discussionId, totalReplies, expanded, setExpanded }: RepliesProps) {
-  const { highlightedCommentId } = useCommentActions();
-  const { classNames } = usePresentation();
-  const { repliesPerPage } = useThreadSpoolConfig();
-  const {
-    visibleReplies: replies,
-    isLoading,
-    replyError: error,
-    hasReplyError: isError,
-    retryReplies,
-    isFetching,
-    hasMoreVisibleReplies: hasNextPage,
-    loadMoreReplies,
-    isLoadingMoreReplies,
-  } = useInfiniteReplies(discussionId, parentId, expanded, repliesPerPage, totalReplies);
+export default function Replies({
+  parentId,
+  preview,
+  directReplyCount,
+  depth,
+  active,
+  expanded,
+  setExpanded,
+}: Props) {
+  const { maxIndentationDepth } = useThreadSpoolConfig();
+  const { items, hasMore, isFetching, hasError, error, reveal, retry } = useReplies({
+    parentId,
+    preview,
+    directReplyCount,
+    active: active && expanded,
+  });
+  if (!items.length && !hasMore && !hasError) return null;
 
   return (
-    <div className={styles.replies}>
-      <div className={expanded ? undefined : styles.collapsedReplies}>
-        {!expanded && <CollapsedThreadBranch onClick={() => setExpanded(!expanded)} />}
-        <button
-          type="button"
-          onClick={() => setExpanded(!expanded)}
-          className={styles.toggle}
-          aria-expanded={expanded}
-        >
-          {`${expanded ? "Hide" : "View"} ${totalReplies} repl${totalReplies === 1 ? "y" : "ies"}`}
-        </button>
-      </div>
-
-      {expanded && (
-        <div aria-busy={isFetching}>
-          <CommentLoading loading={isLoading} count={2} />
-
-          {replies.length > 0 && (
-            <ul>
-              {replies.map((r) => (
-                <li
-                  key={`${r.comment.id}-${r.comment.timestamps.updatedAt ?? r.comment.timestamps.createdAt}`}
-                  className={joinClasses("thread-spool-reply", styles.reply, classNames.reply)}
-                >
-                  <ReplyThreadBranch
-                    isLast={r === replies[replies.length - 1]}
-                    onClick={() => setExpanded(!expanded)}
-                  />
-                  <CommentCard view={r} isHighlighted={highlightedCommentId === r.comment.id} />
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {hasNextPage && (
+    <div
+      className={styles.replies}
+      style={depth >= maxIndentationDepth ? { marginInlineStart: 0 } : undefined}
+    >
+      {items.length > 0 && (
+        <ReplyControlRow drawLine={depth < maxIndentationDepth} continues={expanded}>
+          <button
+            type="button"
+            className={styles.toggle}
+            aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? "Hide" : "View"} {directReplyCount}{" "}
+            {directReplyCount === 1 ? "reply" : "replies"}
+          </button>
+        </ReplyControlRow>
+      )}
+      <div hidden={!expanded} aria-busy={isFetching}>
+        <ul>
+          {items.map((node, index) => (
+            <CommentThread
+              key={node.kind === "comment" ? node.view.comment.id : node.id}
+              node={node}
+              depth={depth + 1}
+              active={active && expanded}
+              isLast={index === items.length - 1 && !hasMore && !hasError}
+            />
+          ))}
+        </ul>
+        {hasMore && !hasError && (
+          <ReplyControlRow drawLine={depth < maxIndentationDepth}>
             <button
-              onClick={() => void loadMoreReplies()}
-              disabled={isFetching || isLoadingMoreReplies}
+              type="button"
               className={styles.loadMore}
+              disabled={isFetching}
+              onClick={() => void reveal()}
             >
-              {isLoadingMoreReplies ? <Throbber /> : "Load more replies.."}
+              {isFetching ? <Throbber /> : "Load more replies"}
             </button>
-          )}
-
-          {isError && (
-            <>
+          </ReplyControlRow>
+        )}
+        {hasError && (
+          <ReplyControlRow drawLine={depth < maxIndentationDepth}>
+            <div>
               <ErrorMessage
                 message={getErrorMessage(
                   error,
@@ -91,18 +91,33 @@ function Replies({ parentId, discussionId, totalReplies, expanded, setExpanded }
               />
               <button
                 type="button"
-                onClick={() => void retryReplies()}
-                disabled={isFetching || isLoadingMoreReplies}
                 className={styles.loadMore}
+                disabled={isFetching}
+                onClick={() => void retry()}
               >
                 Try again
               </button>
-            </>
-          )}
-        </div>
-      )}
+            </div>
+          </ReplyControlRow>
+        )}
+      </div>
     </div>
   );
 }
 
-export default Replies;
+function ReplyControlRow({
+  children,
+  drawLine,
+  continues = false,
+}: {
+  children: ReactNode;
+  drawLine: boolean;
+  continues?: boolean;
+}) {
+  return (
+    <div className={styles.controlRow}>
+      {drawLine && <ReplyControlBranch continues={continues} />}
+      {children}
+    </div>
+  );
+}

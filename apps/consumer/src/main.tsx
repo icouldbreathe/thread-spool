@@ -43,6 +43,7 @@ function Discussion({ night, width }: { night: boolean; width: string }) {
   const [allowAnonymous, setAllowAnonymous] = useState(true);
   const [slow, setSlow] = useState(false);
   const [empty, setEmpty] = useState(false);
+  const [omitRootCount, setOmitRootCount] = useState(false);
   const [reset, setReset] = useState(0);
   const controls = useRef<FixtureControls>({
     delayMs: 40,
@@ -53,8 +54,12 @@ function Discussion({ night, width }: { night: boolean; width: string }) {
   });
   controls.current.signedIn = signedIn;
   controls.current.empty = empty;
+  controls.current.omitRootCount = omitRootCount;
   controls.current.delayMs = slow ? 1000 : 40;
-  const adapter = useMemo(() => createFixtureAdapter(controls.current), [reset, empty]);
+  const adapter = useMemo(
+    () => createFixtureAdapter(controls.current),
+    [reset, empty, omitRootCount],
+  );
   const discussionId = night ? "night-fixture" : "default-fixture";
   const session = {
     adapter,
@@ -65,7 +70,9 @@ function Discussion({ night, width }: { night: boolean; width: string }) {
     config: {
       allowAnonymous,
       commentsPerPage: 2,
-      repliesPerPage: 2,
+      replyPreviewSize: 3,
+      replyFetchSize: 15,
+      replyRevealIncrement: 5,
       maxCommentLength: 2000,
       maxDisplayNameLength: 50,
     },
@@ -108,6 +115,14 @@ function Discussion({ night, width }: { night: boolean; width: string }) {
           />{" "}
           Empty discussion
         </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={omitRootCount}
+            onChange={(event) => setOmitRootCount(event.target.checked)}
+          />{" "}
+          Omit root total
+        </label>
         <button
           type="button"
           onClick={() => {
@@ -135,7 +150,7 @@ function Discussion({ night, width }: { night: boolean; width: string }) {
           Reset fixture
         </button>
       </div>
-      <ThreadSpoolProvider key={`${reset}-${empty}`} {...session}>
+      <ThreadSpoolProvider key={`${reset}-${empty}-${omitRootCount}`} {...session}>
         <ThreadSpool
           discussionId={discussionId}
           discussionAuthorIdentity={{ provider: "github", id: "alice" }}

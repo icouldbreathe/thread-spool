@@ -14,27 +14,23 @@ export {
 export { useThreadSpoolSession } from "./react/client/context/SessionContext";
 export type { ThreadSpoolSession } from "./react/client/context/SessionContext";
 
-export { createLegacyThreadSpoolAdapter } from "./adapters/fetch";
-export type { CreateLegacyThreadSpoolAdapterOptions } from "./adapters/fetch";
-
 export type {
   Comment,
   CommentAuthor,
   CommentBody,
   CommentTimestamps,
   CommentView,
-  CommentPage,
   CommentSortBy,
   CommentCreateDraft,
   CommentUpdateDraft,
   ViewerCommentPolicy,
   DiscussionAuthorIdentity,
   ThreadSpoolAdapter,
-  ThreadSpoolAdapterListInput,
-  ThreadSpoolAdapterFirstRepliesBatchInput,
-  ThreadSpoolAdapterCreateInput,
-  ThreadSpoolAdapterUpdateInput,
-  ThreadSpoolAdapterDeleteInput,
+  RootCommentsParams,
+  RepliesParams,
+  CreateCommentParams,
+  UpdateCommentParams,
+  DeleteCommentParams,
   ThreadSpoolConfig,
   ThreadSpoolViewer,
 } from "./core/types";
@@ -49,3 +45,5 @@ export type {
 
 export { OperationError } from "./core/errors";
 export type { OperationErrorKind, OperationErrorOptions } from "./core/errors";
+
+export type { CommentNode, ReplySlice, RootCommentPage } from "./core/types/commentTree";

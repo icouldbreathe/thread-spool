@@ -12,7 +12,6 @@ assert.deepEqual(Object.keys(library).sort(), [
   "ThreadSpool",
   "ThreadSpoolAdapterProvider",
   "ThreadSpoolProvider",
-  "createLegacyThreadSpoolAdapter",
   "useThreadSpoolAdapter",
   "useThreadSpoolConfig",
   "useThreadSpoolSession",
@@ -25,7 +24,7 @@ const unreachable = (method) => () => {
   throw new Error(`Unexpected adapter call during SSR: ${method}`);
 };
 const adapter = Object.fromEntries(
-  ["list", "listFirstRepliesBatch", "getViewerCommentPolicy", "create", "update", "delete"].map(
+  ["getRootComments", "getReplies", "getViewerCommentPolicy", "create", "update", "delete"].map(
     (method) => [method, unreachable(method)],
   ),
 );

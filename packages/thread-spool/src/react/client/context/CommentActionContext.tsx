@@ -31,3 +31,7 @@ export function useCommentActions() {
   }
   return ctx;
 }
+
+export function useDiscussionId(): string {
+  return useCommentActions().discussionId;
+}
