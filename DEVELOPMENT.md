@@ -31,9 +31,10 @@ and share one pnpm lockfile.
 | `pnpm dev` | Build the library, then run its watcher and the consumer server in parallel; Ctrl-C stops both |
 | `pnpm build` | Typecheck and build library ESM, declarations and CSS |
 | `pnpm test` | Run library tests and mocked Supabase example adapter tests |
+| `pnpm lint:consumer` | Lint consumer TypeScript source, configs and type/browser fixtures using the root ESLint configuration |
 | `pnpm format` | Format authored code, tests, styles and configuration with Prettier |
 | `pnpm format:check` | Report unformatted files without rewriting them |
-| `pnpm check` | Formatting, library build/tests/types/lint, consumer and example checks/build, then controlled Playwright |
+| `pnpm check` | Formatting, library build/tests/types/lint, consumer lint, consumer and example checks/build, then controlled Playwright |
 | `pnpm check:package` | Build and pack the library as `/tmp/thread-spool.tgz`, then run publint and attw's ESM-only profile |
 
 Project-level commands remain available for focused work, for example:

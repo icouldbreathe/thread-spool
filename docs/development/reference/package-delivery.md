@@ -71,7 +71,7 @@ Supabase, preserving independent archive installation.
 ## Verification
 
 `pnpm check` first verifies formatting with `prettier --check`, then covers
-source behaviour, strict public declarations under bundler
+source behaviour and consumer TypeScript lint, strict public declarations under bundler
 and NodeNext resolution (`skipLibCheck: false`), skeleton SSR and hydration, the fixture
 adapter, and production browser interactions, themes and reduced motion.
 `pnpm check:package` uses the actual pnpm archive with publint and attw to check

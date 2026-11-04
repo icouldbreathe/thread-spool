@@ -154,7 +154,7 @@ export function inspectReadonlyModelCollections(
   // @ts-expect-error Inferred reply collections retain readonly items.
   slice.items.push(tombstone);
   // @ts-expect-error Root elements retain the inferred node shape in declarations.
-  page.items[0].missingField;
+  void page.items[0].missingField;
   // @ts-expect-error Reply elements retain the inferred node shape in declarations.
-  slice.items[0].missingField;
+  void slice.items[0].missingField;
 }
