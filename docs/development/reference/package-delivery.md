@@ -63,6 +63,11 @@ from its ESM output. The default UI entry does not import the schema implementat
 or Zod. Installing the package still installs Zod; importing the UI does not load
 it. Schemas are framework-neutral and share the existing public result types.
 
+The private [Supabase example](../../../examples/supabase/README.md) owns its SDK
+dependency and runnable app. It has no package/archive verification; only the
+library is packed. The controlled consumer has no dependency on that example or
+Supabase, preserving independent archive installation.
+
 ## Verification
 
 `pnpm check` first verifies formatting with `prettier --check`, then covers

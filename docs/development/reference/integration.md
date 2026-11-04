@@ -386,4 +386,26 @@ unless the fixture deliberately reports an unusable continuation. It makes no
 snapshot-isolation guarantee.
 
 The library ships no concrete backend adapter. The legacy REST implementation
-has been retired. Hosts implement `ThreadSpoolAdapter`.
+has been retired. Hosts implement `ThreadSpoolAdapter`; the private Supabase
+example demonstrates one complete host integration.
+
+## Supabase example
+
+The private [Supabase example](../../../examples/supabase/README.md) supplies
+`createSupabaseThreadSpoolAdapter({ client })`, where client is the host's
+Supabase SDK client configured with a publishable key and Auth session.
+The core UI package has no Supabase dependency. Hosts retain ownership of
+login/logout, viewer presentation and sessionKey generations.
+
+The adapter uses `thread_spool_roots`, `thread_spool_replies` and
+`thread_spool_policy` RPCs for reads, and the authenticated `comments-write`
+Edge Function for canonical writes. The backend validates permissions and
+sanitizes Markdown before storing rendered HTML; browser roles cannot bypass
+that write path. Stable authenticated identity is provider `supabase` plus
+Supabase user UUID. The initial backend disables guest posting and removes
+entire subtrees on deletion.
+
+The example owns its adapter, Auth wiring and opt-in live checks; it is not a
+published package and requires the companion backend contract above. The
+controlled consumer remains independent of Supabase. See the
+[example setup and verification](../../../examples/supabase/README.md).

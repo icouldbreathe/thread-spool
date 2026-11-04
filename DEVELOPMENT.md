@@ -20,16 +20,20 @@ pnpm install --frozen-lockfile
 
 `packages/thread-spool/` owns the published library and its source tests.
 `apps/consumer/` is the private development app and owns public type, SSR,
-mock-adapter and browser tests. The private root coordinates standard tools;
+mock-adapter and browser tests. `examples/supabase/` owns the private live backend
+integration and its tests. The private root coordinates standard tools;
 there is no custom `scripts/` directory. Projects declare their own dependencies
 and share one pnpm lockfile.
 
 | Command | Description |
 | --- | --- |
+| `pnpm dev:supabase` | Build/watch the library and run the private Supabase example starting on port5174 |
 | `pnpm dev` | Build the library, then run its watcher and the consumer server in parallel; Ctrl-C stops both |
 | `pnpm build` | Typecheck and build library ESM, declarations and CSS |
-| `pnpm test` | Run library tests |
-| `pnpm check` | Library tests/types/lint, library build, consumer checks/build, then Playwright |
+| `pnpm test` | Run library tests and mocked Supabase example adapter tests |
+| `pnpm format` | Format authored code, tests, styles and configuration with Prettier |
+| `pnpm format:check` | Report unformatted files without rewriting them |
+| `pnpm check` | Formatting, library build/tests/types/lint, consumer and example checks/build, then controlled Playwright |
 | `pnpm check:package` | Build and pack the library as `/tmp/thread-spool.tgz`, then run publint and attw's ESM-only profile |
 
 Project-level commands remain available for focused work, for example:

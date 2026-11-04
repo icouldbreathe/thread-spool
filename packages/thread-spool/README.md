@@ -36,17 +36,17 @@ import { adapter } from "./myAdapter";
 
 export function Comments({
   discussionId,
-  currentUser,
+  sessionKey,
   authorIdentity
 }: {
   discussionId: string;
-  currentUser?: User;
+  sessionKey: string | null;
   authorIdentity?: DiscussionAuthorIdentity;
 }) {
   return (
     <ThreadSpoolProvider
       adapter={adapter}
-      sessionKey={currentUser?.id ?? null}
+      sessionKey={sessionKey}
       config={{ allowAnonymous: true }}
     >
       <ThreadSpool
@@ -88,3 +88,7 @@ lifecycle details, see the [rendering reference](https://github.com/icouldbreath
 - [CONTRIBUTING.md](https://github.com/icouldbreathe/thread-spool/blob/main/CONTRIBUTING.md): Contribution guidelines, coding standards, and pull request checklist.
 - [docs/](https://github.com/icouldbreathe/thread-spool/tree/main/docs): User and development documentation.
 - [AGENTS.md](https://github.com/icouldbreathe/thread-spool/blob/main/AGENTS.md): Reading map and operating instructions for coding agents.
+
+The library ships no concrete backend adapter. For a complete host integration,
+see the private [Supabase example](https://github.com/icouldbreathe/thread-spool/tree/main/examples/supabase), which
+requires the companion backend's RPCs and Edge Function.
