@@ -4,7 +4,13 @@ import SlideExpand from "../primitives/SlideExpand";
 import Throbber from "../primitives/Throbber";
 import { UI_MOTION } from "../utils/motion";
 
-export const StatusMessage = memo(function StatusMessage({ id, loading, errorMsg, successMsg, loadingText = "" }: {
+export const StatusMessage = memo(function StatusMessage({
+  id,
+  loading,
+  errorMsg,
+  successMsg,
+  loadingText = "",
+}: {
   id?: string;
   loading: boolean;
   errorMsg: string | null;
@@ -12,7 +18,10 @@ export const StatusMessage = memo(function StatusMessage({ id, loading, errorMsg
   loadingText?: string;
 }) {
   const generatedId = useId();
-  const [displayedMessage, setDisplayedMessage] = useState<{ text: string; type: "error" | "success" | "loading" } | null>(null);
+  const [displayedMessage, setDisplayedMessage] = useState<{
+    text: string;
+    type: "error" | "success" | "loading";
+  } | null>(null);
   // Keep the message during its exit transition, sharing the animation duration.
   useEffect(() => {
     if (errorMsg) setDisplayedMessage({ text: errorMsg, type: "error" });
@@ -23,12 +32,23 @@ export const StatusMessage = memo(function StatusMessage({ id, loading, errorMsg
       return () => clearTimeout(timer);
     }
   }, [errorMsg, successMsg, loading, loadingText]);
-  return <div id={id ?? generatedId}>
-    <SlideExpand isOpen={!!((errorMsg || successMsg || loading) && displayedMessage)} unmountOnExit>
-      {displayedMessage && <p className={styles.status} data-status={displayedMessage.type}
-        role={displayedMessage.type === "error" ? "alert" : "status"}>
-        {displayedMessage.type === "loading" && <Throbber />}{displayedMessage.text}
-      </p>}
-    </SlideExpand>
-  </div>;
+  return (
+    <div id={id ?? generatedId}>
+      <SlideExpand
+        isOpen={!!((errorMsg || successMsg || loading) && displayedMessage)}
+        unmountOnExit
+      >
+        {displayedMessage && (
+          <p
+            className={styles.status}
+            data-status={displayedMessage.type}
+            role={displayedMessage.type === "error" ? "alert" : "status"}
+          >
+            {displayedMessage.type === "loading" && <Throbber />}
+            {displayedMessage.text}
+          </p>
+        )}
+      </SlideExpand>
+    </div>
+  );
 });

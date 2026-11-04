@@ -20,18 +20,14 @@ export interface CommentActionContextProps {
   highlightedCommentId: string | null;
 }
 
-const CommentActionContext = createContext<
-  CommentActionContextProps | undefined
->(undefined);
+const CommentActionContext = createContext<CommentActionContextProps | undefined>(undefined);
 
 export const CommentActionProvider = CommentActionContext.Provider;
 
 export function useCommentActions() {
   const ctx = useContext(CommentActionContext);
   if (!ctx) {
-    throw new Error(
-      "useCommentActions must be used within a CommentActionProvider"
-    );
+    throw new Error("useCommentActions must be used within a CommentActionProvider");
   }
   return ctx;
 }

@@ -20,12 +20,19 @@ interface EditSubmission extends UseCommentMutationsOptions {
 
 type DeleteSubmission = UseCommentMutationsOptions;
 
-export function useCommentMutations({ commentId, discussionId, parentId, onSuccess, onError }: UseCommentMutationsOptions) {
+export function useCommentMutations({
+  commentId,
+  discussionId,
+  parentId,
+  onSuccess,
+  onError,
+}: UseCommentMutationsOptions) {
   const adapter = useThreadSpoolAdapter();
   const editMutation = useMutation<CommentView, unknown, EditSubmission>({
     retry: false,
     throwOnError: false,
-    mutationFn: submission => adapter.update({ commentId: submission.commentId, draft: submission.draft }),
+    mutationFn: (submission) =>
+      adapter.update({ commentId: submission.commentId, draft: submission.draft }),
     onSuccess: async (data, submission, _result, { client }) => {
       await invalidateCommentReads(client, submission);
       submission.onSuccess?.(data);
@@ -38,7 +45,7 @@ export function useCommentMutations({ commentId, discussionId, parentId, onSucce
   const deleteMutation = useMutation<void, unknown, DeleteSubmission>({
     retry: false,
     throwOnError: false,
-    mutationFn: submission => adapter.delete({ commentId: submission.commentId }),
+    mutationFn: (submission) => adapter.delete({ commentId: submission.commentId }),
     onSuccess: async (_data, submission, _result, { client }) => {
       await invalidateCommentReads(client, submission);
       submission.onSuccess?.();
@@ -58,7 +65,8 @@ export function useCommentMutations({ commentId, discussionId, parentId, onSucce
   return {
     loading: editMutation.isPending || deleteMutation.isPending,
     editComment: (draft: CommentUpdateDraft) => editMutation.mutate(editSubmission(draft)),
-    editCommentAsync: (draft: CommentUpdateDraft) => editMutation.mutateAsync(editSubmission(draft)),
+    editCommentAsync: (draft: CommentUpdateDraft) =>
+      editMutation.mutateAsync(editSubmission(draft)),
     deleteComment: () => deleteMutation.mutate(deleteSubmission()),
     deleteCommentAsync: () => deleteMutation.mutateAsync(deleteSubmission()),
     isEditLoading: editMutation.isPending,

@@ -4,7 +4,7 @@ import type { Comment, ViewerCommentPolicy, CommentAffordances } from "@/core/ty
 
 export function useCommentAffordances(
   comment: Comment,
-  policy: ViewerCommentPolicy | undefined
+  policy: ViewerCommentPolicy | undefined,
 ): CommentAffordances {
   const [, setTick] = useState(0);
 
@@ -22,9 +22,12 @@ export function useCommentAffordances(
 
     // Core policy includes the exact expiry millisecond. The effect may run
     // after that deadline even if the render still allowed owner actions.
-    const timer = setTimeout(() => {
-      setTick(t => t + 1);
-    }, Math.max(0, timeUntilExpiry + 1));
+    const timer = setTimeout(
+      () => {
+        setTick((t) => t + 1);
+      },
+      Math.max(0, timeUntilExpiry + 1),
+    );
     return () => clearTimeout(timer);
   }, [comment, policy, affordances.canEdit]);
 

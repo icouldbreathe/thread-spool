@@ -10,7 +10,10 @@ import { joinClasses } from "../utils/classNames";
 import { layoutStyle } from "../utils/layout";
 import { motionStyle } from "../utils/motion";
 
-export default function DiscussionView({ discussionId, children }: {
+export default function DiscussionView({
+  discussionId,
+  children,
+}: {
   discussionId: string;
   children: ReactNode;
 }) {
@@ -19,15 +22,19 @@ export default function DiscussionView({ discussionId, children }: {
   const onReset = useDiscussionReset(discussionId);
 
   return (
-    <section ref={setRoot} className={joinClasses("thread-spool-root", styles.root, classNames.root)} style={{ ...layoutStyle, ...motionStyle }} aria-labelledby={headingId}>
+    <section
+      ref={setRoot}
+      className={joinClasses("thread-spool-root", styles.root, classNames.root)}
+      style={{ ...layoutStyle, ...motionStyle }}
+      aria-labelledby={headingId}
+    >
       <div className={styles.headingRow}>
         <h3 id={headingId} className={styles.heading}>
           Comments
         </h3>
         <div className={styles.headingTools}>
           <InfoButton>
-            Limited markdown is supported: links, lists, bold, italics,
-            quotes, code blocks.
+            Limited markdown is supported: links, lists, bold, italics, quotes, code blocks.
             <br />
             <br />
             Please be nice!
@@ -38,11 +45,14 @@ export default function DiscussionView({ discussionId, children }: {
       <ErrorBoundary
         fallbackRender={({ error, resetErrorBoundary }) => (
           <ErrorMessage
-            message={getErrorMessage(error, "Something went wrong while displaying the discussion.")}
+            message={getErrorMessage(
+              error,
+              "Something went wrong while displaying the discussion.",
+            )}
             retry={resetErrorBoundary}
           />
         )}
-        onError={error => console.error("Failed to render discussion:", error)}
+        onError={(error) => console.error("Failed to render discussion:", error)}
         onReset={onReset}
       >
         {children}

@@ -1,4 +1,8 @@
-import { OperationError, type OperationErrorKind, type OperationErrorOptions } from "@icouldbreathe/thread-spool";
+import {
+  OperationError,
+  type OperationErrorKind,
+  type OperationErrorOptions,
+} from "@icouldbreathe/thread-spool";
 import { createElement } from "react";
 import {
   ThreadSpool,
@@ -28,19 +32,34 @@ export const page: CommentPage = { comments: [view], page: 1, totalPages: 1 };
 export const adapter: ThreadSpoolAdapter = {
   list: async () => page,
   listFirstRepliesBatch: async () => ({}),
-  getViewerCommentPolicy: async () => ({ identity: null, canModerate: false, editWindowSeconds: 300 }),
+  getViewerCommentPolicy: async () => ({
+    identity: null,
+    canModerate: false,
+    editWindowSeconds: 300,
+  }),
   create: async () => view,
   update: async () => view,
   delete: async () => {},
 };
-export const props: ThreadSpoolProps = { adapter, discussionId: "packed", sessionKey: null, config: { allowAnonymous: true, commentsStaleTimeMs: 60_000 } };
+export const props: ThreadSpoolProps = {
+  adapter,
+  discussionId: "packed",
+  sessionKey: null,
+  config: { allowAnonymous: true, commentsStaleTimeMs: 60_000 },
+};
 export const provider: ThreadSpoolProviderProps = { ...props, adapter, sessionKey: null };
 export const session: ThreadSpoolSession = { sessionKey: null, viewer: null };
-export const element = createElement(ThreadSpoolProvider, provider,
-  createElement(ThreadSpool, { discussionId: "packed", ...customization }));
+export const element = createElement(
+  ThreadSpoolProvider,
+  provider,
+  createElement(ThreadSpool, { discussionId: "packed", ...customization }),
+);
 
 const failureKind: OperationErrorKind = "invalid-input";
-const failureOptions: OperationErrorOptions = { userMessage: "Translated validation", cause: new Error("backend") };
+const failureOptions: OperationErrorOptions = {
+  userMessage: "Translated validation",
+  cause: new Error("backend"),
+};
 export const failure = new OperationError(failureKind, failureOptions);
 // @ts-expect-error Backend-specific codes are not shared failure meanings.
 new OperationError("character-limit");

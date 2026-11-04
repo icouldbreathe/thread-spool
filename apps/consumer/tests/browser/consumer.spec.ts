@@ -3,7 +3,9 @@ import { expect, test } from "@playwright/test";
 test("reply threads can collapse and expand using the keyboard", async ({ page }) => {
   await page.goto("/");
   const day = page.locator('[data-fixture="default"]');
-  const reply = day.getByText("Reply 1: open and collapsed branches align with avatars.", { exact: true });
+  const reply = day.getByText("Reply 1: open and collapsed branches align with avatars.", {
+    exact: true,
+  });
   await expect(reply).toBeVisible();
   const hide = day.getByRole("button", { name: "Hide 5 replies", exact: true });
   await hide.focus();
@@ -13,34 +15,54 @@ test("reply threads can collapse and expand using the keyboard", async ({ page }
   await expect(show).toHaveAttribute("aria-expanded", "false");
   await expect(reply).toBeHidden();
   await show.press("Space");
-  await expect(day.getByRole("button", { name: "Hide 5 replies", exact: true })).toHaveAttribute("aria-expanded", "true");
+  await expect(day.getByRole("button", { name: "Hide 5 replies", exact: true })).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
   await expect(reply).toBeVisible();
 });
 
-test("public package supports replies, themes, narrow prose and mutation recovery", async ({ page }, testInfo) => {
+test("public package supports replies, themes, narrow prose and mutation recovery", async ({
+  page,
+}, testInfo) => {
   const errors: string[] = [];
-  page.on("pageerror", error => errors.push(error.message));
+  page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   const day = page.locator('[data-fixture="default"]');
   const night = page.locator('[data-fixture="night"]');
   await expect(day.getByText("Readable", { exact: false }).first()).toBeVisible();
   await expect(night.getByText("Readable", { exact: false }).first()).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("themes.png"), fullPage: true });
-  const background = (fixture: typeof day) => fixture.locator(".thread-spool-root").evaluate(element => getComputedStyle(element).getPropertyValue("--thread-spool-background").trim());
+  const background = (fixture: typeof day) =>
+    fixture
+      .locator(".thread-spool-root")
+      .evaluate((element) =>
+        getComputedStyle(element).getPropertyValue("--thread-spool-background").trim(),
+      );
   expect(await background(day)).toMatch(/^#(?:fff|ffffff)$/);
   expect(await background(night)).toBe("#0b1220");
   await page.getByRole("combobox").first().selectOption("320");
   for (const fixture of [day, night]) {
-    expect(await fixture.locator(".thread-spool-root").evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+    expect(
+      await fixture
+        .locator(".thread-spool-root")
+        .evaluate((element) => element.scrollWidth <= element.clientWidth + 1),
+    ).toBe(true);
   }
   for (const fixture of [day, night]) {
-    await expect(fixture.getByRole("button", { name: "Collapse comments", exact: true })).toHaveCount(0);
-    await expect(fixture.getByRole("button", { name: "Expand comments", exact: true })).toHaveCount(0);
+    await expect(
+      fixture.getByRole("button", { name: "Collapse comments", exact: true }),
+    ).toHaveCount(0);
+    await expect(fixture.getByRole("button", { name: "Expand comments", exact: true })).toHaveCount(
+      0,
+    );
     await expect(fixture.getByRole("textbox", { name: "Comment text", exact: true })).toBeVisible();
   }
   const replyToggle = day.getByRole("button", { name: /View 5 replies/ });
   if (await replyToggle.isVisible()) await replyToggle.click();
-  await expect(day.getByText("Reply 1: open and collapsed branches align with avatars.", { exact: true })).toBeVisible();
+  await expect(
+    day.getByText("Reply 1: open and collapsed branches align with avatars.", { exact: true }),
+  ).toBeVisible();
   await day.getByRole("button", { name: "Reply", exact: true }).first().click();
   // Role queries wait until the animated form leaves its aria-hidden/inert state.
   const replyForm = day.getByRole("form", { name: "Reply form" });
@@ -50,13 +72,17 @@ test("public package supports replies, themes, narrow prose and mutation recover
   const replySubmit = replyForm.getByRole("button", { name: "Reply", exact: true });
   await expect(replySubmit).toBeEnabled();
   await replySubmit.click();
-  await expect(day.getByText("Browser reply through public adapter", { exact: true })).toBeVisible();
+  await expect(
+    day.getByText("Browser reply through public adapter", { exact: true }),
+  ).toBeVisible();
   await day.getByRole("button", { name: "Reject next mutation", exact: true }).click();
   const form = day.getByRole("form", { name: "Comment form", exact: true });
   await form.getByRole("textbox", { name: "Comment text", exact: true }).fill("Recovery comment");
   await form.getByRole("button", { name: "Post", exact: true }).click();
   await expect(day.getByText(/Fixture rejected this mutation/)).toBeVisible();
-  await expect(form.getByRole("textbox", { name: "Comment text", exact: true })).toHaveValue("Recovery comment");
+  await expect(form.getByRole("textbox", { name: "Comment text", exact: true })).toHaveValue(
+    "Recovery comment",
+  );
   await form.getByRole("button", { name: "Post", exact: true }).click();
   await expect(day.getByText("Recovery comment", { exact: true })).toBeVisible();
   expect(errors).toEqual([]);
@@ -64,21 +90,31 @@ test("public package supports replies, themes, narrow prose and mutation recover
 
 test("failed reads recover through retry", async ({ page }) => {
   const diagnostics: string[] = [];
-  page.on("console", message => { if (message.type() === "error") diagnostics.push(message.text()); });
+  page.on("console", (message) => {
+    if (message.type() === "error") diagnostics.push(message.text());
+  });
   await page.goto("/");
   const day = page.locator('[data-fixture="default"]');
-  await expect(day.getByText("Reply 1: open and collapsed branches align with avatars.", { exact: true })).toBeVisible();
+  await expect(
+    day.getByText("Reply 1: open and collapsed branches align with avatars.", { exact: true }),
+  ).toBeVisible();
   await day.getByRole("button", { name: "Fail next read", exact: true }).click();
   // Navigate to an uncached root page through the public UI.
   await day.getByRole("button", { name: "2", exact: true }).first().click();
-  await expect(day.getByText("Something went wrong while loading comments. Please try again.")).toBeVisible();
+  await expect(
+    day.getByText("Something went wrong while loading comments. Please try again."),
+  ).toBeVisible();
   await expect(day.getByText(/Fixture read failed/)).toHaveCount(0);
-  expect(diagnostics.some(message => message.includes("Fixture read failed"))).toBe(true);
+  expect(diagnostics.some((message) => message.includes("Fixture read failed"))).toBe(true);
   await day.getByRole("button", { name: /Try again|Retry/i }).click();
-  await expect(day.getByText("Fixture comment 3. Test reply, edit, delete and pagination.", { exact: true })).toBeVisible();
+  await expect(
+    day.getByText("Fixture comment 3. Test reply, edit, delete and pagination.", { exact: true }),
+  ).toBeVisible();
 });
 
-test("loading, empty, viewer controls and reduced motion use the production stylesheet", async ({ page }) => {
+test("loading, empty, viewer controls and reduced motion use the production stylesheet", async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const day = page.locator('[data-fixture="default"]');
@@ -86,8 +122,14 @@ test("loading, empty, viewer controls and reduced motion use the production styl
   await day.getByLabel("Slow requests", { exact: true }).check();
   await day.getByRole("button", { name: "Reset fixture", exact: true }).click();
   await expect(day.getByText("Loading comments..", { exact: true })).toBeVisible();
-  const animations = await day.locator(".thread-spool-root").evaluate(root => [root, ...root.querySelectorAll("*")].map(element => getComputedStyle(element).animationName));
-  expect(animations.every(name => name === "none")).toBe(true);
+  const animations = await day
+    .locator(".thread-spool-root")
+    .evaluate((root) =>
+      [root, ...root.querySelectorAll("*")].map(
+        (element) => getComputedStyle(element).animationName,
+      ),
+    );
+  expect(animations.every((name) => name === "none")).toBe(true);
   await expect(day.getByRole("textbox", { name: "Comment text", exact: true })).toBeVisible();
   await day.getByRole("button", { name: "Use guest viewer", exact: true }).click();
   await expect(day.getByRole("textbox", { name: "Name", exact: true })).toBeVisible();
@@ -99,15 +141,20 @@ test("loading, empty, viewer controls and reduced motion use the production styl
 
 test("unfinished input is not restored after reload", async ({ page }) => {
   const saved = JSON.stringify({ input: "Legacy text", displayName: "Legacy guest" });
-  await page.addInitScript(({ key, saved }) => {
-    // Seed once: reseeding after reload could hide accidental writes/deletion.
-    if (!sessionStorage.getItem("legacy-input-seeded")) {
-      localStorage.setItem(key, saved);
-      sessionStorage.setItem("legacy-input-seeded", "true");
-    }
-  }, { key: "thread-spool:draft:night-fixture", saved });
+  await page.addInitScript(
+    ({ key, saved }) => {
+      // Seed once: reseeding after reload could hide accidental writes/deletion.
+      if (!sessionStorage.getItem("legacy-input-seeded")) {
+        localStorage.setItem(key, saved);
+        sessionStorage.setItem("legacy-input-seeded", "true");
+      }
+    },
+    { key: "thread-spool:draft:night-fixture", saved },
+  );
   await page.goto("/");
-  const form = page.locator('[data-fixture="night"]').getByRole("form", { name: "Comment form", exact: true });
+  const form = page
+    .locator('[data-fixture="night"]')
+    .getByRole("form", { name: "Comment form", exact: true });
   const input = form.getByRole("textbox", { name: "Comment text", exact: true });
   const name = form.getByRole("textbox", { name: "Name", exact: true });
   await expect(input).toHaveValue("");
@@ -119,5 +166,7 @@ test("unfinished input is not restored after reload", async ({ page }) => {
   await page.reload();
   await expect(input).toHaveValue("");
   await expect(name).toHaveValue("");
-  expect(await page.evaluate(() => localStorage.getItem("thread-spool:draft:night-fixture"))).toBe(saved);
+  expect(await page.evaluate(() => localStorage.getItem("thread-spool:draft:night-fixture"))).toBe(
+    saved,
+  );
 });

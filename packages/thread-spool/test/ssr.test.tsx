@@ -10,16 +10,8 @@ import { renderToString } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { CacheTestProvider } from "./helpers/cache";
-import {
-  ThreadSpool,
-  ThreadSpoolProvider,
-  createLegacyThreadSpoolAdapter,
-} from "@/index";
-import type {
-  CommentPage,
-  ThreadSpoolAdapter,
-  ViewerCommentPolicy,
-} from "@/core/types";
+import { ThreadSpool, ThreadSpoolProvider, createLegacyThreadSpoolAdapter } from "@/index";
+import type { CommentPage, ThreadSpoolAdapter, ViewerCommentPolicy } from "@/core/types";
 import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
 import CommentForm from "@/react/ui/forms/CommentForm";
 import CommentList from "@/react/ui/comments/CommentList";
@@ -31,11 +23,7 @@ import {
   type CommentActionContextProps,
 } from "@/react/client/context/CommentActionContext";
 import { ReplyBatcherProvider } from "@/react/client/context/ReplyBatcherContext";
-import {
-  rootComment,
-  replyOne,
-  replyTwo,
-} from "./fixtures/comments";
+import { rootComment, replyOne, replyTwo } from "./fixtures/comments";
 
 const DISCUSSION_ID = "ssr-discussion";
 const SESSION_KEY = "ssr-session";
@@ -58,10 +46,7 @@ const ANONYMOUS_POLICY: ViewerCommentPolicy = {
 };
 
 function seedThreadSpoolCache(queryClient: QueryClient): void {
-  queryClient.setQueryData(
-    ["comments", DISCUSSION_ID, "newest", 1, 10],
-    ROOT_PAGE
-  );
+  queryClient.setQueryData(["comments", DISCUSSION_ID, "newest", 1, 10], ROOT_PAGE);
   queryClient.setQueryData(["viewerPolicy", SESSION_KEY], ANONYMOUS_POLICY);
   queryClient.setQueryData(
     ["replies", DISCUSSION_ID, ROOT_PARENT_ID, THREAD_SPOOL_DEFAULTS.repliesPerPage],
@@ -74,7 +59,7 @@ function seedThreadSpoolCache(queryClient: QueryClient): void {
         },
       ],
       pageParams: [1],
-    }
+    },
   );
 }
 
@@ -86,7 +71,7 @@ function createUnreachableAdapter(): ThreadSpoolAdapter {
   const unreachable = (method: string) => () => {
     throw new Error(
       `ThreadSpoolAdapter.${method} was called during SSR render; ` +
-        "server rendering must not fetch"
+        "server rendering must not fetch",
     );
   };
 
@@ -118,11 +103,9 @@ function renderSubtree(ui: ReactNode, queryClient?: QueryClient): string {
       queryClient={queryClient ?? new QueryClient()}
     >
       <ReplyBatcherProvider discussionId={DISCUSSION_ID}>
-        <CommentActionProvider value={createCommentActionValue()}>
-          {ui}
-        </CommentActionProvider>
+        <CommentActionProvider value={createCommentActionValue()}>{ui}</CommentActionProvider>
       </ReplyBatcherProvider>
-    </CacheTestProvider>
+    </CacheTestProvider>,
   );
 }
 
@@ -136,23 +119,31 @@ describe("SSR (node environment)", () => {
   });
 
   describe("<ThreadSpool> full render", () => {
-    it.each(["self-contained", "surrounding"])("renders the skeleton without fetching or using a warmed host cache in %s mode", mode => {
-      const adapter = createUnreachableAdapter();
-      const hostClient = new QueryClient();
-      seedThreadSpoolCache(hostClient);
-      const props = { adapter, sessionKey: SESSION_KEY, discussionId: DISCUSSION_ID };
-      const html = renderToString(
-        <QueryClientProvider client={hostClient}>
-          {mode === "self-contained" ? <ThreadSpool {...props} /> :
-            <ThreadSpoolProvider {...props}><ThreadSpool discussionId={DISCUSSION_ID} /></ThreadSpoolProvider>}
-        </QueryClientProvider>
-      );
-      expect(html).toContain("Comments");
-      expect(html).toContain("Loading comments..");
-      expect(html).not.toContain("Root Author");
-      for (const method of Object.values(adapter)) expect(method).not.toHaveBeenCalled();
-      hostClient.clear();
-    });
+    it.each(["self-contained", "surrounding"])(
+      "renders the skeleton without fetching or using a warmed host cache in %s mode",
+      (mode) => {
+        const adapter = createUnreachableAdapter();
+        const hostClient = new QueryClient();
+        seedThreadSpoolCache(hostClient);
+        const props = { adapter, sessionKey: SESSION_KEY, discussionId: DISCUSSION_ID };
+        const html = renderToString(
+          <QueryClientProvider client={hostClient}>
+            {mode === "self-contained" ? (
+              <ThreadSpool {...props} />
+            ) : (
+              <ThreadSpoolProvider {...props}>
+                <ThreadSpool discussionId={DISCUSSION_ID} />
+              </ThreadSpoolProvider>
+            )}
+          </QueryClientProvider>,
+        );
+        expect(html).toContain("Comments");
+        expect(html).toContain("Loading comments..");
+        expect(html).not.toContain("Root Author");
+        for (const method of Object.values(adapter)) expect(method).not.toHaveBeenCalled();
+        hostClient.clear();
+      },
+    );
   });
 
   describe("subtrees", () => {
@@ -178,7 +169,7 @@ describe("SSR (node environment)", () => {
           setPage={() => {}}
           onTotalPagesChange={() => {}}
         />,
-        queryClient
+        queryClient,
       );
 
       // Navigation
@@ -235,7 +226,7 @@ describe("SSR (node environment)", () => {
           expanded
           setExpanded={() => {}}
         />,
-        queryClient
+        queryClient,
       );
 
       expect(html).toContain("<ul>");

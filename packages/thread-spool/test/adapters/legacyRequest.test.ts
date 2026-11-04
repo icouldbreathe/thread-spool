@@ -8,14 +8,18 @@ const input = { discussionId: "post-1", sortBy: "newest", page: 1, limit: 10 };
 describe("legacy request construction", () => {
   it("rejects a server-relative endpoint before attempting a fetch", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
-    const error = await createLegacyThreadSpoolAdapter().list(input).catch(error => error);
+    const error = await createLegacyThreadSpoolAdapter()
+      .list(input)
+      .catch((error) => error);
     expect(error).toBeInstanceOf(TypeError);
     expect(error).not.toBeInstanceOf(OperationError);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   it("sends the validated request with auth, payload and cancellation signal", async () => {
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null, { status: 204 }));
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(new Response(null, { status: 204 }));
     const controller = new AbortController();
     await createLegacyThreadSpoolAdapter({
       endpoint: "https://example.com/comments",

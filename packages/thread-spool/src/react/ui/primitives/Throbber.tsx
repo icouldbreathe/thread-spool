@@ -6,15 +6,12 @@ type ThrobberProps = {
   label?: string;
 };
 
-export default function Throbber({
-  spinner = "dots",
-  label = "",
-}: ThrobberProps) {
+export default function Throbber({ spinner = "dots", label = "" }: ThrobberProps) {
   const [frameIndex, setFrameIndex] = useState(0);
 
   useEffect(() => {
     const id = setInterval(() => {
-      setFrameIndex(i => (i + 1) % SPINNERS[spinner].frames.length);
+      setFrameIndex((i) => (i + 1) % SPINNERS[spinner].frames.length);
     }, SPINNERS[spinner].interval);
 
     return () => clearInterval(id);
@@ -22,7 +19,8 @@ export default function Throbber({
 
   return (
     <span className={styles.throbber} aria-label="Loading">
-      <span className={styles.animated}>{SPINNERS[spinner].frames[frameIndex]}</span><span className={styles.static}>…</span> {label}
+      <span className={styles.animated}>{SPINNERS[spinner].frames[frameIndex]}</span>
+      <span className={styles.static}>…</span> {label}
     </span>
   );
 }

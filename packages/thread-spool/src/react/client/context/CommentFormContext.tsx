@@ -7,16 +7,13 @@ import type { ThreadSpoolViewer } from "@/core/types";
 type UseCommentInputReturn = ReturnType<typeof useCommentInput>;
 type UseSubmitCommentReturn = ReturnType<typeof useSubmitComment>;
 
-interface CommentFormContextProps
-  extends UseCommentInputReturn, UseSubmitCommentReturn {
+interface CommentFormContextProps extends UseCommentInputReturn, UseSubmitCommentReturn {
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
   viewer: ThreadSpoolViewer | null;
   onSignOut?: () => void | Promise<void>;
 }
 
-const CommentFormContext = createContext<CommentFormContextProps | undefined>(
-  undefined
-);
+const CommentFormContext = createContext<CommentFormContextProps | undefined>(undefined);
 
 export const CommentFormProvider = CommentFormContext.Provider;
 

@@ -36,17 +36,17 @@ import { adapter } from "./myAdapter";
 
 export function Comments({
   discussionId,
-  currentUser,
+  sessionKey,
   authorIdentity
 }: {
   discussionId: string;
-  currentUser?: User;
+  sessionKey: string | null;
   authorIdentity?: DiscussionAuthorIdentity;
 }) {
   return (
     <ThreadSpoolProvider
       adapter={adapter}
-      sessionKey={currentUser?.id ?? null}
+      sessionKey={sessionKey}
       config={{ allowAnonymous: true }}
     >
       <ThreadSpool

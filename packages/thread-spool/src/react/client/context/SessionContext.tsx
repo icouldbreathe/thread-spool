@@ -22,19 +22,13 @@ export function SessionProvider({
   session: ThreadSpoolSession;
   children: ReactNode;
 }) {
-  return (
-    <SessionContext.Provider value={session}>
-      {children}
-    </SessionContext.Provider>
-  );
+  return <SessionContext.Provider value={session}>{children}</SessionContext.Provider>;
 }
 
 export function useThreadSpoolSession(): ThreadSpoolSession {
   const session = useContext(SessionContext);
   if (!session) {
-    throw new Error(
-      "useThreadSpoolSession must be used within a ThreadSpoolProvider"
-    );
+    throw new Error("useThreadSpoolSession must be used within a ThreadSpoolProvider");
   }
   return session;
 }

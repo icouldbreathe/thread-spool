@@ -26,3 +26,20 @@ Apply checked-in issue/PR templates through CLI or API and verify submitted
 content. Prepare GitHub updates locally unless the human running the agent has
 instructed publication. Carry out already delegated actions without repeated
 confirmation.
+
+## Agent skills
+
+### Issue tracker
+
+For issue operations, use GitHub Issues as configured in
+[docs/agents/issue-tracker.md](docs/agents/issue-tracker.md).
+
+### Triage labels
+
+For triage, use the role mapping in
+[docs/agents/triage-labels.md](docs/agents/triage-labels.md).
+
+### Domain docs
+
+For domain terminology and decisions, follow the single-context layout in
+[docs/agents/domain.md](docs/agents/domain.md).

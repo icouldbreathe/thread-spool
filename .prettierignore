@@ -1,0 +1,15 @@
+# Generated and vendored output
+node_modules
+dist
+production
+patches
+test-results
+playwright-report
+
+# Lockfiles and notes
+pnpm-lock.yaml
+*.local.md
+
+# Authored documentation is hand-formatted
+docs
+*.md

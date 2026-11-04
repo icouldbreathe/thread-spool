@@ -14,12 +14,8 @@ export {
 export { useThreadSpoolSession } from "./react/client/context/SessionContext";
 export type { ThreadSpoolSession } from "./react/client/context/SessionContext";
 
-export {
-  createLegacyThreadSpoolAdapter,
-} from "./adapters/fetch";
-export type {
-  CreateLegacyThreadSpoolAdapterOptions,
-} from "./adapters/fetch";
+export { createLegacyThreadSpoolAdapter } from "./adapters/fetch";
+export type { CreateLegacyThreadSpoolAdapterOptions } from "./adapters/fetch";
 
 export type {
   Comment,

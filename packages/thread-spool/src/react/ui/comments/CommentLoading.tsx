@@ -10,12 +10,7 @@ interface Props {
   type?: "skeleton" | "text";
 }
 
-function CommentLoading({
-  loading,
-  count = 1,
-  immediate = false,
-  type = "skeleton",
-}: Props) {
+function CommentLoading({ loading, count = 1, immediate = false, type = "skeleton" }: Props) {
   const [show, setShow] = useState(immediate);
 
   useEffect(() => {
@@ -37,26 +32,36 @@ function CommentLoading({
   if (!show) return null;
 
   if (type === "text") {
-    return <div className={joinClasses(styles.loadingEntry, styles.text)} role="status" data-loading={loading}>
-      <p>Loading comments..</p>
-    </div>;
+    return (
+      <div
+        className={joinClasses(styles.loadingEntry, styles.text)}
+        role="status"
+        data-loading={loading}
+      >
+        <p>Loading comments..</p>
+      </div>
+    );
   }
 
-  return <div className={styles.loadingEntry} role="status" data-loading={loading}>
-    <span className={controls.visuallyHidden}>Loading comments..</span>
-    <ul aria-hidden="true">
-      {Array.from({ length: count }, (_, i) => <li key={i} className={styles.skeleton}>
-        <div className={styles.header}>
-          <div className={joinClasses(styles.shape, styles.avatar)} />
-          <div className={joinClasses(styles.shape, styles.name)} />
-        </div>
-        <div className={styles.content}>
-          <div className={joinClasses(styles.shape, styles.body)} />
-          <div className={joinClasses(styles.shape, styles.meta)} />
-        </div>
-      </li>)}
-    </ul>
-  </div>;
+  return (
+    <div className={styles.loadingEntry} role="status" data-loading={loading}>
+      <span className={controls.visuallyHidden}>Loading comments..</span>
+      <ul aria-hidden="true">
+        {Array.from({ length: count }, (_, i) => (
+          <li key={i} className={styles.skeleton}>
+            <div className={styles.header}>
+              <div className={joinClasses(styles.shape, styles.avatar)} />
+              <div className={joinClasses(styles.shape, styles.name)} />
+            </div>
+            <div className={styles.content}>
+              <div className={joinClasses(styles.shape, styles.body)} />
+              <div className={joinClasses(styles.shape, styles.meta)} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 export default memo(CommentLoading);

@@ -8,6 +8,4 @@ export const THREAD_SPOOL_DEFAULTS = {
   inputMimeType: "text/markdown",
   commentsStaleTimeMs: 30_000,
   policyCacheTimeMs: 5 * 60 * 1000,
-} as const satisfies Required<
-  Omit<ThreadSpoolConfig, "allowAnonymous">
->;
+} as const satisfies Required<Omit<ThreadSpoolConfig, "allowAnonymous">>;

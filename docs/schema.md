@@ -7,7 +7,7 @@ entry points. GitHub templates and contributor working notes do not use this sch
 
 [Schema JSON](schema.json) is the authoritative machine-readable definition,
 using [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12/schema).
-Every object has closed fields (`additionalProperties: false`).
+Both defined frontmatter object types are closed (`additionalProperties: false`).
 
 ## Living records
 
@@ -42,9 +42,12 @@ editorial/structural corrections require maintainer authorization.
 Relationship lists are non-empty with distinct `ADR-XXXX` identifiers, even for
 one relationship. Omit or use null when none exists. Successors name earlier
 records in `supersedes`; earlier records name all approved replacements in
-`superseded_by`. Several successors can replace a broad ADR collectively; each
-states its scope. Mark the earlier record superseded after approved successors
-cover its full scope. Preserve decision identities, dates and succession links.
+`superseded_by`. For new succession relationships, each successor replaces every
+record it names, carrying forward any decisions that remain applicable.
+Do not supersede selected clauses or require readers to combine active fragments
+of old and new records. Keep new records focused on clear decision boundaries.
+Mark a predecessor superseded only after its replacement is approved.
+Preserve historical decision identities, dates and succession links.
 
 Quote dates in YAML (`date: "2026-10-24"`). Validators use string-preserving YAML
 semantics or coerce legacy timestamp scalars to `YYYY-MM-DD` strings before JSON

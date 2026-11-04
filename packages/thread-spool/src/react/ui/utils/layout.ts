@@ -11,12 +11,24 @@ export const COMMENT_LAYOUT = {
   HIT_STROKE: 16,
   SEAM: 1,
   COLLAPSED_HEIGHT: 24,
-  get CONTENT_INDENT() { return this.AVATAR_SIZE + this.GAP; },
-  get LINE_POSITION() { return this.AVATAR_SIZE / 2; },
-  get LINE_OFFSET() { return this.LINE_POSITION - this.CONTENT_INDENT; },
-  get BRANCH_Y() { return this.REPLY_SPACE + this.LINE_POSITION; },
-  get COLLAPSED_Y() { return this.COLLAPSED_HEIGHT / 2; },
-  get COLLAPSED_REACH() { return this.CONTENT_INDENT - this.LINE_POSITION; },
+  get CONTENT_INDENT() {
+    return this.AVATAR_SIZE + this.GAP;
+  },
+  get LINE_POSITION() {
+    return this.AVATAR_SIZE / 2;
+  },
+  get LINE_OFFSET() {
+    return this.LINE_POSITION - this.CONTENT_INDENT;
+  },
+  get BRANCH_Y() {
+    return this.REPLY_SPACE + this.LINE_POSITION;
+  },
+  get COLLAPSED_Y() {
+    return this.COLLAPSED_HEIGHT / 2;
+  },
+  get COLLAPSED_REACH() {
+    return this.CONTENT_INDENT - this.LINE_POSITION;
+  },
 };
 export const layoutStyle: PrivateStyle = {
   "--_thread-spool-avatar-size": `${COMMENT_LAYOUT.AVATAR_SIZE}px`,

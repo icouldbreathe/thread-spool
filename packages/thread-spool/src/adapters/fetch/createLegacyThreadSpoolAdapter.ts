@@ -37,7 +37,8 @@ interface LegacyCommentResponse extends LegacyBaseResponse {
 
 interface LegacyCommentsResponse extends LegacyBaseResponse {
   comments: LegacyComment[];
-  total_pages?: number; total?: number;
+  total_pages?: number;
+  total?: number;
 }
 
 function isLegacyBaseResponse(data: unknown): data is LegacyBaseResponse {
@@ -55,32 +56,39 @@ function isLegacyComment(data: unknown): data is LegacyComment {
   const comment = data as Record<string, unknown>;
   const requiredStrings = ["id", "content_markdown", "content_html", "created_at", "display_name"];
   const optionalStrings = ["updated_at", "avatar_url", "user_name", "authenticated"];
-  return requiredStrings.every(field => typeof comment[field] === "string") &&
-    optionalStrings.every(field => comment[field] === undefined || typeof comment[field] === "string") &&
-    (comment.parent_id === undefined || comment.parent_id === null || typeof comment.parent_id === "string") &&
-    isOptionalCount(comment.total_replies);
+  return (
+    requiredStrings.every((field) => typeof comment[field] === "string") &&
+    optionalStrings.every(
+      (field) => comment[field] === undefined || typeof comment[field] === "string",
+    ) &&
+    (comment.parent_id === undefined ||
+      comment.parent_id === null ||
+      typeof comment.parent_id === "string") &&
+    isOptionalCount(comment.total_replies)
+  );
 }
 
-function isLegacyCommentResponse(
-  data: unknown
-): data is LegacyCommentResponse {
+function isLegacyCommentResponse(data: unknown): data is LegacyCommentResponse {
   if (!isLegacyBaseResponse(data)) return false;
   const response = data as Record<string, unknown>;
   return isLegacyComment(response.comment);
 }
 
-function isLegacyCommentsResponse(
-  data: unknown
-): data is LegacyCommentsResponse {
+function isLegacyCommentsResponse(data: unknown): data is LegacyCommentsResponse {
   if (!isLegacyBaseResponse(data)) return false;
   const response = data as Record<string, unknown>;
-  return Array.isArray(response.comments) &&
+  return (
+    Array.isArray(response.comments) &&
     response.comments.every(isLegacyComment) &&
-    isOptionalCount(response.total_pages) && isOptionalCount(response.total);
+    isOptionalCount(response.total_pages) &&
+    isOptionalCount(response.total)
+  );
 }
 
 function isOptionalCount(value: unknown): boolean {
-  return value === undefined || (typeof value === "number" && Number.isInteger(value) && value >= 0);
+  return (
+    value === undefined || (typeof value === "number" && Number.isInteger(value) && value >= 0)
+  );
 }
 
 function toCommentView(comment: LegacyComment): CommentView {
@@ -91,7 +99,10 @@ function toCommentView(comment: LegacyComment): CommentView {
         identity: {
           provider: comment.authenticated,
           id: comment.user_name || "unknown",
-          profileUrl: comment.authenticated === "github" && comment.user_name ? `https://github.com/${comment.user_name}` : undefined,
+          profileUrl:
+            comment.authenticated === "github" && comment.user_name
+              ? `https://github.com/${comment.user_name}`
+              : undefined,
         },
         avatarUrl: comment.avatar_url,
       }
@@ -131,13 +142,13 @@ export interface CreateLegacyThreadSpoolAdapterOptions {
 }
 
 export function createLegacyThreadSpoolAdapter(
-  options: CreateLegacyThreadSpoolAdapterOptions = {}
+  options: CreateLegacyThreadSpoolAdapterOptions = {},
 ): ThreadSpoolAdapter {
   const endpoint = options.endpoint ?? COMMENTS_ENDPOINT;
 
   async function request(
     method: "GET" | "POST" | "PUT" | "DELETE",
-    input: { url: string; body?: unknown; signal?: AbortSignal }
+    input: { url: string; body?: unknown; signal?: AbortSignal },
   ): Promise<unknown> {
     const authHeaders = (await options.getAuthHeaders?.()) ?? {};
 
@@ -248,9 +259,7 @@ export function createLegacyThreadSpoolAdapter(
       parentIds,
       limit,
       signal,
-    }: ThreadSpoolAdapterFirstRepliesBatchInput): Promise<
-      Readonly<Record<string, CommentPage>>
-    > {
+    }: ThreadSpoolAdapterFirstRepliesBatchInput): Promise<Readonly<Record<string, CommentPage>>> {
       const queryParams = new URLSearchParams({
         post_slug: discussionId,
         parent_ids: parentIds.join(","),
@@ -265,15 +274,15 @@ export function createLegacyThreadSpoolAdapter(
 
       const { comments } = toCommentPage(data);
       const commentsByParent: Record<string, CommentView[]> = {};
-      parentIds.forEach(id => (commentsByParent[id] = []));
-      comments.forEach(view => {
+      parentIds.forEach((id) => (commentsByParent[id] = []));
+      comments.forEach((view) => {
         if (view.comment.parentId && commentsByParent[view.comment.parentId]) {
           commentsByParent[view.comment.parentId].push(view);
         }
       });
 
       const result: Record<string, CommentPage> = {};
-      parentIds.forEach(id => {
+      parentIds.forEach((id) => {
         result[id] = { comments: commentsByParent[id] ?? [], totalPages: 1, page: 1 };
       });
       return result;
@@ -289,7 +298,8 @@ export function createLegacyThreadSpoolAdapter(
         body: {
           post_slug: discussionId,
           content_markdown: draft.body.source.value.trim(),
-          display_name: draft.author.type === "guest" ? draft.author.displayName.trim() : "Authenticated",
+          display_name:
+            draft.author.type === "guest" ? draft.author.displayName.trim() : "Authenticated",
           parent_id: draft.parentId ?? null,
         },
         signal,

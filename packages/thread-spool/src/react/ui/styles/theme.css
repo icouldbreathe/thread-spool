@@ -8,15 +8,35 @@
   --thread-spool-error: #ef4444;
 
   /* Private semantic roles derived from the public palette. */
-  --_thread-spool-secondary: color-mix(in srgb, var(--thread-spool-foreground) 70%, var(--thread-spool-background));
+  --_thread-spool-secondary: color-mix(
+    in srgb,
+    var(--thread-spool-foreground) 70%,
+    var(--thread-spool-background)
+  );
   --_thread-spool-subtle-surface: var(--thread-spool-muted);
   --_thread-spool-disabled-surface: var(--thread-spool-muted);
-  --_thread-spool-disabled-text: color-mix(in srgb, var(--thread-spool-foreground) 55%, var(--thread-spool-background));
+  --_thread-spool-disabled-text: color-mix(
+    in srgb,
+    var(--thread-spool-foreground) 55%,
+    var(--thread-spool-background)
+  );
   --_thread-spool-focus-ring: var(--thread-spool-accent);
   --_thread-spool-thread-line: var(--thread-spool-border);
-  --_thread-spool-highlight: color-mix(in srgb, var(--thread-spool-accent) 8%, var(--thread-spool-background));
-  --_thread-spool-badge: color-mix(in srgb, var(--thread-spool-accent) 10%, var(--thread-spool-background));
-  --_thread-spool-error-text: color-mix(in srgb, var(--thread-spool-error) 80%, var(--thread-spool-foreground));
+  --_thread-spool-highlight: color-mix(
+    in srgb,
+    var(--thread-spool-accent) 8%,
+    var(--thread-spool-background)
+  );
+  --_thread-spool-badge: color-mix(
+    in srgb,
+    var(--thread-spool-accent) 10%,
+    var(--thread-spool-background)
+  );
+  --_thread-spool-error-text: color-mix(
+    in srgb,
+    var(--thread-spool-error) 80%,
+    var(--thread-spool-foreground)
+  );
   --_thread-spool-shadow: color-mix(in srgb, var(--thread-spool-foreground) 18%, transparent);
 
   /* Shared spacing and typography. */

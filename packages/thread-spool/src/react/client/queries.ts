@@ -1,9 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import type {
-  CommentSortBy,
-  ThreadSpoolAdapter,
-  ThreadSpoolAdapterListInput,
-} from "@/core/types";
+import type { CommentSortBy, ThreadSpoolAdapter, ThreadSpoolAdapterListInput } from "@/core/types";
 
 export const threadSpoolKeys = {
   comments: (discussionId: string) => ["comments", discussionId] as const,
@@ -20,20 +16,20 @@ export const threadSpoolKeys = {
 export function commentPageOptions(
   adapter: ThreadSpoolAdapter,
   { discussionId, sortBy, page, limit }: Omit<ThreadSpoolAdapterListInput, "parentId" | "signal">,
-  staleTime: number
+  staleTime: number,
 ) {
-  const normalizedSortBy =
-    sortBy === "desc" ? "newest" : sortBy === "asc" ? "oldest" : sortBy;
+  const normalizedSortBy = sortBy === "desc" ? "newest" : sortBy === "asc" ? "oldest" : sortBy;
 
   return queryOptions({
     queryKey: threadSpoolKeys.commentPage(discussionId, normalizedSortBy, page, limit),
-    queryFn: ({ signal }) => adapter.list({
-      discussionId,
-      sortBy: normalizedSortBy,
-      page,
-      limit,
-      signal,
-    }),
+    queryFn: ({ signal }) =>
+      adapter.list({
+        discussionId,
+        sortBy: normalizedSortBy,
+        page,
+        limit,
+        signal,
+      }),
     staleTime,
   });
 }
@@ -41,7 +37,7 @@ export function commentPageOptions(
 export function viewerPolicyOptions(
   adapter: ThreadSpoolAdapter,
   sessionKey: string | null,
-  staleTime: number
+  staleTime: number,
 ) {
   return queryOptions({
     queryKey: threadSpoolKeys.viewerPolicy(sessionKey),

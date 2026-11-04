@@ -1,6 +1,5 @@
 export function formatRelativeTime(dateString: string | Date): string {
-  const date =
-    typeof dateString === "string" ? new Date(dateString) : dateString;
+  const date = typeof dateString === "string" ? new Date(dateString) : dateString;
   const now = new Date();
   const diff = (date.getTime() - now.getTime()) / 1000; // in seconds
   const absDiff = Math.abs(diff);

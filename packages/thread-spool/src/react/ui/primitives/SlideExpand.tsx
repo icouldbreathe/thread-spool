@@ -40,18 +40,12 @@ function SlideExpand({
       }
     } else {
       // If closing, check if focus is inside and blur if so to prevent accessibility errors
-      if (
-        containerRef.current &&
-        containerRef.current.contains(document.activeElement)
-      ) {
+      if (containerRef.current && containerRef.current.contains(document.activeElement)) {
         (document.activeElement as HTMLElement).blur();
       }
 
       setIsExpanded(false);
-      const timer = setTimeout(
-        () => setShouldRender(false),
-        transitionDuration
-      );
+      const timer = setTimeout(() => setShouldRender(false), transitionDuration);
       return () => clearTimeout(timer);
     }
 

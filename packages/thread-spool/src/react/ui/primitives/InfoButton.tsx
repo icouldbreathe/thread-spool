@@ -74,14 +74,11 @@ function InfoButton({ children }: Props) {
         aria-label="Information"
         role="button"
       >
-        <IconHelpMemo
-          aria-label="question mark"
-          role="img"
-          className={styles.icon}
-        />
+        <IconHelpMemo aria-label="question mark" role="img" className={styles.icon} />
       </button>
 
-      {open && rootElement && <FloatingPortal root={rootElement}>
+      {open && rootElement && (
+        <FloatingPortal root={rootElement}>
           <div
             {...getFloatingProps({
               ref: refs.setFloating,
@@ -91,7 +88,8 @@ function InfoButton({ children }: Props) {
           >
             {children}
           </div>
-      </FloatingPortal>}
+        </FloatingPortal>
+      )}
     </>
   );
 }

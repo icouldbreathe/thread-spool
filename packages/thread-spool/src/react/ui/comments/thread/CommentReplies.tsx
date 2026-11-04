@@ -19,13 +19,7 @@ interface RepliesProps {
   setExpanded: (expanded: boolean) => void;
 }
 
-function Replies({
-  parentId,
-  discussionId,
-  totalReplies,
-  expanded,
-  setExpanded,
-}: RepliesProps) {
+function Replies({ parentId, discussionId, totalReplies, expanded, setExpanded }: RepliesProps) {
   const { highlightedCommentId } = useCommentActions();
   const { classNames } = usePresentation();
   const { repliesPerPage } = useThreadSpoolConfig();
@@ -39,14 +33,7 @@ function Replies({
     hasMoreVisibleReplies: hasNextPage,
     loadMoreReplies,
     isLoadingMoreReplies,
-  } = useInfiniteReplies(
-    discussionId,
-    parentId,
-    expanded,
-    repliesPerPage,
-    totalReplies
-  );
-
+  } = useInfiniteReplies(discussionId, parentId, expanded, repliesPerPage, totalReplies);
 
   return (
     <div className={styles.replies}>
@@ -63,26 +50,21 @@ function Replies({
       </div>
 
       {expanded && (
-        <div
-          aria-busy={isFetching}
-        >
+        <div aria-busy={isFetching}>
           <CommentLoading loading={isLoading} count={2} />
 
           {replies.length > 0 && (
             <ul>
-              {replies.map(r => (
+              {replies.map((r) => (
                 <li
                   key={`${r.comment.id}-${r.comment.timestamps.updatedAt ?? r.comment.timestamps.createdAt}`}
                   className={joinClasses("thread-spool-reply", styles.reply, classNames.reply)}
                 >
-                    <ReplyThreadBranch
-                      isLast={r === replies[replies.length - 1]}
-                      onClick={() => setExpanded(!expanded)}
-                    />
-                    <CommentCard
-                      view={r}
-                      isHighlighted={highlightedCommentId === r.comment.id}
-                    />
+                  <ReplyThreadBranch
+                    isLast={r === replies[replies.length - 1]}
+                    onClick={() => setExpanded(!expanded)}
+                  />
+                  <CommentCard view={r} isHighlighted={highlightedCommentId === r.comment.id} />
                 </li>
               ))}
             </ul>
@@ -100,7 +82,13 @@ function Replies({
 
           {isError && (
             <>
-              <ErrorMessage message={getErrorMessage(error, "Something went wrong while loading replies. Please try again.")} variant="inline" />
+              <ErrorMessage
+                message={getErrorMessage(
+                  error,
+                  "Something went wrong while loading replies. Please try again.",
+                )}
+                variant="inline"
+              />
               <button
                 type="button"
                 onClick={() => void retryReplies()}

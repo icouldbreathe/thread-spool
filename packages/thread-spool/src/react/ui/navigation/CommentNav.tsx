@@ -28,11 +28,7 @@ export default function CommentNav({
     const rangeWithDots: (number | string)[] = [];
 
     for (let i = 1; i <= totalPages; i++) {
-      if (
-        i === 1 ||
-        i === totalPages ||
-        (i >= page - delta && i <= page + delta)
-      ) {
+      if (i === 1 || i === totalPages || (i >= page - delta && i <= page + delta)) {
         range.push(i);
       }
     }
@@ -119,7 +115,7 @@ export default function CommentNav({
               >
                 {p}
               </button>
-            )
+            ),
           )}
         </div>
 

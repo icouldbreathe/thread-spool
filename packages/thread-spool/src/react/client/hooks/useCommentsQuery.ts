@@ -1,4 +1,10 @@
-import { isCancelledError, useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
+import {
+  isCancelledError,
+  useInfiniteQuery,
+  useQuery,
+  useQueryClient,
+  type InfiniteData,
+} from "@tanstack/react-query";
 import type { CommentPage, CommentSortBy } from "@/core/types";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -11,14 +17,14 @@ export function usePaginatedComments(
   discussionId: string,
   sortBy: CommentSortBy,
   page: number,
-  limit = 10
+  limit = 10,
 ) {
   const adapter = useThreadSpoolAdapter();
   const { commentsStaleTimeMs } = useThreadSpoolConfig();
 
   const query = useQuery({
     ...commentPageOptions(adapter, { discussionId, sortBy, page, limit }, commentsStaleTimeMs),
-    placeholderData: previousData => previousData, // Keep previous data while loading
+    placeholderData: (previousData) => previousData, // Keep previous data while loading
     throwOnError: false,
   });
   const { error, isError, errorUpdatedAt } = query;
@@ -41,7 +47,10 @@ function initialVisibility(key: string): ReplyVisibility {
 }
 
 function includesPage(data: InfiniteData<CommentPage> | undefined, page: number) {
-  return data?.pageParams.some((param, index) => param === page && data.pages[index]?.page === page) ?? false;
+  return (
+    data?.pageParams.some((param, index) => param === page && data.pages[index]?.page === page) ??
+    false
+  );
 }
 
 // Shared reply pages, with reveal intent owned by each local observer.
@@ -50,7 +59,7 @@ export function useInfiniteReplies(
   parentId: string,
   enabled: boolean,
   limit: number,
-  totalReplies?: number
+  totalReplies?: number,
 ) {
   const adapter = useThreadSpoolAdapter();
   const { commentsStaleTimeMs } = useThreadSpoolConfig();
@@ -65,18 +74,16 @@ export function useInfiniteReplies(
   // A query-context change is distinct from hiding/unmounting. No cleanup flips
   // this ref: Activity can disconnect effects while preserving local state.
   const committedViewIdentity = useRef(visibility.viewIdentity);
-  useLayoutEffect(() => { committedViewIdentity.current = visibility.viewIdentity; }, [visibility.viewIdentity]);
+  useLayoutEffect(() => {
+    committedViewIdentity.current = visibility.viewIdentity;
+  }, [visibility.viewIdentity]);
 
   const query = useInfiniteQuery<CommentPage, unknown>({
     queryKey,
     queryFn: ({ pageParam = 1, signal }): Promise<CommentPage> => {
       const page = typeof pageParam === "number" ? pageParam : 1;
       if (page === 1) {
-        return (batcher.fetchFirstPage ?? batcher.loadReplies)(
-          parentId,
-          limit,
-          totalReplies
-        );
+        return (batcher.fetchFirstPage ?? batcher.loadReplies)(parentId, limit, totalReplies);
       }
 
       return adapter.list({
@@ -112,16 +119,23 @@ export function useInfiniteReplies(
     console.error("Failed to load replies:", error);
   }, [error, isError, errorUpdatedAt]);
   // Shared success makes a failed local request obsolete, without revealing it.
-  if (visibility.viewIdentity.key === queryIdentityKey && !visibility.pending && visibility.failure !== null && includesPage(query.data, visibility.failure.page)) {
+  if (
+    visibility.viewIdentity.key === queryIdentityKey &&
+    !visibility.pending &&
+    visibility.failure !== null &&
+    includesPage(query.data, visibility.failure.page)
+  ) {
     setVisibility({ ...visibility, failure: null });
   }
 
   async function revealReplies(requestedPage: number) {
     const viewIdentity = visibility.viewIdentity;
     const update = (change: (current: ReplyVisibility) => ReplyVisibility) => {
-      setVisibility(current => current.viewIdentity === viewIdentity ? change(current) : current);
+      setVisibility((current) =>
+        current.viewIdentity === viewIdentity ? change(current) : current,
+      );
     };
-    update(current => ({ ...current, pending: true }));
+    update((current) => ({ ...current, pending: true }));
     try {
       let data = queryClient.getQueryData<InfiniteData<CommentPage>>(queryKey);
       while (!includesPage(data, requestedPage)) {
@@ -130,17 +144,22 @@ export function useInfiniteReplies(
         if (committedViewIdentity.current !== viewIdentity) return;
         data = queryClient.getQueryData<InfiniteData<CommentPage>>(queryKey);
         if (!includesPage(data, requestedPage) && !result.hasNextPage) {
-          update(current => ({ ...current, failure: null }));
+          update((current) => ({ ...current, failure: null }));
           return;
         }
         // With cancelRefetch:false this may have joined a page-one refresh.
         // Only actual page coverage can acknowledge this instance's reveal.
       }
-      update(current => ({ ...current, pages: Math.max(current.pages, requestedPage), failure: null }));
+      update((current) => ({
+        ...current,
+        pages: Math.max(current.pages, requestedPage),
+        failure: null,
+      }));
     } catch (error) {
-      if (!isCancelledError(error)) update(current => ({ ...current, failure: { error, page: requestedPage } }));
+      if (!isCancelledError(error))
+        update((current) => ({ ...current, failure: { error, page: requestedPage } }));
     } finally {
-      update(current => ({ ...current, pending: false }));
+      update((current) => ({ ...current, pending: false }));
     }
   }
 
@@ -156,8 +175,11 @@ export function useInfiniteReplies(
   return {
     isLoading: query.isLoading,
     isFetching: query.isFetching,
-    visibleReplies: query.data?.pages.slice(0, visibility.pages).flatMap(page => page.comments) ?? [],
-    hasMoreVisibleReplies: visibility.failure === null && ((query.data?.pages.length ?? 0) > visibility.pages || query.hasNextPage),
+    visibleReplies:
+      query.data?.pages.slice(0, visibility.pages).flatMap((page) => page.comments) ?? [],
+    hasMoreVisibleReplies:
+      visibility.failure === null &&
+      ((query.data?.pages.length ?? 0) > visibility.pages || query.hasNextPage),
     isLoadingMoreReplies: visibility.pending,
     hasReplyError: visibility.failure !== null || (query.isError && !query.isFetchNextPageError),
     replyError: visibility.failure !== null ? visibility.failure.error : query.error,

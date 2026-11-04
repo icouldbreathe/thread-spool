@@ -2,10 +2,7 @@ import { act, render, waitFor } from "@testing-library/react";
 import { useEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { ThreadSpoolAdapterProvider } from "@/react/client/context/ThreadSpoolAdapterContext";
-import {
-  ReplyBatcherProvider,
-  useReplyBatcher,
-} from "@/react/client/context/ReplyBatcherContext";
+import { ReplyBatcherProvider, useReplyBatcher } from "@/react/client/context/ReplyBatcherContext";
 import type { ThreadSpoolAdapter } from "@/core/types";
 import { replyOne, replyTwo } from "./fixtures/comments";
 
@@ -25,16 +22,13 @@ function LoadReplies({
   onLoaded,
 }: {
   onLoaded: (
-    pages: Awaited<ReturnType<ReturnType<typeof useReplyBatcher>["loadReplies"]>>[]
+    pages: Awaited<ReturnType<ReturnType<typeof useReplyBatcher>["loadReplies"]>>[],
   ) => void;
 }) {
   const { loadReplies } = useReplyBatcher();
 
   useEffect(() => {
-    void Promise.all([
-      loadReplies("root-1", 1, 2),
-      loadReplies("root-2", 1, 0),
-    ]).then(onLoaded);
+    void Promise.all([loadReplies("root-1", 1, 2), loadReplies("root-2", 1, 0)]).then(onLoaded);
   }, [loadReplies, onLoaded]);
 
   return null;
@@ -55,7 +49,7 @@ describe("ReplyBatcherProvider", () => {
         <ReplyBatcherProvider discussionId="post-1">
           <LoadReplies onLoaded={onLoaded} />
         </ReplyBatcherProvider>
-      </ThreadSpoolAdapterProvider>
+      </ThreadSpoolAdapterProvider>,
     );
 
     await act(async () => {

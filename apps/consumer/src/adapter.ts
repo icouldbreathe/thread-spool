@@ -23,7 +23,10 @@ const alice: CommentAuthor = {
   identity: { provider: "github", id: "alice", profileUrl: "https://github.com/alice" },
   avatarUrl: fixtureAvatar,
 };
-const guest: CommentAuthor = { type: "guest", displayName: "Guest WithAnUnbrokenNameThatMustWrapInsideANarrowDiscussionColumn" };
+const guest: CommentAuthor = {
+  type: "guest",
+  displayName: "Guest WithAnUnbrokenNameThatMustWrapInsideANarrowDiscussionColumn",
+};
 const gitlabAuthor: CommentAuthor = {
   type: "authenticated",
   displayName: "morgan deVries",
@@ -43,8 +46,20 @@ function initialComments(): Comment[] {
     parentId: null,
     author: i === 2 ? gitlabAuthor : i % 2 ? guest : alice,
     body: {
-      source: { value: i === 0 ? "Semantic prose demonstration" : `Fixture comment ${i + 1}. Test reply, edit, delete and pagination.`, mimeType: "text/markdown" },
-      rendered: { value: i === 0 ? renderedProse : `<p>Fixture comment ${i + 1}. Test reply, edit, delete and pagination.</p>`, mimeType: "text/html" },
+      source: {
+        value:
+          i === 0
+            ? "Semantic prose demonstration"
+            : `Fixture comment ${i + 1}. Test reply, edit, delete and pagination.`,
+        mimeType: "text/markdown",
+      },
+      rendered: {
+        value:
+          i === 0
+            ? renderedProse
+            : `<p>Fixture comment ${i + 1}. Test reply, edit, delete and pagination.</p>`,
+        mimeType: "text/html",
+      },
     },
     timestamps: { createdAt: new Date(now - i * 60_000).toISOString() },
   }));
@@ -53,8 +68,14 @@ function initialComments(): Comment[] {
     parentId: roots[0].id,
     author: i % 2 ? alice : guest,
     body: {
-      source: { value: `Reply ${i + 1}: open and collapsed branches align with avatars.`, mimeType: "text/markdown" },
-      rendered: { value: `<p>Reply ${i + 1}: open and collapsed branches align with avatars.</p>`, mimeType: "text/html" },
+      source: {
+        value: `Reply ${i + 1}: open and collapsed branches align with avatars.`,
+        mimeType: "text/markdown",
+      },
+      rendered: {
+        value: `<p>Reply ${i + 1}: open and collapsed branches align with avatars.</p>`,
+        mimeType: "text/html",
+      },
     },
     timestamps: { createdAt: new Date(now + i * 60_000).toISOString() },
   }));
@@ -68,10 +89,12 @@ export function createFixtureAdapter(controls: FixtureControls): ThreadSpoolAdap
   let nextId = 1;
 
   async function before(mutation = false) {
-    await new Promise(resolve => setTimeout(resolve, controls.delayMs));
+    await new Promise((resolve) => setTimeout(resolve, controls.delayMs));
     if (mutation && controls.failNextMutation) {
       controls.failNextMutation = false;
-      throw new OperationError("invalid-input", { userMessage: "Fixture rejected this mutation. Please try again." });
+      throw new OperationError("invalid-input", {
+        userMessage: "Fixture rejected this mutation. Please try again.",
+      });
     }
     if (!mutation && controls.failNextRead) {
       controls.failNextRead = false;
@@ -79,22 +102,42 @@ export function createFixtureAdapter(controls: FixtureControls): ThreadSpoolAdap
     }
   }
   function view(comment: Comment): CommentView {
-    return { comment, directReplyCount: comments.filter(item => item.parentId === comment.id).length };
+    return {
+      comment,
+      directReplyCount: comments.filter((item) => item.parentId === comment.id).length,
+    };
   }
-  function page(parentId: string | undefined, number: number, limit: number, oldest: boolean): CommentPage {
-    const items = comments.filter(item => item.parentId === (parentId ?? null));
-    items.sort((a, b) => (Date.parse(a.timestamps.createdAt) - Date.parse(b.timestamps.createdAt)) * (oldest ? 1 : -1));
-    return { comments: items.slice((number - 1) * limit, number * limit).map(view), page: number, totalPages: Math.max(1, Math.ceil(items.length / limit)) };
+  function page(
+    parentId: string | undefined,
+    number: number,
+    limit: number,
+    oldest: boolean,
+  ): CommentPage {
+    const items = comments.filter((item) => item.parentId === (parentId ?? null));
+    items.sort(
+      (a, b) =>
+        (Date.parse(a.timestamps.createdAt) - Date.parse(b.timestamps.createdAt)) *
+        (oldest ? 1 : -1),
+    );
+    return {
+      comments: items.slice((number - 1) * limit, number * limit).map(view),
+      page: number,
+      totalPages: Math.max(1, Math.ceil(items.length / limit)),
+    };
   }
   function find(id: string): Comment {
-    const result = comments.find(item => item.id === id);
+    const result = comments.find((item) => item.id === id);
     if (!result) throw new Error("Fixture comment no longer exists.");
     return result;
   }
   return {
     async getViewerCommentPolicy() {
       // Moderation is deliberately enabled so all form states are inspectable.
-      return { identity: controls.signedIn ? { provider: "github", id: "alice" } : null, canModerate: true, editWindowSeconds: 3600 };
+      return {
+        identity: controls.signedIn ? { provider: "github", id: "alice" } : null,
+        canModerate: true,
+        editWindowSeconds: 3600,
+      };
     },
     async list(input) {
       await before();
@@ -102,15 +145,24 @@ export function createFixtureAdapter(controls: FixtureControls): ThreadSpoolAdap
     },
     async listFirstRepliesBatch(input) {
       await before();
-      return Object.fromEntries(input.parentIds.map(id => [id, page(id, 1, input.limit, true)]));
+      return Object.fromEntries(input.parentIds.map((id) => [id, page(id, 1, input.limit, true)]));
     },
     async create({ draft }) {
       await before(true);
       const comment: Comment = {
         id: `fixture-created-${nextId++}`,
         parentId: draft.parentId,
-        author: draft.author.type === "guest" ? { type: "guest", displayName: draft.author.displayName } : alice,
-        body: { source: draft.body.source, rendered: { value: `<p>${escapeHtml(draft.body.source.value)}</p>`, mimeType: "text/html" } },
+        author:
+          draft.author.type === "guest"
+            ? { type: "guest", displayName: draft.author.displayName }
+            : alice,
+        body: {
+          source: draft.body.source,
+          rendered: {
+            value: `<p>${escapeHtml(draft.body.source.value)}</p>`,
+            mimeType: "text/html",
+          },
+        },
         timestamps: { createdAt: new Date().toISOString() },
       };
       comments.push(comment);
@@ -119,14 +171,17 @@ export function createFixtureAdapter(controls: FixtureControls): ThreadSpoolAdap
     async update({ commentId, draft }) {
       await before(true);
       const comment = find(commentId);
-      comment.body = { source: draft.body.source, rendered: { value: `<p>${escapeHtml(draft.body.source.value)}</p>`, mimeType: "text/html" } };
+      comment.body = {
+        source: draft.body.source,
+        rendered: { value: `<p>${escapeHtml(draft.body.source.value)}</p>`, mimeType: "text/html" },
+      };
       comment.timestamps.updatedAt = new Date().toISOString();
       return view(comment);
     },
     async delete({ commentId }) {
       await before(true);
       find(commentId);
-      comments = comments.filter(item => item.id !== commentId && item.parentId !== commentId);
+      comments = comments.filter((item) => item.id !== commentId && item.parentId !== commentId);
     },
   };
 }

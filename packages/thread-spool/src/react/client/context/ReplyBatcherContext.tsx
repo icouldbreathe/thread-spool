@@ -1,43 +1,21 @@
 /* eslint-disable react-refresh/only-export-components */
-import {
-  createContext,
-  useContext,
-  useRef,
-  useCallback,
-  type ReactNode,
-} from "react";
-import type {
-  CommentPage,
-  ThreadSpoolAdapterFirstRepliesBatchInput,
-} from "@/core/types";
+import { createContext, useContext, useRef, useCallback, type ReactNode } from "react";
+import type { CommentPage, ThreadSpoolAdapterFirstRepliesBatchInput } from "@/core/types";
 import { useThreadSpoolAdapter } from "./ThreadSpoolAdapterContext";
 
 export interface ReplyBatcherContextValue {
-  fetchFirstPage: (
-    parentId: string,
-    limit: number,
-    totalReplies?: number
-  ) => Promise<CommentPage>;
-  loadReplies: (
-    parentId: string,
-    limit: number,
-    totalReplies?: number
-  ) => Promise<CommentPage>;
+  fetchFirstPage: (parentId: string, limit: number, totalReplies?: number) => Promise<CommentPage>;
+  loadReplies: (parentId: string, limit: number, totalReplies?: number) => Promise<CommentPage>;
 }
 
-const ReplyBatcherContext = createContext<ReplyBatcherContextValue | null>(
-  null
-);
+const ReplyBatcherContext = createContext<ReplyBatcherContextValue | null>(null);
 
 export interface ReplyBatcherProviderProps {
   children: ReactNode;
   discussionId?: string;
 }
 
-export function ReplyBatcherProvider({
-  children,
-  discussionId = "",
-}: ReplyBatcherProviderProps) {
+export function ReplyBatcherProvider({ children, discussionId = "" }: ReplyBatcherProviderProps) {
   const adapter = useThreadSpoolAdapter();
 
   // This provider is keyed with the local discussion subtree. Queued/in-flight
@@ -67,10 +45,10 @@ export function ReplyBatcherProvider({
 
     try {
       let maxLimit = 0;
-      parentIds.forEach(id => {
+      parentIds.forEach((id) => {
         const handlers = promises.current.get(id);
         if (handlers) {
-          handlers.forEach(h => {
+          handlers.forEach((h) => {
             if (h.limit > maxLimit) maxLimit = h.limit;
           });
         }
@@ -87,13 +65,13 @@ export function ReplyBatcherProvider({
 
       const results = await adapter.listFirstRepliesBatch(input);
 
-      parentIds.forEach(id => {
+      parentIds.forEach((id) => {
         const handlers = promises.current.get(id);
         const pageData = results[id];
         const parentComments = pageData?.comments ?? [];
 
         if (handlers) {
-          handlers.forEach(h => {
+          handlers.forEach((h) => {
             const sliced = parentComments.slice(0, h.limit);
 
             // Calculate total pages accurately if totalReplies is provided
@@ -117,10 +95,10 @@ export function ReplyBatcherProvider({
         }
       });
     } catch (error) {
-      parentIds.forEach(id => {
+      parentIds.forEach((id) => {
         const handlers = promises.current.get(id);
         if (handlers) {
-          handlers.forEach(h => h.reject(error));
+          handlers.forEach((h) => h.reject(error));
           promises.current.delete(id);
         }
       });
@@ -128,27 +106,21 @@ export function ReplyBatcherProvider({
   }, [adapter, discussionId]);
 
   const fetchFirstPage = useCallback(
-    (
-      parentId: string,
-      limit: number,
-      totalReplies?: number
-    ): Promise<CommentPage> => {
+    (parentId: string, limit: number, totalReplies?: number): Promise<CommentPage> => {
       return new Promise((resolve, reject) => {
         queue.current.add(parentId);
 
         if (!promises.current.has(parentId)) {
           promises.current.set(parentId, []);
         }
-        promises.current
-          .get(parentId)!
-          .push({ resolve, reject, limit, totalReplies });
+        promises.current.get(parentId)!.push({ resolve, reject, limit, totalReplies });
 
         if (!timeout.current) {
           timeout.current = setTimeout(flush, 50);
         }
       });
     },
-    [flush]
+    [flush],
   );
 
   const loadReplies = fetchFirstPage;
@@ -163,9 +135,7 @@ export function ReplyBatcherProvider({
 export function useReplyBatcher() {
   const context = useContext(ReplyBatcherContext);
   if (!context) {
-    throw new Error(
-      "useReplyBatcher must be used within a ReplyBatcherProvider"
-    );
+    throw new Error("useReplyBatcher must be used within a ReplyBatcherProvider");
   }
   return context;
 }

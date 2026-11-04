@@ -1,8 +1,5 @@
 import { useState } from "react";
-import {
-  validateCommentContent,
-  validateDisplayName,
-} from "@/core/validation";
+import { validateCommentContent, validateDisplayName } from "@/core/validation";
 import { useThreadSpoolConfig } from "../context/ThreadSpoolContext";
 import { useThreadSpoolSession } from "../context/SessionContext";
 
@@ -16,11 +13,7 @@ export function useCommentInput({
   initialDisplayName = "",
 }: UseCommentInputOptions = {}) {
   const { viewer } = useThreadSpoolSession();
-  const {
-    allowAnonymous,
-    maxCommentLength,
-    maxDisplayNameLength,
-  } = useThreadSpoolConfig();
+  const { allowAnonymous, maxCommentLength, maxDisplayNameLength } = useThreadSpoolConfig();
 
   const [input, setInput] = useState(initialInput);
   const [displayName, setDisplayName] = useState(initialDisplayName);
@@ -37,9 +30,12 @@ export function useCommentInput({
 
   // Validate both content and (when appropriate) display name.
   function validateAll(): boolean {
-    const message = validateCommentContent(input, maxCommentLength)
-      ?? (!viewer && allowAnonymous ? validateDisplayName(displayName, maxDisplayNameLength) : undefined)
-      ?? (!viewer && !allowAnonymous ? "You must sign in to post a comment" : undefined);
+    const message =
+      validateCommentContent(input, maxCommentLength) ??
+      (!viewer && allowAnonymous
+        ? validateDisplayName(displayName, maxDisplayNameLength)
+        : undefined) ??
+      (!viewer && !allowAnonymous ? "You must sign in to post a comment" : undefined);
     setErrorMsg(message ?? null);
     return !message;
   }

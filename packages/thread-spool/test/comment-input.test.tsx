@@ -2,11 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ThreadSpoolProvider } from "@/react/client/context/ThreadSpoolContext";
 import { useCommentInput } from "@/react/client/hooks/useCommentInput";
-import type {
-  ThreadSpoolAdapter,
-  ThreadSpoolConfig,
-  ThreadSpoolViewer,
-} from "@/core/types";
+import type { ThreadSpoolAdapter, ThreadSpoolConfig, ThreadSpoolViewer } from "@/core/types";
 
 function createFakeAdapter(): ThreadSpoolAdapter {
   return {
@@ -21,7 +17,7 @@ function createFakeAdapter(): ThreadSpoolAdapter {
 
 function createWrapper(
   viewer: ThreadSpoolViewer | null = null,
-  config: Partial<ThreadSpoolConfig> = {}
+  config: Partial<ThreadSpoolConfig> = {},
 ) {
   const adapter = createFakeAdapter();
   return function Wrapper({ children }: { children: React.ReactNode }) {
@@ -54,7 +50,9 @@ describe("useCommentInput", () => {
       result.current.setDisplayName("Guest");
     });
 
-    act(() => { expect(result.current.validateAll()).toBe(true); });
+    act(() => {
+      expect(result.current.validateAll()).toBe(true);
+    });
   });
 
   it("reports a validation error when the guest name is missing", () => {
@@ -81,7 +79,9 @@ describe("useCommentInput", () => {
       result.current.setInput("Hello");
     });
 
-    act(() => { expect(result.current.validateAll()).toBe(true); });
+    act(() => {
+      expect(result.current.validateAll()).toBe(true);
+    });
   });
 
   it("keeps edited input through rerenders and uses initial values on a fresh mount", () => {
@@ -107,20 +107,36 @@ describe("useCommentInput", () => {
     { input: "x".repeat(100), name: "g".repeat(40), valid: true },
     { input: "x".repeat(101), name: "Guest", valid: false },
     { input: "Hello", name: "g".repeat(41), valid: false },
-  ])("validates configured content and guest-name limits: $input.length/$name.length", ({ input, name, valid }) => {
-    const { result } = renderHook(() => useCommentInput({ initialInput: input, initialDisplayName: name }), { wrapper: createWrapper() });
-    act(() => { expect(result.current.validateAll()).toBe(valid); });
-  });
+  ])(
+    "validates configured content and guest-name limits: $input.length/$name.length",
+    ({ input, name, valid }) => {
+      const { result } = renderHook(
+        () => useCommentInput({ initialInput: input, initialDisplayName: name }),
+        { wrapper: createWrapper() },
+      );
+      act(() => {
+        expect(result.current.validateAll()).toBe(valid);
+      });
+    },
+  );
 
   it("validates edit content without requiring a guest name", () => {
-    const { result } = renderHook(() => useCommentInput({ initialInput: "Edited source" }), { wrapper: createWrapper() });
-    act(() => { expect(result.current.validateContent()).toBe(true); });
+    const { result } = renderHook(() => useCommentInput({ initialInput: "Edited source" }), {
+      wrapper: createWrapper(),
+    });
+    act(() => {
+      expect(result.current.validateContent()).toBe(true);
+    });
     expect(result.current.errorMsg).toBeNull();
   });
 
   it("requires sign-in when anonymous posting is disabled", () => {
-    const { result } = renderHook(() => useCommentInput({ initialInput: "Hello" }), { wrapper: createWrapper(null, { allowAnonymous: false }) });
-    act(() => { expect(result.current.validateAll()).toBe(false); });
+    const { result } = renderHook(() => useCommentInput({ initialInput: "Hello" }), {
+      wrapper: createWrapper(null, { allowAnonymous: false }),
+    });
+    act(() => {
+      expect(result.current.validateAll()).toBe(false);
+    });
     expect(result.current.errorMsg).toBe("You must sign in to post a comment");
   });
 });

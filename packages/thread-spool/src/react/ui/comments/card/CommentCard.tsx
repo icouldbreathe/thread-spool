@@ -23,7 +23,6 @@ import { DefaultCommentContent } from "./DefaultCommentContent";
 
 const IconGithubBrandMemo = memo(IconGithubBrand);
 
-
 interface Props {
   view: CommentView;
   onToggleReplies?: () => void;
@@ -31,25 +30,13 @@ interface Props {
   onDeleteClick?: () => void;
 }
 
-function CommentCard({
-  view,
-  onToggleReplies,
-  isHighlighted = false,
-  onDeleteClick,
-}: Props) {
+function CommentCard({ view, onToggleReplies, isHighlighted = false, onDeleteClick }: Props) {
   const comment = view.comment;
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const {
-    activeAction,
-    setActiveAction,
-    discussionId,
-    onDeleteSuccess,
-  } = useCommentActions();
+  const { activeAction, setActiveAction, discussionId, onDeleteSuccess } = useCommentActions();
 
-  const isEditing =
-    activeAction?.type === "edit" && activeAction.commentId === comment.id;
-  const isReplying =
-    activeAction?.type === "reply" && activeAction.commentId === comment.id;
+  const isEditing = activeAction?.type === "edit" && activeAction.commentId === comment.id;
+  const isReplying = activeAction?.type === "reply" && activeAction.commentId === comment.id;
 
   const setIsEditing = (editing: boolean) => {
     if (editing) {
@@ -74,7 +61,13 @@ function CommentCard({
     commentId: comment.id,
     discussionId,
     parentId: comment.parentId || undefined,
-    onError: error => setDeleteError(getErrorMessage(error, "Something went wrong while deleting the comment. Check the discussion before trying again.")),
+    onError: (error) =>
+      setDeleteError(
+        getErrorMessage(
+          error,
+          "Something went wrong while deleting the comment. Check the discussion before trying again.",
+        ),
+      ),
     onSuccess: () => {
       setDeleteError(null);
       onDeleteSuccess?.(comment.parentId || undefined, comment.id);
@@ -102,12 +95,13 @@ function CommentCard({
       {view.directReplyCount > 0 && <ParentThreadLine onClick={onToggleReplies} />}
       <CommentCardHeader comment={comment} />
 
-      <div
-        className={styles.content}
-      >
+      <div className={styles.content}>
         {/* Content View */}
         <SlideExpand isOpen={!isEditing} unmountOnExit>
-          <Content comment={comment} className={joinClasses("thread-spool-prose", proseStyles.prose)} />
+          <Content
+            comment={comment}
+            className={joinClasses("thread-spool-prose", proseStyles.prose)}
+          />
         </SlideExpand>
 
         {/* Edit View */}
@@ -145,8 +139,7 @@ export default memo(CommentCard);
 
 const CommentCardHeader = memo(({ comment }: { comment: Comment }) => {
   const { discussionAuthorIdentity } = useCommentActions();
-  const authAuthor =
-    comment.author.type === "authenticated" ? comment.author : null;
+  const authAuthor = comment.author.type === "authenticated" ? comment.author : null;
   const { components } = usePresentation();
   const Avatar = components.Avatar ?? DefaultAvatar;
   const isGithub = authAuthor?.identity.provider === "github";
@@ -159,8 +152,8 @@ const CommentCardHeader = memo(({ comment }: { comment: Comment }) => {
     authAuthor != null &&
     Boolean(
       discussionAuthorIdentity &&
-      authAuthor.identity.provider === discussionAuthorIdentity.provider &&
-      authAuthor.identity.id === discussionAuthorIdentity.id
+        authAuthor.identity.provider === discussionAuthorIdentity.provider &&
+        authAuthor.identity.id === discussionAuthorIdentity.id,
     );
 
   return (
@@ -168,9 +161,7 @@ const CommentCardHeader = memo(({ comment }: { comment: Comment }) => {
       <Avatar author={comment.author} size={COMMENT_LAYOUT.AVATAR_SIZE} className={styles.avatar} />
       <div className={styles.identity}>
         <div className={styles.authorRow}>
-          <span className={styles.author}>
-            {comment.author.displayName}
-          </span>
+          <span className={styles.author}>{comment.author.displayName}</span>
 
           <div className={styles.badges}>
             {isGithub && profileUrl && (
@@ -197,8 +188,9 @@ const CommentCardHeader = memo(({ comment }: { comment: Comment }) => {
                 />
               </span>
             )}
-            {authAuthor && !isGithub && (
-              profileUrl ? (
+            {authAuthor &&
+              !isGithub &&
+              (profileUrl ? (
                 <a
                   href={profileUrl}
                   target="_blank"
@@ -241,13 +233,9 @@ const CommentCardHeader = memo(({ comment }: { comment: Comment }) => {
                   </svg>
                   <span>(Authenticated)</span>
                 </span>
-              )
-            )}
+              ))}
             {isDiscussionAuthor && (
-              <span
-                className={styles.authorBadge}
-                title="Author"
-              >
+              <span className={styles.authorBadge} title="Author">
                 Author
               </span>
             )}
@@ -285,15 +273,11 @@ const CommentCardFooter = memo(
     return (
       <div className={styles.meta}>
         {comment.timestamps.updatedAt ? (
-          <span
-            title={`Posted at ${new Date(comment.timestamps.updatedAt).toLocaleString()}`}
-          >
+          <span title={`Posted at ${new Date(comment.timestamps.updatedAt).toLocaleString()}`}>
             Edited {formatRelativeTime(comment.timestamps.updatedAt)}
           </span>
         ) : (
-          <span
-            title={`Posted at ${new Date(comment.timestamps.createdAt).toLocaleString()}`}
-          >
+          <span title={`Posted at ${new Date(comment.timestamps.createdAt).toLocaleString()}`}>
             {formatRelativeTime(comment.timestamps.createdAt)}
           </span>
         )}
@@ -301,10 +285,7 @@ const CommentCardFooter = memo(
         {!comment.parentId && !isReplying && (
           <>
             <span>&middot;</span>
-            <button
-              type="button"
-              onClick={() => setIsReplying(true)}
-            >
+            <button type="button" onClick={() => setIsReplying(true)}>
               Reply
             </button>
           </>
@@ -312,10 +293,7 @@ const CommentCardFooter = memo(
         {!isEditing && canEdit && (
           <>
             <span>&middot;</span>
-            <button
-              type="button"
-              onClick={() => setIsEditing(true)}
-            >
+            <button type="button" onClick={() => setIsEditing(true)}>
               Edit
             </button>
           </>
@@ -335,5 +313,5 @@ const CommentCardFooter = memo(
         )}
       </div>
     );
-  }
+  },
 );
