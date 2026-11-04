@@ -18,6 +18,15 @@ for SSR usage, and [styling](styling.md) for the stylesheet API. The rationale i
 - [Root commands](../../../package.json), [consumer manifest](../../../apps/consumer/package.json) and [check workflow](../../../.github/workflows/check.yml): workspace/archive verification and runtime matrix.
 - [Consumer bundler config](../../../apps/consumer/tsconfig.bundler.json), [NodeNext config](../../../apps/consumer/tsconfig.node-next.json), [type fixture](../../../apps/consumer/tests/contract.tsx), [NodeNext fixture](../../../apps/consumer/tests/node-next.mts), [SSR test](../../../apps/consumer/tests/package-ssr.mjs), [adapter test](../../../apps/consumer/tests/adapter.test.mjs) and [browser tests](../../../apps/consumer/tests/browser/consumer.spec.ts): public integration surfaces.
 
+The consumer uses Storybook as its interactive shell and static production build.
+Its [fixture runtime](../../../apps/consumer/src/fixture/runtime.ts) owns simulation;
+the [React harness](../../../apps/consumer/src/workbench/DiscussionHarness.tsx) owns
+provider lifetimes, and [CSF 3 stories](../../../apps/consumer/src/workbench/Discussion.stories.tsx)
+connect Controls/Actions. Public type and SSR checks remain independent of the
+Storybook preview environment. Playwright exercises the static preview URLs and
+a small set of manager interactions. The independent archive consumer runs the
+same non-browser checks, including its Storybook build.
+
 ## Output and exports
 
 One published package, `@icouldbreathe/thread-spool`, exposes a root with `types`
@@ -51,7 +60,7 @@ and hosts need no React Query peer dependency.
 `@floating-ui/react` and `react-error-boundary` are ordinary implementation
 dependencies, also externalized from the ESM bundle. Supabase and Nano Stores
 are absent as mandatory runtime dependencies. The private consumer pins React
-Query and Devtools as development dependencies. Each gallery instance has its
+Query and Devtools as development dependencies. Each Storybook discussion instance has its
 own provider and loads Devtools only during development, using its internal
 client through shared TanStack context. This fixture does not promise a public
 Devtools interface or a single TanStack installation in other hosts. Devtools are absent from production
@@ -82,7 +91,8 @@ package metadata, export targets and type resolution. It leaves
 The [check workflow](../../../.github/workflows/check.yml) also copies the consumer to a
 fresh directory outside the workspace, replaces its library dependency with that
 archive, installs with npm, and runs the consumer's type, SSR, adapter and build
-checks. The browser suite runs once in the workspace job. Consumer direct
+checks. That command disables pnpm's automatic dependency reinstall so it
+verifies the npm-installed tree. The browser suite runs once in the workspace job. Consumer direct
 versions are pinned; the workspace uses frozen pnpm installs. The independent
 npm install resolves transitive dependencies normally and generates its own
 lockfile, providing an additional installation context without custom lockfile

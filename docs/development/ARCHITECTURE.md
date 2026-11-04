@@ -16,7 +16,16 @@ See the [development guide](../../DEVELOPMENT.md) for task routing and
 | [Root manifest](../../package.json) | Private workspace orchestration |
 | [packages/thread-spool/](../../packages/thread-spool/) | The published library and source tests |
 | [examples/supabase/](../../examples/supabase/README.md) | Private runnable backend integration and its tests |
-| [apps/consumer/](../../apps/consumer/README.md) | Private gallery and public integration checks using built exports |
+| [apps/consumer/](../../apps/consumer/README.md) | Private Storybook workbench and public integration checks using built exports |
+
+The consumer's [fixture runtime](../../apps/consumer/src/fixture/runtime.ts)
+owns an in-memory adapter and request simulation independently of React and Storybook.
+Its [React harness](../../apps/consumer/src/workbench/DiscussionHarness.tsx)
+coordinates runtime/provider lifetimes; [typed stories](../../apps/consumer/src/workbench/Discussion.stories.tsx)
+supply editable settings and Actions observation. Data setup/reset replaces the
+runtime and provider together, while viewer, appearance, latency and library
+configuration updates retain that lifetime. Storybook supplies the development
+shell and static production build consumed by public browser checks.
 
 One installable React package contains the source layers below. The host lives
 outside the library; this map does not claim adoption by a particular host.

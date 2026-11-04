@@ -46,7 +46,7 @@ jobs:
           cd "$RUNNER_TEMP/consumer"
           npm pkg set "dependencies.@icouldbreathe/thread-spool=file:/tmp/thread-spool.tgz"
           npm install --ignore-scripts --no-audit --no-fund
-          pnpm check
+          PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false pnpm check
       - uses: actions/setup-node@v4
         with:
           node-version: '22.0.0'

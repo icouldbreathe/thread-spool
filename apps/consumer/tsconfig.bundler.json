@@ -3,7 +3,13 @@
   "compilerOptions": {
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "types": ["vite/client", "node"]
+    "types": ["vite/client", "node", "chai"]
   },
-  "include": ["src", "tests/contract.tsx", "tests/node-next.mts"]
+  "include": [
+    "src",
+    "tests/contract.tsx",
+    "tests/node-next.mts",
+    ".storybook/preview.ts",
+    ".storybook/main.ts"
+  ]
 }

@@ -20,8 +20,12 @@ export default defineConfig([
     },
   },
   {
-    // The mounting entry point and compile-only fixtures are not Fast Refresh boundaries.
-    files: ["apps/consumer/src/main.tsx", "apps/consumer/tests/contract.tsx"],
+    // Stories, preview configuration and compile-only fixtures are not React component exports.
+    files: [
+      "apps/consumer/src/**/*.stories.tsx",
+      "apps/consumer/.storybook/preview.ts",
+      "apps/consumer/tests/contract.tsx",
+    ],
     rules: { "react-refresh/only-export-components": "off" },
   },
   {

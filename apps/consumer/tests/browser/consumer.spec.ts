@@ -1,4 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
+import { control, storyUrl } from "./stories.js";
 
 async function armFailure(fixture: Locator, target: string) {
   await fixture.getByLabel("Failure target", { exact: true }).selectOption(target);
@@ -6,38 +7,42 @@ async function armFailure(fixture: Locator, target: string) {
 }
 
 test("harness preserves live work and resets only the chosen instance", async ({ page }) => {
-  await page.goto("/");
-  const day = page.locator('[data-fixture="default"]');
-  const night = page.locator('[data-fixture="night"]');
+  test.slow();
+  await page.goto("/?path=/story/consumer-discussion--independent-instances");
+  const canvas = page.frameLocator("#storybook-preview-iframe");
+  const day = canvas.locator('[data-fixture="default"]');
+  const night = canvas.locator('[data-fixture="night"]');
   const form = day.getByRole("form", { name: "Comment form", exact: true });
   const input = form.getByRole("textbox", { name: "Comment text", exact: true });
   await input.fill("Persisted in this runtime");
   await form.getByRole("button", { name: "Post", exact: true }).click();
   await expect(day.getByText("Persisted in this runtime", { exact: true })).toBeVisible();
   await input.fill("Unfinished input");
-  await day.getByLabel("Theme", { exact: true }).selectOption("night");
-  await day.getByRole("button", { name: "Use guest viewer", exact: true }).click();
+  await page.getByRole("tab", { name: /Controls/ }).click();
+  await control(page, "Theme").getByRole("combobox").selectOption("night");
+  await day.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(input).toHaveValue("Unfinished input");
-  await day.getByLabel("Request delay (ms)", { exact: true }).fill("100");
+  await control(page, "Request delay (ms)").getByRole("spinbutton").fill("100");
   const otherInput = night.getByRole("textbox", { name: "Comment text", exact: true });
   await otherInput.fill("Other runtime input");
   await day.getByRole("button", { name: "Reset data", exact: true }).click();
   await expect(input).toHaveValue("");
   await expect(day.getByText("Persisted in this runtime", { exact: true })).toHaveCount(0);
   await expect(day.getByRole("textbox", { name: "Name", exact: true })).toBeVisible();
-  await expect(day.getByLabel("Theme", { exact: true })).toHaveValue("night");
-  await expect(day.getByLabel("Request delay (ms)", { exact: true })).toHaveValue("100");
+  await expect(control(page, "Theme").getByRole("combobox")).toHaveValue("night");
+  await expect(control(page, "Request delay (ms)").getByRole("spinbutton")).toHaveValue("100");
   await expect(otherInput).toHaveValue("Other runtime input");
-  await day.getByLabel("Root comments", { exact: true }).fill("0");
+  await control(page, "Root comments").getByRole("spinbutton").fill("0");
+  await control(page, "Root comments").getByRole("spinbutton").press("Tab");
+  await expect(day.getByText("No comments yet.", { exact: false })).toBeVisible();
   await expect(day.locator(".thread-spool-comment")).toHaveCount(0);
 });
 
 test("reset disconnects an unfinished delayed write", async ({ page }) => {
-  await page.goto("/");
+  await page.goto(storyUrl({ delayMs: 1000 }));
   const day = page.locator('[data-fixture="default"]');
   const form = day.getByRole("form", { name: "Comment form", exact: true });
   await form.getByRole("textbox", { name: "Comment text", exact: true }).fill("Old delayed write");
-  await day.getByLabel("Request delay (ms)", { exact: true }).fill("1000");
   await form.getByRole("button", { name: "Post", exact: true }).click();
   await day.getByRole("button", { name: "Reset data", exact: true }).click();
   await expect(form.getByRole("textbox", { name: "Comment text", exact: true })).toBeVisible();
@@ -46,7 +51,7 @@ test("reset disconnects an unfinished delayed write", async ({ page }) => {
 });
 
 test("reply threads can collapse and expand using the keyboard", async ({ page }) => {
-  await page.goto("/");
+  await page.goto(storyUrl());
 
   const day = page.locator('[data-fixture="default"]');
   const reply = day.getByText("Reply 1: open and collapsed branches align with avatars.", {
@@ -75,7 +80,7 @@ test("public package supports replies, themes, narrow prose and mutation recover
 }, testInfo) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/");
+  await page.goto(storyUrl({ width: "320" }, true));
 
   const day = page.locator('[data-fixture="default"]');
   const night = page.locator('[data-fixture="night"]');
@@ -93,7 +98,6 @@ test("public package supports replies, themes, narrow prose and mutation recover
   expect(await background(day)).toMatch(/^#(?:fff|ffffff)$/);
   expect(await background(night)).toBe("#0b1220");
 
-  await page.getByRole("combobox").first().selectOption("320");
   for (const fixture of [day, night]) {
     expect(
       await fixture
@@ -154,7 +158,7 @@ test("failed reads recover through retry", async ({ page }) => {
     if (message.type() === "error") diagnostics.push(message.text());
   });
 
-  await page.goto("/");
+  await page.goto(storyUrl());
 
   const day = page.locator('[data-fixture="default"]');
   await expect(
@@ -180,14 +184,9 @@ test("loading, empty, viewer controls and reduced motion use the production styl
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-
+  await page.goto(storyUrl({ delayMs: 1000 }));
   const day = page.locator('[data-fixture="default"]');
-  await expect(day.getByRole("textbox", { name: "Comment text", exact: true })).toBeVisible();
-  await day.getByLabel("Request delay (ms)", { exact: true }).fill("1000");
-  await day.getByRole("button", { name: "Reset data", exact: true }).click();
   await expect(day.getByText("Loading comments..", { exact: true })).toBeVisible();
-
   const animations = await day
     .locator(".thread-spool-root")
     .evaluate((root) =>
@@ -196,13 +195,13 @@ test("loading, empty, viewer controls and reduced motion use the production styl
       ),
     );
   expect(animations.every((name) => name === "none")).toBe(true);
-
   await expect(day.getByRole("textbox", { name: "Comment text", exact: true })).toBeVisible();
-  await day.getByRole("button", { name: "Use guest viewer", exact: true }).click();
+  await day.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(day.getByRole("textbox", { name: "Name", exact: true })).toBeVisible();
-  await day.getByLabel("Guest posting", { exact: true }).uncheck();
-  await expect(day.getByRole("button", { name: /Sign in/i }).last()).toBeVisible();
-  await day.getByLabel("Root comments", { exact: true }).fill("0");
+  await page.goto(storyUrl({ viewer: "guest", allowAnonymous: false }));
+  await expect(day.getByRole("button", { name: "Sign in", exact: true }).last()).toBeVisible();
+  await page.goto(storyUrl({ rootCount: 0 }));
+  await expect(day.getByText("No comments yet.", { exact: false })).toBeVisible();
   await expect(day.locator(".thread-spool-comment")).toHaveCount(0);
 });
 
@@ -219,7 +218,7 @@ test("unfinished input is not restored after reload", async ({ page }) => {
     { key: "thread-spool:draft:night-fixture", saved },
   );
 
-  await page.goto("/");
+  await page.goto(storyUrl({}, true));
 
   const form = page
     .locator('[data-fixture="night"]')
@@ -246,8 +245,7 @@ test("unfinished input is not restored after reload", async ({ page }) => {
 test("bounded previews reveal 3→8→13, expand explicitly and cap deep indentation", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page.getByRole("combobox").first().selectOption("320");
+  await page.goto(storyUrl({ width: "320" }));
 
   const day = page.locator('[data-fixture="default"]');
   const root = day.locator('li[data-depth="0"]').first();
@@ -286,10 +284,9 @@ test("bounded previews reveal 3→8→13, expand explicitly and cap deep indenta
 test("supports unknown root totals using Previous/Next without numbered last-page controls", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto(storyUrl({ includeRootTotal: false }));
 
   const day = page.locator('[data-fixture="default"]');
-  await day.getByLabel("Include root total", { exact: true }).uncheck();
   await expect(day.getByText("Page 1", { exact: true })).toBeVisible();
   await expect(day.getByRole("button", { name: "12", exact: true })).toHaveCount(0);
 
@@ -299,7 +296,7 @@ test("supports unknown root totals using Previous/Next without numbered last-pag
 });
 
 test("thread lines connect through reply controls and unfinished previews", async ({ page }) => {
-  await page.goto("/");
+  await page.goto(storyUrl());
   const root = page.locator('[data-fixture="default"] li[data-depth="0"]').first();
   const hide = root.getByRole("button", { name: /^(Hide|View) 45 replies$/ });
   const more = root.getByRole("button", { name: "Load more replies", exact: true }).last();
@@ -325,4 +322,23 @@ test("thread lines connect through reply controls and unfinished previews", asyn
   await hide.click();
   await expect(root.getByRole("button", { name: "View 45 replies", exact: true })).toBeVisible();
   await expect(toggleLine.locator("line")).toHaveCount(0);
+});
+
+test("zero preview and structural depth controls leave valid root-only discussions", async ({
+  page,
+}) => {
+  await page.goto(
+    storyUrl({
+      rootCount: 1,
+      replyCount: 0,
+      nestedDepth: 0,
+      replyPreviewSize: 0,
+      maxReplyDepth: 0,
+      maxIndentationDepth: 0,
+    }),
+  );
+  await expect(page.getByText("Readable", { exact: false }).first()).toBeVisible();
+  await expect(page.locator('li[data-depth="0"]')).toHaveCount(1);
+  await expect(page.locator('li[data-depth="1"]')).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Reply", exact: true })).toHaveCount(0);
 });

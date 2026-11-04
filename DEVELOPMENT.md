@@ -19,7 +19,7 @@ pnpm install --frozen-lockfile
 ## Workspace and commands
 
 `packages/thread-spool/` owns the published library and its source tests.
-`apps/consumer/` is the private development app and owns public type, SSR,
+`apps/consumer/` is the private Storybook workbench and owns public type, SSR,
 mock-adapter and browser tests. `examples/supabase/` owns the private live backend
 integration and its tests. The private root coordinates standard tools;
 there is no custom `scripts/` directory. Projects declare their own dependencies
@@ -28,7 +28,7 @@ and share one pnpm lockfile.
 | Command | Description |
 | --- | --- |
 | `pnpm dev:supabase` | Build/watch the library and run the private Supabase example starting on port5174 |
-| `pnpm dev` | Build the library, then run its watcher and the consumer server in parallel; Ctrl-C stops both |
+| `pnpm dev` | Build the library, then run its watcher and Storybook on port 5173 in parallel; Ctrl-C stops both |
 | `pnpm build` | Typecheck and build library ESM, declarations and CSS |
 | `pnpm test` | Run library tests and mocked Supabase example adapter tests |
 | `pnpm lint:consumer` | Lint consumer TypeScript source, configs and type/browser fixtures using the root ESLint configuration |

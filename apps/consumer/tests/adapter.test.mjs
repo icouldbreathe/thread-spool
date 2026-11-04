@@ -265,3 +265,19 @@ test("disposing isolates pending work and disconnects observation", async (t) =>
   await assert.rejects(runtime.adapter.getRootComments(list), { name: "AbortError" });
   assert.equal((await fixture(t).adapter.getRootComments(list)).totalRootCount, 24);
 });
+
+test("observer failures cannot change operation outcomes", async (t) => {
+  const runtime = fixture(t, {
+    onEvent() {
+      throw new Error("Broken observer");
+    },
+  });
+  const created = await runtime.adapter.create({ discussionId: "fixture", draft });
+  assert.ok(created.comment.id);
+  runtime.armFailure({ target: "getRootComments", kind: "unavailable" });
+  await assert.rejects(runtime.adapter.getRootComments(list), { code: "unavailable" });
+  assert.deepEqual(
+    runtime.getSnapshot().requests.map((entry) => entry.status),
+    ["success", "error"],
+  );
+});

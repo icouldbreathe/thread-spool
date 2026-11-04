@@ -25,7 +25,13 @@ export function createFixtureRequests(
       : [...snapshot.requests, request].slice(-200);
     // An outcome for an evicted/cleared request must not resurrect old entries.
     if (type === "start" || found) publish({ ...snapshot, requests });
-    if (!lifetime.signal.aborted) onEvent?.(structuredClone({ type, request }));
+    if (!lifetime.signal.aborted) {
+      try {
+        onEvent?.(structuredClone({ type, request }));
+      } catch {
+        // Observation is best effort and cannot turn a committed write into a failure.
+      }
+    }
   }
 
   return {

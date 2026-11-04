@@ -377,7 +377,7 @@ and comments load in the browser.
 ## Adapter boundary
 
 Host adapters implement the current bounded root/reply contract. The controlled
-[consumer adapter](../../../apps/consumer/src/adapter.ts) exercises numbered roots,
+[consumer fixture runtime](../../../apps/consumer/src/fixture/runtime.ts) exercises numbered roots,
 optional totals, direct previews, nested replies, tombstones, detached
 snapshots, scoped offset continuations and explicit failures/cancellation.
 Its mutable in-memory collection uses timestamp order with an ID tie-breaker;

@@ -1,73 +1,134 @@
-# Built-package consumer
+# Storybook consumer
 
-This private app is the sole interactive development application. It imports
-`@icouldbreathe/thread-spool` and its public stylesheet from built output, with
-no private library imports or source aliases.
+This private app is the sole interactive development workbench. It imports
+`@icouldbreathe/thread-spool` and its public stylesheet from built output,
+with no private library imports or source aliases.
 
 From the repository root, use `pnpm dev`. The library builds first, then pnpm
-runs tsdown watch and Vite in parallel. Vite tracks the linked package's built
-modules, so TypeScript and CSS changes refresh the browser. Ctrl-C stops both.
-The application is served at `/`.
+runs its watcher and Storybook in parallel. Storybook starts at
+[localhost:5173](http://127.0.0.1:5173). Changes to built package TypeScript and
+CSS refresh the preview. Ctrl-C stops both processes. To use another port while
+a library watcher is running:
 
-The gallery covers independent default/night themes, viewer/guest controls,
-request delays and one-shot failures, reset, empty discussions, nested replies, tombstones,
-pagination, semantic prose, widths and public Avatar/class overrides. Arm a Root read
-failure using the fixture command strip, then navigate to an uncached page to exercise
-recovery. Each discussion has its own provider and library-owned cache. During
-development, each provider renders TanStack Query Devtools using its internal
-client through context. The default instance opens from the bottom-left corner;
-the night instance opens from the bottom-right. React Query and Devtools
-are pinned development dependencies in this consumer. Vite deduplicates and
-prebundles React Query so the linked package and Devtools share its context.
-Devtools load only during development and are excluded from production output.
-Self-contained section mode remains covered by the library integration and
-hydration tests and the consumer’s public SSR checks.
+```bash
+pnpm --filter @thread-spool/consumer dev --port 5175
+```
+
+## Workbench
+
+**Consumer / Discussion / Playground** renders one configurable discussion.
+The Controls panel groups appearance, viewer, data setup, requests, pagination,
+content and freshness settings. Theme, viewer and customization are independent.
+Discussion width controls the host column; Storybook's viewport toolbar controls
+the browser viewport.
+
+**Independent instances** renders two discussions with separate runtimes,
+providers and caches. Controls apply to the first discussion; width applies to
+both for comparison. The second starts with a guest viewer, night theme and
+custom Avatar, and its sign-in/out actions remain independent.
+
+Live changes to viewer, latency, appearance and library configuration preserve
+the runtime and data. Configuration changes follow normal package query/reveal
+behavior. Data setup controls are marked as rebuilding the fixture: changing
+counts, nesting, author/deleted-parent samples or root-total inclusion creates
+a fresh runtime and provider, clearing local input, writes, navigation, cache,
+armed failures and the fixture journal.
+
+The preview's command strip provides:
+
+- **Reset data:** rebuild the selected data while preserving all selected settings.
+  This is separate from Storybook's reset-controls action.
+- **Failure target / Failure kind / Arm failure:** fail the next matching operation
+  once. Targets include roots, replies, continuation, viewer policy and each write.
+  Arming another failure replaces the previous one. Cached data does not issue
+  an adapter call, so it does not consume the failure. Navigate to an uncached page
+  or start the relevant operation to exercise it.
+- **Clear armed failure:** disarm without changing data.
+- **Clear fixture journal:** clear the runtime's retained request history. The
+  Actions panel has its own native clear control.
+
+Actions logs `fixture request` events with the instance, operation, arguments,
+and start/success/error/cancellation outcome. The runtime retains the latest
+200 operations. Unavailable failures exercise the library's automatic read retries;
+ordinary fixture read failures exercise manual recovery. Aborting an already
+started matching call consumes its one-shot failure.
+
+During development, each provider renders TanStack Query Devtools using its
+internal client through context. The first opens from the bottom-left corner;
+the second opens from the bottom-right. React Query and Devtools are pinned
+consumer development dependencies. Shared Vite deduplication/prebundling keeps
+the linked package and Devtools on the same Query context. Devtools load only
+during development and are excluded from the production static build.
+
 Live backend configuration belongs to the private Supabase example.
+
+## Fixture structure
+
+[src/fixture/runtime.ts](src/fixture/runtime.ts) exposes one stable adapter and
+explicit controls. Sample content lives in [data.ts](src/fixture/data.ts),
+canonical collections/writes in [store.ts](src/fixture/store.ts), and latency,
+cancellation, failure matching and observation in [requests.ts](src/fixture/requests.ts).
+These modules have no React or Storybook dependency.
+
+The [React harness](src/workbench/DiscussionHarness.tsx) coordinates runtime and
+provider replacement. [Typed stories](src/workbench/Discussion.stories.tsx) use
+Storybook's supported CSF 3 format, grouped args, a small `useArgs` bridge and
+named Actions spies. Storybook is pinned to 10.5.0 because the 10.6 declaration
+bundle breaks strict declaration checking (see the related
+[upstream report](https://github.com/storybookjs/storybook/issues/32482)).
+[Preview configuration](.storybook/preview.ts) imports public CSS;
+[main configuration](.storybook/main.ts) selects the React/Vite framework.
+
+Default data contains 24 roots, 45 oldest-first replies beneath the first root,
+a five-node nested branch, timestamp ties, semantic prose and a deleted parent.
+Zero and small datasets remain valid. Root previews never initiate nested reads.
+Continuation tokens are scoped offset positions; writes can shift offsets.
+Short/empty reply slices are explicit fixture controls, not library interfaces.
 
 ## Checks
 
-Root `pnpm check` verifies formatting, builds the library, then runs root `pnpm lint:consumer` and this project's checks:
+Root `pnpm check` verifies formatting, builds the library, then runs consumer
+lint and these checks:
 
-- `lint:consumer` (from the workspace root): ESLint for consumer `.ts`/`.tsx` source, tooling and type/browser fixtures. It uses the root configuration and is separate from the independently copied archive consumer.
+- `lint:consumer` (workspace root): ESLint for consumer source, Storybook/tool
+  configuration and browser/type fixtures.
 - `typecheck`: strict bundler, NodeNext and tooling/browser-test configurations.
-  The editor extends the bundler config. Browser stylesheet declarations stay
-  out of the NodeNext checks; `skipLibCheck` is false.
+  Browser CSS declarations and Storybook preview code stay out of NodeNext/SSR;
+  `skipLibCheck` remains false.
 - `test:ssr`: skeleton rendering in both provider modes, public exports and
-  stylesheet resolution, and no browser globals/CSS loaders or adapter calls.
-  Library source tests separately verify skeleton hydration and browser loading.
-- `test:adapter`: bounded roots/previews, continuation replies, mutations, escaping, failures and reset.
-- `build`: the ordinary Vite production build, written to `production/`.
-- `test:browser`: Playwright serves that production build and checks replies,
-  collapse, read/mutation recovery, themes, narrow layout, viewer controls,
-  loading/empty states and reduced motion.
-
-To run only this app's non-browser checks after a library build:
+  stylesheet resolution, without browser globals, CSS loaders or adapter calls.
+- `test:adapter`: canonical collection/write behavior, fixture controls,
+  cancellation, failure matching and observation.
+- `build`: the normal complete Storybook static build, written to `production/`.
+- `test:browser`: Playwright serves that production output. Most package behavior
+  tests use stable preview URLs; a small manager suite checks Controls, Actions,
+  viewer synchronization and story isolation.
 
 ```bash
 pnpm --filter @thread-spool/consumer check
+pnpm --filter @thread-spool/consumer exec playwright install chromium
+pnpm --filter @thread-spool/consumer test:browser
 ```
 
-Install the browser once with
-`pnpm --filter @thread-spool/consumer exec playwright install chromium`.
+Example direct preview:
+[Playground](http://127.0.0.1:5173/iframe.html?id=consumer-discussion--playground&viewMode=story).
+Serializable settings can be initialized with Storybook's
+[`args` URL parameter](https://storybook.js.org/docs/writing-stories/args#setting-args-through-the-url).
+Tests wait for rendered public UI rather than private Storybook state.
 
 ## Archive installation
 
 Root `pnpm check:package` builds/packs the library and runs publint and attw on
 `/tmp/thread-spool.tgz`. The [CI workflow](../../.github/workflows/check.yml) copies
-this app outside the repository, replaces `workspace:*` with that archive,
-installs dependencies with npm and runs the same non-browser checks. Direct
+this consumer outside the repository, replaces `workspace:*` with that archive,
+installs independently with npm and runs the same non-browser checks. It sets
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false` so pnpm runs those scripts against
+the npm-installed tree without an automatic reinstall. Direct
 consumer dependency versions are pinned; npm resolves transitive dependencies
-normally. No custom dependency graph or emitted-artifact parsers are involved.
-The workspace browser suite runs once, and the archive's SSR test additionally
-runs on Node 22.0.0. All development/tooling checks use Node 24.15+.
+normally. The browser suite runs once in the workspace job. Archive SSR also
+runs on Node 22.0.0; development and tooling use Node 24.15+.
 
-## Comment-tree fixture
-
-The framework-independent fixture runtime in [src/fixture/runtime.ts](src/fixture/runtime.ts)
-owns an exact adapter, data and request simulation. The React harness in
-[src/workbench/DiscussionHarness.tsx](src/workbench/DiscussionHarness.tsx) coordinates
-adapter and provider replacement. Live viewer, latency, appearance and library
-configuration changes preserve data; seed changes and Reset data start a fresh
-generation while preserving selected settings. Failure commands target a single
-operation, and a bounded journal records starts and outcomes. Short reply slices,
-scoped continuations and cancellation remain available to fixture/source tests.
+The workspace's version-scoped esbuild build approval supplies Storybook's
+required binary setup during pnpm installation. Independent npm archive checks
+keep their existing `--ignore-scripts` installation; the binary comes from the
+platform optional dependency.

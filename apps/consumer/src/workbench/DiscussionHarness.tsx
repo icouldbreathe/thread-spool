@@ -1,11 +1,4 @@
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ThreadSpool, ThreadSpoolProvider } from "@icouldbreathe/thread-spool";
 import {
   createFixtureRuntime,
@@ -23,7 +16,6 @@ type HarnessProps = WorkbenchArgs & {
   onViewerChange(viewer: FixtureViewer): void;
   /** Stable observer for this runtime lifetime. */
   onEvent?(event: FixtureEvent): void;
-  children?: ReactNode;
 };
 
 const hostClasses = {
@@ -122,7 +114,6 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
           {props.instanceId === "default" ? "Discussion preview" : "Independent discussion"}
         </span>
       </header>
-      {props.children}
       <div className="workbench-commands" role="group" aria-label="Fixture commands">
         <button type="button" onClick={props.onReset}>
           Reset data
