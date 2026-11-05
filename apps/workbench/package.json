@@ -9,7 +9,7 @@
     "build": "storybook build --output-dir production",
     "check": "pnpm typecheck && pnpm test:ssr && pnpm test:adapter && pnpm build",
     "test:browser": "playwright test",
-    "test:adapter": "node --test tests/adapter.test.mjs"
+    "test:adapter": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@icouldbreathe/thread-spool": "workspace:*",

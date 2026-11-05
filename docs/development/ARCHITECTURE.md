@@ -20,6 +20,8 @@ See the [development guide](../../DEVELOPMENT.md) for task routing and
 
 The workbench's [fixture runtime](../../apps/workbench/src/fixture/runtime.ts)
 owns an in-memory adapter and request simulation independently of React and Storybook.
+Its adapter contract tests live in the workbench. Library source tests use local
+adapter mocks and data; they do not import the workbench.
 Its [React harness](../../apps/workbench/src/discussion/DiscussionHarness.tsx)
 coordinates runtime/provider lifetimes; [typed stories](../../apps/workbench/src/discussion/Discussion.stories.tsx)
 supply editable settings and Actions observation. Data setup/reset replaces the

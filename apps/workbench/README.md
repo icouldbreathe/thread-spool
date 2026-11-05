@@ -68,7 +68,8 @@ Live backend configuration belongs to the private Supabase example.
 explicit controls. Sample content lives in [data.ts](src/fixture/data.ts),
 canonical collections/writes in [store.ts](src/fixture/store.ts), and latency,
 cancellation, failure matching and observation in [requests.ts](src/fixture/requests.ts).
-These modules have no React or Storybook dependency.
+These modules have no React or Storybook dependency. Their adapter contract
+tests live in this project; library source tests use independent local adapters.
 
 The [React harness](src/discussion/DiscussionHarness.tsx) coordinates runtime and
 provider replacement. [Fixture commands](src/discussion/FixtureCommands.tsx) own

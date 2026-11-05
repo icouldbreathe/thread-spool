@@ -1,7 +1,8 @@
 import { it, expect, vi } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient } from "@tanstack/react-query";
-import { createTestFixture, fixtureReads } from "./helpers/fixture";
+import { deferred, lifecycleAdapter } from "./helpers/lifecycle";
+import { commentNode, replyOne } from "./fixtures/comments";
 import { ThreadSpoolProvider } from "@/react/client/context/ThreadSpoolContext";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { CommentActionProvider } from "@/react/client/context/CommentActionContext";
@@ -9,20 +10,24 @@ import { useReplies } from "@/react/client/hooks/useReplies";
 import { ThreadSpoolError } from "@/core/errors";
 import { invalidateDiscussionComments } from "@/react/client/queries";
 
-vi.mock("@icouldbreathe/thread-spool", () => import("@/core/errors"));
-
 async function setup(config = {}) {
-  const runtime = createTestFixture();
-  const { adapter } = runtime;
-
-  const roots = await adapter.getRootComments({
-    discussionId: "fixture",
-    sortBy: "newest",
-    page: 1,
-    limit: 10,
-    previewLimit: 3,
+  const items = Array.from({ length: 45 }, (_, index) =>
+    commentNode({
+      ...replyOne,
+      comment: { ...replyOne.comment, id: `reply-${index + 1}` },
+    }),
+  );
+  const preview = { items: items.slice(0, 3), continuation: "3" };
+  const adapter = lifecycleAdapter({
+    getReplies: vi.fn(async ({ continuation, limit }) => {
+      const offset = Number(continuation ?? 0);
+      const end = Math.min(offset + limit, items.length);
+      return {
+        items: items.slice(offset, end),
+        continuation: end < items.length ? String(end) : null,
+      };
+    }),
   });
-  const preview = roots.items[0].replies;
 
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
@@ -45,7 +50,7 @@ async function setup(config = {}) {
     renderHook(
       (p) =>
         useReplies({
-          parentId: "fixture-root-1",
+          parentId: "root-1",
           preview,
           directReplyCount: 45,
           active: true,
@@ -53,47 +58,47 @@ async function setup(config = {}) {
         }),
       { wrapper, initialProps: props },
     );
-  return { runtime, adapter, preview, client, mount };
+  return { adapter, preview, client, mount };
 }
 
-const replyReads = (runtime) => fixtureReads(runtime, "getReplies");
+const replyReads = (adapter) => adapter.getReplies.mock.calls.map(([input]) => input);
 
 it("shows previews without reads, starts at fifteen and reveals 3→8→13 locally", async () => {
-  const { runtime, mount } = await setup();
+  const { adapter, mount } = await setup();
   const hook = mount();
   expect(hook.result.current.items).toHaveLength(3);
-  expect(replyReads(runtime)).toHaveLength(0);
+  expect(replyReads(adapter)).toHaveLength(0);
   await act(() => hook.result.current.reveal());
   expect(hook.result.current.items).toHaveLength(8);
-  expect(replyReads(runtime)).toMatchObject([{ limit: 15, continuation: undefined }]);
+  expect(replyReads(adapter)).toMatchObject([{ limit: 15, continuation: undefined }]);
   await act(() => hook.result.current.reveal());
   expect(hook.result.current.items).toHaveLength(13);
-  expect(replyReads(runtime)).toHaveLength(1);
+  expect(replyReads(adapter)).toHaveLength(1);
 });
 
 it("retains a short incomplete preview fallback and pending retry target without chasing", async () => {
-  const { runtime, mount } = await setup({ replyFetchSize: 2 });
+  const { adapter, mount } = await setup({ replyFetchSize: 2 });
   const hook = mount();
   await act(() => hook.result.current.reveal());
   expect(hook.result.current.items).toHaveLength(3);
-  expect(replyReads(runtime)).toHaveLength(1);
-  runtime.armFailure({ target: "getReplies", kind: "default" });
+  expect(replyReads(adapter)).toHaveLength(1);
+  adapter.getReplies.mockRejectedValueOnce(new Error("Read failed"));
   await act(() => hook.result.current.reveal());
   expect(hook.result.current.items).toHaveLength(3);
   expect(hook.result.current.hasError).toBe(true);
   await act(() => hook.result.current.retry());
   expect(hook.result.current.items).toHaveLength(4);
-  expect(replyReads(runtime)).toHaveLength(3);
+  expect(replyReads(adapter)).toHaveLength(3);
 });
 
 it("uses completion rather than stale counts or short-slice length", async () => {
-  const { runtime, mount } = await setup();
+  const { adapter, mount } = await setup();
   const complete = mount({ preview: { items: [], continuation: null }, directReplyCount: 100 });
   expect(complete.result.current.hasMore).toBe(false);
-  expect(replyReads(runtime)).toHaveLength(0);
+  expect(replyReads(adapter)).toHaveLength(0);
 
   const short = mount({ directReplyCount: 0 });
-  runtime.limitNextReply(0);
+  adapter.getReplies.mockResolvedValueOnce({ items: [], continuation: "0" });
 
   await act(() => short.result.current.reveal());
   expect(short.result.current.items).toHaveLength(3);
@@ -103,7 +108,7 @@ it("uses completion rather than stale counts or short-slice length", async () =>
 });
 
 it("shares fetched data while retaining independent local reveal counts", async () => {
-  const { runtime, mount } = await setup();
+  const { adapter, mount } = await setup();
   const a = mount();
   const b = mount();
 
@@ -112,13 +117,13 @@ it("shares fetched data while retaining independent local reveal counts", async 
   expect(b.result.current.items).toHaveLength(3);
   await act(() => b.result.current.reveal());
   expect(b.result.current.items).toHaveLength(8);
-  expect(replyReads(runtime)).toHaveLength(1);
+  expect(replyReads(adapter)).toHaveLength(1);
 });
 
 it("keeps preview content on start failure and retry does not add another reveal increment", async () => {
-  const { runtime, mount } = await setup();
+  const { adapter, mount } = await setup();
   const hook = mount();
-  runtime.armFailure({ target: "getReplies", kind: "default" });
+  adapter.getReplies.mockRejectedValueOnce(new Error("Read failed"));
   await act(() => hook.result.current.reveal());
   expect(hook.result.current.items).toHaveLength(3);
   expect(hook.result.current.hasError).toBe(true);
@@ -127,59 +132,70 @@ it("keeps preview content on start failure and retry does not add another reveal
 });
 
 it("refreshes three loaded slices sequentially and defers hidden collections", async () => {
-  const { runtime, client, mount } = await setup({ replyRevealIncrement: 15 });
+  const { adapter, client, mount } = await setup({ replyRevealIncrement: 15 });
   const hook = mount();
   await act(() => hook.result.current.reveal());
   await act(() => hook.result.current.reveal());
   await act(() => hook.result.current.reveal());
   expect(hook.result.current.items).toHaveLength(45);
-  runtime.clearJournal();
+  adapter.getReplies.mockClear();
   await act(() => invalidateDiscussionComments(client, "fixture"));
-  expect(replyReads(runtime)).toHaveLength(3);
+  expect(replyReads(adapter)).toHaveLength(3);
   expect(hook.result.current.items).toHaveLength(45);
   hook.rerender({ active: false });
-  runtime.clearJournal();
+  adapter.getReplies.mockClear();
   await act(() => invalidateDiscussionComments(client, "fixture"));
-  expect(replyReads(runtime)).toHaveLength(0);
+  expect(replyReads(adapter)).toHaveLength(0);
   hook.rerender({ active: true });
-  await waitFor(() => expect(replyReads(runtime)).toHaveLength(3));
+  await waitFor(() => expect(replyReads(adapter)).toHaveLength(3));
 });
 
 it("recovers one invalid continuation from the start without losing the reveal target", async () => {
-  const { runtime, mount } = await setup({ replyRevealIncrement: 15 });
+  const { adapter, mount } = await setup({ replyRevealIncrement: 15 });
   const hook = mount();
   await act(() => hook.result.current.reveal());
-  runtime.armFailure({ target: "continuation", kind: "default" });
-  runtime.clearJournal();
+  adapter.getReplies.mockRejectedValueOnce(new ThreadSpoolError("invalid-continuation"));
+  adapter.getReplies.mockClear();
   await act(() => hook.result.current.reveal());
   expect(hook.result.current.items).toHaveLength(30);
   expect(hook.result.current.hasError).toBe(false);
-  expect(replyReads(runtime)).toHaveLength(3);
-  expect(replyReads(runtime)[1].continuation).toBeUndefined();
+  expect(replyReads(adapter)).toHaveLength(3);
+  expect(replyReads(adapter)[1].continuation).toBeUndefined();
 });
 
 it("checks actual coverage when a reveal joins a refresh", async () => {
-  const { runtime, client, mount } = await setup();
+  const { adapter, client, mount } = await setup();
   const hook = mount();
   await act(() => hook.result.current.reveal());
   await act(() => hook.result.current.reveal());
-  runtime.configure({ delayMs: 20 });
+  const pending = deferred();
+  const read = adapter.getReplies.getMockImplementation();
+  adapter.getReplies.mockImplementation(async (input) => {
+    await pending.promise;
+    return read(input);
+  });
   let refresh;
   act(() => {
     refresh = invalidateDiscussionComments(client, "fixture");
   });
   await act(async () => {
-    await hook.result.current.reveal();
-    await refresh;
+    const reveal = hook.result.current.reveal();
+    pending.resolve();
+    await Promise.all([reveal, refresh]);
   });
   expect(hook.result.current.items).toHaveLength(18);
 });
 
 it("does not cancel a shared request when one observer leaves", async () => {
-  const { runtime, mount } = await setup();
+  const { adapter, mount } = await setup();
   const a = mount();
   const b = mount();
-  runtime.configure({ delayMs: 20 });
+  const pending = deferred();
+  const read = adapter.getReplies.getMockImplementation();
+  adapter.getReplies.mockImplementation(async (input) => {
+    await pending.promise;
+    return read(input);
+  });
   let one;
   let two;
 
@@ -188,19 +204,21 @@ it("does not cancel a shared request when one observer leaves", async () => {
     two = b.result.current.reveal();
   });
   a.unmount();
+  expect(adapter.getReplies.mock.calls[0][0].signal.aborted).toBe(false);
   await act(async () => {
+    pending.resolve();
     await Promise.all([one, two]);
   });
   expect(b.result.current.items).toHaveLength(8);
-  expect(replyReads(runtime)).toHaveLength(1);
+  expect(replyReads(adapter)).toHaveLength(1);
 });
 
 it("does not interpret arbitrary error code fields as a declared continuation failure", async () => {
-  const { runtime, adapter, mount } = await setup({ replyRevealIncrement: 15 });
+  const { adapter, mount } = await setup({ replyRevealIncrement: 15 });
   const hook = mount();
   await act(() => hook.result.current.reveal());
-  const read = adapter.getReplies;
-  const spy = vi.spyOn(adapter, "getReplies").mockImplementation((params) =>
+  const read = adapter.getReplies.getMockImplementation();
+  const spy = adapter.getReplies.mockClear().mockImplementation((params) =>
     params.continuation === undefined
       ? read(params)
       : Promise.reject(
@@ -214,8 +232,8 @@ it("does not interpret arbitrary error code fields as a declared continuation fa
   expect(hook.result.current.items).toHaveLength(15);
   expect(hook.result.current.hasError).toBe(true);
   expect(spy).toHaveBeenCalledTimes(1);
-  spy.mockRestore();
-  runtime.armFailure({ target: "continuation", kind: "default" });
+  spy.mockImplementation(read);
+  adapter.getReplies.mockRejectedValueOnce(new ThreadSpoolError("invalid-continuation"));
   await act(() => hook.result.current.retry());
   expect(hook.result.current.items).toHaveLength(30);
 });
@@ -234,10 +252,10 @@ it("permits one restart per reveal attempt and bounds repeated declared continua
   const { adapter, mount } = await setup({ replyRevealIncrement: 15 });
   const hook = mount();
   await act(() => hook.result.current.reveal());
-  const read = adapter.getReplies;
+  const read = adapter.getReplies.getMockImplementation();
   let fail = true;
-  const spy = vi
-    .spyOn(adapter, "getReplies")
+  const spy = adapter.getReplies
+    .mockClear()
     .mockImplementation((params) =>
       params.continuation !== undefined && fail
         ? Promise.reject(new ThreadSpoolError("invalid-continuation"))
