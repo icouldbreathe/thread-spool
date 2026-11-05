@@ -83,7 +83,7 @@ owns the root, heading, help and error boundary; query recovery lives in the
 [client reset hook](../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts).
 
 Core owns the public `ThreadSpoolError` meanings and optional safe message contract.
-Adapters interpret backend failures; client hooks own retries, mutation state and
+Adapters interpret backend failures; the React client owns retries, mutation state and
 request diagnostics while forwarding original failures. UI owns standard wording,
 contextual fallbacks and placement through its private
 [message resolver](../../packages/thread-spool/src/react/ui/feedback/errorMessages.ts).

@@ -91,8 +91,12 @@ does not remove cleanup, focus or mount/unmount paths.
 Comment/reply requests explicitly keep failures in local feedback; mutation
 failures keep input intact and display beside their form/action. UI resolves safe
 overrides or standard error-code messages, with generic contextual text for unknowns.
-Client terminal-error effects (including viewer policy) and mutation callbacks log original diagnostics;
-message selection and rendering do not log. TanStack manages requested query
+Root/reply terminal-error effects and mutation callbacks log original diagnostics.
+The provider's internal query cache reports each terminal viewer-policy request
+failure once, after retries, regardless of observer count. New observers do not
+report cached failures again; a subsequent failed request produces a new diagnostic.
+Independent providers report their own requests. Message selection and rendering
+do not log. TanStack manages requested query
 cancellation through its supplied signal and restores query state. UI and mutation
 handlers do not classify cancellation by error name: an adapter independently
 rejecting with `AbortError` is an ordinary failure with generic feedback and

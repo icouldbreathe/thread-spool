@@ -96,3 +96,14 @@ export const UnknownError: DiscussionStory = {
     );
   },
 };
+
+export const ViewerPolicy: DiscussionStory = {
+  args: {
+    rootCount: 3,
+    commentsPerPage: 3,
+    initialFailure: {
+      target: "getViewerCommentPolicy",
+      kind: "forbidden",
+    },
+  },
+};

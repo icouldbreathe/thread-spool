@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { ThreadSpoolError } from "@/core/errors";
 
@@ -6,6 +6,13 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
     () =>
       new QueryClient({
+        queryCache: new QueryCache({
+          onError: (error, query) => {
+            if (query.queryKey[0] === "viewerPolicy") {
+              console.error("Failed to load viewer policy:", error);
+            }
+          },
+        }),
         defaultOptions: {
           queries: {
             refetchOnWindowFocus: false,

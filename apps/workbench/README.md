@@ -63,7 +63,10 @@ Stories are grouped by purpose:
   Crashed uses a host component that throws during render so the discussion's
   error boundary and its retry action can be inspected.
 - **Discussion / Errors** prepares a failed comment read, reply read, submission,
-  edit or deletion and stops there. Inspect the error, preserved draft or preview,
+  edit or deletion and stops there. Viewer Policy shows multiple cards with one
+  policy-request diagnostic in the browser console and no edit/delete controls
+  or failure banner. Its setup survives Strict Mode cancellation when cards mount
+  after root loading. Inspect the error, preserved draft or preview,
   then retry manually. Additional examples cover sign-in, rate limits, a missing
   comment, an explicit custom message and an unknown-error fallback.
 - **Discussion / Recovery** runs Submission retry, Comment loading retry and Reply

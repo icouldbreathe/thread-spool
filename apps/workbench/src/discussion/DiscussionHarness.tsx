@@ -93,8 +93,8 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
   const lease = useRef({ attachments: 0 });
   // Creation is inert until the first adapter call, so StrictMode's discarded
   // initializer cannot leave a live controller, timer or subscription behind.
-  const [runtime] = useState(() =>
-    createFixtureRuntime({
+  const [runtime] = useState(() => {
+    const runtime = createFixtureRuntime({
       seed: {
         rootCount: props.rootCount,
         replyCount: props.replyCount,
@@ -107,8 +107,24 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
       holdRequests: props.holdRequests,
       includeRootTotal: props.includeRootTotal,
       onEvent: props.onEvent,
-    }),
-  );
+    });
+    const policyFailure = props.initialFailure;
+    if (policyFailure?.target === "getViewerCommentPolicy") {
+      const readPolicy = runtime.adapter.getViewerCommentPolicy;
+      let completed = false;
+      runtime.adapter.getViewerCommentPolicy = async (signal) => {
+        // Cards mount after root loading, so their StrictMode replay happens
+        // after the harness's layout effects. Keep setup armed until a read settles.
+        if (!completed) runtime.armFailure(policyFailure);
+        try {
+          return await readPolicy(signal);
+        } finally {
+          if (!signal?.aborted) completed = true;
+        }
+      };
+    }
+    return runtime;
+  });
 
   const [session, setSession] = useState({ viewer: props.viewer, version: 0 });
   if (session.viewer !== props.viewer)
