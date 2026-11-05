@@ -41,6 +41,8 @@ behavior. Data setup controls are marked as rebuilding the fixture: changing
 counts, nesting, author/deleted-parent samples or root-total inclusion creates
 a fresh runtime and provider, clearing local input, writes, navigation, cache,
 the fixture journal and any pending failure; recovery stories restore their initial failure setup.
+Alice is the discussion author and moderator. Guests can post while guest
+posting is enabled but receive no edit or delete affordances.
 
 The preview retains **Reset data** to rebuild the fixture while preserving selected
 settings. This is separate from Storybook's reset-controls action.
@@ -113,6 +115,9 @@ The deleted-parent sample uses the third root and requires at least one reply.
 Zero and small datasets remain valid. Root previews never initiate nested reads.
 Continuation tokens are scoped offset positions; writes can shift offsets.
 Short/empty reply slices are explicit fixture controls, not library interfaces.
+A pending reply-size limit applies to the next successful reply read and survives
+a failed or cancelled attempt. Arming a newer limit supersedes earlier limits,
+including those held by requests still in flight.
 
 ## Checks
 

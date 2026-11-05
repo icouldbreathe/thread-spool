@@ -81,7 +81,7 @@ export function createFixtureRuntime(options: FixtureOptions = {}): FixtureRunti
       const viewer = settings.viewer;
       return requests.run("getViewerCommentPolicy", {}, signal, () => ({
         identity: viewer === "alice" ? { provider: "github", id: "alice" } : null,
-        canModerate: true,
+        canModerate: viewer === "alice",
         editWindowSeconds: 3600,
       }));
     },

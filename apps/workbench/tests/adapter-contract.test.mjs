@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createFixtureRuntime } from "../src/fixture/runtime.ts";
 
+// Adapter-read contract for the fixture: bounds, continuations, totals,
+// cancellation and slices. Fixture-specific write/failure/lifecycle behavior
+// lives in adapter.test.mjs.
+
 const params = { discussionId: "fixture", sortBy: "newest", page: 1, limit: 10, previewLimit: 3 };
 const id = (node) => (node.kind === "comment" ? node.view.comment.id : node.id);
 function fixture(t, options = {}) {
@@ -17,6 +21,7 @@ test("bounds roots/previews, counts only roots and keeps every preview child's c
   assert.equal(roots.hasNextPage, true);
   assert.equal(roots.items.length, 10);
   assert.equal(id(roots.items[0]), "fixture-root-1");
+  assert.equal(roots.items[0].view.directReplyCount, 45);
   assert.equal(roots.items[0].replies.items.length, 3);
   for (const root of roots.items) {
     assert(root.replies.items.length <= 3);
@@ -106,6 +111,7 @@ test("forwards cancellable fixture reads and models short or empty progressing s
   const runtime = fixture(t);
   const { adapter } = runtime;
   runtime.limitNextReply(0);
+  assert.equal((await adapter.getRootComments(params)).items[0].replies.items.length, 3);
   const empty = await adapter.getReplies({
     discussionId: "fixture",
     parentId: "fixture-root-1",
@@ -123,6 +129,17 @@ test("forwards cancellable fixture reads and models short or empty progressing s
       })
     ).items.length,
     15,
+  );
+  runtime.limitNextReply(2);
+  assert.equal(
+    (
+      await adapter.getReplies({
+        discussionId: "fixture",
+        parentId: "fixture-root-1",
+        limit: 15,
+      })
+    ).items.length,
+    2,
   );
   runtime.configure({ delayMs: 100 });
   const controller = new AbortController();

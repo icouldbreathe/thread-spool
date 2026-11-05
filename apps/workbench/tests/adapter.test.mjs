@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createFixtureRuntime } from "../src/fixture/runtime.ts";
 
+// Fixture behavior: writes, viewer configuration, failure simulation, journal
+// and lifecycle. Read/pagination contract assertions live in
+// adapter-contract.test.mjs.
+
 const list = { discussionId: "fixture", sortBy: "newest", page: 1, limit: 2, previewLimit: 3 };
 const replies = { discussionId: "fixture", parentId: "fixture-root-1", limit: 2 };
 const draft = {
@@ -15,43 +19,6 @@ function fixture(t, options = {}) {
   t.after(() => runtime.dispose());
   return runtime;
 }
-
-test("bounded roots and scoped continuations preserve tied ordering and changing limits", async (t) => {
-  const { adapter } = fixture(t);
-  const roots = await adapter.getRootComments(list);
-  assert.equal(roots.totalRootCount, 24);
-  assert.equal(roots.items.length, 2);
-  assert.equal(roots.items[0].view.directReplyCount, 45);
-  assert.equal(roots.items[0].replies.items.length, 3);
-  assert(roots.items[0].replies.items.every((node) => node.replies === null));
-  assert.equal(
-    id((await adapter.getRootComments({ ...list, sortBy: "oldest" })).items[0]),
-    "fixture-root-24",
-  );
-  const first = await adapter.getReplies(replies);
-  const next = await adapter.getReplies({
-    ...replies,
-    limit: 15,
-    continuation: first.continuation,
-  });
-  assert.equal(id(next.items[0]), "fixture-reply-3");
-  assert.equal(next.items.length, 15);
-  assert.deepEqual(
-    await adapter.getReplies({ ...replies, limit: 15, continuation: first.continuation }),
-    next,
-  );
-  await assert.rejects(
-    adapter.getReplies({ ...replies, parentId: "other", continuation: first.continuation }),
-    { code: "invalid-continuation" },
-  );
-  await assert.rejects(
-    adapter.getReplies({ ...replies, discussionId: "other", continuation: first.continuation }),
-    { code: "invalid-continuation" },
-  );
-  await assert.rejects(adapter.getRootComments({ ...list, sortBy: "unsupported" }), {
-    code: "invalid-input",
-  });
-});
 
 test("writes escape HTML, detach snapshots, preserve tombstones and reset in a new runtime", async (t) => {
   const { adapter } = fixture(t, { now: () => Date.parse("2026-11-04T10:00:00Z") });
@@ -109,12 +76,16 @@ test("viewer and root totals can change without discarding writes", async (t) =>
   const runtime = fixture(t);
   await runtime.adapter.create({ discussionId: "fixture", draft });
   runtime.configure({ viewer: "guest", includeRootTotal: false });
-  assert.equal((await runtime.adapter.getViewerCommentPolicy()).identity, null);
+  const guest = await runtime.adapter.getViewerCommentPolicy();
+  assert.equal(guest.identity, null);
+  assert.equal(guest.canModerate, false);
   const roots = await runtime.adapter.getRootComments(list);
   assert.equal(roots.totalRootCount, undefined);
   assert.equal(roots.items[0].view.comment.body.source.value, "<script>text</script>");
   runtime.configure({ viewer: "alice" });
-  assert.equal((await runtime.adapter.getViewerCommentPolicy()).identity.id, "alice");
+  const alice = await runtime.adapter.getViewerCommentPolicy();
+  assert.equal(alice.identity.id, "alice");
+  assert.equal(alice.canModerate, true);
 });
 
 test("created IDs and writes have an unambiguous owner across discussions", async (t) => {
@@ -139,20 +110,6 @@ test("created IDs and writes have an unambiguous owner across discussions", asyn
   await adapter.delete({ commentId: b.comment.id });
   assert.equal((await adapter.getRootComments({ ...list, discussionId: "A" })).totalRootCount, 25);
   assert.equal((await adapter.getRootComments({ ...list, discussionId: "B" })).totalRootCount, 24);
-});
-
-test("short and empty reply slices stay incomplete and do not affect root previews", async (t) => {
-  const runtime = fixture(t);
-  runtime.limitNextReply(0);
-  assert.equal((await runtime.adapter.getRootComments(list)).items[0].replies.items.length, 3);
-  const empty = await runtime.adapter.getReplies(replies);
-  assert.deepEqual(empty.items, []);
-  assert.notEqual(empty.continuation, null);
-  assert.equal(
-    (await runtime.adapter.getReplies({ ...replies, continuation: empty.continuation })).items
-      .length,
-    2,
-  );
 });
 
 test("failures target a single invocation and can be replaced or cleared", async (t) => {
@@ -188,6 +145,43 @@ test("continuation failure leaves initial reply reads alone", async (t) => {
       .length,
     2,
   );
+});
+
+test("a failed or cancelled reply-size limit remains available for the next read", async (t) => {
+  const runtime = fixture(t);
+  runtime.limitNextReply(0);
+  runtime.armFailure({ target: "getReplies", kind: "default" });
+  await assert.rejects(runtime.adapter.getReplies(replies));
+  assert.deepEqual((await runtime.adapter.getReplies(replies)).items, []);
+
+  runtime.limitNextReply(0);
+  const controller = new AbortController();
+  const pending = runtime.adapter.getReplies({ ...replies, signal: controller.signal });
+  controller.abort();
+  await assert.rejects(pending, { name: "AbortError" });
+  assert.deepEqual((await runtime.adapter.getReplies(replies)).items, []);
+
+  runtime.limitNextReply(0);
+  runtime.armFailure({ target: "getReplies", kind: "default" });
+  await assert.rejects(runtime.adapter.getReplies(replies));
+  runtime.limitNextReply(2);
+  assert.equal((await runtime.adapter.getReplies(replies)).items.length, 2);
+});
+
+test("cancelling an older reply read does not restore a limit superseded by a completed read", async (t) => {
+  const runtime = fixture(t, { delayMs: 60_000 });
+  const controller = new AbortController();
+  runtime.limitNextReply(0);
+  const pending = runtime.adapter.getReplies({ ...replies, signal: controller.signal });
+  const cancelled = assert.rejects(pending, { name: "AbortError" });
+
+  runtime.configure({ delayMs: 0 });
+  runtime.limitNextReply(1);
+  assert.equal((await runtime.adapter.getReplies(replies)).items.length, 1);
+  controller.abort();
+  await cancelled;
+
+  assert.equal((await runtime.adapter.getReplies(replies)).items.length, 2);
 });
 
 test("invocation order captures latency and consumes failure before concurrent calls finish", async (t) => {
@@ -264,6 +258,12 @@ test("disposing isolates pending work and disconnects observation", async (t) =>
   assert.equal(events.length, 1);
   await assert.rejects(runtime.adapter.getRootComments(list), { name: "AbortError" });
   assert.equal((await fixture(t).adapter.getRootComments(list)).totalRootCount, 24);
+});
+
+test("disposing an unused runtime rejects later calls", async (t) => {
+  const runtime = fixture(t);
+  runtime.dispose();
+  await assert.rejects(runtime.adapter.getRootComments(list), { name: "AbortError" });
 });
 
 test("observer failures cannot change operation outcomes", async (t) => {

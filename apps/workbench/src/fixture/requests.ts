@@ -7,11 +7,15 @@ export function createFixtureRequests(
   onEvent?: (event: FixtureEvent) => void,
   holdRequests = false,
 ) {
-  const lifetime = new AbortController();
+  // Allocate the lifetime controller lazily so constructing an unused runtime
+  // (for example StrictMode's discarded initializer) holds no live resource.
+  let lifetime: AbortController | null = null;
+  let disposed = false;
   const listeners = new Set<() => void>();
   let delayMs = initialDelay;
   let nextId = 1;
   let nextReplySize: number | undefined;
+  let replyLimitVersion = 0;
   let snapshot: FixtureSnapshot = { armedFailure: null, requests: [] };
 
   function publish(next: FixtureSnapshot) {
@@ -26,7 +30,7 @@ export function createFixtureRequests(
       : [...snapshot.requests, request].slice(-200);
     // An outcome for an evicted/cleared request must not resurrect old entries.
     if (type === "start" || found) publish({ ...snapshot, requests });
-    if (!lifetime.signal.aborted) {
+    if (!disposed) {
       try {
         onEvent?.(structuredClone({ type, request }));
       } catch {
@@ -53,14 +57,16 @@ export function createFixtureRequests(
       if (!Number.isSafeInteger(size) || size < 0)
         throw new Error("Reply limit must be a nonnegative integer");
       nextReplySize = size;
+      replyLimitVersion++;
     },
     clearJournal() {
       publish({ ...snapshot, requests: [] });
     },
     dispose() {
+      disposed = true;
       onEvent = undefined;
       listeners.clear();
-      lifetime.abort(new DOMException("Fixture disposed", "AbortError"));
+      lifetime?.abort(new DOMException("Fixture disposed", "AbortError"));
     },
     async run<T>(
       operation: keyof ThreadSpoolAdapter,
@@ -68,7 +74,9 @@ export function createFixtureRequests(
       signal: AbortSignal | undefined,
       work: (replySize?: number) => T,
     ): Promise<T> {
-      const combined = signal ? AbortSignal.any([signal, lifetime.signal]) : lifetime.signal;
+      if (disposed) throw new DOMException("Fixture disposed", "AbortError");
+      const controller = (lifetime ??= new AbortController());
+      const combined = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal;
       combined.throwIfAborted();
       const args = { ...input };
       delete args.signal;
@@ -89,6 +97,7 @@ export function createFixtureRequests(
           : null;
       const waitMs = delayMs;
       const replySize = operation === "getReplies" ? nextReplySize : undefined;
+      const replyVersion = replyLimitVersion;
       if (operation === "getReplies") nextReplySize = undefined;
       if (matched) publish({ ...snapshot, armedFailure: null });
       record("start", request);
@@ -121,6 +130,15 @@ export function createFixtureRequests(
         record("success", { ...request, status: "success" });
         return value;
       } catch (error) {
+        // A failed or cancelled reply read did not consume its one-shot size.
+        // A newer limit supersedes this one even if another read already consumed it.
+        if (
+          operation === "getReplies" &&
+          replySize !== undefined &&
+          nextReplySize === undefined &&
+          replyVersion === replyLimitVersion
+        )
+          nextReplySize = replySize;
         const status = combined.aborted ? "cancelled" : "error";
         record(status, {
           ...request,
