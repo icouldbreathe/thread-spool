@@ -187,15 +187,15 @@ describe("read failures", () => {
     const adapter = lifecycleAdapter({
       getViewerCommentPolicy: vi.fn().mockRejectedValue(failure),
     });
-    const client = new QueryClient({
-      defaultOptions: { queries: { retry: false, throwOnError: true } },
-    });
     const { result } = renderHook(() => useViewerCommentPolicy(), {
-      wrapper: wrapper(adapter, client),
+      wrapper: ({ children }) => (
+        <ThreadSpoolProvider adapter={adapter} sessionKey={null}>
+          {children}
+        </ThreadSpoolProvider>
+      ),
     });
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(report).toHaveBeenCalledWith("Failed to load viewer policy:", failure);
-    client.clear();
   });
 });
 

@@ -162,8 +162,10 @@ The internal query client retries only `unavailable` reads, at most
 twice. Create/edit/delete explicitly disable automatic retry;
 a failed write may already have reached the server. Request failures stay local
 to lists, replies, forms or actions.
-Policy-query failures also stay local and log their original diagnostics; they add
-no banner and retain the existing missing/cached-policy affordance behavior.
+Policy-query failures also stay local. Each provider's internal query cache logs
+the original diagnostic once per terminal policy-request failure, after retries;
+mounting another observer does not report a cached failure again. They add no
+banner and retain the existing missing/cached-policy affordance behavior.
 Authentication/session recovery remains host-owned.
 
 ## Provider and section props
