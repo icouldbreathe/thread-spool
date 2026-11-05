@@ -24,7 +24,7 @@ library exports.
 
 ## Workbench
 
-**Workbench / Discussion / Playground** renders one configurable discussion.
+**Discussion / Playground** renders one configurable discussion.
 The Controls panel groups appearance, viewer, data setup, requests, pagination,
 content and freshness settings. Theme, viewer and customization are independent.
 Discussion width controls the host column; Storybook's viewport toolbar controls
@@ -45,22 +45,29 @@ the fixture journal and any pending failure; recovery stories restore their init
 The preview retains **Reset data** to rebuild the fixture while preserving selected
 settings. This is separate from Storybook's reset-controls action.
 
-Three recovery stories configure one-shot fixture failures and run a `play`
-function automatically after rendering:
+Stories are grouped by purpose:
 
-- **Failed submission and retry:** submit a draft, verify that failure preserves
-  the input, then post it successfully.
-- **Failed root read and retry:** show the loading error and recover through the
-  discussion's retry action.
-- **Failed reply read and retry:** retain the existing preview after a failed
-  reply read, then load more replies successfully.
+- **Discussion / Playground** and **Independent instances** support exploration.
+- **Discussion / States** contains Empty, Loading and Signed out. Loading holds
+  requests until the story is unmounted; it does not depend on a long timer.
+- **Discussion / Errors** prepares a failed comment read, reply read, submission,
+  edit or deletion and stops there. Inspect the error, preserved draft or preview,
+  then retry manually. Additional examples cover sign-in, rate limits, a missing
+  comment, an explicit custom message and an unknown-error fallback.
+- **Discussion / Recovery** runs Submission retry, Comment loading retry and Reply
+  loading retry through failure and successful recovery.
 
-Open **Interactions** to inspect the named steps and assertions, pause or step
-through the flow, or replay it. These stories use awaited `userEvent` and `expect`
-from Storybook's testing APIs. Each runtime starts with its story's failure setup;
-resetting data restores that setup too. The Playground has no scripted interactions,
-so its Interactions panel remains empty. Failure arming and journal clearing remain
-fixture APIs for stories/tests rather than controls in the preview.
+Errors use the library's built-in wording unless the story explicitly demonstrates
+an adapter-supplied custom message. Each error story fails one matching operation;
+a manual retry can succeed. A one-shot invalid-continuation error automatically
+restarts the reply sequence, so it is not presented as a persistent error state. Reload the story to replay its preparation. **Reset data** replaces the runtime and restores its initial failure, but does not rerun
+the story's play function.
+
+Open **Interactions** to inspect named steps and assertions, pause or step through
+a flow, or replay it. Error and recovery stories use awaited `userEvent` and
+`expect` from Storybook's testing APIs. Playground and the static state stories
+have no scripted interactions, so their Interactions panel remains empty.
+Failure arming and journal clearing remain fixture APIs rather than preview controls.
 
 Actions logs `fixture request` events with the instance, operation, arguments,
 and start/success/error/cancellation outcome. The runtime retains the latest
@@ -89,7 +96,10 @@ tests live in this project; library source tests use independent local adapters.
 The [React harness](src/discussion/DiscussionHarness.tsx) coordinates runtime and
 provider replacement. [Fixture commands](src/discussion/FixtureCommands.tsx) provide
 the reset action.
-[Typed stories](src/discussion/Discussion.stories.tsx) use
+[Story files](src/discussion/stories/) separate Playground, States, Errors and
+Recovery. [Shared configuration](src/discussion/stories/shared.tsx) owns grouped
+Controls, render wiring and Actions observers; [interaction helpers](src/discussion/stories/interactions.ts)
+prepare real UI states for Errors and Recovery. These use
 Storybook's supported CSF 3 format, grouped args, a small `useArgs` bridge and
 named Actions spies. Storybook is pinned to 10.5.0 because the 10.6 declaration
 bundle breaks strict declaration checking (see the related

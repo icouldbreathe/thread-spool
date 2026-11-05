@@ -15,6 +15,7 @@ import { FixtureCommands } from "./FixtureCommands";
 type HarnessProps = WorkbenchArgs & {
   instanceId: string;
   initialFailure?: FixtureFailure;
+  holdRequests?: boolean;
   onViewerChange(viewer: FixtureViewer): void;
   /** Stable observer for this runtime lifetime. */
   onEvent?(event: FixtureEvent): void;
@@ -39,6 +40,8 @@ export function DiscussionHarness(props: HarnessProps) {
     props.includeRootTotal,
     props.initialFailure?.target,
     props.initialFailure?.kind,
+    props.initialFailure?.userMessage,
+    props.holdRequests,
     generation,
   ]);
   return (
@@ -63,6 +66,7 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
       },
       viewer: props.viewer,
       delayMs: props.delayMs,
+      holdRequests: props.holdRequests,
       includeRootTotal: props.includeRootTotal,
       onEvent: props.onEvent,
     });
@@ -74,12 +78,13 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
 
   const failureTarget = props.initialFailure?.target;
   const failureKind = props.initialFailure?.kind;
+  const failureMessage = props.initialFailure?.userMessage;
   useLayoutEffect(() => {
     // Strict Mode cancels initial reads during effect replay. Rearm before
     // subscriptions restart so the story still exercises a completed failure.
     if (failureTarget && failureKind)
-      runtime.armFailure({ target: failureTarget, kind: failureKind });
-  }, [runtime, failureTarget, failureKind]);
+      runtime.armFailure({ target: failureTarget, kind: failureKind, userMessage: failureMessage });
+  }, [runtime, failureTarget, failureKind, failureMessage]);
 
   useLayoutEffect(() => {
     runtime.configure({ viewer: props.viewer, delayMs: props.delayMs });

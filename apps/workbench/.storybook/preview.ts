@@ -6,6 +6,15 @@ const preview = {
   parameters: {
     layout: "fullscreen",
     controls: { expanded: true },
+    options: {
+      storySort: {
+        order: [
+          "Discussion",
+          ["Playground", "Independent instances", "States", "Errors", "Recovery"],
+          "Components",
+        ],
+      },
+    },
   },
 } satisfies Preview;
 

@@ -1,4 +1,4 @@
-import type { ThreadSpoolAdapter } from "@icouldbreathe/thread-spool";
+import type { ThreadSpoolAdapter, ThreadSpoolErrorCode } from "@icouldbreathe/thread-spool";
 import { createFixtureRequests } from "./requests.ts";
 import { createFixtureStore } from "./store.ts";
 
@@ -12,7 +12,8 @@ export interface FixtureSeed {
 }
 export interface FixtureFailure {
   target: keyof ThreadSpoolAdapter | "continuation";
-  kind: "default" | "unavailable";
+  kind: "default" | "unknown" | ThreadSpoolErrorCode;
+  userMessage?: string;
 }
 export interface FixtureRequest {
   readonly id: number;
@@ -33,6 +34,7 @@ export interface FixtureOptions {
   seed?: Partial<FixtureSeed>;
   viewer?: FixtureViewer;
   delayMs?: number;
+  holdRequests?: boolean;
   includeRootTotal?: boolean;
   now?: () => number;
   onEvent?: (event: FixtureEvent) => void;
@@ -68,7 +70,11 @@ export function createFixtureRuntime(options: FixtureOptions = {}): FixtureRunti
     viewer: options.viewer ?? "alice",
     includeRootTotal: options.includeRootTotal ?? true,
   };
-  const requests = createFixtureRequests(options.delayMs ?? 40, options.onEvent);
+  const requests = createFixtureRequests(
+    options.delayMs ?? 40,
+    options.onEvent,
+    options.holdRequests,
+  );
   const store = createFixtureStore(seed, options.now ?? Date.now);
   const adapter: ThreadSpoolAdapter = {
     getViewerCommentPolicy(signal) {

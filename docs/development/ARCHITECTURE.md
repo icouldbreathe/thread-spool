@@ -24,10 +24,13 @@ owns an in-memory adapter and request simulation independently of React and Stor
 Its adapter contract tests live in the workbench. Library source tests use local
 adapter mocks and data; they do not import the workbench.
 Its [React harness](../../apps/workbench/src/discussion/DiscussionHarness.tsx)
-coordinates runtime/provider lifetimes; [typed stories](../../apps/workbench/src/discussion/Discussion.stories.tsx)
+coordinates runtime/provider lifetimes; [story files](../../apps/workbench/src/discussion/stories/)
 supply editable settings, Actions observation and scripted recovery interactions.
-Named recovery stories configure one-shot failures per runtime and verify recovery
-with Storybook play functions; the playground retains a data reset action. Data setup/reset replaces the
+Stories separate exploration, inspectable states/errors and complete recovery flows.
+Error stories stop at the failure for manual inspection; recovery stories reuse
+that preparation and verify retries. Built-in messages are the default, with
+explicit custom-message and unknown-error examples. The loading state holds
+abortable fixture requests. The playground retains a data reset action. Data setup/reset replaces the
 runtime and provider together, while viewer, appearance, latency and library
 configuration updates retain that lifetime. Storybook supplies the development
 shell and component stories. Workbench-only Vite and TypeScript aliases resolve library source and share its provider contexts.

@@ -162,7 +162,7 @@ test("failures target a single invocation and can be replaced or cleared", async
   assert.equal(runtime.getSnapshot().armedFailure.target, "create");
   await assert.rejects(
     runtime.adapter.create({ discussionId: "fixture", draft }),
-    (error) => error.code === "invalid-input" && error.userMessage.includes("Fixture rejected"),
+    (error) => error.code === "invalid-input" && error.userMessage === undefined,
   );
   assert.equal(runtime.getSnapshot().armedFailure, null);
   await runtime.adapter.create({ discussionId: "fixture", draft });
@@ -308,4 +308,54 @@ test("deleted-parent samples only tombstone the third root when it exists", asyn
       assert.equal(id(orphan.items[0]), "fixture-orphan-1");
     }
   }
+});
+
+test("failure kinds expose built-in codes, optional messages and unknown errors", async (t) => {
+  const runtime = fixture(t);
+  for (const kind of [
+    "default",
+    "unauthenticated",
+    "forbidden",
+    "invalid-input",
+    "not-found",
+    "rate-limited",
+    "invalid-continuation",
+    "unavailable",
+  ]) {
+    runtime.armFailure({ target: "create", kind });
+    await assert.rejects(runtime.adapter.create({ discussionId: "fixture", draft }), (error) => {
+      assert.equal(error.code, kind === "default" ? "invalid-input" : kind);
+      assert.equal(error.userMessage, undefined);
+      return true;
+    });
+  }
+  runtime.armFailure({
+    target: "create",
+    kind: "invalid-input",
+    userMessage: "Choose a different name.",
+  });
+  await assert.rejects(runtime.adapter.create({ discussionId: "fixture", draft }), {
+    code: "invalid-input",
+    userMessage: "Choose a different name.",
+  });
+  runtime.armFailure({ target: "create", kind: "unknown" });
+  await assert.rejects(
+    runtime.adapter.create({ discussionId: "fixture", draft }),
+    (error) => error instanceof Error && error.code === undefined,
+  );
+});
+
+test("held requests remain pending and support cancellation", async (t) => {
+  const runtime = fixture(t, { holdRequests: true });
+  const controller = new AbortController();
+  const result = runtime.adapter.create({
+    discussionId: "fixture",
+    draft,
+    signal: controller.signal,
+  });
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.equal(runtime.getSnapshot().requests[0].status, "pending");
+  controller.abort();
+  await assert.rejects(result, { name: "AbortError" });
+  assert.equal(runtime.getSnapshot().requests[0].status, "cancelled");
 });

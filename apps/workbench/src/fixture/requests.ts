@@ -5,6 +5,7 @@ import type { FixtureEvent, FixtureFailure, FixtureRequest, FixtureSnapshot } fr
 export function createFixtureRequests(
   initialDelay: number,
   onEvent?: (event: FixtureEvent) => void,
+  holdRequests = false,
 ) {
   const lifetime = new AbortController();
   const listeners = new Set<() => void>();
@@ -97,21 +98,23 @@ export function createFixtureRequests(
             clearTimeout(timer);
             reject(combined.reason);
           };
-          const timer = setTimeout(() => {
-            combined.removeEventListener("abort", abort);
-            resolve();
-          }, waitMs);
+          const timer = holdRequests
+            ? undefined
+            : setTimeout(() => {
+                combined.removeEventListener("abort", abort);
+                resolve();
+              }, waitMs);
           combined.addEventListener("abort", abort, { once: true });
           if (combined.aborted) abort();
         });
         combined.throwIfAborted();
-        if (matched?.kind === "unavailable") throw new ThreadSpoolError("unavailable");
-        if (matched?.target === "continuation") throw new ThreadSpoolError("invalid-continuation");
         if (matched) {
+          if (matched.kind === "unknown") throw new Error("Fixture operation failed.");
+          if (matched.kind !== "default")
+            throw new ThreadSpoolError(matched.kind, { userMessage: matched.userMessage });
+          if (matched.target === "continuation") throw new ThreadSpoolError("invalid-continuation");
           if (operation === "create" || operation === "update" || operation === "delete")
-            throw new ThreadSpoolError("invalid-input", {
-              userMessage: "Fixture rejected this mutation. Please try again.",
-            });
+            throw new ThreadSpoolError("invalid-input", { userMessage: matched.userMessage });
           throw new Error("Fixture read failed. Retry to restore comments.");
         }
         const value = work(replySize);
