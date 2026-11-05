@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useArgs } from "storybook/preview-api";
-import { fn } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DiscussionHarness } from "./DiscussionHarness";
 import { defaultWorkbenchArgs, type WorkbenchArgs } from "./settings";
@@ -36,7 +36,8 @@ function toggle(
   return { name, description, control: "boolean", table: { category } };
 }
 
-const rebuild = "Rebuilds data and clears local input, cache, mutations and armed failures.";
+const rebuild =
+  "Rebuilds data, clears local input/cache/mutations and restores the story fixture setup.";
 const meta = {
   title: "Workbench/Discussion",
   id: "workbench-discussion",
@@ -147,5 +148,104 @@ export const IndependentInstances: Story = {
     return (
       <IndependentDiscussions args={args} onViewerChange={(viewer) => updateArgs({ viewer })} />
     );
+  },
+};
+
+export const FailedSubmissionAndRetry: Story = {
+  name: "Failed submission and retry",
+  args: { rootCount: 1, replyCount: 0, nestedDepth: 0, deletedParent: false },
+  render: function Render(args) {
+    const [, updateArgs] = useArgs<WorkbenchArgs>();
+    return (
+      <DiscussionHarness
+        {...args}
+        instanceId="default"
+        onViewerChange={(viewer) => updateArgs({ viewer })}
+        onEvent={observeDefault}
+        initialFailure={{ target: "create", kind: "default" }}
+      />
+    );
+  },
+  play: async ({ canvas, userEvent, step }) => {
+    const form = within(await canvas.findByRole("form", { name: "Comment form" }));
+    const input = form.getByRole("textbox", { name: "Comment text" });
+    const draft = "Retry this draft";
+    await step("Submit a draft and preserve it after failure", async () => {
+      await userEvent.type(input, draft);
+      await userEvent.click(form.getByRole("button", { name: "Post" }));
+      const error = await form.findByText("Fixture rejected this mutation. Please try again.");
+      await waitFor(() => expect(error).toBeVisible());
+      await expect(input).toHaveValue(draft);
+    });
+    await step("Retry the preserved draft", async () => {
+      await userEvent.click(form.getByRole("button", { name: "Post" }));
+      await expect(await canvas.findByText(draft, { exact: true })).toBeVisible();
+      await waitFor(() => expect(input).toHaveValue(""));
+      await expect(
+        form.queryByText("Fixture rejected this mutation. Please try again."),
+      ).not.toBeInTheDocument();
+    });
+  },
+};
+
+export const FailedRootReadAndRetry: Story = {
+  name: "Failed root read and retry",
+  args: { rootCount: 1, replyCount: 0, nestedDepth: 0, deletedParent: false },
+  render: function Render(args) {
+    const [, updateArgs] = useArgs<WorkbenchArgs>();
+    return (
+      <DiscussionHarness
+        {...args}
+        instanceId="default"
+        onViewerChange={(viewer) => updateArgs({ viewer })}
+        onEvent={observeDefault}
+        initialFailure={{ target: "getRootComments", kind: "default" }}
+      />
+    );
+  },
+  play: async ({ canvas, userEvent, step }) => {
+    const message = "Something went wrong while loading comments. Please try again.";
+    await step("Show the failed comment read", async () => {
+      await expect(await canvas.findByText(message)).toBeVisible();
+    });
+    await step("Retry loading comments", async () => {
+      await userEvent.click(canvas.getByRole("button", { name: /Try again|Retry/i }));
+      await expect(await canvas.findByText("Readable", { exact: false })).toBeVisible();
+      await expect(canvas.queryByText(message)).not.toBeInTheDocument();
+    });
+  },
+};
+
+export const FailedReplyReadAndRetry: Story = {
+  name: "Failed reply read and retry",
+  args: { rootCount: 1, replyCount: 8, nestedDepth: 0, deletedParent: false },
+  render: function Render(args) {
+    const [, updateArgs] = useArgs<WorkbenchArgs>();
+    return (
+      <DiscussionHarness
+        {...args}
+        instanceId="default"
+        onViewerChange={(viewer) => updateArgs({ viewer })}
+        onEvent={observeDefault}
+        initialFailure={{ target: "getReplies", kind: "default" }}
+      />
+    );
+  },
+  play: async ({ canvas, userEvent, step }) => {
+    const preview = "Reply 1: open and collapsed branches align with avatars.";
+    const message = "Something went wrong while loading replies. Please try again.";
+    await step("Keep the preview when loading more replies fails", async () => {
+      await expect(await canvas.findByText(preview)).toBeVisible();
+      await userEvent.click(canvas.getByRole("button", { name: "Load more replies" }));
+      await expect(await canvas.findByText(message)).toBeVisible();
+      await expect(canvas.getByText(preview)).toBeVisible();
+    });
+    await step("Retry loading replies", async () => {
+      await userEvent.click(canvas.getByRole("button", { name: "Try again" }));
+      await expect(
+        await canvas.findByText("Reply 4: open and collapsed branches align with avatars."),
+      ).toBeVisible();
+      await expect(canvas.queryByText(message)).not.toBeInTheDocument();
+    });
   },
 };

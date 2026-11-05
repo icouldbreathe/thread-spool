@@ -1,6 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ThreadSpool, ThreadSpoolProvider } from "@icouldbreathe/thread-spool";
-import { createFixtureRuntime, type FixtureEvent, type FixtureViewer } from "../fixture/runtime.ts";
+import {
+  createFixtureRuntime,
+  type FixtureEvent,
+  type FixtureFailure,
+  type FixtureViewer,
+} from "../fixture/runtime.ts";
 import { fixtureAvatar } from "../fixture/data.ts";
 import { discussionConfig, type WorkbenchArgs } from "./settings";
 import { HostAvatar } from "./customization";
@@ -9,6 +14,7 @@ import { FixtureCommands } from "./FixtureCommands";
 
 type HarnessProps = WorkbenchArgs & {
   instanceId: string;
+  initialFailure?: FixtureFailure;
   onViewerChange(viewer: FixtureViewer): void;
   /** Stable observer for this runtime lifetime. */
   onEvent?(event: FixtureEvent): void;
@@ -31,6 +37,8 @@ export function DiscussionHarness(props: HarnessProps) {
     props.mixedAuthors,
     props.deletedParent,
     props.includeRootTotal,
+    props.initialFailure?.target,
+    props.initialFailure?.kind,
     generation,
   ]);
   return (
@@ -44,8 +52,8 @@ export function DiscussionHarness(props: HarnessProps) {
 
 function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
   const lease = useRef({ attachments: 0 });
-  const [runtime] = useState(() =>
-    createFixtureRuntime({
+  const [runtime] = useState(() => {
+    const fixture = createFixtureRuntime({
       seed: {
         rootCount: props.rootCount,
         replyCount: props.replyCount,
@@ -57,11 +65,21 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
       delayMs: props.delayMs,
       includeRootTotal: props.includeRootTotal,
       onEvent: props.onEvent,
-    }),
-  );
+    });
+    return fixture;
+  });
   const [session, setSession] = useState({ viewer: props.viewer, version: 0 });
   if (session.viewer !== props.viewer)
     setSession({ viewer: props.viewer, version: session.version + 1 });
+
+  const failureTarget = props.initialFailure?.target;
+  const failureKind = props.initialFailure?.kind;
+  useLayoutEffect(() => {
+    // Strict Mode cancels initial reads during effect replay. Rearm before
+    // subscriptions restart so the story still exercises a completed failure.
+    if (failureTarget && failureKind)
+      runtime.armFailure({ target: failureTarget, kind: failureKind });
+  }, [runtime, failureTarget, failureKind]);
 
   useLayoutEffect(() => {
     runtime.configure({ viewer: props.viewer, delayMs: props.delayMs });
@@ -93,7 +111,7 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
           {props.instanceId === "default" ? "Discussion preview" : "Independent discussion"}
         </span>
       </header>
-      <FixtureCommands runtime={runtime} onReset={props.onReset} />
+      <FixtureCommands onReset={props.onReset} />
       <div
         className="workbench-discussion"
         style={{ maxWidth: props.width === "fluid" ? undefined : props.width + "px" }}

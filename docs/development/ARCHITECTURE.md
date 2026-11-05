@@ -25,7 +25,9 @@ Its adapter contract tests live in the workbench. Library source tests use local
 adapter mocks and data; they do not import the workbench.
 Its [React harness](../../apps/workbench/src/discussion/DiscussionHarness.tsx)
 coordinates runtime/provider lifetimes; [typed stories](../../apps/workbench/src/discussion/Discussion.stories.tsx)
-supply editable settings and Actions observation. Data setup/reset replaces the
+supply editable settings, Actions observation and scripted recovery interactions.
+Named recovery stories configure one-shot failures per runtime and verify recovery
+with Storybook play functions; the playground retains a data reset action. Data setup/reset replaces the
 runtime and provider together, while viewer, appearance, latency and library
 configuration updates retain that lifetime. Storybook supplies the development
 shell and component stories. Workbench-only Vite and TypeScript aliases resolve library source and share its provider contexts.
