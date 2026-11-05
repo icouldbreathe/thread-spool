@@ -52,6 +52,11 @@ The preview's command strip provides:
   an adapter call, so it does not consume the failure. Navigate to an uncached page
   or start the relevant operation to exercise it.
 - **Clear armed failure:** disarm without changing data.
+- **Next reply limit / Limit next reply:** return an empty page or at most two items
+  on this instance's next reply adapter call, including continuation reads. The limit
+  is used once; root previews and cached data do not consume it. Applying another
+  limit replaces the pending one, and Reset data clears it. Empty/short pages can
+  still have a continuation; click Load more replies again to continue normally.
 - **Clear fixture journal:** clear the runtime's retained request history. The
   Actions panel has its own native clear control.
 

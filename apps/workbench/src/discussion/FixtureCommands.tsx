@@ -25,6 +25,7 @@ export function FixtureCommands({
   );
   const [target, setTarget] = useState<FixtureFailure["target"]>("getRootComments");
   const [kind, setKind] = useState<FixtureFailure["kind"]>("default");
+  const [replyLimit, setReplyLimit] = useState(0);
 
   return (
     <div className="workbench-commands" role="group" aria-label="Fixture commands">
@@ -70,6 +71,24 @@ export function FixtureCommands({
         onClick={() => runtime.armFailure(null)}
       >
         Clear armed failure
+      </button>
+      <label>
+        Next reply limit
+        <select
+          aria-label="Next reply limit"
+          value={replyLimit}
+          onChange={(event) => setReplyLimit(Number(event.target.value))}
+        >
+          <option value={0}>Empty (0)</option>
+          <option value={2}>At most 2 items</option>
+        </select>
+      </label>
+      <button
+        type="button"
+        title="Applies once to the next reply adapter call, including continuation reads."
+        onClick={() => runtime.limitNextReply(replyLimit)}
+      >
+        Limit next reply
       </button>
       <button type="button" onClick={() => runtime.clearJournal()}>
         Clear fixture journal

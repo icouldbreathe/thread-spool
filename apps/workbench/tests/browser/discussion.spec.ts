@@ -44,3 +44,34 @@ test("reset disconnects an unfinished delayed write", async ({ page }) => {
   await expect(day.getByText("Old delayed write", { exact: true })).toHaveCount(0);
   await expect(form.getByRole("textbox", { name: "Comment text", exact: true })).toHaveValue("");
 });
+
+for (const limit of [0, 2]) {
+  test(`next-reply limit ${limit} applies once to the selected instance`, async ({ page }) => {
+    await page.goto(storyUrl({ replyPreviewSize: 1 }, true));
+    const day = page.locator('[data-fixture="default"]');
+    const night = page.locator('[data-fixture="night"]');
+    const dayRoot = day.locator('li[data-depth="0"]').first();
+    const nightRoot = night.locator('li[data-depth="0"]').first();
+    const dayReplies = dayRoot.locator('li[data-depth="1"]');
+    const nightReplies = nightRoot.locator('li[data-depth="1"]');
+    await expect(dayReplies).toHaveCount(1);
+    await expect(nightReplies).toHaveCount(3);
+    const size = day.getByLabel("Next reply limit", { exact: true });
+    await expect(size).toBeVisible();
+    await size.selectOption(String(limit));
+    await day.getByRole("button", { name: "Limit next reply", exact: true }).click();
+
+    const nightMore = nightRoot
+      .getByRole("button", { name: "Load more replies", exact: true })
+      .last();
+    await nightMore.click();
+    await expect(nightReplies).toHaveCount(8);
+
+    const more = dayRoot.getByRole("button", { name: "Load more replies", exact: true }).last();
+    await more.click();
+    await expect(more).toBeEnabled();
+    await expect(dayReplies).toHaveCount(Math.max(1, limit));
+    await more.click();
+    await expect.poll(() => dayReplies.count()).toBeGreaterThan(4);
+  });
+}
