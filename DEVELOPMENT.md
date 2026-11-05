@@ -36,7 +36,12 @@ and share one pnpm lockfile.
 | `pnpm lint:consumer` | Lint public consumer source, configs and type/browser fixtures |
 | `pnpm format` | Format authored code, tests, styles and configuration with Prettier |
 | `pnpm format:check` | Report unformatted files without rewriting them |
-| `pnpm check` | Formatting, library build/tests/types/lint, app lint, workbench/consumer/example checks and builds, then both app browser suites |
+| `pnpm check` | Local static baseline: formatting plus library types and lint; no tests, app builds or browsers |
+| `pnpm test:unit [test/file]` | Library source tests, optionally filtered by file, without building the package |
+| `pnpm check:library` | All library unit tests, types and lint |
+| `pnpm check:workbench` | Build the library for native fixture tests, then workbench types/tests and Storybook build |
+| `pnpm check:consumer` | Build the library, then consumer public types, SSR, adapter tests and Vite build |
+| `pnpm check:full` | Full workspace gate, including all project checks/builds and both app browser suites; used by CI |
 | `pnpm check:package` | Build and pack the library as `/tmp/thread-spool.tgz`, then run publint and attw's ESM-only profile |
 
 Project-level commands remain available for focused work, for example:
@@ -46,13 +51,58 @@ pnpm --filter @icouldbreathe/thread-spool test:watch
 pnpm --filter @thread-spool/consumer typecheck
 ```
 
+## Verification during development
+
+Choose verification for the change rather than running every gate after every edit.
+The default `pnpm check` is a static baseline for the library; it does not certify
+app types, behavior, browser rendering or package installation. Run the relevant
+focused tests alongside it. App work uses that app's commands instead.
+
+| Change | Local verification |
+| --- | --- |
+| Documentation | Check changed links and commands; no behavioral suite |
+| Mechanical move/rename | Search old references; check affected imports/types and build configuration |
+| Library behavior | Relevant test files or watch mode, then library types/lint |
+| Component appearance or browser interaction | Relevant source tests/story; run the affected browser case when rendering is material |
+| Workbench fixture | `pnpm --filter @thread-spool/workbench test:adapter` |
+| Storybook controls or harness lifecycle | Workbench types/build, then the affected workbench browser test |
+| Public exports, declarations, SSR or delivery | `pnpm check:consumer`; use `pnpm check:package` and archive verification for packaging/dependency changes |
+| Backend example | Its focused checks; live checks remain opt-in |
+
+Examples:
+
+```bash
+pnpm test:unit test/reply-collections.test.jsx
+pnpm --filter @icouldbreathe/thread-spool test:watch test/reply-collections.test.jsx
+pnpm exec prettier --check path/to/changed.ts
+pnpm exec eslint path/to/changed.ts
+# Browser checks require a current production build of the affected app.
+pnpm --filter @thread-spool/consumer test:browser --grep "failed reads"
+```
+
+Reuse passing results while their inputs remain unchanged. After a failure, fix
+and rerun its focused check; expand only if the change affects more behavior or
+reveals a coverage gap. Do not repeat full gates just to make a commit. Report
+which checks ran, and do not describe a focused pass as the full suite passing.
+
+Formatting and library/app lint use content-based caches under `node_modules/.tmp/`
+to avoid parsing unchanged files repeatedly. Prettier has no plugins configured;
+if plugins are added or upgraded, clear its cache before checking.
+
+Both apps keep independent incremental TypeScript caches per configuration under
+`node_modules/.tmp/`. Subsequent type checks can reuse those caches; strict checks
+remain enabled. Fresh npm archive installations start with fresh caches. Prefer
+watch mode for repeated unit-test edits. Run heavy local checks sequentially;
+when memory is constrained, Vitest accepts `--maxWorkers=1` for the selected run.
+
 ## Package verification
 
-Install Chromium once, then run the two checks:
+CI runs the full workspace and package gates. To reproduce them locally, install
+Chromium once, then run:
 
 ```bash
 pnpm --filter @thread-spool/consumer exec playwright install chromium
-pnpm check
+pnpm check:full
 pnpm check:package
 ```
 

@@ -80,7 +80,7 @@ Supabase, preserving independent archive installation.
 
 ## Verification
 
-`pnpm check` first verifies formatting with `prettier --check`, then covers
+`pnpm check:full` first verifies formatting with `prettier --check`, then covers
 source behaviour and app TypeScript lint, strict public declarations under bundler
 and NodeNext resolution (`skipLibCheck: false`), skeleton SSR and hydration, the fixture
 adapter, and production browser interactions, themes and reduced motion.

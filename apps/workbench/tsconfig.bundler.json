@@ -7,7 +7,9 @@
     "paths": {
       "@icouldbreathe/thread-spool": ["../../packages/thread-spool/src/index.ts"],
       "@/*": ["../../packages/thread-spool/src/*"]
-    }
+    },
+    "incremental": true,
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.bundler.tsbuildinfo"
   },
   "include": ["src", ".storybook/preview.ts", ".storybook/main.ts"]
 }

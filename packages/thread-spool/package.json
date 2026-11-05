@@ -24,7 +24,7 @@
     "test:watch": "vitest",
     "test:summary": "vitest run --reporter=minimal",
     "typecheck": "tsc -b",
-    "lint": "eslint src test",
+    "lint": "eslint src test --cache --cache-strategy content --cache-location node_modules/.tmp/eslint-cache",
     "verify": "pnpm test:summary && pnpm typecheck && pnpm lint"
   },
   "peerDependencies": {
