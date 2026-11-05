@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { QueryClient } from "@tanstack/react-query";
 import { ThreadSpool } from "@/index";
 import { CachedDiscussion } from "./helpers/cache";
-import { lifecycleAdapter } from "./helpers/lifecycle";
+import { deferred, lifecycleAdapter } from "./helpers/lifecycle";
 import { commentNode, rootComment } from "./fixtures/comments";
 import { invalidateDiscussionComments } from "@/react/client/queries";
 
@@ -118,6 +118,76 @@ it("keeps the same unfinished reply form through short-prefix handoff and refres
   expect(input).toHaveValue("keep this input");
   expect(input).toBeInTheDocument();
 });
+
+it.each([
+  { action: "Reply", formName: "Reply form", inputName: "Reply" },
+  { action: "Edit", formName: "Edit form", inputName: "Edit your comment:" },
+])(
+  "preserves unfinished $action input through root refresh failure and recovery",
+  async ({ action, formName, inputName }) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { container, adapter, client } = setup();
+    await waitFor(() => expect(roots(container)).toHaveLength(4));
+    const parent = roots(container)[0];
+    fireEvent.click(await card(parent).findByRole("button", { name: action }));
+    const form = await screen.findByRole("form", { name: formName });
+    const input = within(form).getByRole("textbox", { name: inputName });
+    fireEvent.change(input, { target: { value: "Unfinished inline input" } });
+
+    const recovery = deferred();
+    const readRoots = adapter.getRootComments.getMockImplementation();
+    adapter.getRootComments
+      .mockRejectedValueOnce(new Error("Root refresh failed"))
+      .mockImplementationOnce(async (params) => {
+        await recovery.promise;
+        const page = await readRoots(params);
+        const [first, ...rest] = page.items;
+        return {
+          ...page,
+          items: [
+            {
+              ...first,
+              view: {
+                ...first.view,
+                comment: {
+                  ...first.view.comment,
+                  body: { source: { value: "Refreshed root", mimeType: "text/plain" } },
+                },
+              },
+            },
+            ...rest,
+          ],
+        };
+      });
+
+    await act(() => invalidateDiscussionComments(client, "fixture"));
+    const failure = await screen.findByText(
+      "Something went wrong while loading comments. Please try again.",
+    );
+    expect(failure).toBeVisible();
+    expect(roots(container)[0]).toBe(parent);
+    expect(screen.getByRole("form", { name: formName })).toBe(form);
+    expect(within(form).getByRole("textbox", { name: inputName })).toBe(input);
+    expect(input).toHaveValue("Unfinished inline input");
+
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await screen.findByText("Updating comments…");
+    expect(screen.getByRole("form", { name: formName })).toBe(form);
+    expect(input).toBeInTheDocument();
+    expect(input).toHaveValue("Unfinished inline input");
+    await act(async () => recovery.resolve());
+    await waitFor(() => expect(screen.queryByText("Updating comments…")).toBeNull());
+
+    expect(failure).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+    expect(roots(container)[0]).toBe(parent);
+    expect(screen.getByRole("form", { name: formName })).toBe(form);
+    expect(within(form).getByRole("textbox", { name: inputName })).toBe(input);
+    expect(input).toHaveValue("Unfinished inline input");
+    fireEvent.click(within(form).getByRole("button", { name: "Cancel" }));
+    expect(await card(parent).findByText("Refreshed root")).toBeVisible();
+  },
+);
 
 it("opens deeper collections explicitly and keeps allowed descendants under a deleted parent replyable", async () => {
   const { container, adapter } = setup();
