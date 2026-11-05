@@ -3,6 +3,7 @@ body {
   background: #fff;
 }
 .workbench-instance {
+  position: relative;
   box-sizing: border-box;
   min-width: 0;
   padding: 1.5rem;
@@ -17,6 +18,7 @@ body {
   flex-wrap: wrap;
   gap: 1rem;
   margin-bottom: 1rem;
+  padding-right: 3.5rem;
 }
 .workbench-heading h1 {
   margin: 0;
@@ -25,6 +27,16 @@ body {
 }
 .workbench-heading span {
   color: #536275;
+}
+.workbench-devtools {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  display: flex;
+  align-items: center;
+  /* TanStack pads its mount point to reserve panel space. The workbench keeps
+     the panel as an overlay so that padding cannot move the instance. */
+  padding: 0 !important;
 }
 .workbench-commands {
   display: flex;
@@ -79,6 +91,10 @@ body {
 @media (max-width: 480px) {
   .workbench-instance {
     padding: 0.75rem;
+  }
+  .workbench-devtools {
+    top: 0.75rem;
+    right: 0.75rem;
   }
 }
 

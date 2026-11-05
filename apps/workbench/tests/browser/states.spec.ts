@@ -52,4 +52,14 @@ test("discussion states expose empty, persistent loading and signed-out views", 
   await expect(page.locator('[role="status"][data-loading="true"]')).toBeVisible();
   await page.goto("/iframe.html?id=discussion-states--signed-out&viewMode=story");
   await expect(page.getByRole("textbox", { name: "Name", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Edit", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Delete", exact: true })).toHaveCount(0);
+});
+
+test("discussion states expose the crashed boundary", async ({ page }) => {
+  const message = "Something went wrong while displaying the discussion.";
+  await page.goto("/iframe.html?id=discussion-states--crashed&viewMode=story");
+  await expect(page.getByText(message, { exact: true })).toBeVisible({ timeout: 15000 });
+  await page.getByRole("button", { name: "Try again", exact: true }).click();
+  await expect(page.getByText(message, { exact: true })).toBeVisible({ timeout: 15000 });
 });

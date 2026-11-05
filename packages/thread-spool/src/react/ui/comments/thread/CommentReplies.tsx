@@ -1,12 +1,10 @@
-import type { ReactNode } from "react";
 import type { ReplySlice } from "@/core/models/commentTree";
 import { useReplies } from "../../../client/hooks/useReplies";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolContext";
-import ErrorMessage from "../../feedback/ErrorMessage";
 import { getErrorMessage } from "../../feedback/errorMessages";
-import Throbber from "../../primitives/Throbber";
 import CommentThread from "./CommentThread";
-import { ReplyControlBranch } from "./ThreadLines";
+import { ReplyControlRow } from "./ReplyControlRow";
+import { ReplyLoadMore } from "./ReplyLoadMore";
 import styles from "./thread.module.css";
 
 interface Props {
@@ -67,57 +65,24 @@ export default function Replies({
             />
           ))}
         </ul>
-        {hasMore && !hasError && (
-          <ReplyControlRow drawLine={depth < maxIndentationDepth}>
-            <button
-              type="button"
-              className={styles.loadMore}
-              disabled={isFetching}
-              onClick={() => void reveal()}
-            >
-              {isFetching ? <Throbber /> : "Load more replies"}
-            </button>
-          </ReplyControlRow>
-        )}
-        {hasError && (
-          <ReplyControlRow drawLine={depth < maxIndentationDepth}>
-            <div>
-              <ErrorMessage
-                message={getErrorMessage(
-                  error,
-                  "Something went wrong while loading replies. Please try again.",
-                )}
-                variant="inline"
-              />
-              <button
-                type="button"
-                className={styles.loadMore}
-                disabled={isFetching}
-                onClick={() => void retry()}
-              >
-                Try again
-              </button>
-            </div>
-          </ReplyControlRow>
+        {(hasMore || hasError) && (
+          <ReplyLoadMore
+            drawLine={depth < maxIndentationDepth}
+            hasMore={hasMore}
+            loading={isFetching}
+            errorMessage={
+              hasError
+                ? getErrorMessage(
+                    error,
+                    "Something went wrong while loading replies. Please try again.",
+                  )
+                : null
+            }
+            onLoadMore={() => void reveal()}
+            onRetry={() => void retry()}
+          />
         )}
       </div>
-    </div>
-  );
-}
-
-function ReplyControlRow({
-  children,
-  drawLine,
-  continues = false,
-}: {
-  children: ReactNode;
-  drawLine: boolean;
-  continues?: boolean;
-}) {
-  return (
-    <div className={styles.controlRow}>
-      {drawLine && <ReplyControlBranch continues={continues} />}
-      {children}
     </div>
   );
 }

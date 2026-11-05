@@ -39,7 +39,9 @@ export const defaultWorkbenchArgs: WorkbenchArgs = {
   policyCacheTimeMs: 300000,
 };
 
-export function discussionConfig(args: WorkbenchArgs): ThreadSpoolConfig {
+export type WorkbenchConfigArgs = Pick<WorkbenchArgs, keyof ThreadSpoolConfig>;
+
+export function discussionConfig(args: WorkbenchConfigArgs): ThreadSpoolConfig {
   return {
     allowAnonymous: args.allowAnonymous,
     commentsPerPage: args.commentsPerPage,

@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { ThreadSpool, ThreadSpoolProvider } from "@icouldbreathe/thread-spool";
 import {
   createFixtureRuntime,
@@ -8,14 +9,16 @@ import {
 } from "../fixture/runtime.ts";
 import { fixtureAvatar } from "../fixture/data.ts";
 import { discussionConfig, type WorkbenchArgs } from "./settings";
-import { HostAvatar } from "./customization";
-import { QueryDevtools } from "./QueryDevtools";
+import { HostAvatar, CrashingAvatar } from "./customization";
+import { QueryDevtools, type DevtoolsPanelPosition } from "./QueryDevtools";
 import { FixtureCommands } from "./FixtureCommands";
 
 type HarnessProps = WorkbenchArgs & {
   instanceId: string;
   initialFailure?: FixtureFailure;
   holdRequests?: boolean;
+  crashOnRender?: boolean;
+  devtoolsPanelPosition?: DevtoolsPanelPosition;
   onViewerChange(viewer: FixtureViewer): void;
   /** Stable observer for this runtime lifetime. */
   onEvent?(event: FixtureEvent): void;
@@ -53,10 +56,45 @@ export function DiscussionHarness(props: HarnessProps) {
   );
 }
 
+function WorkbenchInstance({
+  instanceId,
+  width,
+  devtoolsPanelPosition,
+  onReset,
+  children,
+}: {
+  instanceId: string;
+  width: WorkbenchArgs["width"];
+  devtoolsPanelPosition?: DevtoolsPanelPosition;
+  onReset(): void;
+  children: ReactNode;
+}) {
+  return (
+    <article className="workbench-instance" data-fixture={instanceId}>
+      <header className="workbench-heading">
+        <h1>Thread Spool</h1>
+        <span>{instanceId === "default" ? "Discussion preview" : "Independent discussion"}</span>
+      </header>
+      <FixtureCommands onReset={onReset} />
+      <div
+        className="workbench-discussion"
+        style={{ maxWidth: width === "fluid" ? undefined : width + "px" }}
+      >
+        {children}
+      </div>
+      <div className="workbench-devtools">
+        <QueryDevtools panelPosition={devtoolsPanelPosition} />
+      </div>
+    </article>
+  );
+}
+
 function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
   const lease = useRef({ attachments: 0 });
-  const [runtime] = useState(() => {
-    const fixture = createFixtureRuntime({
+  // Creation is inert until the first adapter call, so StrictMode's discarded
+  // initializer cannot leave a live controller, timer or subscription behind.
+  const [runtime] = useState(() =>
+    createFixtureRuntime({
       seed: {
         rootCount: props.rootCount,
         replyCount: props.replyCount,
@@ -69,9 +107,9 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
       holdRequests: props.holdRequests,
       includeRootTotal: props.includeRootTotal,
       onEvent: props.onEvent,
-    });
-    return fixture;
-  });
+    }),
+  );
+
   const [session, setSession] = useState({ viewer: props.viewer, version: 0 });
   if (session.viewer !== props.viewer)
     setSession({ viewer: props.viewer, version: session.version + 1 });
@@ -108,40 +146,91 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
     .filter(Boolean)
     .join(" ");
 
+  const {
+    allowAnonymous,
+    commentsPerPage,
+    replyPreviewSize,
+    replyFetchSize,
+    replyRevealIncrement,
+    maxReplyDepth,
+    maxIndentationDepth,
+    maxCommentLength,
+    maxDisplayNameLength,
+    inputMimeType,
+    commentsStaleTimeMs,
+    policyCacheTimeMs,
+  } = props;
+  const config = useMemo(
+    () =>
+      discussionConfig({
+        allowAnonymous,
+        commentsPerPage,
+        replyPreviewSize,
+        replyFetchSize,
+        replyRevealIncrement,
+        maxReplyDepth,
+        maxIndentationDepth,
+        maxCommentLength,
+        maxDisplayNameLength,
+        inputMimeType,
+        commentsStaleTimeMs,
+        policyCacheTimeMs,
+      }),
+    [
+      allowAnonymous,
+      commentsPerPage,
+      replyPreviewSize,
+      replyFetchSize,
+      replyRevealIncrement,
+      maxReplyDepth,
+      maxIndentationDepth,
+      maxCommentLength,
+      maxDisplayNameLength,
+      inputMimeType,
+      commentsStaleTimeMs,
+      policyCacheTimeMs,
+    ],
+  );
+  const classNames = useMemo(
+    () => ({ ...(props.customClasses ? hostClasses : {}), root: rootClass }),
+    [props.customClasses, rootClass],
+  );
+  const components = useMemo(
+    () =>
+      props.crashOnRender
+        ? { Avatar: CrashingAvatar }
+        : props.customAvatar
+          ? { Avatar: HostAvatar }
+          : undefined,
+    [props.crashOnRender, props.customAvatar],
+  );
+
   return (
-    <article className="workbench-instance" data-fixture={props.instanceId}>
-      <header className="workbench-heading">
-        <h1>Thread Spool</h1>
-        <span>
-          {props.instanceId === "default" ? "Discussion preview" : "Independent discussion"}
-        </span>
-      </header>
-      <FixtureCommands onReset={props.onReset} />
-      <div
-        className="workbench-discussion"
-        style={{ maxWidth: props.width === "fluid" ? undefined : props.width + "px" }}
+    <ThreadSpoolProvider
+      adapter={runtime.adapter}
+      sessionKey={session.viewer + "-" + session.version}
+      viewer={
+        props.viewer === "alice"
+          ? { displayName: "Alice (Author)", avatarUrl: fixtureAvatar }
+          : null
+      }
+      onSignIn={() => props.onViewerChange("alice")}
+      onSignOut={() => props.onViewerChange("guest")}
+      config={config}
+    >
+      <WorkbenchInstance
+        instanceId={props.instanceId}
+        width={props.width}
+        devtoolsPanelPosition={props.devtoolsPanelPosition}
+        onReset={props.onReset}
       >
-        <ThreadSpoolProvider
-          adapter={runtime.adapter}
-          sessionKey={session.viewer + "-" + session.version}
-          viewer={
-            props.viewer === "alice"
-              ? { displayName: "Alice (Author)", avatarUrl: fixtureAvatar }
-              : null
-          }
-          onSignIn={() => props.onViewerChange("alice")}
-          onSignOut={() => props.onViewerChange("guest")}
-          config={discussionConfig(props)}
-        >
-          <ThreadSpool
-            discussionId={props.instanceId + "-fixture"}
-            discussionAuthorIdentity={{ provider: "github", id: "alice" }}
-            classNames={{ ...(props.customClasses ? hostClasses : {}), root: rootClass }}
-            components={props.customAvatar ? { Avatar: HostAvatar } : undefined}
-          />
-          <QueryDevtools right={props.instanceId !== "default"} />
-        </ThreadSpoolProvider>
-      </div>
-    </article>
+        <ThreadSpool
+          discussionId={props.instanceId + "-fixture"}
+          discussionAuthorIdentity={{ provider: "github", id: "alice" }}
+          classNames={classNames}
+          components={components}
+        />
+      </WorkbenchInstance>
+    </ThreadSpoolProvider>
   );
 }

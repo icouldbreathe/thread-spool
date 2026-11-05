@@ -12,3 +12,8 @@ export function HostAvatar({ author, size, className }: AvatarProps) {
     </span>
   );
 }
+
+/** Throws during render so the discussion's error boundary can be inspected. */
+export function CrashingAvatar(): never {
+  throw new Error("Fixture avatar crashed while rendering the discussion.");
+}

@@ -42,6 +42,6 @@ test("navigating between stories starts a fresh local discussion", async ({ page
 });
 
 test("internal component stories render library source", async ({ page }) => {
-  await page.goto("/iframe.html?id=components-throbber--dots&viewMode=story");
+  await page.goto("/iframe.html?id=components-primitives-throbber--dots&viewMode=story");
   await expect(page.getByLabel("Loading", { exact: true })).toBeVisible();
 });

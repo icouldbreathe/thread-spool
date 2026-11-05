@@ -21,6 +21,7 @@ function IndependentDiscussions({
       <DiscussionHarness
         {...args}
         instanceId="default"
+        devtoolsPanelPosition="left"
         onViewerChange={onViewerChange}
         onEvent={observeDefault}
       />
@@ -31,6 +32,7 @@ function IndependentDiscussions({
         theme="night"
         customAvatar
         instanceId="night"
+        devtoolsPanelPosition="right"
         onViewerChange={setSecondViewer}
         onEvent={observeNight}
       />

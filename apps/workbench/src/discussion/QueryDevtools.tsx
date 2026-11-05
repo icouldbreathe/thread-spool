@@ -1,5 +1,7 @@
 import { lazy, Suspense } from "react";
 
+export type DevtoolsPanelPosition = "bottom" | "left" | "right";
+
 const Devtools = import.meta.env.DEV
   ? lazy(() =>
       import("@tanstack/react-query-devtools").then((module) => ({
@@ -8,10 +10,14 @@ const Devtools = import.meta.env.DEV
     )
   : null;
 
-export function QueryDevtools({ right }: { right: boolean }) {
+export function QueryDevtools({
+  panelPosition = "bottom",
+}: {
+  panelPosition?: DevtoolsPanelPosition;
+}) {
   return Devtools ? (
     <Suspense fallback={null}>
-      <Devtools initialIsOpen={false} buttonPosition={right ? "bottom-right" : "bottom-left"} />
+      <Devtools initialIsOpen={false} buttonPosition="relative" position={panelPosition} />
     </Suspense>
   ) : null;
 }

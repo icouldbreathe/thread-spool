@@ -8,6 +8,7 @@ import type { FixtureEvent, FixtureFailure } from "../../fixture/runtime.ts";
 export type DiscussionArgs = WorkbenchArgs & {
   initialFailure?: FixtureFailure;
   holdRequests?: boolean;
+  crashOnRender?: boolean;
 };
 const requestEvent = fn().mockName("fixture request");
 export const observeDefault = (event: FixtureEvent) =>
@@ -49,6 +50,7 @@ export const discussionMeta = {
   argTypes: {
     initialFailure: { control: false, table: { disable: true } },
     holdRequests: { control: false, table: { disable: true } },
+    crashOnRender: { control: false, table: { disable: true } },
     theme: {
       name: "Theme",
       control: "select",

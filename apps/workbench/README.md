@@ -15,12 +15,20 @@ pnpm --filter @thread-spool/workbench dev --port 5176
 ## Component stories
 
 [src/components/](src/components/) contains stories importing private library
-components. `Components / Throbber` is the initial example. Story discovery is
-recursive under `src/`; add stories beside their workbench presentation/support
-files. Use per-story decorators for any required provider or layout setup, and
-small explicit props for component states. The full fixture remains for discussion
-playgrounds. Source imports are confined to this app and do not create public
-library exports.
+components. Story discovery is recursive under `src/`; add stories beside their
+workbench presentation/support files. Use per-story decorators for any required
+provider or layout setup, and small explicit props for component states. The full
+fixture remains for discussion playgrounds. Source imports are confined to this
+app and do not create public library exports.
+
+The initial set covers the Throbber, error and status feedback, comment loading
+placeholders, comment navigation, comment card header and footer, reply loading
+controls, and default comment content. These isolate states that are awkward to
+reach through the discussion fixture, such as pagination boundaries, unknown
+totals, delayed skeletons, author/provider badges and source-only comment bodies.
+Component stories wrap in the library's public root class through the
+[shared decorator](src/components/withThreadSpoolRoot.tsx), so theme variables
+and component-layer styles apply outside a full discussion.
 
 ## Workbench
 
@@ -52,6 +60,8 @@ Stories are grouped by purpose:
 - **Discussion / Playground** and **Independent instances** support exploration.
 - **Discussion / States** contains Empty, Loading and Signed out. Loading holds
   requests until the story is unmounted; it does not depend on a long timer.
+  Crashed uses a host component that throws during render so the discussion's
+  error boundary and its retry action can be inspected.
 - **Discussion / Errors** prepares a failed comment read, reply read, submission,
   edit or deletion and stops there. Inspect the error, preserved draft or preview,
   then retry manually. Additional examples cover sign-in, rate limits, a missing
@@ -78,8 +88,11 @@ ordinary fixture read failures exercise manual recovery. Aborting an already
 started matching call consumes its one-shot failure.
 
 During development, each provider renders TanStack Query Devtools using its
-internal client through context. The first opens from the bottom-left corner;
-the second opens from the bottom-right. React Query and Devtools are pinned
+internal client through context. Each instance places its toggle in the top-right
+corner, outside the discussion flow, and the panel overlays the instance instead
+of reserving page space. A single instance opens the panel at the bottom; the
+comparison instances open theirs from the left and right edges so they stay
+distinct. React Query and Devtools are pinned
 workbench development dependencies. Shared Vite deduplication/prebundling keeps
 the linked package and Devtools on the same Query context. Devtools load only
 during development and are excluded from the production static build.
