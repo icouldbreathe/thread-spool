@@ -2,13 +2,16 @@
 title: One built-package consumer and independent archive verification
 type: decision
 id: ADR-0009
-status: approved
+status: superseded
 date: "2026-10-24"
 supersedes: null
-superseded_by: null
+superseded_by:
+  - ADR-0015
 ---
 
 # Decision 0009: One built-package consumer and independent archive verification
+
+Superseded by [ADR-0015](0015-workbench-and-verification-consumer.md).
 
 ## Status and scope
 
@@ -77,5 +80,5 @@ replace behavior tests; each gate must still exercise its stated contract.
 - [Workspace decisions](https://github.com/icouldbreathe/thread-spool/blob/cd68e8f831b8e4cbaeac8157f07d55dd8dd0731f/docs/plans/workspace-consumer/plan.md#decisions)
 - [Verification simplification](https://github.com/icouldbreathe/thread-spool/blob/cd68e8f831b8e4cbaeac8157f07d55dd8dd0731f/docs/plans/workspace-consumer/plan.md#verification-simplification-follow-up)
 - [Verification commands](../../../DEVELOPMENT.md#package-verification)
-- [Consumer guide](../../../apps/workbench/README.md)
+- [Consumer guide](../../../apps/consumer/README.md)
 - [CI jobs](../../../.github/workflows/check.yml)

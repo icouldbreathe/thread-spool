@@ -24,7 +24,7 @@ export default defineConfig([
     files: [
       "apps/workbench/src/**/*.stories.tsx",
       "apps/workbench/.storybook/preview.ts",
-      "apps/workbench/tests/contract.tsx",
+      "apps/consumer/tests/contract.tsx",
     ],
     rules: { "react-refresh/only-export-components": "off" },
   },

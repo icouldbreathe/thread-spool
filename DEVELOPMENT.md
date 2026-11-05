@@ -19,29 +19,31 @@ pnpm install --frozen-lockfile
 ## Workspace and commands
 
 `packages/thread-spool/` owns the published library and its source tests.
-`apps/workbench/` is the private Storybook workbench and owns public type, SSR,
-mock-adapter and browser tests. `examples/supabase/` owns the private live backend
-integration and its tests. The private root coordinates standard tools;
+`apps/workbench/` owns source-based Storybook stories, its fixture and story checks.
+`apps/consumer/` owns built-package type, SSR, adapter and browser verification.
+`examples/supabase/` owns the private live backend integration and its tests. The private root coordinates standard tools;
 there is no custom `scripts/` directory. Projects declare their own dependencies
 and share one pnpm lockfile.
 
 | Command | Description |
 | --- | --- |
 | `pnpm dev:supabase` | Build/watch the library and run the private Supabase example starting on port5174 |
-| `pnpm dev` | Build the library, then run its watcher and Storybook on port 5173 in parallel; Ctrl-C stops both |
+| `pnpm dev` | Run source-based Storybook on port 5173; source and style changes refresh directly |
+| `pnpm dev:consumer` | Build/watch the library and run the verification consumer on port 5175 |
 | `pnpm build` | Typecheck and build library ESM, declarations and CSS |
 | `pnpm test` | Run library tests and mocked Supabase example adapter tests |
 | `pnpm lint:workbench` | Lint workbench TypeScript source, configs and type/browser fixtures using the root ESLint configuration |
+| `pnpm lint:consumer` | Lint public consumer source, configs and type/browser fixtures |
 | `pnpm format` | Format authored code, tests, styles and configuration with Prettier |
 | `pnpm format:check` | Report unformatted files without rewriting them |
-| `pnpm check` | Formatting, library build/tests/types/lint, workbench lint, workbench and example checks/build, then controlled Playwright |
+| `pnpm check` | Formatting, library build/tests/types/lint, app lint, workbench/consumer/example checks and builds, then both app browser suites |
 | `pnpm check:package` | Build and pack the library as `/tmp/thread-spool.tgz`, then run publint and attw's ESM-only profile |
 
 Project-level commands remain available for focused work, for example:
 
 ```bash
 pnpm --filter @icouldbreathe/thread-spool test:watch
-pnpm --filter @thread-spool/workbench typecheck
+pnpm --filter @thread-spool/consumer typecheck
 ```
 
 ## Package verification
@@ -49,14 +51,14 @@ pnpm --filter @thread-spool/workbench typecheck
 Install Chromium once, then run the two checks:
 
 ```bash
-pnpm --filter @thread-spool/workbench exec playwright install chromium
+pnpm --filter @thread-spool/consumer exec playwright install chromium
 pnpm check
 pnpm check:package
 ```
 
 The [package-delivery reference](docs/development/reference/package-delivery.md#verification)
 explains workspace and independent archive checks, runtime support, and their
-ownership. See the [workbench guide](apps/workbench/README.md) for app-specific work.
+ownership. See the [workbench guide](apps/workbench/README.md) for story development and the [consumer guide](apps/consumer/README.md) for package verification.
 
 ## Find the right document
 

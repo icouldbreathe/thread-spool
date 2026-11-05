@@ -1,18 +1,26 @@
 # Storybook workbench
 
-This private app is the sole interactive development workbench. It imports
-`@icouldbreathe/thread-spool` and its public stylesheet from built output,
-with no private library imports or source aliases.
+This private app owns one source-based Storybook for component stories and
+discussion development. Vite and TypeScript resolve library imports to source.
+Public-package verification belongs to [the consumer](../consumer/README.md).
 
-From the repository root, use `pnpm dev`. The library builds first, then pnpm
-runs its watcher and Storybook in parallel. Storybook starts at
-[localhost:5173](http://127.0.0.1:5173). Changes to built package TypeScript and
-CSS refresh the preview. Ctrl-C stops both processes. To use another port while
-a library watcher is running:
+From the repository root, use `pnpm dev`. Storybook starts at
+[localhost:5173](http://127.0.0.1:5173), and source TypeScript/CSS changes refresh
+the preview directly. No library build or watcher is needed. For another port:
 
 ```bash
-pnpm --filter @thread-spool/workbench dev --port 5175
+pnpm --filter @thread-spool/workbench dev --port 5176
 ```
+
+## Component stories
+
+[src/components/](src/components/) contains stories importing private library
+components. `Components / Throbber` is the initial example. Story discovery is
+recursive under `src/`; add stories beside their workbench presentation/support
+files. Use per-story decorators for any required provider or layout setup, and
+small explicit props for component states. The full fixture remains for discussion
+playgrounds. Source imports are confined to this app and do not create public
+library exports.
 
 ## Workbench
 
@@ -91,48 +99,22 @@ Short/empty reply slices are explicit fixture controls, not library interfaces.
 
 ## Checks
 
-Root `pnpm check` verifies formatting, builds the library, then runs workbench
-lint and these checks:
-
-- `lint:workbench` (workspace root): ESLint for workbench source, Storybook/tool
-  configuration and browser/type fixtures.
-- `typecheck`: strict bundler, NodeNext and tooling/browser-test configurations.
-  Browser CSS declarations and Storybook preview code stay out of NodeNext/SSR;
-  `skipLibCheck` remains false.
-- `test:ssr`: skeleton rendering in both provider modes, public exports and
-  stylesheet resolution, without browser globals, CSS loaders or adapter calls.
-- `test:adapter`: canonical collection/write behavior, fixture controls,
-  cancellation, failure matching and observation.
-- `build`: the normal complete Storybook static build, written to `production/`.
-- `test:browser`: Playwright serves that production output. Most package behavior
-  tests use stable preview URLs; a small manager suite checks Controls, Actions,
-  viewer synchronization and story isolation.
-
 ```bash
 pnpm --filter @thread-spool/workbench check
-pnpm --filter @thread-spool/workbench exec playwright install chromium
 pnpm --filter @thread-spool/workbench test:browser
 ```
 
-Example direct preview:
-[Playground](http://127.0.0.1:5173/iframe.html?id=workbench-discussion--playground&viewMode=story).
-Serializable settings can be initialized with Storybook's
-[`args` URL parameter](https://storybook.js.org/docs/writing-stories/args#setting-args-through-the-url).
-Tests wait for rendered public UI rather than private Storybook state.
+`typecheck` checks source stories and tooling. `test:adapter` runs fixture behavior
+and contract checks. `build` produces static Storybook output in `production/`.
+`test:browser` serves it on port 4173 and checks Controls, Actions, reset/lifetime
+behavior and component stories. Root `lint:workbench` lints app TypeScript.
 
-## Archive installation
+The source aliases in [Vite](vite.config.ts) and [TypeScript](tsconfig.bundler.json)
+resolve the library entry, stylesheet and internal paths consistently. Source
+components, providers and Devtools share the same React and Query contexts.
+The fixture's native Node tests use the workspace library dependency; build the
+library before running those tests independently.
 
-Root `pnpm check:package` builds/packs the library and runs publint and attw on
-`/tmp/thread-spool.tgz`. The [CI workflow](../../.github/workflows/check.yml) copies
-this consumer outside the repository, replaces `workspace:*` with that archive,
-installs independently with npm and runs the same non-browser checks. It sets
-`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false` so pnpm runs those scripts against
-the npm-installed tree without an automatic reinstall. Direct
-consumer dependency versions are pinned; npm resolves transitive dependencies
-normally. The browser suite runs once in the workspace job. Archive SSR also
-runs on Node 22.0.0; development and tooling use Node 24.15+.
-
-The workspace's version-scoped esbuild build approval supplies Storybook's
-required binary setup during pnpm installation. Independent npm archive checks
-keep their existing `--ignore-scripts` installation; the binary comes from the
-platform optional dependency.
+Public bundler/NodeNext declarations, SSR, package browser behavior and independent
+archive installation are owned by [apps/consumer](../consumer/README.md), not the
+Storybook build.

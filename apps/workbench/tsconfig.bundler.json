@@ -3,13 +3,11 @@
   "compilerOptions": {
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "types": ["vite/client", "node", "chai"]
+    "types": ["vite/client", "node", "chai"],
+    "paths": {
+      "@icouldbreathe/thread-spool": ["../../packages/thread-spool/src/index.ts"],
+      "@/*": ["../../packages/thread-spool/src/*"]
+    }
   },
-  "include": [
-    "src",
-    "tests/contract.tsx",
-    "tests/node-next.mts",
-    ".storybook/preview.ts",
-    ".storybook/main.ts"
-  ]
+  "include": ["src", ".storybook/preview.ts", ".storybook/main.ts"]
 }

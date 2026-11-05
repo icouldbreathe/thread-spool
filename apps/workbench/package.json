@@ -4,10 +4,9 @@
   "type": "module",
   "scripts": {
     "dev": "storybook dev --host 127.0.0.1 --port 5173 --exact-port --no-open",
-    "typecheck": "tsc -p tsconfig.bundler.json && tsc -p tsconfig.node-next.json && tsc -p tsconfig.tools.json",
-    "test:ssr": "node tests/package-ssr.mjs",
+    "typecheck": "tsc -p tsconfig.bundler.json && tsc -p tsconfig.tools.json",
     "build": "storybook build --output-dir production",
-    "check": "pnpm typecheck && pnpm test:ssr && pnpm test:adapter && pnpm build",
+    "check": "pnpm typecheck && pnpm test:adapter && pnpm build",
     "test:browser": "playwright test",
     "test:adapter": "node --test tests/*.test.mjs"
   },

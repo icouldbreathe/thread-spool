@@ -19,13 +19,15 @@ jobs:
           node-version: '24.15.0'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @thread-spool/workbench exec playwright install --with-deps chromium
+      - run: pnpm --filter @thread-spool/consumer exec playwright install --with-deps chromium
       - run: pnpm check
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: workbench-browser-failure
-          path: apps/workbench/test-results/
+          name: browser-failure
+          path: |
+            apps/workbench/test-results/
+            apps/consumer/test-results/
           retention-days: 7
 
   package:
@@ -41,9 +43,9 @@ jobs:
       - run: pnpm check:package
       - name: Install archive in an independent consumer
         run: |
-          cp -R apps/workbench "$RUNNER_TEMP/workbench"
-          rm -rf "$RUNNER_TEMP/workbench/node_modules"
-          cd "$RUNNER_TEMP/workbench"
+          cp -R apps/consumer "$RUNNER_TEMP/consumer"
+          rm -rf "$RUNNER_TEMP/consumer/node_modules"
+          cd "$RUNNER_TEMP/consumer"
           npm pkg set "dependencies.@icouldbreathe/thread-spool=file:/tmp/thread-spool.tgz"
           npm install --ignore-scripts --no-audit --no-fund
           PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false pnpm check
@@ -51,4 +53,4 @@ jobs:
         with:
           node-version: '22.0.0'
       - name: Check packed SSR on the minimum Node runtime
-        run: node "$RUNNER_TEMP/workbench/tests/package-ssr.mjs"
+        run: node "$RUNNER_TEMP/consumer/tests/package-ssr.mjs"

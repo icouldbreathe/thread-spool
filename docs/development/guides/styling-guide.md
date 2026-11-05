@@ -60,10 +60,13 @@ details. Keep public theme inputs and private design variables root-local;
 consumers still import one `@icouldbreathe/thread-spool/style.css` file and need
 no CSS Modules configuration.
 
-Use `pnpm dev` for the styling gallery at `/`. Library TypeScript and CSS
-changes rebuild through tsdown watch and refresh the consumer automatically.
-The consumer offers narrow container sizes, two independent themes, nested
-replies, semantic prose, viewer and guest forms, loading, empty, and failure
-states. The consumer watches real built output; no source aliases are used. See the
+Use `pnpm dev` for the source-based Storybook workbench. Component stories and
+the discussion playground refresh directly from library TypeScript and CSS.
+The playground offers narrow containers, independent themes, nested replies,
+semantic prose, viewer/guest forms, loading, empty and failure states.
+
+Use `pnpm dev:consumer` to check the built public stylesheet in the minimal
+verification application. Its browser checks exercise public theme variables,
+responsive layout and reduced motion without source aliases. See the
 [styling reference](../reference/styling.md) for the
 public customization rules.

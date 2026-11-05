@@ -22,3 +22,4 @@ and [schema.md](../../schema.md) for lifecycle/metadata rules.
 | [ADR-0012](0012-in-memory-comment-input.md) | In-memory unfinished comment input |
 | [ADR-0013](0013-comment-collections-and-mutation-consistency.md) | Comment collections and mutation consistency |
 | [ADR-0014](0014-host-integration-and-layering.md) | Host integration and layering |
+| [ADR-0015](0015-workbench-and-verification-consumer.md) | Source Storybook workbench and independent public-package verification consumer |

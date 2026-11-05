@@ -6,9 +6,9 @@ Thank you for contributing to Thread Spool! This guide outlines the development 
 
 For local prerequisites, dependency installation, and verified build, test, and lint commands, see [development guide](DEVELOPMENT.md).
 
-Library source and unit tests live in `packages/thread-spool/`; the private
-development app and public integration tests live in `apps/workbench/`. Each
-project declares its own dependencies. The private `examples/supabase/` app owns
+Library source and unit tests live in `packages/thread-spool/`. The private
+Storybook development app lives in `apps/workbench/`; public integration
+verification lives in `apps/consumer/`. Each project declares its own dependencies. The private `examples/supabase/` app owns
 the concrete backend integration. Publish only from `packages/thread-spool/`.
 
 ## Contribution Workflow

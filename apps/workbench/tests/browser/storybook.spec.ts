@@ -40,3 +40,8 @@ test("navigating between stories starts a fresh local discussion", async ({ page
   await page.getByRole("link", { name: "Playground", exact: true }).click();
   await expect(input).toHaveValue("");
 });
+
+test("internal component stories render library source", async ({ page }) => {
+  await page.goto("/iframe.html?id=components-throbber--dots&viewMode=story");
+  await expect(page.getByLabel("Loading", { exact: true })).toBeVisible();
+});

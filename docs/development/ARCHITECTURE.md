@@ -5,7 +5,7 @@ type: architecture
 
 # Architecture overview
 
-This is the code map for the library, its private consumer, and the host boundary.
+This is the code map for the library, its private development/verification apps, and the host boundary.
 See the [development guide](../../DEVELOPMENT.md) for task routing and
 [CONTRIBUTING.md](../../CONTRIBUTING.md#documentation-authority) for document authority.
 
@@ -16,7 +16,8 @@ See the [development guide](../../DEVELOPMENT.md) for task routing and
 | [Root manifest](../../package.json) | Private workspace orchestration |
 | [packages/thread-spool/](../../packages/thread-spool/) | The published library and source tests |
 | [examples/supabase/](../../examples/supabase/README.md) | Private runnable backend integration and its tests |
-| [apps/workbench/](../../apps/workbench/README.md) | Private Storybook workbench and public integration checks using built exports |
+| [apps/workbench/](../../apps/workbench/README.md) | Source-based Storybook component stories, discussion playground and fixture checks |
+| [apps/consumer/](../../apps/consumer/README.md) | Minimal public-export consumer owning type, SSR, browser and archive verification |
 
 The workbench's [fixture runtime](../../apps/workbench/src/fixture/runtime.ts)
 owns an in-memory adapter and request simulation independently of React and Storybook.
@@ -27,11 +28,16 @@ coordinates runtime/provider lifetimes; [typed stories](../../apps/workbench/src
 supply editable settings and Actions observation. Data setup/reset replaces the
 runtime and provider together, while viewer, appearance, latency and library
 configuration updates retain that lifetime. Storybook supplies the development
-shell and static production build consumed by public browser checks.
+shell and component stories. Workbench-only Vite and TypeScript aliases resolve library source and share its provider contexts.
+
+The consumer imports only built package exports and public CSS. It owns small,
+explicit verification data/adapters and its Vite production build, independently
+of the workbench fixture. Public browser checks run against that build; CI also
+copies this app outside the workspace and installs the actual library archive.
 
 One installable React package contains the source layers below. The host lives
 outside the library; this map does not claim adoption by a particular host.
-[ADR-0009](decisions/0009-consumer-and-archive-verification.md) records the
+[ADR-0015](decisions/0015-workbench-and-verification-consumer.md) records the
 workspace and verification responsibilities, and [package delivery](reference/package-delivery.md)
 describes the output.
 
