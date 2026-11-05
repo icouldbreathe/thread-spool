@@ -139,10 +139,16 @@ pnpm --filter @thread-spool/workbench check
 pnpm --filter @thread-spool/workbench test:browser
 ```
 
-`typecheck` checks source stories and tooling. `test:adapter` runs fixture behavior
+`typecheck` checks source stories and tooling with strict source checks; it skips
+declaration-file checking for development dependencies. Strict public declaration
+checks belong to the verification consumer. `test` runs fixture behavior
 and contract checks. `build` produces static Storybook output in `production/`.
-`test:browser` serves it on port 4173 and checks Controls, Actions, reset/lifetime
-behavior, recovery play functions and their Interactions steps, and component stories. Root `lint:workbench` lints app TypeScript.
+`test:browser` rebuilds that output, serves it on port 4173 and checks Controls, Actions, reset/lifetime
+behavior, recovery play functions and their Interactions steps, and component stories.
+The workbench's `lint` command checks TypeScript and fixture test JavaScript using
+the root ESLint configuration, and is included in the workbench `check`.
+`test:browser:built` runs the same browser checks against an existing build;
+root `test:browser` uses it to reuse the output from `check:projects` in the full gate.
 
 The source aliases in [Vite](vite.config.ts) and [TypeScript](tsconfig.bundler.json)
 resolve the library entry, stylesheet and internal paths consistently. Source

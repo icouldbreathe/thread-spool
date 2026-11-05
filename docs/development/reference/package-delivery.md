@@ -84,6 +84,10 @@ Supabase, preserving independent archive installation.
 source behaviour and app TypeScript lint, strict public declarations under bundler
 and NodeNext resolution (`skipLibCheck: false`), skeleton SSR and hydration, the fixture
 adapter, and production browser interactions, themes and reduced motion.
+It delegates to `check:projects` for sequential project checks after one shared
+library build, then `test:browser` for both app browser suites against those builds.
+App lint commands live in their manifests and use the root ESLint configuration;
+the workspace invokes consumer lint separately from its portable archive checks.
 `pnpm check:package` uses the actual pnpm archive with publint and attw to check
 package metadata, export targets and type resolution. It leaves
 `/tmp/thread-spool.tgz` outside the repository for inspection. Publish only from
@@ -92,8 +96,8 @@ package metadata, export targets and type resolution. It leaves
 The [check workflow](../../../.github/workflows/check.yml) also copies the consumer to a
 fresh directory outside the workspace, replaces its library dependency with that
 archive, installs with npm, and runs the consumer's type, SSR, adapter and build
-checks. That command disables pnpm's automatic dependency reinstall so it
-verifies the npm-installed tree. The browser suite runs once in the workspace job. Consumer direct
+checks with `npm run check`, using the npm-installed tree without switching package
+managers. The browser suite runs once in the workspace job. Consumer direct
 versions are pinned; the workspace uses frozen pnpm installs. The independent
 npm install resolves transitive dependencies normally and generates its own
 lockfile, providing an additional installation context without custom lockfile

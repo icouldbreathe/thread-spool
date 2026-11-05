@@ -18,14 +18,13 @@
     }
   },
   "scripts": {
-    "build": "tsc -b && tsdown",
     "dev": "tsdown --watch --no-clean",
+    "build": "tsc -b && tsdown",
+    "lint": "eslint src test --cache --cache-strategy content --cache-location node_modules/.tmp/eslint-cache",
+    "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:summary": "vitest run --reporter=minimal",
-    "typecheck": "tsc -b",
-    "lint": "eslint src test --cache --cache-strategy content --cache-location node_modules/.tmp/eslint-cache",
-    "verify": "pnpm test:summary && pnpm typecheck && pnpm lint"
+    "check": "pnpm lint && pnpm typecheck && pnpm test --reporter=minimal"
   },
   "peerDependencies": {
     "react": ">=19.2",

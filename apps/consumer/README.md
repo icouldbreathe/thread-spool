@@ -32,12 +32,16 @@ pnpm --filter @thread-spool/consumer test:browser
 ```
 
 - `typecheck`: strict bundler and NodeNext public contracts, browser source, and tooling.
+- `lint`: source, config and type/browser fixtures using the workspace's root ESLint setup.
+- `test`: SSR and adapter tests; both also have focused commands below.
 - `test:ssr`: public exports, stylesheet resolution and skeleton SSR in both provider modes, without browser globals or adapter calls.
 - `test:adapter`: verification setup, writes, failure isolation and cancellation.
 - `build`: Vite production output in `production/`.
 - `test:browser`: public package behavior against that production output on port 4175.
 
 CI also copies this app outside the repository, substitutes the library archive
-for `workspace:*`, installs with npm and runs the non-browser checks. It sets
-`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false` so pnpm uses the npm-installed tree.
+for `workspace:*`, installs with npm and runs the non-browser checks with
+`npm run check`. The copied app needs no pnpm installation to run these checks.
 Archive SSR additionally runs on Node 22.0.0; tooling uses Node 24.15+.
+Workspace `check:consumer` and `check:projects` run lint before the portable
+consumer `check`. The isolated archive check does not need the workspace ESLint setup.

@@ -27,20 +27,21 @@ and share one pnpm lockfile.
 
 | Command | Description |
 | --- | --- |
-| `pnpm dev:supabase` | Build/watch the library and run the private Supabase example starting on port5174 |
 | `pnpm dev` | Run source-based Storybook on port 5173; source and style changes refresh directly |
 | `pnpm dev:consumer` | Build/watch the library and run the verification consumer on port 5175 |
+| `pnpm dev:supabase` | Build/watch the library and run the private Supabase example on port 5174 |
 | `pnpm build` | Typecheck and build library ESM, declarations and CSS |
 | `pnpm test` | Run library tests and mocked Supabase example adapter tests |
-| `pnpm lint:workbench` | Lint workbench TypeScript source, configs and type/browser fixtures using the root ESLint configuration |
-| `pnpm lint:consumer` | Lint public consumer source, configs and type/browser fixtures |
 | `pnpm format` | Format authored code, tests, styles and configuration with Prettier |
 | `pnpm format:check` | Report unformatted files without rewriting them |
 | `pnpm check` | Local static baseline: formatting plus library types and lint; no tests, app builds or browsers |
 | `pnpm test:unit [test/file]` | Library source tests, optionally filtered by file, without building the package |
+| `pnpm test:browser` | Both app browser suites against existing production builds; run `pnpm check:projects` first when builds are stale |
 | `pnpm check:library` | All library unit tests, types and lint |
-| `pnpm check:workbench` | Build the library for native fixture tests, then workbench types/tests and Storybook build |
-| `pnpm check:consumer` | Build the library, then consumer public types, SSR, adapter tests and Vite build |
+| `pnpm check:workbench` | Build the library for native fixture tests, then workbench lint/types/tests and Storybook build |
+| `pnpm check:consumer` | Build the library, then consumer lint, public types, SSR, adapter tests and Vite build |
+| `pnpm check:example` | Build the library, then backend example types/tests/lint and Vite build; no live checks |
+| `pnpm check:projects` | Build the shared library once, then run all project checks and app builds sequentially; no browsers |
 | `pnpm check:full` | Full workspace gate, including all project checks/builds and both app browser suites; used by CI |
 | `pnpm check:package` | Build and pack the library as `/tmp/thread-spool.tgz`, then run publint and attw's ESM-only profile |
 
@@ -49,7 +50,17 @@ Project-level commands remain available for focused work, for example:
 ```bash
 pnpm --filter @icouldbreathe/thread-spool test:watch
 pnpm --filter @thread-spool/consumer typecheck
+pnpm --filter @thread-spool/workbench lint
+pnpm --filter @thread-spool/consumer lint
 ```
+
+The root groups development, formatting, tests and checks. Each project owns its
+lint/type/test commands; ESLint and its shared configuration stay at the root.
+Project scripts follow `dev`, `build`, `lint`, `typecheck`, `test` and `check`.
+`test` runs the default non-browser suite; suffixes select focused tests, watch
+mode or opt-in browser/live runs. Library `check` uses Vitest's minimal reporter.
+`check:full` runs `format:check`, `check:projects`, then `test:browser`, reusing
+the production builds. Project checks run sequentially to limit memory use.
 
 ## Verification during development
 
@@ -64,7 +75,7 @@ focused tests alongside it. App work uses that app's commands instead.
 | Mechanical move/rename | Search old references; check affected imports/types and build configuration |
 | Library behavior | Relevant test files or watch mode, then library types/lint |
 | Component appearance or browser interaction | Relevant source tests/story; run the affected browser case when rendering is material |
-| Workbench fixture | `pnpm --filter @thread-spool/workbench test:adapter` |
+| Workbench fixture | `pnpm --filter @thread-spool/workbench test` |
 | Storybook controls or harness lifecycle | Workbench types/build, then the affected workbench browser test |
 | Public exports, declarations, SSR or delivery | `pnpm check:consumer`; use `pnpm check:package` and archive verification for packaging/dependency changes |
 | Backend example | Its focused checks; live checks remain opt-in |
