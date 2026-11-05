@@ -16,12 +16,12 @@ See the [development guide](../../DEVELOPMENT.md) for task routing and
 | [Root manifest](../../package.json) | Private workspace orchestration |
 | [packages/thread-spool/](../../packages/thread-spool/) | The published library and source tests |
 | [examples/supabase/](../../examples/supabase/README.md) | Private runnable backend integration and its tests |
-| [apps/consumer/](../../apps/consumer/README.md) | Private Storybook workbench and public integration checks using built exports |
+| [apps/workbench/](../../apps/workbench/README.md) | Private Storybook workbench and public integration checks using built exports |
 
-The consumer's [fixture runtime](../../apps/consumer/src/fixture/runtime.ts)
+The workbench's [fixture runtime](../../apps/workbench/src/fixture/runtime.ts)
 owns an in-memory adapter and request simulation independently of React and Storybook.
-Its [React harness](../../apps/consumer/src/workbench/DiscussionHarness.tsx)
-coordinates runtime/provider lifetimes; [typed stories](../../apps/consumer/src/workbench/Discussion.stories.tsx)
+Its [React harness](../../apps/workbench/src/workbench/DiscussionHarness.tsx)
+coordinates runtime/provider lifetimes; [typed stories](../../apps/workbench/src/workbench/Discussion.stories.tsx)
 supply editable settings and Actions observation. Data setup/reset replaces the
 runtime and provider together, while viewer, appearance, latency and library
 configuration updates retain that lifetime. Storybook supplies the development

@@ -1,4 +1,4 @@
-# Storybook consumer
+# Storybook workbench
 
 This private app is the sole interactive development workbench. It imports
 `@icouldbreathe/thread-spool` and its public stylesheet from built output,
@@ -11,12 +11,12 @@ CSS refresh the preview. Ctrl-C stops both processes. To use another port while
 a library watcher is running:
 
 ```bash
-pnpm --filter @thread-spool/consumer dev --port 5175
+pnpm --filter @thread-spool/workbench dev --port 5175
 ```
 
 ## Workbench
 
-**Consumer / Discussion / Playground** renders one configurable discussion.
+**Workbench / Discussion / Playground** renders one configurable discussion.
 The Controls panel groups appearance, viewer, data setup, requests, pagination,
 content and freshness settings. Theme, viewer and customization are independent.
 Discussion width controls the host column; Storybook's viewport toolbar controls
@@ -56,7 +56,7 @@ started matching call consumes its one-shot failure.
 During development, each provider renders TanStack Query Devtools using its
 internal client through context. The first opens from the bottom-left corner;
 the second opens from the bottom-right. React Query and Devtools are pinned
-consumer development dependencies. Shared Vite deduplication/prebundling keeps
+workbench development dependencies. Shared Vite deduplication/prebundling keeps
 the linked package and Devtools on the same Query context. Devtools load only
 during development and are excluded from the production static build.
 
@@ -88,10 +88,10 @@ Short/empty reply slices are explicit fixture controls, not library interfaces.
 
 ## Checks
 
-Root `pnpm check` verifies formatting, builds the library, then runs consumer
+Root `pnpm check` verifies formatting, builds the library, then runs workbench
 lint and these checks:
 
-- `lint:consumer` (workspace root): ESLint for consumer source, Storybook/tool
+- `lint:workbench` (workspace root): ESLint for workbench source, Storybook/tool
   configuration and browser/type fixtures.
 - `typecheck`: strict bundler, NodeNext and tooling/browser-test configurations.
   Browser CSS declarations and Storybook preview code stay out of NodeNext/SSR;
@@ -106,13 +106,13 @@ lint and these checks:
   viewer synchronization and story isolation.
 
 ```bash
-pnpm --filter @thread-spool/consumer check
-pnpm --filter @thread-spool/consumer exec playwright install chromium
-pnpm --filter @thread-spool/consumer test:browser
+pnpm --filter @thread-spool/workbench check
+pnpm --filter @thread-spool/workbench exec playwright install chromium
+pnpm --filter @thread-spool/workbench test:browser
 ```
 
 Example direct preview:
-[Playground](http://127.0.0.1:5173/iframe.html?id=consumer-discussion--playground&viewMode=story).
+[Playground](http://127.0.0.1:5173/iframe.html?id=workbench-discussion--playground&viewMode=story).
 Serializable settings can be initialized with Storybook's
 [`args` URL parameter](https://storybook.js.org/docs/writing-stories/args#setting-args-through-the-url).
 Tests wait for rendered public UI rather than private Storybook state.

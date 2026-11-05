@@ -1,5 +1,5 @@
 import { afterEach } from "vitest";
-import { createFixtureRuntime } from "../../../../apps/consumer/src/fixture/runtime.ts";
+import { createFixtureRuntime } from "../../../../apps/workbench/src/fixture/runtime.ts";
 
 const runtimes = new Set();
 afterEach(() => {

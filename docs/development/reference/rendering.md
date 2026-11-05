@@ -16,13 +16,13 @@ for overlay appearance, layout and reduced motion. Related decisions are
 ## Key source modules
 
 - [Cache definitions](../../../packages/thread-spool/src/react/client/queries.ts): internal query keys and root/policy options.
-- [Provider](../../../packages/thread-spool/src/react/client/context/ThreadSpoolContext.tsx), [root queries](../../../packages/thread-spool/src/react/client/hooks/useRootComments.ts), [reply collections](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts) and [public SSR tests](../../../apps/consumer/tests/package-ssr.mjs): skeleton SSR in both provider modes.
+- [Provider](../../../packages/thread-spool/src/react/client/context/ThreadSpoolContext.tsx), [root queries](../../../packages/thread-spool/src/react/client/hooks/useRootComments.ts), [reply collections](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts) and [public SSR tests](../../../apps/workbench/tests/package-ssr.mjs): skeleton SSR in both provider modes.
 - [DiscussionView](../../../packages/thread-spool/src/react/ui/discussion/DiscussionView.tsx), [form input](../../../packages/thread-spool/src/react/ui/forms/CommentFormInput.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/CommentInlineReplyForm.tsx), [edit form](../../../packages/thread-spool/src/react/ui/forms/CommentEditForm.tsx): `useId` and accessibility wiring.
 - [Presentation context](../../../packages/thread-spool/src/react/ui/context/PresentationContext.tsx), [InfoButton](../../../packages/thread-spool/src/react/ui/primitives/InfoButton.tsx) and [SlideExpand](../../../packages/thread-spool/src/react/ui/primitives/SlideExpand.tsx): root registration, portals, focus and transitions.
 - [Reset hook](../../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts): explicit query-family refetch.
 - [Submit hook](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts): create submissions and query invalidation.
 - [Input hook](../../../packages/thread-spool/src/react/client/hooks/useCommentInput.ts) and [main form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx): local input, validation and form feedback.
-- [Reply list](../../../packages/thread-spool/src/react/ui/comments/thread/CommentReplies.tsx) and [browser checks](../../../apps/consumer/tests/browser/consumer.spec.ts): incremental replies and interactions.
+- [Reply list](../../../packages/thread-spool/src/react/ui/comments/thread/CommentReplies.tsx) and [browser checks](../../../apps/workbench/tests/browser/consumer.spec.ts): incremental replies and interactions.
 
 ## SSR safety
 
@@ -65,7 +65,7 @@ clients that do not run JavaScript receive the skeleton rather than comments.
 The [hydration checks](../../../packages/thread-spool/test/hydration.test.tsx)
 hydrate both provider modes with pending browser reads, verify matching skeleton
 markup and no recoverable hydration errors, then verify loaded roots and replies.
-The [public SSR check](../../../apps/consumer/tests/package-ssr.mjs) additionally
+The [public SSR check](../../../apps/workbench/tests/package-ssr.mjs) additionally
 checks the built package without browser globals or a CSS loader.
 
 ## Portals, IDs and accessibility

@@ -87,7 +87,7 @@ preserving observable behavior, not just the state type.
 - [Content SSR reference](https://github.com/icouldbreathe/thread-spool/blob/f440bcf08f4835d972fe2796c8f9f41ee271689c/docs/development/reference/rendering.md#content-ssr)
 - [Prefetch source](https://github.com/icouldbreathe/thread-spool/blob/f440bcf08f4835d972fe2796c8f9f41ee271689c/packages/thread-spool/src/react/client/ssr/prefetchThreadSpool.ts)
 - [Original prefetch rationale](https://github.com/icouldbreathe/thread-spool/blob/cd68e8f831b8e4cbaeac8157f07d55dd8dd0731f/docs/plans/package-extraction/phase-05-ssr-browser-service-hardening.md#implementation-decisions)
-- [Public SSR checks](../../../apps/consumer/tests/package-ssr.mjs)
+- [Public SSR checks](../../../apps/workbench/tests/package-ssr.mjs)
 - [Package dependency decision](0008-package-delivery.md)
 
 Apply this choice through a scoped proposal/task in the contribution workflow,

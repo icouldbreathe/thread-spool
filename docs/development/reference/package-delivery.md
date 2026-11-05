@@ -15,13 +15,13 @@ for SSR usage, and [styling](styling.md) for the stylesheet API. The rationale i
 
 - [Library manifest](../../../packages/thread-spool/package.json) and [public index](../../../packages/thread-spool/src/index.ts): exports, peer dependencies and stylesheet side effects.
 - [Build config](../../../packages/thread-spool/tsdown.config.ts): JS/CSS syntax targets, externals, ESM, declarations and CSS extraction.
-- [Root commands](../../../package.json), [consumer manifest](../../../apps/consumer/package.json) and [check workflow](../../../.github/workflows/check.yml): workspace/archive verification and runtime matrix.
-- [Consumer bundler config](../../../apps/consumer/tsconfig.bundler.json), [NodeNext config](../../../apps/consumer/tsconfig.node-next.json), [type fixture](../../../apps/consumer/tests/contract.tsx), [NodeNext fixture](../../../apps/consumer/tests/node-next.mts), [SSR test](../../../apps/consumer/tests/package-ssr.mjs), [adapter test](../../../apps/consumer/tests/adapter.test.mjs) and [browser tests](../../../apps/consumer/tests/browser/consumer.spec.ts): public integration surfaces.
+- [Root commands](../../../package.json), [workbench manifest](../../../apps/workbench/package.json) and [check workflow](../../../.github/workflows/check.yml): workspace/archive verification and runtime matrix.
+- [Consumer bundler config](../../../apps/workbench/tsconfig.bundler.json), [NodeNext config](../../../apps/workbench/tsconfig.node-next.json), [type fixture](../../../apps/workbench/tests/contract.tsx), [NodeNext fixture](../../../apps/workbench/tests/node-next.mts), [SSR test](../../../apps/workbench/tests/package-ssr.mjs), [adapter test](../../../apps/workbench/tests/adapter.test.mjs) and [browser tests](../../../apps/workbench/tests/browser/consumer.spec.ts): public integration surfaces.
 
 The consumer uses Storybook as its interactive shell and static production build.
-Its [fixture runtime](../../../apps/consumer/src/fixture/runtime.ts) owns simulation;
-the [React harness](../../../apps/consumer/src/workbench/DiscussionHarness.tsx) owns
-provider lifetimes, and [CSF 3 stories](../../../apps/consumer/src/workbench/Discussion.stories.tsx)
+Its [fixture runtime](../../../apps/workbench/src/fixture/runtime.ts) owns simulation;
+the [React harness](../../../apps/workbench/src/workbench/DiscussionHarness.tsx) owns
+provider lifetimes, and [CSF 3 stories](../../../apps/workbench/src/workbench/Discussion.stories.tsx)
 connect Controls/Actions. Public type and SSR checks remain independent of the
 Storybook preview environment. Playwright exercises the static preview URLs and
 a small set of manager interactions. The independent archive consumer runs the
@@ -100,7 +100,7 @@ rewriting or graph comparisons. Registry access is required on a cold cache.
 
 Custom emitted-JS parsing, CSS mapping audits and archive file allowlists have
 been retired. Standard validators check package structure; source/SSR/browser
-tests check behaviour. See the [consumer guide](../../../apps/consumer/README.md).
+tests check behaviour. See the [workbench guide](../../../apps/workbench/README.md).
 
 Delivery is ESM-only. Any `require()` interoperability depends on
 the consumer runtime's `require(esm)` support and applicable export resolution;

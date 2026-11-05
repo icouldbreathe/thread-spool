@@ -38,8 +38,8 @@ function toggle(
 
 const rebuild = "Rebuilds data and clears local input, cache, mutations and armed failures.";
 const meta = {
-  title: "Consumer/Discussion",
-  id: "consumer-discussion",
+  title: "Workbench/Discussion",
+  id: "workbench-discussion",
   args: defaultWorkbenchArgs,
   argTypes: {
     theme: {

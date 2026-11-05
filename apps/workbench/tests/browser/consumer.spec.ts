@@ -8,7 +8,7 @@ async function armFailure(fixture: Locator, target: string) {
 
 test("harness preserves live work and resets only the chosen instance", async ({ page }) => {
   test.slow();
-  await page.goto("/?path=/story/consumer-discussion--independent-instances");
+  await page.goto("/?path=/story/workbench-discussion--independent-instances");
   const canvas = page.frameLocator("#storybook-preview-iframe");
   const day = canvas.locator('[data-fixture="default"]');
   const night = canvas.locator('[data-fixture="night"]');

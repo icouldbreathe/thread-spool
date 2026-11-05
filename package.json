@@ -4,13 +4,13 @@
   "type": "module",
   "packageManager": "pnpm@12.15.0",
   "scripts": {
-    "dev": "pnpm build && pnpm --parallel --filter @icouldbreathe/thread-spool --filter @thread-spool/consumer dev",
+    "dev": "pnpm build && pnpm --parallel --filter @icouldbreathe/thread-spool --filter @thread-spool/workbench dev",
     "build": "pnpm --filter @icouldbreathe/thread-spool build",
     "test": "pnpm build && pnpm --filter @icouldbreathe/thread-spool test && pnpm --filter @thread-spool/example-supabase test",
-    "lint:consumer": "eslint \"apps/consumer/**/*.{ts,tsx}\"",
+    "lint:workbench": "eslint \"apps/workbench/**/*.{ts,tsx}\"",
     "format": "prettier --write \"**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,css,json}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,css,json}\"",
-    "check": "pnpm format:check && pnpm build && pnpm --filter @icouldbreathe/thread-spool verify && pnpm lint:consumer && pnpm --filter @thread-spool/consumer check && pnpm --filter @thread-spool/example-supabase check && pnpm --filter @thread-spool/consumer test:browser",
+    "check": "pnpm format:check && pnpm build && pnpm --filter @icouldbreathe/thread-spool verify && pnpm lint:workbench && pnpm --filter @thread-spool/workbench check && pnpm --filter @thread-spool/example-supabase check && pnpm --filter @thread-spool/workbench test:browser",
     "check:package": "pnpm build && pnpm --dir packages/thread-spool pack --out /tmp/thread-spool.tgz && publint run /tmp/thread-spool.tgz --strict && attw /tmp/thread-spool.tgz --profile esm-only --entrypoints . schema",
     "dev:supabase": "pnpm build && pnpm --parallel --filter @icouldbreathe/thread-spool --filter @thread-spool/example-supabase dev"
   },

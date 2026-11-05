@@ -22,9 +22,9 @@ export default defineConfig([
   {
     // Stories, preview configuration and compile-only fixtures are not React component exports.
     files: [
-      "apps/consumer/src/**/*.stories.tsx",
-      "apps/consumer/.storybook/preview.ts",
-      "apps/consumer/tests/contract.tsx",
+      "apps/workbench/src/**/*.stories.tsx",
+      "apps/workbench/.storybook/preview.ts",
+      "apps/workbench/tests/contract.tsx",
     ],
     rules: { "react-refresh/only-export-components": "off" },
   },

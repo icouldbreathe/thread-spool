@@ -1,5 +1,5 @@
 {
-  "name": "@thread-spool/consumer",
+  "name": "@thread-spool/workbench",
   "private": true,
   "type": "module",
   "scripts": {

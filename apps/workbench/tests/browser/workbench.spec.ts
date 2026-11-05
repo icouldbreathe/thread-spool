@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const playground = "/?path=/story/consumer-discussion--playground";
+const playground = "/?path=/story/workbench-discussion--playground";
 
 test("Storybook exposes grouped controls and updates the actual discussion", async ({ page }) => {
   await page.goto(playground);

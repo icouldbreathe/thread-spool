@@ -19,7 +19,7 @@ pnpm install --frozen-lockfile
 ## Workspace and commands
 
 `packages/thread-spool/` owns the published library and its source tests.
-`apps/consumer/` is the private Storybook workbench and owns public type, SSR,
+`apps/workbench/` is the private Storybook workbench and owns public type, SSR,
 mock-adapter and browser tests. `examples/supabase/` owns the private live backend
 integration and its tests. The private root coordinates standard tools;
 there is no custom `scripts/` directory. Projects declare their own dependencies
@@ -31,17 +31,17 @@ and share one pnpm lockfile.
 | `pnpm dev` | Build the library, then run its watcher and Storybook on port 5173 in parallel; Ctrl-C stops both |
 | `pnpm build` | Typecheck and build library ESM, declarations and CSS |
 | `pnpm test` | Run library tests and mocked Supabase example adapter tests |
-| `pnpm lint:consumer` | Lint consumer TypeScript source, configs and type/browser fixtures using the root ESLint configuration |
+| `pnpm lint:workbench` | Lint workbench TypeScript source, configs and type/browser fixtures using the root ESLint configuration |
 | `pnpm format` | Format authored code, tests, styles and configuration with Prettier |
 | `pnpm format:check` | Report unformatted files without rewriting them |
-| `pnpm check` | Formatting, library build/tests/types/lint, consumer lint, consumer and example checks/build, then controlled Playwright |
+| `pnpm check` | Formatting, library build/tests/types/lint, workbench lint, workbench and example checks/build, then controlled Playwright |
 | `pnpm check:package` | Build and pack the library as `/tmp/thread-spool.tgz`, then run publint and attw's ESM-only profile |
 
 Project-level commands remain available for focused work, for example:
 
 ```bash
 pnpm --filter @icouldbreathe/thread-spool test:watch
-pnpm --filter @thread-spool/consumer typecheck
+pnpm --filter @thread-spool/workbench typecheck
 ```
 
 ## Package verification
@@ -49,14 +49,14 @@ pnpm --filter @thread-spool/consumer typecheck
 Install Chromium once, then run the two checks:
 
 ```bash
-pnpm --filter @thread-spool/consumer exec playwright install chromium
+pnpm --filter @thread-spool/workbench exec playwright install chromium
 pnpm check
 pnpm check:package
 ```
 
 The [package-delivery reference](docs/development/reference/package-delivery.md#verification)
 explains workspace and independent archive checks, runtime support, and their
-ownership. See the [consumer guide](apps/consumer/README.md) for app-specific work.
+ownership. See the [workbench guide](apps/workbench/README.md) for app-specific work.
 
 ## Find the right document
 

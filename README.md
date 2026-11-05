@@ -15,11 +15,11 @@ For installation, usage examples, see the [library README](packages/thread-spool
 | -------------------------------------------------- | ------------------------------------------------------------------------ |
 | [`packages/thread-spool/`](packages/thread-spool/) | The published `@icouldbreathe/thread-spool` library and its source tests |
 | [`examples/supabase/`](examples/supabase/README.md) | Private runnable Supabase integration and adapter tests |
-| [`apps/consumer/`](apps/consumer/)                 | Private Storybook workbench and public integration tests                 |
+| [`apps/workbench/`](apps/workbench/)                 | Private Storybook workbench and public integration tests                 |
 | [`docs/`](docs/)                                   | User and development documentation                                       |
 
-The workspace root, consumer app and examples are private. Publish only from
-`packages/thread-spool/`. The consumer uses the library's built public exports
+The workspace root, workbench and examples are private. Publish only from
+`packages/thread-spool/`. The workbench uses the library's built public exports
 and stylesheet.
 
 ## Development

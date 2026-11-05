@@ -55,7 +55,7 @@ keys. Discussion author identities use provider `supabase` and the Auth user UUI
 - [main.tsx](src/main.tsx) mounts the app and imports the public stylesheet.
 
 The example imports only public library exports. The controlled
-[consumer](../../apps/consumer/README.md) remains the deterministic library and
+[workbench](../../apps/workbench/README.md) remains the deterministic library and
 independent archive verification app.
 
 ## Verification
