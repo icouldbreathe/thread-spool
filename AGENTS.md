@@ -27,6 +27,26 @@ content. Prepare GitHub updates locally unless the human running the agent has
 instructed publication. Carry out already delegated actions without repeated
 confirmation.
 
+## Verification
+
+Choose checks from [DEVELOPMENT.md](DEVELOPMENT.md#verification-during-development)
+for the changed behavior. State the scope before running them. Use focused tests
+and changed-file formatting/lint during iteration; `pnpm check` is a library
+static baseline, not a complete test gate. Full workspace/browser/archive gates
+belong to CI or changes that affect those surfaces.
+
+Reuse successful results until their inputs change. Broaden after a failure or
+an identified coverage gap; do not repeat full gates merely before a commit or
+after a review. Stop when the chosen checks pass and report their exact scope.
+For docs and mechanical renames, audit references and affected config/builds;
+do not run behavioral suites without a concrete reason.
+
+Run memory-heavy local checks sequentially. Capture long output once and read
+summaries or relevant failures; avoid frequent polling, repeated log dumps and
+ad-hoc smoke scripts duplicating passing checks. Do not delegate routine check
+runs or add review/smoke stages without an identified coverage gap. If a command
+is unexpectedly slow, diagnose that command before adding checks or retries.
+
 ## Agent skills
 
 ### Issue tracker

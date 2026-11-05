@@ -19,22 +19,30 @@ pnpm install --frozen-lockfile
 ## Workspace and commands
 
 `packages/thread-spool/` owns the published library and its source tests.
-`apps/consumer/` is the private development app and owns public type, SSR,
-mock-adapter and browser tests. `examples/supabase/` owns the private live backend
-integration and its tests. The private root coordinates standard tools;
+`apps/workbench/` owns source-based Storybook stories, its fixture and story checks.
+`apps/consumer/` owns built-package type, SSR, adapter and browser verification.
+`examples/supabase/` owns the private live backend integration and its tests. The private root coordinates standard tools;
 there is no custom `scripts/` directory. Projects declare their own dependencies
 and share one pnpm lockfile.
 
 | Command | Description |
 | --- | --- |
-| `pnpm dev:supabase` | Build/watch the library and run the private Supabase example starting on port5174 |
-| `pnpm dev` | Build the library, then run its watcher and the consumer server in parallel; Ctrl-C stops both |
+| `pnpm dev` | Run source-based Storybook on port 5173; source and style changes refresh directly |
+| `pnpm dev:consumer` | Build/watch the library and run the verification consumer on port 5175 |
+| `pnpm dev:supabase` | Build/watch the library and run the private Supabase example on port 5174 |
 | `pnpm build` | Typecheck and build library ESM, declarations and CSS |
 | `pnpm test` | Run library tests and mocked Supabase example adapter tests |
-| `pnpm lint:consumer` | Lint consumer TypeScript source, configs and type/browser fixtures using the root ESLint configuration |
 | `pnpm format` | Format authored code, tests, styles and configuration with Prettier |
 | `pnpm format:check` | Report unformatted files without rewriting them |
-| `pnpm check` | Formatting, library build/tests/types/lint, consumer lint, consumer and example checks/build, then controlled Playwright |
+| `pnpm check` | Local static baseline: formatting plus library types and lint; no tests, app builds or browsers |
+| `pnpm test:unit [test/file]` | Library source tests, optionally filtered by file, without building the package |
+| `pnpm test:browser` | Both app browser suites against existing production builds; run `pnpm check:projects` first when builds are stale |
+| `pnpm check:library` | All library unit tests, types and lint |
+| `pnpm check:workbench` | Build the library for native fixture tests, then workbench lint/types/tests and Storybook build |
+| `pnpm check:consumer` | Build the library, then consumer lint, public types, SSR, adapter tests and Vite build |
+| `pnpm check:example` | Build the library, then backend example types/tests/lint and Vite build; no live checks |
+| `pnpm check:projects` | Build the shared library once, then run all project checks and app builds sequentially; no browsers |
+| `pnpm check:full` | Full workspace gate, including all project checks/builds and both app browser suites; used by CI |
 | `pnpm check:package` | Build and pack the library as `/tmp/thread-spool.tgz`, then run publint and attw's ESM-only profile |
 
 Project-level commands remain available for focused work, for example:
@@ -42,21 +50,76 @@ Project-level commands remain available for focused work, for example:
 ```bash
 pnpm --filter @icouldbreathe/thread-spool test:watch
 pnpm --filter @thread-spool/consumer typecheck
+pnpm --filter @thread-spool/workbench lint
+pnpm --filter @thread-spool/consumer lint
 ```
+
+The root groups development, formatting, tests and checks. Each project owns its
+lint/type/test commands; ESLint and its shared configuration stay at the root.
+Project scripts follow `dev`, `build`, `lint`, `typecheck`, `test` and `check`.
+`test` runs the default non-browser suite; suffixes select focused tests, watch
+mode or opt-in browser/live runs. Library `check` uses Vitest's minimal reporter.
+`check:full` runs `format:check`, `check:projects`, then `test:browser`, reusing
+the production builds. Project checks run sequentially to limit memory use.
+
+## Verification during development
+
+Choose verification for the change rather than running every gate after every edit.
+The default `pnpm check` is a static baseline for the library; it does not certify
+app types, behavior, browser rendering or package installation. Run the relevant
+focused tests alongside it. App work uses that app's commands instead.
+
+| Change | Local verification |
+| --- | --- |
+| Documentation | Check changed links and commands; no behavioral suite |
+| Mechanical move/rename | Search old references; check affected imports/types and build configuration |
+| Library behavior | Relevant test files or watch mode, then library types/lint |
+| Component appearance or browser interaction | Relevant source tests/story; run the affected browser case when rendering is material |
+| Workbench fixture | `pnpm --filter @thread-spool/workbench test` |
+| Storybook controls or harness lifecycle | Workbench types/build, then the affected workbench browser test |
+| Public exports, declarations, SSR or delivery | `pnpm check:consumer`; use `pnpm check:package` and archive verification for packaging/dependency changes |
+| Backend example | Its focused checks; live checks remain opt-in |
+
+Examples:
+
+```bash
+pnpm test:unit test/reply-collections.test.jsx
+pnpm --filter @icouldbreathe/thread-spool test:watch test/reply-collections.test.jsx
+pnpm exec prettier --check path/to/changed.ts
+pnpm exec eslint path/to/changed.ts
+# Browser checks require a current production build of the affected app.
+pnpm --filter @thread-spool/consumer test:browser --grep "failed reads"
+```
+
+Reuse passing results while their inputs remain unchanged. After a failure, fix
+and rerun its focused check; expand only if the change affects more behavior or
+reveals a coverage gap. Do not repeat full gates just to make a commit. Report
+which checks ran, and do not describe a focused pass as the full suite passing.
+
+Formatting and library/app lint use content-based caches under `node_modules/.tmp/`
+to avoid parsing unchanged files repeatedly. Prettier has no plugins configured;
+if plugins are added or upgraded, clear its cache before checking.
+
+Both apps keep independent incremental TypeScript caches per configuration under
+`node_modules/.tmp/`. Subsequent type checks can reuse those caches; strict checks
+remain enabled. Fresh npm archive installations start with fresh caches. Prefer
+watch mode for repeated unit-test edits. Run heavy local checks sequentially;
+when memory is constrained, Vitest accepts `--maxWorkers=1` for the selected run.
 
 ## Package verification
 
-Install Chromium once, then run the two checks:
+CI runs the full workspace and package gates. To reproduce them locally, install
+Chromium once, then run:
 
 ```bash
 pnpm --filter @thread-spool/consumer exec playwright install chromium
-pnpm check
+pnpm check:full
 pnpm check:package
 ```
 
 The [package-delivery reference](docs/development/reference/package-delivery.md#verification)
 explains workspace and independent archive checks, runtime support, and their
-ownership. See the [consumer guide](apps/consumer/README.md) for app-specific work.
+ownership. See the [workbench guide](apps/workbench/README.md) for story development and the [consumer guide](apps/consumer/README.md) for package verification.
 
 ## Find the right document
 

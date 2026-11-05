@@ -1,70 +1,47 @@
-# Built-package consumer
+# Public-package verification consumer
 
-This private app is the sole interactive development application. It imports
-`@icouldbreathe/thread-spool` and its public stylesheet from built output, with
-no private library imports or source aliases.
+This private Vite application verifies `@icouldbreathe/thread-spool` through its
+built public exports and stylesheet. It has no source aliases, Storybook dependency,
+workbench imports or backend credentials. Source component development belongs to
+[the workbench](../workbench/README.md).
 
-From the repository root, use `pnpm dev`. The library builds first, then pnpm
-runs tsdown watch and Vite in parallel. Vite tracks the linked package's built
-modules, so TypeScript and CSS changes refresh the browser. Ctrl-C stops both.
-The application is served at `/`.
+Run `pnpm dev:consumer` from the workspace root to build/watch the library and
+start this app at http://127.0.0.1:5175. The page mounts a discussion directly.
 
-The gallery covers independent default/night themes, viewer/guest controls,
-request delays and one-shot failures, reset, empty discussions, nested replies, tombstones,
-pagination, semantic prose, widths and public Avatar/class overrides. Arm a read
-failure with "Fail next read", then navigate to an uncached page to exercise
-recovery. Each discussion has its own provider and library-owned cache. During
-development, each provider renders TanStack Query Devtools using its internal
-client through context. The default instance opens from the bottom-left corner;
-the night instance opens from the bottom-right. React Query and Devtools
-are pinned development dependencies in this consumer. Vite deduplicates and
-prebundles React Query so the linked package and Devtools share its context.
-Devtools load only during development and are excluded from production output.
-Self-contained section mode remains covered by the library integration and
-hydration tests and the consumer’s public SSR checks.
-Live backend configuration belongs to the private Supabase example.
+## Verification setup
+
+[src/adapter.ts](src/adapter.ts) owns explicit verification data and a small adapter.
+It is independent from the workbench fixture. URL parameters initialize the test
+page's viewer, data counts, latency, root-total inclusion, width and selected public
+configuration values; [browser URLs](tests/browser/consumer.ts) construct these.
+`independent=true` also mounts a guest discussion with a night theme. There is no
+control panel or persisted setup. Reloading creates new adapters and clears input.
+
+`window.consumerVerification.failNext(instance, operation)` lets browser tests
+reject the next create or root-read call of one instance. The hook is part of this
+private verification app, not a library export.
 
 ## Checks
 
-Root `pnpm check` verifies formatting, builds the library, then runs root `pnpm lint:consumer` and this project's checks:
-
-- `lint:consumer` (from the workspace root): ESLint for consumer `.ts`/`.tsx` source, tooling and type/browser fixtures. It uses the root configuration and is separate from the independently copied archive consumer.
-- `typecheck`: strict bundler, NodeNext and tooling/browser-test configurations.
-  The editor extends the bundler config. Browser stylesheet declarations stay
-  out of the NodeNext checks; `skipLibCheck` is false.
-- `test:ssr`: skeleton rendering in both provider modes, public exports and
-  stylesheet resolution, and no browser globals/CSS loaders or adapter calls.
-  Library source tests separately verify skeleton hydration and browser loading.
-- `test:adapter`: bounded roots/previews, continuation replies, mutations, escaping, failures and reset.
-- `build`: the ordinary Vite production build, written to `production/`.
-- `test:browser`: Playwright serves that production build and checks replies,
-  collapse, read/mutation recovery, themes, narrow layout, viewer controls,
-  loading/empty states and reduced motion.
-
-To run only this app's non-browser checks after a library build:
+Build the library first, then use:
 
 ```bash
 pnpm --filter @thread-spool/consumer check
+pnpm --filter @thread-spool/consumer exec playwright install chromium
+pnpm --filter @thread-spool/consumer test:browser
 ```
 
-Install the browser once with
-`pnpm --filter @thread-spool/consumer exec playwright install chromium`.
+- `typecheck`: strict bundler and NodeNext public contracts, browser source, and tooling.
+- `lint`: source, config and type/browser fixtures using the workspace's root ESLint setup.
+- `test`: SSR and adapter tests; both also have focused commands below.
+- `test:ssr`: public exports, stylesheet resolution and skeleton SSR in both provider modes, without browser globals or adapter calls.
+- `test:adapter`: verification setup, writes, failure isolation and cancellation.
+- `build`: Vite production output in `production/`.
+- `test:browser`: public package behavior against that production output on port 4175.
 
-## Archive installation
-
-Root `pnpm check:package` builds/packs the library and runs publint and attw on
-`/tmp/thread-spool.tgz`. The [CI workflow](../../.github/workflows/check.yml) copies
-this app outside the repository, replaces `workspace:*` with that archive,
-installs dependencies with npm and runs the same non-browser checks. Direct
-consumer dependency versions are pinned; npm resolves transitive dependencies
-normally. No custom dependency graph or emitted-artifact parsers are involved.
-The workspace browser suite runs once, and the archive's SSR test additionally
-runs on Node 22.0.0. All development/tooling checks use Node 24.15+.
-
-## Comment-tree fixture
-
-The existing adapter now supplies two independent discussions, 24 roots,
-45 oldest-first replies beneath the first root, deeper branches, deterministic
-timestamp ties and a deleted parent. Root previews never trigger autonomous
-nested reads. Read recording, optional root totals, short slices, cancellation
-and deliberate read/continuation failures are fixture controls, not library APIs.
+CI also copies this app outside the repository, substitutes the library archive
+for `workspace:*`, installs with npm and runs the non-browser checks with
+`npm run check`. The copied app needs no pnpm installation to run these checks.
+Archive SSR additionally runs on Node 22.0.0; tooling uses Node 24.15+.
+Workspace `check:consumer` and `check:projects` run lint before the portable
+consumer `check`. The isolated archive check does not need the workspace ESLint setup.

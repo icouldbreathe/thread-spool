@@ -1,0 +1,23 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 1.5rem;
+  padding: 1rem;
+}
+section {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.night-theme {
+  --thread-spool-background: #0b1220;
+  --thread-spool-foreground: #e2e8f0;
+  --thread-spool-muted: #172033;
+  --thread-spool-border: #475569;
+  --thread-spool-accent: #93c5fd;
+  --thread-spool-error: #fda4af;
+}

@@ -1,0 +1,236 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { ThreadSpool, ThreadSpoolProvider } from "@icouldbreathe/thread-spool";
+import {
+  createFixtureRuntime,
+  type FixtureEvent,
+  type FixtureFailure,
+  type FixtureViewer,
+} from "../fixture/runtime.ts";
+import { fixtureAvatar } from "../fixture/data.ts";
+import { discussionConfig, type WorkbenchArgs } from "./settings";
+import { HostAvatar, CrashingAvatar } from "./customization";
+import { QueryDevtools, type DevtoolsPanelPosition } from "./QueryDevtools";
+import { FixtureCommands } from "./FixtureCommands";
+
+type HarnessProps = WorkbenchArgs & {
+  instanceId: string;
+  initialFailure?: FixtureFailure;
+  holdRequests?: boolean;
+  crashOnRender?: boolean;
+  devtoolsPanelPosition?: DevtoolsPanelPosition;
+  onViewerChange(viewer: FixtureViewer): void;
+  /** Stable observer for this runtime lifetime. */
+  onEvent?(event: FixtureEvent): void;
+};
+
+const hostClasses = {
+  root: "consumer-root-override",
+  comment: "consumer-comment-override",
+  form: "consumer-form-override",
+  reply: "consumer-reply-override",
+};
+
+export function DiscussionHarness(props: HarnessProps) {
+  const [generation, setGeneration] = useState(0);
+  const seedKey = JSON.stringify([
+    props.instanceId,
+    props.rootCount,
+    props.replyCount,
+    props.nestedDepth,
+    props.mixedAuthors,
+    props.deletedParent,
+    props.includeRootTotal,
+    props.initialFailure?.target,
+    props.initialFailure?.kind,
+    props.initialFailure?.userMessage,
+    props.holdRequests,
+    generation,
+  ]);
+  return (
+    <FixtureGeneration
+      key={seedKey}
+      {...props}
+      onReset={() => setGeneration((value) => value + 1)}
+    />
+  );
+}
+
+function WorkbenchInstance({
+  instanceId,
+  width,
+  devtoolsPanelPosition,
+  onReset,
+  children,
+}: {
+  instanceId: string;
+  width: WorkbenchArgs["width"];
+  devtoolsPanelPosition?: DevtoolsPanelPosition;
+  onReset(): void;
+  children: ReactNode;
+}) {
+  return (
+    <article className="workbench-instance" data-fixture={instanceId}>
+      <header className="workbench-heading">
+        <h1>Thread Spool</h1>
+        <span>{instanceId === "default" ? "Discussion preview" : "Independent discussion"}</span>
+      </header>
+      <FixtureCommands onReset={onReset} />
+      <div
+        className="workbench-discussion"
+        style={{ maxWidth: width === "fluid" ? undefined : width + "px" }}
+      >
+        {children}
+      </div>
+      <div className="workbench-devtools">
+        <QueryDevtools panelPosition={devtoolsPanelPosition} />
+      </div>
+    </article>
+  );
+}
+
+function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
+  const lease = useRef({ attachments: 0 });
+  // Creation is inert until the first adapter call, so StrictMode's discarded
+  // initializer cannot leave a live controller, timer or subscription behind.
+  const [runtime] = useState(() =>
+    createFixtureRuntime({
+      seed: {
+        rootCount: props.rootCount,
+        replyCount: props.replyCount,
+        nestedDepth: props.nestedDepth,
+        mixedAuthors: props.mixedAuthors,
+        deletedParent: props.deletedParent,
+      },
+      viewer: props.viewer,
+      delayMs: props.delayMs,
+      holdRequests: props.holdRequests,
+      includeRootTotal: props.includeRootTotal,
+      onEvent: props.onEvent,
+    }),
+  );
+
+  const [session, setSession] = useState({ viewer: props.viewer, version: 0 });
+  if (session.viewer !== props.viewer)
+    setSession({ viewer: props.viewer, version: session.version + 1 });
+
+  const failureTarget = props.initialFailure?.target;
+  const failureKind = props.initialFailure?.kind;
+  const failureMessage = props.initialFailure?.userMessage;
+  useLayoutEffect(() => {
+    // Strict Mode cancels initial reads during effect replay. Rearm before
+    // subscriptions restart so the story still exercises a completed failure.
+    if (failureTarget && failureKind)
+      runtime.armFailure({ target: failureTarget, kind: failureKind, userMessage: failureMessage });
+  }, [runtime, failureTarget, failureKind, failureMessage]);
+
+  useLayoutEffect(() => {
+    runtime.configure({ viewer: props.viewer, delayMs: props.delayMs });
+  }, [runtime, props.viewer, props.delayMs]);
+
+  useEffect(() => {
+    const lifetime = lease.current;
+    lifetime.attachments++;
+    return () => {
+      lifetime.attachments--;
+      // Effect replay reattaches synchronously. A real unmount disposes before
+      // timers can complete old operations or deliver events to the observer.
+      queueMicrotask(() => {
+        if (lifetime.attachments === 0) runtime.dispose();
+      });
+    };
+  }, [runtime]);
+
+  const themeClass = props.theme === "night" ? "consumer-night" : "";
+  const rootClass = [themeClass, props.customClasses ? hostClasses.root : ""]
+    .filter(Boolean)
+    .join(" ");
+
+  const {
+    allowAnonymous,
+    commentsPerPage,
+    replyPreviewSize,
+    replyFetchSize,
+    replyRevealIncrement,
+    maxReplyDepth,
+    maxIndentationDepth,
+    maxCommentLength,
+    maxDisplayNameLength,
+    inputMimeType,
+    commentsStaleTimeMs,
+    policyCacheTimeMs,
+  } = props;
+  const config = useMemo(
+    () =>
+      discussionConfig({
+        allowAnonymous,
+        commentsPerPage,
+        replyPreviewSize,
+        replyFetchSize,
+        replyRevealIncrement,
+        maxReplyDepth,
+        maxIndentationDepth,
+        maxCommentLength,
+        maxDisplayNameLength,
+        inputMimeType,
+        commentsStaleTimeMs,
+        policyCacheTimeMs,
+      }),
+    [
+      allowAnonymous,
+      commentsPerPage,
+      replyPreviewSize,
+      replyFetchSize,
+      replyRevealIncrement,
+      maxReplyDepth,
+      maxIndentationDepth,
+      maxCommentLength,
+      maxDisplayNameLength,
+      inputMimeType,
+      commentsStaleTimeMs,
+      policyCacheTimeMs,
+    ],
+  );
+  const classNames = useMemo(
+    () => ({ ...(props.customClasses ? hostClasses : {}), root: rootClass }),
+    [props.customClasses, rootClass],
+  );
+  const components = useMemo(
+    () =>
+      props.crashOnRender
+        ? { Avatar: CrashingAvatar }
+        : props.customAvatar
+          ? { Avatar: HostAvatar }
+          : undefined,
+    [props.crashOnRender, props.customAvatar],
+  );
+
+  return (
+    <ThreadSpoolProvider
+      adapter={runtime.adapter}
+      sessionKey={session.viewer + "-" + session.version}
+      viewer={
+        props.viewer === "alice"
+          ? { displayName: "Alice (Author)", avatarUrl: fixtureAvatar }
+          : null
+      }
+      onSignIn={() => props.onViewerChange("alice")}
+      onSignOut={() => props.onViewerChange("guest")}
+      config={config}
+    >
+      <WorkbenchInstance
+        instanceId={props.instanceId}
+        width={props.width}
+        devtoolsPanelPosition={props.devtoolsPanelPosition}
+        onReset={props.onReset}
+      >
+        <ThreadSpool
+          discussionId={props.instanceId + "-fixture"}
+          discussionAuthorIdentity={{ provider: "github", id: "alice" }}
+          classNames={classNames}
+          components={components}
+        />
+      </WorkbenchInstance>
+    </ThreadSpoolProvider>
+  );
+}

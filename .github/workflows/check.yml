@@ -20,12 +20,14 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @thread-spool/consumer exec playwright install --with-deps chromium
-      - run: pnpm check
+      - run: pnpm check:full
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: consumer-browser-failure
-          path: apps/consumer/test-results/
+          name: browser-failure
+          path: |
+            apps/workbench/test-results/
+            apps/consumer/test-results/
           retention-days: 7
 
   package:
@@ -46,7 +48,7 @@ jobs:
           cd "$RUNNER_TEMP/consumer"
           npm pkg set "dependencies.@icouldbreathe/thread-spool=file:/tmp/thread-spool.tgz"
           npm install --ignore-scripts --no-audit --no-fund
-          pnpm check
+          npm run check
       - uses: actions/setup-node@v4
         with:
           node-version: '22.0.0'

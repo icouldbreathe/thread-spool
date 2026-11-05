@@ -2,13 +2,16 @@
 title: One built-package consumer and independent archive verification
 type: decision
 id: ADR-0009
-status: approved
+status: superseded
 date: "2026-10-24"
 supersedes: null
-superseded_by: null
+superseded_by:
+  - ADR-0015
 ---
 
 # Decision 0009: One built-package consumer and independent archive verification
+
+Superseded by [ADR-0015](0015-workbench-and-verification-consumer.md).
 
 ## Status and scope
 

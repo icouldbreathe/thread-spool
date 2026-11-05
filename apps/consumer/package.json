@@ -3,13 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
-    "typecheck": "tsc -p tsconfig.bundler.json && tsc -p tsconfig.node-next.json && tsc -p tsconfig.tools.json",
-    "test:ssr": "node tests/package-ssr.mjs",
+    "dev": "vite --host 127.0.0.1 --port 5175 --strictPort",
     "build": "vite build",
-    "check": "pnpm typecheck && pnpm test:ssr && pnpm test:adapter && pnpm build",
+    "lint": "eslint \"**/*.{ts,tsx}\" --cache --cache-strategy content --cache-location node_modules/.tmp/eslint-cache",
+    "typecheck": "tsc -p tsconfig.bundler.json && tsc -p tsconfig.node-next.json && tsc -p tsconfig.tools.json",
+    "test": "npm run test:ssr && npm run test:adapter",
+    "test:adapter": "node --test tests/adapter.test.mjs",
     "test:browser": "playwright test",
-    "test:adapter": "node --test tests/adapter.test.mjs"
+    "test:ssr": "node tests/package-ssr.mjs",
+    "check": "npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
     "@icouldbreathe/thread-spool": "workspace:*",
@@ -17,14 +19,12 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.64.1",
     "@types/node": "24.13.4",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.1.1",
     "typescript": "6.0.3",
-    "vite": "8.2.2",
-    "@playwright/test": "1.64.1",
-    "@tanstack/react-query": "5.102.8",
-    "@tanstack/react-query-devtools": "5.102.8"
+    "vite": "8.2.2"
   }
 }

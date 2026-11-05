@@ -1,3 +1,6 @@
+// For more info, see https://github.com/storybookjs/eslint-plugin-storybook#configuration-flat-config-format
+import storybook from "eslint-plugin-storybook";
+
 import js from "@eslint/js";
 import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
@@ -20,8 +23,19 @@ export default defineConfig([
     },
   },
   {
-    // The mounting entry point and compile-only fixtures are not Fast Refresh boundaries.
-    files: ["apps/consumer/src/main.tsx", "apps/consumer/tests/contract.tsx"],
+    files: ["apps/workbench/tests/**/*.mjs"],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
+  {
+    // Stories, preview configuration and compile-only fixtures are not React component exports.
+    files: [
+      "apps/workbench/src/**/*.stories.tsx",
+      "apps/workbench/.storybook/preview.ts",
+      "apps/consumer/tests/contract.tsx",
+    ],
     rules: { "react-refresh/only-export-components": "off" },
   },
   {
@@ -116,4 +130,5 @@ export default defineConfig([
       ],
     },
   },
+  ...storybook.configs["flat/recommended"],
 ]);

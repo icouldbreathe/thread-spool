@@ -7,6 +7,7 @@
     "skipLibCheck": false,
     "noEmit": true,
     "verbatimModuleSyntax": true,
-    "types": []
+    "types": [],
+    "allowImportingTsExtensions": true
   }
 }

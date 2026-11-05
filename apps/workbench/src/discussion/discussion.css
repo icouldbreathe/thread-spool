@@ -1,0 +1,105 @@
+body {
+  margin: 0;
+  background: #fff;
+}
+.workbench-instance {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 1.5rem;
+  color: #172033;
+  font:
+    0.875rem/1.5 system-ui,
+    sans-serif;
+}
+.workbench-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding-right: 3.5rem;
+}
+.workbench-heading h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+.workbench-heading span {
+  color: #536275;
+}
+.workbench-devtools {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  display: flex;
+  align-items: center;
+  /* TanStack pads its mount point to reserve panel space. The workbench keeps
+     the panel as an overlay so that padding cannot move the instance. */
+  padding: 0 !important;
+}
+.workbench-commands {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.625rem;
+  padding: 0 0 1rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid #d7dfe9;
+}
+.workbench-commands button {
+  min-height: 2rem;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid #a5b2c4;
+  border-radius: 0.25rem;
+  background: #fff;
+  color: #172033;
+  font: inherit;
+}
+.workbench-commands button:hover {
+  background: #edf3fa;
+}
+.workbench-commands :focus-visible {
+  outline: 2px solid #2368b8;
+  outline-offset: 3px;
+}
+.workbench-discussion {
+  width: 100%;
+  min-width: 0;
+}
+.consumer-night {
+  --thread-spool-background: #0b1220;
+  --thread-spool-foreground: #e2e8f0;
+  --thread-spool-muted: #172033;
+  --thread-spool-border: #475569;
+  --thread-spool-accent: #93c5fd;
+  --thread-spool-error: #fda4af;
+}
+.consumer-comment-override {
+  border-radius: 1rem;
+}
+.consumer-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #93c5fd;
+  color: #0b1220;
+  font-weight: 700;
+}
+@media (max-width: 480px) {
+  .workbench-instance {
+    padding: 0.75rem;
+  }
+  .workbench-devtools {
+    top: 0.75rem;
+    right: 0.75rem;
+  }
+}
+
+.workbench-comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 34rem), 1fr));
+  align-items: start;
+}

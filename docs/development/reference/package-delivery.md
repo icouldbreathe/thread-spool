@@ -9,14 +9,24 @@ This reference describes package exports, dependencies, build output and verific
 See the [development guide](../../../DEVELOPMENT.md) for setup/commands, [rendering](rendering.md)
 for SSR usage, and [styling](styling.md) for the stylesheet API. The rationale is in
 [ADR-0008](../decisions/0008-package-delivery.md) and
-[ADR-0009](../decisions/0009-consumer-and-archive-verification.md).
+[ADR-0015](../decisions/0015-workbench-and-verification-consumer.md).
 
 ## Key source modules
 
 - [Library manifest](../../../packages/thread-spool/package.json) and [public index](../../../packages/thread-spool/src/index.ts): exports, peer dependencies and stylesheet side effects.
 - [Build config](../../../packages/thread-spool/tsdown.config.ts): JS/CSS syntax targets, externals, ESM, declarations and CSS extraction.
 - [Root commands](../../../package.json), [consumer manifest](../../../apps/consumer/package.json) and [check workflow](../../../.github/workflows/check.yml): workspace/archive verification and runtime matrix.
-- [Consumer bundler config](../../../apps/consumer/tsconfig.bundler.json), [NodeNext config](../../../apps/consumer/tsconfig.node-next.json), [type fixture](../../../apps/consumer/tests/contract.tsx), [NodeNext fixture](../../../apps/consumer/tests/node-next.mts), [SSR test](../../../apps/consumer/tests/package-ssr.mjs), [adapter test](../../../apps/consumer/tests/adapter.test.mjs) and [browser tests](../../../apps/consumer/tests/browser/consumer.spec.ts): public integration surfaces.
+- [Consumer bundler config](../../../apps/consumer/tsconfig.bundler.json), [NodeNext config](../../../apps/consumer/tsconfig.node-next.json), [type fixture](../../../apps/consumer/tests/contract.tsx), [NodeNext fixture](../../../apps/consumer/tests/node-next.mts), [SSR test](../../../apps/consumer/tests/package-ssr.mjs), [adapter test](../../../apps/consumer/tests/adapter.test.mjs) and [browser tests](../../../apps/consumer/tests/browser/discussion.spec.ts): public integration surfaces.
+
+The [workbench](../../../apps/workbench/README.md) uses source-based Storybook for
+component stories and the discussion playground. Its fixture and interaction checks
+belong to development tooling. It is not the public package verification surface.
+
+The [consumer](../../../apps/consumer/README.md) is a minimal Vite application using
+built public exports and CSS, with its own explicit adapter/data. It owns strict
+public type checks, SSR and package browser interactions. The independent archive
+consumer runs the same non-browser checks, including the Vite production build.
+Neither app imports implementation files from the other.
 
 ## Output and exports
 
@@ -50,13 +60,13 @@ and hosts need no React Query peer dependency.
 
 `@floating-ui/react` and `react-error-boundary` are ordinary implementation
 dependencies, also externalized from the ESM bundle. Supabase and Nano Stores
-are absent as mandatory runtime dependencies. The private consumer pins React
-Query and Devtools as development dependencies. Each gallery instance has its
+are absent as mandatory runtime dependencies. The private workbench pins React
+Query and Devtools as development dependencies. Each Storybook discussion instance has its
 own provider and loads Devtools only during development, using its internal
 client through shared TanStack context. This fixture does not promise a public
 Devtools interface or a single TanStack installation in other hosts. Devtools are absent from production
-consumer output and published library source. The consumer uses built public exports;
-there is no separate playground or app that imports private source.
+workbench output and published library source. The consumer uses built public
+exports; only the development workbench resolves private library source.
 
 Zod is an ordinary dependency used by the optional schema entry and externalized
 from its ESM output. The default UI entry does not import the schema implementation
@@ -70,19 +80,24 @@ Supabase, preserving independent archive installation.
 
 ## Verification
 
-`pnpm check` first verifies formatting with `prettier --check`, then covers
-source behaviour and consumer TypeScript lint, strict public declarations under bundler
+`pnpm check:full` first verifies formatting with `prettier --check`, then covers
+source behaviour and app TypeScript lint, strict public declarations under bundler
 and NodeNext resolution (`skipLibCheck: false`), skeleton SSR and hydration, the fixture
 adapter, and production browser interactions, themes and reduced motion.
+It delegates to `check:projects` for sequential project checks after one shared
+library build, then `test:browser` for both app browser suites against those builds.
+App lint commands live in their manifests and use the root ESLint configuration;
+the workspace invokes consumer lint separately from its portable archive checks.
 `pnpm check:package` uses the actual pnpm archive with publint and attw to check
 package metadata, export targets and type resolution. It leaves
 `/tmp/thread-spool.tgz` outside the repository for inspection. Publish only from
-`packages/thread-spool/`; the root and consumer are private.
+`packages/thread-spool/`; the root, apps and examples are private.
 
 The [check workflow](../../../.github/workflows/check.yml) also copies the consumer to a
 fresh directory outside the workspace, replaces its library dependency with that
 archive, installs with npm, and runs the consumer's type, SSR, adapter and build
-checks. The browser suite runs once in the workspace job. Consumer direct
+checks with `npm run check`, using the npm-installed tree without switching package
+managers. The browser suite runs once in the workspace job. Consumer direct
 versions are pinned; the workspace uses frozen pnpm installs. The independent
 npm install resolves transitive dependencies normally and generates its own
 lockfile, providing an additional installation context without custom lockfile
@@ -96,7 +111,7 @@ Delivery is ESM-only. Any `require()` interoperability depends on
 the consumer runtime's `require(esm)` support and applicable export resolution;
 the package makes no promise about it. See the
 [output description](#output-and-exports) and
-[package verification decision](../decisions/0009-consumer-and-archive-verification.md)
+[package verification decision](../decisions/0015-workbench-and-verification-consumer.md)
 for verification ownership.
 
 The tested library SSR minimum is Node 22.0.0, separate from the Node 24.15+

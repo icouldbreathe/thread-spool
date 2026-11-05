@@ -1,7 +1,14 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
+import { consumerUrl } from "./consumer.js";
+
+async function armFailure(instance: Locator, operation: "create" | "getRootComments") {
+  await instance.evaluate((element, operation) => {
+    window.consumerVerification.failNext(element.getAttribute("data-fixture")!, operation);
+  }, operation);
+}
 
 test("reply threads can collapse and expand using the keyboard", async ({ page }) => {
-  await page.goto("/");
+  await page.goto(consumerUrl());
 
   const day = page.locator('[data-fixture="default"]');
   const reply = day.getByText("Reply 1: open and collapsed branches align with avatars.", {
@@ -30,7 +37,7 @@ test("public package supports replies, themes, narrow prose and mutation recover
 }, testInfo) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/");
+  await page.goto(consumerUrl({ width: "320" }, true));
 
   const day = page.locator('[data-fixture="default"]');
   const night = page.locator('[data-fixture="night"]');
@@ -48,7 +55,6 @@ test("public package supports replies, themes, narrow prose and mutation recover
   expect(await background(day)).toMatch(/^#(?:fff|ffffff)$/);
   expect(await background(night)).toBe("#0b1220");
 
-  await page.getByRole("combobox").first().selectOption("320");
   for (const fixture of [day, night]) {
     expect(
       await fixture
@@ -89,11 +95,11 @@ test("public package supports replies, themes, narrow prose and mutation recover
     3,
   );
 
-  await day.getByRole("button", { name: "Reject next mutation", exact: true }).click();
+  await armFailure(day, "create");
   const form = day.getByRole("form", { name: "Comment form", exact: true });
   await form.getByRole("textbox", { name: "Comment text", exact: true }).fill("Recovery comment");
   await form.getByRole("button", { name: "Post", exact: true }).click();
-  await expect(day.getByText(/Fixture rejected this mutation/)).toBeVisible();
+  await expect(day.getByText(/Verification rejected this mutation/)).toBeVisible();
   await expect(form.getByRole("textbox", { name: "Comment text", exact: true })).toHaveValue(
     "Recovery comment",
   );
@@ -109,40 +115,33 @@ test("failed reads recover through retry", async ({ page }) => {
     if (message.type() === "error") diagnostics.push(message.text());
   });
 
-  await page.goto("/");
+  await page.goto(consumerUrl());
 
   const day = page.locator('[data-fixture="default"]');
   await expect(
     day.getByText("Reply 1: open and collapsed branches align with avatars.", { exact: true }),
   ).toBeVisible();
 
-  await day.getByRole("button", { name: "Fail next read", exact: true }).click();
+  await armFailure(day, "getRootComments");
   // Navigate to an uncached root page through the public UI.
   await day.getByRole("button", { name: "2", exact: true }).first().click();
   await expect(
     day.getByText("Something went wrong while loading comments. Please try again."),
   ).toBeVisible();
-  await expect(day.getByText(/Fixture read failed/)).toHaveCount(0);
-  expect(diagnostics.some((message) => message.includes("Fixture read failed"))).toBe(true);
+  await expect(day.getByText(/Verification read failed/)).toHaveCount(0);
+  expect(diagnostics.some((message) => message.includes("Verification read failed"))).toBe(true);
 
   await day.getByRole("button", { name: /Try again|Retry/i }).click();
-  await expect(
-    day.getByText("Fixture comment 4. Test reply, edit, delete and pagination.", { exact: true }),
-  ).toBeVisible();
+  await expect(day.getByText("Verification root 4.", { exact: true })).toBeVisible();
 });
 
 test("loading, empty, viewer controls and reduced motion use the production stylesheet", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-
+  await page.goto(consumerUrl({ delayMs: 1000 }));
   const day = page.locator('[data-fixture="default"]');
-  await expect(day.getByRole("textbox", { name: "Comment text", exact: true })).toBeVisible();
-  await day.getByLabel("Slow requests", { exact: true }).check();
-  await day.getByRole("button", { name: "Reset fixture", exact: true }).click();
   await expect(day.getByText("Loading comments..", { exact: true })).toBeVisible();
-
   const animations = await day
     .locator(".thread-spool-root")
     .evaluate((root) =>
@@ -151,13 +150,13 @@ test("loading, empty, viewer controls and reduced motion use the production styl
       ),
     );
   expect(animations.every((name) => name === "none")).toBe(true);
-
   await expect(day.getByRole("textbox", { name: "Comment text", exact: true })).toBeVisible();
-  await day.getByRole("button", { name: "Use guest viewer", exact: true }).click();
+  await day.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(day.getByRole("textbox", { name: "Name", exact: true })).toBeVisible();
-  await day.getByLabel("Guest posting", { exact: true }).uncheck();
-  await expect(day.getByRole("button", { name: /Sign in/i }).last()).toBeVisible();
-  await day.getByLabel("Empty discussion", { exact: true }).check();
+  await page.goto(consumerUrl({ viewer: "guest", allowAnonymous: false }));
+  await expect(day.getByRole("button", { name: "Sign in", exact: true }).last()).toBeVisible();
+  await page.goto(consumerUrl({ rootCount: 0 }));
+  await expect(day.getByText("No comments yet.", { exact: false })).toBeVisible();
   await expect(day.locator(".thread-spool-comment")).toHaveCount(0);
 });
 
@@ -174,7 +173,7 @@ test("unfinished input is not restored after reload", async ({ page }) => {
     { key: "thread-spool:draft:night-fixture", saved },
   );
 
-  await page.goto("/");
+  await page.goto(consumerUrl({}, true));
 
   const form = page
     .locator('[data-fixture="night"]')
@@ -201,8 +200,7 @@ test("unfinished input is not restored after reload", async ({ page }) => {
 test("bounded previews reveal 3→8→13, expand explicitly and cap deep indentation", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page.getByRole("combobox").first().selectOption("320");
+  await page.goto(consumerUrl({ width: "320" }));
 
   const day = page.locator('[data-fixture="default"]');
   const root = day.locator('li[data-depth="0"]').first();
@@ -241,10 +239,9 @@ test("bounded previews reveal 3→8→13, expand explicitly and cap deep indenta
 test("supports unknown root totals using Previous/Next without numbered last-page controls", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto(consumerUrl({ includeRootTotal: false }));
 
   const day = page.locator('[data-fixture="default"]');
-  await day.getByLabel("Omit root total", { exact: true }).check();
   await expect(day.getByText("Page 1", { exact: true })).toBeVisible();
   await expect(day.getByRole("button", { name: "12", exact: true })).toHaveCount(0);
 
@@ -254,7 +251,7 @@ test("supports unknown root totals using Previous/Next without numbered last-pag
 });
 
 test("thread lines connect through reply controls and unfinished previews", async ({ page }) => {
-  await page.goto("/");
+  await page.goto(consumerUrl());
   const root = page.locator('[data-fixture="default"] li[data-depth="0"]').first();
   const hide = root.getByRole("button", { name: /^(Hide|View) 45 replies$/ });
   const more = root.getByRole("button", { name: "Load more replies", exact: true }).last();
@@ -280,4 +277,23 @@ test("thread lines connect through reply controls and unfinished previews", asyn
   await hide.click();
   await expect(root.getByRole("button", { name: "View 45 replies", exact: true })).toBeVisible();
   await expect(toggleLine.locator("line")).toHaveCount(0);
+});
+
+test("zero preview and structural depth controls leave valid root-only discussions", async ({
+  page,
+}) => {
+  await page.goto(
+    consumerUrl({
+      rootCount: 1,
+      replyCount: 0,
+      nestedDepth: 0,
+      replyPreviewSize: 0,
+      maxReplyDepth: 0,
+      maxIndentationDepth: 0,
+    }),
+  );
+  await expect(page.getByText("Readable", { exact: false }).first()).toBeVisible();
+  await expect(page.locator('li[data-depth="0"]')).toHaveCount(1);
+  await expect(page.locator('li[data-depth="1"]')).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Reply", exact: true })).toHaveCount(0);
 });

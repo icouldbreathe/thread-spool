@@ -5,13 +5,13 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5174",
     "preview": "vite preview --host 127.0.0.1 --port 4174 --strictPort",
+    "build": "vite build",
+    "lint": "eslint src test vite.config.ts playwright.config.ts",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.tools.json",
     "test": "node --test test/*.test.ts",
-    "lint": "eslint src test vite.config.ts playwright.config.ts",
-    "build": "vite build",
-    "check": "pnpm typecheck && pnpm test && pnpm lint && pnpm build",
     "test:live": "playwright test",
-    "test:smoke": "node test/smoke.mjs"
+    "test:smoke": "node test/smoke.mjs",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "dependencies": {
     "@icouldbreathe/thread-spool": "workspace:*",

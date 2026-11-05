@@ -6,9 +6,9 @@ Thank you for contributing to Thread Spool! This guide outlines the development 
 
 For local prerequisites, dependency installation, and verified build, test, and lint commands, see [development guide](DEVELOPMENT.md).
 
-Library source and unit tests live in `packages/thread-spool/`; the private
-development app and public integration tests live in `apps/consumer/`. Each
-project declares its own dependencies. The private `examples/supabase/` app owns
+Library source and unit tests live in `packages/thread-spool/`. The private
+Storybook development app lives in `apps/workbench/`; public integration
+verification lives in `apps/consumer/`. Each project declares its own dependencies. The private `examples/supabase/` app owns
 the concrete backend integration. Publish only from `packages/thread-spool/`.
 
 ## Contribution Workflow
@@ -51,7 +51,7 @@ structure explicitly. Verify the submitted content regardless of creation method
 ## Coding Standards
 
 - **Type Safety**: Preserve strict TypeScript safety. Avoid `any` and unchecked type assertions at package, adapter, or transport boundaries.
-- **Formatting**: Prettier owns whitespace, line breaking and quoting for authored code, tests, styles and configuration (`.prettierrc.json`, `.prettierignore`). Run `pnpm format` before committing; `pnpm format:check` runs first in `pnpm check`. Do not hand-align code or reformat unrelated files.
+- **Formatting**: Prettier owns whitespace, line breaking and quoting for authored code, tests, styles and configuration (`.prettierrc.json`, `.prettierignore`). Format changed files before committing with `pnpm exec prettier --write <files>`; `pnpm format` formats the whole repository. Cached `pnpm format:check` runs first in `pnpm check`. Do not hand-align code or reformat unrelated files.
 - **Clean Changes**: Never commit secrets, tokens, local environment files (`.env`), production data, or generated build directories.
 - **Pre-release, no downstream consumers**: Thread Spool is being extracted from a single host application and has not been published to any registry. There are no external consumers of its public API. Breaking changes to exported types, hooks, and adapter contracts do not require compatibility shims or migration guides — clean breaks are preferred.
 - **Approved APIs**: Do not introduce compatibility shims for unapproved public APIs. Make intentional breaking changes only when permitted by an approved decision or agreed work scope consistent with the contracts.
