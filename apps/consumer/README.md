@@ -81,6 +81,7 @@ bundle breaks strict declaration checking (see the related
 
 Default data contains 24 roots, 45 oldest-first replies beneath the first root,
 a five-node nested branch, timestamp ties, semantic prose and a deleted parent.
+The deleted-parent sample uses the third root and requires at least one reply.
 Zero and small datasets remain valid. Root previews never initiate nested reads.
 Continuation tokens are scoped offset positions; writes can shift offsets.
 Short/empty reply slices are explicit fixture controls, not library interfaces.

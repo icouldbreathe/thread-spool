@@ -281,3 +281,31 @@ test("observer failures cannot change operation outcomes", async (t) => {
     ["success", "error"],
   );
 });
+
+test("deleted-parent samples only tombstone the third root when it exists", async (t) => {
+  for (const rootCount of [0, 1, 2, 3]) {
+    const { adapter } = fixture(t, { seed: { rootCount, replyCount: 1, nestedDepth: 3 } });
+    const page = await adapter.getRootComments({ ...list, limit: 24 });
+    assert.deepEqual(
+      page.items.map((node) => node.kind),
+      rootCount === 3 ? ["comment", "comment", "tombstone"] : Array(rootCount).fill("comment"),
+    );
+    if (rootCount === 0) continue;
+    const direct = await adapter.getReplies(replies);
+    assert.equal(direct.items[0].kind, "comment", `${rootCount} roots: direct reply stays intact`);
+    let parentId = "fixture-reply-1";
+    for (let depth = 1; depth <= 3; depth++) {
+      const nested = await adapter.getReplies({ ...replies, parentId });
+      assert.equal(
+        nested.items[0].kind,
+        "comment",
+        `${rootCount} roots: nested reply ${depth} stays intact`,
+      );
+      parentId = id(nested.items[0]);
+    }
+    if (rootCount === 3) {
+      const orphan = await adapter.getReplies({ ...replies, parentId: "fixture-root-3" });
+      assert.equal(id(orphan.items[0]), "fixture-orphan-1");
+    }
+  }
+});

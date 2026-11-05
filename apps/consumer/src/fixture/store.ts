@@ -29,7 +29,7 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
     if (!items) {
       items = buildComments(discussionId, seed, createdAt);
       discussions.set(discussionId, items);
-      const deletedParent = items[2];
+      const deletedParent = items.filter((item) => item.parentId === null)[2];
       if (
         seed.deletedParent &&
         deletedParent &&
