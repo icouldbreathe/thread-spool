@@ -22,7 +22,7 @@ for overlay appearance, layout and reduced motion. Related decisions are
 - [Reset hook](../../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts): explicit query-family refetch.
 - [Submit hook](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts): create submissions and query invalidation.
 - [Input hook](../../../packages/thread-spool/src/react/client/hooks/useCommentInput.ts) and [main form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx): local input, validation and form feedback.
-- [Reply list](../../../packages/thread-spool/src/react/ui/comments/thread/CommentReplies.tsx) and [browser checks](../../../apps/workbench/tests/browser/consumer.spec.ts): incremental replies and interactions.
+- [Reply list](../../../packages/thread-spool/src/react/ui/comments/thread/CommentReplies.tsx) and [browser checks](../../../apps/workbench/tests/browser/discussion.spec.ts): incremental replies and interactions.
 
 ## SSR safety
 

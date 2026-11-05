@@ -70,8 +70,10 @@ canonical collections/writes in [store.ts](src/fixture/store.ts), and latency,
 cancellation, failure matching and observation in [requests.ts](src/fixture/requests.ts).
 These modules have no React or Storybook dependency.
 
-The [React harness](src/workbench/DiscussionHarness.tsx) coordinates runtime and
-provider replacement. [Typed stories](src/workbench/Discussion.stories.tsx) use
+The [React harness](src/discussion/DiscussionHarness.tsx) coordinates runtime and
+provider replacement. [Fixture commands](src/discussion/FixtureCommands.tsx) own
+the failure selectors, reset action and request-state subscription.
+[Typed stories](src/discussion/Discussion.stories.tsx) use
 Storybook's supported CSF 3 format, grouped args, a small `useArgs` bridge and
 named Actions spies. Storybook is pinned to 10.5.0 because the 10.6 declaration
 bundle breaks strict declaration checking (see the related

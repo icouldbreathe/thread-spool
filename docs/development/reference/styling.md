@@ -18,7 +18,7 @@ Use the [styling guide](../guides/styling-guide.md) to author internal CSS and
 - [Default avatar](../../../packages/thread-spool/src/react/ui/comments/card/DefaultAvatar.tsx), [content](../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx), [main form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx) and [sign-in prompt](../../../packages/thread-spool/src/react/ui/forms/DefaultSignInPrompt.tsx): replacement ownership.
 - [Prose CSS](../../../packages/thread-spool/src/react/ui/comments/card/prose.module.css), [discussion CSS](../../../packages/thread-spool/src/react/ui/discussion/discussion.module.css), [primitives CSS](../../../packages/thread-spool/src/react/ui/primitives/primitives.module.css), [loading CSS](../../../packages/thread-spool/src/react/ui/comments/comments.module.css), [control motion](../../../packages/thread-spool/src/react/ui/styles/motion.css), [motion utilities](../../../packages/thread-spool/src/react/ui/utils/motion.ts) and [navigation](../../../packages/thread-spool/src/react/ui/navigation/CommentNav.tsx): layout/motion.
 - [Styling contract checks](../../../packages/thread-spool/test/styling-contract.test.tsx): class forwarding and replacement-component props in both provider modes.
-- [Browser checks](../../../apps/workbench/tests/browser/consumer.spec.ts): root theme variables, responsive layout and reduced motion using built exports.
+- [Browser checks](../../../apps/workbench/tests/browser/discussion.spec.ts): root theme variables, responsive layout and reduced motion using built exports.
 
 ## Stylesheet and cascade
 
