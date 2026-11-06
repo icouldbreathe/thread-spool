@@ -224,14 +224,15 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
   return (
     <ThreadSpoolProvider
       adapter={runtime.adapter}
-      sessionKey={session.viewer + "-" + session.version}
-      viewer={
-        props.viewer === "alice"
-          ? { displayName: "Alice (Author)", avatarUrl: fixtureAvatar }
-          : null
-      }
-      onSignIn={() => props.onViewerChange("alice")}
-      onSignOut={() => props.onViewerChange("guest")}
+      session={{
+        sessionKey: session.viewer + "-" + session.version,
+        viewer:
+          props.viewer === "alice"
+            ? { displayName: "Alice (Author)", avatarUrl: fixtureAvatar }
+            : null,
+        onSignIn: () => props.onViewerChange("alice"),
+        onSignOut: () => props.onViewerChange("guest"),
+      }}
       config={config}
     >
       <WorkbenchInstance
@@ -242,7 +243,7 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
       >
         <ThreadSpool
           discussionId={props.instanceId + "-fixture"}
-          discussionAuthorIdentity={{ provider: "github", id: "alice" }}
+          discussionOwner={{ provider: "github", id: "alice" }}
           classNames={classNames}
           components={components}
         />

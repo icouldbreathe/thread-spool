@@ -15,7 +15,7 @@ const frameStyle: PrivateStyle = {
 
 /**
  * Component styles are scoped under the library's public root class. The root
- * also receives the private layout and motion variables from DiscussionView.
+ * also receives the private layout and motion variables from Discussion.
  */
 export const withThreadSpoolRoot: Decorator = (Story) => (
   <div className="thread-spool-root" style={frameStyle}>

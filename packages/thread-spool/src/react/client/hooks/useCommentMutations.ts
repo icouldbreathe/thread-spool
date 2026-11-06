@@ -1,4 +1,4 @@
-import { useDiscussionId } from "../context/CommentActionContext";
+import { useDiscussionId } from "../context/DiscussionContext";
 import { useMutation } from "@tanstack/react-query";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
 import { invalidateDiscussionComments } from "../queries";
@@ -12,7 +12,6 @@ interface CommentMutationCallbacks {
 
 export interface UseCommentMutationsOptions extends CommentMutationCallbacks {
   commentId: string;
-
   parentId?: string;
 }
 

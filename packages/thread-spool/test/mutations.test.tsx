@@ -1,4 +1,4 @@
-import { CommentActionProvider } from "@/react/client/context/CommentActionContext";
+import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
 import { threadSpoolKeys } from "@/react/client/queries";
 import { rootResult } from "./fixtures/comments";
 import { onlineManager, QueryClient, useQuery } from "@tanstack/react-query";
@@ -12,13 +12,9 @@ import type { CommentCreateDraft, RootCommentPage, ThreadSpoolAdapter } from "@/
 import { rootComment } from "./fixtures/comments";
 import { deferred } from "./helpers/lifecycle";
 
-function actionValue(discussionId: string) {
+function discussionValue(discussionId: string) {
   return {
     discussionId,
-    onNewComment: () => {},
-    activeAction: null,
-    setActiveAction: () => {},
-    highlightedCommentId: null,
   };
 }
 
@@ -52,13 +48,11 @@ function createWrapper(adapter: ThreadSpoolAdapter, initialDiscussionId = "post-
       return (
         <CacheTestProvider
           adapter={adapter}
-          sessionKey={null}
+          session={{ sessionKey: null, viewer: null }}
           config={{ allowAnonymous: true }}
           queryClient={queryClient}
         >
-          <CommentActionProvider value={actionValue(discussionId)}>
-            {children}
-          </CommentActionProvider>
+          <DiscussionProvider value={discussionValue(discussionId)}>{children}</DiscussionProvider>
         </CacheTestProvider>
       );
     },
@@ -510,9 +504,9 @@ describe.each(["root", "reply", "edit", "delete"])("original mutation ownership:
           key={replaced ? "new" : "old"}
           adapter={replaced ? replacement : original}
           queryClient={replaced ? newClient : oldClient}
-          sessionKey={null}
+          session={{ sessionKey: null, viewer: null }}
         >
-          <CommentActionProvider value={actionValue("A")}>{children}</CommentActionProvider>
+          <DiscussionProvider value={discussionValue("A")}>{children}</DiscussionProvider>
         </CacheTestProvider>
       );
       const { result, rerender, unmount } = renderHook(

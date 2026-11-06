@@ -16,7 +16,7 @@ it("reports each failed shared policy request once across observers, including a
     () => ({ first: useViewerCommentPolicy(), second: useViewerCommentPolicy() }),
     {
       wrapper: ({ children }) => (
-        <ThreadSpoolProvider adapter={adapter} sessionKey={null}>
+        <ThreadSpoolProvider adapter={adapter} session={{ sessionKey: null, viewer: null }}>
           {children}
         </ThreadSpoolProvider>
       ),
@@ -50,7 +50,7 @@ it("does not report a cached policy failure again when another observer mounts",
   );
   let additional = false;
   const wrapper = ({ children }: { children: React.ReactNode }) => (
-    <ThreadSpoolProvider adapter={adapter} sessionKey={null}>
+    <ThreadSpoolProvider adapter={adapter} session={{ sessionKey: null, viewer: null }}>
       {children}
       <ThreadSpool discussionId="original" />
       {additional && <ThreadSpool discussionId="additional" />}
@@ -86,7 +86,7 @@ it("reports only the terminal policy failure after the internal client's bounded
   const adapter = lifecycleAdapter({ getViewerCommentPolicy: vi.fn().mockRejectedValue(failure) });
   const { result } = renderHook(() => useViewerCommentPolicy(), {
     wrapper: ({ children }) => (
-      <ThreadSpoolProvider adapter={adapter} sessionKey={null}>
+      <ThreadSpoolProvider adapter={adapter} session={{ sessionKey: null, viewer: null }}>
         {children}
       </ThreadSpoolProvider>
     ),
@@ -113,7 +113,7 @@ it("keeps requested policy cancellation quiet", async () => {
     () => ({ policy: useViewerCommentPolicy(), client: useQueryClient() }),
     {
       wrapper: ({ children }) => (
-        <ThreadSpoolProvider adapter={adapter} sessionKey={null}>
+        <ThreadSpoolProvider adapter={adapter} session={{ sessionKey: null, viewer: null }}>
           {children}
         </ThreadSpoolProvider>
       ),
@@ -135,7 +135,7 @@ it("retains original diagnostics for an independent policy AbortError", async ()
   const adapter = lifecycleAdapter({ getViewerCommentPolicy: vi.fn().mockRejectedValue(failure) });
   const { result } = renderHook(() => useViewerCommentPolicy(), {
     wrapper: ({ children }) => (
-      <ThreadSpoolProvider adapter={adapter} sessionKey={null}>
+      <ThreadSpoolProvider adapter={adapter} session={{ sessionKey: null, viewer: null }}>
         {children}
       </ThreadSpoolProvider>
     ),
@@ -165,8 +165,16 @@ it("reports once per independent provider with multiple cards and keeps missing 
   });
   render(
     <>
-      <ThreadSpool adapter={first} discussionId="same" sessionKey="same" />
-      <ThreadSpool adapter={second} discussionId="same" sessionKey="same" />
+      <ThreadSpool
+        adapter={first}
+        discussionId="same"
+        session={{ sessionKey: "same", viewer: null }}
+      />
+      <ThreadSpool
+        adapter={second}
+        discussionId="same"
+        session={{ sessionKey: "same", viewer: null }}
+      />
     </>,
   );
   await waitFor(() => expect(screen.getAllByText("Root comment")).toHaveLength(4));

@@ -59,11 +59,15 @@ export const adapter: ThreadSpoolAdapter = {
 export const props: ThreadSpoolProps = {
   adapter,
   discussionId: "packed",
-  sessionKey: null,
+  session: { sessionKey: null, viewer: null },
   config: { allowAnonymous: true, commentsStaleTimeMs: 60_000 },
 };
 
-export const provider: ThreadSpoolProviderProps = { ...props, adapter, sessionKey: null };
+export const provider: ThreadSpoolProviderProps = {
+  adapter,
+  session: props.session,
+  config: props.config,
+};
 
 export const session: ThreadSpoolSession = { sessionKey: null, viewer: null };
 

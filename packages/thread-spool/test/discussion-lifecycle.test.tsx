@@ -12,11 +12,14 @@ afterEach(() => vi.useRealTimers());
 
 function setup(mode: (typeof modes)[number], replies = 0) {
   const adapter = lifecycleAdapter({}, replies);
-  const view = (id: string, extra: Partial<ThreadSpoolProps> = {}) =>
+  const view = (
+    id: string,
+    extra: Partial<Pick<ThreadSpoolProps, "classNames" | "components" | "discussionOwner">> = {},
+  ) =>
     mode === "self-contained" ? (
       <ThreadSpool adapter={adapter} discussionId={id} {...extra} />
     ) : (
-      <ThreadSpoolProvider adapter={adapter} sessionKey={null}>
+      <ThreadSpoolProvider adapter={adapter} session={{ sessionKey: null, viewer: null }}>
         <ThreadSpool discussionId={id} {...extra} />
       </ThreadSpoolProvider>
     );
@@ -119,7 +122,7 @@ it("preserves local input on session and presentation rerenders", async () => {
     <ThreadSpool
       adapter={adapter}
       discussionId="A"
-      sessionKey={changed ? "new-session" : null}
+      session={{ sessionKey: changed ? "new-session" : null, viewer: null }}
       classNames={changed ? { root: "updated" } : {}}
     />
   );
@@ -136,7 +139,7 @@ it("preserves local input on session and presentation rerenders", async () => {
 it("starts fresh on a same-ID host remount while retaining provider data", async () => {
   const adapter = lifecycleAdapter();
   const view = (key: string) => (
-    <ThreadSpoolProvider adapter={adapter} sessionKey={null}>
+    <ThreadSpoolProvider adapter={adapter} session={{ sessionKey: null, viewer: null }}>
       <ThreadSpool key={key} discussionId="A" />
     </ThreadSpoolProvider>
   );
@@ -187,7 +190,7 @@ it("retains a shared pending root read when its originating section leaves", asy
     }),
   });
   const view = (id: string, keep = true) => (
-    <ThreadSpoolProvider adapter={adapter} sessionKey={null}>
+    <ThreadSpoolProvider adapter={adapter} session={{ sessionKey: null, viewer: null }}>
       <ThreadSpool key="moving" discussionId={id} />
       {keep && <ThreadSpool key="staying" discussionId="A" />}
     </ThreadSpoolProvider>

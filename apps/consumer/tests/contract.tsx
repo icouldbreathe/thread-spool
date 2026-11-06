@@ -5,6 +5,10 @@ import {
 } from "@icouldbreathe/thread-spool";
 import type {
   CommentNode,
+  DiscussionOwner,
+  ThreadSpoolSession,
+  ThreadSpoolProviderProps,
+  ThreadSpoolAdapter,
   AvatarProps,
   CommentContentProps,
   SignInPromptProps,
@@ -44,6 +48,13 @@ export const components: ThreadSpoolComponents = { Avatar, CommentContent, SignI
 export const customization: Pick<ThreadSpoolProps, "classNames" | "components"> = {
   classNames,
   components,
+};
+
+const discussionOwner: DiscussionOwner = { provider: "github", id: "article-author" };
+
+export const discussionIdentity: Pick<ThreadSpoolProps, "discussionId" | "discussionOwner"> = {
+  discussionId: "article-comments",
+  discussionOwner,
 };
 
 const failureCode: ThreadSpoolErrorCode = "invalid-input";
@@ -158,3 +169,39 @@ export function inspectReadonlyModelCollections(
   // @ts-expect-error Reply elements retain the inferred node shape in declarations.
   void slice.items[0].missingField;
 }
+
+export const anonymousSession: ThreadSpoolSession = { sessionKey: null, viewer: null };
+
+export function selfContainedSession(adapter: ThreadSpoolAdapter): ThreadSpoolProps {
+  return { discussionId: "session-contract", adapter, session: anonymousSession };
+}
+
+export function anonymousProvider(adapter: ThreadSpoolAdapter): ThreadSpoolProviderProps {
+  return { adapter };
+}
+
+export const surroundingDiscussion: ThreadSpoolProps = { discussionId: "session-contract" };
+
+// @ts-expect-error A section using surrounding providers cannot supply session integration.
+export const misplacedSession: ThreadSpoolProps = {
+  discussionId: "invalid",
+  session: anonymousSession,
+};
+
+// @ts-expect-error Configuration without an adapter belongs to a surrounding provider.
+export const misplacedConfig: ThreadSpoolProps = {
+  discussionId: "invalid",
+  config: { allowAnonymous: true },
+};
+
+// @ts-expect-error A supplied session must explicitly identify the viewer or anonymous visitor.
+export const incompleteSession: ThreadSpoolSession = { sessionKey: null };
+
+// @ts-expect-error A supplied session must include its policy-cache scope.
+export const unscopedSession: ThreadSpoolSession = { viewer: null };
+
+type FlatSessionFields = "sessionKey" | "viewer" | "onSignIn" | "onSignOut";
+type AssertNever<Value extends never> = Value;
+export type RemovedFlatSessionProps = AssertNever<
+  Extract<keyof ThreadSpoolProviderProps, FlatSessionFields>
+>;

@@ -1,7 +1,7 @@
 import styles from "./feedback.module.css";
 import { memo, useState, useEffect, useId } from "react";
-import SlideExpand from "../primitives/SlideExpand";
-import Throbber from "../primitives/Throbber";
+import Collapsible from "../primitives/Collapsible";
+import LoadingIndicator from "../primitives/LoadingIndicator";
 import { UI_MOTION } from "../utils/motion";
 
 export const StatusMessage = memo(function StatusMessage({
@@ -34,7 +34,7 @@ export const StatusMessage = memo(function StatusMessage({
   }, [errorMsg, successMsg, loading, loadingText]);
   return (
     <div id={id ?? generatedId}>
-      <SlideExpand
+      <Collapsible
         isOpen={!!((errorMsg || successMsg || loading) && displayedMessage)}
         unmountOnExit
       >
@@ -44,11 +44,11 @@ export const StatusMessage = memo(function StatusMessage({
             data-status={displayedMessage.type}
             role={displayedMessage.type === "error" ? "alert" : "status"}
           >
-            {displayedMessage.type === "loading" && <Throbber />}
+            {displayedMessage.type === "loading" && <LoadingIndicator />}
             {displayedMessage.text}
           </p>
         )}
-      </SlideExpand>
+      </Collapsible>
     </div>
   );
 });

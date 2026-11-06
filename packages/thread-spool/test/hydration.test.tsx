@@ -32,7 +32,7 @@ it.each(["self-contained", "surrounding"])(
     const props = {
       adapter,
       discussionId: "hydration",
-      sessionKey: null,
+      session: { sessionKey: null, viewer: null },
       config: { allowAnonymous: true },
     };
     const element =

@@ -64,7 +64,11 @@ describe.each(kinds)("deferred %s ownership", (kind) => {
       const { adapter, pending } = pendingBackend();
 
       const view = (id: string, key = "original") => (
-        <ThreadSpoolProvider adapter={adapter} sessionKey={null} config={{ allowAnonymous: true }}>
+        <ThreadSpoolProvider
+          adapter={adapter}
+          session={{ sessionKey: null, viewer: null }}
+          config={{ allowAnonymous: true }}
+        >
           <ThreadSpool key={key} discussionId={id} />
           <ThreadSpool key="observer" discussionId="A" />
         </ThreadSpoolProvider>
@@ -149,7 +153,11 @@ it.each(["root", "reply", "edit"] as const)(
   async (kind) => {
     const { adapter, pending } = pendingBackend();
     const view = (mode: "visible" | "hidden") => (
-      <ThreadSpoolProvider adapter={adapter} sessionKey={null} config={{ allowAnonymous: true }}>
+      <ThreadSpoolProvider
+        adapter={adapter}
+        session={{ sessionKey: null, viewer: null }}
+        config={{ allowAnonymous: true }}
+      >
         <Activity mode={mode}>
           <ThreadSpool discussionId="A" />
         </Activity>
@@ -190,7 +198,11 @@ it.each(["root", "reply", "edit"] as const)(
     const report = vi.spyOn(console, "error").mockImplementation(() => {});
     const { adapter, pending } = pendingBackend();
     const view = (mode: "visible" | "hidden") => (
-      <ThreadSpoolProvider adapter={adapter} sessionKey={null} config={{ allowAnonymous: true }}>
+      <ThreadSpoolProvider
+        adapter={adapter}
+        session={{ sessionKey: null, viewer: null }}
+        config={{ allowAnonymous: true }}
+      >
         <Activity mode={mode}>
           <ThreadSpool discussionId="A" />
         </Activity>
@@ -234,7 +246,11 @@ it("keeps UI effects obsolete when replacement happens during invalidation", asy
       refreshing && input.discussionId === "A" ? refresh.promise : originalList(input),
     );
   const view = (id: string) => (
-    <ThreadSpoolProvider adapter={adapter} sessionKey={null} config={{ allowAnonymous: true }}>
+    <ThreadSpoolProvider
+      adapter={adapter}
+      session={{ sessionKey: null, viewer: null }}
+      config={{ allowAnonymous: true }}
+    >
       <ThreadSpool key="moving" discussionId={id} />
       <ThreadSpool key="observer" discussionId="A" />
     </ThreadSpoolProvider>
@@ -271,7 +287,7 @@ it("preserves provider-remount isolation for a completed write", async () => {
     <ThreadSpoolProvider
       key={key}
       adapter={adapter}
-      sessionKey={null}
+      session={{ sessionKey: null, viewer: null }}
       config={{ allowAnonymous: true }}
     >
       <ThreadSpool discussionId="A" />

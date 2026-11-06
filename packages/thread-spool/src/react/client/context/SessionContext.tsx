@@ -1,25 +1,16 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, type ReactNode } from "react";
-import type { ThreadSpoolViewer } from "@/core/session";
+import type { ThreadSpoolSession } from "@/core/session";
 
-export interface ThreadSpoolSession {
-  /** Changes whenever the host session changes (sign-in, sign-out, refresh). */
-  sessionKey: string | null;
-  /** The signed-in viewer, or null for an anonymous visitor. */
-  viewer: ThreadSpoolViewer | null;
-  /** Invoked when the visitor requests to sign in. The host owns the auth flow. */
-  onSignIn?: () => void | Promise<void>;
-  /** Invoked when the visitor requests to sign out. The host owns the auth flow. */
-  onSignOut?: () => void | Promise<void>;
-}
+const anonymousSession: ThreadSpoolSession = { sessionKey: null, viewer: null };
 
 const SessionContext = createContext<ThreadSpoolSession | null>(null);
 
 export function SessionProvider({
-  session,
+  session = anonymousSession,
   children,
 }: {
-  session: ThreadSpoolSession;
+  session?: ThreadSpoolSession;
   children: ReactNode;
 }) {
   return <SessionContext.Provider value={session}>{children}</SessionContext.Provider>;

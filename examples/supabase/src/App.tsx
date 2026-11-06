@@ -110,10 +110,12 @@ export default function App() {
       {error && <p role="alert">{error}</p>}
       <ThreadSpoolProvider
         adapter={adapter}
-        sessionKey={auth.session ? `${auth.session.user.id}:${auth.generation}` : null}
-        viewer={viewer}
-        onSignIn={() => emailRef.current?.focus()}
-        onSignOut={logout}
+        session={{
+          sessionKey: auth.session ? `${auth.session.user.id}:${auth.generation}` : null,
+          viewer,
+          onSignIn: () => emailRef.current?.focus(),
+          onSignOut: logout,
+        }}
         config={{ allowAnonymous: false }}
       >
         <ThreadSpool discussionId="supabase-demo" />

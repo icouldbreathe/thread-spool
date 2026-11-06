@@ -3,8 +3,8 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { CacheTestProvider } from "./helpers/cache";
-import { ThreadSpoolProvider } from "@/react/client/context/ThreadSpoolContext";
-import { CommentActionProvider } from "@/react/client/context/CommentActionContext";
+import { ThreadSpoolProvider } from "@/react/ThreadSpoolProvider";
+import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
 import { useViewerCommentPolicy } from "@/react/client/hooks/useViewerCommentPolicy";
 import { useRootComments } from "@/react/client/hooks/useRootComments";
 import { useReplies } from "@/react/client/hooks/useReplies";
@@ -14,12 +14,8 @@ import { ThreadSpoolError, type ThreadSpoolErrorCode } from "@/core/errors";
 import { commentNode, rootResult, rootComment, replyOne } from "./fixtures/comments";
 import { lifecycleAdapter } from "./helpers/lifecycle";
 
-const action = {
+const discussion = {
   discussionId: "post-1",
-  onNewComment: () => {},
-  activeAction: null,
-  setActiveAction: () => {},
-  highlightedCommentId: null,
 };
 
 function wrapper(
@@ -28,8 +24,13 @@ function wrapper(
   config?: ThreadSpoolConfig,
 ) {
   return ({ children }: { children: ReactNode }) => (
-    <CacheTestProvider adapter={adapter} sessionKey={null} queryClient={client} config={config}>
-      <CommentActionProvider value={action}>{children}</CommentActionProvider>
+    <CacheTestProvider
+      adapter={adapter}
+      session={{ sessionKey: null, viewer: null }}
+      queryClient={client}
+      config={config}
+    >
+      <DiscussionProvider value={discussion}>{children}</DiscussionProvider>
     </CacheTestProvider>
   );
 }
@@ -84,7 +85,11 @@ it("selects session policy separately and reuses a fresh anonymous entry", async
   let sessionKey: string | null = null;
   const client = new QueryClient();
   const Wrapper = ({ children }: { children: ReactNode }) => (
-    <CacheTestProvider adapter={adapter} sessionKey={sessionKey} queryClient={client}>
+    <CacheTestProvider
+      adapter={adapter}
+      session={{ sessionKey, viewer: null }}
+      queryClient={client}
+    >
       {children}
     </CacheTestProvider>
   );
@@ -118,8 +123,8 @@ describe("read failures", () => {
       const adapter = lifecycleAdapter({ getRootComments: vi.fn().mockRejectedValue(failure) });
       const { result } = renderHook(() => useRootComments("newest", 1), {
         wrapper: ({ children }) => (
-          <ThreadSpoolProvider adapter={adapter} sessionKey={null}>
-            <CommentActionProvider value={action}>{children}</CommentActionProvider>
+          <ThreadSpoolProvider adapter={adapter} session={{ sessionKey: null, viewer: null }}>
+            <DiscussionProvider value={discussion}>{children}</DiscussionProvider>
           </ThreadSpoolProvider>
         ),
       });
@@ -189,7 +194,7 @@ describe("read failures", () => {
     });
     const { result } = renderHook(() => useViewerCommentPolicy(), {
       wrapper: ({ children }) => (
-        <ThreadSpoolProvider adapter={adapter} sessionKey={null}>
+        <ThreadSpoolProvider adapter={adapter} session={{ sessionKey: null, viewer: null }}>
           {children}
         </ThreadSpoolProvider>
       ),

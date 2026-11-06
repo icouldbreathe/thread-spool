@@ -1,9 +1,6 @@
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { ThreadSpool as Discussion, type ThreadSpoolProps } from "@/index";
-import {
-  ThreadSpoolProvider,
-  type ThreadSpoolProviderProps,
-} from "@/react/client/context/ThreadSpoolContext";
+import { ThreadSpoolProvider, type ThreadSpoolProviderProps } from "@/react/ThreadSpoolProvider";
 
 // Private source tests can exercise seeded caches and cancellation without
 // putting cache injection back into the host interface. The nested provider
@@ -23,10 +20,7 @@ export function CacheTestProvider({
 export function CachedDiscussion({
   queryClient,
   adapter,
-  sessionKey = null,
-  viewer,
-  onSignIn,
-  onSignOut,
+  session,
   config,
   ...props
 }: ThreadSpoolProps & { queryClient: QueryClient }) {
@@ -34,10 +28,7 @@ export function CachedDiscussion({
   return (
     <CacheTestProvider
       adapter={adapter}
-      sessionKey={sessionKey}
-      viewer={viewer}
-      onSignIn={onSignIn}
-      onSignOut={onSignOut}
+      session={session}
       config={config}
       queryClient={queryClient}
     >

@@ -13,14 +13,15 @@ import { CacheTestProvider } from "./helpers/cache";
 import { ThreadSpool, ThreadSpoolProvider } from "@/index";
 import type { RootCommentPage, ThreadSpoolAdapter, ViewerCommentPolicy } from "@/core/types";
 import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
-import CommentForm from "@/react/ui/forms/CommentForm";
-import CommentList from "@/react/ui/comments/CommentList";
+import { Composer } from "@/react/ui/forms/Composer";
+import CommentFeed from "@/react/ui/comments/CommentFeed";
 import CommentCard from "@/react/ui/comments/card/CommentCard";
-import CommentReplies from "@/react/ui/comments/thread/CommentReplies";
+import Replies from "@/react/ui/comments/thread/Replies";
+import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
 import {
-  CommentActionProvider,
-  type CommentActionContextProps,
-} from "@/react/client/context/CommentActionContext";
+  DiscussionInteractionProvider,
+  type DiscussionInteractionContextValue,
+} from "@/react/ui/discussion/DiscussionInteractionContext";
 import { threadSpoolKeys } from "@/react/client/queries";
 import { commentNode } from "./fixtures/comments";
 import { rootComment, replyOne, replyTwo } from "./fixtures/comments";
@@ -83,12 +84,13 @@ function createUnreachableAdapter(): ThreadSpoolAdapter {
   };
 }
 
-function createCommentActionValue(): CommentActionContextProps {
+function createDiscussionInteractionValue(): DiscussionInteractionContextValue {
   return {
-    discussionId: DISCUSSION_ID,
-    onNewComment: () => {},
-    activeAction: null,
-    setActiveAction: () => {},
+    onCommentCreated: () => {},
+    activeInlineForm: null,
+    openReply: () => {},
+    openEdit: () => {},
+    closeInlineForm: () => {},
     highlightedCommentId: null,
   };
 }
@@ -97,10 +99,14 @@ function renderSubtree(ui: ReactNode, queryClient?: QueryClient): string {
   return renderToString(
     <CacheTestProvider
       adapter={createUnreachableAdapter()}
-      sessionKey={SESSION_KEY}
+      session={{ sessionKey: SESSION_KEY, viewer: null }}
       queryClient={queryClient ?? new QueryClient()}
     >
-      <CommentActionProvider value={createCommentActionValue()}>{ui}</CommentActionProvider>
+      <DiscussionProvider value={{ discussionId: DISCUSSION_ID }}>
+        <DiscussionInteractionProvider value={createDiscussionInteractionValue()}>
+          {ui}
+        </DiscussionInteractionProvider>
+      </DiscussionProvider>
     </CacheTestProvider>,
   );
 }
@@ -120,7 +126,11 @@ describe("SSR (node environment)", () => {
         const adapter = createUnreachableAdapter();
         const hostClient = new QueryClient();
         seedThreadSpoolCache(hostClient);
-        const props = { adapter, sessionKey: SESSION_KEY, discussionId: DISCUSSION_ID };
+        const props = {
+          adapter,
+          session: { sessionKey: SESSION_KEY, viewer: null },
+          discussionId: DISCUSSION_ID,
+        };
 
         const html = renderToString(
           <QueryClientProvider client={hostClient}>
@@ -144,7 +154,7 @@ describe("SSR (node environment)", () => {
 
   describe("subtrees", () => {
     it("renders the comment form for an anonymous viewer", () => {
-      const html = renderSubtree(<CommentForm />);
+      const html = renderSubtree(<Composer />);
 
       expect(html).toContain('aria-label="Comment form"');
       expect(html).toContain('placeholder="Name"');
@@ -152,12 +162,12 @@ describe("SSR (node environment)", () => {
       expect(html).toContain(">Post</button>");
     });
 
-    it("renders the comment list with navigation, card, and replies", () => {
+    it("renders the comment feed with navigation, card, and replies", () => {
       const queryClient = new QueryClient();
       seedThreadSpoolCache(queryClient);
 
       const html = renderSubtree(
-        <CommentList sortBy="newest" setSortBy={() => {}} page={1} setPage={() => {}} />,
+        <CommentFeed sortBy="newest" setSortBy={() => {}} page={1} setPage={() => {}} />,
         queryClient,
       );
 
@@ -213,7 +223,7 @@ describe("SSR (node environment)", () => {
       seedThreadSpoolCache(queryClient);
 
       const html = renderSubtree(
-        <CommentReplies
+        <Replies
           parentId={ROOT_PARENT_ID}
           directReplyCount={2}
           preview={PREVIEW}

@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ThreadSpoolProvider } from "@/react/client/context/ThreadSpoolContext";
-import { useCommentInput } from "@/react/client/hooks/useCommentInput";
+import { ThreadSpoolProvider } from "@/react/ThreadSpoolProvider";
+import { useCommentInput } from "@/react/ui/forms/useCommentInput";
 import type { ThreadSpoolAdapter, ThreadSpoolConfig, ThreadSpoolViewer } from "@/core/types";
 
 function createFakeAdapter(): ThreadSpoolAdapter {
@@ -24,8 +24,7 @@ function createWrapper(
     return (
       <ThreadSpoolProvider
         adapter={adapter}
-        sessionKey={null}
-        viewer={viewer}
+        session={{ sessionKey: null, viewer }}
         config={{
           allowAnonymous: true,
           maxCommentLength: 100,
@@ -51,7 +50,11 @@ describe("useCommentInput", () => {
       () => useCommentInput({ initialInput: "Hello", initialDisplayName: "Guest" }),
       {
         wrapper: ({ children }) => (
-          <ThreadSpoolProvider adapter={adapter} sessionKey={null} config={config}>
+          <ThreadSpoolProvider
+            adapter={adapter}
+            session={{ sessionKey: null, viewer: null }}
+            config={config}
+          >
             {children}
           </ThreadSpoolProvider>
         ),

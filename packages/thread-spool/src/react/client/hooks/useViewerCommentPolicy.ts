@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
 import { useThreadSpoolSession } from "../context/SessionContext";
-import { useThreadSpoolConfig } from "../context/ThreadSpoolContext";
+import { useThreadSpoolConfig } from "../context/ThreadSpoolConfigContext";
 import { viewerPolicyOptions } from "../queries";
 
 export function useViewerCommentPolicy() {

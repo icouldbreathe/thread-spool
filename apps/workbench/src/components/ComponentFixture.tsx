@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ThreadSpoolProvider, type CommentView } from "@icouldbreathe/thread-spool";
+import { DiscussionProvider } from "../../../../packages/thread-spool/src/react/client/context/DiscussionContext";
 import {
-  CommentActionProvider,
-  type ActiveAction,
-} from "../../../../packages/thread-spool/src/react/client/context/CommentActionContext";
+  DiscussionInteractionProvider,
+  type ActiveInlineForm,
+} from "../../../../packages/thread-spool/src/react/ui/discussion/DiscussionInteractionContext";
 import { useRootComments } from "../../../../packages/thread-spool/src/react/client/hooks/useRootComments";
 import { createFixtureRuntime, type FixtureFailure, type FixtureRuntime } from "../fixture/runtime";
 
@@ -29,7 +30,7 @@ export function ComponentFixture({
       seed: { rootCount: 1, replyCount: 0, nestedDepth: 0, deletedParent: false },
     }),
   );
-  const [activeAction, setActiveAction] = useState<ActiveAction>(null);
+  const [activeInlineForm, setActiveInlineForm] = useState<ActiveInlineForm>(null);
   const lease = useRef({ attachments: 0 });
   useLayoutEffect(() => {
     runtime.configure({ viewer });
@@ -48,25 +49,32 @@ export function ComponentFixture({
   return (
     <ThreadSpoolProvider
       adapter={runtime.adapter}
-      sessionKey={viewer}
-      viewer={viewer === "alice" ? { displayName: "Alice" } : null}
+      session={{
+        sessionKey: viewer,
+        viewer: viewer === "alice" ? { displayName: "Alice" } : null,
+        onSignIn: () => {},
+      }}
       config={{ allowAnonymous }}
-      onSignIn={() => {}}
     >
-      <CommentActionProvider
-        value={{
-          discussionId: "fixture",
-          discussionAuthorIdentity: { provider: "github", id: "alice" },
-          onNewComment: () => {},
-          activeAction,
-          setActiveAction,
-          highlightedCommentId: null,
-        }}
+      <DiscussionProvider
+        value={{ discussionId: "fixture", discussionOwner: { provider: "github", id: "alice" } }}
       >
-        <FixtureComment runtime={runtime} writeDelayMs={writeDelayMs}>
-          {children}
-        </FixtureComment>
-      </CommentActionProvider>
+        <DiscussionInteractionProvider
+          value={{
+            activeInlineForm,
+            openReply: (commentId) => setActiveInlineForm({ type: "reply", commentId }),
+            openEdit: (commentId) => setActiveInlineForm({ type: "edit", commentId }),
+            closeInlineForm: (expected) =>
+              setActiveInlineForm((current) => (current === expected ? null : current)),
+            onCommentCreated: () => {},
+            highlightedCommentId: null,
+          }}
+        >
+          <FixtureComment runtime={runtime} writeDelayMs={writeDelayMs}>
+            {children}
+          </FixtureComment>
+        </DiscussionInteractionProvider>
+      </DiscussionProvider>
     </ThreadSpoolProvider>
   );
 }

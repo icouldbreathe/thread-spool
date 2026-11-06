@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render } from "@testing-library/react";
 import { lifecycleAdapter } from "./helpers/lifecycle";
-import { ThreadSpoolProvider } from "@/react/client/context/ThreadSpoolContext";
+import { ThreadSpoolProvider } from "@/react/ThreadSpoolProvider";
 
 // A silently clamped or undefined-resolved size would fail these boundary cases.
 describe("provider read/depth configuration", () => {
@@ -25,7 +25,7 @@ describe("provider read/depth configuration", () => {
       render(
         <ThreadSpoolProvider
           adapter={lifecycleAdapter()}
-          sessionKey={null}
+          session={{ sessionKey: null, viewer: null }}
           config={{ allowAnonymous: true, [key]: value }}
         />,
       ),
@@ -39,7 +39,7 @@ describe("provider read/depth configuration", () => {
         render(
           <ThreadSpoolProvider
             adapter={lifecycleAdapter()}
-            sessionKey={null}
+            session={{ sessionKey: null, viewer: null }}
             config={{
               allowAnonymous: true,
               replyPreviewSize: 0,

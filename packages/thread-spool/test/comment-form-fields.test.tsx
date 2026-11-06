@@ -1,13 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { GuestNameField } from "@/react/ui/forms/GuestNameField";
-import { CommentTextField } from "@/react/ui/forms/CommentTextField";
+import { BodyField } from "@/react/ui/forms/BodyField";
 
 it("keeps exact-limit text valid and combines count and status descriptions locally", () => {
   const onValueChange = vi.fn();
   render(
     <>
-      <CommentTextField
+      <BodyField
         id="main-text"
         label="Comment text"
         value="12345"
@@ -17,7 +17,7 @@ it("keeps exact-limit text valid and combines count and status descriptions loca
         onValueChange={onValueChange}
       />
       <p id="main-status">Ready</p>
-      <CommentTextField
+      <BodyField
         id="reply-text"
         label="Reply"
         value="reply"

@@ -6,10 +6,11 @@ import { memo, useState } from "react";
 import type { Comment } from "@/core/models/comment";
 import type { CommentNode } from "@/core/models/commentTree";
 import { useCommentAffordances } from "../../../client/hooks/useCommentAffordances";
-import CommentEditForm from "../../forms/CommentEditForm";
-import CommentInlineReplyForm from "../../forms/CommentInlineReplyForm";
-import SlideExpand from "../../primitives/SlideExpand";
-import { useCommentActions } from "../../../client/context/CommentActionContext";
+import EditForm from "../../forms/EditForm";
+import ReplyForm from "../../forms/ReplyForm";
+import Collapsible from "../../primitives/Collapsible";
+import { useDiscussion } from "../../../client/context/DiscussionContext";
+import { useDiscussionInteractions } from "../../discussion/DiscussionInteractionContext";
 import { useViewerCommentPolicy } from "../../../client/hooks/useViewerCommentPolicy";
 import { useCommentMutations } from "../../../client/hooks/useCommentMutations";
 
@@ -17,8 +18,8 @@ import { ParentThreadLine } from "../thread/ThreadLines";
 import { usePresentation } from "../../context/PresentationContext";
 import { joinClasses } from "../../utils/classNames";
 import { DefaultCommentContent } from "./DefaultCommentContent";
-import { CommentCardHeader } from "./CommentCardHeader";
-import { CommentCardFooter } from "./CommentCardFooter";
+import { CommentHeader } from "./CommentHeader";
+import { CommentFooter } from "./CommentFooter";
 
 interface Props {
   node: CommentNode;
@@ -54,10 +55,11 @@ function CommentCardContent({
   canReply = true,
 }: Pick<Props, "canReply"> & { comment: Comment }) {
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const { activeAction, setActiveAction, discussionAuthorIdentity } = useCommentActions();
-
-  const action = activeAction?.commentId === comment.id ? activeAction.type : null;
-  const closeAction = () => setActiveAction(null);
+  const { discussionOwner } = useDiscussion();
+  const { activeInlineForm, openReply, openEdit, closeInlineForm } = useDiscussionInteractions();
+  const selectedForm = activeInlineForm?.commentId === comment.id ? activeInlineForm : null;
+  const action = selectedForm?.type ?? null;
+  const closeForm = () => closeInlineForm(selectedForm);
 
   const { data: policy } = useViewerCommentPolicy();
   const { canEdit, canDelete } = useCommentAffordances(comment, policy);
@@ -74,7 +76,7 @@ function CommentCardContent({
       ),
     onSuccess: () => {
       setDeleteError(null);
-      closeAction();
+      closeForm();
     },
   });
 
@@ -89,41 +91,33 @@ function CommentCardContent({
 
   return (
     <>
-      <CommentCardHeader
-        comment={comment}
-        discussionAuthorIdentity={discussionAuthorIdentity}
-        Avatar={Avatar}
-      />
+      <CommentHeader comment={comment} discussionOwner={discussionOwner} Avatar={Avatar} />
 
       <div className={styles.content}>
         {/* Content View */}
-        <SlideExpand isOpen={action !== "edit"} unmountOnExit>
+        <Collapsible isOpen={action !== "edit"} unmountOnExit>
           <Content
             comment={comment}
             className={joinClasses("thread-spool-prose", proseStyles.prose)}
           />
-        </SlideExpand>
+        </Collapsible>
 
         {/* Edit View */}
-        <SlideExpand isOpen={action === "edit"} unmountOnExit>
-          <CommentEditForm comment={comment} onClose={closeAction} />
-        </SlideExpand>
+        <Collapsible isOpen={action === "edit"} unmountOnExit>
+          <EditForm comment={comment} onClose={closeForm} />
+        </Collapsible>
 
         {/* Reply View */}
-        <SlideExpand isOpen={action === "reply"} unmountOnExit>
-          <CommentInlineReplyForm
-            parentId={comment.id}
-            onCancel={closeAction}
-            onSuccess={closeAction}
-          />
-        </SlideExpand>
+        <Collapsible isOpen={action === "reply"} unmountOnExit>
+          <ReplyForm parentId={comment.id} onCancel={closeForm} onSuccess={closeForm} />
+        </Collapsible>
 
         <ErrorMessage message={deleteError} variant="inline" />
-        <CommentCardFooter
+        <CommentFooter
           comment={comment}
           action={action}
-          onReply={() => setActiveAction({ type: "reply", commentId: comment.id })}
-          onEdit={() => setActiveAction({ type: "edit", commentId: comment.id })}
+          onReply={() => openReply(comment.id)}
+          onEdit={() => openEdit(comment.id)}
           canReply={canReply}
           canEdit={canEdit}
           canDelete={canDelete}

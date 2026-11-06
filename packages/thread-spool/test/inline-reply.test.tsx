@@ -1,9 +1,10 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Activity } from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import { ThreadSpoolProvider } from "@/react/client/context/ThreadSpoolContext";
-import { CommentActionProvider } from "@/react/client/context/CommentActionContext";
-import CommentInlineReplyForm from "@/react/ui/forms/CommentInlineReplyForm";
+import { ThreadSpoolProvider } from "@/react/ThreadSpoolProvider";
+import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
+import { DiscussionInteractionProvider } from "@/react/ui/discussion/DiscussionInteractionContext";
+import ReplyForm from "@/react/ui/forms/ReplyForm";
 import type { ThreadSpoolAdapter } from "@/core/types";
 import { replyOne } from "./fixtures/comments";
 
@@ -21,18 +22,29 @@ it.each(["unmount", "cancel"])("cancels delayed success handling after %s", asyn
   };
   const onSuccess = vi.fn();
   const { unmount } = render(
-    <ThreadSpoolProvider adapter={adapter} sessionKey={null} config={{ allowAnonymous: true }}>
-      <CommentActionProvider
+    <ThreadSpoolProvider
+      adapter={adapter}
+      session={{ sessionKey: null, viewer: null }}
+      config={{ allowAnonymous: true }}
+    >
+      <DiscussionProvider
         value={{
           discussionId: "post-1",
-          onNewComment: vi.fn(),
-          activeAction: null,
-          setActiveAction: vi.fn(),
-          highlightedCommentId: null,
         }}
       >
-        <CommentInlineReplyForm parentId="root-1" onCancel={vi.fn()} onSuccess={onSuccess} />
-      </CommentActionProvider>
+        <DiscussionInteractionProvider
+          value={{
+            onCommentCreated: vi.fn(),
+            activeInlineForm: null,
+            openReply: vi.fn(),
+            openEdit: vi.fn(),
+            closeInlineForm: vi.fn(),
+            highlightedCommentId: null,
+          }}
+        >
+          <ReplyForm parentId="root-1" onCancel={vi.fn()} onSuccess={onSuccess} />
+        </DiscussionInteractionProvider>
+      </DiscussionProvider>
     </ThreadSpoolProvider>,
   );
   fireEvent.change(screen.getByRole("textbox", { name: "Reply" }), {
@@ -65,18 +77,29 @@ it("finishes the success state when a hidden reply form becomes visible again", 
   const onSuccess = vi.fn();
   const form = (mode: "visible" | "hidden") => (
     <Activity mode={mode}>
-      <ThreadSpoolProvider adapter={adapter} sessionKey={null} config={{ allowAnonymous: true }}>
-        <CommentActionProvider
+      <ThreadSpoolProvider
+        adapter={adapter}
+        session={{ sessionKey: null, viewer: null }}
+        config={{ allowAnonymous: true }}
+      >
+        <DiscussionProvider
           value={{
             discussionId: "post-1",
-            onNewComment: vi.fn(),
-            activeAction: null,
-            setActiveAction: vi.fn(),
-            highlightedCommentId: null,
           }}
         >
-          <CommentInlineReplyForm parentId="root-1" onCancel={vi.fn()} onSuccess={onSuccess} />
-        </CommentActionProvider>
+          <DiscussionInteractionProvider
+            value={{
+              onCommentCreated: vi.fn(),
+              activeInlineForm: null,
+              openReply: vi.fn(),
+              openEdit: vi.fn(),
+              closeInlineForm: vi.fn(),
+              highlightedCommentId: null,
+            }}
+          >
+            <ReplyForm parentId="root-1" onCancel={vi.fn()} onSuccess={onSuccess} />
+          </DiscussionInteractionProvider>
+        </DiscussionProvider>
       </ThreadSpoolProvider>
     </Activity>
   );
@@ -116,18 +139,29 @@ it("keeps the original reply completion deadline while using the latest callback
   const initial = vi.fn();
   const latest = vi.fn();
   const view = (onSuccess: () => void) => (
-    <ThreadSpoolProvider adapter={adapter} sessionKey={null} config={{ allowAnonymous: true }}>
-      <CommentActionProvider
+    <ThreadSpoolProvider
+      adapter={adapter}
+      session={{ sessionKey: null, viewer: null }}
+      config={{ allowAnonymous: true }}
+    >
+      <DiscussionProvider
         value={{
           discussionId: "deadline",
-          onNewComment: vi.fn(),
-          activeAction: null,
-          setActiveAction: vi.fn(),
-          highlightedCommentId: null,
         }}
       >
-        <CommentInlineReplyForm parentId="root-1" onCancel={vi.fn()} onSuccess={onSuccess} />
-      </CommentActionProvider>
+        <DiscussionInteractionProvider
+          value={{
+            onCommentCreated: vi.fn(),
+            activeInlineForm: null,
+            openReply: vi.fn(),
+            openEdit: vi.fn(),
+            closeInlineForm: vi.fn(),
+            highlightedCommentId: null,
+          }}
+        >
+          <ReplyForm parentId="root-1" onCancel={vi.fn()} onSuccess={onSuccess} />
+        </DiscussionInteractionProvider>
+      </DiscussionProvider>
     </ThreadSpoolProvider>
   );
   const { rerender } = render(view(initial));

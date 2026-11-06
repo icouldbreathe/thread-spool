@@ -51,7 +51,10 @@ describe("provider cache lifetime", () => {
     const { container } = render(
       <QueryClientProvider client={hostClient}>
         <ThreadSpool adapter={adapter("Backend A", true)} discussionId="same" />
-        <ThreadSpoolProvider adapter={adapter("Backend B")} sessionKey={null}>
+        <ThreadSpoolProvider
+          adapter={adapter("Backend B")}
+          session={{ sessionKey: null, viewer: null }}
+        >
           <ThreadSpool discussionId="same" />
         </ThreadSpoolProvider>
       </QueryClientProvider>,
@@ -73,7 +76,7 @@ describe("provider cache lifetime", () => {
     const guest = { identity: null, canModerate: false, editWindowSeconds: 300 };
     policy.mockResolvedValueOnce(guest).mockResolvedValueOnce({ ...guest, canModerate: true });
     const view = (sessionKey: string | null) => (
-      <ThreadSpoolProvider adapter={backend} sessionKey={sessionKey}>
+      <ThreadSpoolProvider adapter={backend} session={{ sessionKey, viewer: null }}>
         <ThreadSpool discussionId="one" />
         <ThreadSpool discussionId="two" />
       </ThreadSpoolProvider>
@@ -102,7 +105,7 @@ describe("provider cache lifetime", () => {
             key={key}
             adapter={backend}
             discussionId="same"
-            sessionKey={changed ? "signed-in" : null}
+            session={{ sessionKey: changed ? "signed-in" : null, viewer: null }}
             config={{ allowAnonymous: true, maxCommentLength: changed ? 1000 : 5000 }}
             classNames={{ root: changed ? "updated" : "initial" }}
           />
@@ -110,7 +113,7 @@ describe("provider cache lifetime", () => {
           <ThreadSpoolProvider
             key={key}
             adapter={backend}
-            sessionKey={changed ? "signed-in" : null}
+            session={{ sessionKey: changed ? "signed-in" : null, viewer: null }}
             config={{ allowAnonymous: true, maxCommentLength: changed ? 1000 : 5000 }}
           >
             <ThreadSpool
@@ -149,7 +152,7 @@ describe("provider cache lifetime", () => {
           {mode === "self-contained" ? (
             <ThreadSpool adapter={backend} discussionId="same" />
           ) : (
-            <ThreadSpoolProvider adapter={backend} sessionKey={null}>
+            <ThreadSpoolProvider adapter={backend} session={{ sessionKey: null, viewer: null }}>
               <ThreadSpool discussionId="same" />
             </ThreadSpoolProvider>
           )}

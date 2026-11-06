@@ -42,14 +42,14 @@ test("navigating between stories starts a fresh local discussion", async ({ page
 });
 
 test("internal component stories render library source", async ({ page }) => {
-  await page.goto("/iframe.html?id=components-primitives-throbber--dots&viewMode=story");
+  await page.goto("/iframe.html?id=components-primitives-loadingindicator--dots&viewMode=story");
   await expect(page.getByLabel("Loading", { exact: true })).toBeVisible();
 });
 
-test("controlled composer preserves input through controls and starts fresh after navigation", async ({
+test("controlled form preserves input through controls and starts fresh after navigation", async ({
   page,
 }) => {
-  await page.goto("/?path=/story/components-forms-commentcomposerview--interactive");
+  await page.goto("/?path=/story/components-forms-commentform--interactive");
   const canvas = page.frameLocator("#storybook-preview-iframe");
   const input = canvas.getByRole("textbox", { name: "Comment text", exact: true });
   await input.fill("Keep this while changing controls");
@@ -61,9 +61,9 @@ test("controlled composer preserves input through controls and starts fresh afte
   await limit.getByRole("spinbutton").press("Tab");
   await expect(input).toHaveAttribute("maxlength", "2000");
   await expect(input).toHaveValue("Keep this while changing controls");
-  await page.getByRole("link", { name: "Signed-in composer", exact: true }).click();
-  await expect(canvas.getByText("Alice", { exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "Interactive composer", exact: true }).click();
+  await page.getByRole("link", { name: "Form with header", exact: true }).click();
+  await expect(canvas.getByText("Supplied header", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Interactive form", exact: true }).click();
   await expect(input).toHaveValue("");
 });
 
@@ -88,4 +88,13 @@ test("connected card fixture shows an empty state after deleting its last commen
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByText("No comments in fixture.", { exact: true })).toBeVisible();
   await expect(page.getByText("Loading fixture…", { exact: true })).toHaveCount(0);
+});
+
+test("isolated auth controls respond to host session updates", async ({ page }) => {
+  await page.goto("/iframe.html?id=components-session-sessioncontrols--guest&viewMode=story");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByText("Alice", { exact: true })).toBeVisible();
+  await expect(page.getByRole("form")).toHaveCount(0);
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
 });

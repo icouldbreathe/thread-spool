@@ -1,6 +1,7 @@
 import { commentNode } from "./fixtures/comments";
 import { rootResult } from "./fixtures/comments";
 import forms from "@/react/ui/forms/forms.module.css";
+import session from "@/react/ui/session/session.module.css";
 import avatarStyles from "@/react/ui/comments/card/card.module.css";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -94,12 +95,11 @@ describe("presentation customization through the public entry", () => {
     const { container } = render(
       <ThreadSpool
         adapter={fakeAdapter()}
-        sessionKey={null}
+        session={{ sessionKey: null, viewer: null, onSignIn }}
         discussionId="one"
         config={{ allowAnonymous: true }}
         classNames={classes}
         components={{ Avatar, CommentContent: Content, SignInPrompt: Prompt }}
-        onSignIn={onSignIn}
       />,
     );
 
@@ -126,7 +126,7 @@ describe("presentation customization through the public entry", () => {
       comment: rootComment.comment,
       className: expect.stringContaining("thread-spool-prose"),
     });
-    expect(prompt).toHaveBeenCalledWith({ onSignIn, className: forms.signIn });
+    expect(prompt).toHaveBeenCalledWith({ onSignIn, className: session.signIn });
     fireEvent.click(screen.getByRole("button", { name: "Host sign in" }));
     expect(onSignIn).toHaveBeenCalledOnce();
   });
@@ -144,14 +144,14 @@ describe("presentation customization through the public entry", () => {
         <>
           <ThreadSpool
             adapter={adapter}
-            sessionKey={null}
+            session={{ sessionKey: null, viewer: null }}
             discussionId="direct"
             config={{ allowAnonymous: true }}
             classNames={classes}
           />
           <ThreadSpoolProvider
             adapter={adapter}
-            sessionKey={null}
+            session={{ sessionKey: null, viewer: null }}
             config={{ allowAnonymous: true }}
           >
             <ThreadSpool discussionId="external" classNames={classes} />
@@ -213,7 +213,11 @@ describe("presentation customization through the public entry", () => {
   it("preserves defaults without overrides in independent roots", async () => {
     const { container } = render(
       <>
-        <ThreadSpool adapter={fakeAdapter()} discussionId="default-one" onSignIn={() => {}} />
+        <ThreadSpool
+          adapter={fakeAdapter()}
+          discussionId="default-one"
+          session={{ sessionKey: null, viewer: null, onSignIn: () => {} }}
+        />
         <ThreadSpool adapter={fakeAdapter()} discussionId="default-two" />
       </>,
     );

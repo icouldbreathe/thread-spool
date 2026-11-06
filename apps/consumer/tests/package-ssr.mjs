@@ -34,14 +34,14 @@ const adapter = Object.fromEntries(
   ),
 );
 
-const props = { adapter, discussionId: "packed-ssr", sessionKey: null };
+const props = { adapter, discussionId: "packed-ssr", session: { sessionKey: null, viewer: null } };
 
 const direct = renderToString(createElement(ThreadSpool, props));
 
 const provider = renderToString(
   createElement(
     ThreadSpoolProvider,
-    { adapter, sessionKey: null },
+    { adapter, session: props.session },
     createElement(ThreadSpool, { discussionId: props.discussionId }),
   ),
 );

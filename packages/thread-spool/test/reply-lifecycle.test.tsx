@@ -14,7 +14,7 @@ import { ThreadSpool, ThreadSpoolProvider } from "@/index";
 import type { ReplySlice, ThreadSpoolAdapter } from "@/core/types";
 import { ThreadSpoolError } from "@/core/errors";
 import { CacheTestProvider } from "./helpers/cache";
-import { CommentActionProvider } from "@/react/client/context/CommentActionContext";
+import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
 import { useReplies } from "@/react/client/hooks/useReplies";
 import { threadSpoolKeys } from "@/react/client/queries";
 import { deferred, lifecycleAdapter } from "./helpers/lifecycle";
@@ -31,18 +31,18 @@ const full: ReplySlice = {
   continuation: null,
 };
 
-const action = (discussionId: string) => ({
+const discussion = (discussionId: string) => ({
   discussionId,
-  onNewComment: () => {},
-  activeAction: null,
-  setActiveAction: () => {},
-  highlightedCommentId: null,
 });
 
 function hookWrapper(adapter: ThreadSpoolAdapter, client: QueryClient) {
   return ({ children }: { children: ReactNode }) => (
-    <CacheTestProvider adapter={adapter} queryClient={client} sessionKey={null}>
-      <CommentActionProvider value={action("A")}>{children}</CommentActionProvider>
+    <CacheTestProvider
+      adapter={adapter}
+      queryClient={client}
+      session={{ sessionKey: null, viewer: null }}
+    >
+      <DiscussionProvider value={discussion("A")}>{children}</DiscussionProvider>
     </CacheTestProvider>
   );
 }
@@ -52,7 +52,7 @@ const useTestReplies = () =>
 
 function pair(adapter: ThreadSpoolAdapter, id = "A") {
   return (
-    <ThreadSpoolProvider adapter={adapter} sessionKey={null}>
+    <ThreadSpoolProvider adapter={adapter} session={{ sessionKey: null, viewer: null }}>
       <ThreadSpool key="moving" discussionId={id} />
       <ThreadSpool key="staying" discussionId="A" />
     </ThreadSpoolProvider>
@@ -137,12 +137,12 @@ it("reopens an expired Activity collection from its start without reconstructing
     <CacheTestProvider
       adapter={adapter}
       queryClient={client}
-      sessionKey={null}
+      session={{ sessionKey: null, viewer: null }}
       config={{ allowAnonymous: true, replyFetchSize: 1 }}
     >
-      <CommentActionProvider value={action("A")}>
+      <DiscussionProvider value={discussion("A")}>
         <Activity mode={mode}>{children}</Activity>
-      </CommentActionProvider>
+      </DiscussionProvider>
     </CacheTestProvider>
   );
   const { result, rerender, unmount } = renderHook(useTestReplies, { wrapper });

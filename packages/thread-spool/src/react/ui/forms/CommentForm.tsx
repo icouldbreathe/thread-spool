@@ -1,105 +1,88 @@
-import { getErrorMessage } from "../feedback/errorMessages";
 import styles from "./forms.module.css";
-import { memo, useEffect } from "react";
-import { useCommentInput } from "../../client/hooks/useCommentInput";
-import { useSubmitComment } from "../../client/hooks/useSubmitComment";
-import { useCommentActions } from "../../client/context/CommentActionContext";
-import { useThreadSpoolSession } from "../../client/context/SessionContext";
-import { CommentComposerView } from "./CommentComposerView";
-import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolContext";
-import type { CommentCreateDraft } from "@/core/models/commentDraft";
-import { usePresentation } from "../context/PresentationContext";
-import { DefaultSignInPrompt } from "./DefaultSignInPrompt";
+import { BodyField } from "./BodyField";
+import { GuestNameField } from "./GuestNameField";
+import { memo, useId, type FormEventHandler, type ReactNode } from "react";
+import { StatusMessage } from "../feedback/StatusMessage";
+import LoadingIndicator from "../primitives/LoadingIndicator";
+import { joinClasses } from "../utils/classNames";
 
-function CommentForm() {
-  const { components, classNames } = usePresentation();
-  const SignInPrompt = components.SignInPrompt ?? DefaultSignInPrompt;
+export interface CommentFormProps {
+  input: string;
+  displayName: string;
+  showGuestName: boolean;
+  header?: ReactNode;
+  loading: boolean;
+  errorMsg: string | null;
+  successMsg: string | null;
+  maxCommentLength: number;
+  maxDisplayNameLength: number;
+  onInputChange: (value: string) => void;
+  onDisplayNameChange: (value: string) => void;
+  onSubmit: FormEventHandler<HTMLFormElement>;
+  className?: string;
+}
 
-  const { onNewComment } = useCommentActions();
-
-  const { inputMimeType, maxCommentLength, maxDisplayNameLength } = useThreadSpoolConfig();
-
-  const commentInputState = useCommentInput();
-  const { viewer, onSignIn, onSignOut } = useThreadSpoolSession();
-  const submitMutation = useSubmitComment();
-  const { submitComment, loading } = submitMutation;
-
-  const {
-    input,
-    setInput,
-    validateAll,
-    displayName,
-    setDisplayName,
-    errorMsg,
-    successMsg,
-    setSuccessMsg,
-    setErrorMsg,
-  } = commentInputState;
-
-  useEffect(() => {
-    if (successMsg === null) return;
-    const timer = setTimeout(() => setSuccessMsg(null), 1000);
-    return () => clearTimeout(timer);
-  }, [successMsg, setSuccessMsg]);
-
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (loading || successMsg !== null || !validateAll()) return;
-
-    const draft: CommentCreateDraft = {
-      parentId: null,
-      author: viewer ? { type: "authenticated" } : { type: "guest", displayName },
-      body: {
-        source: {
-          value: input,
-          mimeType: inputMimeType ?? "text/markdown",
-        },
-      },
-    };
-
-    submitComment(draft, {
-      onSuccess: (comment) => {
-        setInput("");
-        setSuccessMsg("Posted!");
-        onNewComment(comment);
-      },
-      onError: (error) => {
-        setErrorMsg(
-          getErrorMessage(
-            error,
-            "Something went wrong while posting. Check the discussion before trying again.",
-          ),
-        );
-      },
-    });
-  };
-
+export const CommentForm = memo(function CommentForm({
+  input,
+  displayName,
+  showGuestName,
+  header,
+  loading,
+  errorMsg,
+  successMsg,
+  maxCommentLength,
+  maxDisplayNameLength,
+  onInputChange,
+  onDisplayNameChange,
+  onSubmit,
+  className,
+}: CommentFormProps) {
+  const id = useId();
+  const busy = loading || successMsg !== null;
+  const showNameCount = displayName.length > maxDisplayNameLength * 0.7;
+  const isDisabled =
+    loading || !input.trim() || input.length > maxCommentLength || successMsg !== null;
   return (
-    <div className={styles.region}>
-      {!viewer && onSignIn && <SignInPrompt onSignIn={onSignIn} className={styles.signIn} />}
-      <CommentComposerView
-        input={input}
-        displayName={displayName}
-        viewer={viewer}
+    <form
+      className={joinClasses("thread-spool-form", styles.form, className)}
+      id={`${id}-form`}
+      onSubmit={onSubmit}
+      aria-label="Comment form"
+    >
+      {header}
+      {showGuestName && (
+        <GuestNameField
+          id={`${id}-name`}
+          value={displayName}
+          onValueChange={onDisplayNameChange}
+          disabled={busy}
+          maxLength={maxDisplayNameLength}
+          showCount={showNameCount}
+        />
+      )}
+      <BodyField
+        id={`${id}-text`}
+        label="Comment text"
+        placeholder="Add a comment..."
+        value={input}
+        onValueChange={onInputChange}
+        disabled={busy}
+        maxLength={maxCommentLength}
+        describedBy={`${id}-status`}
+        showCount
+      />
+      <StatusMessage
+        id={`${id}-status`}
         loading={loading}
         errorMsg={errorMsg}
         successMsg={successMsg}
-        maxCommentLength={maxCommentLength}
-        maxDisplayNameLength={maxDisplayNameLength}
-        className={classNames.form}
-        onInputChange={(value) => {
-          setInput(value);
-          setErrorMsg(null);
-        }}
-        onDisplayNameChange={(value) => {
-          setDisplayName(value);
-          setErrorMsg(null);
-        }}
-        onSubmit={handleSubmit}
-        onSignOut={onSignOut}
+        loadingText="Posting.."
       />
-    </div>
+      <div className={styles.actions}>
+        <button type="submit" disabled={isDisabled} aria-disabled={isDisabled}>
+          {loading ? <LoadingIndicator /> : "Post"}
+        </button>
+      </div>
+    </form>
   );
-}
-
-export default memo(CommentForm);
+});

@@ -73,7 +73,7 @@ function setup(config = {}, options = {}) {
     <CachedDiscussion
       adapter={adapter}
       discussionId="fixture"
-      sessionKey={null}
+      session={{ sessionKey: null, viewer: null }}
       config={{ allowAnonymous: true, commentsPerPage: 4, ...config }}
       queryClient={client}
     />,

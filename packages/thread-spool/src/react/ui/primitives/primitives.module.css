@@ -39,7 +39,7 @@
       }
     }
 
-    .throbber {
+    .loadingIndicator {
       font-family: monospace;
       font-weight: 600;
       white-space: pre;

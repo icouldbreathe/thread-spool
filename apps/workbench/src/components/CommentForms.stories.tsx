@@ -1,9 +1,9 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
-import CommentForm from "../../../../packages/thread-spool/src/react/ui/forms/CommentForm";
-import CommentEditForm from "../../../../packages/thread-spool/src/react/ui/forms/CommentEditForm";
-import CommentInlineReplyForm from "../../../../packages/thread-spool/src/react/ui/forms/CommentInlineReplyForm";
+import { Composer } from "../../../../packages/thread-spool/src/react/ui/forms/Composer";
+import EditForm from "../../../../packages/thread-spool/src/react/ui/forms/EditForm";
+import ReplyForm from "../../../../packages/thread-spool/src/react/ui/forms/ReplyForm";
 import { ComponentFixture } from "./ComponentFixture";
 import { withThreadSpoolRoot } from "./withThreadSpoolRoot";
 import type { FixtureFailure } from "../fixture/runtime";
@@ -25,11 +25,11 @@ function FormExample({ kind, ...fixture }: Args) {
             Open {kind} form
           </button>
         ) : kind === "main" ? (
-          <CommentForm />
+          <Composer />
         ) : kind === "edit" ? (
-          <CommentEditForm comment={view.comment} onClose={() => setOpen(false)} />
+          <EditForm comment={view.comment} onClose={() => setOpen(false)} />
         ) : (
-          <CommentInlineReplyForm
+          <ReplyForm
             parentId={view.comment.id}
             onCancel={() => setOpen(false)}
             onSuccess={() => setOpen(false)}
