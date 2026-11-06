@@ -18,7 +18,7 @@ records the host boundary.
 - [Provider](../../../packages/thread-spool/src/react/client/context/ThreadSpoolContext.tsx), [query provider](../../../packages/thread-spool/src/react/client/context/QueryProvider.tsx) and [ThreadSpool](../../../packages/thread-spool/src/react/ThreadSpool.tsx): props and provider selection.
 - [Config](../../../packages/thread-spool/src/core/config.ts), [defaults](../../../packages/thread-spool/src/core/defaults.ts) and [viewer](../../../packages/thread-spool/src/core/session.ts): config and session UI.
 - [Session context](../../../packages/thread-spool/src/react/client/context/SessionContext.tsx) and [policy query](../../../packages/thread-spool/src/react/client/hooks/useViewerCommentPolicy.ts): session-key scoping.
-- [Form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx), [form input](../../../packages/thread-spool/src/react/ui/forms/CommentFormInput.tsx) and [input hook](../../../packages/thread-spool/src/react/client/hooks/useCommentInput.ts): authentication UI and validation.
+- [Form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx), [composer view](../../../packages/thread-spool/src/react/ui/forms/CommentComposerView.tsx) and [input hook](../../../packages/thread-spool/src/react/client/hooks/useCommentInput.ts): authentication UI and validation.
 - [Errors](../../../packages/thread-spool/src/core/errors.ts) and [exports](../../../packages/thread-spool/src/index.ts): public failure contract and export surface.
 
 ## Thread Spool Adapter

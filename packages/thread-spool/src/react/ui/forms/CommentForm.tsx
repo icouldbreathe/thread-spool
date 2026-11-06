@@ -5,28 +5,36 @@ import { useCommentInput } from "../../client/hooks/useCommentInput";
 import { useSubmitComment } from "../../client/hooks/useSubmitComment";
 import { useCommentActions } from "../../client/context/CommentActionContext";
 import { useThreadSpoolSession } from "../../client/context/SessionContext";
-import { CommentFormProvider } from "../../client/context/CommentFormContext";
-import { CommentFormInput } from "./CommentFormInput";
+import { CommentComposerView } from "./CommentComposerView";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolContext";
 import type { CommentCreateDraft } from "@/core/models/commentDraft";
 import { usePresentation } from "../context/PresentationContext";
 import { DefaultSignInPrompt } from "./DefaultSignInPrompt";
 
 function CommentForm() {
-  const { components } = usePresentation();
+  const { components, classNames } = usePresentation();
   const SignInPrompt = components.SignInPrompt ?? DefaultSignInPrompt;
 
-  const { replyTo, setReplyTo, onNewComment } = useCommentActions();
+  const { onNewComment } = useCommentActions();
 
-  const { inputMimeType } = useThreadSpoolConfig();
+  const { inputMimeType, maxCommentLength, maxDisplayNameLength } = useThreadSpoolConfig();
 
   const commentInputState = useCommentInput();
   const { viewer, onSignIn, onSignOut } = useThreadSpoolSession();
   const submitMutation = useSubmitComment();
-  const { submitComment } = submitMutation;
+  const { submitComment, loading } = submitMutation;
 
-  const { input, setInput, validateAll, displayName, successMsg, setSuccessMsg, setErrorMsg } =
-    commentInputState;
+  const {
+    input,
+    setInput,
+    validateAll,
+    displayName,
+    setDisplayName,
+    errorMsg,
+    successMsg,
+    setSuccessMsg,
+    setErrorMsg,
+  } = commentInputState;
 
   useEffect(() => {
     if (successMsg === null) return;
@@ -36,10 +44,10 @@ function CommentForm() {
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!validateAll()) return;
+    if (loading || successMsg !== null || !validateAll()) return;
 
     const draft: CommentCreateDraft = {
-      parentId: replyTo?.id ?? null,
+      parentId: null,
       author: viewer ? { type: "authenticated" } : { type: "guest", displayName },
       body: {
         source: {
@@ -51,7 +59,6 @@ function CommentForm() {
 
     submitComment(draft, {
       onSuccess: (comment) => {
-        setReplyTo?.(null);
         setInput("");
         setSuccessMsg("Posted!");
         onNewComment(comment);
@@ -67,21 +74,31 @@ function CommentForm() {
     });
   };
 
-  const contextValue = {
-    ...commentInputState,
-    ...submitMutation,
-    onSubmit: handleSubmit,
-    viewer,
-    onSignOut,
-  };
-
   return (
-    <CommentFormProvider value={contextValue}>
-      <div className={styles.region}>
-        {!viewer && onSignIn && <SignInPrompt onSignIn={onSignIn} className={styles.signIn} />}
-        <CommentFormInput />
-      </div>
-    </CommentFormProvider>
+    <div className={styles.region}>
+      {!viewer && onSignIn && <SignInPrompt onSignIn={onSignIn} className={styles.signIn} />}
+      <CommentComposerView
+        input={input}
+        displayName={displayName}
+        viewer={viewer}
+        loading={loading}
+        errorMsg={errorMsg}
+        successMsg={successMsg}
+        maxCommentLength={maxCommentLength}
+        maxDisplayNameLength={maxDisplayNameLength}
+        className={classNames.form}
+        onInputChange={(value) => {
+          setInput(value);
+          setErrorMsg(null);
+        }}
+        onDisplayNameChange={(value) => {
+          setDisplayName(value);
+          setErrorMsg(null);
+        }}
+        onSubmit={handleSubmit}
+        onSignOut={onSignOut}
+      />
+    </div>
   );
 }
 

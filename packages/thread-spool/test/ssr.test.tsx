@@ -16,8 +16,7 @@ import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
 import CommentForm from "@/react/ui/forms/CommentForm";
 import CommentList from "@/react/ui/comments/CommentList";
 import CommentCard from "@/react/ui/comments/card/CommentCard";
-import Replies from "@/react/ui/comments/thread/CommentReplies";
-import InfoButton from "@/react/ui/primitives/InfoButton";
+import CommentReplies from "@/react/ui/comments/thread/CommentReplies";
 import {
   CommentActionProvider,
   type CommentActionContextProps,
@@ -214,7 +213,7 @@ describe("SSR (node environment)", () => {
       seedThreadSpoolCache(queryClient);
 
       const html = renderSubtree(
-        <Replies
+        <CommentReplies
           parentId={ROOT_PARENT_ID}
           directReplyCount={2}
           preview={PREVIEW}
@@ -231,13 +230,6 @@ describe("SSR (node environment)", () => {
       expect(html).toContain("Second reply");
       // The seeded page holds all replies, so no load-more affordance.
       expect(html).not.toContain("Load more replies");
-    });
-
-    it("renders the info button without opening the portal content", () => {
-      const html = renderSubtree(<InfoButton>SSR tooltip body</InfoButton>);
-
-      expect(html).toContain('aria-label="Information"');
-      expect(html).not.toContain("SSR tooltip body");
     });
   });
 });

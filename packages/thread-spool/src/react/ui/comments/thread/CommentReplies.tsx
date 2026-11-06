@@ -17,7 +17,7 @@ interface Props {
   setExpanded: (value: boolean) => void;
 }
 
-export default function Replies({
+export default function CommentReplies({
   parentId,
   preview,
   directReplyCount,

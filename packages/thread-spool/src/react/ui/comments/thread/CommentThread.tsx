@@ -5,7 +5,7 @@ import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolContext
 import { usePresentation } from "../../context/PresentationContext";
 import { joinClasses } from "../../utils/classNames";
 import CommentCard from "../card/CommentCard";
-import Replies from "./CommentReplies";
+import CommentReplies from "./CommentReplies";
 import { ReplyThreadBranch } from "./ThreadLines";
 import styles from "./thread.module.css";
 
@@ -54,7 +54,7 @@ function CommentThread({ node, depth, active, isLast = false }: Props) {
         onToggleReplies={canDescend ? () => setExpanded((value) => !value) : undefined}
       />
       {canDescend && hasReplies && (
-        <Replies
+        <CommentReplies
           parentId={id}
           preview={node.replies}
           directReplyCount={count}

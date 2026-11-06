@@ -2,7 +2,6 @@ import { commentNode } from "./fixtures/comments";
 import { rootResult } from "./fixtures/comments";
 import forms from "@/react/ui/forms/forms.module.css";
 import avatarStyles from "@/react/ui/comments/card/card.module.css";
-import slideStyles from "@/react/ui/primitives/primitives.module.css";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
@@ -15,7 +14,6 @@ import {
   type SignInPromptProps,
   type ThreadSpoolAdapter,
 } from "@/index";
-import InfoButton from "@/react/ui/primitives/InfoButton";
 import { rootComment, replyOne } from "./fixtures/comments";
 
 function fakeAdapter(): ThreadSpoolAdapter {
@@ -190,33 +188,6 @@ describe("presentation customization through the public entry", () => {
     },
   );
 
-  it("dismisses a root-owned tooltip when its content trigger becomes inert", async () => {
-    function Content({ className }: CommentContentProps) {
-      return (
-        <div className={className}>
-          <InfoButton>Content help</InfoButton>
-        </div>
-      );
-    }
-    const { container } = render(
-      <ThreadSpool
-        adapter={fakeAdapter()}
-        discussionId="portal-collapse"
-        components={{ CommentContent: Content }}
-      />,
-    );
-    await screen.findByText("Root Author");
-    const body = container.querySelector<HTMLElement>(".thread-spool-prose")!;
-    fireEvent.click(within(body).getByRole("button", { name: "Information" }));
-    const tooltip = await screen.findByRole("tooltip");
-    expect(tooltip.closest(`.${slideStyles.content}`)).toBeNull();
-    expect(tooltip.closest(".thread-spool-root")).toBe(
-      container.querySelector(".thread-spool-root"),
-    );
-    fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]);
-    await waitFor(() => expect(screen.queryByRole("tooltip")).not.toBeInTheDocument());
-  });
-
   it("keeps cached comments visible and announces a pending refresh", async () => {
     const adapter = fakeAdapter();
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -239,7 +210,7 @@ describe("presentation customization through the public entry", () => {
     await waitFor(() => expect(screen.queryByText("Updating comments…")).not.toBeInTheDocument());
   });
 
-  it("preserves defaults without overrides and portals each tooltip inside its own root", async () => {
+  it("preserves defaults without overrides in independent roots", async () => {
     const { container } = render(
       <>
         <ThreadSpool adapter={fakeAdapter()} discussionId="default-one" onSignIn={() => {}} />
@@ -256,14 +227,7 @@ describe("presentation customization through the public entry", () => {
     );
     expect(roots[0].querySelector(".thread-spool-prose p")).toHaveTextContent("Root comment");
     expect(within(roots[0]).getByRole("button", { name: "Sign in" })).toBeInTheDocument();
-    for (const root of roots) {
-      fireEvent.click(within(root).getByRole("button", { name: "Information" }));
-      await waitFor(() => expect(root.querySelector('[role="tooltip"]')).not.toBeNull());
-      expect(root.querySelector("[data-floating-ui-portal]")?.parentElement).toBe(root);
-      await act(async () => {
-        fireEvent.keyDown(document, { key: "Escape" });
-      });
-    }
+    roots.forEach(expectLocalReferences);
     expect(container.innerHTML).not.toMatch(/class="[^"]*\bundefined\b/);
   });
 });

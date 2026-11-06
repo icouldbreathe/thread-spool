@@ -1,11 +1,11 @@
 import { getErrorMessage } from "../feedback/errorMessages";
 import styles from "./forms.module.css";
-import { memo, useEffect, useEffectEvent, useRef, useId, useState } from "react";
+import { CommentTextField } from "./CommentTextField";
+import { memo, useEffect, useEffectEvent, useRef, useId } from "react";
 import { useCommentInput } from "../../client/hooks/useCommentInput";
 import { useCommentMutations } from "../../client/hooks/useCommentMutations";
-import type { Comment, CommentView } from "@/core/models/comment";
+import type { Comment } from "@/core/models/comment";
 import type { CommentUpdateDraft } from "@/core/models/commentDraft";
-import { useCommentActions } from "../../client/context/CommentActionContext";
 import { StatusMessage } from "../feedback/StatusMessage";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolContext";
 
@@ -15,28 +15,24 @@ import { UI_MOTION } from "../utils/motion";
 
 interface Props {
   comment: Comment;
-  setIsEditing: (isEditing: boolean) => void;
+  onClose: () => void;
 }
 
-function CommentEdit({ comment, setIsEditing }: Props) {
+function CommentEditForm({ comment, onClose }: Props) {
   const id = useId();
   const { classNames } = usePresentation();
   const { maxCommentLength, inputMimeType } = useThreadSpoolConfig();
-  const { onEditSuccess } = useCommentActions();
   const { input, setInput, errorMsg, setErrorMsg, successMsg, setSuccessMsg, validateContent } =
     useCommentInput({
       initialDisplayName: comment.author.displayName,
       initialInput: comment.body.source.value,
     });
 
-  const [completion, setCompletion] = useState<{ comment?: CommentView } | null>(null);
-
   const { loading, editComment } = useCommentMutations({
     commentId: comment.id,
     parentId: comment.parentId || undefined,
-    onSuccess: (updatedComment) => {
+    onSuccess: () => {
       setSuccessMsg("Updated!");
-      setCompletion({ comment: updatedComment });
     },
     onError: (error) =>
       setErrorMsg(
@@ -47,20 +43,18 @@ function CommentEdit({ comment, setIsEditing }: Props) {
       ),
   });
 
-  const finishEdit = useEffectEvent((completed: { comment?: CommentView }) => {
+  const finishEdit = useEffectEvent(() => {
     setSuccessMsg(null);
-    setCompletion(null);
-    setIsEditing(false);
-    onEditSuccess?.(comment.parentId || undefined, completed.comment);
+    onClose();
   });
 
   useEffect(() => {
-    if (completion === null) return;
+    if (successMsg === null) return;
     const timer = setTimeout(() => {
-      finishEdit(completion);
+      finishEdit();
     }, 1000);
     return () => clearTimeout(timer);
-  }, [completion]);
+  }, [successMsg]);
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -76,9 +70,11 @@ function CommentEdit({ comment, setIsEditing }: Props) {
     return () => clearTimeout(timeout);
   }, []);
 
+  const busy = loading || successMsg !== null;
+
   const handleEdit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (input === comment.body.source.value) return;
+    if (busy || input === comment.body.source.value) return;
     if (!validateContent()) return;
 
     const draft: CommentUpdateDraft = {
@@ -98,23 +94,19 @@ function CommentEdit({ comment, setIsEditing }: Props) {
       onSubmit={handleEdit}
       aria-label="Edit form"
     >
-      <label id={`${id}-label`} htmlFor={`${id}-text`} className={styles.label}>
-        Edit your comment:
-      </label>
-      <textarea
-        ref={textareaRef}
-        className={styles.field}
+      <CommentTextField
         id={`${id}-text`}
-        aria-describedby={`${id}-status`}
+        label="Edit your comment:"
+        labelVisible
+        ref={textareaRef}
+        describedBy={`${id}-status`}
         value={input}
         maxLength={maxCommentLength}
-        aria-label="Edit comment text"
-        aria-labelledby={`${id}-label`}
-        onChange={(e) => {
-          setInput(e.target.value);
+        onValueChange={(value) => {
+          setInput(value);
           setErrorMsg(null);
         }}
-        disabled={loading}
+        disabled={busy}
       />
       <StatusMessage
         id={`${id}-status`}
@@ -126,11 +118,11 @@ function CommentEdit({ comment, setIsEditing }: Props) {
       <div className={styles.actions}>
         <button
           type="submit"
-          disabled={loading || !input.trim() || input === comment.body.source.value}
+          disabled={busy || !input.trim() || input === comment.body.source.value}
         >
           Save
         </button>
-        <button type="button" onClick={() => setIsEditing(false)} disabled={loading}>
+        <button type="button" onClick={onClose} disabled={loading}>
           Cancel
         </button>
       </div>
@@ -138,4 +130,4 @@ function CommentEdit({ comment, setIsEditing }: Props) {
   );
 }
 
-export default memo(CommentEdit);
+export default memo(CommentEditForm);

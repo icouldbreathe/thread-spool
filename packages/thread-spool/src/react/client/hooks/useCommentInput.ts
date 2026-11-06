@@ -40,9 +40,6 @@ export function useCommentInput({
     return !message;
   }
 
-  // Backwards-compatible alias
-  const validate = validateAll;
-
   return {
     input,
     setInput,
@@ -52,7 +49,6 @@ export function useCommentInput({
     setErrorMsg,
     successMsg,
     setSuccessMsg,
-    validate,
     validateContent,
     validateAll,
   };

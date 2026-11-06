@@ -1,7 +1,8 @@
 import { getErrorMessage } from "../feedback/errorMessages";
 import styles from "./forms.module.css";
-import controls from "../primitives/primitives.module.css";
-import { memo, useEffect, useRef, useId } from "react";
+import { CommentTextField } from "./CommentTextField";
+import { GuestNameField } from "./GuestNameField";
+import { memo, useEffect, useEffectEvent, useRef, useId } from "react";
 import { useCommentInput } from "../../client/hooks/useCommentInput";
 import { useSubmitComment } from "../../client/hooks/useSubmitComment";
 import { useCommentActions } from "../../client/context/CommentActionContext";
@@ -20,7 +21,7 @@ interface Props {
   onSuccess?: () => void;
 }
 
-function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
+function CommentInlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
   const id = useId();
   const { classNames } = usePresentation();
   const { viewer } = useThreadSpoolSession();
@@ -52,14 +53,18 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
     return () => clearTimeout(timeout);
   }, []);
 
+  const finishReply = useEffectEvent(() => {
+    setSuccessMsg(null);
+    onSuccess?.();
+  });
+
   useEffect(() => {
     if (successMsg === null) return;
     const timeout = setTimeout(() => {
-      setSuccessMsg(null);
-      onSuccess?.();
+      finishReply();
     }, 1000);
     return () => clearTimeout(timeout);
-  }, [successMsg, onSuccess, setSuccessMsg]);
+  }, [successMsg]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,40 +108,29 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
       <div>
         <div>
           {!viewer && (
-            <div className={styles.name}>
-              <label htmlFor={`${id}-name`} className={controls.visuallyHidden}>
-                Name
-              </label>
-              <input
-                id={`${id}-name`}
-                type="text"
-                placeholder={allowAnonymous ? "Name" : "Sign in to post"}
-                value={displayName}
-                onChange={(e) => {
-                  setDisplayName(e.target.value);
-                  setErrorMsg(null);
-                }}
-                disabled={!allowAnonymous || busy}
-                maxLength={maxDisplayNameLength}
-                className={styles.field}
-                aria-label="Name"
-                autoComplete="name"
-              />
-            </div>
+            <GuestNameField
+              id={`${id}-name`}
+              value={displayName}
+              onValueChange={(value) => {
+                setDisplayName(value);
+                setErrorMsg(null);
+              }}
+              placeholder={allowAnonymous ? "Name" : "Sign in to post"}
+              disabled={!allowAnonymous || busy}
+              maxLength={maxDisplayNameLength}
+              autoComplete="name"
+            />
           )}
-          <label htmlFor={`${id}-text`} className={controls.visuallyHidden}>
-            Reply
-          </label>
-          <textarea
+          <CommentTextField
             id={`${id}-text`}
-            aria-describedby={`${id}-status`}
+            label="Reply"
+            describedBy={`${id}-status`}
             ref={textareaRef}
-            className={styles.field}
             placeholder="Write a reply..."
             value={input}
             maxLength={maxCommentLength}
-            onChange={(e) => {
-              setInput(e.target.value);
+            onValueChange={(value) => {
+              setInput(value);
               setErrorMsg(null);
             }}
             disabled={busy}
@@ -171,4 +165,4 @@ function InlineReplyForm({ parentId, onCancel, onSuccess }: Props) {
   );
 }
 
-export default memo(InlineReplyForm);
+export default memo(CommentInlineReplyForm);

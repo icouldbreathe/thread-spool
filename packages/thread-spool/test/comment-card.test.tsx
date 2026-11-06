@@ -179,31 +179,6 @@ describe("CommentCard affordances & UI wiring", () => {
     });
   });
 
-  it("triggers onDeleteClick prop when provided", async () => {
-    const adapter = createFakeAdapter({
-      getViewerCommentPolicy: vi.fn().mockResolvedValue({
-        identity: null,
-        canModerate: true,
-        editWindowSeconds: 3600,
-      }),
-    });
-    const onDeleteClick = vi.fn();
-
-    render(
-      <Wrapper adapter={adapter}>
-        <CommentCard
-          node={{ kind: "comment", view: rootComment, replies: null }}
-          onDeleteClick={onDeleteClick}
-        />
-      </Wrapper>,
-    );
-
-    const deleteButton = await screen.findByRole("button", { name: "Delete" });
-    fireEvent.click(deleteButton);
-
-    expect(onDeleteClick).toHaveBeenCalled();
-  });
-
   it("renders Author badge when author identity matches discussionAuthorIdentity", async () => {
     const adapter = createFakeAdapter();
 

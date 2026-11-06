@@ -5,10 +5,9 @@ import styles from "./card.module.css";
 
 export interface CommentCardFooterProps {
   comment: Comment;
-  isReplying: boolean;
-  setIsReplying: (replying: boolean) => void;
-  isEditing: boolean;
-  setIsEditing: (editing: boolean) => void;
+  action: "reply" | "edit" | null;
+  onReply: () => void;
+  onEdit: () => void;
   canReply: boolean;
   canEdit: boolean;
   canDelete: boolean;
@@ -18,10 +17,9 @@ export interface CommentCardFooterProps {
 
 export const CommentCardFooter = memo(function CommentCardFooter({
   comment,
-  isReplying,
-  setIsReplying,
-  isEditing,
-  setIsEditing,
+  action,
+  onReply,
+  onEdit,
   canReply,
   canEdit,
   canDelete,
@@ -40,18 +38,18 @@ export const CommentCardFooter = memo(function CommentCardFooter({
         </span>
       )}
 
-      {canReply && !isReplying && (
+      {canReply && action !== "reply" && (
         <>
           <span>&middot;</span>
-          <button type="button" onClick={() => setIsReplying(true)}>
+          <button type="button" onClick={onReply}>
             Reply
           </button>
         </>
       )}
-      {!isEditing && canEdit && (
+      {action !== "edit" && canEdit && (
         <>
           <span>&middot;</span>
-          <button type="button" onClick={() => setIsEditing(true)}>
+          <button type="button" onClick={onEdit}>
             Edit
           </button>
         </>

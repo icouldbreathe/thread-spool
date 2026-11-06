@@ -5,25 +5,5 @@
     &:where(.root) {
       margin-block-start: var(--_thread-spool-space-section);
     }
-
-    .headingRow {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: var(--_thread-spool-space-sm);
-    }
-
-    .heading {
-      font-size: 1.25rem;
-      font-weight: 600;
-      line-height: var(--_thread-spool-leading-heading);
-    }
-
-    .headingTools {
-      display: flex;
-      gap: var(--_thread-spool-space-sm);
-      align-items: center;
-    }
   }
 }

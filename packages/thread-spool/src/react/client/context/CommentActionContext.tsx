@@ -12,10 +12,6 @@ export interface CommentActionContextProps {
   discussionId: string;
   discussionAuthorIdentity?: DiscussionAuthorIdentity;
   onNewComment: (newComment?: CommentView | Comment) => void;
-  onEditSuccess?: (parentId?: string, updatedComment?: CommentView | Comment) => void;
-  onDeleteSuccess?: (parentId?: string, commentId?: string) => void;
-  replyTo?: { id: string; name: string } | null;
-  setReplyTo?: (replyTo: { id: string; name: string } | null) => void;
   activeAction: ActiveAction;
   setActiveAction: (action: ActiveAction) => void;
   highlightedCommentId: string | null;

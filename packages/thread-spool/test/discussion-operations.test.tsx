@@ -359,3 +359,32 @@ it("highlights a posted comment until its dwell ends and restarts that lifetime 
   });
   expect(card).toHaveAttribute("data-highlighted", "false");
 });
+
+it.each(["root", "reply", "edit"] as const)(
+  "blocks repeated %s submissions during pending and success",
+  async (kind) => {
+    const { adapter, pending } = pendingBackend();
+    const { container } = render(
+      <ThreadSpool adapter={adapter} discussionId="A" config={{ allowAnonymous: true }} />,
+    );
+    await start(within(container.querySelector("section")!), kind);
+    const write = writeMethod(adapter, kind);
+    await waitFor(() => expect(write).toHaveBeenCalledOnce());
+    const name = kind === "root" ? "Comment form" : kind === "reply" ? "Reply form" : "Edit form";
+    const form = screen.getByRole("form", { name });
+    fireEvent.submit(form);
+    expect(write).toHaveBeenCalledOnce();
+    vi.useFakeTimers();
+    await act(async () => {
+      pending.resolve(rootComment);
+    });
+    expect(within(form).getByText(kind === "edit" ? "Updated!" : "Posted!")).toBeInTheDocument();
+    const text = within(form).getByRole("textbox", {
+      name: kind === "root" ? "Comment text" : kind === "reply" ? "Reply" : "Edit your comment:",
+    });
+    expect(text).toBeDisabled();
+    fireEvent.change(text, { target: { value: "Another submission" } });
+    fireEvent.submit(form);
+    expect(write).toHaveBeenCalledOnce();
+  },
+);

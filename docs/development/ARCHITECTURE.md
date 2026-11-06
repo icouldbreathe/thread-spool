@@ -79,7 +79,7 @@ client providers and presentation, owns page/sort and action state, keys the ful
 discussion ID, and selects
 self-contained or surrounding ThreadSpoolProvider context.
 [DiscussionView](../../packages/thread-spool/src/react/ui/discussion/DiscussionView.tsx)
-owns the root, heading, help and error boundary; query recovery lives in the
+owns the named root and error boundary; query recovery lives in the
 [client reset hook](../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts).
 
 Core owns the public `ThreadSpoolError` meanings and optional safe message contract.
@@ -96,13 +96,20 @@ is not implemented. See [operation failures](reference/integration.md#operation-
 UI areas are discussion, comments (card and thread subareas), forms, navigation,
 feedback and primitives. Comments use forms, navigation, feedback and primitives;
 forms and discussion use feedback and primitives; navigation and feedback use
-primitives. Primitives use presentation context/types/utils and external UI
-libraries. Comment lists assemble threads, which render cards. Cards may use
+primitives. Primitives use presentation types/utils. Comment lists assemble
+threads, which render cards. Cards may use
 the leaf thread-line drawing module; it does not import card/list components.
 Loading is independent of card/thread components and their CSS.
 
+The main form coordinates client hooks and passes explicit props to its controlled
+composer view; the view requires no client providers. Main, reply and edit forms
+share guest-name/text fields while owning separate input and completion state.
+Card footers consume one current action plus reply/edit/delete events; card
+composition retains policy, deletion and transition coordination.
+
 Area CSS Modules sit beside components; prose has its own card module. Shared
-primitives provide icon controls and visually hidden text. Shared styles hold
+primitives provide transitions, loading indicators and visually hidden text.
+Shared styles hold
 layers, theme, baseline and control transitions. See the
 [styling guide](guides/styling-guide.md) for authoring and the
 [styling reference](reference/styling.md) for supported customization under

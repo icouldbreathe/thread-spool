@@ -1,0 +1,54 @@
+import type { HTMLInputAutoCompleteAttribute } from "react";
+import styles from "./forms.module.css";
+import controls from "../primitives/primitives.module.css";
+
+interface Props {
+  id: string;
+  value: string;
+  onValueChange: (value: string) => void;
+  maxLength: number;
+  disabled?: boolean;
+  describedBy?: string;
+  placeholder?: string;
+  autoComplete?: HTMLInputAutoCompleteAttribute;
+  showCount?: boolean;
+}
+
+export function GuestNameField({
+  id,
+  value,
+  onValueChange,
+  maxLength,
+  disabled,
+  describedBy,
+  placeholder = "Name",
+  autoComplete,
+  showCount = false,
+}: Props) {
+  const description =
+    [describedBy, showCount ? `${id}-count` : undefined].filter(Boolean).join(" ") || undefined;
+  return (
+    <div className={styles.name}>
+      <label htmlFor={id} className={controls.visuallyHidden}>
+        Name
+      </label>
+      <input
+        id={id}
+        type="text"
+        className={styles.field}
+        value={value}
+        onChange={(event) => onValueChange(event.target.value)}
+        maxLength={maxLength}
+        disabled={disabled}
+        placeholder={placeholder}
+        autoComplete={autoComplete}
+        aria-describedby={description}
+      />
+      {showCount && (
+        <span id={`${id}-count`} className={styles.count} data-limit={value.length >= maxLength}>
+          {value.length}/{maxLength}
+        </span>
+      )}
+    </div>
+  );
+}

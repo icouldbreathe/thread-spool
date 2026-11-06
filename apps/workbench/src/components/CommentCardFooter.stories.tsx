@@ -17,10 +17,9 @@ const meta = {
   component: CommentCardFooter,
   args: {
     comment: baseComment,
-    isReplying: false,
-    setIsReplying: fn(),
-    isEditing: false,
-    setIsEditing: fn(),
+    action: null,
+    onReply: fn(),
+    onEdit: fn(),
     canReply: true,
     canEdit: true,
     canDelete: true,
@@ -29,10 +28,9 @@ const meta = {
   },
   argTypes: {
     comment: { control: false },
-    isReplying: { control: "boolean" },
-    setIsReplying: { control: false },
-    isEditing: { control: "boolean" },
-    setIsEditing: { control: false },
+    action: { control: "radio", options: [null, "reply", "edit"] },
+    onReply: { control: false },
+    onEdit: { control: false },
     canReply: { control: "boolean" },
     canEdit: { control: "boolean" },
     canDelete: { control: "boolean" },
@@ -53,11 +51,11 @@ export const ReadOnly: Story = {
 };
 
 export const Replying: Story = {
-  args: { isReplying: true },
+  args: { action: "reply" },
 };
 
 export const Editing: Story = {
-  args: { isEditing: true },
+  args: { action: "edit" },
 };
 
 export const Deleting: Story = {

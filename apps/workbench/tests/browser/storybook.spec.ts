@@ -45,3 +45,47 @@ test("internal component stories render library source", async ({ page }) => {
   await page.goto("/iframe.html?id=components-primitives-throbber--dots&viewMode=story");
   await expect(page.getByLabel("Loading", { exact: true })).toBeVisible();
 });
+
+test("controlled composer preserves input through controls and starts fresh after navigation", async ({
+  page,
+}) => {
+  await page.goto("/?path=/story/components-forms-commentcomposerview--interactive");
+  const canvas = page.frameLocator("#storybook-preview-iframe");
+  const input = canvas.getByRole("textbox", { name: "Comment text", exact: true });
+  await input.fill("Keep this while changing controls");
+  await page.getByRole("tab", { name: /Controls/ }).click();
+  const limit = page
+    .getByRole("row")
+    .filter({ has: page.getByText("maxCommentLength", { exact: true }) });
+  await limit.getByRole("spinbutton").fill("2000");
+  await limit.getByRole("spinbutton").press("Tab");
+  await expect(input).toHaveAttribute("maxlength", "2000");
+  await expect(input).toHaveValue("Keep this while changing controls");
+  await page.getByRole("link", { name: "Signed-in composer", exact: true }).click();
+  await expect(canvas.getByText("Alice", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Interactive composer", exact: true }).click();
+  await expect(input).toHaveValue("");
+});
+
+test("connected forms and cards expose real fixture failures and completion", async ({ page }) => {
+  await page.goto("/iframe.html?id=components-forms-connected-forms--reply-error&viewMode=story");
+  await expect(page.getByRole("alert")).toContainText("Check your input");
+  await expect(page.getByRole("textbox", { name: "Reply", exact: true })).toHaveValue(
+    "Retained reply",
+  );
+  await page.goto(
+    "/iframe.html?id=components-forms-connected-forms--edit-completion&viewMode=story",
+  );
+  await expect(page.getByRole("button", { name: "Open edit form", exact: true })).toBeVisible();
+  await page.goto("/iframe.html?id=components-comments-commentcard--delete-failure&viewMode=story");
+  await expect(page.getByRole("alert")).toContainText("You don’t have permission");
+});
+
+test("connected card fixture shows an empty state after deleting its last comment", async ({
+  page,
+}) => {
+  await page.goto("/iframe.html?id=components-comments-commentcard--ordinary&viewMode=story");
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(page.getByText("No comments in fixture.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Loading fixture…", { exact: true })).toHaveCount(0);
+});

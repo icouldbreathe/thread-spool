@@ -3,11 +3,11 @@ import ErrorMessage from "../../feedback/ErrorMessage";
 import styles from "./card.module.css";
 import proseStyles from "./prose.module.css";
 import { memo, useState } from "react";
-import type { CommentView } from "@/core/models/comment";
+import type { Comment } from "@/core/models/comment";
 import type { CommentNode } from "@/core/models/commentTree";
 import { useCommentAffordances } from "../../../client/hooks/useCommentAffordances";
-import CommentEdit from "../../forms/CommentEditForm";
-import InlineReplyForm from "../../forms/CommentInlineReplyForm";
+import CommentEditForm from "../../forms/CommentEditForm";
+import CommentInlineReplyForm from "../../forms/CommentInlineReplyForm";
 import SlideExpand from "../../primitives/SlideExpand";
 import { useCommentActions } from "../../../client/context/CommentActionContext";
 import { useViewerCommentPolicy } from "../../../client/hooks/useViewerCommentPolicy";
@@ -25,7 +25,6 @@ interface Props {
   onToggleReplies?: () => void;
   canReply?: boolean;
   isHighlighted?: boolean;
-  onDeleteClick?: () => void;
 }
 
 function CommentCard({ node, onToggleReplies, isHighlighted = false, ...props }: Props) {
@@ -40,7 +39,7 @@ function CommentCard({ node, onToggleReplies, isHighlighted = false, ...props }:
     >
       {directReplyCount > 0 && <ParentThreadLine onClick={onToggleReplies} />}
       {node.kind === "comment" ? (
-        <CommentCardContent view={node.view} {...props} />
+        <CommentCardContent comment={node.view.comment} {...props} />
       ) : (
         <div className={styles.content}>
           <p>Deleted comment</p>
@@ -51,33 +50,14 @@ function CommentCard({ node, onToggleReplies, isHighlighted = false, ...props }:
 }
 
 function CommentCardContent({
-  view,
+  comment,
   canReply = true,
-  onDeleteClick,
-}: Pick<Props, "canReply" | "onDeleteClick"> & { view: CommentView }) {
-  const comment = view.comment;
+}: Pick<Props, "canReply"> & { comment: Comment }) {
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const { activeAction, setActiveAction, onDeleteSuccess, discussionAuthorIdentity } =
-    useCommentActions();
+  const { activeAction, setActiveAction, discussionAuthorIdentity } = useCommentActions();
 
-  const isEditing = activeAction?.type === "edit" && activeAction.commentId === comment.id;
-  const isReplying = activeAction?.type === "reply" && activeAction.commentId === comment.id;
-
-  const setIsEditing = (editing: boolean) => {
-    if (editing) {
-      setActiveAction({ type: "edit", commentId: comment.id });
-    } else {
-      setActiveAction(null);
-    }
-  };
-
-  const setIsReplying = (replying: boolean) => {
-    if (replying) {
-      setActiveAction({ type: "reply", commentId: comment.id });
-    } else {
-      setActiveAction(null);
-    }
-  };
+  const action = activeAction?.commentId === comment.id ? activeAction.type : null;
+  const closeAction = () => setActiveAction(null);
 
   const { data: policy } = useViewerCommentPolicy();
   const { canEdit, canDelete } = useCommentAffordances(comment, policy);
@@ -94,18 +74,13 @@ function CommentCardContent({
       ),
     onSuccess: () => {
       setDeleteError(null);
-      onDeleteSuccess?.(comment.parentId || undefined, comment.id);
-      setIsEditing(false);
+      closeAction();
     },
   });
 
   const handleDelete = () => {
     setDeleteError(null);
-    if (onDeleteClick) {
-      onDeleteClick();
-    } else {
-      deleteComment();
-    }
+    deleteComment();
   };
 
   const { components } = usePresentation();
@@ -122,7 +97,7 @@ function CommentCardContent({
 
       <div className={styles.content}>
         {/* Content View */}
-        <SlideExpand isOpen={!isEditing} unmountOnExit>
+        <SlideExpand isOpen={action !== "edit"} unmountOnExit>
           <Content
             comment={comment}
             className={joinClasses("thread-spool-prose", proseStyles.prose)}
@@ -130,26 +105,25 @@ function CommentCardContent({
         </SlideExpand>
 
         {/* Edit View */}
-        <SlideExpand isOpen={isEditing} unmountOnExit>
-          <CommentEdit comment={comment} setIsEditing={setIsEditing} />
+        <SlideExpand isOpen={action === "edit"} unmountOnExit>
+          <CommentEditForm comment={comment} onClose={closeAction} />
         </SlideExpand>
 
         {/* Reply View */}
-        <SlideExpand isOpen={isReplying} unmountOnExit>
-          <InlineReplyForm
+        <SlideExpand isOpen={action === "reply"} unmountOnExit>
+          <CommentInlineReplyForm
             parentId={comment.id}
-            onCancel={() => setIsReplying(false)}
-            onSuccess={() => setIsReplying(false)}
+            onCancel={closeAction}
+            onSuccess={closeAction}
           />
         </SlideExpand>
 
         <ErrorMessage message={deleteError} variant="inline" />
         <CommentCardFooter
           comment={comment}
-          isReplying={isReplying}
-          setIsReplying={setIsReplying}
-          isEditing={isEditing}
-          setIsEditing={setIsEditing}
+          action={action}
+          onReply={() => setActiveAction({ type: "reply", commentId: comment.id })}
+          onEdit={() => setActiveAction({ type: "edit", commentId: comment.id })}
           canReply={canReply}
           canEdit={canEdit}
           canDelete={canDelete}

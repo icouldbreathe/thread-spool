@@ -24,11 +24,10 @@ function setup(mode: (typeof modes)[number], replies = 0) {
 }
 
 describe.each(modes)("discussion lifecycle in %s mode", (mode) => {
-  it("renders the heading, help and form with whole-discussion visibility owned by the host", async () => {
+  it("renders a named discussion and form with whole-discussion visibility owned by the host", async () => {
     const { view } = setup(mode);
     render(view("A"));
-    expect(screen.getByRole("heading", { name: "Comments" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Information" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Comments" })).toBeInTheDocument();
     expect(await screen.findByRole("form", { name: "Comment form" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Collapse comments" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Expand comments" })).toBeNull();

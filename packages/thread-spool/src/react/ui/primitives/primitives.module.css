@@ -2,23 +2,6 @@
 
 @layer thread-spool.components {
   :where(:global(.thread-spool-root)) {
-    .iconButton {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-block-size: 2rem;
-      min-inline-size: 2rem;
-    }
-
-    .iconButton[data-open="true"] {
-      color: var(--thread-spool-accent);
-    }
-
-    .icon {
-      inline-size: 1.25rem;
-      block-size: 1.25rem;
-    }
-
     .visuallyHidden {
       position: absolute;
       inline-size: 1px;
@@ -54,20 +37,6 @@
       .expand {
         transition: none;
       }
-    }
-
-    .tooltip {
-      z-index: 50;
-      inline-size: max-content;
-      max-inline-size: min(calc(100vw - 16px), 24rem);
-      padding: var(--_thread-spool-space-sm) var(--_thread-spool-space-md);
-      color: var(--thread-spool-foreground);
-      background: var(--_thread-spool-subtle-surface);
-      border: 1px solid var(--thread-spool-border);
-      border-radius: var(--_thread-spool-radius);
-      box-shadow: 0 0.5rem 1.5rem var(--_thread-spool-shadow);
-      font-size: var(--_thread-spool-type-secondary);
-      overflow-wrap: anywhere;
     }
 
     .throbber {

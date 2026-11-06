@@ -36,7 +36,7 @@ describe("ThreadSpool component", () => {
     );
 
     // Initial render shows comments header and loading/mounted UI
-    expect(screen.getByText("Comments")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Comments" })).toBeInTheDocument();
 
     await waitFor(() => {
       expect(adapter.getViewerCommentPolicy).toHaveBeenCalled();
@@ -69,7 +69,7 @@ describe("ThreadSpool component", () => {
       </ThreadSpoolProvider>,
     );
 
-    expect(screen.getByText("Comments")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Comments" })).toBeInTheDocument();
 
     await waitFor(() => {
       expect(adapter.getViewerCommentPolicy).toHaveBeenCalled();

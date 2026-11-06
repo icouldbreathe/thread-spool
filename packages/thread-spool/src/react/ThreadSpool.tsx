@@ -28,7 +28,6 @@ export interface ThreadSpoolProps extends Partial<Omit<ThreadSpoolProviderProps,
 }
 
 function ThreadSpoolInner({ discussionId, discussionAuthorIdentity }: ThreadSpoolProps) {
-  const [replyTo, setReplyTo] = useState<{ id: string; name: string } | null>(null);
   const [activeAction, setActiveAction] = useState<ActiveAction>(null);
   const [sortBy, setSortBy] = useState<CommentSortBy>("newest");
   const [page, setPage] = useState(1);
@@ -61,8 +60,6 @@ function ThreadSpoolInner({ discussionId, discussionAuthorIdentity }: ThreadSpoo
     },
     [sortBy],
   );
-  const onEditSuccess = useCallback(() => {}, []);
-  const onDeleteSuccess = useCallback(() => {}, []);
 
   return (
     <CommentActionProvider
@@ -70,10 +67,6 @@ function ThreadSpoolInner({ discussionId, discussionAuthorIdentity }: ThreadSpoo
         discussionId,
         discussionAuthorIdentity,
         onNewComment,
-        onEditSuccess,
-        onDeleteSuccess,
-        replyTo,
-        setReplyTo,
         activeAction,
         setActiveAction,
         highlightedCommentId,
