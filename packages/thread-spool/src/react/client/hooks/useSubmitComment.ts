@@ -1,4 +1,4 @@
-import { useDiscussionId } from "../context/CommentActionContext";
+import { useDiscussionId } from "../context/DiscussionContext";
 import { invalidateDiscussionComments } from "../queries";
 import { useMutation } from "@tanstack/react-query";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";

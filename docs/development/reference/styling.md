@@ -7,16 +7,16 @@ type: reference
 
 This reference describes the complete stylesheet and supported presentation customization.
 Use the [styling guide](../guides/styling-guide.md) to author internal CSS and
-[rendering](rendering.md#portals-ids-and-accessibility) for portal/ID lifecycle.
+[rendering](rendering.md#ids-and-accessibility) for ID lifecycle.
 [ADR-0007](../decisions/0007-styling-and-customization.md) records the choices.
 
 ## Key source modules
 
 - [Stylesheet entry](../../../packages/thread-spool/src/react/ui/styles.css), [layers](../../../packages/thread-spool/src/react/ui/styles/layers.css), [theme](../../../packages/thread-spool/src/react/ui/styles/theme.css) and [baseline](../../../packages/thread-spool/src/react/ui/styles/base.css): scoping, defaults and precedence.
 - [Presentation types](../../../packages/thread-spool/src/react/ui/types.ts), [context](../../../packages/thread-spool/src/react/ui/context/PresentationContext.tsx) and [exports](../../../packages/thread-spool/src/index.ts): customization API.
-- [Discussion root](../../../packages/thread-spool/src/react/ui/discussion/DiscussionView.tsx), [card](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx), [reply list](../../../packages/thread-spool/src/react/ui/comments/thread/CommentReplies.tsx), [main form input](../../../packages/thread-spool/src/react/ui/forms/CommentFormInput.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/CommentInlineReplyForm.tsx) and [edit form](../../../packages/thread-spool/src/react/ui/forms/CommentEditForm.tsx): hook and class forwarding.
-- [Default avatar](../../../packages/thread-spool/src/react/ui/comments/card/DefaultAvatar.tsx), [content](../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx), [main form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx) and [sign-in prompt](../../../packages/thread-spool/src/react/ui/forms/DefaultSignInPrompt.tsx): replacement ownership.
-- [Prose CSS](../../../packages/thread-spool/src/react/ui/comments/card/prose.module.css), [discussion CSS](../../../packages/thread-spool/src/react/ui/discussion/discussion.module.css), [primitives CSS](../../../packages/thread-spool/src/react/ui/primitives/primitives.module.css), [loading CSS](../../../packages/thread-spool/src/react/ui/comments/comments.module.css), [control motion](../../../packages/thread-spool/src/react/ui/styles/motion.css), [motion utilities](../../../packages/thread-spool/src/react/ui/utils/motion.ts) and [navigation](../../../packages/thread-spool/src/react/ui/navigation/CommentNav.tsx): layout/motion.
+- [Discussion assembly](../../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx), [card](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx), [reply list](../../../packages/thread-spool/src/react/ui/comments/thread/Replies.tsx), [main form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/ReplyForm.tsx) and [edit form](../../../packages/thread-spool/src/react/ui/forms/EditForm.tsx): hook and class forwarding.
+- [Default avatar](../../../packages/thread-spool/src/react/ui/comments/card/DefaultAvatar.tsx), [content](../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx), [auth controls](../../../packages/thread-spool/src/react/ui/session/SessionControls.tsx) and [sign-in prompt](../../../packages/thread-spool/src/react/ui/session/DefaultSignInPrompt.tsx): replacement ownership.
+- [Prose CSS](../../../packages/thread-spool/src/react/ui/comments/card/prose.module.css), [root CSS](../../../packages/thread-spool/src/react/ui/discussion/Discussion.module.css), [session CSS](../../../packages/thread-spool/src/react/ui/session/session.module.css), [primitives CSS](../../../packages/thread-spool/src/react/ui/primitives/primitives.module.css), [loading CSS](../../../packages/thread-spool/src/react/ui/comments/comments.module.css), [control motion](../../../packages/thread-spool/src/react/ui/styles/motion.css), [motion utilities](../../../packages/thread-spool/src/react/ui/utils/motion.ts) and [navigation](../../../packages/thread-spool/src/react/ui/navigation/FeedNavigation.tsx): layout/motion.
 - [Styling contract checks](../../../packages/thread-spool/test/styling-contract.test.tsx): class forwarding and replacement-component props in both provider modes.
 - [Browser checks](../../../apps/consumer/tests/browser/discussion.spec.ts): root theme variables, responsive layout and reduced motion using built exports.
 
@@ -27,7 +27,7 @@ all default layout, component states, rendered-content typography and motion.
 Consumers need no Tailwind, host reset or CSS Modules tooling. Generated module
 names and private `--_thread-spool-*` variables are not supported host APIs.
 
-Styles are scoped to `.thread-spool-root`, including each instance's overlays.
+Styles are scoped to `.thread-spool-root`.
 Cascade layers are ordered `thread-spool.theme`, `thread-spool.base`,
 `thread-spool.components`. Theme supplies defaults, base supplies scoped sizing,
 control inheritance and intentional element resets, and components supplies
@@ -88,18 +88,15 @@ Overrides receive the relevant data/callback and package class name.
 `classNames.form` targets each actual create/edit/reply `<form>`, not a wrapper
 or sign-in block; `classNames.reply` targets each reply `<li>`. `Avatar` replaces
 the full comment-author avatar branch for guest and authenticated authors,
-excluding the signed-in form viewer image, whose data has no comment-author
+excluding the signed-in viewer image in auth controls, whose data has no comment-author
 identity. `CommentContent` owns the body element with the composed prose class;
 `SignInPrompt` owns the complete sign-in block. Replacements must forward their
 provided class string and preserve relevant callbacks and semantics.
 
-## Overlays and layout
+## Layout
 
 Each instance derives its private theme variables at the root, so differently
-themed discussions and their tooltips remain independent. Portal styling uses
-the same scope without duplicating theme variables on the body or clipping
-overlays inside package-owned animation wrappers. See
-[rendering](rendering.md#portals-ids-and-accessibility) for attachment/dismissal.
+themed discussions remain independent. The current UI has no package-owned overlays.
 
 CSS handles static layout, visual states and container-responsive adaptation.
 Inline values carry runtime positioning, measured values and shared behavior
@@ -109,7 +106,7 @@ Long names and URLs wrap, code blocks scroll locally, and narrow containers do
 not depend on a viewport breakpoint or hiding overflow to conceal defects.
 
 Whole-discussion visibility belongs to the host. Reply toggles and form/status
-transitions remain library-owned; SlideExpand supplies visual/accessibility and
+transitions remain library-owned; Collapsible supplies visual/accessibility and
 caller-selected unmounting behavior without an Activity boundary.
 
 ## Reduced motion
@@ -117,4 +114,4 @@ caller-selected unmounting behavior without an Activity boundary.
 Reduced motion suppresses collapse/color transitions and skeleton pulse,
 shows a static text spinner, and makes pagination scrolling instant. Focus,
 cleanup, message dwell and mount/unmount lifecycle paths remain active; see
-[rendering lifecycle](rendering.md#portals-ids-and-accessibility).
+[rendering lifecycle](rendering.md#ids-and-accessibility).

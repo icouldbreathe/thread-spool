@@ -3,8 +3,8 @@ import { isCancelledError, useInfiniteQuery, useQueryClient } from "@tanstack/re
 import { ThreadSpoolError } from "@/core/errors";
 import type { ReplySlice } from "@/core/models/commentTree";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
-import { useThreadSpoolConfig } from "../context/ThreadSpoolContext";
-import { useDiscussionId } from "../context/CommentActionContext";
+import { useThreadSpoolConfig } from "../context/ThreadSpoolConfigContext";
+import { useDiscussionId } from "../context/DiscussionContext";
 import { repliesOptions } from "../queries";
 
 interface RepliesOptions {

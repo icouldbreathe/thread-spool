@@ -37,7 +37,6 @@
     var(--thread-spool-error) 80%,
     var(--thread-spool-foreground)
   );
-  --_thread-spool-shadow: color-mix(in srgb, var(--thread-spool-foreground) 18%, transparent);
 
   /* Shared spacing and typography. */
   --_thread-spool-space-xs: 0.25rem;

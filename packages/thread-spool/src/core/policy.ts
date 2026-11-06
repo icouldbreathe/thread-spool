@@ -6,7 +6,7 @@ export interface CommentAffordances {
   canDelete: boolean;
 }
 
-export interface DiscussionAuthorIdentity {
+export interface DiscussionOwner {
   provider: string;
   id: string;
 }

@@ -1,132 +1,56 @@
-import { useState, useCallback, useEffect } from "react";
-import CommentForm from "./ui/forms/CommentForm";
-import CommentList from "./ui/comments/CommentList";
-import { CommentActionProvider, type ActiveAction } from "./client/context/CommentActionContext";
-import {
-  ThreadSpoolProvider,
-  type ThreadSpoolProviderProps,
-} from "./client/context/ThreadSpoolContext";
-import type { Comment, CommentView } from "@/core/models/comment";
-import type { CommentSortBy } from "@/core/adapter";
-import type { DiscussionAuthorIdentity } from "@/core/policy";
-
-import DiscussionView from "./ui/discussion/DiscussionView";
-import "./ui/styles.css";
-import type { ThreadSpoolClassNames, ThreadSpoolComponents } from "./ui/types";
+import { ThreadSpoolProvider, type ThreadSpoolProviderProps } from "./ThreadSpoolProvider";
+import type { DiscussionOwner } from "@/core/policy";
 import { PresentationProvider } from "./ui/context/PresentationContext";
-import { UI_MOTION } from "./ui/utils/motion";
+import { Discussion } from "./ui/discussion/Discussion";
+import type { ThreadSpoolClassNames, ThreadSpoolComponents } from "./ui/types";
+import "./ui/styles.css";
 
-export interface ThreadSpoolProps extends Partial<Omit<ThreadSpoolProviderProps, "children">> {
+interface DiscussionPresentationProps {
   /**
    * The identifier for the discussion being rendered. Renamed to
    * `discussionId` in strategic refactor 4 alongside the v2 model.
    */
   discussionId: string;
-  discussionAuthorIdentity?: DiscussionAuthorIdentity;
+  discussionOwner?: DiscussionOwner;
   classNames?: ThreadSpoolClassNames;
   components?: ThreadSpoolComponents;
 }
 
-function ThreadSpoolInner({ discussionId, discussionAuthorIdentity }: ThreadSpoolProps) {
-  const [replyTo, setReplyTo] = useState<{ id: string; name: string } | null>(null);
-  const [activeAction, setActiveAction] = useState<ActiveAction>(null);
-  const [sortBy, setSortBy] = useState<CommentSortBy>("newest");
-  const [page, setPage] = useState(1);
-  const [highlight, setHighlight] = useState<{ id: string } | null>(null);
-  const highlightedCommentId = highlight?.id ?? null;
-
-  useEffect(() => {
-    if (!highlight) return;
-    const timer = setTimeout(() => {
-      setHighlight((current) => (current === highlight ? null : current));
-    }, UI_MOTION.highlightDwell);
-    return () => clearTimeout(timer);
-  }, [highlight]);
-
-  const onNewComment = useCallback(
-    (newComment?: CommentView | Comment) => {
-      if (newComment) {
-        const id = "comment" in newComment ? newComment.comment.id : newComment.id;
-        const parentId =
-          "comment" in newComment ? newComment.comment.parentId : newComment.parentId;
-
-        setHighlight({ id });
-
-        if (!parentId) {
-          if (sortBy === "newest") {
-            setPage(1);
-          }
-        }
-      }
-    },
-    [sortBy],
+export type ThreadSpoolProps = DiscussionPresentationProps &
+  (
+    | Omit<ThreadSpoolProviderProps, "children">
+    | { adapter?: never; session?: never; config?: never }
   );
-  const onEditSuccess = useCallback(() => {}, []);
-  const onDeleteSuccess = useCallback(() => {}, []);
-
-  return (
-    <CommentActionProvider
-      value={{
-        discussionId,
-        discussionAuthorIdentity,
-        onNewComment,
-        onEditSuccess,
-        onDeleteSuccess,
-        replyTo,
-        setReplyTo,
-        activeAction,
-        setActiveAction,
-        highlightedCommentId,
-      }}
-    >
-      <DiscussionView>
-        <CommentForm />
-        <CommentList sortBy={sortBy} setSortBy={setSortBy} page={page} setPage={setPage} />
-      </DiscussionView>
-    </CommentActionProvider>
-  );
-}
 
 /**
  * Renders one discussion's comment thread.
  *
- * Can be rendered directly with `adapter` and `sessionKey` props (self-contained
+ * Can be rendered directly with `adapter` and optional `session` props (self-contained
  * convenience overload), or within a parent `ThreadSpoolProvider`.
  * See docs/development/reference/integration.md and docs/development/ARCHITECTURE.md.
  */
 export default function ThreadSpool(props: ThreadSpoolProps) {
-  const {
-    discussionId,
-    discussionAuthorIdentity,
-    adapter,
-    sessionKey = null,
-    viewer = null,
-    onSignIn,
-    onSignOut,
-    config,
-    classNames,
-    components,
-  } = props;
+  const { discussionId, discussionOwner, adapter, session, config, classNames, components } = props;
+
+  if (!adapter && (session !== undefined || config !== undefined)) {
+    throw new Error(
+      "ThreadSpool session and config require an adapter. In surrounding-provider mode, supply them to ThreadSpoolProvider.",
+    );
+  }
 
   const view = (
-    <PresentationProvider key={discussionId} classNames={classNames} components={components}>
-      <ThreadSpoolInner
+    <PresentationProvider classNames={classNames} components={components}>
+      <Discussion
+        key={discussionId}
         discussionId={discussionId}
-        discussionAuthorIdentity={discussionAuthorIdentity}
+        discussionOwner={discussionOwner}
       />
     </PresentationProvider>
   );
 
   if (adapter) {
     return (
-      <ThreadSpoolProvider
-        adapter={adapter}
-        sessionKey={sessionKey}
-        viewer={viewer}
-        onSignIn={onSignIn}
-        onSignOut={onSignOut}
-        config={config}
-      >
+      <ThreadSpoolProvider adapter={adapter} session={session} config={config}>
         {view}
       </ThreadSpoolProvider>
     );

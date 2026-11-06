@@ -3,9 +3,9 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient } from "@tanstack/react-query";
 import { deferred, lifecycleAdapter } from "./helpers/lifecycle";
 import { commentNode, replyOne } from "./fixtures/comments";
-import { ThreadSpoolProvider } from "@/react/client/context/ThreadSpoolContext";
+import { ThreadSpoolProvider } from "@/react/ThreadSpoolProvider";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { CommentActionProvider } from "@/react/client/context/CommentActionContext";
+import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
 import { useReplies } from "@/react/client/hooks/useReplies";
 import { ThreadSpoolError } from "@/core/errors";
 import { invalidateDiscussionComments } from "@/react/client/queries";
@@ -35,13 +35,11 @@ async function setup(config = {}) {
   const wrapper = ({ children }) => (
     <ThreadSpoolProvider
       adapter={adapter}
-      sessionKey={null}
+      session={{ sessionKey: null, viewer: null }}
       config={{ allowAnonymous: true, ...config }}
     >
       <QueryClientProvider client={client}>
-        <CommentActionProvider value={{ discussionId: "fixture" }}>
-          {children}
-        </CommentActionProvider>
+        <DiscussionProvider value={{ discussionId: "fixture" }}>{children}</DiscussionProvider>
       </QueryClientProvider>
     </ThreadSpoolProvider>
   );

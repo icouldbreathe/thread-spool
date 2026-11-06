@@ -2,8 +2,8 @@ import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { CommentSortBy } from "@/core/adapter";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
-import { useThreadSpoolConfig } from "../context/ThreadSpoolContext";
-import { useDiscussionId } from "../context/CommentActionContext";
+import { useThreadSpoolConfig } from "../context/ThreadSpoolConfigContext";
+import { useDiscussionId } from "../context/DiscussionContext";
 import { rootCommentsOptions } from "../queries";
 
 export function useRootComments(sortBy: CommentSortBy, page: number) {

@@ -32,11 +32,15 @@ describe("ThreadSpool component", () => {
     const adapter = createFakeAdapter();
 
     render(
-      <ThreadSpool adapter={adapter} sessionKey="test-session" discussionId="test-discussion" />,
+      <ThreadSpool
+        adapter={adapter}
+        session={{ sessionKey: "test-session", viewer: null }}
+        discussionId="test-discussion"
+      />,
     );
 
     // Initial render shows comments header and loading/mounted UI
-    expect(screen.getByText("Comments")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Comments" })).toBeInTheDocument();
 
     await waitFor(() => {
       expect(adapter.getViewerCommentPolicy).toHaveBeenCalled();
@@ -49,7 +53,7 @@ describe("ThreadSpool component", () => {
     });
 
     // Content renders once the root page resolves, and the gate hook
-    // shares CommentList's query, so the root page fetches exactly once.
+    // shares CommentFeed's query, so the root page fetches exactly once.
     await waitFor(() => {
       expect(screen.getByText("Root comment")).toBeInTheDocument();
     });
@@ -62,14 +66,14 @@ describe("ThreadSpool component", () => {
     render(
       <ThreadSpoolProvider
         adapter={adapter}
-        sessionKey="test-session"
+        session={{ sessionKey: "test-session", viewer: null }}
         config={{ allowAnonymous: true }}
       >
         <ThreadSpool discussionId="test-discussion" />
       </ThreadSpoolProvider>,
     );
 
-    expect(screen.getByText("Comments")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Comments" })).toBeInTheDocument();
 
     await waitFor(() => {
       expect(adapter.getViewerCommentPolicy).toHaveBeenCalled();
@@ -98,7 +102,7 @@ describe("ThreadSpool component", () => {
     render(
       <CachedDiscussion
         adapter={adapter}
-        sessionKey="test-session"
+        session={{ sessionKey: "test-session", viewer: null }}
         discussionId="test-discussion"
         queryClient={queryClient}
         components={{ CommentContent: Content }}
@@ -139,7 +143,7 @@ describe("ThreadSpool component", () => {
     render(
       <CachedDiscussion
         adapter={adapter}
-        sessionKey="test-session"
+        session={{ sessionKey: "test-session", viewer: null }}
         discussionId="test-discussion"
         queryClient={queryClient}
       />,
@@ -170,7 +174,7 @@ it.each([
     render(
       <ThreadSpool
         adapter={adapter}
-        sessionKey={null}
+        session={{ sessionKey: null, viewer: null }}
         discussionId="post-1"
         config={{ allowAnonymous: true }}
       />,
@@ -195,7 +199,13 @@ it("displays a failed delete beside its comment", async () => {
       .mockResolvedValue({ identity: null, canModerate: true, editWindowSeconds: 300 }),
     delete: vi.fn().mockRejectedValue(new ThreadSpoolError("forbidden")),
   });
-  render(<ThreadSpool adapter={adapter} sessionKey={null} discussionId="post-1" />);
+  render(
+    <ThreadSpool
+      adapter={adapter}
+      session={{ sessionKey: null, viewer: null }}
+      discussionId="post-1"
+    />,
+  );
   fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
   await screen.findByText("You don’t have permission to do that.");
   expect(screen.getByText("Root comment")).toBeInTheDocument();
@@ -209,7 +219,7 @@ it.each([null, "private failure", new DOMException("cancelled", "AbortError")])(
     render(
       <CachedDiscussion
         adapter={adapter}
-        sessionKey={null}
+        session={{ sessionKey: null, viewer: null }}
         discussionId="post-1"
         queryClient={queryClient}
       />,
@@ -229,7 +239,7 @@ it("retains the discussion when viewer policy fails under internal boundary defa
   render(
     <CachedDiscussion
       adapter={adapter}
-      sessionKey={null}
+      session={{ sessionKey: null, viewer: null }}
       discussionId="post-1"
       queryClient={queryClient}
     />,
@@ -250,7 +260,7 @@ describe("bounded interaction fixes", () => {
       <ThreadSpool
         adapter={adapter}
         discussionId="post-1"
-        sessionKey={null}
+        session={{ sessionKey: null, viewer: null }}
         config={{ allowAnonymous: true }}
       />,
     );
@@ -279,7 +289,13 @@ describe("bounded interaction fixes", () => {
           rootResult([rootComment], 1, 1, { items: [commentNode(replyOne)], continuation: null }),
         ),
     });
-    render(<ThreadSpool adapter={adapter} discussionId="post-1" sessionKey={null} />);
+    render(
+      <ThreadSpool
+        adapter={adapter}
+        discussionId="post-1"
+        session={{ sessionKey: null, viewer: null }}
+      />,
+    );
     await screen.findByText("First reply");
     const hide = screen.getByRole("button", { name: "Hide 2 replies" });
     hide.focus();
@@ -324,7 +340,13 @@ describe("bounded interaction fixes", () => {
           deleted = true;
         }),
       });
-      render(<ThreadSpool adapter={adapter} discussionId="post-1" sessionKey={null} />);
+      render(
+        <ThreadSpool
+          adapter={adapter}
+          discussionId="post-1"
+          session={{ sessionKey: null, viewer: null }}
+        />,
+      );
       await screen.findByText("Root comment");
       fireEvent.click(screen.getByRole("button", { name: String(lastPage) }));
       await screen.findByText("Last comment");
@@ -351,7 +373,11 @@ it.each([
   const adapter = createFakeAdapter();
   try {
     const { rerender, unmount } = render(
-      <ThreadSpool adapter={adapter} discussionId="post-1" sessionKey={null} />,
+      <ThreadSpool
+        adapter={adapter}
+        discussionId="post-1"
+        session={{ sessionKey: null, viewer: null }}
+      />,
     );
     const input = await screen.findByRole("textbox", { name: "Comment text" });
     const name = screen.getByRole("textbox", { name: "Name" });
@@ -363,8 +389,7 @@ it.each([
       <ThreadSpool
         adapter={adapter}
         discussionId="post-1"
-        sessionKey="signed-in"
-        viewer={{ displayName: "Signed In" }}
+        session={{ sessionKey: "signed-in", viewer: { displayName: "Signed In" } }}
       />,
     );
     expect(await screen.findByRole("textbox", { name: "Comment text" })).toHaveValue(
@@ -388,7 +413,7 @@ it("successful inline reply preserves unfinished main input", async () => {
     <ThreadSpool
       adapter={adapter}
       discussionId="post-1"
-      sessionKey={null}
+      session={{ sessionKey: null, viewer: null }}
       config={{ allowAnonymous: true }}
     />,
   );

@@ -10,7 +10,7 @@ export type {
 } from "../models/comment";
 export type { CommentView } from "../models/comment";
 export type { CommentSortBy } from "../adapter";
-export type { CommentAffordances, DiscussionAuthorIdentity } from "../policy";
+export type { CommentAffordances, DiscussionOwner } from "../policy";
 export type {
   CommentCreateDraft,
   CommentUpdateDraft,
@@ -19,7 +19,7 @@ export type {
   AuthenticatedDraftAuthor,
 } from "../models/commentDraft";
 export type { ThreadSpoolConfig } from "../config";
-export type { ThreadSpoolViewer } from "../session";
+export type { ThreadSpoolViewer, ThreadSpoolSession } from "../session";
 export type {
   ThreadSpoolAdapter,
   RootCommentsParams,

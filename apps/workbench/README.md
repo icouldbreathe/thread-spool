@@ -21,14 +21,23 @@ provider or layout setup, and small explicit props for component states. The ful
 fixture remains for discussion playgrounds. Source imports are confined to this
 app and do not create public library exports.
 
-The initial set covers the Throbber, error and status feedback, comment loading
-placeholders, comment navigation, comment card header and footer, reply loading
-controls, and default comment content. These isolate states that are awkward to
-reach through the discussion fixture, such as pagination boundaries, unknown
-totals, delayed skeletons, author/provider badges and source-only comment bodies.
-Component stories wrap in the library's public root class through the
+Component stories cover loading/feedback, navigation, card headers/footers, reply
+loading, and default content. The controlled main form view renders without client
+providers and retains typed input when unrelated controls change. Session stories use only the session context and simulate host session updates. The
+composer preserves current auth placement through the form header slot. Connected form
+and card stories share a small provider wrapper using the existing fixture runtime,
+including its request failures and disposal lifecycle. They exercise actual reply/edit
+submission, pending/error states, cancellation, completion, deletion failure, deleted
+cards, and highlights. Sign-in-required is a connected main-form example.
+
+Component stories wrap in the library root class through the
 [shared decorator](src/components/withThreadSpoolRoot.tsx), so theme variables
-and component-layer styles apply outside a full discussion.
+and component-layer styles also apply outside a full discussion.
+
+Thread state stories use the discussion harness for collapsed/nested replies,
+capped indentation, and reply-read failures. These retain real collection behavior
+rather than introducing presentation-only query state. Component imports stay private
+to the workbench; none extends the package exports.
 
 ## Workbench
 

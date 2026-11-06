@@ -1,10 +1,8 @@
-import { useDiscussionId } from "../context/CommentActionContext";
 import { threadSpoolKeys } from "../queries";
 import { useQueryClient } from "@tanstack/react-query";
 import { useThreadSpoolSession } from "../context/SessionContext";
 
-export function useDiscussionReset() {
-  const discussionId = useDiscussionId();
+export function useDiscussionReset(discussionId: string) {
   const queryClient = useQueryClient();
   const { sessionKey } = useThreadSpoolSession();
 

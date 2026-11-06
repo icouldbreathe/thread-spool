@@ -1,9 +1,10 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import CommentCard from "@/react/ui/comments/card/CommentCard";
-import { ThreadSpoolProvider } from "@/react/client/context/ThreadSpoolContext";
-import { CommentActionProvider } from "@/react/client/context/CommentActionContext";
-import type { CommentView, ThreadSpoolAdapter, DiscussionAuthorIdentity } from "@/core/types";
+import { ThreadSpoolProvider } from "@/react/ThreadSpoolProvider";
+import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
+import { DiscussionInteractionProvider } from "@/react/ui/discussion/DiscussionInteractionContext";
+import type { CommentView, ThreadSpoolAdapter, DiscussionOwner } from "@/core/types";
 import { rootComment } from "./fixtures/comments";
 
 function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
@@ -24,33 +25,40 @@ function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadS
 
 interface WrapperProps {
   adapter: ThreadSpoolAdapter;
-  discussionAuthorIdentity?: DiscussionAuthorIdentity;
+  discussionOwner?: DiscussionOwner;
   children: React.ReactNode;
 }
 
-function Wrapper({ adapter, discussionAuthorIdentity, children }: WrapperProps) {
+function Wrapper({ adapter, discussionOwner, children }: WrapperProps) {
   return (
     <ThreadSpoolProvider
       adapter={adapter}
-      sessionKey="test-session"
+      session={{ sessionKey: "test-session", viewer: null }}
       config={{
         allowAnonymous: true,
         maxCommentLength: 1000,
         maxDisplayNameLength: 50,
       }}
     >
-      <CommentActionProvider
+      <DiscussionProvider
         value={{
           discussionId: "demo-post",
-          discussionAuthorIdentity,
-          onNewComment: vi.fn(),
-          activeAction: null,
-          setActiveAction: vi.fn(),
-          highlightedCommentId: null,
+          discussionOwner,
         }}
       >
-        {children}
-      </CommentActionProvider>
+        <DiscussionInteractionProvider
+          value={{
+            onCommentCreated: vi.fn(),
+            activeInlineForm: null,
+            openReply: vi.fn(),
+            openEdit: vi.fn(),
+            closeInlineForm: vi.fn(),
+            highlightedCommentId: null,
+          }}
+        >
+          {children}
+        </DiscussionInteractionProvider>
+      </DiscussionProvider>
     </ThreadSpoolProvider>
   );
 }
@@ -179,39 +187,11 @@ describe("CommentCard affordances & UI wiring", () => {
     });
   });
 
-  it("triggers onDeleteClick prop when provided", async () => {
-    const adapter = createFakeAdapter({
-      getViewerCommentPolicy: vi.fn().mockResolvedValue({
-        identity: null,
-        canModerate: true,
-        editWindowSeconds: 3600,
-      }),
-    });
-    const onDeleteClick = vi.fn();
-
-    render(
-      <Wrapper adapter={adapter}>
-        <CommentCard
-          node={{ kind: "comment", view: rootComment, replies: null }}
-          onDeleteClick={onDeleteClick}
-        />
-      </Wrapper>,
-    );
-
-    const deleteButton = await screen.findByRole("button", { name: "Delete" });
-    fireEvent.click(deleteButton);
-
-    expect(onDeleteClick).toHaveBeenCalled();
-  });
-
-  it("renders Author badge when author identity matches discussionAuthorIdentity", async () => {
+  it("renders Author badge when author identity matches discussionOwner", async () => {
     const adapter = createFakeAdapter();
 
     render(
-      <Wrapper
-        adapter={adapter}
-        discussionAuthorIdentity={{ provider: "github", id: "root-author" }}
-      >
+      <Wrapper adapter={adapter} discussionOwner={{ provider: "github", id: "root-author" }}>
         <CommentCard node={{ kind: "comment", view: rootComment, replies: null }} />
       </Wrapper>,
     );
@@ -219,14 +199,11 @@ describe("CommentCard affordances & UI wiring", () => {
     expect(screen.getByText("Author")).toBeInTheDocument();
   });
 
-  it("does not render Author badge when discussionAuthorIdentity does not match", async () => {
+  it("does not render Author badge when discussionOwner does not match", async () => {
     const adapter = createFakeAdapter();
 
     render(
-      <Wrapper
-        adapter={adapter}
-        discussionAuthorIdentity={{ provider: "github", id: "someone-else" }}
-      >
+      <Wrapper adapter={adapter} discussionOwner={{ provider: "github", id: "someone-else" }}>
         <CommentCard node={{ kind: "comment", view: rootComment, replies: null }} />
       </Wrapper>,
     );
@@ -253,10 +230,7 @@ describe("CommentCard affordances & UI wiring", () => {
     };
 
     render(
-      <Wrapper
-        adapter={adapter}
-        discussionAuthorIdentity={{ provider: "github", id: "root-author" }}
-      >
+      <Wrapper adapter={adapter} discussionOwner={{ provider: "github", id: "root-author" }}>
         <CommentCard node={{ kind: "comment", view: guestComment, replies: null }} />
       </Wrapper>,
     );

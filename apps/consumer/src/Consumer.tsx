@@ -57,10 +57,12 @@ function Discussion({ instanceId }: { instanceId: "default" | "night" }) {
     >
       <ThreadSpoolProvider
         adapter={backend.adapter}
-        sessionKey={viewer}
-        viewer={viewer === "alice" ? { displayName: "Alice" } : null}
-        onSignIn={() => changeViewer("alice")}
-        onSignOut={() => changeViewer("guest")}
+        session={{
+          sessionKey: viewer,
+          viewer: viewer === "alice" ? { displayName: "Alice" } : null,
+          onSignIn: () => changeViewer("alice"),
+          onSignOut: () => changeViewer("guest"),
+        }}
         config={config}
       >
         <ThreadSpool

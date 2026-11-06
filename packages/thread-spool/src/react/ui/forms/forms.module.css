@@ -37,33 +37,6 @@
       border-block-end: 1px dashed var(--thread-spool-border);
     }
 
-    .viewer {
-      border-block-end: 1px dashed var(--thread-spool-border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      padding: var(--_thread-spool-space-sm) var(--_thread-spool-space-md);
-      gap: var(--_thread-spool-space-sm);
-      font-size: var(--_thread-spool-type-secondary);
-    }
-
-    .viewerIdentity {
-      display: flex;
-      align-items: center;
-      min-inline-size: 0;
-      gap: var(--_thread-spool-space-sm);
-    }
-
-    .viewerIdentity img {
-      border-radius: 50%;
-    }
-
-    .viewerIdentity span {
-      overflow-wrap: anywhere;
-      min-inline-size: 0;
-    }
-
     .count {
       display: block;
       text-align: end;
@@ -96,25 +69,11 @@
       border-color: var(--thread-spool-accent);
     }
 
-    .signIn button {
-      min-block-size: 2rem;
-      padding: var(--_thread-spool-space-sm) var(--_thread-spool-space-md);
-      border-radius: var(--_thread-spool-radius);
-      background: var(--_thread-spool-subtle-surface);
-      border: 0;
-    }
-
     .label {
       display: block;
       padding: var(--_thread-spool-space-sm) var(--_thread-spool-space-md);
       color: var(--_thread-spool-secondary);
       font-size: var(--_thread-spool-type-secondary);
-    }
-
-    .signIn {
-      display: inline-block;
-      border: 2px dashed var(--thread-spool-border);
-      border-radius: var(--_thread-spool-radius);
     }
   }
 }

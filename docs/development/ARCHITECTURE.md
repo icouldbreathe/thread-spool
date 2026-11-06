@@ -63,7 +63,7 @@ these responsibilities and dependency constraints.
 | --- | --- | --- |
 | [src/core/](../../packages/thread-spool/src/core/) | Framework-neutral domain types, validation, defaults, policy and adapter/error contracts | React, DOM APIs or network transport logic |
 | [src/react/client/](../../packages/thread-spool/src/react/client/) | Adapter/session contexts, React Query hooks, root/reply collections, local reveal, mutations and policy refresh | UI components or host-specific integration |
-| [src/react/ui/](../../packages/thread-spool/src/react/ui/) | Components, forms, layout, accessibility and styles | Backend APIs, transport details or React Query internals; consumes client hooks/contexts |
+| [src/react/ui/](../../packages/thread-spool/src/react/ui/) | Components, form state and workflows, layout, accessibility and styles | Backend APIs, transport details or React Query internals; consumes client hooks/contexts |
 | [src/transport/](../../packages/thread-spool/src/transport/) | Shared HTTP failure defaults and error normalization | React UI or host-specific backend protocols |
 
 The existing library lint command enforces static import restrictions between
@@ -74,13 +74,32 @@ These checks cover the source's alias and relative path conventions, not full
 dependency resolution, dynamic imports, `require` calls, or aliased/`globalThis`
 access to browser globals.
 
-[ThreadSpool.tsx](../../packages/thread-spool/src/react/ThreadSpool.tsx) assembles
-client providers and presentation, owns page/sort and action state, keys the full local presentation subtree by
-discussion ID, and selects
-self-contained or surrounding ThreadSpoolProvider context.
-[DiscussionView](../../packages/thread-spool/src/react/ui/discussion/DiscussionView.tsx)
-owns the root, heading, help and error boundary; query recovery lives in the
-[client reset hook](../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts).
+[ThreadSpoolProvider.tsx](../../packages/thread-spool/src/react/ThreadSpoolProvider.tsx)
+composes configuration, adapter, session and query providers. Configuration resolution
+and `useThreadSpoolConfig` live in [ThreadSpoolConfigContext](../../packages/thread-spool/src/react/client/context/ThreadSpoolConfigContext.tsx).
+The framework-neutral [session contract](../../packages/thread-spool/src/core/session.ts)
+is shared by both public integration modes and supplied through SessionContext.
+An omitted session resolves to one stable anonymous value. Session object updates
+preserve the adapter/query-provider lifetime and viewer-independent comments.
+
+[ThreadSpool.tsx](../../packages/thread-spool/src/react/ThreadSpool.tsx) selects
+self-contained or surrounding ThreadSpoolProvider context and supplies presentation
+configuration. It renders an internal [Discussion](../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx)
+with only the discussion ID and host-supplied discussion owner. Discussion owns
+page/sort, the active inline form, highlights, the named section and render-error boundary.
+It is keyed by discussion ID beneath stable presentation and client providers:
+local UI resets while configuration and the provider cache survive. The root
+stylesheet is [colocated with Discussion](../../packages/thread-spool/src/react/ui/discussion/Discussion.module.css).
+Query recovery stays in the [client reset hook](../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts),
+which accepts the discussion ID explicitly and does not require discussion identity or interaction context.
+
+The internal [DiscussionProvider](../../packages/thread-spool/src/react/client/context/DiscussionContext.tsx)
+supplies discussion ID and owner metadata to client hooks and UI consumers.
+The UI [DiscussionInteractionProvider](../../packages/thread-spool/src/react/ui/discussion/DiscussionInteractionContext.tsx)
+supplies the active inline reply/edit form, open/close operations, highlights and
+`onCommentCreated`. Both providers distribute values; Discussion owns the state.
+Client query/mutation hooks read only discussion identity and do not depend on UI
+interaction state. The metadata value remains stable during local interaction changes.
 
 Core owns the public `ThreadSpoolError` meanings and optional safe message contract.
 Adapters interpret backend failures; the React client owns retries, mutation state and
@@ -93,16 +112,36 @@ is not implemented. See [operation failures](reference/integration.md#operation-
 
 ## Presentation dependencies
 
-UI areas are discussion, comments (card and thread subareas), forms, navigation,
-feedback and primitives. Comments use forms, navigation, feedback and primitives;
-forms and discussion use feedback and primitives; navigation and feedback use
-primitives. Primitives use presentation context/types/utils and external UI
-libraries. Comment lists assemble threads, which render cards. Cards may use
+UI areas are discussion, comments (card and thread subareas), forms, session,
+navigation, feedback and primitives. Discussion assembles forms and the comment feed.
+Comments use forms, navigation, feedback and primitives.
+Forms arrange session controls and use feedback and primitives. Session UI reads
+session and presentation contexts. The root assembly uses feedback and primitives; navigation and feedback
+use primitives. Primitives use presentation types/utils. The comment feed assembles
+threads, which render cards. Cards may use
 the leaf thread-line drawing module; it does not import card/list components.
 Loading is independent of card/thread components and their CSS.
 
+[Composer](../../packages/thread-spool/src/react/ui/forms/Composer.tsx)
+arranges authentication UI and the main form. [SessionControls](../../packages/thread-spool/src/react/ui/session/SessionControls.tsx)
+reads session state for identity and host sign-in/out callbacks, including the
+replaceable sign-in prompt. The composer's colocated [useCommentForm](../../packages/thread-spool/src/react/ui/forms/useCommentForm.ts)
+hook owns draft, validation, submission and feedback; it reads the viewer for
+guest fields and the author payload. The controlled [CommentForm](../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx)
+requires no client providers and accepts a header slot so the composer controls
+placement without moving authentication into the form.
+UI-specific hooks stay beside the components they support. Main, reply and edit
+forms share [useCommentInput](../../packages/thread-spool/src/react/ui/forms/useCommentInput.ts)
+for field values, validation feedback and completion state, with an independent
+state instance per form. Pure validation rules remain in core; session integration,
+queries and mutations remain in the client layer. All three forms share the body
+field; main and reply forms also share the guest-name field.
+Card footers consume one current action plus reply/edit/delete events; card
+composition retains policy, deletion and transition coordination.
+
 Area CSS Modules sit beside components; prose has its own card module. Shared
-primitives provide icon controls and visually hidden text. Shared styles hold
+primitives provide transitions, loading indicators and visually hidden text.
+Shared styles hold
 layers, theme, baseline and control transitions. See the
 [styling guide](guides/styling-guide.md) for authoring and the
 [styling reference](reference/styling.md) for supported customization under
@@ -142,7 +181,7 @@ after expiry; active observers retain their pages. Changing a section's
 discussion ID remounts its full local subtree, including reply expansion/error state,
 forms and reveal state; its provider and query cache survive. Returning to a prior
 ID starts fresh local interaction state. Ordinary same-ID rerenders preserve it.
-The host owns whole-discussion visibility. SlideExpand handles visual
+The host owns whole-discussion visibility. Collapsible handles visual
 transitions, accessibility and caller-selected unmounting without Activity.
 No application-global Nano Stores atom provides library state.
 

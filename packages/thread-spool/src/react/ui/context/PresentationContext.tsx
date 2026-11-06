@@ -1,23 +1,13 @@
-import {
-  createContext,
-  useContext,
-  useRef,
-  useState,
-  useCallback,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import type { ThreadSpoolClassNames, ThreadSpoolComponents } from "../types";
 
 interface Presentation {
   classNames: ThreadSpoolClassNames;
   components: ThreadSpoolComponents;
-  rootRef: RefObject<HTMLElement | null>;
-  rootElement: HTMLElement | null;
-  setRoot: (element: HTMLElement | null) => void;
 }
 
-const PresentationContext = createContext<Presentation | null>(null);
+const defaults: Presentation = { classNames: {}, components: {} };
+const PresentationContext = createContext<Presentation>(defaults);
 
 export function PresentationProvider({
   children,
@@ -28,14 +18,8 @@ export function PresentationProvider({
   classNames?: ThreadSpoolClassNames;
   components?: ThreadSpoolComponents;
 }) {
-  const rootRef = useRef<HTMLElement | null>(null);
-  const [rootElement, setRootElement] = useState<HTMLElement | null>(null);
-  const setRoot = useCallback((element: HTMLElement | null) => {
-    rootRef.current = element;
-    setRootElement(element);
-  }, []);
   return (
-    <PresentationContext.Provider value={{ classNames, components, rootRef, rootElement, setRoot }}>
+    <PresentationContext.Provider value={{ classNames, components }}>
       {children}
     </PresentationContext.Provider>
   );
@@ -43,10 +27,5 @@ export function PresentationProvider({
 
 // eslint-disable-next-line react-refresh/only-export-components -- Context and its presentation consumer are colocated.
 export function usePresentation(): Presentation {
-  const presentation = useContext(PresentationContext);
-  const rootRef = useRef<HTMLElement | null>(null);
-  const setRoot = useCallback((element: HTMLElement | null) => {
-    rootRef.current = element;
-  }, []);
-  return presentation ?? { classNames: {}, components: {}, rootRef, rootElement: null, setRoot };
+  return useContext(PresentationContext);
 }

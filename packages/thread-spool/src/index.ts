@@ -1,18 +1,15 @@
 export { default as ThreadSpool } from "./react/ThreadSpool";
 export type { ThreadSpoolProps } from "./react/ThreadSpool";
 
-export {
-  ThreadSpoolProvider,
-  useThreadSpoolConfig,
-} from "./react/client/context/ThreadSpoolContext";
-export type { ThreadSpoolProviderProps } from "./react/client/context/ThreadSpoolContext";
+export { ThreadSpoolProvider } from "./react/ThreadSpoolProvider";
+export type { ThreadSpoolProviderProps } from "./react/ThreadSpoolProvider";
+export { useThreadSpoolConfig } from "./react/client/context/ThreadSpoolConfigContext";
 
 export {
   useThreadSpoolAdapter,
   ThreadSpoolAdapterProvider,
 } from "./react/client/context/ThreadSpoolAdapterContext";
 export { useThreadSpoolSession } from "./react/client/context/SessionContext";
-export type { ThreadSpoolSession } from "./react/client/context/SessionContext";
 
 export type {
   Comment,
@@ -24,7 +21,7 @@ export type {
   CommentCreateDraft,
   CommentUpdateDraft,
   ViewerCommentPolicy,
-  DiscussionAuthorIdentity,
+  DiscussionOwner,
   ThreadSpoolAdapter,
   RootCommentsParams,
   RepliesParams,
@@ -33,6 +30,7 @@ export type {
   DeleteCommentParams,
   ThreadSpoolConfig,
   ThreadSpoolViewer,
+  ThreadSpoolSession,
 } from "./core/types";
 
 export type {

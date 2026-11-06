@@ -1,5 +1,5 @@
 import ErrorMessage from "../../feedback/ErrorMessage";
-import Throbber from "../../primitives/Throbber";
+import LoadingIndicator from "../../primitives/LoadingIndicator";
 import { ReplyControlRow } from "./ReplyControlRow";
 import styles from "./thread.module.css";
 
@@ -38,7 +38,7 @@ export function ReplyLoadMore({
   return (
     <ReplyControlRow drawLine={drawLine}>
       <button type="button" className={styles.loadMore} disabled={loading} onClick={onLoadMore}>
-        {loading ? <Throbber /> : "Load more replies"}
+        {loading ? <LoadingIndicator /> : "Load more replies"}
       </button>
     </ReplyControlRow>
   );
