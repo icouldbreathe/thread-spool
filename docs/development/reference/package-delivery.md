@@ -58,8 +58,8 @@ an ordinary implementation dependency, externalized from the ESM bundle. Each
 provider owns its client. Public declarations expose no TanStack cache types,
 and hosts need no React Query peer dependency.
 
-`@floating-ui/react` and `react-error-boundary` are ordinary implementation
-dependencies, also externalized from the ESM bundle. Supabase and Nano Stores
+`react-error-boundary` and Zod are ordinary implementation dependencies, also
+externalized from the ESM bundle. Supabase and Nano Stores
 are absent as mandatory runtime dependencies. The private workbench pins React
 Query and Devtools as development dependencies. Each Storybook discussion instance has its
 own provider and loads Devtools only during development, using its internal

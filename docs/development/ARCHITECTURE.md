@@ -134,8 +134,8 @@ UI-specific hooks stay beside the components they support. Main, reply and edit
 forms share [useCommentInput](../../packages/thread-spool/src/react/ui/forms/useCommentInput.ts)
 for field values, validation feedback and completion state, with an independent
 state instance per form. Pure validation rules remain in core; session integration,
-queries and mutations remain in the client layer. The forms also share guest-name
-and body fields.
+queries and mutations remain in the client layer. All three forms share the body
+field; main and reply forms also share the guest-name field.
 Card footers consume one current action plus reply/edit/delete events; card
 composition retains policy, deletion and transition coordination.
 

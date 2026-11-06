@@ -233,8 +233,8 @@ handling. The form hook reads the viewer for author/guest validation, while the 
 form accepts a header slot and guest-field flag without auth callbacks. Auth flows
 and session updates remain host-owned.
 
-Main, reply and edit forms share guest-name and comment-text fields while retaining
-separate input and submission state. Labels and optional count/status descriptions
+Main, reply and edit forms share the comment-text field; main and reply forms also
+share the guest-name field. Each retains separate input and submission state. Labels and optional count/status descriptions
 remain local to each form. A value at the configured maximum length is valid;
 length counters do not mark it invalid. Submission failures remain form feedback.
 

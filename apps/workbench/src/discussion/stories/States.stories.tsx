@@ -1,4 +1,4 @@
-import { showReplyError } from "./interactions";
+import { expect } from "storybook/test";
 import { discussionMeta, smallDataset, type DiscussionStory } from "./shared";
 
 export default { ...discussionMeta, title: "Discussion/States" };
@@ -33,6 +33,10 @@ export const CollapsedReplies: DiscussionStory = {
   args: { ...smallDataset, replyCount: 8 },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Hide 8 replies" }));
+    await expect(canvas.getByRole("button", { name: "View 8 replies" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
   },
 };
 export const NestedReplies: DiscussionStory = {
@@ -45,15 +49,5 @@ export const CappedIndentation: DiscussionStory = {
     nestedDepth: 5,
     maxReplyDepth: null,
     maxIndentationDepth: 1,
-  },
-};
-export const ReplyReadFailure: DiscussionStory = {
-  args: {
-    ...smallDataset,
-    replyCount: 8,
-    initialFailure: { target: "getReplies", kind: "default" },
-  },
-  play: async (context) => {
-    await showReplyError(context);
   },
 };

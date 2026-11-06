@@ -1,4 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { getErrorMessage } from "../../../../packages/thread-spool/src/react/ui/feedback/errorMessages";
+import { useFixtureLifetime } from "../fixture/useFixtureLifetime";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { ThreadSpoolProvider, type CommentView } from "@icouldbreathe/thread-spool";
 import { DiscussionProvider } from "../../../../packages/thread-spool/src/react/client/context/DiscussionContext";
 import {
@@ -31,21 +33,11 @@ export function ComponentFixture({
     }),
   );
   const [activeInlineForm, setActiveInlineForm] = useState<ActiveInlineForm>(null);
-  const lease = useRef({ attachments: 0 });
   useLayoutEffect(() => {
     runtime.configure({ viewer });
     runtime.armFailure(failure ?? null);
   }, [runtime, viewer, failure]);
-  useEffect(() => {
-    const lifetime = lease.current;
-    lifetime.attachments++;
-    return () => {
-      lifetime.attachments--;
-      queueMicrotask(() => {
-        if (lifetime.attachments === 0) runtime.dispose();
-      });
-    };
-  }, [runtime]);
+  useFixtureLifetime(runtime);
   return (
     <ThreadSpoolProvider
       adapter={runtime.adapter}
@@ -88,12 +80,14 @@ function FixtureComment({
   runtime: FixtureRuntime;
   writeDelayMs: number;
 }) {
-  const { data } = useRootComments("newest", 1);
+  const { data, error, isError } = useRootComments("newest", 1);
   const node = data?.items[0];
   const ready = node?.kind === "comment";
   useEffect(() => {
     if (ready) runtime.configure({ delayMs: writeDelayMs });
   }, [runtime, ready, writeDelayMs]);
+  if (isError) return <p role="alert">{getErrorMessage(error, "Failed to load fixture.")}</p>;
   if (!data) return <p role="status">Loading fixture…</p>;
+  if (node?.kind === "tombstone") return <p>Deleted comment in fixture.</p>;
   return node?.kind === "comment" ? children(node.view) : <p>No comments in fixture.</p>;
 }

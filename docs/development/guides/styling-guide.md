@@ -14,8 +14,8 @@ The discussion assembly owns `src/react/ui/discussion/Discussion.module.css` bes
 Each UI area/subarea owns a nearby module
 such as `comments/card/card.module.css`, imported as `styles`. Card components
 may additionally import their prose module as `proseStyles`. Only
-`primitives/primitives.module.css` is shared across areas, for icon controls and
-visually hidden text. Other areas reuse components or root tokens rather than
+`primitives/primitives.module.css` is shared across areas, for collapse transitions,
+loading indicators and visually hidden text. Other areas reuse components or root tokens rather than
 private sibling styles. Keep `styles/` for layer order, theme, baseline and
 shared control transitions. Shared geometry and lifecycle/motion timings come
 from [layout.ts](../../../packages/thread-spool/src/react/ui/utils/layout.ts) and [motion.ts](../../../packages/thread-spool/src/react/ui/utils/motion.ts); keep CSS and JavaScript values

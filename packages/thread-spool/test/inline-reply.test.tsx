@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { Activity } from "react";
+import { Activity, type ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ThreadSpoolProvider } from "@/react/ThreadSpoolProvider";
 import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
@@ -8,20 +8,14 @@ import ReplyForm from "@/react/ui/forms/ReplyForm";
 import type { ThreadSpoolAdapter } from "@/core/types";
 import { replyOne } from "./fixtures/comments";
 
-afterEach(() => vi.useRealTimers());
-
-it.each(["unmount", "cancel"])("cancels delayed success handling after %s", async (action) => {
-  vi.useFakeTimers();
-  const adapter: ThreadSpoolAdapter = {
-    getRootComments: vi.fn(),
-    getReplies: vi.fn(),
-    getViewerCommentPolicy: vi.fn(),
-    create: vi.fn().mockResolvedValue(replyOne),
-    update: vi.fn(),
-    delete: vi.fn(),
-  };
-  const onSuccess = vi.fn();
-  const { unmount } = render(
+function ReplyTestProvider({
+  adapter,
+  children,
+}: {
+  adapter: ThreadSpoolAdapter;
+  children: ReactNode;
+}) {
+  return (
     <ThreadSpoolProvider
       adapter={adapter}
       session={{ sessionKey: null, viewer: null }}
@@ -42,10 +36,30 @@ it.each(["unmount", "cancel"])("cancels delayed success handling after %s", asyn
             highlightedCommentId: null,
           }}
         >
-          <ReplyForm parentId="root-1" onCancel={vi.fn()} onSuccess={onSuccess} />
+          {children}
         </DiscussionInteractionProvider>
       </DiscussionProvider>
-    </ThreadSpoolProvider>,
+    </ThreadSpoolProvider>
+  );
+}
+
+afterEach(() => vi.useRealTimers());
+
+it.each(["unmount", "cancel"])("cancels delayed success handling after %s", async (action) => {
+  vi.useFakeTimers();
+  const adapter: ThreadSpoolAdapter = {
+    getRootComments: vi.fn(),
+    getReplies: vi.fn(),
+    getViewerCommentPolicy: vi.fn(),
+    create: vi.fn().mockResolvedValue(replyOne),
+    update: vi.fn(),
+    delete: vi.fn(),
+  };
+  const onSuccess = vi.fn();
+  const { unmount } = render(
+    <ReplyTestProvider adapter={adapter}>
+      <ReplyForm parentId="root-1" onCancel={vi.fn()} onSuccess={onSuccess} />
+    </ReplyTestProvider>,
   );
   fireEvent.change(screen.getByRole("textbox", { name: "Reply" }), {
     target: { value: "A single reply" },
@@ -77,30 +91,9 @@ it("finishes the success state when a hidden reply form becomes visible again", 
   const onSuccess = vi.fn();
   const form = (mode: "visible" | "hidden") => (
     <Activity mode={mode}>
-      <ThreadSpoolProvider
-        adapter={adapter}
-        session={{ sessionKey: null, viewer: null }}
-        config={{ allowAnonymous: true }}
-      >
-        <DiscussionProvider
-          value={{
-            discussionId: "post-1",
-          }}
-        >
-          <DiscussionInteractionProvider
-            value={{
-              onCommentCreated: vi.fn(),
-              activeInlineForm: null,
-              openReply: vi.fn(),
-              openEdit: vi.fn(),
-              closeInlineForm: vi.fn(),
-              highlightedCommentId: null,
-            }}
-          >
-            <ReplyForm parentId="root-1" onCancel={vi.fn()} onSuccess={onSuccess} />
-          </DiscussionInteractionProvider>
-        </DiscussionProvider>
-      </ThreadSpoolProvider>
+      <ReplyTestProvider adapter={adapter}>
+        <ReplyForm parentId="root-1" onCancel={vi.fn()} onSuccess={onSuccess} />
+      </ReplyTestProvider>
     </Activity>
   );
   const { rerender } = render(form("visible"));
@@ -139,30 +132,9 @@ it("keeps the original reply completion deadline while using the latest callback
   const initial = vi.fn();
   const latest = vi.fn();
   const view = (onSuccess: () => void) => (
-    <ThreadSpoolProvider
-      adapter={adapter}
-      session={{ sessionKey: null, viewer: null }}
-      config={{ allowAnonymous: true }}
-    >
-      <DiscussionProvider
-        value={{
-          discussionId: "deadline",
-        }}
-      >
-        <DiscussionInteractionProvider
-          value={{
-            onCommentCreated: vi.fn(),
-            activeInlineForm: null,
-            openReply: vi.fn(),
-            openEdit: vi.fn(),
-            closeInlineForm: vi.fn(),
-            highlightedCommentId: null,
-          }}
-        >
-          <ReplyForm parentId="root-1" onCancel={vi.fn()} onSuccess={onSuccess} />
-        </DiscussionInteractionProvider>
-      </DiscussionProvider>
-    </ThreadSpoolProvider>
+    <ReplyTestProvider adapter={adapter}>
+      <ReplyForm parentId="root-1" onCancel={vi.fn()} onSuccess={onSuccess} />
+    </ReplyTestProvider>
   );
   const { rerender } = render(view(initial));
   fireEvent.change(screen.getByRole("textbox", { name: "Reply" }), {
@@ -182,4 +154,29 @@ it("keeps the original reply completion deadline while using the latest callback
   });
   expect(initial).not.toHaveBeenCalled();
   expect(latest).toHaveBeenCalledOnce();
+});
+
+it("describes a missing guest name with the reply validation status", async () => {
+  const adapter: ThreadSpoolAdapter = {
+    getRootComments: vi.fn(),
+    getReplies: vi.fn(),
+    getViewerCommentPolicy: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    delete: vi.fn(),
+  };
+  render(
+    <ReplyTestProvider adapter={adapter}>
+      <ReplyForm parentId="root-1" onCancel={vi.fn()} />
+    </ReplyTestProvider>,
+  );
+  fireEvent.change(screen.getByRole("textbox", { name: "Reply" }), {
+    target: { value: "A reply" },
+  });
+  fireEvent.submit(screen.getByRole("form", { name: "Reply form" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Name cannot be empty");
+  expect(screen.getByRole("textbox", { name: "Name" })).toHaveAccessibleDescription(
+    "Name cannot be empty",
+  );
+  expect(adapter.create).not.toHaveBeenCalled();
 });

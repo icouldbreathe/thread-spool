@@ -1,7 +1,7 @@
 import styles from "./forms.module.css";
 import { BodyField } from "./BodyField";
 import { GuestNameField } from "./GuestNameField";
-import { memo, useId, type FormEventHandler, type ReactNode } from "react";
+import { useId, type FormEventHandler, type ReactNode } from "react";
 import { StatusMessage } from "../feedback/StatusMessage";
 import LoadingIndicator from "../primitives/LoadingIndicator";
 import { joinClasses } from "../utils/classNames";
@@ -22,7 +22,7 @@ export interface CommentFormProps {
   className?: string;
 }
 
-export const CommentForm = memo(function CommentForm({
+export function CommentForm({
   input,
   displayName,
   showGuestName,
@@ -53,6 +53,7 @@ export const CommentForm = memo(function CommentForm({
       {showGuestName && (
         <GuestNameField
           id={`${id}-name`}
+          describedBy={`${id}-status`}
           value={displayName}
           onValueChange={onDisplayNameChange}
           disabled={busy}
@@ -85,4 +86,4 @@ export const CommentForm = memo(function CommentForm({
       </div>
     </form>
   );
-});
+}

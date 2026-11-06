@@ -98,3 +98,16 @@ test("isolated auth controls respond to host session updates", async ({ page }) 
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
 });
+
+test("connected fixture reports failed reads and collapsed replies expose their state", async ({
+  page,
+}) => {
+  await page.goto("/iframe.html?id=components-forms-connected-forms--read-failure&viewMode=story");
+  await expect(page.getByRole("alert")).toContainText("You don’t have permission");
+  await expect(page.getByText("Loading fixture…", { exact: true })).toHaveCount(0);
+  await page.goto("/iframe.html?id=discussion-states--collapsed-replies&viewMode=story");
+  await expect(page.getByRole("button", { name: "View 8 replies", exact: true })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+});

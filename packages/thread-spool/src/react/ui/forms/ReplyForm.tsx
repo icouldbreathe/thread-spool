@@ -110,6 +110,7 @@ function ReplyForm({ parentId, onCancel, onSuccess }: Props) {
           {!viewer && (
             <GuestNameField
               id={`${id}-name`}
+              describedBy={`${id}-status`}
               value={displayName}
               onValueChange={(value) => {
                 setDisplayName(value);

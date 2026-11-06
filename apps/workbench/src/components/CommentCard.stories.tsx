@@ -1,13 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import CommentCard from "../../../../packages/thread-spool/src/react/ui/comments/card/CommentCard";
+import type { FixtureFailure } from "../fixture/runtime";
 import { ComponentFixture } from "./ComponentFixture";
 import { withThreadSpoolRoot } from "./withThreadSpoolRoot";
+
+const deleteFailureSetup = { target: "delete", kind: "forbidden" } satisfies FixtureFailure;
 
 type Args = { deleted: boolean; highlighted: boolean; deleteFailure: boolean };
 function CardExample({ deleted, highlighted, deleteFailure }: Args) {
   return (
-    <ComponentFixture failure={deleteFailure ? { target: "delete", kind: "forbidden" } : undefined}>
+    <ComponentFixture failure={deleteFailure ? deleteFailureSetup : undefined}>
       {(view) => (
         <CommentCard
           node={

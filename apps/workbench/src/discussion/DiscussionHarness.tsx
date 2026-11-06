@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useFixtureLifetime } from "../fixture/useFixtureLifetime";
+import { useLayoutEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { ThreadSpool, ThreadSpoolProvider } from "@icouldbreathe/thread-spool";
 import {
@@ -90,7 +91,6 @@ function WorkbenchInstance({
 }
 
 function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
-  const lease = useRef({ attachments: 0 });
   // Creation is inert until the first adapter call, so StrictMode's discarded
   // initializer cannot leave a live controller, timer or subscription behind.
   const [runtime] = useState(() => {
@@ -144,18 +144,7 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
     runtime.configure({ viewer: props.viewer, delayMs: props.delayMs });
   }, [runtime, props.viewer, props.delayMs]);
 
-  useEffect(() => {
-    const lifetime = lease.current;
-    lifetime.attachments++;
-    return () => {
-      lifetime.attachments--;
-      // Effect replay reattaches synchronously. A real unmount disposes before
-      // timers can complete old operations or deliver events to the observer.
-      queueMicrotask(() => {
-        if (lifetime.attachments === 0) runtime.dispose();
-      });
-    };
-  }, [runtime]);
+  useFixtureLifetime(runtime);
 
   const themeClass = props.theme === "night" ? "consumer-night" : "";
   const rootClass = [themeClass, props.customClasses ? hostClasses.root : ""]

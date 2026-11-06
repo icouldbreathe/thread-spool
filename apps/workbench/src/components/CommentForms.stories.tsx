@@ -69,7 +69,7 @@ export const EditPending: Story = {
       " pending edit",
     );
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
-    await expect(canvas.getByRole("textbox")).toBeDisabled();
+    await expect(canvas.getByRole("textbox", { name: "Edit your comment:" })).toBeDisabled();
   },
 };
 export const ReplyError: Story = {
@@ -127,4 +127,8 @@ export const EditCompletion: Story = {
       await canvas.findByRole("button", { name: "Open edit form" }, { timeout: 3000 }),
     ).toBeVisible();
   },
+};
+
+export const ReadFailure: Story = {
+  args: { failure: { target: "getRootComments", kind: "forbidden" } },
 };

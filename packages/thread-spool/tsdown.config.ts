@@ -13,9 +13,7 @@ export default defineConfig({
   dts: { generator: "tsc" },
   alias: { "@": resolve(import.meta.dirname, "src") },
   deps: {
-    neverBundle: [
-      /^(?:react|react-dom|@tanstack\/react-query|@floating-ui\/react|react-error-boundary|zod)(?:\/|$)/,
-    ],
+    neverBundle: [/^(?:react|react-dom|@tanstack\/react-query|react-error-boundary|zod)(?:\/|$)/],
   },
   css: {
     transformer: "lightningcss",

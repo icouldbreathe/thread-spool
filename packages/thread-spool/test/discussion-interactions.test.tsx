@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { ThreadSpool } from "@/index";
 import type { CommentView } from "@/core/types";
-import { rootComment, rootResult } from "./fixtures/comments";
+import { rootComment, rootResult, replyOne } from "./fixtures/comments";
 import { deferred, lifecycleAdapter } from "./helpers/lifecycle";
 
 function comment(id: string, text: string): CommentView {
@@ -84,4 +84,51 @@ it("switches the single inline form while preserving the independent main draft"
   expect(await screen.findByRole("textbox", { name: "Reply" })).toHaveValue("");
   expect(screen.queryByRole("form", { name: "Edit form" })).toBeNull();
   expect(main).toHaveValue("Independent main draft");
+});
+
+it("keeps B's newer reply when A's submitted reply completes", async () => {
+  const creation = deferred<CommentView>();
+  const adapter = lifecycleAdapter({
+    getRootComments: async () => rootResult([first, second]),
+    create: vi.fn(() => creation.promise),
+  });
+  render(
+    <ThreadSpool adapter={adapter} discussionId="discussion" config={{ allowAnonymous: true }} />,
+  );
+  await screen.findByText("Comment A");
+  fireEvent.click(card("Comment A").getByRole("button", { name: "Reply" }));
+  const firstFormElement = await screen.findByRole("form", { name: "Reply form" });
+  const firstForm = within(firstFormElement);
+  fireEvent.change(firstForm.getByRole("textbox", { name: "Reply" }), {
+    target: { value: "A's submitted reply" },
+  });
+  fireEvent.change(firstForm.getByRole("textbox", { name: "Name" }), {
+    target: { value: "Guest" },
+  });
+  await act(async () => {
+    fireEvent.submit(firstFormElement);
+  });
+  expect(adapter.create).toHaveBeenCalledWith(
+    expect.objectContaining({ draft: expect.objectContaining({ parentId: "a" }) }),
+  );
+
+  vi.useFakeTimers();
+  try {
+    fireEvent.click(card("Comment B").getByRole("button", { name: "Reply" }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(50);
+    });
+    const secondForm = card("Comment B").getByRole("form", { name: "Reply form" });
+    const input = within(secondForm).getByRole("textbox", { name: "Reply" });
+    fireEvent.change(input, { target: { value: "Keep B's draft" } });
+    await act(async () => {
+      creation.resolve(replyOne);
+      await vi.advanceTimersByTimeAsync(1500);
+    });
+    expect(card("Comment B").getByRole("form", { name: "Reply form" })).toBe(secondForm);
+    expect(input).toHaveValue("Keep B's draft");
+    expect(input).toBeEnabled();
+  } finally {
+    vi.useRealTimers();
+  }
 });

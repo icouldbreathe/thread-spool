@@ -207,7 +207,10 @@ and forwarding requirements.
 Both integration modes accept the same optional session object. Omitting it supplies
 `{ sessionKey: null, viewer: null }`, with no auth callbacks. A supplied object must
 include both fields. Replace the object when its values change; session updates do
-not remount the provider or discard local form input.
+not remount the provider or discard local form input. Session context observes object
+identity: reuse the object while its values are unchanged (for example, with host-side
+`useMemo`) to avoid unnecessary session-consumer renders. A fresh inline object is
+valid, but notifies consumers on every host render.
 
 In self-contained mode, `adapter` is required and `session`/`config` are optional.
 In surrounding-provider mode, session and configuration belong to that provider;
@@ -279,7 +282,7 @@ states:
 | Anonymous allowed | Show name input and allow posting without an auth action. |
 | Authentication required | Guest validation rejects submission with a sign-in message; a supplied `onSignIn` adds a generic sign-in button. |
 
-The viewer prop controls displayed sign-in state; session policy controls edit/delete
+`session.viewer` controls displayed sign-in state; session policy controls edit/delete
 affordances. OAuth and OTP remain host implementation details.
 
 See [viewer policy](comment-model.md#viewer-policy-and-affordances) for backend
