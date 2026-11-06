@@ -16,13 +16,13 @@ for appearance, layout and reduced motion. Related decisions are
 ## Key source modules
 
 - [Cache definitions](../../../packages/thread-spool/src/react/client/queries.ts): internal query keys and root/policy options.
-- [Provider](../../../packages/thread-spool/src/react/client/context/ThreadSpoolContext.tsx), [root queries](../../../packages/thread-spool/src/react/client/hooks/useRootComments.ts), [reply collections](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts) and [public SSR tests](../../../apps/consumer/tests/package-ssr.mjs): skeleton SSR in both provider modes.
-- [DiscussionView](../../../packages/thread-spool/src/react/ui/discussion/DiscussionView.tsx), [composer view](../../../packages/thread-spool/src/react/ui/forms/CommentComposerView.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/CommentInlineReplyForm.tsx), [edit form](../../../packages/thread-spool/src/react/ui/forms/CommentEditForm.tsx): `useId` and accessibility wiring.
-- [Presentation context](../../../packages/thread-spool/src/react/ui/context/PresentationContext.tsx) and [SlideExpand](../../../packages/thread-spool/src/react/ui/primitives/SlideExpand.tsx): overrides, focus and transitions.
+- [Provider](../../../packages/thread-spool/src/react/ThreadSpoolProvider.tsx), [root queries](../../../packages/thread-spool/src/react/client/hooks/useRootComments.ts), [reply collections](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts) and [public SSR tests](../../../apps/consumer/tests/package-ssr.mjs): skeleton SSR in both provider modes.
+- [Discussion assembly](../../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx), [controlled form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/ReplyForm.tsx), [edit form](../../../packages/thread-spool/src/react/ui/forms/EditForm.tsx): `useId` and accessibility wiring.
+- [Presentation context](../../../packages/thread-spool/src/react/ui/context/PresentationContext.tsx) and [Collapsible](../../../packages/thread-spool/src/react/ui/primitives/Collapsible.tsx): overrides, focus and transitions.
 - [Reset hook](../../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts): explicit query-family refetch.
 - [Submit hook](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts): create submissions and query invalidation.
-- [Input hook](../../../packages/thread-spool/src/react/client/hooks/useCommentInput.ts) and [main form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx): local input, validation and form feedback.
-- [Reply list](../../../packages/thread-spool/src/react/ui/comments/thread/CommentReplies.tsx) and [browser checks](../../../apps/consumer/tests/browser/discussion.spec.ts): incremental replies and interactions.
+- [Input hook](../../../packages/thread-spool/src/react/ui/forms/useCommentInput.ts) and [form hook](../../../packages/thread-spool/src/react/ui/forms/useCommentForm.ts): local input, validation and form feedback.
+- [Reply list](../../../packages/thread-spool/src/react/ui/comments/thread/Replies.tsx) and [browser checks](../../../apps/consumer/tests/browser/discussion.spec.ts): incremental replies and interactions.
 
 ## SSR safety
 
@@ -47,7 +47,7 @@ Load more replies.
 import { ThreadSpool } from "@icouldbreathe/thread-spool";
 import "@icouldbreathe/thread-spool/style.css";
 
-<ThreadSpool adapter={adapter} discussionId={slug} sessionKey={sessionKey} />
+<ThreadSpool adapter={adapter} discussionId={slug} session={session} />
 ```
 
 Both [provider modes](integration.md#provider-modes) render a loading skeleton
@@ -70,12 +70,12 @@ checks the built package without browser globals or a CSS loader.
 
 ## IDs and accessibility
 
-`DiscussionView` labels its section “Comments”. Form/field/description/status
+The internal `Discussion` component labels its section “Comments”. Form/field/description/status
 relationships use React `useId`.
 [Styling checks](../../../packages/thread-spool/test/styling-contract.test.tsx)
 exercise distinct IDs and local label/description targets in both provider modes.
 When a host renders multiple independent React roots, it owns React's matching
-server/client identifier-prefix setup. Closing SlideExpand marks content
+server/client identifier-prefix setup. Closing Collapsible marks content
 `aria-hidden` and inert and blurs focus inside it immediately. It unmounts after
 the transition only when its caller requests `unmountOnExit`; otherwise content
 and its effects remain connected. Reopening cancels stale exit timers. Visual [reduced motion](styling.md#reduced-motion)
@@ -111,23 +111,25 @@ unmounting the form cancels its delayed success callback.
 Hiding and reopening a discussion resumes the success state without leaving the
 reply form disabled indefinitely.
 
-`DiscussionView` handles actual render exceptions with generic feedback, logs
+The internal `Discussion` component handles actual render exceptions with generic feedback, logs
 the original exception and delegates reset to the client hook
-`useDiscussionReset`. Reset directly refetches comments/replies for the discussion
+`useDiscussionReset(discussionId)`. The reset hook consumes session and query
+context independently of the discussion identity and interaction providers. Reset directly refetches comments/replies for the discussion
 and viewer policy for the session. Fallback content has unmounted the observers;
 observer-dependent invalidation alone would not start the needed fetch.
 
 ## Discussion identity
 
-Each section keys its complete local presentation subtree by discussionId, below
-its stable provider. Changing A to B and back to A creates fresh forms, page/sort,
+`ThreadSpool` keys its state-owning `Discussion` component by discussionId, below
+its stable presentation and client providers. Presentation supplies configuration;
+the keyed discussion owns all local UI state and the render-error boundary. Changing A to B and back to A creates fresh forms, page/sort,
 actions, reply expansion and error-boundary state. A same-ID host remount also
 starts fresh; ordinary same-ID rerenders and host hiding that preserves the
 subtree keep state. Host unmounting ends it.
 
 The host owns whole-discussion hiding, including any explicit Activity boundary.
 The library renders the comment form and threads without a whole-discussion
-collapse control. Reply toggles and form/status transitions remain local; SlideExpand
+collapse control. Reply toggles and form/status transitions remain local; Collapsible
 contains no implicit Activity boundary.
 
 Replacement unsubscribes that section's query observers without clearing the
@@ -216,6 +218,20 @@ failures. The historical problem and rationale are in
 [issue #28](https://github.com/icouldbreathe/thread-spool/issues/28).
 
 ## Form feedback and submission
+
+One inline reply or edit form is active per discussion, independently of the main
+composer. Opening another inline form closes the previous one; its input is discarded
+when the closing form unmounts. Interaction context exposes `activeInlineForm`,
+`openReply`, `openEdit` and `closeInlineForm`. Closing supplies the captured selection;
+it only clears that same opening. An older delete completion on one comment cannot
+close a newer form on another comment. `onCommentCreated` coordinates highlights
+and returning newest-first root submissions to page one. Discussion identity is
+provided separately to client queries/mutations.
+
+The composer arranges session-driven auth controls separately from draft/submission
+handling. The form hook reads the viewer for author/guest validation, while the controlled
+form accepts a header slot and guest-field flag without auth callbacks. Auth flows
+and session updates remain host-owned.
 
 Main, reply and edit forms share guest-name and comment-text fields while retaining
 separate input and submission state. Labels and optional count/status descriptions

@@ -15,10 +15,10 @@ records the host boundary.
 - [Adapter types](../../../packages/thread-spool/src/core/adapter.ts): `ThreadSpoolAdapter` and input types.
 - [Operation-error normalizer](../../../packages/thread-spool/src/transport/httpErrors.ts): shared status defaults and diagnostic cause preservation.
 - [Response schemas](../../../packages/thread-spool/src/schema.ts): optional runtime validation of canonical results.
-- [Provider](../../../packages/thread-spool/src/react/client/context/ThreadSpoolContext.tsx), [query provider](../../../packages/thread-spool/src/react/client/context/QueryProvider.tsx) and [ThreadSpool](../../../packages/thread-spool/src/react/ThreadSpool.tsx): props and provider selection.
-- [Config](../../../packages/thread-spool/src/core/config.ts), [defaults](../../../packages/thread-spool/src/core/defaults.ts) and [viewer](../../../packages/thread-spool/src/core/session.ts): config and session UI.
+- [Provider](../../../packages/thread-spool/src/react/ThreadSpoolProvider.tsx), [query provider](../../../packages/thread-spool/src/react/client/context/QueryProvider.tsx) and [ThreadSpool](../../../packages/thread-spool/src/react/ThreadSpool.tsx): props and provider selection.
+- [Configuration context](../../../packages/thread-spool/src/react/client/context/ThreadSpoolConfigContext.tsx), [config](../../../packages/thread-spool/src/core/config.ts), [defaults](../../../packages/thread-spool/src/core/defaults.ts) and [viewer](../../../packages/thread-spool/src/core/session.ts): config and session UI.
 - [Session context](../../../packages/thread-spool/src/react/client/context/SessionContext.tsx) and [policy query](../../../packages/thread-spool/src/react/client/hooks/useViewerCommentPolicy.ts): session-key scoping.
-- [Form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx), [composer view](../../../packages/thread-spool/src/react/ui/forms/CommentComposerView.tsx) and [input hook](../../../packages/thread-spool/src/react/client/hooks/useCommentInput.ts): authentication UI and validation.
+- [Composer](../../../packages/thread-spool/src/react/ui/forms/Composer.tsx), [auth controls](../../../packages/thread-spool/src/react/ui/session/SessionControls.tsx), [form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx), [form hook](../../../packages/thread-spool/src/react/ui/forms/useCommentForm.ts) and [input hook](../../../packages/thread-spool/src/react/ui/forms/useCommentInput.ts): authentication UI and validation.
 - [Errors](../../../packages/thread-spool/src/core/errors.ts) and [exports](../../../packages/thread-spool/src/index.ts): public failure contract and export surface.
 
 ## Thread Spool Adapter
@@ -171,23 +171,31 @@ Authentication/session recovery remains host-owned.
 ## Provider and section props
 
 ```ts
+export interface ThreadSpoolSession {
+  sessionKey: string | null;
+  viewer: ThreadSpoolViewer | null;
+  onSignIn?: () => void | Promise<void>;
+  onSignOut?: () => void | Promise<void>;
+}
+
 export interface ThreadSpoolProviderProps {
   children?: ReactNode;
   adapter: ThreadSpoolAdapter;
-  sessionKey: string | null;
-  viewer?: ThreadSpoolViewer | null;
-  onSignIn?: () => void | Promise<void>;
-  onSignOut?: () => void | Promise<void>;
+  session?: ThreadSpoolSession;
   config?: ThreadSpoolConfig;
 }
 
-export interface ThreadSpoolProps
-  extends Partial<Omit<ThreadSpoolProviderProps, "children">> {
+interface DiscussionPresentationProps {
   discussionId: string;
-  discussionAuthorIdentity?: DiscussionAuthorIdentity;
+  discussionOwner?: DiscussionOwner;
   classNames?: ThreadSpoolClassNames;
   components?: ThreadSpoolComponents;
 }
+
+export type ThreadSpoolProps = DiscussionPresentationProps & (
+  | Omit<ThreadSpoolProviderProps, "children">
+  | { adapter?: never; session?: never; config?: never }
+);
 ```
 
 `classNames` and `components` are presentation props available in both integration
@@ -196,7 +204,17 @@ do not extend `ThreadSpoolConfig` or `ThreadSpoolProviderProps`. See the
 [styling reference](styling.md#theme-and-customization) for their ownership
 and forwarding requirements.
 
-The host changes `sessionKey` on sign-in, sign-out, refresh or capability changes.
+Both integration modes accept the same optional session object. Omitting it supplies
+`{ sessionKey: null, viewer: null }`, with no auth callbacks. A supplied object must
+include both fields. Replace the object when its values change; session updates do
+not remount the provider or discard local form input.
+
+In self-contained mode, `adapter` is required and `session`/`config` are optional.
+In surrounding-provider mode, session and configuration belong to that provider;
+passing them directly to `ThreadSpool` is rejected by the public props type and
+throws a diagnostic for untyped callers rather than silently ignoring them.
+
+The host changes `session.sessionKey` on sign-in, sign-out, refresh or capability changes.
 It selects the session's policy query rather than invalidating every policy entry;
 a still-fresh cached key can be reused. Use a new key when fresh policy is required.
 Comment query keys remain viewer-independent. See
@@ -235,7 +253,7 @@ The package exports context helpers for host components rendered beneath a
 | `useThreadSpoolAdapter()` | Returns the provider's exact `ThreadSpoolAdapter` instance. |
 | `useThreadSpoolSession()` | Returns the current `ThreadSpoolSession`. |
 
-`ThreadSpoolSession` contains `sessionKey: string | null`,
+`ThreadSpoolSession` is defined in [core/session.ts](../../../packages/thread-spool/src/core/session.ts) and contains `sessionKey: string | null`,
 `viewer: ThreadSpoolViewer | null`, and optional `onSignIn`/`onSignOut` callbacks
 returning `void` or `Promise<void>`. These hooks throw when their required context
 is absent. They expose configuration, adapter and session values, without
@@ -330,9 +348,9 @@ not `adminUsernames` or `editWindowMinutes` configuration.
 ## Provider modes
 
 ```tsx
-<ThreadSpool adapter={adapter} sessionKey={sessionKey} discussionId={slug} />
+<ThreadSpool adapter={adapter} session={session} discussionId={slug} />
 
-<ThreadSpoolProvider adapter={adapter} sessionKey={sessionKey}>
+<ThreadSpoolProvider adapter={adapter} session={session}>
   <ThreadSpool discussionId={slug} />
 </ThreadSpoolProvider>
 ```
@@ -362,7 +380,7 @@ identity. To replace the adapter, remount the provider with a new
 React `key` (or key the self-contained section). This starts with fresh UI and cache:
 
 ```tsx
-<ThreadSpoolProvider key={backendScope} adapter={adapter} sessionKey={sessionKey}>
+<ThreadSpoolProvider key={backendScope} adapter={adapter} session={session}>
   <ThreadSpool discussionId={slug} />
 </ThreadSpoolProvider>
 ```

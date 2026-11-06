@@ -10,7 +10,8 @@ The [styling reference](../reference/styling.md) defines supported customization
 [ADR-0007](../decisions/0007-styling-and-customization.md) explains the decisions.
 
 Follow the [presentation area map](../ARCHITECTURE.md#presentation-dependencies).
-Each area/subarea owns a nearby module
+The discussion assembly owns `src/react/ui/discussion/Discussion.module.css` beside `Discussion.tsx`.
+Each UI area/subarea owns a nearby module
 such as `comments/card/card.module.css`, imported as `styles`. Card components
 may additionally import their prose module as `proseStyles`. Only
 `primitives/primitives.module.css` is shared across areas, for icon controls and

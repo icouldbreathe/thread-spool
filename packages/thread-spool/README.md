@@ -31,27 +31,27 @@ Wrap your application or comment view with `ThreadSpoolProvider`, supplying your
 
 ```tsx
 import "@icouldbreathe/thread-spool/style.css";
-import { ThreadSpoolProvider, ThreadSpool, type DiscussionAuthorIdentity } from "@icouldbreathe/thread-spool";
+import { ThreadSpoolProvider, ThreadSpool, type DiscussionOwner, type ThreadSpoolSession } from "@icouldbreathe/thread-spool";
 import { adapter } from "./myAdapter";
 
 export function Comments({
   discussionId,
-  sessionKey,
-  authorIdentity
+  session,
+  discussionOwner
 }: {
   discussionId: string;
-  sessionKey: string | null;
-  authorIdentity?: DiscussionAuthorIdentity;
+  session?: ThreadSpoolSession;
+  discussionOwner?: DiscussionOwner;
 }) {
   return (
     <ThreadSpoolProvider
       adapter={adapter}
-      sessionKey={sessionKey}
+      session={session}
       config={{ allowAnonymous: true }}
     >
       <ThreadSpool
         discussionId={discussionId}
-        discussionAuthorIdentity={authorIdentity}
+        discussionOwner={discussionOwner}
       />
     </ThreadSpoolProvider>
   );

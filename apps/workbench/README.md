@@ -22,8 +22,9 @@ fixture remains for discussion playgrounds. Source imports are confined to this
 app and do not create public library exports.
 
 Component stories cover loading/feedback, navigation, card headers/footers, reply
-loading, and default content. The controlled main composer renders without client
-providers and retains typed input when unrelated controls change. Connected form
+loading, and default content. The controlled main form view renders without client
+providers and retains typed input when unrelated controls change. Session stories use only the session context and simulate host session updates. The
+composer preserves current auth placement through the form header slot. Connected form
 and card stories share a small provider wrapper using the existing fixture runtime,
 including its request failures and disposal lifecycle. They exercise actual reply/edit
 submission, pending/error states, cancellation, completion, deletion failure, deleted

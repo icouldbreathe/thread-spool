@@ -41,7 +41,7 @@ choices are [ADR-0002](../decisions/0002-comment-domain-and-content.md),
   mutation; client affordances only determine which controls are shown.
 - There is no moderator or supporter author-role concept. The only author
   distinction the UI renders is discussion author, determined by stable
-  identity against a host-supplied `DiscussionAuthorIdentity`.
+  identity against a host-supplied `DiscussionOwner`.
 - Ordinary read nodes contain canonical `CommentView` values. A tombstone is the
   structural placeholder left by a deleted comment. It carries identity, reply
   counts and reply availability, without content, author or timestamps.
@@ -264,10 +264,10 @@ comment card derives its display handle from `CommentAuthorIdentity.id`, so
 a provider whose stable identity is a public login can use that login as the
 readable handle. Other providers retain their stable backend ID.
 
-## Host integration: discussion-author identity
+## Host integration: discussion owner
 
 ```ts
-export interface DiscussionAuthorIdentity {
+export interface DiscussionOwner {
   provider: string;
   id: string;
 }
@@ -276,13 +276,14 @@ export interface DiscussionAuthorIdentity {
 ```tsx
 <ThreadSpool
   discussionId={...}
-  discussionAuthorIdentity={{ provider: "github", id: "icouldbreathe" }}
+  discussionOwner={{ provider: "github", id: "icouldbreathe" }}
 />
 ```
 
-The library has no inherent knowledge of who authored the resource the
-discussion belongs to, so the host supplies that identity at mount.
-`discussionId` and `discussionAuthorIdentity` are deliberately not named
+The discussion owner is the author of the host resource the discussion belongs
+to, such as an article. The host supplies that identity at mount. This identifies
+authorship and does not grant moderation permissions.
+`discussionId` and `discussionOwner` are deliberately not named
 `postId` and `postAuthorIdentity`: discussions may belong to pages, projects,
 or another URL-scoped resource. The identity is optional; when omitted, no
 discussion-author badge is rendered.
@@ -291,13 +292,13 @@ discussion-author badge is rendered.
 // Internal comment-card helper; not exported from the package API.
 function isDiscussionAuthor(
   comment: Comment,
-  discussionAuthorIdentity?: DiscussionAuthorIdentity
+  discussionOwner?: DiscussionOwner
 ): boolean {
   return (
-    discussionAuthorIdentity != null &&
+    discussionOwner != null &&
     comment.author.type === "authenticated" &&
-    comment.author.identity.provider === discussionAuthorIdentity.provider &&
-    comment.author.identity.id === discussionAuthorIdentity.id
+    comment.author.identity.provider === discussionOwner.provider &&
+    comment.author.identity.id === discussionOwner.id
   );
 }
 ```
@@ -363,7 +364,7 @@ backend calls. Hidden branches disconnect their subscriptions and defer reads.
 
 ## Nesting and deletion
 
-The [thread renderer](../../../packages/thread-spool/src/react/ui/comments/thread/CommentThread.tsx)
+The [thread renderer](../../../packages/thread-spool/src/react/ui/comments/thread/ThreadNode.tsx)
 renders available nodes recursively without a fetch cascade. Structural depth
 is unlimited by default; visual indentation caps at three. A configured finite
 depth limits reading and reply creation. Known excess availability produces a
