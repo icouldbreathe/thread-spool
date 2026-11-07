@@ -19,6 +19,7 @@ for appearance, layout and reduced motion. Related decisions are
 - [Provider](../../../packages/thread-spool/src/react/ThreadSpoolProvider.tsx), [root queries](../../../packages/thread-spool/src/react/client/hooks/useRootComments.ts), [reply collections](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts) and [public SSR tests](../../../apps/consumer/tests/package-ssr.mjs): skeleton SSR in both provider modes.
 - [Discussion assembly](../../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx), [controlled form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/ReplyForm.tsx), [edit form](../../../packages/thread-spool/src/react/ui/forms/EditForm.tsx): `useId` and accessibility wiring.
 - [Presentation context](../../../packages/thread-spool/src/react/ui/context/PresentationContext.tsx) and [Collapsible](../../../packages/thread-spool/src/react/ui/primitives/Collapsible.tsx): overrides, focus and transitions.
+- [Inline form slot](../../../packages/thread-spool/src/react/ui/comments/card/InlineFormSlot.tsx): form instance identity and outgoing-form retention during exit transitions.
 - [Reset hook](../../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts): explicit query-family refetch.
 - [Submit hook](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts): create submissions and query invalidation.
 - [Input hook](../../../packages/thread-spool/src/react/ui/forms/useCommentInput.ts) and [form hook](../../../packages/thread-spool/src/react/ui/forms/useCommentForm.ts): local input, validation and form feedback.
@@ -223,10 +224,17 @@ One inline reply or edit form is active per discussion, independently of the mai
 composer. Opening another inline form closes the previous one; its input is discarded
 when the closing form unmounts. Interaction context exposes `activeInlineForm`,
 `openReply`, `openEdit` and `closeInlineForm`. Closing supplies the captured selection;
-it only clears that same opening. An older delete completion on one comment cannot
+it only clears that same form instance. An older delete completion on one comment cannot
 close a newer form on another comment. `onCommentCreated` coordinates highlights
 and returning newest-first root submissions to page one. Discussion identity is
 provided separately to client queries/mutations.
+
+Each explicitly opened reply/edit form has its own instance identity and keyed
+subtree. Closing retains the outgoing form only for its exit animation; reopening
+or switching away and back creates fresh input and submission feedback even when
+the exit has not finished. A previous instance's completion cannot clear, disable
+or close the new form. Ordinary rerenders and Activity hiding preserve the same
+form instance and its work.
 
 The composer arranges session-driven auth controls separately from draft/submission
 handling. The form hook reads the viewer for author/guest validation, while the controlled
