@@ -1,6 +1,6 @@
 import { getErrorMessage } from "../../../../packages/thread-spool/src/react/ui/feedback/errorMessages";
 import { useFixtureLifetime } from "../fixture/useFixtureLifetime";
-import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ThreadSpoolProvider, type CommentView } from "@icouldbreathe/thread-spool";
 import { DiscussionProvider } from "../../../../packages/thread-spool/src/react/client/context/DiscussionContext";
 import {
@@ -33,6 +33,7 @@ export function ComponentFixture({
     }),
   );
   const [activeInlineForm, setActiveInlineForm] = useState<ActiveInlineForm>(null);
+  const nextFormInstanceId = useRef(0);
   useLayoutEffect(() => {
     runtime.configure({ viewer });
     runtime.armFailure(failure ?? null);
@@ -54,8 +55,14 @@ export function ComponentFixture({
         <DiscussionInteractionProvider
           value={{
             activeInlineForm,
-            openReply: (commentId) => setActiveInlineForm({ type: "reply", commentId }),
-            openEdit: (commentId) => setActiveInlineForm({ type: "edit", commentId }),
+            openReply: (commentId) => {
+              const instanceId = ++nextFormInstanceId.current;
+              setActiveInlineForm({ type: "reply", commentId, instanceId });
+            },
+            openEdit: (commentId) => {
+              const instanceId = ++nextFormInstanceId.current;
+              setActiveInlineForm({ type: "edit", commentId, instanceId });
+            },
             closeInlineForm: (expected) =>
               setActiveInlineForm((current) => (current === expected ? null : current)),
             onCommentCreated: () => {},
