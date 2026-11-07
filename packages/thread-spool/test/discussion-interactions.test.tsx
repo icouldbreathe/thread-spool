@@ -1,9 +1,11 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { ThreadSpool } from "@/index";
 import type { CommentView } from "@/core/types";
 import { rootComment, rootResult, replyOne } from "./fixtures/comments";
 import { deferred, lifecycleAdapter } from "./helpers/lifecycle";
+
+afterEach(() => vi.useRealTimers());
 
 function comment(id: string, text: string): CommentView {
   return {
@@ -132,3 +134,162 @@ it("keeps B's newer reply when A's submitted reply completes", async () => {
     vi.useRealTimers();
   }
 });
+
+it("keeps a quickly reopened edit independent of the cancelled success timer", async () => {
+  let current = first;
+  const adapter = lifecycleAdapter({
+    getRootComments: async () => rootResult([current]),
+    update: vi.fn(async ({ draft }) => {
+      current = { ...current, comment: { ...current.comment, body: draft.body } };
+      return current;
+    }),
+  });
+  render(<ThreadSpool adapter={adapter} discussionId="discussion" />);
+  await screen.findByText("Comment A");
+  const firstCard = card("Comment A");
+  fireEvent.click(await firstCard.findByRole("button", { name: "Edit" }));
+  const originalForm = await firstCard.findByRole("form", { name: "Edit form" });
+  fireEvent.change(within(originalForm).getByRole("textbox"), {
+    target: { value: "Saved source" },
+  });
+
+  vi.useFakeTimers();
+  await act(async () => {
+    fireEvent.submit(originalForm);
+    await vi.advanceTimersByTimeAsync(1);
+  });
+  expect(within(originalForm).getByText("Updated!")).toBeInTheDocument();
+  fireEvent.click(within(originalForm).getByRole("button", { name: "Cancel" }));
+  await act(async () => vi.advanceTimersByTimeAsync(100));
+  fireEvent.click(firstCard.getByRole("button", { name: "Edit" }));
+  await act(async () => vi.advanceTimersByTimeAsync(50));
+
+  const reopened = firstCard.getByRole("form", { name: "Edit form" });
+  expect(within(reopened).getByRole("textbox")).toBeEnabled();
+  expect(within(reopened).getByRole("textbox")).toHaveValue("Saved source");
+  expect(reopened).not.toBe(originalForm);
+  await act(async () => vi.advanceTimersByTimeAsync(1500));
+  expect(firstCard.getByRole("form", { name: "Edit form" })).toBe(reopened);
+});
+
+type InlineKind = "edit" | "reply";
+
+it.each<InlineKind>(["edit", "reply"])(
+  "starts a fresh %s draft when cancelled and reopened before its exit finishes",
+  async (kind) => {
+    const adapter = lifecycleAdapter({ getRootComments: async () => rootResult([first]) });
+    render(
+      <ThreadSpool adapter={adapter} discussionId="discussion" config={{ allowAnonymous: true }} />,
+    );
+    await screen.findByText("Comment A");
+    const firstCard = card("Comment A");
+    const action = kind === "edit" ? "Edit" : "Reply";
+    const formName = kind === "edit" ? "Edit form" : "Reply form";
+    const inputName = kind === "edit" ? "Edit your comment:" : "Reply";
+    fireEvent.click(await firstCard.findByRole("button", { name: action }));
+    const originalForm = await firstCard.findByRole("form", { name: formName });
+    fireEvent.change(within(originalForm).getByRole("textbox", { name: inputName }), {
+      target: { value: "Discard cancelled input" },
+    });
+
+    vi.useFakeTimers();
+    fireEvent.click(within(originalForm).getByRole("button", { name: "Cancel" }));
+    await act(async () => vi.advanceTimersByTimeAsync(100));
+    fireEvent.click(firstCard.getByRole("button", { name: action }));
+    await act(async () => vi.advanceTimersByTimeAsync(50));
+    const reopened = firstCard.getByRole("form", { name: formName });
+    expect(within(reopened).getByRole("textbox", { name: inputName })).toHaveValue(
+      kind === "edit" ? "Comment A" : "",
+    );
+    expect(reopened).not.toBe(originalForm);
+  },
+);
+
+it.each<InlineKind>(["edit", "reply"])(
+  "discards the previous %s instance on a quick A -> B -> A switch",
+  async (kind) => {
+    const adapter = lifecycleAdapter({ getRootComments: async () => rootResult([first, second]) });
+    render(
+      <ThreadSpool adapter={adapter} discussionId="discussion" config={{ allowAnonymous: true }} />,
+    );
+    const main = screen.getByRole("textbox", { name: "Comment text" });
+    fireEvent.change(main, { target: { value: "Independent main input" } });
+    await screen.findByText("Comment A");
+    const firstCard = card("Comment A");
+    const action = kind === "edit" ? "Edit" : "Reply";
+    const formName = kind === "edit" ? "Edit form" : "Reply form";
+    const inputName = kind === "edit" ? "Edit your comment:" : "Reply";
+    fireEvent.click(await firstCard.findByRole("button", { name: action }));
+    const originalForm = await firstCard.findByRole("form", { name: formName });
+    fireEvent.change(within(originalForm).getByRole("textbox", { name: inputName }), {
+      target: { value: "Discard previous instance" },
+    });
+
+    vi.useFakeTimers();
+    fireEvent.click(card("Comment B").getByRole("button", { name: action }));
+    await act(async () => vi.advanceTimersByTimeAsync(50));
+    fireEvent.click(firstCard.getByRole("button", { name: action }));
+    await act(async () => vi.advanceTimersByTimeAsync(50));
+    const reopened = firstCard.getByRole("form", { name: formName });
+    expect(within(reopened).getByRole("textbox", { name: inputName })).toHaveValue(
+      kind === "edit" ? "Comment A" : "",
+    );
+    expect(main).toHaveValue("Independent main input");
+  },
+);
+
+it.each<InlineKind>(["edit", "reply"])(
+  "isolates a new %s instance from a pending write after a quick A -> B -> A switch",
+  async (kind) => {
+    const pending = deferred<CommentView>();
+    let current = first;
+    const adapter = lifecycleAdapter({
+      getRootComments: async () => rootResult([current, second]),
+      update: vi.fn(async ({ draft }) => {
+        await pending.promise;
+        current = { ...current, comment: { ...current.comment, body: draft.body } };
+        return current;
+      }),
+      create: vi.fn(() => pending.promise),
+    });
+    render(
+      <ThreadSpool adapter={adapter} discussionId="discussion" config={{ allowAnonymous: true }} />,
+    );
+    await screen.findByText("Comment A");
+    const firstCard = card("Comment A");
+    const action = kind === "edit" ? "Edit" : "Reply";
+    const formName = kind === "edit" ? "Edit form" : "Reply form";
+    const inputName = kind === "edit" ? "Edit your comment:" : "Reply";
+    fireEvent.click(await firstCard.findByRole("button", { name: action }));
+    const originalForm = await firstCard.findByRole("form", { name: formName });
+    fireEvent.change(within(originalForm).getByRole("textbox", { name: inputName }), {
+      target: { value: "Submitted previous instance" },
+    });
+    if (kind === "reply") {
+      fireEvent.change(within(originalForm).getByRole("textbox", { name: "Name" }), {
+        target: { value: "Guest" },
+      });
+    }
+    await act(async () => {
+      fireEvent.submit(originalForm);
+    });
+    expect(kind === "edit" ? adapter.update : adapter.create).toHaveBeenCalledOnce();
+
+    vi.useFakeTimers();
+    fireEvent.click(card("Comment B").getByRole("button", { name: action }));
+    await act(async () => vi.advanceTimersByTimeAsync(50));
+    fireEvent.click(firstCard.getByRole("button", { name: action }));
+    await act(async () => vi.advanceTimersByTimeAsync(50));
+    const reopened = firstCard.getByRole("form", { name: formName });
+    const input = within(reopened).getByRole("textbox", { name: inputName });
+    expect(input).toBeEnabled();
+    fireEvent.change(input, { target: { value: "New instance input" } });
+    await act(async () => {
+      pending.resolve(replyOne);
+      await vi.advanceTimersByTimeAsync(1500);
+    });
+    expect(firstCard.getByRole("form", { name: formName })).toBe(reopened);
+    expect(input).toBeEnabled();
+    expect(input).toHaveValue("New instance input");
+  },
+);

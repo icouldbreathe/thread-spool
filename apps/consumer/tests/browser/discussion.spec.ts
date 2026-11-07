@@ -7,6 +7,40 @@ async function armFailure(instance: Locator, operation: "create" | "getRootComme
   }, operation);
 }
 
+test("a quickly reopened edit survives the cancelled form instance's success deadline", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2026-11-07T08:00:00Z") });
+  await page.goto(consumerUrl({ rootCount: 1, replyCount: 0, nestedDepth: 0, delayMs: 0 }));
+  const root = page.locator('[data-fixture="default"] li[data-depth="0"]').first();
+  const edit = root.getByRole("button", { name: "Edit", exact: true });
+  await expect(edit).toBeVisible();
+  await page.clock.pauseAt(new Date("2026-11-07T09:00:00Z"));
+
+  // Dispatch clicks so actionability waits do not finish the transition under test.
+  await edit.dispatchEvent("click");
+  await page.clock.runFor(350);
+  const form = root.getByRole("form", { name: "Edit form" });
+  const input = form.getByRole("textbox", { name: "Edit your comment:" });
+  await input.fill("Saved browser edit");
+  await form.getByRole("button", { name: "Save", exact: true }).dispatchEvent("click");
+  await page.clock.runFor(50);
+  await expect(form.getByText("Updated!", { exact: true })).toBeVisible();
+
+  await form.getByRole("button", { name: "Cancel", exact: true }).dispatchEvent("click");
+  await page.clock.runFor(100);
+  await edit.dispatchEvent("click");
+  await page.clock.runFor(50);
+  await expect(input).toBeEnabled();
+  await expect(input).toHaveValue("Saved browser edit");
+  await input.fill("Fresh browser edit");
+  await page.clock.runFor(1500);
+  await expect(input).toBeVisible();
+  await expect(input).toBeEnabled();
+  await expect(input).toHaveValue("Fresh browser edit");
+  await expect(form.getByText("Updated!", { exact: true })).toHaveCount(0);
+});
+
 test("reply threads can collapse and expand using the keyboard", async ({ page }) => {
   await page.goto(consumerUrl());
 

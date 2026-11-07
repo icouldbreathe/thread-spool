@@ -20,6 +20,7 @@ import { joinClasses } from "../../utils/classNames";
 import { DefaultCommentContent } from "./DefaultCommentContent";
 import { CommentHeader } from "./CommentHeader";
 import { CommentFooter } from "./CommentFooter";
+import { InlineFormSlot } from "./InlineFormSlot";
 
 interface Props {
   node: CommentNode;
@@ -103,14 +104,22 @@ function CommentCardContent({
         </Collapsible>
 
         {/* Edit View */}
-        <Collapsible isOpen={action === "edit"} unmountOnExit>
-          <EditForm comment={comment} onClose={closeForm} />
-        </Collapsible>
+        <InlineFormSlot selection={selectedForm?.type === "edit" ? selectedForm : null}>
+          {(formInstance) => (
+            <EditForm comment={comment} onClose={() => closeInlineForm(formInstance)} />
+          )}
+        </InlineFormSlot>
 
         {/* Reply View */}
-        <Collapsible isOpen={action === "reply"} unmountOnExit>
-          <ReplyForm parentId={comment.id} onCancel={closeForm} onSuccess={closeForm} />
-        </Collapsible>
+        <InlineFormSlot selection={selectedForm?.type === "reply" ? selectedForm : null}>
+          {(formInstance) => (
+            <ReplyForm
+              parentId={comment.id}
+              onCancel={() => closeInlineForm(formInstance)}
+              onSuccess={() => closeInlineForm(formInstance)}
+            />
+          )}
+        </InlineFormSlot>
 
         <ErrorMessage message={deleteError} variant="inline" />
         <CommentFooter

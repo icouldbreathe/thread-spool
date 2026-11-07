@@ -71,4 +71,58 @@ describe("comment affordances", () => {
       expect(result.current).toEqual({ canEdit: false, canDelete: false });
     },
   );
+
+  it.each([30, 90])("expires a %i-day author window using browser-safe timer segments", (days) => {
+    vi.useFakeTimers();
+    const createdAt = Date.parse(rootCommentEntity.timestamps.createdAt);
+    vi.setSystemTime(createdAt);
+    const longPolicy = { ...policy, editWindowSeconds: days * 24 * 60 * 60 };
+    const timeout = vi.spyOn(globalThis, "setTimeout");
+    const { result } = renderHook(() => useCommentAffordances(rootCommentEntity, longPolicy));
+
+    act(() => vi.advanceTimersByTime(days * 24 * 60 * 60 * 1000));
+    expect(result.current).toEqual({ canEdit: true, canDelete: true });
+    act(() => vi.advanceTimersByTime(1));
+    expect(result.current).toEqual({ canEdit: false, canDelete: false });
+    expect(timeout.mock.calls.length).toBeGreaterThan(1);
+    for (const [, delay] of timeout.mock.calls) {
+      expect(delay).toBeLessThanOrEqual(2_147_483_647);
+    }
+  });
+
+  it("replaces a long-window timer when policy changes and clears it on unmount", () => {
+    vi.useFakeTimers();
+    const createdAt = Date.parse(rootCommentEntity.timestamps.createdAt);
+    vi.setSystemTime(createdAt);
+    const { result, rerender, unmount } = renderHook(
+      ({ windowPolicy }) => useCommentAffordances(rootCommentEntity, windowPolicy),
+      { initialProps: { windowPolicy: { ...policy, editWindowSeconds: 90 * 24 * 60 * 60 } } },
+    );
+    act(() => vi.advanceTimersByTime(2_147_483_647));
+    expect(vi.getTimerCount()).toBe(1);
+    const newWindow = 30 * 24 * 60 * 60;
+    rerender({ windowPolicy: { ...policy, editWindowSeconds: newWindow } });
+    expect(vi.getTimerCount()).toBe(1);
+    act(() => vi.advanceTimersByTime(createdAt + newWindow * 1000 - Date.now() + 1));
+    expect(result.current).toEqual({ canEdit: false, canDelete: false });
+    expect(vi.getTimerCount()).toBe(0);
+
+    rerender({ windowPolicy: { ...policy, editWindowSeconds: 90 * 24 * 60 * 60 } });
+    expect(result.current.canEdit).toBe(true);
+    expect(vi.getTimerCount()).toBe(1);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("expires owner actions when a timer wakes after its deadline", () => {
+    vi.useFakeTimers();
+    const createdAt = Date.parse(rootCommentEntity.timestamps.createdAt);
+    const expiry = createdAt + policy.editWindowSeconds * 1000;
+    vi.setSystemTime(expiry - 1000);
+    const { result } = renderHook(() => useCommentAffordances(rootCommentEntity, policy));
+    vi.setSystemTime(expiry + 5000);
+    act(() => vi.advanceTimersByTime(1001));
+    expect(result.current).toEqual({ canEdit: false, canDelete: false });
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });

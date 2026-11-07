@@ -5,6 +5,7 @@ import type { Comment, CommentView } from "@/core/models/comment";
 export type ActiveInlineForm = {
   type: "reply" | "edit";
   commentId: string;
+  instanceId: number;
 } | null;
 
 export interface DiscussionInteractionContextValue {

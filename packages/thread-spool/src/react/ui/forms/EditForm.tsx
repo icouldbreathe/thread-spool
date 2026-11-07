@@ -122,7 +122,14 @@ function EditForm({ comment, onClose }: Props) {
         >
           Save
         </button>
-        <button type="button" onClick={onClose} disabled={loading}>
+        <button
+          type="button"
+          onClick={() => {
+            setSuccessMsg(null);
+            onClose();
+          }}
+          disabled={loading}
+        >
           Cancel
         </button>
       </div>

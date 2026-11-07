@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useMemo } from "react";
+import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import type { Comment, CommentView } from "@/core/models/comment";
 import type { CommentSortBy } from "@/core/adapter";
@@ -32,14 +32,17 @@ export function Discussion({ discussionId, discussionOwner }: DiscussionProps) {
     [discussionId, discussionOwner],
   );
   const [activeInlineForm, setActiveInlineForm] = useState<ActiveInlineForm>(null);
+  const nextFormInstanceId = useRef(0);
   const openReply = useCallback((commentId: string) => {
-    setActiveInlineForm({ type: "reply", commentId });
+    const instanceId = ++nextFormInstanceId.current;
+    setActiveInlineForm({ type: "reply", commentId, instanceId });
   }, []);
   const openEdit = useCallback((commentId: string) => {
-    setActiveInlineForm({ type: "edit", commentId });
+    const instanceId = ++nextFormInstanceId.current;
+    setActiveInlineForm({ type: "edit", commentId, instanceId });
   }, []);
   const closeInlineForm = useCallback((expected: ActiveInlineForm) => {
-    // The selection object identifies this opening, including when the same form is reopened.
+    // The selection object identifies this form instance, including when the same form is reopened.
     setActiveInlineForm((current) => (current === expected ? null : current));
   }, []);
   const [sortBy, setSortBy] = useState<CommentSortBy>("newest");
