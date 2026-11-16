@@ -2,19 +2,68 @@
 
 @layer thread-spool.components {
   :where(:global(.thread-spool-root)) {
-    .thread {
-      margin-block-start: var(--_thread-spool-thread-gap);
+    /* Every thread item owns the same four tracks: two avatar halves (the stem
+       sits between them), the branch run, and the content. The card and the
+       replies list subgrid those tracks. */
+    .thread,
+    .reply {
+      display: grid;
+      grid-template-columns: var(--_thread-spool-thread-grid);
+      grid-template-rows: auto auto;
+      min-inline-size: 0;
     }
 
-    .replies {
-      min-inline-size: 0;
-      margin-inline-start: var(--_thread-spool-content-indent);
+    .thread {
+      position: relative;
+      margin-block-start: var(--_thread-spool-thread-gap);
     }
 
     .reply {
       position: relative;
       padding-block-start: var(--_thread-spool-reply-space);
+    }
+
+    .thread > :global(.thread-spool-comment),
+    .reply > :global(.thread-spool-comment) {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+
+    .thread > .replies,
+    .reply > .replies {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    /* The content column is the same line for controls, reply cards and card
+       bodies, so a branch always ends one avatar-gap before it. */
+    .replies {
+      position: relative;
+      display: grid;
+      grid-template-columns: subgrid;
+      grid-template-rows: auto auto;
       min-inline-size: 0;
+    }
+
+    .replies > .controlRow {
+      grid-column: 4;
+      grid-row: 1;
+    }
+
+    .replies > .repliesBody {
+      grid-column: 4;
+      grid-row: 2;
+      min-inline-size: 0;
+    }
+
+    /* Past the indentation cap the list stops indenting and stops drawing. */
+    .replies:not([data-thread-lines]) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .replies:not([data-thread-lines]) > .controlRow,
+    .replies:not([data-thread-lines]) > .repliesBody {
+      grid-column: 1;
     }
 
     .controlRow {
@@ -22,38 +71,13 @@
       min-block-size: var(--_thread-spool-collapsed-height);
       display: flex;
       align-items: center;
+      min-inline-size: 0;
     }
 
-    .toggle {
-      color: var(--_thread-spool-secondary);
-      font-size: var(--_thread-spool-type-secondary);
-    }
-
+    .toggle,
     .loadMore {
       color: var(--_thread-spool-secondary);
       font-size: var(--_thread-spool-type-secondary);
-    }
-
-    .line {
-      position: absolute;
-      inset-inline-start: var(--_thread-spool-line-offset);
-      inset-block-start: 0;
-      block-size: calc(100% + var(--_thread-spool-seam));
-      stroke: var(--_thread-spool-thread-line);
-      cursor: pointer;
-      overflow: visible;
-    }
-
-    .line:hover {
-      stroke: var(--thread-spool-accent);
-    }
-
-    .parent {
-      inset-inline-start: var(--_thread-spool-line-position);
-    }
-
-    .controlBranch {
-      pointer-events: none;
     }
   }
 }

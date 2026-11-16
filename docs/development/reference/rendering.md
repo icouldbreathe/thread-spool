@@ -28,8 +28,9 @@ for appearance, layout and reduced motion. Related decisions are
 ## SSR safety
 
 The built ESM entry imports and renders through `react-dom/server` without DOM
-globals or a CSS loader. Focus, measurements and animation work run in effects or event handlers, rather
-than module evaluation or server render. Forms do not use browser storage.
+globals or a CSS loader. Focus and animation work run in effects or event handlers,
+rather than module evaluation or server render. The library performs no layout
+measurement. Forms do not use browser storage.
 The stylesheet is a [separate consumer import](package-delivery.md).
 Sign-in redirects and post-login scrolling remain host concerns.
 

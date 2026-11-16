@@ -2,12 +2,14 @@ import { memo, type ComponentType } from "react";
 import type { Comment } from "@/core/models/comment";
 import type { DiscussionOwner } from "@/core/policy";
 import IconGithubBrand from "@/react/ui/primitives/icons/IconGithubBrand";
-import { COMMENT_LAYOUT } from "../../utils/layout";
 import type { AvatarProps } from "../../types";
 import { DefaultAvatar } from "./DefaultAvatar";
 import styles from "./card.module.css";
 
 const IconGithubBrandMemo = memo(IconGithubBrand);
+
+/** Layout hint for replacement avatars; the slot owns the actual box. */
+const AVATAR_SIZE = 32;
 
 export interface CommentHeaderProps {
   comment: Comment;
@@ -37,7 +39,9 @@ export const CommentHeader = memo(function CommentHeader({
 
   return (
     <div className={styles.header}>
-      <Avatar author={comment.author} size={COMMENT_LAYOUT.AVATAR_SIZE} className={styles.avatar} />
+      <span className={styles.avatarSlot} data-thread-avatar="">
+        <Avatar author={comment.author} size={AVATAR_SIZE} className={styles.avatar} />
+      </span>
       <div className={styles.identity}>
         <div className={styles.authorRow}>
           <span className={styles.author}>{comment.author.displayName}</span>

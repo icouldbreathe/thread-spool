@@ -206,11 +206,9 @@ it("opens deeper collections explicitly and keeps allowed descendants under a de
   const markerCard = marker.querySelector(".thread-spool-comment");
   const liveCard = parent.querySelector(".thread-spool-comment");
   expect(markerCard.className).toBe(liveCard.className);
-  const markerLine = markerCard.querySelector("svg");
-  expect(markerLine).not.toBeNull();
-  fireEvent.click(markerLine);
+  fireEvent.click(within(marker).getByRole("button", { name: "Hide 1 reply" }));
   expect(within(marker).getByRole("button", { name: "View 1 reply" })).toBeInTheDocument();
-  fireEvent.click(markerLine);
+  fireEvent.click(within(marker).getByRole("button", { name: "View 1 reply" }));
   expect(within(marker.querySelector(".thread-spool-comment")).queryByRole("button")).toBeNull();
   expect(
     card(marker.querySelector('li[data-depth="1"]')).getByRole("button", { name: "Reply" }),
@@ -340,7 +338,9 @@ it("retains independent descendants on root refresh and caps indentation while a
     parent = root.querySelector(`li[data-depth="${n + 1}"]`);
   }
   expect(card(parent).getByRole("button", { name: "Reply" })).toBeEnabled();
-  expect(parent.parentElement.parentElement.parentElement.style.marginInlineStart).toBe("0px");
+  // Past the indentation cap the list stops indenting and stops drawing; the
+  // cap is now carried by the data contract instead of an inline margin.
+  expect(parent.parentElement.parentElement.parentElement).not.toHaveAttribute("data-thread-lines");
   await act(() => invalidateDiscussionComments(client, "fixture"));
   expect(screen.getByText("Nested reply 2")).toBeInTheDocument();
 });

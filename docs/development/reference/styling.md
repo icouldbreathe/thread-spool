@@ -16,6 +16,7 @@ Use the [styling guide](../guides/styling-guide.md) to author internal CSS and
 - [Presentation types](../../../packages/thread-spool/src/react/ui/types.ts), [context](../../../packages/thread-spool/src/react/ui/context/PresentationContext.tsx) and [exports](../../../packages/thread-spool/src/index.ts): customization API.
 - [Discussion assembly](../../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx), [card](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx), [reply list](../../../packages/thread-spool/src/react/ui/comments/thread/Replies.tsx), [main form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/ReplyForm.tsx) and [edit form](../../../packages/thread-spool/src/react/ui/forms/EditForm.tsx): hook and class forwarding.
 - [Default avatar](../../../packages/thread-spool/src/react/ui/comments/card/DefaultAvatar.tsx), [content](../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx), [auth controls](../../../packages/thread-spool/src/react/ui/session/SessionControls.tsx) and [sign-in prompt](../../../packages/thread-spool/src/react/ui/session/DefaultSignInPrompt.tsx): replacement ownership.
+- [Theme](../../../packages/thread-spool/src/react/ui/styles/theme.css), [card CSS](../../../packages/thread-spool/src/react/ui/comments/card/card.module.css) and [thread CSS](../../../packages/thread-spool/src/react/ui/comments/thread/thread.module.css): shared grid tracks, avatar slots and CSS-drawn lines.
 - [Prose CSS](../../../packages/thread-spool/src/react/ui/comments/card/prose.module.css), [root CSS](../../../packages/thread-spool/src/react/ui/discussion/Discussion.module.css), [session CSS](../../../packages/thread-spool/src/react/ui/session/session.module.css), [primitives CSS](../../../packages/thread-spool/src/react/ui/primitives/primitives.module.css), [loading CSS](../../../packages/thread-spool/src/react/ui/comments/comments.module.css), [control motion](../../../packages/thread-spool/src/react/ui/styles/motion.css), [motion utilities](../../../packages/thread-spool/src/react/ui/utils/motion.ts) and [navigation](../../../packages/thread-spool/src/react/ui/navigation/FeedNavigation.tsx): layout/motion.
 - [Styling contract checks](../../../packages/thread-spool/test/styling-contract.test.tsx): class forwarding and replacement-component props in both provider modes.
 - [Browser checks](../../../apps/consumer/tests/browser/discussion.spec.ts): root theme variables, responsive layout and reduced motion using built exports.
@@ -96,14 +97,36 @@ provided class string and preserve relevant callbacks and semantics.
 ## Layout
 
 Each instance derives its private theme variables at the root, so differently
-themed discussions remain independent. The current UI has no package-owned overlays.
+themed discussions remain independent. The thread layout is a nested grid; the UI
+has no package-owned overlay.
 
 CSS handles static layout, visual states and container-responsive adaptation.
-Inline values carry runtime positioning, measured values and shared behavior
-parameters. Avatar/indentation/thread-line geometry shares private values with
-JavaScript through [layout utilities](../../../packages/thread-spool/src/react/ui/utils/layout.ts).
-Long names and URLs wrap, code blocks scroll locally, and narrow containers do
-not depend on a viewport breakpoint or hiding overflow to conceal defects.
+Static avatar, indentation, row and line geometry lives in the root
+[theme](../../../packages/thread-spool/src/react/ui/styles/theme.css); there are
+no inline geometry variables shared with JavaScript. Long names and URLs wrap,
+code blocks scroll locally, and narrow containers do not depend on a viewport
+breakpoint or hiding overflow to conceal defects.
+
+### Thread grid
+
+Every thread item owns the same four column tracks, defined once on the root and
+consumed by the item, its card and its replies list:
+
+```
+[avatar half] [branch run] [avatar gap] [content]
+```
+
+The stem sits on the line between the two avatar halves, so it is the avatar's
+centre by construction. The branch runs across the second track and ends one
+gap before the content line. The card subgrids those tracks: the avatar slot
+spans the first two tracks, and the identity and body start on the content line.
+The replies list subgrids the same tracks, so controls and reply cards begin on
+the same content line. See [thread CSS](../../../packages/thread-spool/src/react/ui/comments/thread/thread.module.css)
+and [card CSS](../../../packages/thread-spool/src/react/ui/comments/card/card.module.css).
+
+Rows are ordinary grid rows with no margins between the card and its list or
+between consecutive endpoints, so row heights come from content rather than
+spacing constants.
 
 Whole-discussion visibility belongs to the host. Reply toggles and form/status
 transitions remain library-owned; Collapsible supplies visual/accessibility and

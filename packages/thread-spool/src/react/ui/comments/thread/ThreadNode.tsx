@@ -6,19 +6,18 @@ import { usePresentation } from "../../context/PresentationContext";
 import { joinClasses } from "../../utils/classNames";
 import CommentCard from "../card/CommentCard";
 import Replies from "./Replies";
-import { ReplyThreadBranch } from "./ThreadLines";
 import styles from "./thread.module.css";
 
 interface Props {
   node: CommentNode;
   depth: number;
   active: boolean;
-  isLast?: boolean;
+  parentId?: string;
 }
 
-function ThreadNode({ node, depth, active, isLast = false }: Props) {
+function ThreadNode({ node, depth, active, parentId }: Props) {
   const { highlightedCommentId } = useDiscussionInteractions();
-  const { maxReplyDepth, maxIndentationDepth } = useThreadSpoolConfig();
+  const { maxReplyDepth } = useThreadSpoolConfig();
   const { classNames } = usePresentation();
   const [expanded, setExpanded] = useState(true);
   const id = node.kind === "comment" ? node.view.comment.id : node.id;
@@ -43,16 +42,10 @@ function ThreadNode({ node, depth, active, isLast = false }: Props) {
         depth > 0 ? classNames.reply : undefined,
       )}
       data-depth={depth}
+      data-thread-node={id}
+      data-thread-parent={parentId}
     >
-      {depth > 0 && depth <= maxIndentationDepth && (
-        <ReplyThreadBranch isLast={isLast} onClick={() => setExpanded((value) => !value)} />
-      )}
-      <CommentCard
-        node={node}
-        canReply={canDescend}
-        isHighlighted={highlightedCommentId === id}
-        onToggleReplies={canDescend ? () => setExpanded((value) => !value) : undefined}
-      />
+      <CommentCard node={node} canReply={canDescend} isHighlighted={highlightedCommentId === id} />
       {canDescend && hasReplies && (
         <Replies
           parentId={id}

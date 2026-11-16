@@ -57,4 +57,27 @@
   --_thread-spool-loading-duration: 200ms;
   --_thread-spool-radius-sm: 0.25rem;
   --_thread-spool-radius: 0.375rem;
+
+  /* Static geometry. Override the base values at the root; the derived values
+     below resolve there. */
+  --_thread-spool-avatar-size: 32px;
+  --_thread-spool-avatar-gap: 8px;
+  --_thread-spool-content-indent: calc(
+    var(--_thread-spool-avatar-size) + var(--_thread-spool-avatar-gap)
+  );
+  --_thread-spool-thread-gap: 16px;
+  --_thread-spool-reply-space: 16px;
+  --_thread-spool-collapsed-height: 24px;
+  /* The stem line sits on the boundary between the two avatar halves; the
+     branch track runs to the reply anchor one gap before the content. */
+  --_thread-spool-avatar-half: calc(var(--_thread-spool-avatar-size) / 2);
+  --_thread-spool-thread-run: max(
+    0px,
+    calc(
+      var(--_thread-spool-content-indent) - var(--_thread-spool-avatar-gap) -
+        var(--_thread-spool-avatar-half)
+    )
+  );
+  --_thread-spool-thread-grid: var(--_thread-spool-avatar-half) var(--_thread-spool-thread-run)
+    var(--_thread-spool-avatar-gap) minmax(0, 1fr);
 }

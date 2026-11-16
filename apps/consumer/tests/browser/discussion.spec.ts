@@ -284,35 +284,6 @@ test("supports unknown root totals using Previous/Next without numbered last-pag
   await expect(day.getByRole("button", { name: "Previous page", exact: true })).toBeEnabled();
 });
 
-test("thread lines connect through reply controls and unfinished previews", async ({ page }) => {
-  await page.goto(consumerUrl());
-  const root = page.locator('[data-fixture="default"] li[data-depth="0"]').first();
-  const hide = root.getByRole("button", { name: /^(Hide|View) 45 replies$/ });
-  const more = root.getByRole("button", { name: "Load more replies", exact: true }).last();
-  const toggleLine = hide.locator("..").locator(":scope > svg");
-  const moreLine = more.locator("..").locator(":scope > svg");
-  await expect(toggleLine).toHaveCount(1);
-  await expect(moreLine).toHaveCount(1);
-  const parentLine = root.locator(":scope > .thread-spool-comment > svg");
-  const replyLines = root.locator('li[data-depth="1"] > svg');
-  const boxes = await Promise.all(
-    [parentLine, toggleLine, replyLines.first(), replyLines.last(), moreLine].map((line) =>
-      line.boundingBox(),
-    ),
-  );
-  for (const box of boxes) expect(box).not.toBeNull();
-  const [parent, toggle, first, last, load] = boxes.map((box) => box!);
-  for (const box of [toggle, first, last, load])
-    expect(Math.abs(box.x - parent.x)).toBeLessThanOrEqual(1);
-  expect(parent.y + parent.height).toBeGreaterThanOrEqual(toggle.y - 1);
-  expect(toggle.y + toggle.height).toBeGreaterThanOrEqual(first.y - 1);
-  expect(last.y + last.height).toBeGreaterThanOrEqual(load.y - 1);
-  await expect(toggleLine.locator("line")).toHaveCount(1);
-  await hide.click();
-  await expect(root.getByRole("button", { name: "View 45 replies", exact: true })).toBeVisible();
-  await expect(toggleLine.locator("line")).toHaveCount(0);
-});
-
 test("zero preview and structural depth controls leave valid root-only discussions", async ({
   page,
 }) => {

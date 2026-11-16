@@ -4,7 +4,6 @@ import { ReplyControlRow } from "./ReplyControlRow";
 import styles from "./thread.module.css";
 
 export interface ReplyLoadMoreProps {
-  drawLine: boolean;
   hasMore: boolean;
   loading: boolean;
   errorMessage: string | null;
@@ -13,7 +12,6 @@ export interface ReplyLoadMoreProps {
 }
 
 export function ReplyLoadMore({
-  drawLine,
   hasMore,
   loading,
   errorMessage,
@@ -22,7 +20,7 @@ export function ReplyLoadMore({
 }: ReplyLoadMoreProps) {
   if (errorMessage) {
     return (
-      <ReplyControlRow drawLine={drawLine}>
+      <ReplyControlRow control="more">
         <div>
           <ErrorMessage message={errorMessage} variant="inline" />
           <button type="button" className={styles.loadMore} disabled={loading} onClick={onRetry}>
@@ -36,7 +34,7 @@ export function ReplyLoadMore({
   if (!hasMore) return null;
 
   return (
-    <ReplyControlRow drawLine={drawLine}>
+    <ReplyControlRow control="more">
       <button type="button" className={styles.loadMore} disabled={loading} onClick={onLoadMore}>
         {loading ? <LoadingIndicator /> : "Load more replies"}
       </button>

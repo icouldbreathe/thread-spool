@@ -13,8 +13,6 @@ import { useDiscussion } from "../../../client/context/DiscussionContext";
 import { useDiscussionInteractions } from "../../discussion/DiscussionInteractionContext";
 import { useViewerCommentPolicy } from "../../../client/hooks/useViewerCommentPolicy";
 import { useCommentMutations } from "../../../client/hooks/useCommentMutations";
-
-import { ParentThreadLine } from "../thread/ThreadLines";
 import { usePresentation } from "../../context/PresentationContext";
 import { joinClasses } from "../../utils/classNames";
 import { DefaultCommentContent } from "./DefaultCommentContent";
@@ -24,27 +22,24 @@ import { InlineFormSlot } from "./InlineFormSlot";
 
 interface Props {
   node: CommentNode;
-  onToggleReplies?: () => void;
   canReply?: boolean;
   isHighlighted?: boolean;
 }
 
-function CommentCard({ node, onToggleReplies, isHighlighted = false, ...props }: Props) {
+function CommentCard({ node, isHighlighted = false, ...props }: Props) {
   const { classNames } = usePresentation();
-  const directReplyCount =
-    node.kind === "comment" ? node.view.directReplyCount : node.directReplyCount;
 
   return (
     <div
       className={joinClasses("thread-spool-comment", styles.card, classNames.comment)}
       data-highlighted={isHighlighted}
     >
-      {directReplyCount > 0 && <ParentThreadLine onClick={onToggleReplies} />}
       {node.kind === "comment" ? (
         <CommentCardContent comment={node.view.comment} {...props} />
       ) : (
-        <div className={styles.content}>
-          <p>Deleted comment</p>
+        <div className={styles.header}>
+          <span className={styles.avatarSlot} data-thread-avatar="" aria-hidden="true" />
+          <p className={styles.tombstone}>Deleted comment</p>
         </div>
       )}
     </div>

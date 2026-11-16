@@ -1,4 +1,5 @@
-import type { ReplySlice } from "@/core/models/commentTree";
+import { useCallback } from "react";
+import type { CommentNode, ReplySlice } from "@/core/models/commentTree";
 import { useReplies } from "../../../client/hooks/useReplies";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
 import { getErrorMessage } from "../../feedback/errorMessages";
@@ -17,6 +18,8 @@ interface Props {
   setExpanded: (value: boolean) => void;
 }
 
+const idOf = (node: CommentNode) => (node.kind === "comment" ? node.view.comment.id : node.id);
+
 export default function Replies({
   parentId,
   preview,
@@ -33,41 +36,45 @@ export default function Replies({
     directReplyCount,
     active: active && expanded,
   });
+
+  const toggle = useCallback(() => setExpanded(!expanded), [expanded, setExpanded]);
+
+  const indented = depth < maxIndentationDepth;
   if (!items.length && !hasMore && !hasError) return null;
 
   return (
     <div
       className={styles.replies}
-      style={depth >= maxIndentationDepth ? { marginInlineStart: 0 } : undefined}
+      data-thread-lines={indented ? "true" : undefined}
+      data-thread-expanded={expanded ? "true" : "false"}
     >
       {items.length > 0 && (
-        <ReplyControlRow drawLine={depth < maxIndentationDepth} continues={expanded}>
-          <button
-            type="button"
-            className={styles.toggle}
-            aria-expanded={expanded}
-            onClick={() => setExpanded(!expanded)}
-          >
+        <ReplyControlRow control="toggle">
+          <button type="button" className={styles.toggle} aria-expanded={expanded} onClick={toggle}>
             {expanded ? "Hide" : "View"} {directReplyCount}{" "}
             {directReplyCount === 1 ? "reply" : "replies"}
           </button>
         </ReplyControlRow>
       )}
-      <div hidden={!expanded} aria-busy={isFetching}>
+      <div
+        className={styles.repliesBody}
+        data-thread-body=""
+        hidden={!expanded}
+        aria-busy={isFetching}
+      >
         <ul>
-          {items.map((node, index) => (
+          {items.map((node) => (
             <ThreadNode
-              key={node.kind === "comment" ? node.view.comment.id : node.id}
+              key={idOf(node)}
               node={node}
               depth={depth + 1}
               active={active && expanded}
-              isLast={index === items.length - 1 && !hasMore && !hasError}
+              parentId={parentId}
             />
           ))}
         </ul>
         {(hasMore || hasError) && (
           <ReplyLoadMore
-            drawLine={depth < maxIndentationDepth}
             hasMore={hasMore}
             loading={isFetching}
             errorMessage={
