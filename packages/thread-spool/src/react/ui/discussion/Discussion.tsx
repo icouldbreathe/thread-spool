@@ -76,18 +76,30 @@ export function Discussion({ discussionId, discussionOwner }: DiscussionProps) {
     [sortBy],
   );
 
+  // Every thread node reads this context, so the value changes only when an interaction does:
+  // a page, a sort or a reset re-renders the discussion without touching one.
+  const interactions = useMemo(
+    () => ({
+      activeInlineForm,
+      openReply,
+      openEdit,
+      closeInlineForm,
+      highlightedCommentId,
+      onCommentCreated,
+    }),
+    [
+      activeInlineForm,
+      openReply,
+      openEdit,
+      closeInlineForm,
+      highlightedCommentId,
+      onCommentCreated,
+    ],
+  );
+
   return (
     <DiscussionProvider value={identity}>
-      <DiscussionInteractionProvider
-        value={{
-          activeInlineForm,
-          openReply,
-          openEdit,
-          closeInlineForm,
-          highlightedCommentId,
-          onCommentCreated,
-        }}
-      >
+      <DiscussionInteractionProvider value={interactions}>
         <section
           className={joinClasses("thread-spool-root", styles.root, classNames.root)}
           style={motionStyle}
