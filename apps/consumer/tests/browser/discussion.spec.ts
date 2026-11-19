@@ -144,6 +144,24 @@ test("inline forms on different comments keep independent drafts", async ({ page
   await expect(secondForm.getByRole("textbox", { name: "Reply", exact: true })).toHaveValue("");
 });
 
+test("closing an inline form returns focus to its trigger", async ({ page }) => {
+  await page.goto(consumerUrl({ rootCount: 1, replyCount: 0, nestedDepth: 0, delayMs: 0 }));
+  const card = page.locator('[data-fixture="default"] li[data-thread-node="root-1"]');
+  const reply = card.getByRole("button", { name: "Reply", exact: true });
+  await reply.focus();
+  await page.keyboard.press("Enter");
+
+  const input = card
+    .getByRole("form", { name: "Reply form" })
+    .getByRole("textbox", { name: "Reply", exact: true });
+  // The caret arrives with the form, not after an animation.
+  await expect(input).toBeFocused();
+
+  await page.keyboard.press("Escape");
+  await expect(card.getByRole("form", { name: "Reply form" })).toHaveCount(0);
+  await expect(reply).toBeFocused();
+});
+
 test("public package supports replies, themes, narrow prose and mutation recovery", async ({
   page,
 }, testInfo) => {

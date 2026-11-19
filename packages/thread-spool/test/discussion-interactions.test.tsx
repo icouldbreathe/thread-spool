@@ -326,6 +326,56 @@ it("keeps a newer local form when an older deletion completes while the card rem
   expect(input).toHaveValue("Keep this newer local draft");
 });
 
+it("returns focus to the trigger when an inline form closes", async () => {
+  const adapter = lifecycleAdapter({ getRootComments: async () => rootResult([first]) });
+  render(
+    <ThreadSpool adapter={adapter} discussionId="discussion" config={{ allowAnonymous: true }} />,
+  );
+  await screen.findByText("Comment A");
+  const firstCard = card("Comment A");
+
+  fireEvent.click(firstCard.getByRole("button", { name: "Reply" }));
+  const replyForm = await firstCard.findByRole("form", { name: "Reply form" });
+  // No transition to wait out: the composer is focused in the commit that mounts it.
+  expect(within(replyForm).getByRole("textbox", { name: "Reply" })).toHaveFocus();
+
+  fireEvent.click(within(replyForm).getByRole("button", { name: "Cancel" }));
+  await waitFor(() => expect(firstCard.getByRole("button", { name: "Reply" })).toHaveFocus());
+
+  // Escape is the keyboard close, and it lands on the same trigger.
+  fireEvent.click(firstCard.getByRole("button", { name: "Edit" }));
+  const editForm = await firstCard.findByRole("form", { name: "Edit form" });
+  fireEvent.keyDown(within(editForm).getByRole("textbox"), { key: "Escape" });
+  await waitFor(() => expect(firstCard.getByRole("button", { name: "Edit" })).toHaveFocus());
+});
+
+it("returns focus to the trigger after a successful edit", async () => {
+  let current = first;
+  const adapter = lifecycleAdapter({
+    getRootComments: async () => rootResult([current]),
+    update: vi.fn(async ({ draft }) => {
+      current = { ...current, comment: { ...current.comment, body: draft.body } };
+      return current;
+    }),
+  });
+  render(<ThreadSpool adapter={adapter} discussionId="discussion" />);
+  await screen.findByText("Comment A");
+  const firstCard = card("Comment A");
+  fireEvent.click(await firstCard.findByRole("button", { name: "Edit" }));
+  const form = await firstCard.findByRole("form", { name: "Edit form" });
+  fireEvent.change(within(form).getByRole("textbox"), { target: { value: "Edited body" } });
+
+  await act(async () => {
+    fireEvent.submit(form);
+  });
+  expect(within(form).getByText("Updated!")).toBeInTheDocument();
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+  });
+  expect(firstCard.queryByRole("form", { name: "Edit form" })).toBeNull();
+  expect(firstCard.getByRole("button", { name: "Edit" })).toHaveFocus();
+});
+
 it("does not rerender another comment's content when a local form opens or closes", async () => {
   const adapter = lifecycleAdapter({ getRootComments: async () => rootResult([first, second]) });
   const rendered: string[] = [];

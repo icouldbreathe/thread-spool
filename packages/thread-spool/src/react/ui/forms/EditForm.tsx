@@ -87,6 +87,12 @@ function EditForm({ comment, onClose }: Props) {
     <form
       className={joinClasses("thread-spool-form", styles.form, classNames.form)}
       onSubmit={handleEdit}
+      onKeyDown={(event) => {
+        // Escape leaves the composer, and a submit in flight keeps it open.
+        if (event.key !== "Escape" || busy) return;
+        event.stopPropagation();
+        onClose();
+      }}
       aria-label="Edit form"
     >
       <BodyField

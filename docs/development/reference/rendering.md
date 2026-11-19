@@ -236,6 +236,11 @@ Closing supplies the captured selection, and the card clears it only when it is 
 same form instance, so an older delete completion cannot close a newer form on that
 comment.
 
+Cancel, Escape and a completed edit or reply close the form and return focus to the Reply
+or Edit button the footer renders again, which is a new node rather than the one that
+opened the form. A completed deletion places no focus itself: that button may no longer
+exist, so the host decides what follows.
+
 Each explicitly opened reply/edit form has its own instance identity and keyed
 subtree, mounted only while it is selected. Reopening or switching away and back
 creates fresh input and submission feedback. A previous instance's completion

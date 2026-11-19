@@ -97,6 +97,12 @@ function ReplyForm({ parentId, onCancel, onSuccess }: Props) {
   return (
     <form
       onSubmit={handleSubmit}
+      onKeyDown={(event) => {
+        // Escape leaves the composer, and a submit in flight keeps it open.
+        if (event.key !== "Escape" || busy || !onCancel) return;
+        event.stopPropagation();
+        onCancel();
+      }}
       className={joinClasses("thread-spool-form", styles.form, classNames.form)}
       aria-label="Reply form"
     >

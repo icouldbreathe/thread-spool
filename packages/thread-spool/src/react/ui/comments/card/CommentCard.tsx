@@ -2,7 +2,7 @@ import { getErrorMessage } from "../../feedback/errorMessages";
 import ErrorMessage from "../../feedback/ErrorMessage";
 import styles from "./card.module.css";
 import proseStyles from "./prose.module.css";
-import { Fragment, memo, useRef, useState, type RefObject } from "react";
+import { Fragment, memo, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import type { Comment } from "@/core/models/comment";
 import type { CommentNode } from "@/core/models/commentTree";
 import { useCommentAffordances } from "../../../client/hooks/useCommentAffordances";
@@ -72,13 +72,33 @@ function CommentCardContent({
    */
   const [selectedForm, setSelectedForm] = useState<InlineFormSelection>(null);
   const nextFormInstanceId = useRef(0);
+  const contentRef = useRef<HTMLDivElement>(null);
+  /** The trigger whose form is closing, focused again once it is back in the DOM. */
+  const restoreFocusTo = useRef<"reply" | "edit" | null>(null);
   const openForm = (type: "reply" | "edit") =>
     setSelectedForm({ type, instanceId: ++nextFormInstanceId.current });
   /** A completion can only close the form instance that started it. */
   const closeInlineForm = (expected: InlineFormSelection) =>
     setSelectedForm((current) => (current === expected ? null : current));
+  const closeAndRestoreFocus = (expected: InlineFormSelection) => {
+    restoreFocusTo.current = expected?.type ?? null;
+    closeInlineForm(expected);
+  };
   const action = selectedForm?.type ?? null;
+  // The footer renders the closing form's trigger again, so it is the node to hand focus back
+  // to. A delete completion keeps the plain close: after a successful delete that button may
+  // not exist, and the host decides where focus belongs.
   const closeForm = () => closeInlineForm(selectedForm);
+
+  // Runs after the close commit, when that button is in the document again.
+  useLayoutEffect(() => {
+    const target = restoreFocusTo.current;
+    if (!target || selectedForm) return;
+    restoreFocusTo.current = null;
+    contentRef.current
+      ?.querySelector<HTMLElement>(`[data-thread-action="${target}"]`)
+      ?.focus({ preventScroll: true });
+  });
 
   const { data: policy } = useViewerCommentPolicy();
   const { canEdit, canDelete } = useCommentAffordances(comment, policy);
@@ -112,7 +132,7 @@ function CommentCardContent({
     <>
       <CommentHeader comment={comment} discussionOwner={discussionOwner} Avatar={Avatar} />
 
-      <div className={styles.content}>
+      <div className={styles.content} ref={contentRef}>
         {action !== "edit" && (
           <Content
             comment={comment}
@@ -124,12 +144,12 @@ function CommentCardContent({
         {selectedForm && (
           <Fragment key={selectedForm.instanceId}>
             {selectedForm.type === "edit" ? (
-              <EditForm comment={comment} onClose={() => closeInlineForm(selectedForm)} />
+              <EditForm comment={comment} onClose={() => closeAndRestoreFocus(selectedForm)} />
             ) : (
               <ReplyForm
                 parentId={comment.id}
-                onCancel={() => closeInlineForm(selectedForm)}
-                onSuccess={() => closeInlineForm(selectedForm)}
+                onCancel={() => closeAndRestoreFocus(selectedForm)}
+                onSuccess={() => closeAndRestoreFocus(selectedForm)}
               />
             )}
           </Fragment>
