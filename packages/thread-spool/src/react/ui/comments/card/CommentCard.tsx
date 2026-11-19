@@ -2,13 +2,12 @@ import { getErrorMessage } from "../../feedback/errorMessages";
 import ErrorMessage from "../../feedback/ErrorMessage";
 import styles from "./card.module.css";
 import proseStyles from "./prose.module.css";
-import { memo, useRef, useState, type RefObject } from "react";
+import { Fragment, memo, useRef, useState, type RefObject } from "react";
 import type { Comment } from "@/core/models/comment";
 import type { CommentNode } from "@/core/models/commentTree";
 import { useCommentAffordances } from "../../../client/hooks/useCommentAffordances";
 import EditForm from "../../forms/EditForm";
 import ReplyForm from "../../forms/ReplyForm";
-import Collapsible from "../../primitives/Collapsible";
 import { useDiscussion } from "../../../client/context/DiscussionContext";
 import { useViewerCommentPolicy } from "../../../client/hooks/useViewerCommentPolicy";
 import { useCommentMutations } from "../../../client/hooks/useCommentMutations";
@@ -17,7 +16,9 @@ import { joinClasses } from "../../utils/classNames";
 import { DefaultCommentContent } from "./DefaultCommentContent";
 import { CommentHeader } from "./CommentHeader";
 import { CommentFooter } from "./CommentFooter";
-import { InlineFormSlot, type InlineFormSelection } from "./InlineFormSlot";
+
+/** One opened inline form: which form, and which opening of it. */
+type InlineFormSelection = { type: "reply" | "edit"; instanceId: number } | null;
 
 interface Props {
   node: CommentNode;
@@ -112,31 +113,27 @@ function CommentCardContent({
       <CommentHeader comment={comment} discussionOwner={discussionOwner} Avatar={Avatar} />
 
       <div className={styles.content}>
-        {/* Content View */}
-        <Collapsible isOpen={action !== "edit"} unmountOnExit>
+        {action !== "edit" && (
           <Content
             comment={comment}
             className={joinClasses("thread-spool-prose", proseStyles.prose)}
           />
-        </Collapsible>
+        )}
 
-        {/* Edit View */}
-        <InlineFormSlot selection={selectedForm?.type === "edit" ? selectedForm : null}>
-          {(formInstance) => (
-            <EditForm comment={comment} onClose={() => closeInlineForm(formInstance)} />
-          )}
-        </InlineFormSlot>
-
-        {/* Reply View */}
-        <InlineFormSlot selection={selectedForm?.type === "reply" ? selectedForm : null}>
-          {(formInstance) => (
-            <ReplyForm
-              parentId={comment.id}
-              onCancel={() => closeInlineForm(formInstance)}
-              onSuccess={() => closeInlineForm(formInstance)}
-            />
-          )}
-        </InlineFormSlot>
+        {/* One opening of one form at a time: the instance key gives each a fresh subtree. */}
+        {selectedForm && (
+          <Fragment key={selectedForm.instanceId}>
+            {selectedForm.type === "edit" ? (
+              <EditForm comment={comment} onClose={() => closeInlineForm(selectedForm)} />
+            ) : (
+              <ReplyForm
+                parentId={comment.id}
+                onCancel={() => closeInlineForm(selectedForm)}
+                onSuccess={() => closeInlineForm(selectedForm)}
+              />
+            )}
+          </Fragment>
+        )}
 
         <ErrorMessage message={deleteError} variant="inline" />
         <CommentFooter

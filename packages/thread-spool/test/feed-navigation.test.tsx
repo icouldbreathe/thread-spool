@@ -39,7 +39,7 @@ describe("comment navigation", () => {
       fireEvent.click(screen.getByRole("button", { name: "Next page" }));
       expect(setPage).toHaveBeenCalledWith(3);
       expect(scrollIntoView).not.toHaveBeenCalled();
-      act(() => vi.advanceTimersByTime(UI_MOTION.collapse));
+      act(() => vi.advanceTimersByTime(UI_MOTION.scrollSettle));
       expect(scrollIntoView).toHaveBeenCalledWith({
         behavior: reduce ? "auto" : "smooth",
         block: "start",

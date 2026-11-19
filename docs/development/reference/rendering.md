@@ -18,8 +18,8 @@ for appearance, layout and reduced motion. Related decisions are
 - [Cache definitions](../../../packages/thread-spool/src/react/client/queries.ts): internal query keys and root/policy options.
 - [Provider](../../../packages/thread-spool/src/react/ThreadSpoolProvider.tsx), [root queries](../../../packages/thread-spool/src/react/client/hooks/useRootComments.ts), [reply collections](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts) and [public SSR tests](../../../apps/consumer/tests/package-ssr.mjs): skeleton SSR in both provider modes.
 - [Discussion assembly](../../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx), [controlled form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/ReplyForm.tsx), [edit form](../../../packages/thread-spool/src/react/ui/forms/EditForm.tsx): `useId` and accessibility wiring.
-- [Presentation context](../../../packages/thread-spool/src/react/ui/context/PresentationContext.tsx) and [Collapsible](../../../packages/thread-spool/src/react/ui/primitives/Collapsible.tsx): overrides, focus and transitions.
-- [Inline form slot](../../../packages/thread-spool/src/react/ui/comments/card/InlineFormSlot.tsx) and [comment card](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx): form instance identity, per-card selection and outgoing-form retention during exit transitions.
+- [Presentation context](../../../packages/thread-spool/src/react/ui/context/PresentationContext.tsx): overrides.
+- [Comment card](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/ReplyForm.tsx) and [edit form](../../../packages/thread-spool/src/react/ui/forms/EditForm.tsx): per-card form selection, instance identity and focus on mount.
 - [Reset hook](../../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts): explicit query-family refetch.
 - [Submit hook](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts): create submissions and query invalidation.
 - [Input hook](../../../packages/thread-spool/src/react/ui/forms/useCommentInput.ts) and [form hook](../../../packages/thread-spool/src/react/ui/forms/useCommentForm.ts): local input, validation and form feedback.
@@ -79,11 +79,11 @@ relationships use React `useId`.
 [Styling checks](../../../packages/thread-spool/test/styling-contract.test.tsx)
 exercise distinct IDs and local label/description targets in both provider modes.
 When a host renders multiple independent React roots, it owns React's matching
-server/client identifier-prefix setup. Closing Collapsible marks content
-`aria-hidden` and inert and blurs focus inside it immediately. It unmounts after
-the transition only when its caller requests `unmountOnExit`; otherwise content
-and its effects remain connected. Reopening cancels stale exit timers. Visual [reduced motion](styling.md#reduced-motion)
-does not remove cleanup, focus or mount/unmount paths.
+server/client identifier-prefix setup. Inline forms and status messages render
+conditionally: closing one unmounts it in the same commit, so nothing stays
+`aria-hidden`, inert or focusable behind a closed surface, and no timer decides
+when it goes. Visual [reduced motion](styling.md#reduced-motion) does not change
+cleanup, focus or mount/unmount paths.
 
 ## Error recovery
 
@@ -133,8 +133,8 @@ subtree keep state. Host unmounting ends it.
 
 The host owns whole-discussion hiding, including any explicit Activity boundary.
 The library renders the comment form and threads without a whole-discussion
-collapse control. Reply toggles and form/status transitions remain local; Collapsible
-contains no implicit Activity boundary.
+collapse control. Reply toggles and form/status rendering remain local; no
+component adds an implicit Activity boundary.
 
 Replacement unsubscribes that section's query observers without clearing the
 provider cache or broadly cancelling reads. Compatible reads continue for other
@@ -237,11 +237,10 @@ same form instance, so an older delete completion cannot close a newer form on t
 comment.
 
 Each explicitly opened reply/edit form has its own instance identity and keyed
-subtree. Closing retains the outgoing form only for its exit animation; reopening
-or switching away and back creates fresh input and submission feedback even when
-the exit has not finished. A previous instance's completion cannot clear, disable
-or close the new form. Ordinary rerenders and Activity hiding preserve the same
-form instance and its work.
+subtree, mounted only while it is selected. Reopening or switching away and back
+creates fresh input and submission feedback. A previous instance's completion
+cannot clear, disable or close the new form. Ordinary rerenders and Activity
+hiding preserve the same form instance and its work.
 
 The composer arranges session-driven auth controls separately from draft/submission
 handling. The form hook reads the viewer for author/guest validation, while the controlled

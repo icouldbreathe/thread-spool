@@ -17,7 +17,7 @@ test("a quickly reopened edit survives the cancelled form instance's success dea
   await expect(edit).toBeVisible();
   await page.clock.pauseAt(new Date("2026-11-07T09:00:00Z"));
 
-  // Dispatch clicks so actionability waits do not finish the transition under test.
+  // Dispatch clicks so actionability waits do not advance the paused clock past a deadline.
   await edit.dispatchEvent("click");
   await page.clock.runFor(350);
   const form = root.getByRole("form", { name: "Edit form" });
@@ -66,7 +66,9 @@ test("reply threads can collapse and expand using the keyboard", async ({ page }
   await expect(reply).toBeVisible();
 });
 
-test("a comment body link keeps its focus outline inside the collapse clip", async ({ page }) => {
+test("a comment body link keeps its focus outline clear of every clipping ancestor", async ({
+  page,
+}) => {
   await page.goto(consumerUrl({ rootCount: 1, replyCount: 0, nestedDepth: 0, delayMs: 0 }));
   const link = page
     .locator('[data-fixture="default"] li[data-thread-node="root-1"] .thread-spool-prose')
@@ -78,8 +80,8 @@ test("a comment body link keeps its focus outline inside the collapse clip", asy
   await link.focus();
   expect(await link.evaluate((node) => node.matches(":focus-visible"))).toBe(true);
 
-  // The collapse clip is what hides a closing row, and it cuts anything painted outside the
-  // box it clips at: a descendant's focus ring is the visible casualty.
+  // A scroll container or clipped box cuts anything a descendant paints outside it, and a
+  // focus ring is the visible casualty. No ancestor of the body may do that.
   const clipped = await link.evaluate((node) => {
     const style = getComputedStyle(node);
     const reach = (parseFloat(style.outlineWidth) || 0) + (parseFloat(style.outlineOffset) || 0);
@@ -190,7 +192,6 @@ test("public package supports replies, themes, narrow prose and mutation recover
   ).toBeVisible();
 
   await day.getByRole("button", { name: "Reply", exact: true }).first().click();
-  // Role queries wait until the animated form leaves its aria-hidden/inert state.
   const replyForm = day.getByRole("form", { name: "Reply form" });
   const replyInput = replyForm.getByRole("textbox", { name: "Reply", exact: true });
   await replyInput.fill("Browser reply through public adapter");

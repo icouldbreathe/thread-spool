@@ -186,9 +186,9 @@ after expiry; active observers retain their pages. Changing a section's
 discussion ID remounts its full local subtree, including reply expansion/error state,
 forms and reveal state; its provider and query cache survive. Returning to a prior
 ID starts fresh local interaction state. Ordinary same-ID rerenders preserve it.
-The host owns whole-discussion visibility. Collapsible handles visual
-transitions, accessibility and caller-selected unmounting without Activity.
-No application-global Nano Stores atom provides library state.
+The host owns whole-discussion visibility. Inline forms and status messages mount
+and unmount directly, so hiding is the host's job and the library adds no implicit
+Activity boundary. No application-global Nano Stores atom provides library state.
 
 [Integration](reference/integration.md#provider-and-section-props) describes
 query-client ownership in both provider modes. [Rendering](reference/rendering.md)

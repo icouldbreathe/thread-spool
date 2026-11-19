@@ -55,7 +55,7 @@ export default function FeedNavigation({
         block: "start",
         inline: "start",
       });
-    }, UI_MOTION.collapse);
+    }, UI_MOTION.scrollSettle);
   };
 
   const pages = getPageNumbers();

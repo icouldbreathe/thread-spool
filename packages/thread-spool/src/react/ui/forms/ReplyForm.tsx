@@ -13,7 +13,6 @@ import type { CommentCreateDraft } from "@/core/models/commentDraft";
 
 import { usePresentation } from "../context/PresentationContext";
 import { joinClasses } from "../utils/classNames";
-import { UI_MOTION } from "../utils/motion";
 
 interface Props {
   parentId: string;
@@ -46,11 +45,7 @@ function ReplyForm({ parentId, onCancel, onSuccess }: Props) {
   const busy = loading || successMsg !== null;
 
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      textareaRef.current?.focus();
-    }, UI_MOTION.collapse);
-
-    return () => clearTimeout(timeout);
+    textareaRef.current?.focus();
   }, []);
 
   const finishReply = useEffectEvent(() => {

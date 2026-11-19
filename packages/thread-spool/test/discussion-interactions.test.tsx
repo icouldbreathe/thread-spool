@@ -182,7 +182,7 @@ it("keeps a quickly reopened edit independent of the cancelled success timer", a
 type InlineKind = "edit" | "reply";
 
 it.each<InlineKind>(["edit", "reply"])(
-  "starts a fresh %s draft when cancelled and reopened before its exit finishes",
+  "starts a fresh %s draft when cancelled and reopened",
   async (kind) => {
     const adapter = lifecycleAdapter({ getRootComments: async () => rootResult([first]) });
     render(
@@ -199,11 +199,9 @@ it.each<InlineKind>(["edit", "reply"])(
       target: { value: "Discard cancelled input" },
     });
 
-    vi.useFakeTimers();
     fireEvent.click(within(originalForm).getByRole("button", { name: "Cancel" }));
-    await act(async () => vi.advanceTimersByTimeAsync(100));
+    await waitFor(() => expect(originalForm).not.toBeInTheDocument());
     fireEvent.click(firstCard.getByRole("button", { name: action }));
-    await act(async () => vi.advanceTimersByTimeAsync(50));
     const reopened = firstCard.getByRole("form", { name: formName });
     expect(within(reopened).getByRole("textbox", { name: inputName })).toHaveValue(
       kind === "edit" ? "Comment A" : "",
