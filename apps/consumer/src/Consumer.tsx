@@ -7,7 +7,7 @@ const params = new URLSearchParams(location.search);
 const number = (key: string, fallback: number) =>
   params.has(key) ? Number(params.get(key)) : fallback;
 const config: ThreadSpoolConfig = {
-  commentsPerPage: 2,
+  commentsPerPage: number("commentsPerPage", 2),
   allowAnonymous: params.get("allowAnonymous") !== "false",
   replyPreviewSize: number("replyPreviewSize", 3),
   maxReplyDepth:
