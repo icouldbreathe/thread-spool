@@ -240,6 +240,12 @@ describe("SSR (node environment)", () => {
       expect(html).toContain("Second reply");
       // The seeded page holds all replies, so no load-more affordance.
       expect(html).not.toContain("Load more replies");
+      // Strokes are markup and geometry is CSS, so the server already draws the lines:
+      // the first paint has them, and nothing waits for hydration to measure.
+      expect(html).toContain('data-thread-draw="stem"');
+      expect(html).toContain('data-thread-draw="stem elbow"');
+      expect(html).toContain('data-thread-draw="elbow"');
+      expect(html).toContain("data-thread-line-hit");
     });
   });
 });
