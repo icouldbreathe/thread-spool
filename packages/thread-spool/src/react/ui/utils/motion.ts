@@ -1,8 +1,6 @@
 import type { CSSProperties } from "react";
 
 export const UI_MOTION = {
-  /** Delay before scroll work, so the newly rendered page has laid out. */
-  scrollSettle: 300,
   highlight: 400,
   highlightDwell: 2000,
 } as const;
