@@ -206,9 +206,11 @@ it("opens deeper collections explicitly and keeps allowed descendants under a de
   const markerCard = marker.querySelector(".thread-spool-comment");
   const liveCard = parent.querySelector(".thread-spool-comment");
   expect(markerCard.className).toBe(liveCard.className);
-  fireEvent.click(within(marker).getByRole("button", { name: "Hide 1 reply" }));
+  const markerLine = markerCard.querySelector("[data-thread-line-hit]");
+  expect(markerLine).not.toBeNull();
+  fireEvent.click(markerLine);
   expect(within(marker).getByRole("button", { name: "View 1 reply" })).toBeInTheDocument();
-  fireEvent.click(within(marker).getByRole("button", { name: "View 1 reply" }));
+  fireEvent.click(markerLine);
   expect(within(marker.querySelector(".thread-spool-comment")).queryByRole("button")).toBeNull();
   expect(
     card(marker.querySelector('li[data-depth="1"]')).getByRole("button", { name: "Reply" }),

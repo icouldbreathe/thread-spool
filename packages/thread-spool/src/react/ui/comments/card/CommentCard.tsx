@@ -2,7 +2,7 @@ import { getErrorMessage } from "../../feedback/errorMessages";
 import ErrorMessage from "../../feedback/ErrorMessage";
 import styles from "./card.module.css";
 import proseStyles from "./prose.module.css";
-import { memo, useState } from "react";
+import { memo, useState, type RefObject } from "react";
 import type { Comment } from "@/core/models/comment";
 import type { CommentNode } from "@/core/models/commentTree";
 import { useCommentAffordances } from "../../../client/hooks/useCommentAffordances";
@@ -22,11 +22,13 @@ import { InlineFormSlot } from "./InlineFormSlot";
 
 interface Props {
   node: CommentNode;
+  /** Absent when this comment has no drawn list. */
+  lineAction?: RefObject<(() => void) | null>;
   canReply?: boolean;
   isHighlighted?: boolean;
 }
 
-function CommentCard({ node, isHighlighted = false, ...props }: Props) {
+function CommentCard({ node, lineAction, isHighlighted = false, ...props }: Props) {
   const { classNames } = usePresentation();
 
   return (
@@ -34,11 +36,22 @@ function CommentCard({ node, isHighlighted = false, ...props }: Props) {
       className={joinClasses("thread-spool-comment", styles.card, classNames.comment)}
       data-highlighted={isHighlighted}
     >
+      {lineAction && (
+        <span
+          className={styles.lineHit}
+          data-thread-line-hit=""
+          aria-hidden="true"
+          onClick={() => lineAction.current?.()}
+        />
+      )}
       {node.kind === "comment" ? (
         <CommentCardContent comment={node.view.comment} {...props} />
       ) : (
         <div className={styles.header}>
-          <span className={styles.avatarSlot} data-thread-avatar="" aria-hidden="true" />
+          <span
+            className={joinClasses(styles.avatarSlot, "thread-spool-avatar")}
+            aria-hidden="true"
+          />
           <p className={styles.tombstone}>Deleted comment</p>
         </div>
       )}

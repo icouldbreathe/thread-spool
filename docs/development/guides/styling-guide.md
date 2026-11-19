@@ -17,22 +17,27 @@ may additionally import their prose module as `proseStyles`. Only
 `primitives/primitives.module.css` is shared across areas, for collapse transitions,
 loading indicators and visually hidden text. Other areas reuse components or root tokens rather than
 private sibling styles. Keep `styles/` for layer order, theme, baseline and
-shared control transitions. Static avatar, indentation and row geometry lives in
-the root [theme](../../../packages/thread-spool/src/react/ui/styles/theme.css);
-lifecycle/motion timings still come from
-[motion.ts](../../../packages/thread-spool/src/react/ui/utils/motion.ts).
+shared control transitions. Static avatar, indentation, row and line geometry
+lives in the root [theme](../../../packages/thread-spool/src/react/ui/styles/theme.css);
+lifecycle/motion timings still come from [motion.ts](../../../packages/thread-spool/src/react/ui/utils/motion.ts).
 A thread item, its card and its replies list share one grid template, so a
-geometry change is a token change rather than a new offset. Keep grid
-declarations in the owning modules and use the shared tokens instead of new
-offsets. The [styling reference](../reference/styling.md#thread-grid) states the
-contract.
+geometry change is a token change rather than a new offset. Keep line selectors
+in the owning module (`card.module.css` for the card segment, `thread.module.css`
+for row stems and elbows), and derive every offset from the geometry tokens.
+Which parts a row draws is structural — only React knows whether it is the last
+endpoint or whether a load-more row follows — so that decision is a prop on
+`LineRow`, mirrored into `data-thread-draw`; the stylesheet then keys on
+attributes rather than inferring structure with `:has()` chains. Other layout
+state (`data-thread-lines`, `data-thread-control`) stays attribute-driven.
+The [styling reference](../reference/styling.md#thread-lines) states the
+contract and its limits.
 
 Use short local role names; audit collisions before combining modules (for
-example, distinguish collapsed replies from collapsed lists). Keep states
+example, distinguish collapsed replies from collapsed branches). Keep states
 beside their base styles and reduced-motion overrides with their motion owner.
 CSS Modules do not remove same-element precedence requirements: avatar base
 rules precede fallbacks, skeleton shape rules precede circular-avatar overrides,
-and grid placement precedes visual overrides. Use explicit file imports
+and line-row base styles precede last-endpoint overrides. Use explicit file imports
 without area barrels or forwarding modules. The
 [architecture overview](../ARCHITECTURE.md#presentation-dependencies)
 maps the area dependencies.

@@ -1,10 +1,11 @@
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState, type RefObject } from "react";
 import type { CommentNode } from "@/core/models/commentTree";
 import { useDiscussionInteractions } from "../../discussion/DiscussionInteractionContext";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
 import { usePresentation } from "../../context/PresentationContext";
 import { joinClasses } from "../../utils/classNames";
 import CommentCard from "../card/CommentCard";
+import { LineRow, type LineDraw } from "./LineRow";
 import Replies from "./Replies";
 import styles from "./thread.module.css";
 
@@ -12,14 +13,19 @@ interface Props {
   node: CommentNode;
   depth: number;
   active: boolean;
-  parentId?: string;
+  /** Null for a root. */
+  draw?: LineDraw | null;
+  /** The parent list's action. */
+  parentLineAction?: RefObject<(() => void) | null>;
 }
 
-function ThreadNode({ node, depth, active, parentId }: Props) {
+function ThreadNode({ node, depth, active, draw = null, parentLineAction }: Props) {
   const { highlightedCommentId } = useDiscussionInteractions();
   const { maxReplyDepth } = useThreadSpoolConfig();
   const { classNames } = usePresentation();
   const [expanded, setExpanded] = useState(true);
+  // The list publishes its action here for the card above it.
+  const lineAction = useRef<(() => void) | null>(null);
   const id = node.kind === "comment" ? node.view.comment.id : node.id;
   const count = node.kind === "comment" ? node.view.directReplyCount : node.directReplyCount;
   const canDescend = maxReplyDepth === null || depth < maxReplyDepth;
@@ -35,7 +41,10 @@ function ThreadNode({ node, depth, active, parentId }: Props) {
   }, [mismatch, id]);
 
   return (
-    <li
+    <LineRow
+      as="li"
+      draw={draw}
+      action={parentLineAction}
       className={joinClasses(
         depth === 0 ? styles.thread : styles.reply,
         depth > 0 ? "thread-spool-reply" : undefined,
@@ -43,9 +52,13 @@ function ThreadNode({ node, depth, active, parentId }: Props) {
       )}
       data-depth={depth}
       data-thread-node={id}
-      data-thread-parent={parentId}
     >
-      <CommentCard node={node} canReply={canDescend} isHighlighted={highlightedCommentId === id} />
+      <CommentCard
+        node={node}
+        canReply={canDescend}
+        isHighlighted={highlightedCommentId === id}
+        lineAction={canDescend && hasReplies ? lineAction : undefined}
+      />
       {canDescend && hasReplies && (
         <Replies
           parentId={id}
@@ -55,9 +68,10 @@ function ThreadNode({ node, depth, active, parentId }: Props) {
           active={active}
           expanded={expanded}
           setExpanded={setExpanded}
+          lineActionRef={lineAction}
         />
       )}
-    </li>
+    </LineRow>
   );
 }
 export default memo(ThreadNode);
