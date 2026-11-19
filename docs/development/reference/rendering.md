@@ -19,7 +19,7 @@ for appearance, layout and reduced motion. Related decisions are
 - [Provider](../../../packages/thread-spool/src/react/ThreadSpoolProvider.tsx), [root queries](../../../packages/thread-spool/src/react/client/hooks/useRootComments.ts), [reply collections](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts) and [public SSR tests](../../../apps/consumer/tests/package-ssr.mjs): skeleton SSR in both provider modes.
 - [Discussion assembly](../../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx), [controlled form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/ReplyForm.tsx), [edit form](../../../packages/thread-spool/src/react/ui/forms/EditForm.tsx): `useId` and accessibility wiring.
 - [Presentation context](../../../packages/thread-spool/src/react/ui/context/PresentationContext.tsx) and [Collapsible](../../../packages/thread-spool/src/react/ui/primitives/Collapsible.tsx): overrides, focus and transitions.
-- [Inline form slot](../../../packages/thread-spool/src/react/ui/comments/card/InlineFormSlot.tsx): form instance identity and outgoing-form retention during exit transitions.
+- [Inline form slot](../../../packages/thread-spool/src/react/ui/comments/card/InlineFormSlot.tsx) and [comment card](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx): form instance identity, per-card selection and outgoing-form retention during exit transitions.
 - [Reset hook](../../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts): explicit query-family refetch.
 - [Submit hook](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts): create submissions and query invalidation.
 - [Input hook](../../../packages/thread-spool/src/react/ui/forms/useCommentInput.ts) and [form hook](../../../packages/thread-spool/src/react/ui/forms/useCommentForm.ts): local input, validation and form feedback.
@@ -223,14 +223,18 @@ failures. The historical problem and rationale are in
 
 ## Form feedback and submission
 
-One inline reply or edit form is active per discussion, independently of the main
-composer. Opening another inline form closes the previous one; its input is discarded
-when the closing form unmounts. Interaction context exposes `activeInlineForm`,
-`openReply`, `openEdit` and `closeInlineForm`. Closing supplies the captured selection;
-it only clears that same form instance. An older delete completion on one comment cannot
-close a newer form on another comment. `onCommentCreated` coordinates highlights
-and returning newest-first root submissions to page one. Discussion identity is
-provided separately to client queries/mutations.
+Each comment card owns its inline reply/edit selection in local React state, independently
+of the main composer. Forms on different comments stay open at once and keep their own
+input; within one card, opening reply or edit closes the other. Closing or submitting one
+comment's form does not close another comment's form, and selection changes reach no other
+card, so the discussion interaction context carries only highlights and
+`onCommentCreated`. That context coordinates highlights and returning newest-first root
+submissions to page one. Discussion identity is provided separately to client
+queries/mutations.
+
+Closing supplies the captured selection, and the card clears it only when it is still the
+same form instance, so an older delete completion cannot close a newer form on that
+comment.
 
 Each explicitly opened reply/edit form has its own instance identity and keyed
 subtree. Closing retains the outgoing form only for its exit animation; reopening

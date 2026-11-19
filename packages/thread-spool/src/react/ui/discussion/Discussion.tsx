@@ -1,13 +1,10 @@
-import { useState, useCallback, useEffect, useMemo, useRef } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import type { Comment, CommentView } from "@/core/models/comment";
 import type { CommentSortBy } from "@/core/adapter";
 import type { DiscussionOwner } from "@/core/policy";
 import { DiscussionProvider } from "../../client/context/DiscussionContext";
-import {
-  DiscussionInteractionProvider,
-  type ActiveInlineForm,
-} from "./DiscussionInteractionContext";
+import { DiscussionInteractionProvider } from "./DiscussionInteractionContext";
 import { useDiscussionReset } from "../../client/hooks/useDiscussionReset";
 import { Composer } from "../forms/Composer";
 import CommentFeed from "../comments/CommentFeed";
@@ -30,20 +27,6 @@ export function Discussion({ discussionId, discussionOwner }: DiscussionProps) {
     () => ({ discussionId, discussionOwner }),
     [discussionId, discussionOwner],
   );
-  const [activeInlineForm, setActiveInlineForm] = useState<ActiveInlineForm>(null);
-  const nextFormInstanceId = useRef(0);
-  const openReply = useCallback((commentId: string) => {
-    const instanceId = ++nextFormInstanceId.current;
-    setActiveInlineForm({ type: "reply", commentId, instanceId });
-  }, []);
-  const openEdit = useCallback((commentId: string) => {
-    const instanceId = ++nextFormInstanceId.current;
-    setActiveInlineForm({ type: "edit", commentId, instanceId });
-  }, []);
-  const closeInlineForm = useCallback((expected: ActiveInlineForm) => {
-    // The selection object identifies this form instance, including when the same form is reopened.
-    setActiveInlineForm((current) => (current === expected ? null : current));
-  }, []);
   const [sortBy, setSortBy] = useState<CommentSortBy>("newest");
   const [page, setPage] = useState(1);
   const [highlight, setHighlight] = useState<{ id: string } | null>(null);
@@ -77,24 +60,11 @@ export function Discussion({ discussionId, discussionOwner }: DiscussionProps) {
   );
 
   // Every thread node reads this context, so the value changes only when an interaction does:
-  // a page, a sort or a reset re-renders the discussion without touching one.
+  // a page, a sort or a reset re-renders the discussion without touching one. Comment cards
+  // keep their inline form selection locally, so opening or closing one reaches no other card.
   const interactions = useMemo(
-    () => ({
-      activeInlineForm,
-      openReply,
-      openEdit,
-      closeInlineForm,
-      highlightedCommentId,
-      onCommentCreated,
-    }),
-    [
-      activeInlineForm,
-      openReply,
-      openEdit,
-      closeInlineForm,
-      highlightedCommentId,
-      onCommentCreated,
-    ],
+    () => ({ highlightedCommentId, onCommentCreated }),
+    [highlightedCommentId, onCommentCreated],
   );
 
   return (

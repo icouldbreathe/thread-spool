@@ -87,10 +87,6 @@ function createUnreachableAdapter(): ThreadSpoolAdapter {
 function createDiscussionInteractionValue(): DiscussionInteractionContextValue {
   return {
     onCommentCreated: () => {},
-    activeInlineForm: null,
-    openReply: () => {},
-    openEdit: () => {},
-    closeInlineForm: () => {},
     highlightedCommentId: null,
   };
 }

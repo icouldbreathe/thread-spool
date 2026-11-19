@@ -1,12 +1,9 @@
 import { getErrorMessage } from "../../../../packages/thread-spool/src/react/ui/feedback/errorMessages";
 import { useFixtureLifetime } from "../fixture/useFixtureLifetime";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { ThreadSpoolProvider, type CommentView } from "@icouldbreathe/thread-spool";
 import { DiscussionProvider } from "../../../../packages/thread-spool/src/react/client/context/DiscussionContext";
-import {
-  DiscussionInteractionProvider,
-  type ActiveInlineForm,
-} from "../../../../packages/thread-spool/src/react/ui/discussion/DiscussionInteractionContext";
+import { DiscussionInteractionProvider } from "../../../../packages/thread-spool/src/react/ui/discussion/DiscussionInteractionContext";
 import { useRootComments } from "../../../../packages/thread-spool/src/react/client/hooks/useRootComments";
 import { createFixtureRuntime, type FixtureFailure, type FixtureRuntime } from "../fixture/runtime";
 
@@ -32,8 +29,6 @@ export function ComponentFixture({
       seed: { rootCount: 1, replyCount: 0, nestedDepth: 0, deletedParent: false },
     }),
   );
-  const [activeInlineForm, setActiveInlineForm] = useState<ActiveInlineForm>(null);
-  const nextFormInstanceId = useRef(0);
   useLayoutEffect(() => {
     runtime.configure({ viewer });
     runtime.armFailure(failure ?? null);
@@ -54,17 +49,6 @@ export function ComponentFixture({
       >
         <DiscussionInteractionProvider
           value={{
-            activeInlineForm,
-            openReply: (commentId) => {
-              const instanceId = ++nextFormInstanceId.current;
-              setActiveInlineForm({ type: "reply", commentId, instanceId });
-            },
-            openEdit: (commentId) => {
-              const instanceId = ++nextFormInstanceId.current;
-              setActiveInlineForm({ type: "edit", commentId, instanceId });
-            },
-            closeInlineForm: (expected) =>
-              setActiveInlineForm((current) => (current === expected ? null : current)),
             onCommentCreated: () => {},
             highlightedCommentId: null,
           }}

@@ -66,6 +66,82 @@ test("reply threads can collapse and expand using the keyboard", async ({ page }
   await expect(reply).toBeVisible();
 });
 
+test("a comment body link keeps its focus outline inside the collapse clip", async ({ page }) => {
+  await page.goto(consumerUrl({ rootCount: 1, replyCount: 0, nestedDepth: 0, delayMs: 0 }));
+  const link = page
+    .locator('[data-fixture="default"] li[data-thread-node="root-1"] .thread-spool-prose')
+    .getByRole("link")
+    .first();
+  await expect(link).toBeVisible();
+  // A keyboard interaction first, so the programmatic focus carries the focus-visible ring.
+  await page.keyboard.press("Tab");
+  await link.focus();
+  expect(await link.evaluate((node) => node.matches(":focus-visible"))).toBe(true);
+
+  // The collapse clip is what hides a closing row, and it cuts anything painted outside the
+  // box it clips at: a descendant's focus ring is the visible casualty.
+  const clipped = await link.evaluate((node) => {
+    const style = getComputedStyle(node);
+    const reach = (parseFloat(style.outlineWidth) || 0) + (parseFloat(style.outlineOffset) || 0);
+    const rect = node.getBoundingClientRect();
+    const ring = {
+      left: rect.left - reach,
+      right: rect.right + reach,
+      top: rect.top - reach,
+      bottom: rect.bottom + reach,
+    };
+    const cutBy: string[] = [];
+    for (let parent = node.parentElement; parent; parent = parent.parentElement) {
+      const parentStyle = getComputedStyle(parent);
+      const clipsInline = parentStyle.overflowX !== "visible";
+      const clipsBlock = parentStyle.overflowY !== "visible";
+      if (!clipsInline && !clipsBlock) continue;
+      // Overflow clips at the padding box.
+      const box = parent.getBoundingClientRect();
+      const left = box.left + parseFloat(parentStyle.borderLeftWidth);
+      const right = box.right - parseFloat(parentStyle.borderRightWidth);
+      const top = box.top + parseFloat(parentStyle.borderTopWidth);
+      const bottom = box.bottom - parseFloat(parentStyle.borderBottomWidth);
+      const outInline = ring.left < left - 0.5 || ring.right > right + 0.5;
+      const outBlock = ring.top < top - 0.5 || ring.bottom > bottom + 0.5;
+      if ((clipsInline && outInline) || (clipsBlock && outBlock)) {
+        cutBy.push(`${parent.tagName.toLowerCase()}.${[...parent.classList].join(".")}`);
+      }
+    }
+    return { reach, cutBy };
+  });
+
+  // A ring with no width would make the check vacuous.
+  expect(clipped.reach).toBeGreaterThan(0);
+  expect(clipped.cutBy).toEqual([]);
+});
+
+test("inline forms on different comments keep independent drafts", async ({ page }) => {
+  await page.goto(consumerUrl({ rootCount: 2, replyCount: 0, nestedDepth: 0, delayMs: 0 }));
+  const first = page.locator('[data-fixture="default"] li[data-thread-node="root-1"]');
+  const second = page.locator('[data-fixture="default"] li[data-thread-node="root-2"]');
+  const firstForm = first.getByRole("form", { name: "Reply form" });
+  const secondForm = second.getByRole("form", { name: "Reply form" });
+  await first.getByRole("button", { name: "Reply", exact: true }).click();
+  await firstForm.getByRole("textbox", { name: "Reply", exact: true }).fill("First draft");
+  await second.getByRole("button", { name: "Reply", exact: true }).click();
+  await secondForm.getByRole("textbox", { name: "Reply", exact: true }).fill("Second draft");
+
+  // Opening the second form left the first one open, with its own input.
+  await expect(firstForm.getByRole("textbox", { name: "Reply", exact: true })).toHaveValue(
+    "First draft",
+  );
+
+  await secondForm.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(secondForm).toHaveCount(0);
+  await expect(firstForm.getByRole("textbox", { name: "Reply", exact: true })).toHaveValue(
+    "First draft",
+  );
+  // Closing one card's form does not leave the other holding a stale draft.
+  await second.getByRole("button", { name: "Reply", exact: true }).click();
+  await expect(secondForm.getByRole("textbox", { name: "Reply", exact: true })).toHaveValue("");
+});
+
 test("public package supports replies, themes, narrow prose and mutation recovery", async ({
   page,
 }, testInfo) => {

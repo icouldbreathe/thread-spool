@@ -49,10 +49,6 @@ function Wrapper({ adapter, discussionOwner, children }: WrapperProps) {
         <DiscussionInteractionProvider
           value={{
             onCommentCreated: vi.fn(),
-            activeInlineForm: null,
-            openReply: vi.fn(),
-            openEdit: vi.fn(),
-            closeInlineForm: vi.fn(),
             highlightedCommentId: null,
           }}
         >

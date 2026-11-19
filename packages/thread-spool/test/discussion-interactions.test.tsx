@@ -65,7 +65,7 @@ it.each([false, true])(
   },
 );
 
-it("switches the single inline form while preserving the independent main draft", async () => {
+it("keeps each comment's inline draft when another comment opens or closes a form", async () => {
   const adapter = lifecycleAdapter({ getRootComments: async () => rootResult([first, second]) });
   render(
     <ThreadSpool adapter={adapter} discussionId="discussion" config={{ allowAnonymous: true }} />,
@@ -73,18 +73,25 @@ it("switches the single inline form while preserving the independent main draft"
   const main = screen.getByRole("textbox", { name: "Comment text" });
   fireEvent.change(main, { target: { value: "Independent main draft" } });
   await screen.findByText("Comment A");
-  fireEvent.click(card("Comment A").getByRole("button", { name: "Reply" }));
-  const reply = await screen.findByRole("textbox", { name: "Reply" });
-  fireEvent.change(reply, { target: { value: "Discard this on switching" } });
-  fireEvent.click(await card("Comment B").findByRole("button", { name: "Edit" }));
-  await screen.findByRole("form", { name: "Edit form" });
-  await waitFor(() => expect(reply).not.toBeInTheDocument());
-  expect(screen.queryByRole("form", { name: "Reply form" })).toBeNull();
-  expect(main).toHaveValue("Independent main draft");
+  const firstCard = card("Comment A");
+  const secondCard = card("Comment B");
+  fireEvent.click(firstCard.getByRole("button", { name: "Reply" }));
+  const reply = await firstCard.findByRole("textbox", { name: "Reply" });
+  fireEvent.change(reply, { target: { value: "Keep A's reply" } });
+  fireEvent.click(await secondCard.findByRole("button", { name: "Edit" }));
+  const edit = await secondCard.findByRole("form", { name: "Edit form" });
+  fireEvent.change(within(edit).getByRole("textbox"), { target: { value: "Keep B's edit" } });
 
-  fireEvent.click(card("Comment A").getByRole("button", { name: "Reply" }));
-  expect(await screen.findByRole("textbox", { name: "Reply" })).toHaveValue("");
-  expect(screen.queryByRole("form", { name: "Edit form" })).toBeNull();
+  // Opening B's form neither closed A's nor dropped either draft.
+  expect(reply).toBeVisible();
+  expect(reply).toHaveValue("Keep A's reply");
+
+  fireEvent.click(firstCard.getByRole("button", { name: "Cancel" }));
+  await waitFor(() => expect(reply).not.toBeInTheDocument());
+  expect(within(edit).getByRole("textbox")).toHaveValue("Keep B's edit");
+  fireEvent.click(firstCard.getByRole("button", { name: "Reply" }));
+  expect(await firstCard.findByRole("textbox", { name: "Reply" })).toHaveValue("");
+  expect(secondCard.getByRole("form", { name: "Edit form" })).toBe(edit);
   expect(main).toHaveValue("Independent main draft");
 });
 
@@ -206,7 +213,7 @@ it.each<InlineKind>(["edit", "reply"])(
 );
 
 it.each<InlineKind>(["edit", "reply"])(
-  "discards the previous %s instance on a quick A -> B -> A switch",
+  "discards the previous %s instance when switching forms within one comment",
   async (kind) => {
     const adapter = lifecycleAdapter({ getRootComments: async () => rootResult([first, second]) });
     render(
@@ -217,6 +224,7 @@ it.each<InlineKind>(["edit", "reply"])(
     await screen.findByText("Comment A");
     const firstCard = card("Comment A");
     const action = kind === "edit" ? "Edit" : "Reply";
+    const otherAction = kind === "edit" ? "Reply" : "Edit";
     const formName = kind === "edit" ? "Edit form" : "Reply form";
     const inputName = kind === "edit" ? "Edit your comment:" : "Reply";
     fireEvent.click(await firstCard.findByRole("button", { name: action }));
@@ -226,7 +234,7 @@ it.each<InlineKind>(["edit", "reply"])(
     });
 
     vi.useFakeTimers();
-    fireEvent.click(card("Comment B").getByRole("button", { name: action }));
+    fireEvent.click(firstCard.getByRole("button", { name: otherAction }));
     await act(async () => vi.advanceTimersByTimeAsync(50));
     fireEvent.click(firstCard.getByRole("button", { name: action }));
     await act(async () => vi.advanceTimersByTimeAsync(50));
@@ -239,7 +247,7 @@ it.each<InlineKind>(["edit", "reply"])(
 );
 
 it.each<InlineKind>(["edit", "reply"])(
-  "isolates a new %s instance from a pending write after a quick A -> B -> A switch",
+  "isolates a new %s instance from a pending write when switching forms within one comment",
   async (kind) => {
     const pending = deferred<CommentView>();
     let current = first;
@@ -276,7 +284,7 @@ it.each<InlineKind>(["edit", "reply"])(
     expect(kind === "edit" ? adapter.update : adapter.create).toHaveBeenCalledOnce();
 
     vi.useFakeTimers();
-    fireEvent.click(card("Comment B").getByRole("button", { name: action }));
+    fireEvent.click(firstCard.getByRole("button", { name: kind === "edit" ? "Reply" : "Edit" }));
     await act(async () => vi.advanceTimersByTimeAsync(50));
     fireEvent.click(firstCard.getByRole("button", { name: action }));
     await act(async () => vi.advanceTimersByTimeAsync(50));
@@ -293,3 +301,56 @@ it.each<InlineKind>(["edit", "reply"])(
     expect(input).toHaveValue("New instance input");
   },
 );
+
+it("keeps a newer local form when an older deletion completes while the card remains mounted", async () => {
+  const deletion = deferred<void>();
+  // Keep returning the card to model a refresh that has not reflected the deletion yet.
+  const adapter = lifecycleAdapter({
+    getRootComments: async () => rootResult([first]),
+    delete: () => deletion.promise,
+  });
+  render(
+    <ThreadSpool adapter={adapter} discussionId="discussion" config={{ allowAnonymous: true }} />,
+  );
+  await screen.findByText("Comment A");
+  const firstCard = card("Comment A");
+  fireEvent.click(await firstCard.findByRole("button", { name: "Edit" }));
+  await firstCard.findByRole("form", { name: "Edit form" });
+  fireEvent.click(firstCard.getByRole("button", { name: "Delete" }));
+  fireEvent.click(firstCard.getByRole("button", { name: "Reply" }));
+  const reply = await firstCard.findByRole("form", { name: "Reply form" });
+  const input = within(reply).getByRole("textbox", { name: "Reply" });
+  fireEvent.change(input, { target: { value: "Keep this newer local draft" } });
+
+  await act(async () => deletion.resolve(undefined));
+  await waitFor(() => expect(firstCard.getByRole("button", { name: "Delete" })).toBeEnabled());
+  expect(firstCard.getByRole("form", { name: "Reply form" })).toBe(reply);
+  expect(input).toHaveValue("Keep this newer local draft");
+});
+
+it("does not rerender another comment's content when a local form opens or closes", async () => {
+  const adapter = lifecycleAdapter({ getRootComments: async () => rootResult([first, second]) });
+  const rendered: string[] = [];
+  function Content({ comment }: { comment: CommentView["comment"] }) {
+    rendered.push(comment.id);
+    return <p>{comment.body.source.value}</p>;
+  }
+  render(
+    <ThreadSpool
+      adapter={adapter}
+      discussionId="discussion"
+      components={{ CommentContent: Content }}
+    />,
+  );
+  await screen.findByText("Comment A");
+  const firstCard = card("Comment A");
+  await firstCard.findByRole("button", { name: "Edit" });
+  rendered.length = 0;
+  fireEvent.click(firstCard.getByRole("button", { name: "Reply" }));
+  const form = await firstCard.findByRole("form", { name: "Reply form" });
+  fireEvent.click(within(form).getByRole("button", { name: "Cancel" }));
+  await waitFor(() => expect(form).not.toBeInTheDocument());
+  // The opened card's own content does re-render, so an empty record cannot pass this.
+  expect(rendered).toContain("a");
+  expect(rendered).not.toContain("b");
+});

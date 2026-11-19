@@ -1,8 +1,10 @@
 import { Fragment, useState, type ReactNode } from "react";
-import type { ActiveInlineForm } from "../../discussion/DiscussionInteractionContext";
 import Collapsible from "../../primitives/Collapsible";
 
-type InlineFormInstance = NonNullable<ActiveInlineForm>;
+/** One opened inline form: which form, and which opening of it. */
+export type InlineFormSelection = { type: "reply" | "edit"; instanceId: number } | null;
+
+type InlineFormInstance = NonNullable<InlineFormSelection>;
 
 interface InlineFormSlotProps {
   selection: InlineFormInstance | null;

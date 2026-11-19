@@ -86,7 +86,7 @@ preserve the adapter/query-provider lifetime and viewer-independent comments.
 self-contained or surrounding ThreadSpoolProvider context and supplies presentation
 configuration. It renders an internal [Discussion](../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx)
 with only the discussion ID and host-supplied discussion owner. Discussion owns
-page/sort, the active inline form, highlights, the named section and render-error boundary.
+page/sort, highlights, the named section and render-error boundary.
 It is keyed by discussion ID beneath stable presentation and client providers:
 local UI resets while configuration and the provider cache survive. The root
 stylesheet is [colocated with Discussion](../../packages/thread-spool/src/react/ui/discussion/Discussion.module.css).
@@ -96,8 +96,9 @@ which accepts the discussion ID explicitly and does not require discussion ident
 The internal [DiscussionProvider](../../packages/thread-spool/src/react/client/context/DiscussionContext.tsx)
 supplies discussion ID and owner metadata to client hooks and UI consumers.
 The UI [DiscussionInteractionProvider](../../packages/thread-spool/src/react/ui/discussion/DiscussionInteractionContext.tsx)
-supplies the active inline reply/edit form, open/close operations, highlights and
-`onCommentCreated`. Both providers distribute values; Discussion owns the state.
+supplies highlights and `onCommentCreated`. Both providers distribute values;
+Discussion owns that state. Each comment card owns its inline reply/edit selection,
+so forms on different comments stay open without broadcasting selection updates.
 Client query/mutation hooks read only discussion identity and do not depend on UI
 interaction state. The metadata value remains stable during local interaction changes.
 

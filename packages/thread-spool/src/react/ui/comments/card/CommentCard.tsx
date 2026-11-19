@@ -2,7 +2,7 @@ import { getErrorMessage } from "../../feedback/errorMessages";
 import ErrorMessage from "../../feedback/ErrorMessage";
 import styles from "./card.module.css";
 import proseStyles from "./prose.module.css";
-import { memo, useState, type RefObject } from "react";
+import { memo, useRef, useState, type RefObject } from "react";
 import type { Comment } from "@/core/models/comment";
 import type { CommentNode } from "@/core/models/commentTree";
 import { useCommentAffordances } from "../../../client/hooks/useCommentAffordances";
@@ -10,7 +10,6 @@ import EditForm from "../../forms/EditForm";
 import ReplyForm from "../../forms/ReplyForm";
 import Collapsible from "../../primitives/Collapsible";
 import { useDiscussion } from "../../../client/context/DiscussionContext";
-import { useDiscussionInteractions } from "../../discussion/DiscussionInteractionContext";
 import { useViewerCommentPolicy } from "../../../client/hooks/useViewerCommentPolicy";
 import { useCommentMutations } from "../../../client/hooks/useCommentMutations";
 import { usePresentation } from "../../context/PresentationContext";
@@ -18,7 +17,7 @@ import { joinClasses } from "../../utils/classNames";
 import { DefaultCommentContent } from "./DefaultCommentContent";
 import { CommentHeader } from "./CommentHeader";
 import { CommentFooter } from "./CommentFooter";
-import { InlineFormSlot } from "./InlineFormSlot";
+import { InlineFormSlot, type InlineFormSelection } from "./InlineFormSlot";
 
 interface Props {
   node: CommentNode;
@@ -65,8 +64,18 @@ function CommentCardContent({
 }: Pick<Props, "canReply"> & { comment: Comment }) {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const { discussionOwner } = useDiscussion();
-  const { activeInlineForm, openReply, openEdit, closeInlineForm } = useDiscussionInteractions();
-  const selectedForm = activeInlineForm?.commentId === comment.id ? activeInlineForm : null;
+  /**
+   * Each card owns its inline reply/edit selection. A card can therefore hold a draft while
+   * another one opens or closes its own; within a card, opening reply or edit replaces the
+   * other.
+   */
+  const [selectedForm, setSelectedForm] = useState<InlineFormSelection>(null);
+  const nextFormInstanceId = useRef(0);
+  const openForm = (type: "reply" | "edit") =>
+    setSelectedForm({ type, instanceId: ++nextFormInstanceId.current });
+  /** A completion can only close the form instance that started it. */
+  const closeInlineForm = (expected: InlineFormSelection) =>
+    setSelectedForm((current) => (current === expected ? null : current));
   const action = selectedForm?.type ?? null;
   const closeForm = () => closeInlineForm(selectedForm);
 
@@ -133,8 +142,8 @@ function CommentCardContent({
         <CommentFooter
           comment={comment}
           action={action}
-          onReply={() => openReply(comment.id)}
-          onEdit={() => openEdit(comment.id)}
+          onReply={() => openForm("reply")}
+          onEdit={() => openForm("edit")}
           canReply={canReply}
           canEdit={canEdit}
           canDelete={canDelete}
