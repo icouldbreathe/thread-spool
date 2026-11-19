@@ -70,10 +70,8 @@ test("a comment body link keeps its focus outline clear of every clipping ancest
   page,
 }) => {
   await page.goto(consumerUrl({ rootCount: 1, replyCount: 0, nestedDepth: 0, delayMs: 0 }));
-  const link = page
-    .locator('[data-fixture="default"] li[data-thread-node="root-1"] .thread-spool-prose')
-    .getByRole("link")
-    .first();
+  const card = page.locator('[data-fixture="default"] li[data-depth="0"]').first();
+  const link = card.locator(".thread-spool-prose").getByRole("link").first();
   await expect(link).toBeVisible();
   // A keyboard interaction first, so the programmatic focus carries the focus-visible ring.
   await page.keyboard.press("Tab");
@@ -120,8 +118,8 @@ test("a comment body link keeps its focus outline clear of every clipping ancest
 
 test("inline forms on different comments keep independent drafts", async ({ page }) => {
   await page.goto(consumerUrl({ rootCount: 2, replyCount: 0, nestedDepth: 0, delayMs: 0 }));
-  const first = page.locator('[data-fixture="default"] li[data-thread-node="root-1"]');
-  const second = page.locator('[data-fixture="default"] li[data-thread-node="root-2"]');
+  const first = page.locator('[data-fixture="default"] li[data-depth="0"]').nth(0);
+  const second = page.locator('[data-fixture="default"] li[data-depth="0"]').nth(1);
   const firstForm = first.getByRole("form", { name: "Reply form" });
   const secondForm = second.getByRole("form", { name: "Reply form" });
   await first.getByRole("button", { name: "Reply", exact: true }).click();
@@ -146,7 +144,7 @@ test("inline forms on different comments keep independent drafts", async ({ page
 
 test("closing an inline form returns focus to its trigger", async ({ page }) => {
   await page.goto(consumerUrl({ rootCount: 1, replyCount: 0, nestedDepth: 0, delayMs: 0 }));
-  const card = page.locator('[data-fixture="default"] li[data-thread-node="root-1"]');
+  const card = page.locator('[data-fixture="default"] li[data-depth="0"]').first();
   const reply = card.getByRole("button", { name: "Reply", exact: true });
   await reply.focus();
   await page.keyboard.press("Enter");
