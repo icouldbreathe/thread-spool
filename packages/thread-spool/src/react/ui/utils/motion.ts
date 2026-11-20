@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
 
 export const UI_MOTION = {
-  collapse: 300,
   highlight: 400,
   highlightDwell: 2000,
 } as const;
@@ -9,7 +8,6 @@ export const UI_MOTION = {
 export type PrivateStyle = CSSProperties & { [name: `--_thread-spool-${string}`]: string | number };
 
 export const motionStyle: PrivateStyle = {
-  "--_thread-spool-collapse-duration": `${UI_MOTION.collapse}ms`,
   "--_thread-spool-highlight-duration": `${UI_MOTION.highlight}ms`,
 };
 

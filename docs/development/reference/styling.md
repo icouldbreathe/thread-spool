@@ -277,12 +277,13 @@ The line is drawn with pseudo-elements, so a sanitiser must also strip
 would join the drawing that owns it.
 
 Whole-discussion visibility belongs to the host. Reply toggles and form/status
-transitions remain library-owned; Collapsible supplies visual/accessibility and
-caller-selected unmounting behavior without an Activity boundary.
+rendering remain library-owned; an inline form or status message is removed in the
+commit that closes it, so no clipped or hidden copy outlives it and no component
+adds an Activity boundary.
 
 ## Reduced motion
 
-Reduced motion suppresses collapse/color transitions and skeleton pulse,
+Reduced motion suppresses color transitions and skeleton pulse,
 shows a static text spinner, and makes pagination scrolling instant. Focus,
 cleanup, message dwell and mount/unmount lifecycle paths remain active; see
 [rendering lifecycle](rendering.md#ids-and-accessibility).

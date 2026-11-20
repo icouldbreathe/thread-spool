@@ -89,6 +89,9 @@ export interface CommentBody {
   /**
    * Sanitized, display-ready representation. The library renders this as HTML
    * using `dangerouslySetInnerHTML`; the backend is responsible for sanitization.
+   * Sanitization must also drop `data-thread-*` attributes: the thread-line
+   * drawing finds its rows, strokes and pointer corridors by attribute, so
+   * markup that carried one would be drawn or made clickable as part of a line.
    * Omit for plain-text backends: the UI falls back to displaying `source.value`
    * as plain text without HTML injection.
    */

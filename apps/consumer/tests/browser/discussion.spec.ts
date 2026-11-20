@@ -17,7 +17,7 @@ test("a quickly reopened edit survives the cancelled form instance's success dea
   await expect(edit).toBeVisible();
   await page.clock.pauseAt(new Date("2026-11-07T09:00:00Z"));
 
-  // Dispatch clicks so actionability waits do not finish the transition under test.
+  // Dispatch clicks so actionability waits do not advance the paused clock past a deadline.
   await edit.dispatchEvent("click");
   await page.clock.runFor(350);
   const form = root.getByRole("form", { name: "Edit form" });
@@ -64,6 +64,100 @@ test("reply threads can collapse and expand using the keyboard", async ({ page }
     "true",
   );
   await expect(reply).toBeVisible();
+});
+
+test("a comment body link keeps its focus outline clear of every clipping ancestor", async ({
+  page,
+}) => {
+  await page.goto(consumerUrl({ rootCount: 1, replyCount: 0, nestedDepth: 0, delayMs: 0 }));
+  const card = page.locator('[data-fixture="default"] li[data-depth="0"]').first();
+  const link = card.locator(".thread-spool-prose").getByRole("link").first();
+  await expect(link).toBeVisible();
+  // A keyboard interaction first, so the programmatic focus carries the focus-visible ring.
+  await page.keyboard.press("Tab");
+  await link.focus();
+  expect(await link.evaluate((node) => node.matches(":focus-visible"))).toBe(true);
+
+  // A scroll container or clipped box cuts anything a descendant paints outside it, and a
+  // focus ring is the visible casualty. No ancestor of the body may do that.
+  const clipped = await link.evaluate((node) => {
+    const style = getComputedStyle(node);
+    const reach = (parseFloat(style.outlineWidth) || 0) + (parseFloat(style.outlineOffset) || 0);
+    const rect = node.getBoundingClientRect();
+    const ring = {
+      left: rect.left - reach,
+      right: rect.right + reach,
+      top: rect.top - reach,
+      bottom: rect.bottom + reach,
+    };
+    const cutBy: string[] = [];
+    for (let parent = node.parentElement; parent; parent = parent.parentElement) {
+      const parentStyle = getComputedStyle(parent);
+      const clipsInline = parentStyle.overflowX !== "visible";
+      const clipsBlock = parentStyle.overflowY !== "visible";
+      if (!clipsInline && !clipsBlock) continue;
+      // Overflow clips at the padding box.
+      const box = parent.getBoundingClientRect();
+      const left = box.left + parseFloat(parentStyle.borderLeftWidth);
+      const right = box.right - parseFloat(parentStyle.borderRightWidth);
+      const top = box.top + parseFloat(parentStyle.borderTopWidth);
+      const bottom = box.bottom - parseFloat(parentStyle.borderBottomWidth);
+      const outInline = ring.left < left - 0.5 || ring.right > right + 0.5;
+      const outBlock = ring.top < top - 0.5 || ring.bottom > bottom + 0.5;
+      if ((clipsInline && outInline) || (clipsBlock && outBlock)) {
+        cutBy.push(`${parent.tagName.toLowerCase()}.${[...parent.classList].join(".")}`);
+      }
+    }
+    return { reach, cutBy };
+  });
+
+  // A ring with no width would make the check vacuous.
+  expect(clipped.reach).toBeGreaterThan(0);
+  expect(clipped.cutBy).toEqual([]);
+});
+
+test("inline forms on different comments keep independent drafts", async ({ page }) => {
+  await page.goto(consumerUrl({ rootCount: 2, replyCount: 0, nestedDepth: 0, delayMs: 0 }));
+  const first = page.locator('[data-fixture="default"] li[data-depth="0"]').nth(0);
+  const second = page.locator('[data-fixture="default"] li[data-depth="0"]').nth(1);
+  const firstForm = first.getByRole("form", { name: "Reply form" });
+  const secondForm = second.getByRole("form", { name: "Reply form" });
+  await first.getByRole("button", { name: "Reply", exact: true }).click();
+  await firstForm.getByRole("textbox", { name: "Reply", exact: true }).fill("First draft");
+  await second.getByRole("button", { name: "Reply", exact: true }).click();
+  await secondForm.getByRole("textbox", { name: "Reply", exact: true }).fill("Second draft");
+
+  // Opening the second form left the first one open, with its own input.
+  await expect(firstForm.getByRole("textbox", { name: "Reply", exact: true })).toHaveValue(
+    "First draft",
+  );
+
+  await secondForm.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(secondForm).toHaveCount(0);
+  await expect(firstForm.getByRole("textbox", { name: "Reply", exact: true })).toHaveValue(
+    "First draft",
+  );
+  // Closing one card's form does not leave the other holding a stale draft.
+  await second.getByRole("button", { name: "Reply", exact: true }).click();
+  await expect(secondForm.getByRole("textbox", { name: "Reply", exact: true })).toHaveValue("");
+});
+
+test("closing an inline form returns focus to its trigger", async ({ page }) => {
+  await page.goto(consumerUrl({ rootCount: 1, replyCount: 0, nestedDepth: 0, delayMs: 0 }));
+  const card = page.locator('[data-fixture="default"] li[data-depth="0"]').first();
+  const reply = card.getByRole("button", { name: "Reply", exact: true });
+  await reply.focus();
+  await page.keyboard.press("Enter");
+
+  const input = card
+    .getByRole("form", { name: "Reply form" })
+    .getByRole("textbox", { name: "Reply", exact: true });
+  // The caret arrives with the form, not after an animation.
+  await expect(input).toBeFocused();
+
+  await page.keyboard.press("Escape");
+  await expect(card.getByRole("form", { name: "Reply form" })).toHaveCount(0);
+  await expect(reply).toBeFocused();
 });
 
 test("public package supports replies, themes, narrow prose and mutation recovery", async ({
@@ -114,7 +208,6 @@ test("public package supports replies, themes, narrow prose and mutation recover
   ).toBeVisible();
 
   await day.getByRole("button", { name: "Reply", exact: true }).first().click();
-  // Role queries wait until the animated form leaves its aria-hidden/inert state.
   const replyForm = day.getByRole("form", { name: "Reply form" });
   const replyInput = replyForm.getByRole("textbox", { name: "Reply", exact: true });
   await replyInput.fill("Browser reply through public adapter");

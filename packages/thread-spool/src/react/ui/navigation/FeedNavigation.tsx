@@ -3,7 +3,10 @@ import IconArrowLeft from "@/react/ui/primitives/icons/IconArrowLeft";
 import IconArrowRight from "@/react/ui/primitives/icons/IconArrowRight";
 import { memo } from "react";
 import type { CommentSortBy } from "@/core/adapter";
-import { shouldReduceMotion, UI_MOTION } from "../utils/motion";
+import { shouldReduceMotion } from "../utils/motion";
+
+/** Lets the page the user just asked for reach the DOM before scrolling to it. */
+const SCROLL_SETTLE_MS = 300;
 
 interface Props {
   sortBy: CommentSortBy;
@@ -55,7 +58,7 @@ export default function FeedNavigation({
         block: "start",
         inline: "start",
       });
-    }, UI_MOTION.collapse);
+    }, SCROLL_SETTLE_MS);
   };
 
   const pages = getPageNumbers();

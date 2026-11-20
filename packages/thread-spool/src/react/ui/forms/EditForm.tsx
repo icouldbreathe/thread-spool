@@ -11,7 +11,6 @@ import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolConfigCont
 
 import { usePresentation } from "../context/PresentationContext";
 import { joinClasses } from "../utils/classNames";
-import { UI_MOTION } from "../utils/motion";
 
 interface Props {
   comment: Comment;
@@ -59,15 +58,11 @@ function EditForm({ comment, onClose }: Props) {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      textareaRef.current?.focus();
-      textareaRef.current?.setSelectionRange(
-        textareaRef.current.value.length,
-        textareaRef.current.value.length,
-      );
-    }, UI_MOTION.collapse);
-
-    return () => clearTimeout(timeout);
+    textareaRef.current?.focus();
+    textareaRef.current?.setSelectionRange(
+      textareaRef.current.value.length,
+      textareaRef.current.value.length,
+    );
   }, []);
 
   const busy = loading || successMsg !== null;
@@ -92,6 +87,12 @@ function EditForm({ comment, onClose }: Props) {
     <form
       className={joinClasses("thread-spool-form", styles.form, classNames.form)}
       onSubmit={handleEdit}
+      onKeyDown={(event) => {
+        // Escape leaves the composer, and a submit in flight keeps it open.
+        if (event.key !== "Escape" || busy) return;
+        event.stopPropagation();
+        onClose();
+      }}
       aria-label="Edit form"
     >
       <BodyField

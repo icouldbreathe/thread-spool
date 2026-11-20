@@ -2,7 +2,6 @@ import { createRef } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import FeedNavigation from "@/react/ui/navigation/FeedNavigation";
-import { UI_MOTION } from "@/react/ui/utils/motion";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -39,7 +38,8 @@ describe("comment navigation", () => {
       fireEvent.click(screen.getByRole("button", { name: "Next page" }));
       expect(setPage).toHaveBeenCalledWith(3);
       expect(scrollIntoView).not.toHaveBeenCalled();
-      act(() => vi.advanceTimersByTime(UI_MOTION.collapse));
+      // Any wait past the settle delay scrolls; the delay itself is the component's business.
+      act(() => vi.advanceTimersByTime(1000));
       expect(scrollIntoView).toHaveBeenCalledWith({
         behavior: reduce ? "auto" : "smooth",
         block: "start",
