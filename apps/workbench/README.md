@@ -12,6 +12,14 @@ the preview directly. No library build or watcher is needed. For another port:
 pnpm --filter @thread-spool/workbench dev --port 5176
 ```
 
+## Performance panel
+
+Open a story in Canvas view and select **Performance** in the addon panel to see
+frame timing, interaction responsiveness, long tasks, memory and React render metrics.
+The panel monitors all stories and adds measurement overhead. Use the production
+consumer for baseline browser traces; ordinary production React builds do not emit
+React Profiler measurements.
+
 ## Component stories
 
 [src/components/](src/components/) contains stories importing private library
@@ -66,7 +74,14 @@ settings. This is separate from Storybook's reset-controls action.
 
 Stories are grouped by purpose:
 
-- **Discussion / Playground** and **Independent instances** support exploration.
+- **Discussion / Playground** and **Independent instances** support exploration;
+  **Stress test** is the same playground at the largest fixture the workbench
+  builds, for layout cost and drawing behaviour under load.
+- **Discussion / Direction** renders the same tree in a left-to-right and a
+  right-to-left document. Nothing in the drawing knows about direction: the grid
+  tracks and the strokes use logical properties, so the gutter and the corridor
+  move to the inline end and each elbow turns the other way. Compare the two to
+  see the mirrored stem and branches.
 - **Discussion / States** contains Empty, Loading and Signed out. Loading holds
   requests until the story is unmounted; it does not depend on a long timer.
   Crashed uses a host component that throws during render so the discussion's
