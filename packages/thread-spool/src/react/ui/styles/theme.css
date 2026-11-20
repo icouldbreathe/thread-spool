@@ -7,6 +7,12 @@
   --thread-spool-accent: #2563eb;
   --thread-spool-error: #ef4444;
 
+  /* Thread-line appearance; the derived geometry below resolves from it. */
+  --thread-spool-thread-line: var(--thread-spool-border);
+  --thread-spool-thread-line-active: var(--thread-spool-accent);
+  --thread-spool-thread-line-width: 2px;
+  --thread-spool-thread-line-radius: 12px;
+
   /* Private semantic roles derived from the public palette. */
   --_thread-spool-secondary: color-mix(
     in srgb,
@@ -21,7 +27,6 @@
     var(--thread-spool-background)
   );
   --_thread-spool-focus-ring: var(--thread-spool-accent);
-  --_thread-spool-thread-line: var(--thread-spool-border);
   --_thread-spool-highlight: color-mix(
     in srgb,
     var(--thread-spool-accent) 8%,
@@ -57,4 +62,36 @@
   --_thread-spool-loading-duration: 200ms;
   --_thread-spool-radius-sm: 0.25rem;
   --_thread-spool-radius: 0.375rem;
+
+  /* Static geometry, shared by the layout and the drawn lines. */
+  --_thread-spool-avatar-size: 32px;
+  --_thread-spool-avatar-gap: 8px;
+  --_thread-spool-content-indent: calc(
+    var(--_thread-spool-avatar-size) + var(--_thread-spool-avatar-gap)
+  );
+  --_thread-spool-thread-gap: 16px;
+  --_thread-spool-reply-space: 16px;
+  --_thread-spool-collapsed-height: 24px;
+
+  /* The gutter is the avatar's width: the stem is at its centre, and a branch
+     runs from there to its edge. */
+  --_thread-spool-avatar-half: calc(var(--_thread-spool-avatar-size) / 2);
+  --_thread-spool-line-half: calc(var(--thread-spool-thread-line-width) / 2);
+  /* Stroke start, and the elbow's inline size. */
+  --_thread-spool-line-start: calc(
+    var(--_thread-spool-avatar-half) - var(--_thread-spool-line-half)
+  );
+  --_thread-spool-line-run: calc(var(--_thread-spool-avatar-half) + var(--_thread-spool-line-half));
+  --_thread-spool-line-elbow-radius: calc(
+    var(--thread-spool-thread-line-radius) + var(--_thread-spool-line-half)
+  );
+  --_thread-spool-line-branch-y: calc(
+    var(--_thread-spool-reply-space) + var(--_thread-spool-avatar-half)
+  );
+
+  /* Minimum corridor width; the column gap absorbs a narrower gutter. */
+  --_thread-spool-line-hit-min: 24px;
+
+  /* One column template for every thread container. */
+  --_thread-spool-thread-grid: var(--_thread-spool-avatar-size) minmax(0, 1fr);
 }

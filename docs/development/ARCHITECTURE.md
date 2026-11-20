@@ -118,8 +118,12 @@ Comments use forms, navigation, feedback and primitives.
 Forms arrange session controls and use feedback and primitives. Session UI reads
 session and presentation contexts. The root assembly uses feedback and primitives; navigation and feedback
 use primitives. Primitives use presentation types/utils. The comment feed assembles
-threads, which render cards. Cards may use
-the leaf thread-line drawing module; it does not import card/list components.
+threads, which render cards. A thread item owns the two-track grid — the gutter
+holding the avatar and the line, and the content after the column gap — and cards
+and their headers repeat the same template so each lays out on its own. Every replies-list row
+spans its owner's tracks: React decides which strokes the row draws
+(`data-thread-draw`), and the stylesheet draws exactly those as CSS stems and
+elbows. There is no feed-wide drawing module and no measurement dependency.
 Loading is independent of card/thread components and their CSS.
 
 [Composer](../../packages/thread-spool/src/react/ui/forms/Composer.tsx)

@@ -14,7 +14,6 @@ import CommentFeed from "../comments/CommentFeed";
 import ErrorMessage from "../feedback/ErrorMessage";
 import { getErrorMessage } from "../feedback/errorMessages";
 import { joinClasses } from "../utils/classNames";
-import { layoutStyle } from "../utils/layout";
 import { usePresentation } from "../context/PresentationContext";
 import { UI_MOTION, motionStyle } from "../utils/motion";
 import styles from "./Discussion.module.css";
@@ -91,7 +90,7 @@ export function Discussion({ discussionId, discussionOwner }: DiscussionProps) {
       >
         <section
           className={joinClasses("thread-spool-root", styles.root, classNames.root)}
-          style={{ ...layoutStyle, ...motionStyle }}
+          style={motionStyle}
           aria-label="Comments"
         >
           <ErrorBoundary

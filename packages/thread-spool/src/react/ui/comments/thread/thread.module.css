@@ -2,58 +2,212 @@
 
 @layer thread-spool.components {
   :where(:global(.thread-spool-root)) {
+    /* ---- Thread geometry -------------------------------------------------
+       Every container repeats two tracks: the gutter holding the avatar and the
+       line, and the content after the column gap. A row spans both, so its first
+       column is the gutter of the list that owns it. */
+    .thread,
+    .reply,
+    .replies,
+    .repliesBody,
+    .repliesBody > ul,
+    .controlRow {
+      display: grid;
+      grid-template-columns: var(--_thread-spool-thread-grid);
+      column-gap: var(--_thread-spool-avatar-gap);
+      min-inline-size: 0;
+    }
+
+    .thread,
+    .reply {
+      position: relative;
+      grid-template-rows: auto auto;
+    }
+
+    /* A reply is a row of its list, so it spans the list's tracks. */
+    .reply {
+      grid-column: 1 / -1;
+    }
+
     .thread {
       margin-block-start: var(--_thread-spool-thread-gap);
     }
 
-    .replies {
-      min-inline-size: 0;
-      margin-inline-start: var(--_thread-spool-content-indent);
+    .reply {
+      padding-block-start: var(--_thread-spool-reply-space);
     }
 
-    .reply {
+    /* A root starts at the gutter. */
+    .thread > :global(.thread-spool-comment),
+    .thread > .replies {
+      grid-column: 1 / -1;
+    }
+
+    /* A reply sits one level in, on the content line. */
+    .reply > :global(.thread-spool-comment),
+    .reply > .replies {
+      grid-column: 2;
+    }
+
+    .thread > :global(.thread-spool-comment),
+    .reply > :global(.thread-spool-comment) {
+      grid-row: 1;
+    }
+
+    .thread > .replies,
+    .reply > .replies {
+      grid-row: 2;
+    }
+
+    .replies {
       position: relative;
-      padding-block-start: var(--_thread-spool-reply-space);
-      min-inline-size: 0;
+      grid-template-rows: auto auto;
+      /* Per-list colour: a nested list redeclares it, so hover cannot leak out. */
+      --_thread-line-parent: var(--_thread-line-own);
+    }
+
+    .replies > .controlRow {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+
+    .replies > .repliesBody {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    .repliesBody > ul {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+
+    .repliesBody > .controlRow {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    /* `display: grid` would otherwise beat the user agent's `[hidden]` rule. */
+    .repliesBody[hidden] {
+      display: none;
+    }
+
+    /* Past the cap the list loses its gutter, so nothing below it indents. */
+    .replies:not([data-thread-lines]),
+    .replies:not([data-thread-lines]) .reply {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .replies:not([data-thread-lines]) > :not([data-thread-line-hit]),
+    .replies:not([data-thread-lines]) .reply > :not([data-thread-line-hit]) {
+      grid-column: 1;
     }
 
     .controlRow {
       position: relative;
       min-block-size: var(--_thread-spool-collapsed-height);
-      display: flex;
       align-items: center;
+      grid-template-rows: auto;
     }
 
-    .toggle {
-      color: var(--_thread-spool-secondary);
-      font-size: var(--_thread-spool-type-secondary);
+    /* Corridors must stay out of the grid: a placed abspos child is offset by the
+       gutter it sits in. */
+    .controlRow > :not([data-thread-line-hit]) {
+      grid-column: 2;
+      grid-row: 1;
     }
 
+    /* Unstretched: a stretched button centres its label across the column. */
+    .toggle,
     .loadMore {
+      justify-self: start;
       color: var(--_thread-spool-secondary);
       font-size: var(--_thread-spool-type-secondary);
     }
 
-    .line {
+    /* ---- Lines -----------------------------------------------------------
+       `data-thread-draw` names the parts a row owns: "stem", "elbow" or
+       "stem elbow". An elbow is a box whose inline-start and block-end borders
+       bend into the branch through `border-end-start-radius`; inflating the box
+       by half the stroke lands those border centres on the stem line and the
+       branch height. */
+    [data-thread-draw]::before,
+    [data-thread-draw]::after {
       position: absolute;
-      inset-inline-start: var(--_thread-spool-line-offset);
-      inset-block-start: 0;
-      block-size: calc(100% + var(--_thread-spool-seam));
-      stroke: var(--_thread-spool-thread-line);
-      cursor: pointer;
-      overflow: visible;
-    }
-
-    .line:hover {
-      stroke: var(--thread-spool-accent);
-    }
-
-    .parent {
-      inset-inline-start: var(--_thread-spool-line-position);
-    }
-
-    .controlBranch {
+      inset-inline-start: var(--_thread-spool-line-start);
       pointer-events: none;
+      color: var(--_thread-line-parent, var(--thread-spool-thread-line));
+    }
+
+    /* Full row height: the next row's elbow continues it. A border, like the
+       elbow's, so both take the engine's border rounding at fractional widths. */
+    [data-thread-draw]::before {
+      inset-block: 0;
+      inline-size: 0;
+      border-inline-start: var(--thread-spool-thread-line-width) solid;
+    }
+
+    [data-thread-draw]::after {
+      inset-block-start: 0;
+      inline-size: var(--_thread-spool-line-run);
+      border-inline-start: var(--thread-spool-thread-line-width) solid;
+      border-block-end: var(--thread-spool-thread-line-width) solid;
+      border-end-start-radius: var(--_thread-spool-line-elbow-radius);
+    }
+
+    /* The elbow's inline-start border overlaps the stem. Clipping it away left a
+       seam or a gap at fractional offsets, and painting over it is invisible with
+       an opaque line: the overlap is the cheaper trade. */
+    /* Only the parts the row claims exist. */
+    [data-thread-draw~="stem"]::before,
+    [data-thread-draw~="elbow"]::after {
+      content: "";
+    }
+
+    .reply[data-thread-draw]::after {
+      block-size: calc(var(--_thread-spool-line-branch-y) + var(--_thread-spool-line-half));
+    }
+
+    .controlRow[data-thread-draw]::after {
+      block-size: calc(50% + var(--_thread-spool-line-half));
+    }
+
+    /* No stem: the drawing ends here, so the corridor stops at the branch. */
+    .reply[data-thread-draw="elbow"] > .lineHit {
+      inset-block-end: auto;
+      block-size: calc(var(--_thread-spool-line-branch-y) + var(--_thread-spool-line-half));
+    }
+
+    .controlRow[data-thread-draw="elbow"] > .lineHit {
+      inset-block-end: auto;
+      block-size: calc(50% + var(--_thread-spool-line-half));
+    }
+
+    /* Each selector names one row type by its exact position in the owning list,
+       so a corridor inside a nested row cannot light an ancestor's drawing. */
+    [data-thread-node] {
+      --_thread-line-own: var(--thread-spool-thread-line);
+    }
+
+    [data-thread-node]:has(> :global(.thread-spool-comment) > [data-thread-line-hit]:hover),
+    [data-thread-node]:has(> .replies > [data-thread-control] > [data-thread-line-hit]:hover),
+    [data-thread-node]:has(
+      > .replies > .repliesBody > [data-thread-control] > [data-thread-line-hit]:hover
+    ),
+    [data-thread-node]:has(
+      > .replies > .repliesBody > ul > [data-thread-node] > [data-thread-line-hit]:hover
+    ) {
+      --_thread-line-own: var(--thread-spool-thread-line-active);
+    }
+
+    /* ---- Pointer corridor -------------------------------------------------
+       The row's gutter column, at least a pointer target wide. */
+    .lineHit {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      inline-size: max(var(--_thread-spool-avatar-size), var(--_thread-spool-line-hit-min));
+      cursor: pointer;
+      z-index: 2;
     }
   }
 }

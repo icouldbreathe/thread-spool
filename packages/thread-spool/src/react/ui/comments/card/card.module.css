@@ -4,6 +4,10 @@
   :where(:global(.thread-spool-root)) {
     .card {
       position: relative;
+      display: grid;
+      /* The thread rows' tracks, restated so a standalone card lays out. */
+      grid-template-columns: var(--_thread-spool-thread-grid);
+      column-gap: var(--_thread-spool-avatar-gap);
       min-inline-size: 0;
       border-radius: var(--_thread-spool-radius);
       transition: background-color var(--_thread-spool-highlight-duration) ease-out;
@@ -13,15 +17,47 @@
       background: var(--_thread-spool-highlight);
     }
 
+    /* Carries the tracks itself, so a header rendered alone still places the
+       avatar beside the identity. */
     .header {
-      display: flex;
-      align-items: flex-start;
-      gap: var(--_thread-spool-avatar-gap);
+      grid-column: 1 / -1;
+      grid-row: 1;
+      display: grid;
+      grid-template-columns: var(--_thread-spool-thread-grid);
+      column-gap: var(--_thread-spool-avatar-gap);
+      align-items: start;
+      min-inline-size: 0;
     }
 
     .identity {
+      grid-column: 2;
       min-inline-size: 0;
-      flex: 1;
+    }
+
+    /* The slot owns the box, not the replacement avatar. */
+    .avatarSlot {
+      grid-column: 1;
+      grid-row: 1;
+      align-self: start;
+      inline-size: var(--_thread-spool-avatar-size);
+      block-size: var(--_thread-spool-avatar-size);
+      min-inline-size: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Avatar bottom to card bottom, whatever the content height. A border, like
+       the row stems it continues into, so the width rounds the same way. */
+    [data-thread-node]:has(> [data-thread-lines]) > .card::before {
+      content: "";
+      position: absolute;
+      inset-block-start: var(--_thread-spool-avatar-size);
+      inset-block-end: 0;
+      inset-inline-start: var(--_thread-spool-line-start);
+      inline-size: 0;
+      border-inline-start: var(--thread-spool-thread-line-width) solid;
+      color: var(--_thread-line-own, var(--thread-spool-thread-line));
+      pointer-events: none;
     }
 
     .authorRow {
@@ -76,11 +112,32 @@
     }
 
     .content {
+      grid-column: 2;
       min-inline-size: 0;
-      margin-inline-start: var(--_thread-spool-content-indent);
+    }
+
+    .tombstone {
+      grid-column: 2;
+      min-inline-size: 0;
+    }
+
+    /* The card's corridor: its own gutter, below the avatar. */
+    .lineHit {
+      position: absolute;
+      inset-block-start: var(--_thread-spool-avatar-size);
+      inset-block-end: 0;
+      inset-inline-start: 0;
+      inline-size: max(var(--_thread-spool-avatar-size), var(--_thread-spool-line-hit-min));
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    [data-thread-node]:not(:has(> [data-thread-lines])) > .card > .lineHit {
+      display: none;
     }
 
     .meta {
+      grid-column: 2;
       display: flex;
       align-items: baseline;
       flex-wrap: wrap;
@@ -104,10 +161,8 @@
     }
 
     .avatar {
-      position: relative;
-      flex: 0 0 var(--_thread-spool-avatar-size);
-      inline-size: var(--_thread-spool-avatar-size);
-      block-size: var(--_thread-spool-avatar-size);
+      inline-size: 100%;
+      block-size: 100%;
       border-radius: 50%;
       background: var(--thread-spool-border);
       color: var(--thread-spool-foreground);

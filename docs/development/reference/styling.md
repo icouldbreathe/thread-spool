@@ -16,6 +16,8 @@ Use the [styling guide](../guides/styling-guide.md) to author internal CSS and
 - [Presentation types](../../../packages/thread-spool/src/react/ui/types.ts), [context](../../../packages/thread-spool/src/react/ui/context/PresentationContext.tsx) and [exports](../../../packages/thread-spool/src/index.ts): customization API.
 - [Discussion assembly](../../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx), [card](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx), [reply list](../../../packages/thread-spool/src/react/ui/comments/thread/Replies.tsx), [main form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/ReplyForm.tsx) and [edit form](../../../packages/thread-spool/src/react/ui/forms/EditForm.tsx): hook and class forwarding.
 - [Default avatar](../../../packages/thread-spool/src/react/ui/comments/card/DefaultAvatar.tsx), [content](../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx), [auth controls](../../../packages/thread-spool/src/react/ui/session/SessionControls.tsx) and [sign-in prompt](../../../packages/thread-spool/src/react/ui/session/DefaultSignInPrompt.tsx): replacement ownership.
+- [Theme](../../../packages/thread-spool/src/react/ui/styles/theme.css), [card CSS](../../../packages/thread-spool/src/react/ui/comments/card/card.module.css) and [thread CSS](../../../packages/thread-spool/src/react/ui/comments/thread/thread.module.css): shared grid tracks, avatar slots and CSS-drawn lines.
+- [Thread-line browser checks](../../../apps/consumer/tests/browser/thread-lines.spec.ts): branch endpoints, last endpoint, corridors, hover, RTL, token overrides and the indentation cap.
 - [Prose CSS](../../../packages/thread-spool/src/react/ui/comments/card/prose.module.css), [root CSS](../../../packages/thread-spool/src/react/ui/discussion/Discussion.module.css), [session CSS](../../../packages/thread-spool/src/react/ui/session/session.module.css), [primitives CSS](../../../packages/thread-spool/src/react/ui/primitives/primitives.module.css), [loading CSS](../../../packages/thread-spool/src/react/ui/comments/comments.module.css), [control motion](../../../packages/thread-spool/src/react/ui/styles/motion.css), [motion utilities](../../../packages/thread-spool/src/react/ui/utils/motion.ts) and [navigation](../../../packages/thread-spool/src/react/ui/navigation/FeedNavigation.tsx): layout/motion.
 - [Styling contract checks](../../../packages/thread-spool/test/styling-contract.test.tsx): class forwarding and replacement-component props in both provider modes.
 - [Browser checks](../../../apps/consumer/tests/browser/discussion.spec.ts): root theme variables, responsive layout and reduced motion using built exports.
@@ -42,7 +44,7 @@ determine cascade precedence.
 
 ## Theme and customization
 
-The six public theme inputs are root-local:
+The public theme inputs are root-local. The palette:
 
 ```css
 --thread-spool-background
@@ -53,15 +55,28 @@ The six public theme inputs are root-local:
 --thread-spool-error
 ```
 
+Thread-line appearance adds four public inputs — colour, hover colour, width
+and bend of the CSS-drawn connections:
+
+```css
+--thread-spool-thread-line
+--thread-spool-thread-line-active
+--thread-spool-thread-line-width
+--thread-spool-thread-line-radius
+```
+
 These are theme inputs, not the entire internal design vocabulary. Private
 `--_thread-spool-*` variables express semantic roles such as secondary text,
-subtle surfaces, focus rings, disabled controls, and thread lines, as well as
+subtle surfaces, focus rings, disabled controls, and thread-line geometry, as well as
 shared spacing, type, radius, and motion values. Derived colors and variables are declared on the root so they resolve
 separately for each instance. Internal variables and selectors are not
 supported host customization APIs.
 
 Stable hooks are `.thread-spool-root`, `.thread-spool-comment`,
-`.thread-spool-form`, `.thread-spool-reply`, and `.thread-spool-prose` hooks.
+`.thread-spool-avatar`, `.thread-spool-form`, `.thread-spool-reply`, and
+`.thread-spool-prose` hooks. `.thread-spool-avatar` is the slot the library owns
+around a replacement avatar: its box is `--thread-spool-avatar-size`, and it is
+where the stem starts.
 Targeted customization types are:
 
 ```ts
@@ -96,14 +111,170 @@ provided class string and preserve relevant callbacks and semantics.
 ## Layout
 
 Each instance derives its private theme variables at the root, so differently
-themed discussions remain independent. The current UI has no package-owned overlays.
+themed discussions remain independent. The CSS thread lines are drawn inside the
+thread, not in a package-owned overlay.
 
 CSS handles static layout, visual states and container-responsive adaptation.
-Inline values carry runtime positioning, measured values and shared behavior
-parameters. Avatar/indentation/thread-line geometry shares private values with
-JavaScript through [layout utilities](../../../packages/thread-spool/src/react/ui/utils/layout.ts).
-Long names and URLs wrap, code blocks scroll locally, and narrow containers do
-not depend on a viewport breakpoint or hiding overflow to conceal defects.
+Static avatar, indentation, row and line geometry lives in the root
+[theme](../../../packages/thread-spool/src/react/ui/styles/theme.css); there are
+no inline geometry variables shared with JavaScript. Long names and URLs wrap,
+code blocks scroll locally, and narrow containers do not depend on a viewport
+breakpoint or hiding overflow to conceal defects.
+
+### Thread grid
+
+Every container in a thread — the item, the card, the header, the replies list,
+its body and its rows — repeats the same two tracks and the same column gap,
+defined once on the root:
+
+```
+[gutter = avatar size]  gap  [content]
+```
+
+The gutter holds the avatar and the line, and is exactly the avatar's width, so
+its centre is the avatar's centre: the stem sits there by construction and a
+branch runs from it to the gutter's edge. The column gap is the avatar gap, so
+content starts one indent in and a branch always ends one gap before it. A row
+spans both tracks, which is what makes its first column the gutter of the list
+that owns it; the card and the replies list the row carries start on the content
+line. The card and its header each repeat the template, so both lay out on their
+own: the card spans the header across its tracks and puts body and footer on the
+content line, and the header puts the avatar in the gutter and the identity on
+the content line. See [thread CSS](../../../packages/thread-spool/src/react/ui/comments/thread/thread.module.css)
+and [card CSS](../../../packages/thread-spool/src/react/ui/comments/card/card.module.css).
+
+Rows are ordinary grid rows with no margins between the card and its list or
+between consecutive endpoints. That adjacency is what lets a stem segment end
+exactly where the next row's elbow begins; there is no seam constant.
+
+### Thread lines
+
+Each row states which parts of the drawing it owns, as `data-thread-draw` on its
+own element — `stem`, `elbow` or `stem elbow` — and the stylesheet draws exactly
+those:
+
+- a straight stem, full row height, which the next row's elbow continues exactly;
+- an elbow box with an inline-start border, a block-end border and an
+  `border-end-start-radius`, spanning from the row top to the branch height and
+  across the rest of the gutter.
+
+The elbow box is inflated by half the line width, so its border centre lands on
+the stem line and the branch height, and the browser's border-radius overlap
+correction yields exactly `min(radius, branch run, branch height)` as the drawn
+bend. A row that draws no stem closes the drawing with the elbow's own border and
+no stub below it.
+
+Both strokes are borders: the stem is the inline-start border of an otherwise
+empty box, the elbow the inline-start and block-end borders of a larger one. That
+matters for fractional widths, because the engine rounds each border side to the
+device grid — a 1.5px stem and a 1.5px branch both draw as 1px, where a filled box
+would have snapped to 2px and left the branch at half its weight.
+
+The stem and the elbow's inline-start edge cover the same column, so a row that
+draws both paints it twice. That is deliberate: clipping the elbow's edge away
+leaves a seam or a gap there whenever the geometry is fractional, with any colour,
+and no clip value fixes both ends — measured values ranged from a gap to a denser
+edge depending on width and sub-pixel phase. An overlap is invisible with the
+opaque line colour the theme ships; with a translucent
+`--thread-spool-thread-line` the shared column reads darker along the elbow's
+straight run. A translucent line is therefore supported but not seamless, and
+deriving an opaque colour with `color-mix()` against `--thread-spool-background` is
+the way to keep translucency out of the renderer.
+
+Shortening the elbow to the curve instead (so the stem owns the straight part) was
+also measured and rejected: it leaves the same sliver where the arc leaves the stem
+tangentially, and moves the elbow's box edge to the corner.
+
+The card's stem and the rows' stems are borders for the same reason, so the spine
+keeps one width where a card meets its control rows.
+
+What remains is antialiasing: the engine snaps vertical edges to whole columns but
+renders a horizontal edge at partial coverage, so the branch carries a little more
+ink than the stem at larger widths (measured: 0.7px on a 9px stroke) and less at
+1px. Where the two meet, one column of the fringe also composes from both shapes.
+Neither is avoidable while the corner is a radius rather than a filled shape.
+
+React decides what a row draws, because the facts are structural and it holds
+them all: whether the row is the last endpoint, whether a load-more row follows
+it, and whether the toggle row is intermediate or the endpoint.
+
+| List state | The toggle row | The last row |
+| --- | --- | --- |
+| Collapsed | elbow (it ends the drawing) | n/a — the body is hidden |
+| Expanded, no load-more row | stem (intermediate) | the last reply draws an elbow only |
+| Expanded, load-more row present | stem (intermediate) | the load-more row draws an elbow only |
+
+The stylesheet therefore states what each part looks like and never infers
+structure with `:has()` or `:last-child` chains. A row spans the owner's tracks,
+draws in the owner's gutter, and hands its decision to [LineRow](../../../packages/thread-spool/src/react/ui/comments/thread/LineRow.tsx); the
+rules live in [thread CSS](../../../packages/thread-spool/src/react/ui/comments/thread/thread.module.css).
+
+### Line interaction
+
+The corridor is the gutter column itself: the strip holding the avatar and the
+line, and nothing else. A row publishes one corridor covering that column from
+its top to its bottom, widened to a 24px pointer minimum when a host's avatar is
+smaller; the column gap is the only thing between the line and the content, and
+neither the gap nor the content is hittable. A row that ends the drawing draws no
+stem, so its corridor stops at the branch instead of running on to the row
+bottom — the same `data-thread-draw` decision drives both, so a corridor and its
+stroke cannot disagree. The card publishes the same corridor over its own gutter,
+from the avatar bottom to the card bottom.
+
+Every corridor of a drawing runs that list's action: toggle when replies are
+loaded, load more when the only row below is a load-more or retry row. The real
+toggle/load-more buttons remain the keyboard controls. Hovering any corridor
+lights every segment of that drawing and no other. The browser checks in
+[thread-lines.spec.ts](../../../apps/consumer/tests/browser/thread-lines.spec.ts)
+pin the corridor against the gutter and the drawing it covers.
+
+### Geometry contract and limits
+
+The lines are CSS and do not measure. They follow the root geometry tokens:
+
+```
+--_thread-spool-avatar-size
+--_thread-spool-avatar-gap
+--_thread-spool-reply-space
+--_thread-spool-thread-gap
+--_thread-spool-collapsed-height
+--thread-spool-thread-line-width
+--thread-spool-thread-line-radius
+```
+
+Override these at the root; the line width and radius are the public inputs
+from [Theme and customization](#theme-and-customization). The avatar size sets
+the gutter and therefore the branch length; the avatar gap sets the column gap
+between the line and the content. The tracks and the drawn elbows resolve from
+the same values. `--_thread-spool-content-indent` remains as the derived
+`avatar size + avatar gap` for non-grid surfaces such as the loading skeleton;
+it no longer drives indentation. Arbitrary host
+padding, margins or indentation applied outside these tokens are out of
+contract: unlike the measured SVG renderer, a CSS line cannot discover a box it
+was not told about. This trade is deliberate: no observers, no measurement
+passes, no stale pass, and lines are present in server markup.
+
+The corridor is the gutter, so it adds no geometry of its own beyond
+`--_thread-spool-line-hit-min`: a gutter narrower than that minimum is widened
+to a pointer target, and the column gap absorbs the difference.
+
+A list past `maxIndentationDepth` renders no line and stops indenting: it loses
+its gutter track, so the cards below it are not pushed further in. The card stem
+has no `content`, and no corridor is rendered. Line
+appearance is the public `--thread-spool-thread-line*` family: colour
+(`--thread-spool-thread-line`), hover colour (`--thread-spool-thread-line-active`,
+the accent), width and bend.
+
+Implementation attributes are internal, not customization hooks:
+`data-thread-node`, `data-thread-lines`, `data-thread-control`,
+`data-thread-draw` and `data-thread-line-hit`. Nothing else is published for
+layout state: whether a list is expanded and which rows are hidden are read from
+the elements that already carry it — the toggle's `aria-expanded` and the reply
+body's `hidden`/`aria-busy`.
+
+The line is drawn with pseudo-elements, so a sanitiser must also strip
+`data-thread-*` from rendered comment HTML: a body that carried a node attribute
+would join the drawing that owns it.
 
 Whole-discussion visibility belongs to the host. Reply toggles and form/status
 transitions remain library-owned; Collapsible supplies visual/accessibility and

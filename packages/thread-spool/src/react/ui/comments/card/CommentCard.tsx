@@ -2,7 +2,7 @@ import { getErrorMessage } from "../../feedback/errorMessages";
 import ErrorMessage from "../../feedback/ErrorMessage";
 import styles from "./card.module.css";
 import proseStyles from "./prose.module.css";
-import { memo, useState } from "react";
+import { memo, useState, type RefObject } from "react";
 import type { Comment } from "@/core/models/comment";
 import type { CommentNode } from "@/core/models/commentTree";
 import { useCommentAffordances } from "../../../client/hooks/useCommentAffordances";
@@ -13,8 +13,6 @@ import { useDiscussion } from "../../../client/context/DiscussionContext";
 import { useDiscussionInteractions } from "../../discussion/DiscussionInteractionContext";
 import { useViewerCommentPolicy } from "../../../client/hooks/useViewerCommentPolicy";
 import { useCommentMutations } from "../../../client/hooks/useCommentMutations";
-
-import { ParentThreadLine } from "../thread/ThreadLines";
 import { usePresentation } from "../../context/PresentationContext";
 import { joinClasses } from "../../utils/classNames";
 import { DefaultCommentContent } from "./DefaultCommentContent";
@@ -24,27 +22,37 @@ import { InlineFormSlot } from "./InlineFormSlot";
 
 interface Props {
   node: CommentNode;
-  onToggleReplies?: () => void;
+  /** Absent when this comment has no drawn list. */
+  lineAction?: RefObject<(() => void) | null>;
   canReply?: boolean;
   isHighlighted?: boolean;
 }
 
-function CommentCard({ node, onToggleReplies, isHighlighted = false, ...props }: Props) {
+function CommentCard({ node, lineAction, isHighlighted = false, ...props }: Props) {
   const { classNames } = usePresentation();
-  const directReplyCount =
-    node.kind === "comment" ? node.view.directReplyCount : node.directReplyCount;
 
   return (
     <div
       className={joinClasses("thread-spool-comment", styles.card, classNames.comment)}
       data-highlighted={isHighlighted}
     >
-      {directReplyCount > 0 && <ParentThreadLine onClick={onToggleReplies} />}
+      {lineAction && (
+        <span
+          className={styles.lineHit}
+          data-thread-line-hit=""
+          aria-hidden="true"
+          onClick={() => lineAction.current?.()}
+        />
+      )}
       {node.kind === "comment" ? (
         <CommentCardContent comment={node.view.comment} {...props} />
       ) : (
-        <div className={styles.content}>
-          <p>Deleted comment</p>
+        <div className={styles.header}>
+          <span
+            className={joinClasses(styles.avatarSlot, "thread-spool-avatar")}
+            aria-hidden="true"
+          />
+          <p className={styles.tombstone}>Deleted comment</p>
         </div>
       )}
     </div>

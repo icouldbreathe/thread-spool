@@ -1,10 +1,15 @@
+import type { RefObject } from "react";
 import ErrorMessage from "../../feedback/ErrorMessage";
 import LoadingIndicator from "../../primitives/LoadingIndicator";
+import type { LineDraw } from "./LineRow";
 import { ReplyControlRow } from "./ReplyControlRow";
 import styles from "./thread.module.css";
 
 export interface ReplyLoadMoreProps {
-  drawLine: boolean;
+  /** A load-more row always closes the drawing, so an elbow. */
+  draw?: LineDraw | null;
+  /** The owning list's action. */
+  lineAction?: RefObject<(() => void) | null>;
   hasMore: boolean;
   loading: boolean;
   errorMessage: string | null;
@@ -13,7 +18,8 @@ export interface ReplyLoadMoreProps {
 }
 
 export function ReplyLoadMore({
-  drawLine,
+  draw = null,
+  lineAction,
   hasMore,
   loading,
   errorMessage,
@@ -22,7 +28,7 @@ export function ReplyLoadMore({
 }: ReplyLoadMoreProps) {
   if (errorMessage) {
     return (
-      <ReplyControlRow drawLine={drawLine}>
+      <ReplyControlRow control="more" draw={draw} lineAction={lineAction}>
         <div>
           <ErrorMessage message={errorMessage} variant="inline" />
           <button type="button" className={styles.loadMore} disabled={loading} onClick={onRetry}>
@@ -36,7 +42,7 @@ export function ReplyLoadMore({
   if (!hasMore) return null;
 
   return (
-    <ReplyControlRow drawLine={drawLine}>
+    <ReplyControlRow control="more" draw={draw} lineAction={lineAction}>
       <button type="button" className={styles.loadMore} disabled={loading} onClick={onLoadMore}>
         {loading ? <LoadingIndicator /> : "Load more replies"}
       </button>

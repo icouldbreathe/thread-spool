@@ -7,7 +7,6 @@ const meta = {
   title: "Components/Comments/ReplyLoadMore",
   component: ReplyLoadMore,
   args: {
-    drawLine: true,
     hasMore: true,
     loading: false,
     errorMessage: null,
@@ -15,7 +14,6 @@ const meta = {
     onRetry: fn(),
   },
   argTypes: {
-    drawLine: { control: "boolean" },
     hasMore: { control: "boolean" },
     loading: { control: "boolean" },
     errorMessage: { control: "text" },

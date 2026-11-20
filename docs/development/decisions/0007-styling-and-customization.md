@@ -2,10 +2,11 @@
 title: Static package styling and scoped customization
 type: decision
 id: ADR-0007
-status: approved
+status: superseded
 date: "2026-10-24"
 supersedes: null
-superseded_by: null
+superseded_by:
+  - ADR-0016
 ---
 
 # Decision 0007: Static package styling and scoped customization

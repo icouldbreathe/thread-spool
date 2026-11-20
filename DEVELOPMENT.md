@@ -75,6 +75,7 @@ focused tests alongside it. App work uses that app's commands instead.
 | Mechanical move/rename | Search old references; check affected imports/types and build configuration |
 | Library behavior | Relevant test files or watch mode, then library types/lint |
 | Component appearance or browser interaction | Relevant source tests/story; run the affected browser case when rendering is material |
+| Thread-line or thread-grid geometry | Relevant source test, then the `thread-lines.spec.ts` browser cases |
 | Workbench fixture | `pnpm --filter @thread-spool/workbench test` |
 | Storybook controls or harness lifecycle | Workbench types/build, then the affected workbench browser test |
 | Public exports, declarations, SSR or delivery | `pnpm check:consumer`; use `pnpm check:package` and archive verification for packaging/dependency changes |
@@ -89,6 +90,7 @@ pnpm exec prettier --check path/to/changed.ts
 pnpm exec eslint path/to/changed.ts
 # Browser checks require a current production build of the affected app.
 pnpm --filter @thread-spool/consumer test:browser --grep "failed reads"
+pnpm --filter @thread-spool/consumer test:browser --grep "every branch meets its anchor"
 ```
 
 Reuse passing results while their inputs remain unchanged. After a failure, fix
