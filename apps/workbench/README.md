@@ -72,30 +72,6 @@ posting is enabled but receive no edit or delete affordances.
 The preview retains **Reset data** to rebuild the fixture while preserving selected
 settings. This is separate from Storybook's reset-controls action.
 
-Stories are grouped by purpose:
-
-- **Discussion / Playground** and **Independent instances** support exploration;
-  **Stress test** is the same playground at the largest fixture the workbench
-  builds, for layout cost and drawing behaviour under load.
-- **Discussion / Direction** renders the same tree in a left-to-right and a
-  right-to-left document. Nothing in the drawing knows about direction: the grid
-  tracks and the strokes use logical properties, so the gutter and the corridor
-  move to the inline end and each elbow turns the other way. Compare the two to
-  see the mirrored stem and branches.
-- **Discussion / States** contains Empty, Loading and Signed out. Loading holds
-  requests until the story is unmounted; it does not depend on a long timer.
-  Crashed uses a host component that throws during render so the discussion's
-  error boundary and its retry action can be inspected.
-- **Discussion / Errors** prepares a failed comment read, reply read, submission,
-  edit or deletion and stops there. Viewer Policy shows multiple cards with one
-  policy-request diagnostic in the browser console and no edit/delete controls
-  or failure banner. Its setup survives Strict Mode cancellation when cards mount
-  after root loading. Inspect the error, preserved draft or preview,
-  then retry manually. Additional examples cover sign-in, rate limits, a missing
-  comment, an explicit custom message and an unknown-error fallback.
-- **Discussion / Recovery** runs Submission retry, Comment loading retry and Reply
-  loading retry through failure and successful recovery.
-
 Errors use the library's built-in wording unless the story explicitly demonstrates
 an adapter-supplied custom message. Each error story fails one matching operation;
 a manual retry can succeed. A one-shot invalid-continuation error automatically
@@ -137,15 +113,10 @@ tests live in this project; library source tests use independent local adapters.
 
 The [React harness](src/discussion/DiscussionHarness.tsx) coordinates runtime and
 provider replacement. [Fixture commands](src/discussion/FixtureCommands.tsx) provide
-the reset action.
-[Story files](src/discussion/stories/) separate Playground, States, Errors and
-Recovery. [Shared configuration](src/discussion/stories/shared.tsx) owns grouped
-Controls, render wiring and Actions observers; [interaction helpers](src/discussion/stories/interactions.ts)
-prepare real UI states for Errors and Recovery. These use
-Storybook's supported CSF 3 format, grouped args, a small `useArgs` bridge and
-named Actions spies. Storybook is pinned to 10.5.0 because the 10.6 declaration
-bundle breaks strict declaration checking (see the related
-[upstream report](https://github.com/storybookjs/storybook/issues/32482)).
+the reset action. Stories use Storybook's supported CSF 3 format, grouped args, a
+small `useArgs` bridge and named Actions spies. Storybook is pinned to 10.5.0
+because the 10.6 declaration bundle breaks strict declaration checking (see the
+related [upstream report](https://github.com/storybookjs/storybook/issues/32482)).
 [Preview configuration](.storybook/preview.ts) imports public CSS;
 [main configuration](.storybook/main.ts) selects the React/Vite framework.
 
