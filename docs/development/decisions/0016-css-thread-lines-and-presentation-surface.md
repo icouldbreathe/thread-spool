@@ -2,11 +2,12 @@
 title: CSS thread lines and the expanded presentation surface
 type: decision
 id: ADR-0016
-status: approved
+status: superseded
 date: "2026-11-20"
 supersedes:
   - ADR-0007
-superseded_by: null
+superseded_by:
+  - ADR-0018
 ---
 
 # Decision 0016: CSS thread lines and the expanded presentation surface
