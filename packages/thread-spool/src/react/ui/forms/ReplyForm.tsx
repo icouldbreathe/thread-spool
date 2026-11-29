@@ -105,6 +105,7 @@ function ReplyForm({ parentId, onCancel, onSuccess }: Props) {
       }}
       className={joinClasses("thread-spool-form", styles.form, classNames.form)}
       aria-label="Reply form"
+      data-dismissible=""
     >
       <div>
         <div>

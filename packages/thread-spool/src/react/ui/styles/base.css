@@ -8,7 +8,7 @@
 :where(.thread-spool-root) {
   min-inline-size: 0;
   color: var(--thread-spool-foreground);
-  background: var(--thread-spool-background);
+  /* The section assumes the page it is placed on; it paints only its surfaces. */
   font:
     400 1rem/1.5 system-ui,
     -apple-system,

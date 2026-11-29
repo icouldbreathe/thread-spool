@@ -8,7 +8,7 @@ type: reference
 This reference describes the complete stylesheet and supported presentation customization.
 Use the [styling guide](../guides/styling-guide.md) to author internal CSS and
 [rendering](rendering.md#ids-and-accessibility) for ID lifecycle.
-[ADR-0007](../decisions/0007-styling-and-customization.md) records the choices.
+[ADR-0018](../decisions/0018-theme-tokens-and-default-colour-schemes.md) records the choices.
 
 ## Key source modules
 
@@ -44,16 +44,109 @@ determine cascade precedence.
 
 ## Theme and customization
 
-The public theme inputs are root-local. The palette:
+The public theme inputs are root-local. Four colours make a palette:
 
 ```css
 --thread-spool-background
 --thread-spool-foreground
---thread-spool-muted
---thread-spool-border
 --thread-spool-accent
 --thread-spool-error
 ```
+
+Everything else is derived from them. Three derived colours can still be set
+directly:
+
+```css
+--thread-spool-muted      /* quiet surfaces: the sort control, code, the session strip */
+--thread-spool-border     /* outlines */
+--thread-spool-secondary  /* grey text */
+```
+
+### Light and dark
+
+The default palette has a light and a dark side. The standard `color-scheme`
+property on the root or an ancestor picks one: `dark` for the dark side,
+`light dark` to follow the reader's system, and light otherwise. A dark page needs
+no other configuration.
+
+| Palette input | Light     | Dark      |
+| ------------- | --------- | --------- |
+| background    | `#ffffff` | `#222222` |
+| foreground    | `#0b0d10` | `#ebebeb` |
+| accent        | `#0969da` | `#58a6ff` |
+| error         | `#d93036` | `#ff8f8a` |
+
+The section does not paint the page, so the host page shows behind it. A host that
+declares a dark scheme but paints its page light gets the dark palette on it.
+
+A host's own dark palette sets `color-scheme: dark` too. That gives it dark
+scrollbars and controls, and picks the library's dark derivations: slightly
+stronger muted surfaces and borders, a faint tint on forms, slightly lighter form
+lines, and a slightly stronger form shadow, since a dark page gives a shadow
+little to show against. A palette value the host sets applies under both schemes, so set
+background and foreground together, and use `light-dark()` for a value that
+should differ between them. [Example palettes](../../user/palettes.md) are ready
+to copy.
+
+```css
+.my-dark-theme {
+  --thread-spool-background: #0b1220;
+  --thread-spool-foreground: #e2e8f0;
+  --thread-spool-accent: #4493f8;
+  --thread-spool-error: #fda4af;
+  color-scheme: dark;
+}
+```
+
+One number tunes how strongly the derived quiet colours stand apart from the
+background: muted surfaces, borders, form lines, thread lines and quote bars.
+
+```css
+.thread-spool-root {
+  --thread-spool-contrast: 1.25; /* default 1; 0.75 is softer */
+}
+```
+
+Above 1, grey text also strengthens towards the main text, reaching 85% of it at 2. Below 1 text keeps its default, so a softer setting never costs readability.
+Accent and error colours are not scaled, and a muted, border or grey text colour
+set directly is used as given. Values are clamped between 0 and 4. A palette whose main text is
+itself soft against its background may need a higher setting, or its own grey text
+colour, to keep grey text readable.
+
+A reader whose system asks for more contrast (`prefers-contrast: more`) gets at
+least 2, whatever the host set, so stronger grey text too, and outlines drawn at
+45% of the foreground, which reaches about 3:1 against the background for most
+palettes. A palette whose foreground is itself weak reaches less. Muted surfaces
+stay at the host's setting, so the text on them loses no contrast. A border or
+grey text colour the host sets directly is still used as given.
+
+The default palette, light and dark, reaches at least 4.5:1 for text, grey text,
+accent and error text on the page, form and muted surfaces, and for button labels;
+placeholder and disabled text are exempt. Form edges are soft by design and reach
+3:1 under more contrast. Contrast in a host's own palette is the host's to check.
+
+The calculated colours are plain mixes of the foreground into the background.
+They are serviceable for a palette of any hue rather than tuned to each one: a
+very dark page gets fainter surfaces, and a tinted page greyer lines. Override
+whichever looks wrong. On a light page forms are painted a shade lighter than the
+background, which a pure white page cannot show; browsers without relative colour
+syntax keep light forms on the page colour.
+
+Browsers without `light-dark()` show the light default and keep the light
+derivations under any scheme.
+Hosts wanting other colours for individual parts override them in their own CSS.
+
+`--thread-spool-border` colours outlines only: form edges, the dividers inside
+forms, secondary buttons and the selected sort order. The default design is an
+outlined one, and is tuned and tested as such. Setting the border to `transparent`
+removes the outlines, but the forms keep the structure those outlines hold
+together: a session strip, dividers and a button bar. A borderless or filled look
+is a different design, and belongs to the host's own stylesheet; the internal parts
+it would restyle are not supported customization hooks.
+
+Thread lines, quote bars, horizontal rules, the loading skeleton and link
+underlines carry meaning, so they do not follow it. They mix a little of the
+foreground into the background.
 
 Thread-line appearance adds four public inputs — colour, hover colour, width
 and bend of the CSS-drawn connections:
@@ -65,9 +158,21 @@ and bend of the CSS-drawn connections:
 --thread-spool-thread-line-radius
 ```
 
+Two inputs set shape and size:
+
+```css
+--thread-spool-avatar-radius
+--thread-spool-content-width
+```
+
+`--thread-spool-content-width` (default `66ch`) is the widest that comment text and
+the reply and edit forms grow; narrower columns are still filled. A
+`ch` value counts characters at the comment text's size, which those forms share.
+The composer and navigation always span the discussion. Use `none` to remove the
+limit.
+
 These are theme inputs, not the entire internal design vocabulary. Private
-`--_thread-spool-*` variables express semantic roles such as secondary text,
-subtle surfaces, focus rings, disabled controls, and thread-line geometry, as well as
+`--_thread-spool-*` variables express semantic roles such as subtle surfaces, focus rings, disabled controls, and thread-line geometry, as well as
 shared spacing, type, radius, and motion values. Derived colors and variables are declared on the root so they resolve
 separately for each instance. Internal variables and selectors are not
 supported host customization APIs.
@@ -198,11 +303,11 @@ React decides what a row draws, because the facts are structural and it holds
 them all: whether the row is the last endpoint, whether a load-more row follows
 it, and whether the toggle row is intermediate or the endpoint.
 
-| List state | The toggle row | The last row |
-| --- | --- | --- |
-| Collapsed | elbow (it ends the drawing) | n/a — the body is hidden |
-| Expanded, no load-more row | stem (intermediate) | the last reply draws an elbow only |
-| Expanded, load-more row present | stem (intermediate) | the load-more row draws an elbow only |
+| List state                      | The toggle row              | The last row                          |
+| ------------------------------- | --------------------------- | ------------------------------------- |
+| Collapsed                       | elbow (it ends the drawing) | n/a — the body is hidden              |
+| Expanded, no load-more row      | stem (intermediate)         | the last reply draws an elbow only    |
+| Expanded, load-more row present | stem (intermediate)         | the load-more row draws an elbow only |
 
 The stylesheet therefore states what each part looks like and never infers
 structure with `:has()` or `:last-child` chains. A row spans the owner's tracks,

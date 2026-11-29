@@ -4,6 +4,7 @@
   :where(:global(.thread-spool-root)) {
     .prose {
       min-inline-size: 0;
+      max-inline-size: var(--thread-spool-content-width);
       padding-block: var(--_thread-spool-space-sm);
       line-height: 1.6;
       overflow-wrap: anywhere;
@@ -41,16 +42,16 @@
 
     .prose blockquote {
       margin-inline: 0;
-      border-inline-start: 2px solid var(--thread-spool-border);
+      border-inline-start: 2px solid var(--_thread-spool-structure);
       padding-inline: var(--_thread-spool-space-md);
-      color: var(--_thread-spool-secondary);
+      color: var(--thread-spool-secondary);
     }
 
     .prose code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: var(--_thread-spool-type-code);
       padding: 0.125rem 0.25rem;
-      background: var(--_thread-spool-subtle-surface);
+      background: var(--thread-spool-muted);
       border-radius: var(--_thread-spool-radius-sm);
     }
 
@@ -58,7 +59,7 @@
       max-inline-size: 100%;
       overflow-x: auto;
       padding: var(--_thread-spool-space-md);
-      background: var(--_thread-spool-subtle-surface);
+      background: var(--thread-spool-muted);
       border-radius: var(--_thread-spool-radius);
     }
 

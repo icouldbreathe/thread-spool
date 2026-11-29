@@ -90,7 +90,7 @@
       align-items: center;
       gap: var(--_thread-spool-space-xs);
       font-size: var(--_thread-spool-type-meta);
-      color: var(--_thread-spool-secondary);
+      color: var(--thread-spool-secondary);
     }
 
     .authorBadge {
@@ -102,7 +102,7 @@
     }
 
     .handle {
-      color: var(--_thread-spool-secondary);
+      color: var(--thread-spool-secondary);
       font-size: var(--_thread-spool-type-secondary);
       overflow-wrap: anywhere;
     }
@@ -142,7 +142,7 @@
       align-items: baseline;
       flex-wrap: wrap;
       gap: var(--_thread-spool-space-xs);
-      color: var(--_thread-spool-secondary);
+      color: var(--thread-spool-secondary);
       font-size: var(--_thread-spool-type-meta);
     }
 
@@ -163,16 +163,16 @@
     .avatar {
       inline-size: 100%;
       block-size: 100%;
-      border-radius: 50%;
-      background: var(--thread-spool-border);
-      color: var(--thread-spool-foreground);
+      border-radius: var(--thread-spool-avatar-radius);
+      background: var(--thread-spool-muted);
+      color: var(--thread-spool-secondary);
       object-fit: cover;
       overflow: hidden;
     }
 
     .avatarFallback {
       padding: var(--_thread-spool-space-xs);
-      color: var(--_thread-spool-secondary);
+      color: var(--thread-spool-secondary);
     }
   }
 }

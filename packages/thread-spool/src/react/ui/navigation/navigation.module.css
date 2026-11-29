@@ -19,7 +19,7 @@
     }
 
     .sort button {
-      color: var(--_thread-spool-secondary);
+      color: var(--thread-spool-secondary);
       min-block-size: 2rem;
       text-decoration-style: dashed;
       text-underline-offset: 0.25rem;

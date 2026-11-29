@@ -33,7 +33,7 @@
       min-block-size: 2rem;
       padding: var(--_thread-spool-space-sm) var(--_thread-spool-space-md);
       border-radius: var(--_thread-spool-radius);
-      background: var(--_thread-spool-subtle-surface);
+      background: var(--thread-spool-muted);
       border: 0;
     }
 

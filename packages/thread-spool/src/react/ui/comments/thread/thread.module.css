@@ -120,7 +120,7 @@
     .toggle,
     .loadMore {
       justify-self: start;
-      color: var(--_thread-spool-secondary);
+      color: var(--thread-spool-secondary);
       font-size: var(--_thread-spool-type-secondary);
     }
 

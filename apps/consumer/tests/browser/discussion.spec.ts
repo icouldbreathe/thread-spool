@@ -174,14 +174,10 @@ test("public package supports replies, themes, narrow prose and mutation recover
   await expect(night.getByText("Readable", { exact: false }).first()).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("themes.png"), fullPage: true });
 
-  const background = (fixture: typeof day) =>
-    fixture
-      .locator(".thread-spool-root")
-      .evaluate((element) =>
-        getComputedStyle(element).getPropertyValue("--thread-spool-background").trim(),
-      );
-  expect(await background(day)).toMatch(/^#(?:fff|ffffff)$/);
-  expect(await background(night)).toBe("#0b1220");
+  const textColour = (fixture: typeof day) =>
+    fixture.locator(".thread-spool-root").evaluate((element) => getComputedStyle(element).color);
+  expect(await textColour(day)).toBe("rgb(11, 13, 16)");
+  expect(await textColour(night)).toBe("rgb(226, 232, 240)");
 
   for (const fixture of [day, night]) {
     expect(

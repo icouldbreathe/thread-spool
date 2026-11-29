@@ -9,7 +9,7 @@
 
     .refreshStatus {
       font-size: var(--_thread-spool-type-secondary);
-      color: var(--_thread-spool-secondary);
+      color: var(--thread-spool-secondary);
     }
 
     .loading {
@@ -19,7 +19,7 @@
     .empty {
       margin-block: var(--_thread-spool-space-section);
       text-align: center;
-      color: var(--_thread-spool-secondary);
+      color: var(--thread-spool-secondary);
     }
 
     .text {
@@ -28,10 +28,10 @@
       justify-content: center;
       min-block-size: 6rem;
       margin-block: var(--_thread-spool-space-lg);
-      background: var(--_thread-spool-subtle-surface);
+      background: var(--thread-spool-muted);
       border: 1px dashed var(--thread-spool-border);
       border-radius: var(--_thread-spool-radius);
-      color: var(--_thread-spool-secondary);
+      color: var(--thread-spool-secondary);
     }
 
     .skeleton {
@@ -45,7 +45,7 @@
     }
 
     .shape {
-      background: var(--thread-spool-border);
+      background: var(--_thread-spool-structure);
       border-radius: var(--_thread-spool-radius);
       max-inline-size: 100%;
       animation: pulse 1.5s ease-in-out infinite;
@@ -55,7 +55,7 @@
       flex-shrink: 0;
       inline-size: var(--_thread-spool-avatar-size);
       block-size: var(--_thread-spool-avatar-size);
-      border-radius: 50%;
+      border-radius: var(--thread-spool-avatar-radius);
     }
 
     .name {

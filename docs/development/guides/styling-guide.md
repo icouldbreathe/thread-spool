@@ -7,7 +7,7 @@ type: guide
 
 Use this guide when changing internal component CSS or verifying it in the gallery.
 The [styling reference](../reference/styling.md) defines supported customization;
-[ADR-0007](../decisions/0007-styling-and-customization.md) explains the decisions.
+[ADR-0018](../decisions/0018-theme-tokens-and-default-colour-schemes.md) explains the decisions.
 
 Follow the [presentation area map](../ARCHITECTURE.md#presentation-dependencies).
 The discussion assembly owns `src/react/ui/discussion/Discussion.module.css` beside `Discussion.tsx`.

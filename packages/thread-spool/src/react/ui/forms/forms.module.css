@@ -13,6 +13,13 @@
       border-radius: var(--_thread-spool-radius);
     }
 
+    /* Reply and edit forms end where the comment text does. The width may be
+       counted in characters, so it is read at the text's own size. */
+    .form[data-dismissible] {
+      max-inline-size: var(--thread-spool-content-width);
+      font-size: var(--_thread-spool-type-prose);
+    }
+
     .field {
       display: block;
       inline-size: 100%;
@@ -41,7 +48,7 @@
       display: block;
       text-align: end;
       padding-inline: var(--_thread-spool-space-md);
-      color: var(--_thread-spool-secondary);
+      color: var(--thread-spool-secondary);
       font-size: var(--_thread-spool-type-meta);
     }
 
@@ -62,7 +69,7 @@
       padding: var(--_thread-spool-space-sm) var(--_thread-spool-space-md);
       border: 1px dashed var(--thread-spool-border);
       border-radius: var(--_thread-spool-radius);
-      background: var(--_thread-spool-subtle-surface);
+      background: var(--thread-spool-muted);
     }
 
     .actions button:hover:not(:disabled) {
@@ -72,7 +79,7 @@
     .label {
       display: block;
       padding: var(--_thread-spool-space-sm) var(--_thread-spool-space-md);
-      color: var(--_thread-spool-secondary);
+      color: var(--thread-spool-secondary);
       font-size: var(--_thread-spool-type-secondary);
     }
   }

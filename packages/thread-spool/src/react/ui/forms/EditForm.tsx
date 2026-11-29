@@ -94,6 +94,7 @@ function EditForm({ comment, onClose }: Props) {
         onClose();
       }}
       aria-label="Edit form"
+      data-dismissible=""
     >
       <BodyField
         id={`${id}-text`}

@@ -150,7 +150,7 @@ Shared styles hold
 layers, theme, baseline and control transitions. See the
 [styling guide](guides/styling-guide.md) for authoring and the
 [styling reference](reference/styling.md) for supported customization under
-[ADR-0007](decisions/0007-styling-and-customization.md).
+[ADR-0018](decisions/0018-theme-tokens-and-default-colour-schemes.md).
 
 ## Host boundary
 
