@@ -591,7 +591,7 @@ describe.each(["root", "reply", "edit", "delete"])("original mutation ownership:
   );
 });
 
-it("completes a persisted write before its original background refresh finishes", async () => {
+it("completes a persisted write once its original refresh has landed", async () => {
   const refresh = deferred<RootCommentPage>();
   const adapter = createFakeAdapter({
     create: vi.fn().mockResolvedValue(rootComment),
@@ -637,8 +637,10 @@ it("completes a persisted write before its original background refresh finishes"
       );
     });
     await waitFor(() => expect(adapter.getRootComments).toHaveBeenCalledOnce());
-    await waitFor(() => expect(result.current.loading).toBe(false));
-    expect(onSuccess).toHaveBeenCalledOnce();
+    // Persisted, but the discussion does not show it yet: the submission stays
+    // pending so the form never completes into a silent gap.
+    expect(result.current.loading).toBe(true);
+    expect(onSuccess).not.toHaveBeenCalled();
     await act(async () => {
       refresh.resolve(rootResult([rootComment], 1));
     });
@@ -646,6 +648,70 @@ it("completes a persisted write before its original background refresh finishes"
     expect(onSuccess).toHaveBeenCalledOnce();
   } finally {
     refresh.resolve(rootResult([], 1));
+    unmount();
+    queryClient.clear();
+  }
+});
+
+it("completes a persisted write even when its refresh fails", async () => {
+  const refresh = deferred<RootCommentPage>();
+  const adapter = createFakeAdapter({
+    create: vi.fn().mockResolvedValue(rootComment),
+    getRootComments: vi.fn().mockReturnValue(refresh.promise),
+  });
+  const { queryClient, Wrapper } = createWrapper(adapter, "A");
+  const key = threadSpoolKeys.rootPage({
+    discussionId: "A",
+    sortBy: "newest",
+    page: 1,
+    limit: 10,
+    previewLimit: 3,
+  });
+  queryClient.setQueryData(key, rootResult([]));
+  const onSuccess = vi.fn();
+  const onError = vi.fn();
+  const { result, unmount } = renderHook(
+    () => {
+      useQuery({
+        queryKey: key,
+        queryFn: () =>
+          adapter.getRootComments({
+            discussionId: "A",
+            sortBy: "newest",
+            page: 1,
+            limit: 10,
+            previewLimit: 3,
+          }),
+        staleTime: Infinity,
+      });
+      return useSubmitComment();
+    },
+    { wrapper: Wrapper },
+  );
+  try {
+    act(() => {
+      result.current.submitComment(
+        {
+          parentId: null,
+          author: { type: "guest", displayName: "Guest" },
+          body: { source: { value: "draft", mimeType: "text/plain" } },
+        },
+        { onSuccess, onError },
+      );
+    });
+    await waitFor(() => expect(adapter.getRootComments).toHaveBeenCalledOnce());
+    // Persisted, but the discussion does not show it yet: the submission stays
+    // pending so the form never completes into a silent gap.
+    expect(result.current.loading).toBe(true);
+    expect(onSuccess).not.toHaveBeenCalled();
+    await act(async () => {
+      refresh.reject(new Error("Read failed"));
+    });
+    // A read failure does not turn a persisted write into a failed submission.
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(onSuccess).toHaveBeenCalledOnce();
+    expect(onError).not.toHaveBeenCalled();
+  } finally {
     unmount();
     queryClient.clear();
   }

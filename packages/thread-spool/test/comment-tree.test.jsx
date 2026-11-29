@@ -247,7 +247,7 @@ it("keeps roots at depth zero without reply controls and reports structural mism
   expect(warn).toHaveBeenCalled();
 });
 
-it("confirms persisted submission while the original discussion refresh is still pending", async () => {
+it("keeps a persisted submission pending until the discussion refresh lands", async () => {
   const { adapter, container } = setup();
   await waitFor(() => expect(roots(container)).toHaveLength(4));
   const get = adapter.getRootComments;
@@ -261,13 +261,17 @@ it("confirms persisted submission while the original discussion refresh is still
     target: { value: "A persisted root" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Post" }));
-  await waitFor(() =>
-    expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue(""),
-  );
-  expect(release).toBeTypeOf("function");
+  // Persisted, but not yet in the discussion: the composer keeps the draft and
+  // its button keeps the pending write until the refresh shows the comment.
+  await waitFor(() => expect(release).toBeTypeOf("function"));
+  expect(screen.getByRole("button", { name: "Posting" })).toBeDisabled();
+  expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue("A persisted root");
   await act(async () => {
     await release();
   });
+  await waitFor(() =>
+    expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue(""),
+  );
 });
 
 it("provides a local retry after a failed expansion while preserving the preview", async () => {
