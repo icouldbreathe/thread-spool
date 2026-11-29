@@ -1,19 +1,16 @@
-import styles from "./forms.module.css";
-import { BodyField } from "./BodyField";
-import { GuestNameField } from "./GuestNameField";
-import { useId, type FormEventHandler, type ReactNode } from "react";
-import { StatusMessage } from "../feedback/StatusMessage";
+import { CommentFormLayout } from "./CommentFormLayout";
+import type { FormEventHandler, ReactNode } from "react";
 import LoadingIndicator from "../primitives/LoadingIndicator";
-import { joinClasses } from "../utils/classNames";
 
 export interface ComposerFormProps {
   input: string;
   displayName: string;
   showGuestName: boolean;
+  /** Guests cannot post here, so the name field asks for a sign-in instead. */
+  signInRequired?: boolean;
   header?: ReactNode;
   loading: boolean;
   errorMsg: string | null;
-  successMsg: string | null;
   maxCommentLength: number;
   maxDisplayNameLength: number;
   onInputChange: (value: string) => void;
@@ -22,14 +19,20 @@ export interface ComposerFormProps {
   className?: string;
 }
 
+/**
+ * The main composer's form. It has nothing to dismiss, so it rests as a single
+ * quiet line until it is used: focusing it, or leaving text in it, reveals the
+ * guest name field and the bar. The stylesheet decides that from focus and the
+ * placeholder state, so there is no second source of truth in React.
+ */
 export function ComposerForm({
   input,
   displayName,
   showGuestName,
+  signInRequired = false,
   header,
   loading,
   errorMsg,
-  successMsg,
   maxCommentLength,
   maxDisplayNameLength,
   onInputChange,
@@ -37,53 +40,46 @@ export function ComposerForm({
   onSubmit,
   className,
 }: ComposerFormProps) {
-  const id = useId();
-  const busy = loading || successMsg !== null;
-  const showNameCount = displayName.length > maxDisplayNameLength * 0.7;
-  const isDisabled =
-    loading || !input.trim() || input.length > maxCommentLength || successMsg !== null;
+  const isDisabled = loading || !input.trim() || input.length > maxCommentLength;
   return (
-    <form
-      className={joinClasses("thread-spool-form", styles.form, className)}
-      id={`${id}-form`}
+    <CommentFormLayout
+      label="Comment form"
+      className={className}
+      header={header}
+      bodyLabel="Comment text"
+      bodyPlaceholder="Write a comment…"
+      body={input}
+      onBodyChange={onInputChange}
+      maxCommentLength={maxCommentLength}
+      guestName={
+        showGuestName
+          ? {
+              value: displayName,
+              onValueChange: onDisplayNameChange,
+              maxLength: maxDisplayNameLength,
+              placeholder: signInRequired ? "Sign in to post" : undefined,
+              disabled: signInRequired,
+            }
+          : undefined
+      }
+      loading={loading}
+      errorMsg={errorMsg}
       onSubmit={onSubmit}
-      aria-label="Comment form"
-    >
-      {header}
-      {showGuestName && (
-        <GuestNameField
-          id={`${id}-name`}
-          describedBy={`${id}-status`}
-          value={displayName}
-          onValueChange={onDisplayNameChange}
-          disabled={busy}
-          maxLength={maxDisplayNameLength}
-          showCount={showNameCount}
-        />
-      )}
-      <BodyField
-        id={`${id}-text`}
-        label="Comment text"
-        placeholder="Add a comment..."
-        value={input}
-        onValueChange={onInputChange}
-        disabled={busy}
-        maxLength={maxCommentLength}
-        describedBy={`${id}-status`}
-        showCount
-      />
-      <StatusMessage
-        id={`${id}-status`}
-        loading={loading}
-        errorMsg={errorMsg}
-        successMsg={successMsg}
-        loadingText="Posting.."
-      />
-      <div className={styles.actions}>
-        <button type="submit" disabled={isDisabled} aria-disabled={isDisabled}>
-          {loading ? <LoadingIndicator /> : "Post"}
+      actions={
+        <button
+          type="submit"
+          disabled={isDisabled}
+          aria-disabled={isDisabled}
+          data-busy={loading || undefined}
+        >
+          {loading && (
+            <span aria-hidden="true">
+              <LoadingIndicator />
+            </span>
+          )}
+          {loading ? "Posting" : "Post"}
         </button>
-      </div>
-    </form>
+      }
+    />
   );
 }

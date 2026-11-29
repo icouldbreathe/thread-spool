@@ -1,0 +1,163 @@
+import styles from "./forms.module.css";
+import { validateDisplayName } from "@/core/validation";
+import { BodyField } from "./BodyField";
+import { GuestNameField } from "./GuestNameField";
+import {
+  useEffect,
+  useId,
+  useRef,
+  type FormEventHandler,
+  type HTMLInputAutoCompleteAttribute,
+  type ReactNode,
+} from "react";
+import { StatusMessage } from "../feedback/StatusMessage";
+import { joinClasses } from "../utils/classNames";
+
+/** A count appears only once the text nears its limit. */
+function nearsLimit(length: number, maxLength: number) {
+  return length > maxLength * 0.7;
+}
+
+export interface GuestNameOptions {
+  value: string;
+  onValueChange: (value: string) => void;
+  maxLength: number;
+  placeholder?: string;
+  disabled?: boolean;
+  autoComplete?: HTMLInputAutoCompleteAttribute;
+}
+
+export interface CommentFormLayoutProps {
+  /** The form's accessible name. */
+  label: string;
+  bodyLabel: string;
+  bodyLabelVisible?: boolean;
+  bodyPlaceholder?: string;
+  body: string;
+  onBodyChange: (value: string) => void;
+  maxCommentLength: number;
+  /** Present when the reader has to name themselves. */
+  guestName?: GuestNameOptions;
+  header?: ReactNode;
+  /** The commit button. */
+  actions: ReactNode;
+  loading: boolean;
+  errorMsg: string | null;
+  onSubmit: FormEventHandler<HTMLFormElement>;
+  /**
+   * Present when the form can be dismissed. It renders Cancel and keeps the form
+   * open: only a form with nothing to dismiss rests as one line.
+   */
+  onCancel?: () => void;
+  /** Focus the writing line on mount, with the caret after any existing text. */
+  autoFocus?: boolean;
+  className?: string;
+}
+
+/**
+ * The one arrangement every comment form shares: an optional header and guest
+ * name, the writing line, and a bar with the outcome at its inline start and the
+ * count (once the text nears its limit), Cancel and commit button at its inline
+ * end. It owns no draft or write; the form using it decides what is submitted
+ * and when the commit is available. Text past maxCommentLength is kept and
+ * marked rather than cut, so each form must keep its commit unavailable then.
+ */
+export function CommentFormLayout({
+  label,
+  bodyLabel,
+  bodyLabelVisible,
+  bodyPlaceholder,
+  body,
+  onBodyChange,
+  maxCommentLength,
+  guestName,
+  header,
+  actions,
+  loading,
+  errorMsg,
+  onSubmit,
+  onCancel,
+  autoFocus = false,
+  className,
+}: CommentFormLayoutProps) {
+  const id = useId();
+  const statusId = `${id}-status`;
+  const countId = `${id}-count`;
+  const overLimit = body.length > maxCommentLength;
+  const showCount = nearsLimit(body.length, maxCommentLength);
+  // The name's error applies when it is the one this name earns.
+  const nameInvalid =
+    guestName !== undefined &&
+    errorMsg === validateDisplayName(guestName.value, guestName.maxLength);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const focusOnMount = useRef(autoFocus);
+
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (!focusOnMount.current || !textarea) return;
+    textarea.focus();
+    textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+  }, []);
+
+  return (
+    <form
+      className={joinClasses("thread-spool-form", styles.form, className)}
+      onSubmit={onSubmit}
+      onKeyDown={(event) => {
+        // Escape leaves a dismissible form, and a submit in flight keeps it open.
+        if (event.key !== "Escape" || loading || !onCancel) return;
+        event.stopPropagation();
+        onCancel();
+      }}
+      aria-label={label}
+      aria-busy={loading || undefined}
+      data-dismissible={onCancel ? "" : undefined}
+    >
+      {header}
+      {guestName && (
+        <GuestNameField
+          id={`${id}-name`}
+          describedBy={statusId}
+          value={guestName.value}
+          onValueChange={guestName.onValueChange}
+          placeholder={guestName.placeholder}
+          disabled={guestName.disabled || loading}
+          maxLength={guestName.maxLength}
+          autoComplete={guestName.autoComplete}
+          showCount={nearsLimit(guestName.value.length, guestName.maxLength)}
+          invalid={nameInvalid}
+        />
+      )}
+      <BodyField
+        id={`${id}-text`}
+        ref={textareaRef}
+        label={bodyLabel}
+        labelVisible={bodyLabelVisible}
+        placeholder={bodyPlaceholder}
+        value={body}
+        onValueChange={onBodyChange}
+        disabled={loading}
+        invalid={overLimit}
+        describedBy={showCount ? `${statusId} ${countId}` : statusId}
+      />
+      <div className={styles.barRow}>
+        <div className={styles.bar}>
+          <StatusMessage id={statusId} errorMsg={errorMsg} />
+          <div className={styles.submit}>
+            {showCount && (
+              <span id={countId} className={styles.count} data-limit={overLimit}>
+                {body.length}/{maxCommentLength}
+              </span>
+            )}
+            {onCancel && (
+              <button type="button" className={styles.cancel} onClick={onCancel} disabled={loading}>
+                Cancel
+              </button>
+            )}
+            {actions}
+          </div>
+        </div>
+      </div>
+    </form>
+  );
+}

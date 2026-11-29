@@ -85,14 +85,11 @@ it("preserves unfinished form input when the host signs in and out", () => {
   expect(screen.getByRole("textbox", { name: "Comment text" })).toBe(input);
   expect(input).toHaveValue("Keep this draft across auth changes");
   expect(screen.queryByRole("textbox", { name: "Name" })).toBeNull();
-  expect(screen.getByRole("form", { name: "Comment form" })).toContainElement(
-    screen.getByRole("button", { name: "Sign out" }),
-  );
+  // The session row sits above the writing line, outside the form itself.
+  expect(screen.getByRole("button", { name: "Sign out" })).toBeVisible();
   rerender(view(false));
   expect(screen.getByRole("textbox", { name: "Comment text" })).toBe(input);
   expect(input).toHaveValue("Keep this draft across auth changes");
   expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Guest name");
-  expect(screen.getByRole("form", { name: "Comment form" })).not.toContainElement(
-    screen.getByRole("button", { name: "Sign in" }),
-  );
+  expect(screen.getByRole("button", { name: "Sign in" })).toBeVisible();
 });

@@ -73,6 +73,8 @@ test("discussion states expose empty, persistent loading and signed-out views", 
   await page.getByRole("button", { name: "Reset data", exact: true }).click();
   await expect(page.locator('[role="status"][data-loading="true"]')).toBeVisible();
   await page.goto("/iframe.html?id=discussion-states--signed-out&viewMode=story");
+  // The resting composer shows the guest name once the writing line has focus.
+  await page.getByRole("textbox", { name: "Comment text", exact: true }).focus();
   await expect(page.getByRole("textbox", { name: "Name", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Edit", exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Delete", exact: true })).toHaveCount(0);

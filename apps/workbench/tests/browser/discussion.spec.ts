@@ -23,6 +23,8 @@ test("harness preserves live work and resets only the chosen instance", async ({
   await day.getByRole("button", { name: "Reset data", exact: true }).click();
   await expect(input).toHaveValue("");
   await expect(day.getByText("Persisted in this runtime", { exact: true })).toHaveCount(0);
+  // The resting composer shows the guest name once the writing line has focus.
+  await input.focus();
   await expect(day.getByRole("textbox", { name: "Name", exact: true })).toBeVisible();
   await expect(control(page, "Preset").getByRole("combobox")).toHaveValue("dark");
   await expect(control(page, "Request delay (ms)").getByRole("spinbutton")).toHaveValue("100");

@@ -3,17 +3,15 @@
 @layer thread-spool.components {
   :where(:global(.thread-spool-root)) {
     /* The signed-in viewer in the composer's session strip, above the writing
-       line: one quiet line on a muted surface. */
+       line: one quiet line. */
     .viewer {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
+      inline-size: 100%;
       gap: var(--_thread-spool-space-sm);
       min-inline-size: 0;
-      padding: 0.4375rem 0.75rem;
-      border-block-end: 1px solid var(--_thread-spool-inner-border);
-      background: var(--thread-spool-muted);
       color: var(--thread-spool-secondary);
       font-size: var(--_thread-spool-type-meta);
     }

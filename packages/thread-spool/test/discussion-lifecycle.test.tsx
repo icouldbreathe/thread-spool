@@ -74,7 +74,7 @@ describe.each(modes)("discussion lifecycle in %s mode", (mode) => {
     const { view } = setup(mode);
     const { rerender } = render(view("A"));
     fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
-    fireEvent.change(await screen.findByRole("textbox", { name: "Edit your comment:" }), {
+    fireEvent.change(await screen.findByRole("textbox", { name: "Edit your comment" }), {
       target: { value: "Unsubmitted edit" },
     });
     rerender(view("B"));
@@ -82,7 +82,7 @@ describe.each(modes)("discussion lifecycle in %s mode", (mode) => {
     expect(screen.queryByRole("form", { name: "Edit form" })).toBeNull();
     rerender(view("A"));
     fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
-    expect(await screen.findByRole("textbox", { name: "Edit your comment:" })).toHaveValue(
+    expect(await screen.findByRole("textbox", { name: "Edit your comment" })).toHaveValue(
       "A newest 1",
     );
   }, 15000);

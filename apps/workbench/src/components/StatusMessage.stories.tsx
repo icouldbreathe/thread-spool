@@ -5,18 +5,10 @@ import { withThreadSpoolRoot } from "./withThreadSpoolRoot";
 const meta = {
   title: "Components/Feedback/StatusMessage",
   component: StatusMessage,
-  args: {
-    loading: false,
-    errorMsg: null,
-    successMsg: null,
-    loadingText: "Posting..",
-  },
+  args: { errorMsg: null },
   argTypes: {
     id: { control: false },
-    loading: { control: "boolean" },
     errorMsg: { control: "text" },
-    successMsg: { control: "text" },
-    loadingText: { control: "text" },
   },
   parameters: { layout: "centered" },
   decorators: [withThreadSpoolRoot],
@@ -25,16 +17,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-// No idle story: the component intentionally renders nothing without a status.
-
-export const Loading: Story = {
-  args: { loading: true },
-};
+// No idle or pending story: the component only renders a failure. Pending and
+// completed writes are carried by the form's commit button.
 
 export const Error: Story = {
-  args: { errorMsg: "Something went wrong while posting. Check the discussion and try again." },
-};
-
-export const Success: Story = {
-  args: { successMsg: "Posted!" },
+  args: {
+    errorMsg: "Something went wrong while posting. Check the discussion before trying again.",
+  },
 };

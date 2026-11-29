@@ -37,7 +37,6 @@ const meta = {
     showGuestName: true,
     loading: false,
     errorMsg: null,
-    successMsg: null,
     maxCommentLength: 1000,
     maxDisplayNameLength: 50,
     onInputChange: fn(),
@@ -66,7 +65,6 @@ export const Error: Story = {
   args: { input: "Retained draft", errorMsg: "Name cannot be empty", displayName: "" },
 };
 export const Pending: Story = { args: { input: "Posting draft", loading: true } };
-export const Success: Story = { args: { successMsg: "Posted!" } };
 export const MaximumLength: Story = {
   args: { input: "12345", displayName: "Alice", maxCommentLength: 5, maxDisplayNameLength: 5 },
 };

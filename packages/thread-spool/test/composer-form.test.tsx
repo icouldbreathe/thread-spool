@@ -8,7 +8,6 @@ const props = {
   showGuestName: true,
   loading: false,
   errorMsg: null,
-  successMsg: null,
   maxCommentLength: 1000,
   maxDisplayNameLength: 50,
   onInputChange: vi.fn(),
@@ -21,6 +20,7 @@ describe("controlled composer form", () => {
     const { rerender } = render(<ComposerForm {...props} className="host-form" />);
     const text = screen.getByRole("textbox", { name: "Comment text" });
     expect(text).toHaveValue("A draft");
+    expect(text).toHaveAttribute("placeholder", "Write a comment…");
     expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Guest");
     expect(screen.getByRole("form")).toHaveClass("thread-spool-form", "host-form");
     fireEvent.change(text, { target: { value: "New draft" } });
@@ -47,20 +47,20 @@ describe("controlled composer form", () => {
       "Enter your name",
     );
     expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveAccessibleDescription(
-      "Enter your name 7/1000",
+      "Enter your name",
     );
     expect(screen.getByRole("button", { name: "Post" })).toBeEnabled();
   });
 
-  it.each([
-    { loading: true, successMsg: null, message: "Posting.." },
-    { loading: false, successMsg: "Posted!", message: "Posted!" },
-  ])("disables fields and submission during $message", async ({ loading, successMsg, message }) => {
-    render(<ComposerForm {...props} loading={loading} successMsg={successMsg} />);
+  it("carries the pending write in the button and disables the fields", () => {
+    render(<ComposerForm {...props} loading />);
     expect(screen.getByRole("textbox", { name: "Name" })).toBeDisabled();
     expect(screen.getByRole("textbox", { name: "Comment text" })).toBeDisabled();
-    expect(screen.getByRole("button")).toBeDisabled();
-    expect(await screen.findByRole("status")).toHaveTextContent(message);
+    expect(screen.getByRole("form", { name: "Comment form" })).toHaveAttribute("aria-busy", "true");
+    const button = screen.getByRole("button", { name: "Posting" });
+    expect(button).toBeDisabled();
+    // The words are the announcement: no neutral message row is left behind.
+    expect(screen.queryByRole("status")).toBeNull();
   });
 
   it.each([

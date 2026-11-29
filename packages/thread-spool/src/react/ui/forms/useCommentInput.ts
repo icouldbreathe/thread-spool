@@ -18,7 +18,6 @@ export function useCommentInput({
   const [input, setInput] = useState(initialInput);
   const [displayName, setDisplayName] = useState(initialDisplayName);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   // Validate only the comment content (useful for edit flows where display name
   // is not relevant).
@@ -47,8 +46,6 @@ export function useCommentInput({
     setDisplayName,
     errorMsg,
     setErrorMsg,
-    successMsg,
-    setSuccessMsg,
     validateContent,
     validateAll,
   };

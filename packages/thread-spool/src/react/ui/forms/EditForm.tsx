@@ -1,16 +1,14 @@
 import { getErrorMessage } from "../feedback/errorMessages";
-import styles from "./forms.module.css";
-import { BodyField } from "./BodyField";
-import { memo, useEffect, useEffectEvent, useRef, useId } from "react";
+import { CommentFormLayout } from "./CommentFormLayout";
+import { memo, useEffect, useRef } from "react";
 import { useCommentInput } from "./useCommentInput";
 import { useCommentMutations } from "../../client/hooks/useCommentMutations";
 import type { Comment } from "@/core/models/comment";
 import type { CommentUpdateDraft } from "@/core/models/commentDraft";
-import { StatusMessage } from "../feedback/StatusMessage";
+import LoadingIndicator from "../primitives/LoadingIndicator";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolConfigContext";
 
 import { usePresentation } from "../context/PresentationContext";
-import { joinClasses } from "../utils/classNames";
 
 interface Props {
   comment: Comment;
@@ -18,20 +16,25 @@ interface Props {
 }
 
 function EditForm({ comment, onClose }: Props) {
-  const id = useId();
+  // The write resolves after this render, so close through the callback the parent
+  // most recently rendered rather than the one captured at submit time.
+  const closeForm = useRef(onClose);
+  useEffect(() => {
+    closeForm.current = onClose;
+  }, [onClose]);
+
   const { classNames } = usePresentation();
   const { maxCommentLength, inputMimeType } = useThreadSpoolConfig();
-  const { input, setInput, errorMsg, setErrorMsg, successMsg, setSuccessMsg, validateContent } =
-    useCommentInput({
-      initialDisplayName: comment.author.displayName,
-      initialInput: comment.body.source.value,
-    });
+  const { input, setInput, errorMsg, setErrorMsg, validateContent } = useCommentInput({
+    initialDisplayName: comment.author.displayName,
+    initialInput: comment.body.source.value,
+  });
 
   const { loading, editComment } = useCommentMutations({
     commentId: comment.id,
     parentId: comment.parentId || undefined,
     onSuccess: () => {
-      setSuccessMsg("Updated!");
+      closeForm.current();
     },
     onError: (error) =>
       setErrorMsg(
@@ -42,34 +45,11 @@ function EditForm({ comment, onClose }: Props) {
       ),
   });
 
-  const finishEdit = useEffectEvent(() => {
-    setSuccessMsg(null);
-    onClose();
-  });
-
-  useEffect(() => {
-    if (successMsg === null) return;
-    const timer = setTimeout(() => {
-      finishEdit();
-    }, 1000);
-    return () => clearTimeout(timer);
-  }, [successMsg]);
-
-  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-
-  useEffect(() => {
-    textareaRef.current?.focus();
-    textareaRef.current?.setSelectionRange(
-      textareaRef.current.value.length,
-      textareaRef.current.value.length,
-    );
-  }, []);
-
-  const busy = loading || successMsg !== null;
+  const unchanged = input === comment.body.source.value;
 
   const handleEdit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy || input === comment.body.source.value) return;
+    if (loading || unchanged) return;
     if (!validateContent()) return;
 
     const draft: CommentUpdateDraft = {
@@ -84,59 +64,37 @@ function EditForm({ comment, onClose }: Props) {
   };
 
   return (
-    <form
-      className={joinClasses("thread-spool-form", styles.form, classNames.form)}
-      onSubmit={handleEdit}
-      onKeyDown={(event) => {
-        // Escape leaves the composer, and a submit in flight keeps it open.
-        if (event.key !== "Escape" || busy) return;
-        event.stopPropagation();
-        onClose();
+    <CommentFormLayout
+      label="Edit form"
+      className={classNames.form}
+      bodyLabel="Edit your comment"
+      bodyLabelVisible
+      body={input}
+      onBodyChange={(value) => {
+        setInput(value);
+        setErrorMsg(null);
       }}
-      aria-label="Edit form"
-      data-dismissible=""
-    >
-      <BodyField
-        id={`${id}-text`}
-        label="Edit your comment:"
-        labelVisible
-        ref={textareaRef}
-        describedBy={`${id}-status`}
-        value={input}
-        maxLength={maxCommentLength}
-        onValueChange={(value) => {
-          setInput(value);
-          setErrorMsg(null);
-        }}
-        disabled={busy}
-      />
-      <StatusMessage
-        id={`${id}-status`}
-        loading={loading}
-        successMsg={successMsg}
-        errorMsg={errorMsg}
-        loadingText="Saving.."
-      />
-      <div className={styles.actions}>
+      maxCommentLength={maxCommentLength}
+      loading={loading}
+      errorMsg={errorMsg}
+      onSubmit={handleEdit}
+      onCancel={onClose}
+      autoFocus
+      actions={
         <button
           type="submit"
-          disabled={busy || !input.trim() || input === comment.body.source.value}
+          disabled={loading || !input.trim() || input.length > maxCommentLength || unchanged}
+          data-busy={loading || undefined}
         >
-          Save
+          {loading && (
+            <span aria-hidden="true">
+              <LoadingIndicator />
+            </span>
+          )}
+          {loading ? "Saving" : "Save"}
         </button>
-        <button
-          type="button"
-          className={styles.cancel}
-          onClick={() => {
-            setSuccessMsg(null);
-            onClose();
-          }}
-          disabled={loading}
-        >
-          Cancel
-        </button>
-      </div>
-    </form>
+      }
+    />
   );
 }
 

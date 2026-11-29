@@ -121,7 +121,7 @@ it("keeps the same unfinished reply form through short-prefix handoff and refres
 
 it.each([
   { action: "Reply", formName: "Reply form", inputName: "Reply" },
-  { action: "Edit", formName: "Edit form", inputName: "Edit your comment:" },
+  { action: "Edit", formName: "Edit form", inputName: "Edit your comment" },
 ])(
   "preserves unfinished $action input through root refresh failure and recovery",
   async ({ action, formName, inputName }) => {
@@ -261,7 +261,9 @@ it("confirms persisted submission while the original discussion refresh is still
     target: { value: "A persisted root" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Post" }));
-  await screen.findByText("Posted!");
+  await waitFor(() =>
+    expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue(""),
+  );
   expect(release).toBeTypeOf("function");
   await act(async () => {
     await release();
@@ -296,7 +298,9 @@ it.each([false, true])(
       target: { value: "Posted while reading oldest" },
     });
     fireEvent.submit(screen.getByRole("form", { name: "Comment form" }));
-    await screen.findByText("Posted!");
+    await waitFor(() =>
+      expect(main.getByRole("textbox", { name: "Comment text" })).toHaveValue(""),
+    );
     expect(screen.getByRole("button", { name: "Oldest" })).toHaveAttribute("aria-pressed", "true");
     if (omitRootCount) expect(screen.getByText("Page 2")).toBeInTheDocument();
     else expect(screen.getByRole("button", { name: "2" })).toHaveAttribute("aria-current", "page");

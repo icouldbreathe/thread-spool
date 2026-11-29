@@ -7,30 +7,30 @@ interface Props {
   label: string;
   value: string;
   onValueChange: (value: string) => void;
-  maxLength: number;
   disabled?: boolean;
   describedBy?: string;
+  invalid?: boolean;
   placeholder?: string;
-  showCount?: boolean;
   labelVisible?: boolean;
   ref?: Ref<HTMLTextAreaElement>;
 }
 
+/**
+ * The writing line. It never truncates: a pasted or typed overflow stays so the
+ * reader can trim it, and the form's bar carries the count and blocks the commit.
+ */
 export function BodyField({
   id,
   label,
   value,
   onValueChange,
-  maxLength,
   disabled,
   describedBy,
+  invalid,
   placeholder,
-  showCount = false,
   labelVisible = false,
   ref,
 }: Props) {
-  const description =
-    [describedBy, showCount ? `${id}-count` : undefined].filter(Boolean).join(" ") || undefined;
   return (
     <>
       <label htmlFor={id} className={labelVisible ? styles.label : controls.visuallyHidden}>
@@ -42,16 +42,11 @@ export function BodyField({
         className={styles.field}
         value={value}
         onChange={(event) => onValueChange(event.target.value)}
-        maxLength={maxLength}
         disabled={disabled}
         placeholder={placeholder}
-        aria-describedby={description}
+        aria-describedby={describedBy}
+        aria-invalid={invalid || undefined}
       />
-      {showCount && (
-        <span id={`${id}-count`} className={styles.count} data-limit={value.length >= maxLength}>
-          {value.length}/{maxLength}
-        </span>
-      )}
     </>
   );
 }

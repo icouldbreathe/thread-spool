@@ -85,7 +85,7 @@ async function checkDiscussion(page: Page, discussion: Locator, more: boolean) {
     discussion.getByRole("button", { name: "Sign out", exact: true }),
   );
   if (more) {
-    await expectEdge(page, "composer edge", composer, "border-top-color");
+    await expectEdge(page, "composer edge", composer.locator(".."), "outline-color");
   }
 
   await card.getByRole("button", { name: "Reply", exact: true }).first().click();
@@ -108,6 +108,7 @@ async function checkDiscussion(page: Page, discussion: Locator, more: boolean) {
   await reply.getByRole("button", { name: "Cancel", exact: true }).click();
 
   await discussion.getByRole("button", { name: "Sign out", exact: true }).click();
+  await text("guest note", discussion.getByText("Commenting as a guest"));
   await text(
     "sign-in link",
     discussion.getByRole("button", { name: "Sign in", exact: true }).first(),
