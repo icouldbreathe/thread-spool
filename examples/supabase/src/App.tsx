@@ -39,6 +39,24 @@ export default function App() {
     }
   }
 
+  async function loginWithGithub() {
+    if (!client || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      // Supabase creates the account on first GitHub sign-in, so this covers sign-up too.
+      const result = await client.auth.signInWithOAuth({
+        provider: "github",
+        options: { redirectTo: window.location.origin },
+      });
+      if (result.error) setError(result.error.message);
+    } catch {
+      setError("Unable to sign in with GitHub. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function logout() {
     if (!client) return;
     const result = await client.auth.signOut();
@@ -104,6 +122,9 @@ export default function App() {
           </label>
           <button type="submit" disabled={busy}>
             {busy ? "Signing in…" : "Sign in"}
+          </button>
+          <button type="button" disabled={busy} onClick={() => void loginWithGithub()}>
+            Sign up with GitHub
           </button>
         </form>
       )}
