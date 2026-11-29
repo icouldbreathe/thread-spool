@@ -1,6 +1,6 @@
 import { useThreadSpoolSession } from "../../client/context/SessionContext";
 import { SessionControls } from "../session/SessionControls";
-import { CommentForm } from "./CommentForm";
+import { ComposerForm } from "./ComposerForm";
 import { useCommentForm } from "./useCommentForm";
 import { usePresentation } from "../context/PresentationContext";
 import styles from "./forms.module.css";
@@ -12,7 +12,7 @@ export function Composer() {
   return (
     <div className={styles.region}>
       {!viewer && <SessionControls />}
-      <CommentForm
+      <ComposerForm
         {...form}
         className={classNames.form}
         header={viewer ? <SessionControls /> : undefined}

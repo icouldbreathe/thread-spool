@@ -132,7 +132,7 @@ arranges authentication UI and the main form. [SessionControls](../../packages/t
 reads session state for identity and host sign-in/out callbacks, including the
 replaceable sign-in prompt. The composer's colocated [useCommentForm](../../packages/thread-spool/src/react/ui/forms/useCommentForm.ts)
 hook owns draft, validation, submission and feedback; it reads the viewer for
-guest fields and the author payload. The controlled [CommentForm](../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx)
+guest fields and the author payload. The controlled [ComposerForm](../../packages/thread-spool/src/react/ui/forms/ComposerForm.tsx)
 requires no client providers and accepts a header slot so the composer controls
 placement without moving authentication into the form.
 UI-specific hooks stay beside the components they support. Main, reply and edit

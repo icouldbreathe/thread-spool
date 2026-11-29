@@ -6,7 +6,7 @@ import { StatusMessage } from "../feedback/StatusMessage";
 import LoadingIndicator from "../primitives/LoadingIndicator";
 import { joinClasses } from "../utils/classNames";
 
-export interface CommentFormProps {
+export interface ComposerFormProps {
   input: string;
   displayName: string;
   showGuestName: boolean;
@@ -22,7 +22,7 @@ export interface CommentFormProps {
   className?: string;
 }
 
-export function CommentForm({
+export function ComposerForm({
   input,
   displayName,
   showGuestName,
@@ -36,7 +36,7 @@ export function CommentForm({
   onDisplayNameChange,
   onSubmit,
   className,
-}: CommentFormProps) {
+}: ComposerFormProps) {
   const id = useId();
   const busy = loading || successMsg !== null;
   const showNameCount = displayName.length > maxDisplayNameLength * 0.7;
