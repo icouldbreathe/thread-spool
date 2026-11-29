@@ -50,10 +50,23 @@ to the workbench; none extends the package exports.
 ## Workbench
 
 **Discussion / Playground** renders one configurable discussion.
-The Controls panel groups appearance, viewer, data setup, requests, pagination,
-content and freshness settings. Theme, viewer and customization are independent.
+The Controls panel groups theme, viewer, presentation, data setup, pagination,
+limits and timing settings. Theme, viewer and customization are independent.
 Discussion width controls the host column; Storybook's viewport toolbar controls
 the browser viewport.
+
+**Discussion / Theme** is grouped into **Light** and **Dark**. Both start with
+their default, then the same palettes in the same order, each in its light and
+dark form: Catppuccin, Gruvbox, Rosé Pine, Tokyo Night and Nord. Dark adds Black. The defaults set no
+tokens. Each other story is set through the four palette tokens and pinned to its
+own host page; some also set grey text or a higher contrast. Their values match
+the [published example palettes](../../docs/user/palettes.md). **Dark / Ember** sets
+muted and border colours directly. The host
+page comes from the Backgrounds toolbar palette
+([backgrounds.ts](src/discussion/backgrounds.ts)); the workbench never paints the
+page and only flips its own chrome for dark host surfaces. A story that names a
+background in its `globals` is pinned to it, so the toolbar is disabled there —
+use Playground with the Preset control to try a preset on another host colour.
 
 **Independent instances** renders two discussions with separate runtimes,
 providers and caches. Controls apply to the first discussion; width applies to
@@ -79,9 +92,12 @@ restarts the reply sequence, so it is not presented as a persistent error state.
 the story's play function.
 
 Open **Interactions** to inspect named steps and assertions, pause or step through
-a flow, or replay it. Error and recovery stories use awaited `userEvent` and
-`expect` from Storybook's testing APIs. Playground and the static state stories
-have no scripted interactions, so their Interactions panel remains empty.
+a flow, or replay it. Error and recovery stories use awaited `userEvent` for
+clicks and [enterText](src/storyInput.ts) for text, plus `expect` from Storybook's
+testing APIs: Storybook 10.6's instrumented `userEvent.type` writes values that
+React 19 never reads back, so controlled fields would stay empty. Playground and
+the static state stories have no scripted interactions, so their Interactions
+panel remains empty.
 Failure arming and journal clearing remain fixture APIs rather than preview controls.
 
 Actions logs `fixture request` events with the instance, operation, arguments,
@@ -117,7 +133,8 @@ the reset action. Stories use Storybook's supported CSF 3 format, grouped args, 
 small `useArgs` bridge and named Actions spies. Storybook is pinned to 10.5.0
 because the 10.6 declaration bundle breaks strict declaration checking (see the
 related [upstream report](https://github.com/storybookjs/storybook/issues/32482)).
-[Preview configuration](.storybook/preview.ts) imports public CSS;
+[Preview configuration](.storybook/preview.tsx) imports public CSS and defines the host
+background palette;
 [main configuration](.storybook/main.ts) selects the React/Vite framework.
 
 Default data contains 24 roots, 45 oldest-first replies beneath the first root,

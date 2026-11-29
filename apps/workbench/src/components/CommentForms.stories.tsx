@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
+import { enterText } from "../storyInput";
 import { Composer } from "../../../../packages/thread-spool/src/react/ui/forms/Composer";
 import EditForm from "../../../../packages/thread-spool/src/react/ui/forms/EditForm";
 import ReplyForm from "../../../../packages/thread-spool/src/react/ui/forms/ReplyForm";
@@ -56,7 +57,7 @@ export const SignInRequired: Story = {
 export const ReplyPending: Story = {
   args: { writeDelayMs: 30000 },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.type(await canvas.findByRole("textbox", { name: "Reply" }), "Pending reply");
+    await enterText(await canvas.findByRole("textbox", { name: "Reply" }), "Pending reply");
     await userEvent.click(canvas.getByRole("button", { name: "Reply" }));
     await expect(canvas.getByRole("textbox", { name: "Reply" })).toBeDisabled();
   },
@@ -64,9 +65,9 @@ export const ReplyPending: Story = {
 export const EditPending: Story = {
   args: { kind: "edit", writeDelayMs: 30000 },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.type(
+    await enterText(
       await canvas.findByRole("textbox", { name: "Edit your comment:" }),
-      " pending edit",
+      "Pending edit",
     );
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(canvas.getByRole("textbox", { name: "Edit your comment:" })).toBeDisabled();
@@ -75,7 +76,7 @@ export const EditPending: Story = {
 export const ReplyError: Story = {
   args: { failure: { target: "create", kind: "invalid-input" } },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.type(await canvas.findByRole("textbox", { name: "Reply" }), "Retained reply");
+    await enterText(await canvas.findByRole("textbox", { name: "Reply" }), "Retained reply");
     await userEvent.click(canvas.getByRole("button", { name: "Reply" }));
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
       "Check your input and try again.",
@@ -85,9 +86,9 @@ export const ReplyError: Story = {
 export const EditError: Story = {
   args: { kind: "edit", failure: { target: "update", kind: "forbidden" } },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.type(
+    await enterText(
       await canvas.findByRole("textbox", { name: "Edit your comment:" }),
-      " retained edit",
+      "Retained edit",
     );
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(await canvas.findByRole("alert")).toHaveTextContent("You don’t have permission");
@@ -108,7 +109,7 @@ export const EditCancellation: Story = {
 };
 export const ReplyCompletion: Story = {
   play: async ({ canvas, userEvent }) => {
-    await userEvent.type(await canvas.findByRole("textbox", { name: "Reply" }), "Completed reply");
+    await enterText(await canvas.findByRole("textbox", { name: "Reply" }), "Completed reply");
     await userEvent.click(canvas.getByRole("button", { name: "Reply" }));
     await expect(
       await canvas.findByRole("button", { name: "Open reply form" }, { timeout: 3000 }),
@@ -118,9 +119,9 @@ export const ReplyCompletion: Story = {
 export const EditCompletion: Story = {
   args: { kind: "edit" },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.type(
+    await enterText(
       await canvas.findByRole("textbox", { name: "Edit your comment:" }),
-      " completed edit",
+      "Completed edit",
     );
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(

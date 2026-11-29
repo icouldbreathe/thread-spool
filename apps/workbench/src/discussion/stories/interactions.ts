@@ -1,4 +1,5 @@
 import { expect, waitFor, within } from "storybook/test";
+import { enterText } from "../../storyInput";
 import type { PlayContext } from "./shared";
 
 export const submissionError = "Check your input and try again.";
@@ -13,7 +14,7 @@ export async function expectVisibleMessage(context: PlayContext, message: string
 export async function showSubmissionError(context: PlayContext, message = submissionError) {
   const form = within(await context.canvas.findByRole("form", { name: "Comment form" }));
   const input = form.getByRole("textbox", { name: "Comment text" });
-  await context.userEvent.type(input, "Retry this draft");
+  await enterText(input, "Retry this draft");
   await context.userEvent.click(form.getByRole("button", { name: "Post" }));
   await expectVisibleMessage(context, message);
   await expect(input).toHaveValue("Retry this draft");
@@ -35,8 +36,7 @@ export async function showEditError(context: PlayContext, message: string) {
   await context.userEvent.click(await context.canvas.findByRole("button", { name: "Edit" }));
   const form = within(await context.canvas.findByRole("form", { name: "Edit form" }));
   const input = form.getByRole("textbox");
-  await context.userEvent.clear(input);
-  await context.userEvent.type(input, "Edited draft");
+  await enterText(input, "Edited draft");
   await context.userEvent.click(form.getByRole("button", { name: "Save" }));
   await expectVisibleMessage(context, message);
   await expect(input).toHaveValue("Edited draft");

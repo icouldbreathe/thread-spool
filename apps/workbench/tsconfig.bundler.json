@@ -11,5 +11,5 @@
     "incremental": true,
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.bundler.tsbuildinfo"
   },
-  "include": ["src", ".storybook/preview.ts", ".storybook/main.ts"]
+  "include": ["src", ".storybook/preview.tsx", ".storybook/main.ts"]
 }

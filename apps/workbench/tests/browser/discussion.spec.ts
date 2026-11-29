@@ -14,7 +14,7 @@ test("harness preserves live work and resets only the chosen instance", async ({
   await expect(day.getByText("Persisted in this runtime", { exact: true })).toBeVisible();
   await input.fill("Unfinished input");
   await page.getByRole("tab", { name: /Controls/ }).click();
-  await control(page, "Theme").getByRole("combobox").selectOption("night");
+  await control(page, "Preset").getByRole("combobox").selectOption("night");
   await day.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(input).toHaveValue("Unfinished input");
   await control(page, "Request delay (ms)").getByRole("spinbutton").fill("100");
@@ -24,7 +24,7 @@ test("harness preserves live work and resets only the chosen instance", async ({
   await expect(input).toHaveValue("");
   await expect(day.getByText("Persisted in this runtime", { exact: true })).toHaveCount(0);
   await expect(day.getByRole("textbox", { name: "Name", exact: true })).toBeVisible();
-  await expect(control(page, "Theme").getByRole("combobox")).toHaveValue("night");
+  await expect(control(page, "Preset").getByRole("combobox")).toHaveValue("night");
   await expect(control(page, "Request delay (ms)").getByRole("spinbutton")).toHaveValue("100");
   await expect(otherInput).toHaveValue("Other runtime input");
   await control(page, "Root comments").getByRole("spinbutton").fill("0");
