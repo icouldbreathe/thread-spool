@@ -3,28 +3,45 @@
 @layer thread-spool.components {
   :where(:global(.thread-spool-root)) {
     .error {
-      color: var(--_thread-spool-error-text);
       margin-block: var(--_thread-spool-space-section);
-      padding: var(--_thread-spool-space-lg);
-      border: 2px dashed var(--thread-spool-error);
+      padding: var(--_thread-spool-space-md) var(--_thread-spool-space-lg);
+      border: 1px solid var(--_thread-spool-error-border);
       border-radius: var(--_thread-spool-radius);
-      text-align: center;
+      background: var(--_thread-spool-error-surface);
+      color: var(--thread-spool-foreground);
     }
 
     .title {
       display: block;
-      font-size: 1.125rem;
+      font-size: var(--_thread-spool-type-secondary);
       font-weight: 600;
     }
 
     .detail {
-      margin-block-start: var(--_thread-spool-space-md);
+      margin-block-start: 0.125rem;
+      color: var(--thread-spool-secondary);
+      font-size: var(--_thread-spool-type-secondary);
     }
 
     .retry {
-      margin-block-start: var(--_thread-spool-space-lg);
-      padding: var(--_thread-spool-space-sm) var(--_thread-spool-space-md);
-      min-block-size: 2rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375em;
+      margin-block-start: var(--_thread-spool-space-md);
+      padding: 0.25rem 0.875rem;
+      min-block-size: 1.875rem;
+      border: 1px solid var(--_thread-spool-error-border);
+      border-radius: var(--_thread-spool-radius-sm);
+      background: var(--_thread-spool-raised-surface);
+      color: var(--_thread-spool-error-text);
+      font-size: var(--_thread-spool-type-secondary);
+      font-weight: 600;
+    }
+
+    .retry:hover:not(:disabled) {
+      background: var(--_thread-spool-raised-surface);
+      border-color: var(--thread-spool-error);
+      color: var(--_thread-spool-error-text);
     }
 
     .status {

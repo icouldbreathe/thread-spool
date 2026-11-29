@@ -26,6 +26,8 @@ export const CommentFooter = memo(function CommentFooter({
   onDelete,
   isDeleting = false,
 }: CommentFooterProps) {
+  const divider = <span className={styles.divider} aria-hidden="true" />;
+
   return (
     <div className={styles.meta}>
       {comment.timestamps.updatedAt ? (
@@ -40,7 +42,7 @@ export const CommentFooter = memo(function CommentFooter({
 
       {canReply && action !== "reply" && (
         <>
-          <span>&middot;</span>
+          {divider}
           <button type="button" onClick={onReply} data-thread-action="reply">
             Reply
           </button>
@@ -48,7 +50,7 @@ export const CommentFooter = memo(function CommentFooter({
       )}
       {action !== "edit" && canEdit && (
         <>
-          <span>&middot;</span>
+          {divider}
           <button type="button" onClick={onEdit} data-thread-action="edit">
             Edit
           </button>
@@ -56,7 +58,7 @@ export const CommentFooter = memo(function CommentFooter({
       )}
       {canDelete && (
         <>
-          <span>&middot;</span>
+          {divider}
           <button
             type="button"
             className={styles.deleteAction}

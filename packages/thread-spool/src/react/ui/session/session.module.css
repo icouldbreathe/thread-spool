@@ -2,26 +2,35 @@
 
 @layer thread-spool.components {
   :where(:global(.thread-spool-root)) {
+    /* The signed-in viewer in the composer's session strip, above the writing
+       line: one quiet line on a muted surface. */
     .viewer {
-      border-block-end: 1px dashed var(--thread-spool-border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      padding: var(--_thread-spool-space-sm) var(--_thread-spool-space-md);
       gap: var(--_thread-spool-space-sm);
-      font-size: var(--_thread-spool-type-secondary);
+      min-inline-size: 0;
+      padding: 0.4375rem 0.75rem;
+      border-block-end: 1px solid var(--_thread-spool-inner-border);
+      background: var(--thread-spool-muted);
+      color: var(--thread-spool-secondary);
+      font-size: var(--_thread-spool-type-meta);
     }
 
     .viewerIdentity {
       display: flex;
       align-items: center;
       min-inline-size: 0;
-      gap: var(--_thread-spool-space-sm);
+      gap: 0.375rem;
     }
 
     .viewerIdentity img {
-      border-radius: 50%;
+      flex-shrink: 0;
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      border-radius: var(--thread-spool-avatar-radius);
+      object-fit: cover;
     }
 
     .viewerIdentity span {
@@ -29,18 +38,47 @@
       min-inline-size: 0;
     }
 
-    .signIn button {
-      min-block-size: 2rem;
-      padding: var(--_thread-spool-space-sm) var(--_thread-spool-space-md);
-      border-radius: var(--_thread-spool-radius);
-      background: var(--thread-spool-muted);
-      border: 0;
+    .viewerIdentity b {
+      color: var(--thread-spool-foreground);
+      font-weight: 600;
+    }
+
+    .viewer > button {
+      flex-shrink: 0;
+      color: var(--thread-spool-secondary);
+      font-size: var(--_thread-spool-type-meta);
+      text-decoration: underline;
+      text-decoration-color: var(--_thread-spool-structure);
+      text-underline-offset: 0.2em;
+    }
+
+    .viewer > button:hover:not(:disabled) {
+      color: var(--thread-spool-foreground);
+      text-decoration-color: currentColor;
     }
 
     .signIn {
-      display: inline-block;
-      border: 2px dashed var(--thread-spool-border);
-      border-radius: var(--_thread-spool-radius);
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* A sign-in route is a link, not a second primary action. */
+    .signIn button {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--thread-spool-accent);
+      font-size: inherit;
+      font-weight: 500;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-decoration-color: color-mix(in srgb, var(--thread-spool-accent) 45%, transparent);
+      text-underline-offset: 0.2em;
+    }
+
+    .signIn button:hover:not(:disabled) {
+      color: var(--thread-spool-accent);
+      text-decoration-color: currentColor;
     }
   }
 }

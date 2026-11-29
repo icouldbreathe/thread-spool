@@ -3,14 +3,32 @@
 @layer thread-spool.components {
   :where(:global(.thread-spool-root)) {
     .region {
-      margin-block: var(--_thread-spool-space-lg);
+      margin-block: 1.25rem 0;
     }
 
+    /* Every comment form is one surface, resting on a soft shadow that a focused
+       form trades for its accent ring. */
     .form {
       min-inline-size: 0;
       margin-block: var(--_thread-spool-space-sm);
-      border: 2px dashed var(--thread-spool-border);
+      background: var(--_thread-spool-form-surface);
+      border: 1px solid var(--_thread-spool-inner-border);
       border-radius: var(--_thread-spool-radius);
+      box-shadow: var(--_thread-spool-form-shadow);
+      /* A field reaching an edge keeps to the rounded corners. */
+      overflow: clip;
+      transition:
+        border-color var(--_thread-spool-interaction-duration) ease-out,
+        box-shadow var(--_thread-spool-interaction-duration) ease-out;
+    }
+
+    .form:focus-within {
+      border-color: color-mix(
+        in srgb,
+        var(--_thread-spool-inner-border) 55%,
+        var(--thread-spool-foreground)
+      );
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--thread-spool-accent) 12%, transparent);
     }
 
     /* Reply and edit forms end where the comment text does. The width may be
@@ -20,36 +38,51 @@
       font-size: var(--_thread-spool-type-prose);
     }
 
+    /* Under 16px a phone zooms in on a focused field. */
     .field {
       display: block;
       inline-size: 100%;
       min-inline-size: 0;
-      padding: var(--_thread-spool-space-md);
-      background: var(--thread-spool-background);
+      padding: 0.625rem 0.75rem;
+      background: var(--_thread-spool-field-surface);
       border: 0;
-      border-radius: var(--_thread-spool-radius);
+      border-radius: 0;
+      font-size: 1rem;
+      line-height: 1.55;
     }
 
-    /* Keep the field ring inside collapse wrappers and joined borders. */
+    /* A form is marked as a whole by its surface, never by a ring around the
+       field inside its rounded border. */
     .field:focus-visible {
-      outline-offset: -2px;
+      outline: none;
+    }
+
+    .field::placeholder {
+      color: color-mix(in srgb, var(--thread-spool-foreground) 42%, var(--thread-spool-background));
+      opacity: 1;
     }
 
     textarea.field {
-      min-block-size: 6rem;
+      min-block-size: 5.25rem;
       resize: vertical;
     }
 
     .name {
-      border-block-end: 1px dashed var(--thread-spool-border);
+      border-block-end: 1px solid var(--_thread-spool-inner-border);
+    }
+
+    .name .field {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
     }
 
     .count {
       display: block;
       text-align: end;
-      padding-inline: var(--_thread-spool-space-md);
+      padding: 0.125rem 0.75rem 0.375rem;
       color: var(--thread-spool-secondary);
       font-size: var(--_thread-spool-type-meta);
+      font-variant-numeric: tabular-nums;
     }
 
     .count[data-limit="true"] {
@@ -60,27 +93,77 @@
       display: flex;
       flex-wrap: wrap;
       gap: var(--_thread-spool-space-sm);
-      border-block-start: 1px dashed var(--thread-spool-border);
-      padding: var(--_thread-spool-space-sm) var(--_thread-spool-space-md);
+      border-block-start: 1px solid var(--_thread-spool-inner-border);
+      padding: 0.5rem 0.75rem;
     }
 
     .actions button {
-      min-block-size: 2rem;
-      padding: var(--_thread-spool-space-sm) var(--_thread-spool-space-md);
-      border: 1px dashed var(--thread-spool-border);
-      border-radius: var(--_thread-spool-radius);
-      background: var(--thread-spool-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.375em;
+      min-block-size: 1.875rem;
+      padding: 0.25rem 0.875rem;
+      border: 1px solid transparent;
+      border-radius: var(--_thread-spool-radius-sm);
+      font-size: var(--_thread-spool-type-secondary);
+      font-weight: 600;
+      letter-spacing: -0.006em;
     }
 
-    .actions button:hover:not(:disabled) {
-      border-color: var(--thread-spool-accent);
+    /* The commit button: Post, Reply or Save. */
+    .actions button:not(.cancel) {
+      background: var(--_thread-spool-solid);
+      color: var(--_thread-spool-on-solid);
+    }
+
+    .actions button:not(.cancel):hover:not(:disabled) {
+      background: var(--thread-spool-accent);
+      color: var(--_thread-spool-on-solid);
+    }
+
+    /* Shaded from the form's own surface, so it shows on a lifted one too. */
+    .actions button:not(.cancel):disabled {
+      background: color-mix(
+        in srgb,
+        var(--thread-spool-foreground) calc(8% * var(--_thread-spool-contrast)),
+        var(--_thread-spool-form-surface)
+      );
+      color: var(--_thread-spool-disabled-text);
+    }
+
+    .actions .cancel {
+      border-color: var(--_thread-spool-inner-border);
+      color: var(--thread-spool-secondary);
+    }
+
+    /* Shaded from the form's surface. */
+    .actions .cancel:hover:not(:disabled) {
+      background: color-mix(
+        in srgb,
+        var(--thread-spool-foreground) 4%,
+        var(--_thread-spool-form-surface)
+      );
+      border-color: color-mix(
+        in srgb,
+        var(--_thread-spool-inner-border) 70%,
+        var(--thread-spool-foreground)
+      );
+      color: var(--thread-spool-foreground);
     }
 
     .label {
       display: block;
-      padding: var(--_thread-spool-space-sm) var(--_thread-spool-space-md);
+      padding: var(--_thread-spool-space-sm) 0.75rem var(--_thread-spool-space-xs);
       color: var(--thread-spool-secondary);
-      font-size: var(--_thread-spool-type-secondary);
+      font-size: var(--_thread-spool-type-meta);
+      font-weight: 500;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .form {
+        transition: none;
+      }
     }
   }
 }

@@ -18,9 +18,10 @@ Use the [styling guide](../guides/styling-guide.md) to author internal CSS and
 - [Default avatar](../../../packages/thread-spool/src/react/ui/comments/card/DefaultAvatar.tsx), [content](../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx), [auth controls](../../../packages/thread-spool/src/react/ui/session/SessionControls.tsx) and [sign-in prompt](../../../packages/thread-spool/src/react/ui/session/DefaultSignInPrompt.tsx): replacement ownership.
 - [Theme](../../../packages/thread-spool/src/react/ui/styles/theme.css), [card CSS](../../../packages/thread-spool/src/react/ui/comments/card/card.module.css) and [thread CSS](../../../packages/thread-spool/src/react/ui/comments/thread/thread.module.css): shared grid tracks, avatar slots and CSS-drawn lines.
 - [Thread-line browser checks](../../../apps/consumer/tests/browser/thread-lines.spec.ts): branch endpoints, last endpoint, corridors, hover, RTL, token overrides and the indentation cap.
-- [Prose CSS](../../../packages/thread-spool/src/react/ui/comments/card/prose.module.css), [root CSS](../../../packages/thread-spool/src/react/ui/discussion/Discussion.module.css), [session CSS](../../../packages/thread-spool/src/react/ui/session/session.module.css), [primitives CSS](../../../packages/thread-spool/src/react/ui/primitives/primitives.module.css), [loading CSS](../../../packages/thread-spool/src/react/ui/comments/comments.module.css), [control motion](../../../packages/thread-spool/src/react/ui/styles/motion.css), [motion utilities](../../../packages/thread-spool/src/react/ui/utils/motion.ts) and [navigation](../../../packages/thread-spool/src/react/ui/navigation/FeedNavigation.tsx): layout/motion.
+- [Prose CSS](../../../packages/thread-spool/src/react/ui/comments/card/prose.module.css), [root CSS](../../../packages/thread-spool/src/react/ui/discussion/Discussion.module.css), [session CSS](../../../packages/thread-spool/src/react/ui/session/session.module.css), [primitives CSS](../../../packages/thread-spool/src/react/ui/primitives/primitives.module.css), [loading CSS](../../../packages/thread-spool/src/react/ui/comments/comments.module.css), [motion utilities](../../../packages/thread-spool/src/react/ui/utils/motion.ts) and [navigation](../../../packages/thread-spool/src/react/ui/navigation/FeedNavigation.tsx): layout/motion.
 - [Styling contract checks](../../../packages/thread-spool/test/styling-contract.test.tsx): class forwarding and replacement-component props in both provider modes.
 - [Browser checks](../../../apps/consumer/tests/browser/discussion.spec.ts): root theme variables, responsive layout and reduced motion using built exports.
+- [Contrast checks](../../../apps/consumer/tests/browser/contrast.spec.ts): the default palette's contrast targets under each colour scheme and under more contrast, and the text of each [example palette](../../user/palettes.md).
 
 ## Stylesheet and cascade
 
@@ -388,7 +389,8 @@ adds an Activity boundary.
 
 ## Reduced motion
 
-Reduced motion suppresses color transitions and skeleton pulse,
-shows a static text spinner, and makes pagination scrolling instant. Focus,
-cleanup, message dwell and mount/unmount lifecycle paths remain active; see
+Hover states change at once, with or without reduced motion. Reduced motion
+suppresses form focus and highlight transitions and the skeleton pulse, shows a
+static text spinner, and makes pagination scrolling instant. Focus, cleanup,
+message dwell and mount/unmount lifecycle paths remain active; see
 [rendering lifecycle](rendering.md#ids-and-accessibility).

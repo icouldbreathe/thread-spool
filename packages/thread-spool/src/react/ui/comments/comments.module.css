@@ -7,6 +7,24 @@
       scroll-margin-block-start: var(--_thread-spool-space-discussion);
     }
 
+    /* Below a navigation its margin is the gap; with nothing to navigate the
+       content keeps its own distance from the composer. */
+    nav ~ .list {
+      margin-block-start: 0;
+    }
+
+    /* A first root has no branch line to continue, so its own top gap would only
+       widen the band above it. */
+    .list > :first-child {
+      margin-block-start: 0;
+    }
+
+    /* The feed's top navigation keeps a wider band between it and the comments.
+       The element selector outranks the navigation's own margin. */
+    nav.feedNavigation {
+      margin-block-end: 1.5rem;
+    }
+
     .refreshStatus {
       font-size: var(--_thread-spool-type-secondary);
       color: var(--thread-spool-secondary);
@@ -26,12 +44,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: var(--_thread-spool-space-sm);
       min-block-size: 6rem;
       margin-block: var(--_thread-spool-space-lg);
-      background: var(--thread-spool-muted);
-      border: 1px dashed var(--thread-spool-border);
       border-radius: var(--_thread-spool-radius);
+      background: var(--thread-spool-muted);
       color: var(--thread-spool-secondary);
+      font-size: var(--_thread-spool-type-secondary);
     }
 
     .skeleton {

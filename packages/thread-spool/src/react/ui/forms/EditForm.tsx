@@ -126,6 +126,7 @@ function EditForm({ comment, onClose }: Props) {
         </button>
         <button
           type="button"
+          className={styles.cancel}
           onClick={() => {
             setSuccessMsg(null);
             onClose();

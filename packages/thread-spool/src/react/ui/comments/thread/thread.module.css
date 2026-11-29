@@ -117,11 +117,23 @@
     }
 
     /* Unstretched: a stretched button centres its label across the column. */
+    /* A thread control is quiet text, like the footer actions: only its colour
+       changes on hover. */
     .toggle,
     .loadMore {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375em;
       justify-self: start;
+      padding-block: 0.1875rem;
       color: var(--thread-spool-secondary);
-      font-size: var(--_thread-spool-type-secondary);
+      font-size: var(--_thread-spool-type-meta);
+      font-weight: 500;
+    }
+
+    .toggle:hover,
+    .loadMore:hover:not(:disabled) {
+      color: var(--thread-spool-foreground);
     }
 
     /* ---- Lines -----------------------------------------------------------

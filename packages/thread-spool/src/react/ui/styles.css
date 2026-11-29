@@ -1,4 +1,3 @@
 @import "./styles/layers.css";
 @import "./styles/theme.css" layer(thread-spool.theme);
 @import "./styles/base.css" layer(thread-spool.base);
-@import "./styles/motion.css" layer(thread-spool.components);

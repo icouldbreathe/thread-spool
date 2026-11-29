@@ -154,6 +154,7 @@ function ReplyForm({ parentId, onCancel, onSuccess }: Props) {
           </button>
           <button
             type="button"
+            className={styles.cancel}
             onClick={() => {
               setSuccessMsg(null);
               onCancel();

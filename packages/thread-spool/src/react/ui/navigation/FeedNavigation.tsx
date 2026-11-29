@@ -3,6 +3,7 @@ import IconArrowLeft from "@/react/ui/primitives/icons/IconArrowLeft";
 import IconArrowRight from "@/react/ui/primitives/icons/IconArrowRight";
 import { memo } from "react";
 import type { CommentSortBy } from "@/core/adapter";
+import { joinClasses } from "../utils/classNames";
 import { shouldReduceMotion } from "../utils/motion";
 
 /** Lets the page the user just asked for reach the DOM before scrolling to it. */
@@ -16,6 +17,8 @@ interface Props {
   totalPages?: number;
   hasNextPage?: boolean;
   scrollToTopRef: React.RefObject<HTMLElement | null> | null;
+  /** Layout hooks for the surface that places the navigation. */
+  className?: string;
 }
 
 export default function FeedNavigation({
@@ -26,6 +29,7 @@ export default function FeedNavigation({
   totalPages,
   hasNextPage = totalPages !== undefined && page < totalPages,
   scrollToTopRef,
+  className,
 }: Props) {
   const getPageNumbers = () => {
     const delta = 2; // how many pages to show around current page
@@ -64,7 +68,7 @@ export default function FeedNavigation({
   const pages = getPageNumbers();
 
   return (
-    <nav className={styles.navigation} aria-label="Comment navigation">
+    <nav className={joinClasses(styles.navigation, className)} aria-label="Comment navigation">
       <div className={styles.sort}>
         <button
           aria-pressed={sortBy === "newest"}
