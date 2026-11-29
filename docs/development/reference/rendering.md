@@ -17,7 +17,7 @@ for appearance, layout and reduced motion. Related decisions are
 
 - [Cache definitions](../../../packages/thread-spool/src/react/client/queries.ts): internal query keys and root/policy options.
 - [Provider](../../../packages/thread-spool/src/react/ThreadSpoolProvider.tsx), [root queries](../../../packages/thread-spool/src/react/client/hooks/useRootComments.ts), [reply collections](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts) and [public SSR tests](../../../apps/consumer/tests/package-ssr.mjs): skeleton SSR in both provider modes.
-- [Discussion assembly](../../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx), [controlled form](../../../packages/thread-spool/src/react/ui/forms/ComposerForm.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/ReplyForm.tsx), [edit form](../../../packages/thread-spool/src/react/ui/forms/EditForm.tsx): `useId` and accessibility wiring.
+- [Discussion assembly](../../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx), [form layout](../../../packages/thread-spool/src/react/ui/forms/CommentFormLayout.tsx), [composer form](../../../packages/thread-spool/src/react/ui/forms/ComposerForm.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/ReplyForm.tsx), [edit form](../../../packages/thread-spool/src/react/ui/forms/EditForm.tsx): `useId` and accessibility wiring.
 - [Presentation context](../../../packages/thread-spool/src/react/ui/context/PresentationContext.tsx): overrides.
 - [Comment card](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/ReplyForm.tsx) and [edit form](../../../packages/thread-spool/src/react/ui/forms/EditForm.tsx): per-card form selection, instance identity and focus on mount.
 - [Reset hook](../../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts): explicit query-family refetch.
@@ -109,11 +109,10 @@ Loaded cards and unfinished forms remain mounted during background failures;
 a confirmed removal still removes its branch. Stable IDs, component types and
 parent paths preserve surviving forms through preview/query handoff and edits.
 
-After a successful inline reply, the submitted input is cleared and further
-input/submission stays disabled during the brief success message. Cancelling or
-unmounting the form cancels its delayed success callback.
-Hiding and reopening a discussion resumes the success state without leaving the
-reply form disabled indefinitely.
+After a successful inline reply, the submitted input is cleared and the form
+closes in the same commit as the write: the reply in place is the confirmation,
+so no success message dwells and no callback outlives the form. A write that
+resolves while the discussion is hidden still completes when it is shown again.
 
 The internal `Discussion` component handles actual render exceptions with generic feedback, logs
 the original exception and delegates reset to the client hook
@@ -175,8 +174,11 @@ session policy and other discussions alone.
 
 Each provider fixes its adapter for its lifetime. Create, edit and delete
 submissions capture discussion, parent/comment IDs, submitted input and original
-callbacks. TanStack supplies the original mutation client to the success handler
-for background invalidation independent of local success. No submission carries a cache
+callbacks. TanStack supplies the original mutation client to the success handler,
+which invalidates the original discussion and awaits the active collections'
+refresh before local completion, so a form completes once the discussion shows
+the write rather than leaving a silent gap. Invalidation settles without
+throwing, so a failed refresh still completes a persisted write. No submission carries a cache
 or adapter, and no completion reads a replacement provider. A started write can
 finish after navigation or unmount. Success invalidates all comment collections of the original discussion; it cannot target a
 replacement provider or a newly selected discussion. Other observers of the
@@ -257,7 +259,10 @@ share the guest-name field. Each retains separate input and submission state. La
 remain local to each form. A value at the configured maximum length is valid;
 length counters do not mark it invalid. Submission failures remain form feedback.
 
-Each form blocks submission and disables editable fields while a write is pending
-or its success message is displayed. Success messages dwell for 1000 ms. Ordinary
-rerenders do not restart reply/edit completion; their latest close callback runs
-at the original deadline. Cancelling or unmounting cleans up completion effects.
+Each form blocks submission and disables editable fields while a write is pending,
+marks itself busy for assistive technology, and carries the pending state in its
+commit button, whose label becomes the verb in progress (Post/Posting,
+Reply/Replying, Save/Saving). Only failures occupy a message row; they stay until
+the reader edits the field. A completed write closes a reply or edit form on the
+tick its promise resolves, and runs the close callback the parent last rendered,
+so a rerender during the write cannot run a stale handler.

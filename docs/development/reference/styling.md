@@ -137,8 +137,8 @@ Browsers without `light-dark()` show the light default and keep the light
 derivations under any scheme.
 Hosts wanting other colours for individual parts override them in their own CSS.
 
-`--thread-spool-border` colours outlines only: form edges, the dividers inside
-forms, secondary buttons and the selected sort order. The default design is an
+`--thread-spool-border` colours outlines only: the composer and form edges, the
+dividers inside them, secondary buttons and the selected sort order. The default design is an
 outlined one, and is tuned and tested as such. Setting the border to `transparent`
 removes the outlines, but the forms keep the structure those outlines hold
 together: a session strip, dividers and a button bar. A borderless or filled look
@@ -390,7 +390,7 @@ adds an Activity boundary.
 ## Reduced motion
 
 Hover states change at once, with or without reduced motion. Reduced motion
-suppresses form focus and highlight transitions and the skeleton pulse, shows a
-static text spinner, and makes pagination scrolling instant. Focus, cleanup,
-message dwell and mount/unmount lifecycle paths remain active; see
+suppresses form focus, expansion and highlight transitions and the skeleton
+pulse, shows a static text spinner, and makes pagination scrolling instant.
+Focus, cleanup and mount/unmount lifecycle paths remain active; see
 [rendering lifecycle](rendering.md#ids-and-accessibility).

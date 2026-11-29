@@ -280,7 +280,7 @@ states:
 |---|---|
 | Authenticated | Show user identity, allow posting/editing according to backend policy, offer host-provided sign-out action. |
 | Anonymous allowed | Show name input and allow posting without an auth action. |
-| Authentication required | Guest validation rejects submission with a sign-in message; a supplied `onSignIn` adds a generic sign-in button. |
+| Authentication required | Name fields are disabled and read "Sign in to post"; guest validation rejects submission with a sign-in message; a supplied `onSignIn` adds a generic sign-in button. |
 
 `session.viewer` controls displayed sign-in state; session policy controls edit/delete
 affordances. OAuth and OTP remain host implementation details.
