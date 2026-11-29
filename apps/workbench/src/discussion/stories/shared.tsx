@@ -13,8 +13,8 @@ export type DiscussionArgs = WorkbenchArgs & {
 const requestEvent = fn().mockName("fixture request");
 export const observeDefault = (event: FixtureEvent) =>
   requestEvent({ instanceId: "default", ...event });
-export const observeNight = (event: FixtureEvent) =>
-  requestEvent({ instanceId: "night", ...event });
+export const observeSecond = (event: FixtureEvent) =>
+  requestEvent({ instanceId: "second", ...event });
 export const smallDataset = { rootCount: 1, replyCount: 0, nestedDepth: 0, deletedParent: false };
 
 function numberControl(
@@ -54,9 +54,9 @@ export const discussionMeta = {
     theme: {
       name: "Preset",
       control: "select",
-      options: ["light", "dark", "night"],
+      options: ["light", "dark"],
       description:
-        "Base palette: the library default in its light or dark side, or the night preset. The tokens below override it individually.",
+        "Base palette: the library default in its light or dark side. The tokens below override it individually.",
       table: { category: "Theme" },
     },
     tokenBackground: {

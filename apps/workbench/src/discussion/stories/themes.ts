@@ -11,12 +11,12 @@ export type PaletteColours = {
  * A theme story set through the four palette tokens alone, pinned to its own host
  * page: Storybook pins a story to the background it names in `globals` and
  * disables the Backgrounds toolbar for it, because the section is transparent and
- * the page is its backdrop. The night preset supplies `color-scheme: dark`;
+ * the page is its backdrop. The dark preset supplies `color-scheme: dark`;
  * everything else is derived.
  */
 export function palette(
   host: string,
-  scheme: "light" | "night",
+  scheme: "light" | "dark",
   colours: PaletteColours,
   story: string,
   extra: Partial<DiscussionStory["args"]> = {},

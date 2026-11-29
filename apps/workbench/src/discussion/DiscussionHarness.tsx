@@ -146,10 +146,10 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
 
   useFixtureLifetime(runtime);
 
-  const themeClass = { light: "", dark: "workbench-dark", night: "consumer-night" }[props.theme];
+  const themeClass = props.theme === "dark" ? "workbench-dark" : "";
 
   // Theme-token controls are written as one scoped rule. Two classes beat the
-  // preset class, so individual tokens win over the light/night palette.
+  // preset class, so individual tokens win over the light/dark palette.
   const tokenClass = `workbench-tokens-${props.instanceId}`;
   const tokenDeclarations = [
     ["--thread-spool-background", props.tokenBackground],

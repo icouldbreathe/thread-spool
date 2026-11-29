@@ -70,14 +70,6 @@ body {
 .workbench-dark {
   color-scheme: dark;
 }
-.consumer-night {
-  --thread-spool-background: #0b1220;
-  --thread-spool-foreground: #e2e8f0;
-  --thread-spool-accent: #4493f8;
-  --thread-spool-error: #fda4af;
-  /* Picks the library's dark derivations, and dark scrollbars and controls. */
-  color-scheme: dark;
-}
 .consumer-comment-override {
   border-radius: 1rem;
 }
@@ -126,4 +118,10 @@ body {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 34rem), 1fr));
   align-items: start;
+}
+/* The host surface behind a dark discussion that shares a light page. */
+.workbench-dark-surface {
+  align-self: stretch;
+  min-width: 0;
+  background: #222222;
 }

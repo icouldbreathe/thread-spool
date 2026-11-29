@@ -6,7 +6,7 @@ export type WorkbenchArgs = Required<ThreadSpoolConfig> &
     viewer: FixtureViewer;
     delayMs: number;
     includeRootTotal: boolean;
-    theme: "light" | "dark" | "night";
+    theme: "light" | "dark";
     width: "fluid" | "320" | "390" | "640" | "768";
     customAvatar: boolean;
     customClasses: boolean;
