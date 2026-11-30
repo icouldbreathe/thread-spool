@@ -5,22 +5,20 @@ import { ThreadSpoolProvider } from "@/react/ThreadSpoolProvider";
 import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
 import { DiscussionInteractionProvider } from "@/react/ui/discussion/DiscussionInteractionContext";
 import ReplyForm from "@/react/ui/forms/ReplyForm";
-import type { ThreadSpoolAdapter } from "@/core/types";
+import type { ThreadSpoolAdapter, ThreadSpoolSession } from "@/core/types";
 import { replyOne } from "./fixtures/comments";
 
 function ReplyTestProvider({
   adapter,
+  session = { sessionKey: null, viewer: null },
   children,
 }: {
   adapter: ThreadSpoolAdapter;
+  session?: ThreadSpoolSession;
   children: ReactNode;
 }) {
   return (
-    <ThreadSpoolProvider
-      adapter={adapter}
-      session={{ sessionKey: null, viewer: null }}
-      config={{ allowAnonymous: true }}
-    >
+    <ThreadSpoolProvider adapter={adapter} session={session} config={{ allowAnonymous: true }}>
       <DiscussionProvider
         value={{
           discussionId: "post-1",
@@ -197,4 +195,27 @@ it.each([
   fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: name } });
   fireEvent.keyDown(reply, { key: "Escape" });
   expect(onCancel).toHaveBeenCalledTimes(closes ? 1 : 0);
+});
+
+it("closes on Escape once sign-in has hidden a typed guest name", () => {
+  const adapter: ThreadSpoolAdapter = {
+    getRootComments: vi.fn(),
+    getReplies: vi.fn(),
+    getViewerCommentPolicy: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    delete: vi.fn(),
+  };
+  const onCancel = vi.fn();
+  const view = (session?: ThreadSpoolSession) => (
+    <ReplyTestProvider adapter={adapter} session={session}>
+      <ReplyForm parentId="root-1" onCancel={onCancel} />
+    </ReplyTestProvider>
+  );
+  const { rerender } = render(view());
+  fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: "Guest" } });
+  rerender(view({ sessionKey: "alice", viewer: { displayName: "Alice" } }));
+  expect(screen.queryByRole("textbox", { name: "Name" })).toBeNull();
+  fireEvent.keyDown(screen.getByRole("textbox", { name: "Reply" }), { key: "Escape" });
+  expect(onCancel).toHaveBeenCalledOnce();
 });

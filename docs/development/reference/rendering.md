@@ -253,13 +253,14 @@ retries; Cancel or Escape drops it with the form. While the delete runs, both bu
 disabled and Escape is ignored.
 
 Cancel discards what the form holds. Escape closes a form only when that loses
-nothing: a reply with no text and no guest name, an edit whose text still matches
-the comment, or the delete confirmation. A form that closes this way consumes the
-key, so a dialog around the discussion stays open. Otherwise, and while a submit or
-delete is in flight, Escape does nothing to the form and the key reaches the host; a
-host that unmounts the discussion on it discards unfinished writing. In a writing line,
-Ctrl+Enter (Cmd+Enter on macOS) submits through the commit button, and only while that
-button is enabled.
+nothing: a reply with no text and no name in its name field, an edit whose text still
+matches the comment, or the delete confirmation. A signed-in viewer's reply has no name
+field, so a name typed before sign-in does not keep it open. A form that closes this way
+consumes the key, so a dialog around the discussion stays open. Otherwise, and while a
+submit or delete is in flight, Escape does nothing to the form and the key reaches the
+host; a host that unmounts the discussion on it discards unfinished writing. In a writing
+line, Ctrl+Enter (Cmd+Enter on macOS) submits through the commit button, and only while
+that button is enabled.
 
 Cancel, Escape and a completed edit or reply close the form and return focus to the Reply,
 Edit or Delete button the footer renders again, which is a new node rather than the one that
