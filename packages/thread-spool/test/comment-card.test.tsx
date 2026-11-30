@@ -414,6 +414,172 @@ describe("CommentCard affordances & UI wiring", () => {
     expect(document.querySelector(".thread-spool-avatar [aria-label='GitHub logo']")).toBeNull();
   });
 
+  it.each([undefined, "https://example.com/avatar.png"])(
+    "leaves the default avatar (image %s) to the name beside it",
+    (avatarUrl) => {
+      const view: CommentView = {
+        ...rootComment,
+        comment: {
+          ...rootComment.comment,
+          author: avatarUrl
+            ? {
+                type: "authenticated",
+                displayName: "Ada",
+                identity: { provider: "github", id: "ada" },
+                avatarUrl,
+              }
+            : { type: "guest", displayName: "Ada" },
+        },
+      };
+
+      const { container } = render(
+        <Wrapper adapter={createFakeAdapter()} config={{ showProviderBadge: false }}>
+          <CommentCard node={{ kind: "comment", view, replies: null }} />
+        </Wrapper>,
+      );
+
+      expect(screen.queryByRole("img")).not.toBeInTheDocument();
+      const avatar = container.querySelector(".thread-spool-avatar")?.firstElementChild;
+      if (avatarUrl) expect(avatar).toHaveAttribute("alt", "");
+      else expect(avatar).toHaveAttribute("aria-hidden", "true");
+    },
+  );
+
+  const signedInView = (displayName: string, avatarUrl?: string): CommentView => ({
+    ...rootComment,
+    comment: {
+      ...rootComment.comment,
+      author: {
+        type: "authenticated",
+        displayName,
+        identity: { provider: "github", id: "ada" },
+        avatarUrl,
+      },
+    },
+  });
+  const card = (view: CommentView, adapter: ThreadSpoolAdapter) => (
+    <Wrapper adapter={adapter}>
+      <CommentCard node={{ kind: "comment", view, replies: null }} />
+    </Wrapper>
+  );
+  const avatarIn = (container: HTMLElement) =>
+    container.querySelector(".thread-spool-avatar")!.firstElementChild!;
+
+  it.each([
+    ["ada", "A"],
+    ["  émile ", "É"],
+    ["𝒶da", "𝒶"],
+  ])("shows a signed-in author without a picture the initial of %j", (displayName, initial) => {
+    const { container } = render(card(signedInView(displayName), createFakeAdapter()));
+
+    expect(avatarIn(container)).toHaveTextContent(initial);
+    expect(avatarIn(container).textContent).toBe(initial);
+    expect(avatarIn(container).querySelector("svg")).toBeNull();
+  });
+
+  it.each([
+    ["Priya Raman", "0"],
+    ["Ada Lovelace", "1"],
+    [" Ada Lovelace ", "1"],
+    ["Lena Fischer", "2"],
+    ["Jonas Wirth", "3"],
+    ["Morgan deVries", "4"],
+    ["Zoe Martin", "5"],
+  ])("takes the shade of %j from the name", (displayName, shade) => {
+    const { container } = render(card(signedInView(displayName), createFakeAdapter()));
+
+    expect(avatarIn(container)).toHaveAttribute("data-shade", shade);
+  });
+
+  it("shows a guest the guest mark rather than an initial", () => {
+    const view: CommentView = {
+      ...rootComment,
+      comment: { ...rootComment.comment, author: { type: "guest", displayName: "Ada" } },
+    };
+
+    const { container } = render(card(view, createFakeAdapter()));
+
+    expect(avatarIn(container).querySelector("svg")).not.toBeNull();
+    expect(avatarIn(container).textContent).toBe("");
+    // Guests share the plain accent.
+    expect(avatarIn(container)).not.toHaveAttribute("data-shade");
+  });
+
+  it("falls back to the initial when a picture fails, and tries a new picture", () => {
+    const adapter = createFakeAdapter();
+    const { container, rerender } = render(
+      card(signedInView("Ada", "https://example.com/gone.png"), adapter),
+    );
+
+    fireEvent.error(avatarIn(container));
+
+    expect(avatarIn(container).tagName).not.toBe("IMG");
+    expect(avatarIn(container)).toHaveTextContent("A");
+
+    rerender(card(signedInView("Ada", "https://example.com/new.png"), adapter));
+
+    expect(avatarIn(container)).toHaveAttribute("src", "https://example.com/new.png");
+  });
+
+  const guestView = (avatarUrl?: string): CommentView => ({
+    ...rootComment,
+    comment: {
+      ...rootComment.comment,
+      author: { type: "guest", displayName: "Ada", avatarUrl },
+    },
+  });
+  const own = "https://example.com/own.png";
+  const stand = {
+    defaultAuthenticatedAvatarUrl: "https://example.com/member.png",
+    defaultGuestAvatarUrl: "https://example.com/guest.png",
+  };
+  const kinds = [
+    [
+      "authenticated",
+      (url?: string) => signedInView("Ada", url),
+      stand.defaultAuthenticatedAvatarUrl,
+    ],
+    ["guest", guestView, stand.defaultGuestAvatarUrl],
+  ] as const;
+
+  it.each(kinds)(
+    "shows %s authors their picture, then the host's default, then the library's",
+    (_kind, view, fallback) => {
+      const { container } = render(
+        <Wrapper adapter={createFakeAdapter()} config={stand}>
+          <CommentCard node={{ kind: "comment", view: view(own), replies: null }} />
+        </Wrapper>,
+      );
+
+      expect(avatarIn(container)).toHaveAttribute("src", own);
+      fireEvent.error(avatarIn(container));
+      expect(avatarIn(container)).toHaveAttribute("src", fallback);
+      fireEvent.error(avatarIn(container));
+      expect(avatarIn(container).tagName).toBe("SPAN");
+    },
+  );
+
+  it.each(kinds)(
+    "gives %s authors without a picture the host's default",
+    (_kind, view, fallback) => {
+      const { container } = render(
+        <Wrapper adapter={createFakeAdapter()} config={stand}>
+          <CommentCard node={{ kind: "comment", view: view(), replies: null }} />
+        </Wrapper>,
+      );
+
+      expect(avatarIn(container)).toHaveAttribute("src", fallback);
+    },
+  );
+
+  it("shows a guest's picture without any default set", () => {
+    const { container } = render(card(guestView(own), createFakeAdapter()));
+
+    expect(avatarIn(container)).toHaveAttribute("src", own);
+    fireEvent.error(avatarIn(container));
+    expect(avatarIn(container).querySelector("svg")).not.toBeNull();
+  });
+
   it("keeps the handle left to right whatever surrounds it", () => {
     render(
       <div dir="rtl">

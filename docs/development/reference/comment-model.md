@@ -70,6 +70,7 @@ export type CommentAuthor =
   | {
       type: "guest";
       displayName: string;
+      avatarUrl?: string;
     }
   | {
       type: "authenticated";
@@ -154,6 +155,9 @@ export type CommentDraftAuthor =
       displayName: string;
     };
 ```
+
+Neither draft author carries a picture: the host supplies `avatarUrl` on the
+comments it returns (see [avatars](integration.md#avatars)).
 
 `CommentCreateDraft` is the input for creating a new comment. It carries
 `parentId` (required to place the comment in the thread) and `author`

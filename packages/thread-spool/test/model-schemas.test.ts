@@ -48,6 +48,15 @@ it("exposes the existing optional-field behavior in inferred output types", () =
   );
 });
 
+it("keeps a guest author's picture on a comment, and none a guest submits", () => {
+  const author = { type: "guest", displayName: "Visitor", avatarUrl: "https://example.com/a.png" };
+  expect(commentSchema.parse({ ...rootComment.comment, author }).author).toEqual(author);
+  const source = { value: "A reply", mimeType: "text/markdown" };
+  expect(
+    commentCreateDraftSchema.parse({ parentId: null, author, body: { source } }).author,
+  ).toEqual({ type: "guest", displayName: "Visitor" });
+});
+
 it("validates draft authorship and source bodies without requiring persisted fields", () => {
   const source = { value: "A reply", mimeType: "text/markdown" };
   for (const author of [{ type: "guest", displayName: "Visitor" }, { type: "authenticated" }]) {

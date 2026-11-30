@@ -15,7 +15,8 @@ Use the [styling guide](../guides/styling-guide.md) to author internal CSS and
 - [Stylesheet entry](../../../packages/thread-spool/src/react/ui/styles.css), [layers](../../../packages/thread-spool/src/react/ui/styles/layers.css), [theme](../../../packages/thread-spool/src/react/ui/styles/theme.css) and [baseline](../../../packages/thread-spool/src/react/ui/styles/base.css): scoping, defaults and precedence.
 - [Presentation types](../../../packages/thread-spool/src/react/ui/types.ts), [context](../../../packages/thread-spool/src/react/ui/context/PresentationContext.tsx) and [exports](../../../packages/thread-spool/src/index.ts): customization API.
 - [Discussion assembly](../../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx), [card](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx), [reply list](../../../packages/thread-spool/src/react/ui/comments/thread/Replies.tsx), [main form](../../../packages/thread-spool/src/react/ui/forms/ComposerForm.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/ReplyForm.tsx) and [edit form](../../../packages/thread-spool/src/react/ui/forms/EditForm.tsx): hook and class forwarding.
-- [Default avatar](../../../packages/thread-spool/src/react/ui/comments/card/DefaultAvatar.tsx), [content](../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx), [auth controls](../../../packages/thread-spool/src/react/ui/session/SessionControls.tsx) and [sign-in prompt](../../../packages/thread-spool/src/react/ui/session/DefaultSignInPrompt.tsx): replacement ownership.
+- [Avatar](../../../packages/thread-spool/src/react/ui/primitives/PersonAvatar.tsx): supplied and default pictures.
+- [Content](../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx), [auth controls](../../../packages/thread-spool/src/react/ui/session/SessionControls.tsx) and [sign-in prompt](../../../packages/thread-spool/src/react/ui/session/DefaultSignInPrompt.tsx): replacement ownership.
 - [Theme](../../../packages/thread-spool/src/react/ui/styles/theme.css), [card CSS](../../../packages/thread-spool/src/react/ui/comments/card/card.module.css) and [thread CSS](../../../packages/thread-spool/src/react/ui/comments/thread/thread.module.css): shared grid tracks, avatar slots and CSS-drawn lines.
 - [Thread-line browser checks](../../../apps/consumer/tests/browser/thread-lines.spec.ts): branch endpoints, last endpoint, corridors, hover, RTL, token overrides and the indentation cap.
 - [Prose CSS](../../../packages/thread-spool/src/react/ui/comments/card/prose.module.css), [root CSS](../../../packages/thread-spool/src/react/ui/discussion/Discussion.module.css), [session CSS](../../../packages/thread-spool/src/react/ui/session/session.module.css), [primitives CSS](../../../packages/thread-spool/src/react/ui/primitives/primitives.module.css), [loading CSS](../../../packages/thread-spool/src/react/ui/comments/comments.module.css), [motion utilities](../../../packages/thread-spool/src/react/ui/utils/motion.ts) and [navigation](../../../packages/thread-spool/src/react/ui/navigation/FeedNavigation.tsx): layout/motion.
@@ -180,9 +181,9 @@ supported host customization APIs.
 
 Stable hooks are `.thread-spool-root`, `.thread-spool-comment`,
 `.thread-spool-avatar`, `.thread-spool-form`, `.thread-spool-reply`, and
-`.thread-spool-prose` hooks. `.thread-spool-avatar` is the slot the library owns
-around a replacement avatar: its box is `--thread-spool-avatar-size`, and it is
-where the stem starts.
+`.thread-spool-prose` hooks. `.thread-spool-avatar` is the box around a comment's
+avatar: its side is `--_thread-spool-avatar-size`, and it is where the stem
+starts.
 Targeted customization types are:
 
 ```ts
@@ -194,7 +195,6 @@ type ThreadSpoolClassNames = {
 };
 
 type ThreadSpoolComponents = {
-  Avatar?: React.ComponentType<AvatarProps>;
   CommentContent?: React.ComponentType<CommentContentProps>;
   SignInPrompt?: React.ComponentType<SignInPromptProps>;
 };
@@ -207,12 +207,26 @@ context belong to the presentation layer; they do not extend the React-free
 Overrides receive the relevant data/callback and package class name.
 
 `classNames.form` targets each actual create/edit/reply `<form>`, not a wrapper
-or sign-in block; `classNames.reply` targets each reply `<li>`. `Avatar` replaces
-the full comment-author avatar branch for guest and authenticated authors,
-excluding the signed-in viewer image in auth controls, whose data has no comment-author
-identity. `CommentContent` owns the body element with the composed prose class;
-`SignInPrompt` owns the complete sign-in block. Replacements must forward their
-provided class string and preserve relevant callbacks and semantics.
+or sign-in block; `classNames.reply` targets each reply `<li>`. `CommentContent`
+owns the body element with the composed prose class; `SignInPrompt` owns the
+complete sign-in block. Replacements must forward their provided class string and
+preserve relevant callbacks and semantics.
+
+## Avatars
+
+Avatars cannot be replaced with a component. Hosts choose pictures through data
+and two default URLs (see [integration](integration.md#avatars)); the
+`avatar-radius` input and the `.thread-spool-avatar` hook shape the box.
+
+Without a working picture, a signed-in person gets the first character of their
+display name and a guest gets a person's silhouette. Both sit on a soft tint, a
+little stronger on a dark page. A signed-in person's display name picks one of
+six shades: the accent, or its hue turned by 22, 44 or 66 degrees at the same
+lightness. The same name takes the same shade everywhere, and a new name may
+change it. Guests take the plain accent, as does everyone in a browser without
+relative colour. The composer's session strip draws a signed-in viewer the same
+way, at a smaller size, and no avatar for a guest. A deleted comment keeps an
+empty tile with a dashed outline.
 
 ## Layout
 
@@ -326,7 +340,7 @@ rules live in [thread CSS](../../../packages/thread-spool/src/react/ui/comments/
 
 The corridor is the gutter column itself: the strip holding the avatar and the
 line, and nothing else. A row publishes one corridor covering that column from
-its top to its bottom, widened to a 24px pointer minimum when a host's avatar is
+its top to its bottom, widened to a 24px pointer minimum when the avatar is
 smaller; the column gap is the only thing between the line and the content, and
 neither the gap nor the content is hittable. A row that ends the drawing draws no
 stem, so its corridor stops at the branch instead of running on to the row

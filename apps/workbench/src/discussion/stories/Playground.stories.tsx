@@ -73,7 +73,6 @@ export const StressTest: DiscussionStory = {
     includeRootTotal: true,
     theme: "light",
     width: "fluid",
-    customAvatar: false,
     customClasses: false,
     allowAnonymous: true,
     commentsPerPage: 500,

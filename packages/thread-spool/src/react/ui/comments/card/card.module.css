@@ -70,7 +70,7 @@
       line-height: 1.2;
     }
 
-    /* The slot owns the box, not the replacement avatar. */
+    /* The slot owns the box, whatever fills it. */
     .avatarSlot {
       grid-column: 1;
       grid-row: 1;
@@ -272,9 +272,12 @@
       overflow: hidden;
     }
 
-    .avatarFallback {
-      padding: var(--_thread-spool-space-xs);
-      color: var(--thread-spool-secondary);
+    /* A deleted comment keeps its place as a dashed outline: empty on purpose, not
+       still loading. A border, so forced colours keep it. */
+    .avatarPlaceholder {
+      box-sizing: border-box;
+      border: 2px dashed var(--_thread-spool-structure);
+      background: transparent;
     }
   }
 }

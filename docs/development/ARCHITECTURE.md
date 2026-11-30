@@ -118,7 +118,7 @@ UI areas are discussion, comments (card and thread subareas), forms, session,
 navigation, feedback and primitives. Discussion assembles forms and the comment feed.
 Comments use forms, navigation, feedback and primitives.
 Forms arrange session controls and use feedback and primitives. Session UI reads
-session and presentation contexts. The root assembly uses feedback and primitives; navigation and feedback
+session and presentation contexts and uses primitives. The root assembly uses feedback and primitives; navigation and feedback
 use primitives. Primitives use presentation types/utils. The comment feed assembles
 threads, which render cards. A thread item owns the two-track grid — the gutter
 holding the avatar and the line, and the content after the column gap — and cards
@@ -153,8 +153,8 @@ Card footers consume whether a form is open plus reply/edit/delete events; card
 composition retains policy, deletion, form selection and focus return.
 
 Area CSS Modules sit beside components; prose has its own card module. Shared
-primitives provide transitions, loading indicators and visually hidden text.
-Shared styles hold layers, theme and baseline. See the
+primitives provide transitions, loading indicators, the default avatar and
+visually hidden text. Shared styles hold layers, theme and baseline. See the
 [styling guide](guides/styling-guide.md) for authoring and the
 [styling reference](reference/styling.md) for supported customization under
 [ADR-0020](decisions/0020-theme-tokens-colour-schemes-and-author-avatars.md).

@@ -2,7 +2,6 @@ import { commentNode } from "./fixtures/comments";
 import { rootResult } from "./fixtures/comments";
 import forms from "@/react/ui/forms/forms.module.css";
 import session from "@/react/ui/session/session.module.css";
-import avatarStyles from "@/react/ui/comments/card/card.module.css";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
@@ -10,7 +9,6 @@ import { CachedDiscussion } from "./helpers/cache";
 import {
   ThreadSpool,
   ThreadSpoolProvider,
-  type AvatarProps,
   type CommentContentProps,
   type SignInPromptProps,
   type ThreadSpoolAdapter,
@@ -72,14 +70,9 @@ vi.setConfig({ testTimeout: 15000 });
 
 describe("presentation customization through the public entry", () => {
   it("composes hooks and all replacement props in self-contained mode", async () => {
-    const avatar = vi.fn();
     const content = vi.fn();
     const prompt = vi.fn();
     const onSignIn = vi.fn();
-    function Avatar(props: AvatarProps) {
-      avatar(props);
-      return <span className={props.className}>Host avatar</span>;
-    }
     function Content(props: CommentContentProps) {
       content(props);
       return <div className={props.className}>{props.comment.body.source.value}</div>;
@@ -99,7 +92,7 @@ describe("presentation customization through the public entry", () => {
         discussionId="one"
         config={{ allowAnonymous: true }}
         classNames={classes}
-        components={{ Avatar, CommentContent: Content, SignInPrompt: Prompt }}
+        components={{ CommentContent: Content, SignInPrompt: Prompt }}
       />,
     );
 
@@ -112,16 +105,6 @@ describe("presentation customization through the public entry", () => {
     expect(container.querySelector("li.thread-spool-reply")).toHaveClass("host-reply");
     expect(container.querySelector("form")).toHaveClass("thread-spool-form", "host-form");
     expect(container.querySelector(`.${forms.region}`)).not.toHaveClass("host-form");
-    expect(avatar).toHaveBeenCalledWith(
-      expect.objectContaining({
-        author: rootComment.comment.author,
-        size: 32,
-        className: avatarStyles.avatar,
-      }),
-    );
-    expect(avatar).toHaveBeenCalledWith(
-      expect.objectContaining({ author: replyOne.comment.author }),
-    );
     expect(content).toHaveBeenCalledWith({
       comment: rootComment.comment,
       className: expect.stringContaining("thread-spool-prose"),

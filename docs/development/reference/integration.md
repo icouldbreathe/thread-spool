@@ -299,6 +299,9 @@ export interface ThreadSpoolConfig {
   showProviderBadge?: boolean;
   showHandle?: boolean;
   showAuthorBadge?: boolean;
+  /** Stand-ins for a missing or failed picture; null, the default, uses neither. */
+  defaultAuthenticatedAvatarUrl?: string | null;
+  defaultGuestAvatarUrl?: string | null;
   /** MIME type submitted with drafts. Defaults to "text/markdown". */
   inputMimeType?: CommentMimeType;
   /** Help for writers in comment forms. Defaults to null: none. */
@@ -396,6 +399,8 @@ be distinguishable.
 | `showProviderBadge` | `true` |
 | `showHandle` | `true` |
 | `showAuthorBadge` | `true` |
+| `defaultAuthenticatedAvatarUrl` | `null` (the library's initial) |
+| `defaultGuestAvatarUrl` | `null` (the library's silhouette) |
 | `commentsPerPage` | `10` |
 | `replyPreviewSize` | `3` |
 | `replyFetchSize` | `15` |
@@ -423,6 +428,30 @@ expires. Existing mount, invalidation and manual-refetch behavior still applies.
 windows come from [viewer policy](comment-model.md#viewer-policy-and-affordances),
 not `adminUsernames` or `editWindowMinutes` configuration.
 [Rendering](rendering.md#unfinished-input) describes in-memory unfinished input.
+
+## Avatars
+
+Pictures are data the host supplies:
+
+- `author.avatarUrl` on a comment, for authenticated and guest authors. Supply it
+  from the backend, or in the adapter on every method that returns comments:
+  `getRootComments`, `getReplies` (nested replies included), `create` and
+  `update`.
+- `session.viewer.avatarUrl` for the composer. The adapter does not feed it, so
+  build it by the same rule as that person's comments.
+
+An avatar shows the person's own picture, otherwise the configured default for
+their kind (`defaultAuthenticatedAvatarUrl` also covers the viewer;
+`defaultGuestAvatarUrl` covers guest authors), otherwise the library's own, which
+the [styling reference](styling.md#avatars) describes. A picture that fails to
+load counts as missing. Each default is one URL shared by everyone it covers. The
+composer shows no avatar for a guest.
+
+Guests cannot submit a picture, and the library does not tell them apart. A host
+that wants different guest pictures sets them itself and chooses what seeds them:
+a comment ID needs nothing extra. Never put a session identifier in a picture
+URL; derive a one-way value on the server instead. A picture hosted elsewhere
+makes each reader's browser contact that host.
 
 ## Provider modes
 

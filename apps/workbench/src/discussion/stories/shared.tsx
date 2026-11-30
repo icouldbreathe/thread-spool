@@ -134,7 +134,6 @@ export const discussionMeta = {
     showProviderBadge: toggle("Provider badges", "Presentation"),
     showHandle: toggle("Handles", "Presentation"),
     showAuthorBadge: toggle("Author badge", "Presentation"),
-    customAvatar: toggle("Custom avatar", "Presentation"),
     customClasses: toggle("Class overrides", "Presentation"),
     rootCount: numberControl("Root comments", "Data setup", 0, rebuild),
     replyCount: numberControl("Direct replies", "Data setup", 0, rebuild),

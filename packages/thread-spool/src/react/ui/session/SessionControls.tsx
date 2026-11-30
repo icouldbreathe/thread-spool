@@ -1,9 +1,10 @@
 import { useThreadSpoolSession } from "../../client/context/SessionContext";
 import { usePresentation } from "../context/PresentationContext";
+import { PersonAvatar } from "../primitives/PersonAvatar";
 import { DefaultSignInPrompt } from "./DefaultSignInPrompt";
 import styles from "./session.module.css";
 
-export function SessionControls() {
+export function SessionControls({ defaultAvatarUrl }: { defaultAvatarUrl?: string | null }) {
   const { viewer, onSignIn, onSignOut } = useThreadSpoolSession();
   const { components } = usePresentation();
   const SignInPrompt = components.SignInPrompt ?? DefaultSignInPrompt;
@@ -15,7 +16,14 @@ export function SessionControls() {
   return (
     <div className={styles.viewer}>
       <div className={styles.viewerIdentity}>
-        {viewer.avatarUrl && <img src={viewer.avatarUrl} alt="avatar" width={28} height={28} />}
+        <span className={styles.viewerAvatar}>
+          <PersonAvatar
+            name={viewer.displayName}
+            src={viewer.avatarUrl}
+            defaultSrc={defaultAvatarUrl}
+            size={20}
+          />
+        </span>
         <span>
           <span className={styles.prefix}>Commenting as </span>
           <b>{viewer.displayName}</b>

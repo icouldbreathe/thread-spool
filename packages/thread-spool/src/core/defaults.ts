@@ -5,6 +5,8 @@ export const THREAD_SPOOL_DEFAULTS = {
   showProviderBadge: true,
   showHandle: true,
   showAuthorBadge: true,
+  defaultAuthenticatedAvatarUrl: null,
+  defaultGuestAvatarUrl: null,
   commentsPerPage: 10,
   replyPreviewSize: 3,
   replyFetchSize: 15,

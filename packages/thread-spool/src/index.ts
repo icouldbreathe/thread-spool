@@ -38,7 +38,6 @@ export type {
 } from "./core/types";
 
 export type {
-  AvatarProps,
   CommentContentProps,
   SignInPromptProps,
   ThreadSpoolClassNames,
