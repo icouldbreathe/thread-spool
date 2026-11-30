@@ -2,6 +2,9 @@ import type { ThreadSpoolConfig } from "./config";
 
 export const THREAD_SPOOL_DEFAULTS = {
   allowAnonymous: false,
+  showProviderBadge: true,
+  showHandle: true,
+  showAuthorBadge: true,
   commentsPerPage: 10,
   replyPreviewSize: 3,
   replyFetchSize: 15,

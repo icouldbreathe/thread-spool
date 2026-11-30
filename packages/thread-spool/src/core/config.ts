@@ -35,6 +35,16 @@ export interface ThreadSpoolConfig {
   /** Whether an unauthenticated visitor may submit with a display name. Defaults to false. */
   allowAnonymous?: boolean;
 
+  /** Whether comment headers mark the author's sign-in provider. Defaults to true. */
+  showProviderBadge?: boolean;
+  /**
+   * Whether comment headers show the author's handle, which links to their profile
+   * when there is one. Defaults to true.
+   */
+  showHandle?: boolean;
+  /** Whether comments by the discussion owner are marked "Author". Defaults to true. */
+  showAuthorBadge?: boolean;
+
   /** Maximum number of characters allowed in a comment. */
   maxCommentLength?: number;
 

@@ -12,6 +12,7 @@ import { useDiscussion } from "../../../client/context/DiscussionContext";
 import { useViewerCommentPolicy } from "../../../client/hooks/useViewerCommentPolicy";
 import { useCommentMutations } from "../../../client/hooks/useCommentMutations";
 import { usePresentation } from "../../context/PresentationContext";
+import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
 import { joinClasses } from "../../utils/classNames";
 import { DefaultCommentContent } from "./DefaultCommentContent";
 import { CommentHeader } from "./CommentHeader";
@@ -74,6 +75,7 @@ function CommentCardContent({
 }: Pick<Props, "canReply"> & { comment: Comment; nameId: string }) {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const { discussionOwner } = useDiscussion();
+  const { showProviderBadge, showHandle, showAuthorBadge } = useThreadSpoolConfig();
   /**
    * Each card owns its inline reply/edit/delete selection. A card can therefore hold a draft
    * while another one opens or closes its own; within a card, an open form takes the footer's
@@ -146,6 +148,9 @@ function CommentCardContent({
         discussionOwner={discussionOwner}
         nameId={nameId}
         Avatar={Avatar}
+        showProviderBadge={showProviderBadge}
+        showHandle={showHandle}
+        showAuthorBadge={showAuthorBadge}
       />
 
       <div className={styles.content} ref={contentRef}>

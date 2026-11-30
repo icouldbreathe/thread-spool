@@ -295,6 +295,10 @@ Provider configuration supplies package behavior independently of host config:
 ```ts
 export interface ThreadSpoolConfig {
   allowAnonymous?: boolean;
+  /** Comment header details; each defaults to true. */
+  showProviderBadge?: boolean;
+  showHandle?: boolean;
+  showAuthorBadge?: boolean;
   /** MIME type submitted with drafts. Defaults to "text/markdown". */
   inputMimeType?: CommentMimeType;
   /** Help for writers in comment forms. Defaults to null: none. */
@@ -378,10 +382,20 @@ body, label and syntax given must be non-empty, as must a list of formats, or th
 provider throws. The help is a
 [native popover](rendering.md#form-feedback-and-submission): a browser without
 popovers shows neither it nor the button.
+`showProviderBadge`, `showHandle` and `showAuthorBadge` control what comment
+headers show beside the display name: the sign-in provider indicator, the handle,
+and the discussion owner's "Author" mark. The indicator is GitHub's logo, or
+"(Authenticated)" for another provider, and stands before the handle, which reads
+`@handle`. They change presentation only. The handle carries the profile link, so
+hiding it removes the link too, and authors who share a display name may no longer
+be distinguishable.
 
 | Field | Default |
 | --- | --- |
 | `allowAnonymous` | `false` (guest submission requires explicit opt-in) |
+| `showProviderBadge` | `true` |
+| `showHandle` | `true` |
+| `showAuthorBadge` | `true` |
 | `commentsPerPage` | `10` |
 | `replyPreviewSize` | `3` |
 | `replyFetchSize` | `15` |

@@ -18,6 +18,9 @@ export interface CommentHeaderProps {
   /** Put on the author's name, for the card and its actions to refer to. */
   nameId?: string;
   Avatar?: ComponentType<AvatarProps>;
+  showProviderBadge?: boolean;
+  showHandle?: boolean;
+  showAuthorBadge?: boolean;
 }
 
 export const CommentHeader = memo(function CommentHeader({
@@ -25,13 +28,15 @@ export const CommentHeader = memo(function CommentHeader({
   discussionOwner,
   nameId,
   Avatar = DefaultAvatar,
+  showProviderBadge = true,
+  showHandle = true,
+  showAuthorBadge = true,
 }: CommentHeaderProps) {
   const authAuthor = comment.author.type === "authenticated" ? comment.author : null;
   const isGithub = authAuthor?.identity.provider === "github";
   const profileUrl =
     authAuthor?.identity.profileUrl ??
     (isGithub && authAuthor ? `https://github.com/${authAuthor.identity.id}` : undefined);
-  const handle = authAuthor ? authAuthor.identity.id : "anonymous";
 
   const isDiscussionAuthor =
     authAuthor != null &&
@@ -41,75 +46,73 @@ export const CommentHeader = memo(function CommentHeader({
         authAuthor.identity.id === discussionOwner.id,
     );
 
+  const handleAuthor = showHandle ? authAuthor : null;
+  const markAuthor = showAuthorBadge && isDiscussionAuthor;
+
+  // Names how the account signed in. It leads the handle.
+  const providerMark =
+    showProviderBadge &&
+    authAuthor &&
+    (isGithub ? (
+      <span className={styles.providerMark} title={`GitHub: ${authAuthor.identity.id}`}>
+        <IconGithubBrandMemo className={styles.providerIcon} aria-label="GitHub logo" role="img" />
+      </span>
+    ) : (
+      <span
+        className={joinClasses(styles.providerMark, styles.authenticated)}
+        title={`Authenticated via ${authAuthor.identity.provider}`}
+        aria-label="Authenticated"
+      >
+        <AuthenticatedIcon />
+        <span>(Authenticated)</span>
+      </span>
+    ));
+
+  // Isolated and left to right, so right-to-left text around it cannot move the "@".
+  const handleText = authAuthor && (
+    <span className={styles.handleText} dir="ltr">
+      {authAuthor.identity.id}
+    </span>
+  );
+
   return (
     <div className={styles.header}>
       <span className={joinClasses(styles.avatarSlot, "thread-spool-avatar")}>
         <Avatar author={comment.author} size={AVATAR_SIZE} className={styles.avatar} />
       </span>
       <div className={styles.identity}>
-        <div className={styles.authorRow}>
-          <span id={nameId} className={styles.author}>
-            {comment.author.displayName}
-          </span>
-
-          <div className={styles.badges}>
-            {isGithub && profileUrl && (
-              <a
-                href={profileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={`GitHub: ${authAuthor?.identity.id}`}
-                aria-label={`${comment.author.displayName}'s GitHub profile`}
-              >
-                <IconGithubBrandMemo
-                  className={styles.providerIcon}
-                  aria-label="GitHub logo"
-                  role="img"
-                />
-              </a>
-            )}
-            {isGithub && !profileUrl && (
-              <span title={`GitHub: ${authAuthor?.identity.id}`}>
-                <IconGithubBrandMemo
-                  className={styles.providerIcon}
-                  aria-label="GitHub logo"
-                  role="img"
-                />
+        <span id={nameId} className={styles.author}>
+          {comment.author.displayName}
+        </span>
+        {(providerMark || handleAuthor || markAuthor) && (
+          <span className={styles.byline}>
+            {handleAuthor ? (
+              // One item, so a long handle wraps without leaving its mark behind.
+              <span className={styles.account}>
+                {providerMark}
+                {profileUrl ? (
+                  <a
+                    className={styles.handle}
+                    href={profileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {handleText}
+                  </a>
+                ) : (
+                  <span className={styles.handle}>{handleText}</span>
+                )}
               </span>
+            ) : (
+              providerMark
             )}
-            {authAuthor &&
-              !isGithub &&
-              (profileUrl ? (
-                <a
-                  href={profileUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.authenticated}
-                  title={`Authenticated via ${authAuthor.identity.provider}`}
-                  aria-label="Authenticated"
-                >
-                  <AuthenticatedIcon />
-                  <span>(Authenticated)</span>
-                </a>
-              ) : (
-                <span
-                  className={styles.authenticated}
-                  title={`Authenticated via ${authAuthor.identity.provider}`}
-                  aria-label="Authenticated"
-                >
-                  <AuthenticatedIcon />
-                  <span>(Authenticated)</span>
-                </span>
-              ))}
-            {isDiscussionAuthor && (
-              <span className={styles.authorBadge} title="Author">
+            {markAuthor && (
+              <span className={styles.authorBadge} title="Discussion author">
                 Author
               </span>
             )}
-          </div>
-        </div>
-
-        <div className={styles.handle}>{handle}</div>
+          </span>
+        )}
       </div>
     </div>
   );
