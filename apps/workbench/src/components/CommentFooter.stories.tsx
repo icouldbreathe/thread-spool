@@ -12,6 +12,9 @@ const editedComment = {
   },
 };
 
+/** Dated when the story loads, so it reads as just posted. */
+const justPosted = { ...baseComment, timestamps: { createdAt: new Date().toISOString() } };
+
 const meta = {
   title: "Components/Comments/CommentFooter",
   component: CommentFooter,
@@ -52,6 +55,10 @@ export const ReadOnly: Story = {
 /** A reply, edit or delete form is open below, so only the time is left. */
 export const FormOpen: Story = {
   args: { formOpen: true },
+};
+
+export const JustPosted: Story = {
+  args: { comment: justPosted },
 };
 
 export const Edited: Story = {
