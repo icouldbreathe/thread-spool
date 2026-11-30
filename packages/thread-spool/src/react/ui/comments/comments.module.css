@@ -5,6 +5,7 @@
     .list {
       margin-block-start: var(--_thread-spool-space-discussion);
       scroll-margin-block-start: var(--_thread-spool-space-discussion);
+      transition: opacity var(--_thread-spool-interaction-duration) ease-out;
     }
 
     /* Below a navigation its margin is the gap; with nothing to navigate the
@@ -19,15 +20,18 @@
       margin-block-start: 0;
     }
 
-    /* The feed's top navigation keeps a wider band between it and the comments.
-       The element selector outranks the navigation's own margin. */
-    nav.feedNavigation {
-      margin-block-end: 1.5rem;
+    /* While the page or order the reader picked loads, the previous one stays,
+       quietened, so it reads as on its way out rather than current. */
+    .list[aria-busy="true"] {
+      opacity: 0.6;
+      transition-delay: var(--_thread-spool-pending-delay);
     }
 
-    .refreshStatus {
-      font-size: var(--_thread-spool-type-secondary);
-      color: var(--thread-spool-secondary);
+    /* The feed's top navigation keeps the band between it and the comments that
+       the old refresh row used to hold. The element selector outranks the
+       navigation's own margin. */
+    nav.feedNavigation {
+      margin-block-end: 1.5rem;
     }
 
     .loading {
@@ -102,6 +106,15 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+      .list {
+        transition: none;
+      }
+
+      /* Still held back, then applied at once. */
+      .list[aria-busy="true"] {
+        transition: opacity 0s linear var(--_thread-spool-pending-delay);
+      }
+
       .loadingEntry[data-loading="true"] {
         animation: none;
       }

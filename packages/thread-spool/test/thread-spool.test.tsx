@@ -447,6 +447,54 @@ it("successful inline reply preserves unfinished main input", async () => {
   expect(main.getByRole("textbox", { name: "Name" })).toHaveValue("Main guest");
 });
 
+it("starts on the first sort option and reads in the order the reader picks", async () => {
+  const adapter = createFakeAdapter();
+  render(
+    <ThreadSpool
+      adapter={adapter}
+      session={{ sessionKey: null, viewer: null }}
+      discussionId="sorted"
+      config={{
+        sortOptions: [
+          { value: "top", label: "Top" },
+          { value: "newest", label: "Newest" },
+          { value: "oldest", label: "Oldest" },
+        ],
+      }}
+    />,
+  );
+  const menu = await screen.findByRole("combobox", { name: "Sort comments" });
+  expect(adapter.getRootComments).toHaveBeenLastCalledWith(
+    expect.objectContaining({ sortBy: "top" }),
+  );
+  fireEvent.change(menu, { target: { value: "oldest" } });
+  await waitFor(() =>
+    expect(adapter.getRootComments).toHaveBeenLastCalledWith(
+      expect.objectContaining({ sortBy: "oldest" }),
+    ),
+  );
+});
+
+it.each([
+  ["no options", []],
+  ["a missing label", [{ value: "newest", label: "" }]],
+  [
+    "a repeated value",
+    [
+      { value: "newest", label: "Newest" },
+      { value: "newest", label: "Latest" },
+    ],
+  ],
+])("rejects sort configuration with %s", (_name, sortOptions) => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  expect(() =>
+    render(
+      <ThreadSpool adapter={createFakeAdapter()} discussionId="bad" config={{ sortOptions }} />,
+    ),
+  ).toThrow("Invalid ThreadSpool configuration: sortOptions");
+  vi.restoreAllMocks();
+});
+
 it("passes form help to the composer, reply and edit forms", async () => {
   render(
     <ThreadSpool

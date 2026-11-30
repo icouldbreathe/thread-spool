@@ -77,8 +77,11 @@ async function checkDiscussion(page: Page, discussion: Locator, more: boolean) {
     "grey comment action",
     card.getByRole("button", { name: "Reply", exact: true }).first(),
   );
-  // The order not selected is grey text on the muted surface.
-  await text("sort control", discussion.getByRole("button", { name: "Oldest" }).first());
+  // The select is unseen; the order the reader sees is a label beside its icon.
+  await text(
+    "sort control",
+    discussion.locator('span[aria-hidden="true"]', { hasText: /^Newest$/ }).first(),
+  );
   await text("current page", discussion.locator('[aria-current="page"]').first());
   await text(
     "sign-out in the session strip",

@@ -38,6 +38,9 @@ export function ThreadSpoolConfigProvider({
         throw new Error(`Invalid ThreadSpool configuration: ${key}`);
       }
     }
+    if (!isSortOptions(values.sortOptions)) {
+      throw new Error("Invalid ThreadSpool configuration: sortOptions");
+    }
     if (!isFormHelp(values.formHelp)) {
       throw new Error("Invalid ThreadSpool configuration: formHelp");
     }
@@ -51,6 +54,16 @@ export function ThreadSpoolConfigProvider({
     <ThreadSpoolConfigContext.Provider value={resolvedConfig}>
       {children}
     </ThreadSpoolConfigContext.Provider>
+  );
+}
+
+/** At least one order, each named, none offered twice. */
+function isSortOptions(options: ResolvedThreadSpoolConfig["sortOptions"]): boolean {
+  return (
+    Array.isArray(options) &&
+    options.length > 0 &&
+    options.every((option) => Boolean(option?.value) && Boolean(option?.label)) &&
+    new Set(options.map((option) => option.value)).size === options.length
   );
 }
 

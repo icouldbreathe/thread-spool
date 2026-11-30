@@ -1,13 +1,12 @@
-import { memo, useEffect, useRef } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import type { CommentSortBy } from "@/core/adapter";
 import { useRootComments } from "../../client/hooks/useRootComments";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolConfigContext";
 import ThreadNode from "./thread/ThreadNode";
 import CommentsLoading from "./CommentsLoading";
-import FeedNavigation from "../navigation/FeedNavigation";
+import FeedNavigation, { type PendingChange } from "../navigation/FeedNavigation";
 import ErrorMessage from "../feedback/ErrorMessage";
 import { getErrorMessage } from "../feedback/errorMessages";
-import LoadingIndicator from "../primitives/LoadingIndicator";
 import styles from "./comments.module.css";
 
 interface Props {
@@ -19,9 +18,24 @@ interface Props {
 
 function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
   const listRef = useRef<HTMLUListElement | null>(null);
-  const { commentsPerPage } = useThreadSpoolConfig();
-  const { data, isLoading, isFetching, isPlaceholderData, isError, error, refetch } =
-    useRootComments(sortBy, page);
+  const { commentsPerPage, sortOptions } = useThreadSpoolConfig();
+  const { data, isPlaceholderData, isError, error, refetch } = useRootComments(sortBy, page);
+  // Which control asked for the page on its way: a sort change also resets the
+  // page, so the sort wins when both change together. Derived during render from
+  // the previous props, so it is settled before the navigation draws.
+  const [previous, setPrevious] = useState({ sortBy, page });
+  const [origin, setOrigin] = useState<PendingChange>("page");
+  // The page picked from the navigation under the list. It keeps that navigation
+  // however short it is, so the control just pressed is not taken away.
+  const [pickedBelow, setPickedBelow] = useState<number | null>(null);
+  if (sortBy !== previous.sortBy || page !== previous.page) {
+    setOrigin(sortBy !== previous.sortBy ? "sort" : "page");
+    setPrevious({ sortBy, page });
+  }
+  // The previous page stays on screen while the one the reader picked loads. A
+  // background refetch of the page already shown is not a wait: it stays silent.
+  const pending = isPlaceholderData ? origin : undefined;
+
   const totalPages =
     data?.totalRootCount === undefined
       ? undefined
@@ -56,15 +70,25 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
       )
     );
 
-  const nav = (
+  // Nothing to order or page through. A page still on its way out proves nothing
+  // about the discussion.
+  const emptyDiscussion =
+    !isPlaceholderData && page === 1 && data.items.length === 0 && !data.hasNextPage;
+
+  const nav = emptyDiscussion ? null : (
     <FeedNavigation
+      sortOptions={sortOptions}
       sortBy={sortBy}
       setSortBy={setSortBy}
       page={page}
-      setPage={setPage}
+      setPage={(next) => {
+        setPickedBelow(null);
+        setPage(next);
+      }}
       totalPages={totalPages}
       hasNextPage={data.hasNextPage}
       scrollToTopRef={null}
+      pending={pending}
       className={styles.feedNavigation}
     />
   );
@@ -73,11 +97,6 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
     <>
       {nav}
       {failure}
-      {(isLoading || isFetching) && (
-        <p className={styles.refreshStatus} role="status">
-          <LoadingIndicator /> Updating comments…
-        </p>
-      )}
       {data.items.length === 0 ? (
         <p className={styles.empty}>
           {page === 1 ? (
@@ -91,7 +110,7 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
           )}
         </p>
       ) : (
-        <ul className={styles.list} ref={listRef}>
+        <ul className={styles.list} ref={listRef} aria-busy={pending ? true : undefined}>
           {data.items.map((node) => (
             <ThreadNode
               key={node.kind === "comment" ? node.view.comment.id : node.id}
@@ -102,15 +121,20 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
           ))}
         </ul>
       )}
-      {data.items.length > 5 && (
+      {(data.items.length > 5 || pickedBelow === page) && (
         <FeedNavigation
+          sortOptions={sortOptions}
           sortBy={sortBy}
           setSortBy={setSortBy}
           page={page}
-          setPage={setPage}
+          setPage={(next) => {
+            setPickedBelow(next);
+            setPage(next);
+          }}
           totalPages={totalPages}
           hasNextPage={data.hasNextPage}
           scrollToTopRef={listRef}
+          pending={pending}
         />
       )}
     </>

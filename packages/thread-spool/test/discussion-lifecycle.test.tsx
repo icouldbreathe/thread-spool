@@ -90,13 +90,15 @@ describe.each(modes)("discussion lifecycle in %s mode", (mode) => {
   it("resets sort and page on replacement", async () => {
     const { view } = setup(mode);
     const { rerender } = render(view("A"));
-    fireEvent.click(await screen.findByRole("button", { name: "Oldest" }));
+    fireEvent.change(await screen.findByRole("combobox", { name: "Sort comments" }), {
+      target: { value: "oldest" },
+    });
     await screen.findByText("A oldest 1");
     fireEvent.click(screen.getByRole("button", { name: "2" }));
     await screen.findByText("A oldest 2");
     rerender(view("B"));
     await screen.findByText("B newest 1");
-    expect(screen.getByRole("button", { name: "Newest" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("combobox", { name: "Sort comments" })).toHaveValue("newest");
     expect(screen.getByRole("button", { name: "1" })).toHaveAttribute("aria-current", "page");
   });
 

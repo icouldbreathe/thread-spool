@@ -1,4 +1,11 @@
+import type { CommentSortBy } from "./adapter";
 import type { CommentMimeType } from "./models/comment";
+
+/** One order the reader can pick. The adapter receives `value` as `sortBy`. */
+export interface CommentSortOption {
+  value: CommentSortBy;
+  label: string;
+}
 
 /** One row of the formatting list in the comment forms' help. */
 export interface FormHelpFormat {
@@ -79,6 +86,12 @@ export interface ThreadSpoolConfig {
 
   /** Maximum number of characters allowed in an anonymous display name. */
   maxDisplayNameLength?: number;
+
+  /**
+   * The orders offered for top-level comments; the first is selected to begin with.
+   * Defaults to newest and oldest.
+   */
+  sortOptions?: readonly CommentSortOption[];
 
   /** Number of top-level comments to request per page. */
   commentsPerPage?: number;

@@ -48,6 +48,10 @@ export const defaultWorkbenchArgs: WorkbenchArgs = {
   mixedAuthors: true,
   deletedParent: true,
   includeRootTotal: true,
+  sortOptions: [
+    { value: "newest", label: "Newest" },
+    { value: "oldest", label: "Oldest" },
+  ],
   commentsPerPage: 2,
   replyPreviewSize: 3,
   replyFetchSize: 15,
@@ -74,6 +78,7 @@ export function discussionConfig(args: WorkbenchConfigArgs): ThreadSpoolConfig {
     showAuthorBadge: args.showAuthorBadge,
     defaultAuthenticatedAvatarUrl: args.defaultAuthenticatedAvatarUrl,
     defaultGuestAvatarUrl: args.defaultGuestAvatarUrl,
+    sortOptions: args.sortOptions,
     commentsPerPage: args.commentsPerPage,
     replyPreviewSize: args.replyPreviewSize,
     replyFetchSize: args.replyFetchSize,

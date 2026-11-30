@@ -29,6 +29,7 @@ export type {
   UpdateCommentParams,
   DeleteCommentParams,
   ThreadSpoolConfig,
+  CommentSortOption,
   FormHelp,
   FormHelpFormat,
   FormHelpFormatting,

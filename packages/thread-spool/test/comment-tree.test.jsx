@@ -84,6 +84,11 @@ function setup(config = {}, options = {}) {
 const roots = (container) => container.querySelectorAll('li[data-depth="0"]');
 
 const card = (node) => within(node.querySelector(".thread-spool-comment"));
+/** The current page as written out between the arrows, its number set apart. */
+const writtenPages = (text) =>
+  screen.queryAllByText(
+    (_, node) => node.matches('[aria-current="page"]') && node.textContent === text,
+  );
 
 it("renders bounded previews with no autonomous parent reads and replaces numbered roots", async () => {
   const { container, adapter } = setup();
@@ -171,14 +176,13 @@ it.each([
     expect(input).toHaveValue("Unfinished inline input");
 
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-    await screen.findByText("Updating comments…");
+    await waitFor(() => expect(adapter.getRootComments).toHaveBeenCalledTimes(3));
     expect(screen.getByRole("form", { name: formName })).toBe(form);
     expect(input).toBeInTheDocument();
     expect(input).toHaveValue("Unfinished inline input");
     await act(async () => recovery.resolve());
-    await waitFor(() => expect(screen.queryByText("Updating comments…")).toBeNull());
+    await waitFor(() => expect(failure).not.toBeInTheDocument());
 
-    expect(failure).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
     expect(roots(container)[0]).toBe(parent);
     expect(screen.getByRole("form", { name: formName })).toBe(form);
@@ -221,7 +225,7 @@ it("handles absent totals and an empty later page without inventing a last-page 
   const options = { includeRootTotal: false };
   const { container, adapter, client } = setup({}, options);
   await waitFor(() => expect(roots(container)).toHaveLength(4));
-  expect(screen.getAllByText("Page 1")).not.toHaveLength(0);
+  expect(writtenPages("Page 1")).not.toHaveLength(0);
   fireEvent.click(screen.getAllByRole("button", { name: "Next page" })[0]);
   await waitFor(() => expect(roots(container)[0]).toHaveTextContent("Root 5"));
   const get = adapter.getRootComments;
@@ -232,9 +236,14 @@ it("handles absent totals and an empty later page without inventing a last-page 
   });
   await act(() => invalidateDiscussionComments(client, "fixture"));
   await waitFor(() => expect(roots(container)).toHaveLength(0));
-  expect(screen.getByText("Page 2")).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Previous page" })).toBeEnabled();
-  expect(screen.getByRole("button", { name: "Next page" })).toBeDisabled();
+  expect(writtenPages("Page 2")).toHaveLength(1);
+  expect(screen.getByRole("button", { name: "Previous page" })).not.toHaveAttribute(
+    "aria-disabled",
+  );
+  expect(screen.getByRole("button", { name: "Next page" })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
 });
 
 it("keeps roots at depth zero without reply controls and reports structural mismatch only to developers", async () => {
@@ -292,7 +301,9 @@ it.each([false, true])(
     const options = { includeRootTotal: !omitRootCount };
     const { container } = setup({ commentsPerPage: 2 }, options);
     await waitFor(() => expect(roots(container)).toHaveLength(2));
-    fireEvent.click(screen.getByRole("button", { name: "Oldest" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Sort comments" }), {
+      target: { value: "oldest" },
+    });
     await waitFor(() => expect(roots(container)[0]).toHaveTextContent("Root 6"));
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
     await waitFor(() => expect(roots(container)[0]).toHaveTextContent("Root 4"));
@@ -305,8 +316,8 @@ it.each([false, true])(
     await waitFor(() =>
       expect(main.getByRole("textbox", { name: "Comment text" })).toHaveValue(""),
     );
-    expect(screen.getByRole("button", { name: "Oldest" })).toHaveAttribute("aria-pressed", "true");
-    if (omitRootCount) expect(screen.getByText("Page 2")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Sort comments" })).toHaveValue("oldest");
+    if (omitRootCount) expect(writtenPages("Page 2")).toHaveLength(1);
     else expect(screen.getByRole("button", { name: "2" })).toHaveAttribute("aria-current", "page");
   },
 );
@@ -322,7 +333,7 @@ it("drops an old known total and corrects a known empty page only from authorita
     return page;
   });
   await act(() => invalidateDiscussionComments(client, "fixture"));
-  expect(await screen.findByText("Page 2")).toBeInTheDocument();
+  await waitFor(() => expect(writtenPages("Page 2")).toHaveLength(1));
   expect(screen.queryByRole("button", { name: "3" })).toBeNull();
   adapter.getRootComments = async (params) => ({
     items: [],

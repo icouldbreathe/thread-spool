@@ -2,51 +2,172 @@
 
 @layer thread-spool.components {
   :where(:global(.thread-spool-root)) {
+    /* One row down to the narrowest supported width: the controls give up detail,
+       never their line. */
     .navigation {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      /* The least the controls keep between them; spare room falls here too. */
       gap: var(--_thread-spool-space-sm);
       margin-block: var(--_thread-spool-space-lg);
       color: var(--thread-spool-secondary);
       font-size: var(--_thread-spool-type-meta);
+      /* The layout follows the room the navigation has, not the viewport. The
+         intrinsic size is what a shrink-to-fit host is offered instead of none. */
+      container-type: inline-size;
+      contain-intrinsic-inline-size: 26rem;
     }
 
-    /* A quiet track with the live order raised in it. */
-    .sort {
+    /* The sort control: an icon and the current order, with the select that does the
+       work laid over them. */
+    .sortMenu {
+      position: relative;
       display: inline-flex;
-      flex-wrap: wrap;
-      gap: 2px;
-      padding: 2px;
+      /* Sized from the room the pager leaves, so a long name never moves it to
+         another line. */
+      flex: 1 1 0;
+      max-inline-size: max-content;
+      align-items: center;
+      gap: 0.375rem;
+      min-inline-size: 2rem;
+      block-size: 2rem;
+      padding-inline: 0.625rem;
       border-radius: calc(var(--_thread-spool-radius-sm) + 2px);
       background: var(--thread-spool-muted);
-    }
-
-    .sort button {
-      min-block-size: 1.75rem;
-      padding: 0 0.625rem;
-      border-radius: var(--_thread-spool-radius-sm);
       color: var(--thread-spool-secondary);
+    }
+
+    /* Only the colour changes; it holds while the list is open. */
+    .sortMenu:hover {
+      color: var(--thread-spool-foreground);
+    }
+
+    /* Its own rule: a browser without :open would drop the hover along with it. */
+    .sortMenu:has(.sortSelect:open) {
+      color: var(--thread-spool-foreground);
+    }
+
+    /* The icon's wrappers take no line height, which would lift it off centre. */
+    .sortGlyph,
+    .sortGlyph > span:first-child {
+      display: grid;
+    }
+
+    .sortGlyph {
+      flex: none;
+    }
+
+    /* The current order is always written out. Its width is capped, and short of
+       room it is the name that is cut, never the pager. */
+    .sortValue {
+      min-inline-size: 0;
+      max-inline-size: 5.5rem;
+      /* Where the browser can, the box is cut to the capitals, so they centre
+         beside the icon whatever the font's line metrics. The padding keeps the
+         rest of the letters inside what the cut-off clips. */
+      padding-block: 0.375em;
+      text-box: trim-both cap alphabetic;
+      overflow: hidden;
       font-weight: 500;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    .sort button:hover:not(:disabled) {
-      color: var(--thread-spool-foreground);
+    .sortMenu:has(.sortSelect:focus-visible) {
+      outline: 2px solid var(--_thread-spool-focus-ring);
+      outline-offset: 2px;
     }
 
-    .sort button[aria-pressed="true"] {
-      background: var(--thread-spool-background);
-      color: var(--thread-spool-foreground);
-      box-shadow:
-        inset 0 0 0 1px color-mix(in srgb, var(--thread-spool-border) 90%, transparent),
-        var(--_thread-spool-elevation);
-      font-weight: 600;
+    .sortIcon {
+      inline-size: 1rem;
+      block-size: 1rem;
+    }
+
+    /* Text at 16px keeps a phone from zooming in when the list opens. */
+    .sortSelect {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      opacity: 0;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    /* Where the browser lets the list be styled, it takes the theme. Elsewhere it
+       stays the system's own, and works the same. */
+    @supports (appearance: base-select) {
+      .sortSelect,
+      .sortSelect::picker(select) {
+        appearance: base-select;
+      }
+
+      .sortSelect {
+        min-block-size: 0;
+        padding: 0;
+        border: 0;
+      }
+
+      /* A quiet track with the live order raised in it. The border sets the track
+         apart from the comments under it. */
+      .sortSelect::picker(select) {
+        min-inline-size: 9rem;
+        margin-block: 0.25rem;
+        padding: 2px;
+        border: 1px solid var(--thread-spool-border);
+        border-radius: calc(var(--_thread-spool-radius-sm) + 2px);
+        background: var(--thread-spool-muted);
+        box-shadow: var(--_thread-spool-elevation);
+        font-size: var(--_thread-spool-type-meta);
+      }
+
+      .sortSelect option {
+        display: flex;
+        align-items: center;
+        min-block-size: 1.75rem;
+        padding: 0 0.625rem;
+        border-radius: var(--_thread-spool-radius-sm);
+        background: transparent;
+        color: var(--thread-spool-secondary);
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .sortSelect option + option {
+        margin-block-start: 2px;
+      }
+
+      .sortSelect option:hover {
+        color: var(--thread-spool-foreground);
+      }
+
+      /* Inside the row, so the track's edge cannot clip it. */
+      .sortSelect option:focus-visible {
+        outline: 2px solid var(--_thread-spool-focus-ring);
+        outline-offset: -2px;
+        color: var(--thread-spool-foreground);
+      }
+
+      .sortSelect option:checked {
+        background: var(--thread-spool-background);
+        color: var(--thread-spool-foreground);
+        box-shadow:
+          inset 0 0 0 1px color-mix(in srgb, var(--thread-spool-border) 90%, transparent),
+          var(--_thread-spool-elevation);
+        font-weight: 600;
+      }
+
+      .sortSelect option::checkmark {
+        display: none;
+      }
     }
 
     .pagination {
       display: flex;
-      flex: 0 1 auto;
+      margin-inline-start: auto;
+      flex: none;
       align-items: center;
       min-inline-size: 0;
       max-inline-size: 100%;
@@ -55,7 +176,6 @@
 
     .pages {
       display: flex;
-      flex-wrap: wrap;
       justify-content: center;
       min-inline-size: 0;
       gap: 2px;
@@ -79,8 +199,14 @@
       padding: 0;
     }
 
+    /* As the sort name: numbers centre by their own height, like the arrows. */
+    .page > span:first-child,
+    .counter > span:first-child {
+      text-box: trim-both cap alphabetic;
+    }
+
     .page:hover,
-    .arrow:hover:not(:disabled) {
+    .arrow:hover:not([aria-disabled="true"]) {
       background: var(--thread-spool-muted);
       color: var(--thread-spool-foreground);
     }
@@ -91,7 +217,7 @@
       font-weight: 600;
     }
 
-    .arrow:disabled {
+    .arrow[aria-disabled="true"] {
       cursor: default;
       color: var(--_thread-spool-disabled-text);
     }
@@ -101,6 +227,48 @@
       block-size: 0.875rem;
     }
 
+    /* A busy control keeps its label's box and name; the busy mark sits over
+       the hidden label, so picking a page or an order never resizes the row. */
+    .navigation [data-busy] {
+      position: relative;
+    }
+
+    /* Label and mark trade places only once the wait is long enough to notice,
+       so a quick load does not flash an arc over the number. */
+    .busyLabel {
+      animation: pendingHide 0s linear var(--_thread-spool-pending-delay) forwards;
+    }
+
+    /* Scoped to the navigation: commit and retry buttons also carry data-busy,
+       and keep their arc beside the words. */
+    .navigation [data-busy] > .busyMark {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      animation: pendingShow 0s linear var(--_thread-spool-pending-delay) backwards;
+    }
+
+    .counter {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 1.75rem;
+      padding-inline: var(--_thread-spool-space-xs);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .counter b {
+      color: var(--thread-spool-foreground);
+      font-weight: 600;
+    }
+
+    /* With a known total, numbered buttons stand in for it where they fit. */
+    .counter[data-narrow] {
+      display: none;
+    }
+
+    /* As wide as a page button, so trading one for the other moves nothing. */
     .ellipsis {
       align-self: center;
       justify-content: center;
@@ -108,6 +276,67 @@
       text-align: center;
       color: var(--_thread-spool-faint);
       user-select: none;
+    }
+
+    /* Seven slots unless the room says otherwise. :where() keeps this default weaker
+       than the sizes below. */
+    .pages > :where([data-tiers]:not([data-tiers~="7"])) {
+      display: none;
+    }
+
+    /* The pager takes as many slots as fit beside the sort control, a slot being
+       about 1.875rem. */
+    @container (width < 26rem) {
+      .pages > [data-tiers] {
+        display: none;
+      }
+
+      .pages > [data-tiers~="5"] {
+        display: inline-flex;
+      }
+    }
+
+    @container (width >= 30rem) and (width < 33.5rem) {
+      .pages > [data-tiers] {
+        display: none;
+      }
+
+      .pages > [data-tiers~="9"] {
+        display: inline-flex;
+      }
+    }
+
+    @container (width >= 33.5rem) {
+      .pages > [data-tiers] {
+        display: none;
+      }
+
+      .pages > [data-tiers~="11"] {
+        display: inline-flex;
+      }
+    }
+
+    /* Short of five slots, the numbers give way to the counter. */
+    @container (width < 22.5rem) {
+      .pages > [data-tiers] {
+        display: none;
+      }
+
+      .pages > .counter[data-narrow] {
+        display: inline-flex;
+      }
+    }
+  }
+
+  @keyframes pendingHide {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes pendingShow {
+    from {
+      opacity: 0;
     }
   }
 }

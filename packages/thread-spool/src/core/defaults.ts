@@ -8,6 +8,10 @@ export const THREAD_SPOOL_DEFAULTS = {
   showAuthorBadge: true,
   defaultAuthenticatedAvatarUrl: null,
   defaultGuestAvatarUrl: null,
+  sortOptions: [
+    { value: "newest", label: "Newest" },
+    { value: "oldest", label: "Oldest" },
+  ],
   commentsPerPage: 10,
   replyPreviewSize: 3,
   replyFetchSize: 15,

@@ -85,7 +85,9 @@ describe.each(kinds)("deferred %s ownership", (kind) => {
       const section = container.querySelectorAll("section")[0];
       const ui = within(section);
 
-      fireEvent.click(await ui.findByRole("button", { name: "Oldest" }));
+      fireEvent.change(await ui.findByRole("combobox", { name: "Sort comments" }), {
+        target: { value: "oldest" },
+      });
       await ui.findByText(`${id} oldest 1`);
       fireEvent.change(ui.getByRole("textbox", { name: "Comment text" }), {
         target: { value: "Replacement input" },
@@ -111,7 +113,7 @@ describe.each(kinds)("deferred %s ownership", (kind) => {
 
       expect(ui.getByRole("textbox", { name: "Comment text" })).toHaveValue("Replacement input");
       expect(reply.getByRole("textbox", { name: "Reply" })).toHaveValue("Replacement reply");
-      expect(ui.getByRole("button", { name: "Oldest" })).toHaveAttribute("aria-pressed", "true");
+      expect(ui.getByRole("combobox", { name: "Sort comments" })).toHaveValue("oldest");
       // Completion leaves no form message of its own; the other discussion keeps its draft.
       expect(ui.getByRole("textbox", { name: "Comment text" })).toHaveValue("Replacement input");
       expect(section.querySelector('[data-highlighted="true"]')).toBeNull();
