@@ -167,7 +167,7 @@ Two inputs set shape and size:
 ```
 
 `--thread-spool-content-width` (default `66ch`) is the widest that comment text and
-the reply and edit forms grow; narrower columns are still filled. A
+the inline reply, edit and delete forms grow; narrower columns are still filled. A
 `ch` value counts characters at the comment text's size, which those forms share.
 The composer and navigation always span the discussion. Use `none` to remove the
 limit.

@@ -85,6 +85,11 @@ conditionally: closing one unmounts it in the same commit, so nothing stays
 when it goes. Visual [reduced motion](styling.md#reduced-motion) does not change
 cleanup, focus or mount/unmount paths.
 
+Each comment card has `role="article"`, named by its author's name, rather than
+an `<article>` element, so host styles for articles don't reach it. A deleted
+comment's card is named by "Deleted comment". A card's Reply, Edit and Delete
+buttons are described by that name too.
+
 ## Error recovery
 
 Comment/reply requests explicitly keep failures in local feedback; mutation
@@ -225,9 +230,13 @@ failures. The historical problem and rationale are in
 
 ## Form feedback and submission
 
-Each comment card owns its inline reply/edit selection in local React state, independently
+Each comment card owns its inline reply/edit/delete selection in local React state, independently
 of the main composer. Forms on different comments stay open at once and keep their own
-input; within one card, opening reply or edit closes the other. Closing or submitting one
+input; a card has at most one open. While it is open the card's footer shows only the
+time, without Reply, Edit or Delete, so moving to another form on that comment goes
+through Cancel or a commit first ([ADR-0019](../decisions/0019-inline-forms-footer-actions-and-dismissal.md)).
+The edit form stands where the comment's text was; reply and delete forms follow the
+footer. Closing or submitting one
 comment's form does not close another comment's form, and selection changes reach no other
 card, so the discussion interaction context carries only highlights and
 `onCommentCreated`. That context coordinates highlights and returning newest-first root
@@ -238,8 +247,23 @@ Closing supplies the captured selection, and the card clears it only when it is 
 same form instance, so an older delete completion cannot close a newer form on that
 comment.
 
-Cancel, Escape and a completed edit or reply close the form and return focus to the Reply
-or Edit button the footer renders again, which is a new node rather than the one that
+Delete asks before it writes: it opens a form headed by the question "Delete this
+comment?" and holding only Cancel and the commit button, with focus on Cancel. The adapter
+is called on confirmation alone. A failure shows under the question and the same button
+retries; Cancel or Escape drops it with the form. While the delete runs, both buttons are
+disabled and Escape is ignored.
+
+Cancel discards what the form holds. Escape closes a form only when that loses
+nothing: a reply with no text and no guest name, an edit whose text still matches
+the comment, or the delete confirmation. A form that closes this way consumes the
+key, so a dialog around the discussion stays open. Otherwise, and while a submit or
+delete is in flight, Escape does nothing to the form and the key reaches the host; a
+host that unmounts the discussion on it discards unfinished writing. In a writing line,
+Ctrl+Enter (Cmd+Enter on macOS) submits through the commit button, and only while that
+button is enabled.
+
+Cancel, Escape and a completed edit or reply close the form and return focus to the Reply,
+Edit or Delete button the footer renders again, which is a new node rather than the one that
 opened the form. A completed deletion places no focus itself: that button may no longer
 exist, so the host decides what follows.
 
