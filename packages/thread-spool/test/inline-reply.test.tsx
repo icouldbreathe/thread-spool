@@ -170,3 +170,31 @@ it("describes a missing guest name with the reply validation status", async () =
   fireEvent.change(name, { target: { value: "G" } });
   expect(name).not.toHaveAttribute("aria-invalid");
 });
+
+it.each([
+  { body: "", name: "", closes: true },
+  { body: "  \n", name: "", closes: true },
+  { body: "A reply", name: "", closes: false },
+  { body: "", name: "Guest", closes: false },
+])("closes on Escape only with nothing written: %o", ({ body, name, closes }) => {
+  const adapter: ThreadSpoolAdapter = {
+    getRootComments: vi.fn(),
+    getReplies: vi.fn(),
+    getViewerCommentPolicy: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    delete: vi.fn(),
+  };
+  const onCancel = vi.fn();
+  render(
+    <ReplyTestProvider adapter={adapter}>
+      <ReplyForm parentId="root-1" onCancel={onCancel} />
+    </ReplyTestProvider>,
+  );
+  const reply = screen.getByRole("textbox", { name: "Reply" });
+  expect(reply).toHaveAttribute("placeholder", "Write a reply…");
+  fireEvent.change(reply, { target: { value: body } });
+  fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: name } });
+  fireEvent.keyDown(reply, { key: "Escape" });
+  expect(onCancel).toHaveBeenCalledTimes(closes ? 1 : 0);
+});

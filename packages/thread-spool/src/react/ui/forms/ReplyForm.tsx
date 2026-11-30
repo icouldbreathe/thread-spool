@@ -100,6 +100,7 @@ function ReplyForm({ parentId, onCancel, onSuccess }: Props) {
       errorMsg={errorMsg}
       onSubmit={handleSubmit}
       onCancel={onCancel}
+      pristine={!input.trim() && !displayName.trim()}
       autoFocus
       actions={
         <button
