@@ -362,6 +362,75 @@ it("highlights a posted comment until its dwell ends and restarts that lifetime 
   expect(card).toHaveAttribute("data-highlighted", "false");
 });
 
+it("announces a posted comment once it is on screen and brings it into view", async () => {
+  const adapter = lifecycleAdapter({}, 0);
+  const scrollIntoView = vi.fn();
+  const originalScroll = Element.prototype.scrollIntoView;
+  const originalRect = Element.prototype.getBoundingClientRect;
+  Element.prototype.scrollIntoView = scrollIntoView;
+  try {
+    render(<ThreadSpool adapter={adapter} discussionId="A" config={{ allowAnonymous: true }} />);
+    await screen.findByText("A newest 1");
+    // Place every element below the fold, as a comment on a long page would be.
+    Element.prototype.getBoundingClientRect = function () {
+      return {
+        top: 5000,
+        bottom: 5100,
+        left: 0,
+        right: 0,
+        width: 0,
+        height: 100,
+        x: 0,
+        y: 5000,
+      } as DOMRect;
+    };
+    vi.useFakeTimers();
+    const form = within(screen.getByRole("form", { name: "Comment form" }));
+    fireEvent.change(form.getByRole("textbox", { name: "Comment text" }), {
+      target: { value: "Announced post" },
+    });
+    fireEvent.change(form.getByRole("textbox", { name: "Name" }), { target: { value: "Guest" } });
+    await act(async () => {
+      fireEvent.submit(form.getByRole("button", { name: "Post" }).closest("form")!);
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(screen.getByRole("status")).toHaveTextContent("Comment posted");
+    expect(scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: "nearest" }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(UI_MOTION.highlightDwell);
+    });
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  } finally {
+    Element.prototype.scrollIntoView = originalScroll;
+    Element.prototype.getBoundingClientRect = originalRect;
+  }
+});
+
+it("leaves a posted comment where it is when it is already in view", async () => {
+  const adapter = lifecycleAdapter({}, 0);
+  const scrollIntoView = vi.fn();
+  const originalScroll = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = scrollIntoView;
+  try {
+    const { container } = render(
+      <ThreadSpool adapter={adapter} discussionId="A" config={{ allowAnonymous: true }} />,
+    );
+    await screen.findByText("A newest 1");
+    const form = within(screen.getByRole("form", { name: "Comment form" }));
+    fireEvent.change(form.getByRole("textbox", { name: "Comment text" }), {
+      target: { value: "Visible post" },
+    });
+    fireEvent.change(form.getByRole("textbox", { name: "Name" }), { target: { value: "Guest" } });
+    fireEvent.submit(form.getByRole("button", { name: "Post" }).closest("form")!);
+    await waitFor(() =>
+      expect(container.querySelector('[data-highlighted="true"]')).not.toBeNull(),
+    );
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  } finally {
+    Element.prototype.scrollIntoView = originalScroll;
+  }
+});
+
 it.each(["root", "reply", "edit"] as const)(
   "blocks repeated %s submissions while a write is pending",
   async (kind) => {

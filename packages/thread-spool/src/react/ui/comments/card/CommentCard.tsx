@@ -1,7 +1,16 @@
 import { getErrorMessage } from "../../feedback/errorMessages";
 import styles from "./card.module.css";
 import proseStyles from "./prose.module.css";
-import { Fragment, memo, useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import {
+  Fragment,
+  memo,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import type { Comment } from "@/core/models/comment";
 import type { CommentNode } from "@/core/models/commentTree";
 import { useCommentAffordances } from "../../../client/hooks/useCommentAffordances";
@@ -14,6 +23,7 @@ import { useCommentMutations } from "../../../client/hooks/useCommentMutations";
 import { usePresentation } from "../../context/PresentationContext";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
 import { joinClasses } from "../../utils/classNames";
+import { shouldReduceMotion } from "../../utils/motion";
 import { DefaultCommentContent } from "./DefaultCommentContent";
 import { CommentHeader } from "./CommentHeader";
 import { CommentFooter } from "./CommentFooter";
@@ -32,11 +42,23 @@ interface Props {
 
 function CommentCard({ node, lineAction, isHighlighted = false, ...props }: Props) {
   const { classNames } = usePresentation();
+  const cardRef = useRef<HTMLDivElement | null>(null);
   /** The text that names the card: the author, or what stands in for a deleted comment. */
   const nameId = useId();
 
+  // A new comment can land out of view: a deep reply, or page one after posting
+  // from a later page. Bring it in only then, and only as far as needed.
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!isHighlighted || !card) return;
+    const { top, bottom } = card.getBoundingClientRect();
+    if (top >= 0 && bottom <= window.innerHeight) return;
+    card.scrollIntoView?.({ block: "nearest", behavior: shouldReduceMotion() ? "auto" : "smooth" });
+  }, [isHighlighted]);
+
   return (
     <div
+      ref={cardRef}
       // A role rather than an <article>, so a host's article styles cannot reach it.
       role="article"
       aria-labelledby={nameId}

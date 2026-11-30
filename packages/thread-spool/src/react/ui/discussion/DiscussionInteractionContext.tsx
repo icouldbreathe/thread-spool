@@ -5,6 +5,8 @@ import type { Comment, CommentView } from "@/core/models/comment";
 export interface DiscussionInteractionContextValue {
   highlightedCommentId: string | null;
   onCommentCreated: (comment?: CommentView | Comment) => void;
+  /** What a screen reader hears once a new comment is on screen. */
+  announcement?: string | null;
   /** A highlighted comment reports that it is on screen, which starts its dwell. */
   onHighlightShown: (id: string) => void;
 }

@@ -38,8 +38,17 @@ export function Discussion({ discussionId, discussionOwner }: DiscussionProps) {
   // A new comment is highlighted from the moment it exists, but its dwell starts
   // only once it is on screen: a slow refresh or a page change must not use up
   // the highlight before the reader can see it.
-  const [highlight, setHighlight] = useState<{ id: string; shown: boolean } | null>(null);
+  const [highlight, setHighlight] = useState<{
+    id: string;
+    reply: boolean;
+    shown: boolean;
+  } | null>(null);
   const highlightedCommentId = highlight?.id ?? null;
+  const announcement = highlight?.shown
+    ? highlight.reply
+      ? "Reply posted"
+      : "Comment posted"
+    : null;
 
   useEffect(() => {
     if (!highlight?.shown) return;
@@ -58,7 +67,11 @@ export function Discussion({ discussionId, discussionOwner }: DiscussionProps) {
 
         // A comment already on screen will not report again, so its dwell
         // restarts at once; any other waits until it renders.
-        setHighlight((current) => ({ id, shown: current?.id === id && current.shown }));
+        setHighlight((current) => ({
+          id,
+          reply: Boolean(parentId),
+          shown: current?.id === id && current.shown,
+        }));
 
         if (!parentId) {
           if (sortBy === "newest") {
@@ -80,8 +93,8 @@ export function Discussion({ discussionId, discussionOwner }: DiscussionProps) {
   // a page, a sort or a reset re-renders the discussion without touching one. Comment cards
   // keep their inline form selection locally, so opening or closing one reaches no other card.
   const interactions = useMemo(
-    () => ({ highlightedCommentId, onCommentCreated, onHighlightShown }),
-    [highlightedCommentId, onCommentCreated, onHighlightShown],
+    () => ({ highlightedCommentId, announcement, onCommentCreated, onHighlightShown }),
+    [highlightedCommentId, announcement, onCommentCreated, onHighlightShown],
   );
 
   return (
