@@ -4,6 +4,7 @@ import {
   showSubmissionError,
   showRootError,
   showReplyError,
+  showDeleteError,
   submissionError,
   rootError,
   replyError,
@@ -61,6 +62,24 @@ export const ReplyLoadingRetry: DiscussionStory = {
         await context.canvas.findByText("Reply 4: open and collapsed branches align with avatars."),
       ).toBeVisible();
       await expect(context.canvas.queryByText(replyError)).not.toBeInTheDocument();
+    });
+  },
+};
+export const DeletionRetry: DiscussionStory = {
+  name: "Deletion retry",
+  args: { ...smallDataset, initialFailure: { target: "delete", kind: "unavailable" } },
+  play: async (context) => {
+    const message = "We couldn’t confirm that the request completed.";
+    await context.step("Keep the comment when deleting fails", () =>
+      showDeleteError(context, message),
+    );
+    await context.step("Retry from the confirmation", async () => {
+      const form = within(context.canvas.getByRole("form", { name: "Delete comment" }));
+      await context.userEvent.click(form.getByRole("button", { name: "Delete" }));
+      await expect(
+        await context.canvas.findByText("No comments yet.", { exact: false }),
+      ).toBeVisible();
+      await expect(context.canvas.queryByText(message)).not.toBeInTheDocument();
     });
   },
 };

@@ -44,6 +44,8 @@ export async function showEditError(context: PlayContext, message: string) {
 
 export async function showDeleteError(context: PlayContext, message: string) {
   await context.userEvent.click(await context.canvas.findByRole("button", { name: "Delete" }));
+  const form = within(await context.canvas.findByRole("form", { name: "Delete comment" }));
+  await context.userEvent.click(form.getByRole("button", { name: "Delete" }));
   await expectVisibleMessage(context, message);
   await expect(context.canvas.getByText("Readable", { exact: false })).toBeVisible();
 }

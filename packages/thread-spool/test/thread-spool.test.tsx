@@ -207,6 +207,11 @@ it("displays a failed delete beside its comment", async () => {
     />,
   );
   fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+  fireEvent.click(
+    within(await screen.findByRole("form", { name: "Delete comment" })).getByRole("button", {
+      name: "Delete",
+    }),
+  );
   await screen.findByText("You don’t have permission to do that.");
   expect(screen.getByText("Root comment")).toBeInTheDocument();
 });
@@ -349,6 +354,11 @@ describe("bounded interaction fixes", () => {
       fireEvent.click(screen.getByRole("button", { name: String(lastPage) }));
       await screen.findByText("Last comment");
       fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+      fireEvent.click(
+        within(await screen.findByRole("form", { name: "Delete comment" })).getByRole("button", {
+          name: "Delete",
+        }),
+      );
 
       await screen.findByText("Root comment");
       expect(screen.queryByText(/No comments yet/)).toBeNull();

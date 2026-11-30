@@ -88,6 +88,10 @@ test("connected card fixture shows an empty state after deleting its last commen
 }) => {
   await page.goto("/iframe.html?id=components-comments-commentcard--ordinary&viewMode=story");
   await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await page
+    .getByRole("form", { name: "Delete comment", exact: true })
+    .getByRole("button", { name: "Delete", exact: true })
+    .click();
   await expect(page.getByText("No comments in fixture.", { exact: true })).toBeVisible();
   await expect(page.getByText("Loading fixture…", { exact: true })).toHaveCount(0);
 });

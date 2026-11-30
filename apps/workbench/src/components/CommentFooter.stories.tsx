@@ -17,25 +17,24 @@ const meta = {
   component: CommentFooter,
   args: {
     comment: baseComment,
-    action: null,
+    formOpen: false,
     onReply: fn(),
     onEdit: fn(),
     canReply: true,
     canEdit: true,
     canDelete: true,
     onDelete: fn(),
-    isDeleting: false,
   },
   argTypes: {
     comment: { control: false },
-    action: { control: "radio", options: [null, "reply", "edit"] },
+    authorNameId: { control: false },
+    formOpen: { control: "boolean" },
     onReply: { control: false },
     onEdit: { control: false },
     canReply: { control: "boolean" },
     canEdit: { control: "boolean" },
     canDelete: { control: "boolean" },
     onDelete: { control: false },
-    isDeleting: { control: "boolean" },
   },
   parameters: { layout: "centered" },
   decorators: [withThreadSpoolRoot],
@@ -50,16 +49,9 @@ export const ReadOnly: Story = {
   args: { canReply: false, canEdit: false, canDelete: false },
 };
 
-export const Replying: Story = {
-  args: { action: "reply" },
-};
-
-export const Editing: Story = {
-  args: { action: "edit" },
-};
-
-export const Deleting: Story = {
-  args: { isDeleting: true },
+/** A reply, edit or delete form is open below, so only the time is left. */
+export const FormOpen: Story = {
+  args: { formOpen: true },
 };
 
 export const Edited: Story = {

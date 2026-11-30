@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import CommentCard from "@/react/ui/comments/card/CommentCard";
 import { ThreadSpoolProvider } from "@/react/ThreadSpoolProvider";
@@ -159,7 +159,7 @@ describe("CommentCard affordances & UI wiring", () => {
     expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
   });
 
-  it("invokes adapter delete when Delete button is clicked", async () => {
+  it("invokes adapter delete once the deletion is confirmed", async () => {
     const adapter = createFakeAdapter({
       getViewerCommentPolicy: vi.fn().mockResolvedValue({
         identity: null,
@@ -178,9 +178,86 @@ describe("CommentCard affordances & UI wiring", () => {
     const deleteButton = await screen.findByRole("button", { name: "Delete" });
     fireEvent.click(deleteButton);
 
+    const confirm = within(screen.getByRole("form", { name: "Delete comment" }));
+    expect(confirm.getByText("Delete this comment?")).toBeInTheDocument();
+    expect(adapter.delete).not.toHaveBeenCalled();
+    fireEvent.click(confirm.getByRole("button", { name: "Delete" }));
+
     await waitFor(() => {
       expect(adapter.delete).toHaveBeenCalledWith({ commentId: rootComment.comment.id });
     });
+  });
+
+  it.each(["Cancel", "Escape"])(
+    "leaves the comment alone and returns focus after %s",
+    async (way) => {
+      const adapter = createFakeAdapter({
+        getViewerCommentPolicy: vi.fn().mockResolvedValue({
+          identity: null,
+          canModerate: true,
+          editWindowSeconds: 3600,
+        }),
+      });
+
+      render(
+        <Wrapper adapter={adapter}>
+          <CommentCard node={{ kind: "comment", view: rootComment, replies: null }} />
+        </Wrapper>,
+      );
+
+      fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+      const form = screen.getByRole("form", { name: "Delete comment" });
+      const cancel = within(form).getByRole("button", { name: "Cancel" });
+      // The safe choice has focus, and says what it is answering.
+      expect(cancel).toHaveFocus();
+      expect(cancel).toHaveAccessibleDescription("Delete this comment?");
+
+      if (way === "Cancel") fireEvent.click(cancel);
+      // Cancelled: a dialog around the discussion stays open.
+      else expect(fireEvent.keyDown(cancel, { key: "Escape" })).toBe(false);
+
+      expect(screen.queryByRole("form", { name: "Delete comment" })).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Delete" })).toHaveFocus();
+      expect(adapter.delete).not.toHaveBeenCalled();
+    },
+  );
+
+  it("shows a failed deletion in the confirmation and drops it on Cancel", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const adapter = createFakeAdapter({
+      getViewerCommentPolicy: vi.fn().mockResolvedValue({
+        identity: null,
+        canModerate: true,
+        editWindowSeconds: 3600,
+      }),
+      delete: vi.fn().mockRejectedValue(new Error("private detail")),
+    });
+
+    render(
+      <Wrapper adapter={adapter}>
+        <CommentCard node={{ kind: "comment", view: rootComment, replies: null }} />
+      </Wrapper>,
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+    const form = screen.getByRole("form", { name: "Delete comment" });
+    fireEvent.click(within(form).getByRole("button", { name: "Delete" }));
+
+    expect(await within(form).findByRole("alert")).toHaveTextContent(
+      "Something went wrong while deleting the comment.",
+    );
+    // The question stays, and the buttons are described by it and by the failure.
+    expect(within(form).getByText("Delete this comment?")).toBeInTheDocument();
+    expect(within(form).getByRole("button", { name: "Cancel" })).toHaveAccessibleDescription(
+      /^Delete this comment\? Something went wrong while deleting the comment\./,
+    );
+    expect(screen.getAllByRole("alert")).toHaveLength(1);
+    // The same button tries again.
+    await waitFor(() => expect(within(form).getByRole("button", { name: "Delete" })).toBeEnabled());
+
+    fireEvent.click(within(form).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    vi.restoreAllMocks();
   });
 
   it("renders Author badge when author identity matches discussionOwner", async () => {
@@ -263,5 +340,38 @@ describe("CommentCard affordances & UI wiring", () => {
     );
 
     expect(screen.getByText("(Authenticated)")).toBeInTheDocument();
+  });
+
+  it("is an article named by its author, whose name describes the actions", () => {
+    render(
+      <Wrapper adapter={createFakeAdapter()}>
+        <CommentCard node={{ kind: "comment", view: rootComment, replies: null }} />
+      </Wrapper>,
+    );
+
+    const article = screen.getByRole("article", { name: "Root Author" });
+    expect(article.tagName).toBe("DIV");
+    expect(article).toHaveClass("thread-spool-comment");
+    expect(screen.getByRole("button", { name: "Reply" })).toHaveAccessibleDescription(
+      "Root Author",
+    );
+  });
+
+  it("names a deleted comment's article for what stands in its place", () => {
+    render(
+      <Wrapper adapter={createFakeAdapter()}>
+        <CommentCard
+          node={{
+            kind: "tombstone",
+            id: "gone",
+            parentId: null,
+            directReplyCount: 0,
+            replies: null,
+          }}
+        />
+      </Wrapper>,
+    );
+
+    expect(screen.getByRole("article", { name: "Deleted comment" })).toBeInTheDocument();
   });
 });

@@ -16,6 +16,8 @@ afterEach(() => vi.useRealTimers());
 async function start(ui: ReturnType<typeof within>, kind: Kind) {
   if (kind === "delete") {
     fireEvent.click(await ui.findByRole("button", { name: "Delete" }));
+    const confirm = within(await ui.findByRole("form", { name: "Delete comment" }));
+    fireEvent.click(confirm.getByRole("button", { name: "Delete" }));
     return;
   }
 

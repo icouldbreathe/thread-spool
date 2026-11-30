@@ -26,8 +26,8 @@
       overflow: clip;
     }
 
-    /* Reply and edit forms rest on the same shadow as the composer. Ahead of the
-       focus rule, which replaces it. */
+    /* Reply, edit and delete forms rest on the same shadow as the composer. Ahead
+       of the focus rule, which replaces it. */
     .form[data-dismissible] {
       box-shadow: var(--_thread-spool-form-shadow);
     }
@@ -88,7 +88,7 @@
         box-shadow var(--_thread-spool-interaction-duration) ease-out;
     }
 
-    /* Reply and edit forms end where the comment text does. The width may be
+    /* Reply, edit and delete forms end where the comment text does. The width may be
        counted in characters, so it is read at the text's own size. */
     .form[data-dismissible] {
       max-inline-size: var(--thread-spool-content-width);
@@ -410,6 +410,18 @@
       color: var(--_thread-spool-on-solid);
     }
 
+    /* A commit that removes something wears the error colour, at rest and busy. */
+    .submit button.destructive:not(.cancel),
+    .submit button.destructive:not(.cancel)[data-busy] {
+      background: var(--thread-spool-error);
+      color: var(--thread-spool-background);
+    }
+
+    .submit button.destructive:not(.cancel):hover:not(:disabled) {
+      background: var(--_thread-spool-error-text);
+      color: var(--thread-spool-background);
+    }
+
     .submit .cancel {
       border-color: var(--_thread-spool-inner-border);
       color: var(--thread-spool-secondary);
@@ -436,6 +448,12 @@
       color: var(--thread-spool-secondary);
       font-size: var(--_thread-spool-type-meta);
       font-weight: 500;
+    }
+
+    /* A delete form's question is its heading, with no field under it to give it
+       room below. */
+    .question {
+      padding-block-end: var(--_thread-spool-space-sm);
     }
 
     @media (prefers-reduced-motion: reduce) {

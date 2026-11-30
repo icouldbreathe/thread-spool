@@ -5,6 +5,7 @@ import { ThreadSpoolProvider, type CommentView } from "@icouldbreathe/thread-spo
 import { DiscussionProvider } from "../../../../packages/thread-spool/src/react/client/context/DiscussionContext";
 import { DiscussionInteractionProvider } from "../../../../packages/thread-spool/src/react/ui/discussion/DiscussionInteractionContext";
 import { useRootComments } from "../../../../packages/thread-spool/src/react/client/hooks/useRootComments";
+import { useViewerCommentPolicy } from "../../../../packages/thread-spool/src/react/client/hooks/useViewerCommentPolicy";
 import { createFixtureRuntime, type FixtureFailure, type FixtureRuntime } from "../fixture/runtime";
 
 interface Props {
@@ -73,7 +74,10 @@ function FixtureComment({
 }) {
   const { data, error, isError } = useRootComments("newest", 1);
   const node = data?.items[0];
-  const ready = node?.kind === "comment";
+  // A card asks for the viewer policy only once it is drawn. Slow the runtime after
+  // that read too, or a slow-write story also holds back the Edit and Delete buttons.
+  const { data: policy } = useViewerCommentPolicy();
+  const ready = node?.kind === "comment" && policy !== undefined;
   useEffect(() => {
     if (ready) runtime.configure({ delayMs: writeDelayMs });
   }, [runtime, ready, writeDelayMs]);

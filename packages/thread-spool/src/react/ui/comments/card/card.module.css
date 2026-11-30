@@ -152,6 +152,11 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* As tall as an action, so the footer keeps its height when they leave. */
+    .when {
+      padding-block: 0.1875rem;
+    }
+
     /* Each action is quiet text: no underline, only its colour changes on hover. The
        padding is a larger target and the gap beside the dots. */
     .meta button {
