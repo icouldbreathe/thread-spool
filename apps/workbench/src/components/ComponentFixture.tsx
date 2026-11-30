@@ -57,6 +57,7 @@ export function ComponentFixture({
         <DiscussionInteractionProvider
           value={{
             onCommentCreated: () => {},
+            onHighlightShown: () => {},
             highlightedCommentId: null,
           }}
         >

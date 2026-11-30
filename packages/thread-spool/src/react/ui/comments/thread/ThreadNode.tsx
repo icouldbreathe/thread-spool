@@ -20,7 +20,7 @@ interface Props {
 }
 
 function ThreadNode({ node, depth, active, draw = null, parentLineAction }: Props) {
-  const { highlightedCommentId } = useDiscussionInteractions();
+  const { highlightedCommentId, onHighlightShown } = useDiscussionInteractions();
   const { maxReplyDepth } = useThreadSpoolConfig();
   const { classNames } = usePresentation();
   const [expanded, setExpanded] = useState(true);
@@ -31,6 +31,10 @@ function ThreadNode({ node, depth, active, draw = null, parentLineAction }: Prop
   const canDescend = maxReplyDepth === null || depth < maxReplyDepth;
   const hasReplies =
     count > 0 || (node.replies?.items.length ?? 0) > 0 || node.replies?.continuation != null;
+  const isHighlighted = highlightedCommentId === id;
+  useEffect(() => {
+    if (isHighlighted) onHighlightShown(id);
+  }, [isHighlighted, onHighlightShown, id]);
   const mismatch = !canDescend && hasReplies;
   const warned = useRef(false);
   useEffect(() => {
@@ -56,7 +60,7 @@ function ThreadNode({ node, depth, active, draw = null, parentLineAction }: Prop
       <CommentCard
         node={node}
         canReply={canDescend}
-        isHighlighted={highlightedCommentId === id}
+        isHighlighted={isHighlighted}
         lineAction={canDescend && hasReplies ? lineAction : undefined}
       />
       {canDescend && hasReplies && (

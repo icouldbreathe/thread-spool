@@ -105,9 +105,10 @@
     var(--thread-spool-background)
   );
   --_thread-spool-focus-ring: var(--thread-spool-accent);
+  --_thread-spool-highlight-spread: 0.5rem;
   --_thread-spool-highlight: color-mix(
     in srgb,
-    var(--thread-spool-accent) 8%,
+    var(--thread-spool-accent) 12%,
     var(--thread-spool-background)
   );
   --_thread-spool-error-text: color-mix(

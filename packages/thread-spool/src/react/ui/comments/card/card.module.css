@@ -10,11 +10,22 @@
       column-gap: var(--_thread-spool-avatar-gap);
       min-inline-size: 0;
       border-radius: var(--_thread-spool-radius);
-      transition: background-color var(--_thread-spool-highlight-duration) ease-out;
     }
 
+    /* A new comment is marked the moment it appears: a tint that reaches past its
+       content and then settles into the thread. The spread is a shadow, so the
+       glow never moves the layout; the animation spans the highlight's lifetime. */
     .card[data-highlighted="true"] {
-      background: var(--_thread-spool-highlight);
+      animation: thread-spool-arrive var(--_thread-spool-highlight-duration) linear both;
+    }
+
+    /* Without motion the tint simply holds, and clears when the lifetime ends. */
+    @media (prefers-reduced-motion: reduce) {
+      .card[data-highlighted="true"] {
+        animation: none;
+        background-color: var(--_thread-spool-highlight);
+        box-shadow: 0 0 0 var(--_thread-spool-highlight-spread) var(--_thread-spool-highlight);
+      }
     }
 
     /* Carries the tracks itself, so a header rendered alone still places the
@@ -284,12 +295,6 @@
       color: var(--_thread-spool-error-text);
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .card {
-        transition: none;
-      }
-    }
-
     .avatar {
       inline-size: 100%;
       block-size: 100%;
@@ -306,6 +311,22 @@
       box-sizing: border-box;
       border: 2px dashed var(--_thread-spool-structure);
       background: transparent;
+    }
+  }
+
+  /* On at once, held, then eased away. Each segment sets its own easing: one
+     curve over the whole span would front-load the fade and leave a faint tail. */
+  @keyframes thread-spool-arrive {
+    0%,
+    50% {
+      background-color: var(--_thread-spool-highlight);
+      box-shadow: 0 0 0 var(--_thread-spool-highlight-spread) var(--_thread-spool-highlight);
+      animation-timing-function: ease-in-out;
+    }
+
+    100% {
+      background-color: transparent;
+      box-shadow: 0 0 0 var(--_thread-spool-highlight-spread) transparent;
     }
   }
 }
