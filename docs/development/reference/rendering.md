@@ -86,9 +86,8 @@ when it goes. Visual [reduced motion](styling.md#reduced-motion) does not change
 cleanup, focus or mount/unmount paths.
 
 Each comment card has `role="article"`, named by its author's name, rather than
-an `<article>` element, so host styles for articles don't reach it. A deleted
-comment's card is named by "Deleted comment". A card's Reply, Edit and Delete
-buttons are described by that name too.
+an `<article>` element, so host styles for articles don't reach it. Its Reply, Edit
+and Delete buttons are described by that name too.
 
 ## Error recovery
 
