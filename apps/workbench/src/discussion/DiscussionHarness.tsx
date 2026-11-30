@@ -182,6 +182,9 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
 
   const {
     allowAnonymous,
+    showProviderBadge,
+    showHandle,
+    showAuthorBadge,
     commentsPerPage,
     replyPreviewSize,
     replyFetchSize,
@@ -199,6 +202,9 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
     () =>
       discussionConfig({
         allowAnonymous,
+        showProviderBadge,
+        showHandle,
+        showAuthorBadge,
         commentsPerPage,
         replyPreviewSize,
         replyFetchSize,
@@ -214,6 +220,9 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
       }),
     [
       allowAnonymous,
+      showProviderBadge,
+      showHandle,
+      showAuthorBadge,
       commentsPerPage,
       replyPreviewSize,
       replyFetchSize,

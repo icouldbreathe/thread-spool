@@ -51,3 +51,21 @@ export const CappedIndentation: DiscussionStory = {
     maxIndentationDepth: 1,
   },
 };
+
+export const MinimalHeaders: DiscussionStory = {
+  name: "Minimal headers",
+  args: {
+    ...smallDataset,
+    replyCount: 2,
+    showProviderBadge: false,
+    showHandle: false,
+    showAuthorBadge: false,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: "Provider badges, handles and the Author mark turned off through configuration.",
+      },
+    },
+  },
+};

@@ -63,7 +63,12 @@ export function buildComments(discussionId: string, seed: FixtureSeed, now: numb
         mimeType: "text/html",
       },
     },
-    timestamps: { createdAt: new Date(now + Math.floor(i / 2) * 60_000).toISOString() },
+    // In pairs a minute apart, oldest first, with the last pair posted now.
+    timestamps: {
+      createdAt: new Date(
+        now - (Math.floor((seed.replyCount - 1) / 2) - Math.floor(i / 2)) * 60_000,
+      ).toISOString(),
+    },
   }));
 
   const deeper = Array.from({ length: replies.length ? seed.nestedDepth : 0 }, (_, i) => ({
