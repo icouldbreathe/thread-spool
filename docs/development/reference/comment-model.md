@@ -351,7 +351,11 @@ Root pages replace one another. With a known count, navigation calculates
 retaining page one for a known empty discussion. The count includes retained
 root markers and excludes replies. Without a count, Previous/Next uses the
 current page and required `hasNextPage`; no total or last page is guessed.
-An empty unknown-count page beyond page one retains Previous.
+An empty unknown-count page beyond page one retains Previous. Page one with no
+further page draws no pager. The navigation repeats under a list of more than five
+comments, and under a shorter page picked from there, so the control just pressed
+stays. An arrow at either end is marked `aria-disabled` and does nothing; it keeps
+focus and its place in the tab order.
 
 `getReplies` starts a parent's oldest-first collection when continuation is
 omitted, then follows opaque adapter-owned continuations. Preview-only rendering

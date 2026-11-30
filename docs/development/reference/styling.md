@@ -59,7 +59,7 @@ Everything else is derived from them. Three derived colours can still be set
 directly:
 
 ```css
---thread-spool-muted      /* quiet surfaces: the sort control, code, the session strip */
+--thread-spool-muted      /* quiet surfaces: the sort button, code, the session strip */
 --thread-spool-border     /* outlines */
 --thread-spool-secondary  /* grey text */
 ```
@@ -139,7 +139,7 @@ derivations under any scheme.
 Hosts wanting other colours for individual parts override them in their own CSS.
 
 `--thread-spool-border` colours outlines only: the composer and form edges, the
-dividers inside them, secondary buttons and the selected sort order. The default design is an
+dividers inside them, secondary buttons and the sort list. The default design is an
 outlined one, and is tuned and tested as such. Setting the border to `transparent`
 removes the outlines, but the forms keep the structure those outlines hold
 together: a session strip, dividers and a button bar. A borderless or filled look
@@ -412,14 +412,21 @@ adds an Activity boundary.
 
 The help button sits at the inline start of a form's bar, its icon in line with
 the field's text. The icon is a lighter shade of the grey text colour, over 3:1
-against the form in the default palette. It turns the main text colour on hover
-and holds it while the help is open. The help is a native popover, so it draws
-above the page whatever the surrounding boxes clip, and takes the discussion's
-colours. Browsers with CSS anchor positioning place it by the button, on
-whichever side has room; others centre it over the page. It shows the
-information, with its line breaks and short gaps between paragraphs, above the
-formatting list, each under its title, and scrolls when taller than 24rem or the
-window allows.
+against the form in the default palette. As the sort button does, it turns the
+main text colour on hover and holds it while the help is open. The help is a
+native popover, so it draws above the page whatever the surrounding boxes clip,
+and takes the discussion's colours. Browsers with CSS anchor positioning place
+it by the button, on whichever side has room; others centre it over the page. It
+shows the information, with its line breaks and short gaps between paragraphs,
+above the formatting list, each under its title, and scrolls when taller than
+24rem or the window allows.
+
+## Sort menu
+
+The sort button opens a native `select`. Browsers that support
+`appearance: base-select` draw its list with the theme; others show their own
+system list, with the same options and behaviour. The library does not draw a menu
+of its own.
 
 ## Reduced motion
 
