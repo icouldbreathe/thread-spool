@@ -87,7 +87,14 @@ cleanup, focus or mount/unmount paths.
 
 Each comment card has `role="article"`, named by its author's name, rather than
 an `<article>` element, so host styles for articles don't reach it. Its Reply, Edit
-and Delete buttons are described by that name too.
+and Delete buttons are described by that name too. The footer gives the comment's
+time in a `<time datetime>` element. Under a minute it reads "a moment ago", then
+whole minutes and hours. From a day on it shows a short date, with the year when
+that isn't the current one. Times ahead of the reader's clock read as "a moment
+ago". The displayed time is the edit time for an edited comment, and the tooltip
+gives the edit and posting times in full. Relative times are worked out when the
+card renders and do not tick on their own. Short dates reuse formatters made on
+first use, so a changed reader language or time zone reaches them on reload.
 
 ## Error recovery
 

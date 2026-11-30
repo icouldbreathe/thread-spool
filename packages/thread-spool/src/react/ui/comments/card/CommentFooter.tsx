@@ -28,25 +28,24 @@ export const CommentFooter = memo(function CommentFooter({
   canDelete,
   onDelete,
 }: CommentFooterProps) {
+  const { createdAt, updatedAt } = comment.timestamps;
+  const shownAt = updatedAt ?? createdAt;
+  const posted = new Date(createdAt).toLocaleString();
   const divider = <span className={styles.divider} aria-hidden="true" />;
 
   return (
     <div className={styles.meta}>
-      {comment.timestamps.updatedAt ? (
-        <span
-          className={styles.when}
-          title={`Posted at ${new Date(comment.timestamps.updatedAt).toLocaleString()}`}
-        >
-          Edited {formatRelativeTime(comment.timestamps.updatedAt)}
-        </span>
-      ) : (
-        <span
-          className={styles.when}
-          title={`Posted at ${new Date(comment.timestamps.createdAt).toLocaleString()}`}
-        >
-          {formatRelativeTime(comment.timestamps.createdAt)}
-        </span>
-      )}
+      <span
+        className={styles.when}
+        title={
+          updatedAt
+            ? `Edited at ${new Date(updatedAt).toLocaleString()}\nPosted at ${posted}`
+            : `Posted at ${posted}`
+        }
+      >
+        {updatedAt && "Edited "}
+        <time dateTime={shownAt}>{formatRelativeTime(shownAt)}</time>
+      </span>
 
       {!formOpen && (
         <>

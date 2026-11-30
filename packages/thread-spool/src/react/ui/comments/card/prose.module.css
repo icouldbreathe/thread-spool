@@ -5,7 +5,8 @@
     .prose {
       min-inline-size: 0;
       max-inline-size: var(--thread-spool-content-width);
-      padding-block: var(--_thread-spool-space-sm);
+      /* Sets the text apart from the header; the footer brings its own room. */
+      padding-block-start: 0.875rem;
       font-size: var(--_thread-spool-type-prose);
       line-height: var(--_thread-spool-leading-prose);
       color: var(--thread-spool-foreground);

@@ -229,7 +229,7 @@ it.each(["Reply", "Edit", "Delete"])(
 
     // Every button left on the card belongs to the form.
     for (const button of firstCard.getAllByRole("button")) expect(form).toContainElement(button);
-    expect(within(form.parentElement!).getByTitle(/^Posted at/)).toBeInTheDocument();
+    expect(form.parentElement!.querySelector("time")).toBeInTheDocument();
     expect(card("Comment B").getByRole("button", { name: action })).toBeEnabled();
 
     fireEvent.click(within(form).getByRole("button", { name: "Cancel" }));
@@ -250,7 +250,7 @@ it.each(["reply", "delete"] as const)(
     await screen.findByText("Comment A");
     const firstCard = card("Comment A");
     const action = { reply: "Reply", delete: "Delete" }[kind];
-    const time = container.querySelector('.thread-spool-comment [title^="Posted at"]');
+    const time = container.querySelector(".thread-spool-comment time");
     fireEvent.click(await firstCard.findByRole("button", { name: action }));
     const form = firstCard.getByRole("form");
     expect(time!.compareDocumentPosition(form)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
@@ -265,7 +265,7 @@ it("edits in place, with the form where the text was and the footer below it", a
   await screen.findByText("Comment A");
   const firstCard = card("Comment A");
   const text = () => container.querySelector(".thread-spool-comment .thread-spool-prose");
-  const time = container.querySelector('.thread-spool-comment [title^="Posted at"]');
+  const time = container.querySelector(".thread-spool-comment time");
   fireEvent.click(await firstCard.findByRole("button", { name: "Edit" }));
   const form = firstCard.getByRole("form");
   expect(text()).not.toBeInTheDocument();
