@@ -8,7 +8,7 @@ type: reference
 This reference describes the complete stylesheet and supported presentation customization.
 Use the [styling guide](../guides/styling-guide.md) to author internal CSS and
 [rendering](rendering.md#ids-and-accessibility) for ID lifecycle.
-[ADR-0018](../decisions/0018-theme-tokens-and-default-colour-schemes.md) records the choices.
+[ADR-0020](../decisions/0020-theme-tokens-colour-schemes-and-author-avatars.md) records the choices.
 
 ## Key source modules
 

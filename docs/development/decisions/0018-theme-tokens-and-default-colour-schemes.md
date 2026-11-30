@@ -2,11 +2,12 @@
 title: Theme tokens and default colour schemes
 type: decision
 id: ADR-0018
-status: approved
+status: superseded
 date: "2026-11-27"
 supersedes:
   - ADR-0016
-superseded_by: null
+superseded_by:
+  - ADR-0020
 ---
 
 # Decision 0018: Theme tokens and default colour schemes

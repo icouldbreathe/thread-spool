@@ -157,7 +157,7 @@ primitives provide transitions, loading indicators and visually hidden text.
 Shared styles hold layers, theme and baseline. See the
 [styling guide](guides/styling-guide.md) for authoring and the
 [styling reference](reference/styling.md) for supported customization under
-[ADR-0018](decisions/0018-theme-tokens-and-default-colour-schemes.md).
+[ADR-0020](decisions/0020-theme-tokens-colour-schemes-and-author-avatars.md).
 
 ## Host boundary
 
