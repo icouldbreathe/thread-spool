@@ -52,6 +52,10 @@ export const CappedIndentation: DiscussionStory = {
   },
 };
 
+export const UnknownTotal: DiscussionStory = {
+  name: "Unknown total pages",
+  args: { ...smallDataset, rootCount: 6, includeRootTotal: false },
+};
 export const MinimalHeaders: DiscussionStory = {
   name: "Minimal headers",
   args: {
@@ -67,5 +71,17 @@ export const MinimalHeaders: DiscussionStory = {
         story: "Provider badges, handles and the Author mark turned off through configuration.",
       },
     },
+  },
+};
+export const ManySortOptions: DiscussionStory = {
+  name: "Many sort options",
+  args: {
+    ...smallDataset,
+    rootCount: 6,
+    sortOptions: [
+      { value: "most-replies", label: "Most replies" },
+      { value: "newest", label: "Newest" },
+      { value: "oldest", label: "Oldest" },
+    ],
   },
 };

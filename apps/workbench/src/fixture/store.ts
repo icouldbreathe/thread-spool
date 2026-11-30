@@ -115,9 +115,14 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
   return {
     getReplies,
     getRootComments(input: RootCommentsParams, includeRootTotal: boolean) {
-      if (input.sortBy !== "newest" && input.sortBy !== "oldest")
+      if (!["newest", "oldest", "most-replies"].includes(input.sortBy))
         throw new ThreadSpoolError("invalid-input");
       const roots = ordered(input.discussionId, null, input.sortBy === "oldest");
+      // A stable sort, so comments with as many replies stay newest first.
+      if (input.sortBy === "most-replies") {
+        const replyCount = (id: string) => ordered(input.discussionId, id, true).length;
+        roots.sort((a, b) => replyCount(b.id) - replyCount(a.id));
+      }
       return {
         items: roots
           .slice((input.page - 1) * input.limit, input.page * input.limit)

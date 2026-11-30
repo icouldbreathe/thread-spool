@@ -157,6 +157,12 @@ export const discussionMeta = {
     mixedAuthors: toggle("Mixed authors", "Data setup", rebuild),
     deletedParent: toggle("Deleted parent", "Data setup", rebuild),
     includeRootTotal: toggle("Include root total", "Data setup", rebuild),
+    sortOptions: {
+      name: "Sort options",
+      control: "object",
+      description: 'The fixture orders by "newest", "oldest" and "most-replies".',
+      table: { category: "Pagination" },
+    },
     commentsPerPage: numberControl("Roots per page", "Pagination", 1),
     replyPreviewSize: numberControl("Reply preview size", "Pagination"),
     replyFetchSize: numberControl("Reply fetch size", "Pagination", 1),
