@@ -469,6 +469,18 @@
       align-content: center;
     }
 
+    /* A finger needs a taller target than a pointer; a fine pointer keeps the
+       quiet line. */
+    @media (pointer: coarse) {
+      .meta .action {
+        min-block-size: 2rem;
+      }
+
+      .when {
+        padding-block: 0.4375rem;
+      }
+    }
+
     /* Forced colours drop shadows and replace backgrounds, so whatever those drew
        takes an outline. */
     @media (forced-colors: active) {

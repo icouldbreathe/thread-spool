@@ -150,6 +150,14 @@
       color: var(--thread-spool-foreground);
     }
 
+    /* A finger needs the same taller target as the card's actions. */
+    @media (pointer: coarse) {
+      .toggle,
+      .loadMore {
+        min-block-size: 2rem;
+      }
+    }
+
     /* ---- Lines -----------------------------------------------------------
        `data-thread-draw` names the parts a row owns: "stem", "elbow" or
        "stem elbow". An elbow is a box whose inline-start and block-end borders

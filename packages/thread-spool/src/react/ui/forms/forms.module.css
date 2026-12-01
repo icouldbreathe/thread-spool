@@ -62,6 +62,8 @@
       justify-content: space-between;
       gap: var(--_thread-spool-space-xs) var(--_thread-spool-space-sm);
       min-block-size: var(--_thread-spool-session-height);
+      /* As far as a session button's target reaches past its line, so one that
+         wrapped stays within the strip. */
       padding-block: 0.4375rem;
       padding-inline: 0.75rem;
       border-block-end: 1px solid var(--_thread-spool-inner-border);

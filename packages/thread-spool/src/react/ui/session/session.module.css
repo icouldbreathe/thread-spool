@@ -3,7 +3,8 @@
 @layer thread-spool.components {
   :where(:global(.thread-spool-root)) {
     /* The signed-in viewer in the composer's session strip, above the writing
-       line: one quiet line. Sign out stays beside the name, which wraps. */
+       line: one quiet line. Sign out stays beside the name, which wraps: on a
+       line of its own its target would reach into the writing field. */
     .viewer {
       display: flex;
       align-items: center;
@@ -93,6 +94,25 @@
     .signIn button:hover:not(:disabled) {
       color: var(--thread-spool-accent);
       text-decoration-color: currentColor;
+    }
+
+    /* A pointer target taller than the line of text, larger for touch. The
+       negative margin gives the extra height back, so neither the session strip
+       nor the writing row below it moves. */
+    .viewer > button,
+    .signIn button {
+      --_thread-spool-session-target: 24px;
+      min-block-size: var(--_thread-spool-session-target);
+      margin-block: calc((1lh - var(--_thread-spool-session-target)) / 2);
+    }
+
+    @media (pointer: coarse) {
+      /* The focus ring closes up to stay within the strip's height. */
+      .viewer > button,
+      .signIn button {
+        --_thread-spool-session-target: 32px;
+        outline-offset: 0;
+      }
     }
   }
 }
