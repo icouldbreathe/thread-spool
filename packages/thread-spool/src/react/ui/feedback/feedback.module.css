@@ -38,7 +38,11 @@
       font-weight: 600;
     }
 
-    .retry:hover:not(:disabled) {
+    .retry[aria-disabled="true"] {
+      cursor: default;
+    }
+
+    .retry:hover:not([aria-disabled="true"]) {
       background: var(--_thread-spool-raised-surface);
       border-color: var(--thread-spool-error);
       color: var(--_thread-spool-error-text);

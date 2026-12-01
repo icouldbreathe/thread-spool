@@ -110,7 +110,7 @@ export function Discussion({ discussionId, discussionOwner }: DiscussionProps) {
               <ErrorMessage
                 message={getErrorMessage(
                   error,
-                  "Something went wrong while displaying the discussion.",
+                  "We couldn’t display the discussion. Please try again.",
                 )}
                 retry={resetErrorBoundary}
               />

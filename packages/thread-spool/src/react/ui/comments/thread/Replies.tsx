@@ -100,10 +100,7 @@ export default function Replies({
             loading={isFetching}
             errorMessage={
               hasError
-                ? getErrorMessage(
-                    error,
-                    "Something went wrong while loading replies. Please try again.",
-                  )
+                ? getErrorMessage(error, "We couldn’t load replies. Please try again.")
                 : null
             }
             onLoadMore={() => void reveal()}

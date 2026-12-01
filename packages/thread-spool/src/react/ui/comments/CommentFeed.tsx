@@ -26,7 +26,10 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
   const listRef = useRef<HTMLUListElement | null>(null);
   const { commentsPerPage, sortOptions } = useThreadSpoolConfig();
   const { announcement } = useDiscussionInteractions();
-  const { data, isPlaceholderData, isError, error, refetch } = useRootComments(sortBy, page);
+  const { data, isFetching, isPlaceholderData, isError, error, refetch } = useRootComments(
+    sortBy,
+    page,
+  );
   // Which control asked for the page on its way: a sort change also resets the
   // page, so the sort wins when both change together. Derived during render from
   // the previous props, so it is settled before the navigation draws.
@@ -61,11 +64,9 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
 
   const failure = isError ? (
     <ErrorMessage
-      message={getErrorMessage(
-        error,
-        "Something went wrong while loading comments. Please try again.",
-      )}
+      message={getErrorMessage(error, "We couldn’t load comments. Please try again.")}
       retry={refetch}
+      retrying={isFetching}
     />
   ) : null;
   if (!data) {

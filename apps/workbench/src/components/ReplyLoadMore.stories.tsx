@@ -35,13 +35,13 @@ export const Loading: Story = {
 
 export const Error: Story = {
   args: {
-    errorMessage: "Something went wrong while loading replies. Please try again.",
+    errorMessage: "We couldn’t load replies. Please try again.",
   },
 };
 
 export const Retrying: Story = {
   args: {
     loading: true,
-    errorMessage: "Something went wrong while loading replies. Please try again.",
+    errorMessage: "We couldn’t load replies. Please try again.",
   },
 };

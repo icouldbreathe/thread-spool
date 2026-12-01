@@ -112,7 +112,7 @@ it("keeps the same unfinished reply form through short-prefix handoff and refres
   fireEvent.change(input, { target: { value: "keep this input" } });
   const load = within(parent).getAllByRole("button", { name: "Load more replies" }).at(-1);
   fireEvent.click(load);
-  await waitFor(() => expect(load).not.toBeDisabled());
+  await waitFor(() => expect(load).not.toHaveAttribute("aria-disabled"));
   expect(screen.getByRole("textbox", { name: "Reply" })).toBe(input);
   fireEvent.click(load);
   await waitFor(() => expect(parent.querySelectorAll('li[data-depth="1"]')).toHaveLength(4));
@@ -166,9 +166,7 @@ it.each([
       });
 
     await act(() => invalidateDiscussionComments(client, "fixture"));
-    const failure = await screen.findByText(
-      "Something went wrong while loading comments. Please try again.",
-    );
+    const failure = await screen.findByText("We couldn’t load comments. Please try again.");
     expect(failure).toBeVisible();
     expect(roots(container)[0]).toBe(parent);
     expect(screen.getByRole("form", { name: formName })).toBe(form);
@@ -176,13 +174,17 @@ it.each([
     expect(input).toHaveValue("Unfinished inline input");
 
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-    await waitFor(() => expect(adapter.getRootComments).toHaveBeenCalledTimes(3));
+    expect(await screen.findByRole("button", { name: "Trying again" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
     expect(screen.getByRole("form", { name: formName })).toBe(form);
     expect(input).toBeInTheDocument();
     expect(input).toHaveValue("Unfinished inline input");
     await act(async () => recovery.resolve());
-    await waitFor(() => expect(failure).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Trying again" })).toBeNull());
 
+    expect(failure).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
     expect(roots(container)[0]).toBe(parent);
     expect(screen.getByRole("form", { name: formName })).toBe(form);

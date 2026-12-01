@@ -168,12 +168,12 @@ it("replaces a render-error boundary with the discussion and its presentation ro
   );
   try {
     const { rerender, container } = render(view("A"));
-    await screen.findByText("Something went wrong while displaying the discussion.");
+    await screen.findByText("We couldn’t display the discussion. Please try again.");
     const oldRoot = container.querySelector("section");
     rerender(view("B"));
     await screen.findByText("Healthy B");
     expect(container.querySelector("section")).not.toBe(oldRoot);
-    expect(screen.queryByText("Something went wrong while displaying the discussion.")).toBeNull();
+    expect(screen.queryByText("We couldn’t display the discussion. Please try again.")).toBeNull();
   } finally {
     report.mockRestore();
   }

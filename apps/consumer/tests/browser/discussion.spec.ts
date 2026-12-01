@@ -244,9 +244,7 @@ test("failed reads recover through retry", async ({ page }) => {
   await armFailure(day, "getRootComments");
   // Navigate to an uncached root page through the public UI.
   await day.getByRole("button", { name: "2", exact: true }).first().click();
-  await expect(
-    day.getByText("Something went wrong while loading comments. Please try again."),
-  ).toBeVisible();
+  await expect(day.getByText("We couldn’t load comments. Please try again.")).toBeVisible();
   await expect(day.getByText(/Verification read failed/)).toHaveCount(0);
   expect(diagnostics.some((message) => message.includes("Verification read failed"))).toBe(true);
 

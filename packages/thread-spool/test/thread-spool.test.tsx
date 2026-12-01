@@ -109,7 +109,7 @@ describe("ThreadSpool component", () => {
       />,
     );
 
-    await screen.findByText("Something went wrong while displaying the discussion.");
+    await screen.findByText("We couldn’t display the discussion. Please try again.");
     expect(screen.queryByText("private render detail")).toBeNull();
     broken = false;
     act(() => {
@@ -157,7 +157,7 @@ describe("ThreadSpool component", () => {
       screen.getByText("Try again").click();
     });
 
-    expect(screen.queryByText("Something went wrong while displaying the discussion.")).toBeNull();
+    expect(screen.queryByText("We couldn’t display the discussion. Please try again.")).toBeNull();
     await waitFor(() => expect(getRootComments).toHaveBeenCalledTimes(2));
     expect(screen.queryByText("Root comment")).toBeNull();
   });
@@ -230,7 +230,7 @@ it.each([null, "private failure", new DOMException("cancelled", "AbortError")])(
       />,
     );
     await waitFor(() => expect(adapter.getRootComments).toHaveBeenCalled());
-    await screen.findByText("Something went wrong while loading comments. Please try again.");
+    await screen.findByText("We couldn’t load comments. Please try again.");
   },
 );
 
@@ -251,7 +251,7 @@ it("retains the discussion when viewer policy fails under internal boundary defa
   );
   await screen.findByText("Root comment");
   await waitFor(() => expect(adapter.getViewerCommentPolicy).toHaveBeenCalled());
-  expect(screen.queryByText("Something went wrong while displaying the discussion.")).toBeNull();
+  expect(screen.queryByText("We couldn’t display the discussion. Please try again.")).toBeNull();
   expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
 });

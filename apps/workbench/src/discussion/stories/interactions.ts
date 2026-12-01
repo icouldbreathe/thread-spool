@@ -3,8 +3,8 @@ import { enterText } from "../../storyInput";
 import type { PlayContext } from "./shared";
 
 export const submissionError = "Check your input and try again.";
-export const rootError = "Something went wrong while loading comments. Please try again.";
-export const replyError = "Something went wrong while loading replies. Please try again.";
+export const rootError = "We couldn’t load comments. Please try again.";
+export const replyError = "We couldn’t load replies. Please try again.";
 
 export async function expectVisibleMessage(context: PlayContext, message: string) {
   const element = await context.canvas.findByText(message);
