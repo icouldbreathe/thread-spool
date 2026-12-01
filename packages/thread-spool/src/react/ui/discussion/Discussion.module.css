@@ -4,6 +4,27 @@
   :where(:global(.thread-spool-root)) {
     &:where(.root) {
       margin-block-start: var(--_thread-spool-space-section);
+      /* Its text follows the room it has. The intrinsic size is what a
+         shrink-to-fit host is offered instead of none. */
+      container: thread-spool-discussion / inline-size;
+      contain-intrinsic-inline-size: 26rem;
+      /* A host that centres the discussion would otherwise let that width
+         overflow a narrower column. */
+      max-inline-size: 100%;
+    }
+
+    /* In a narrow discussion the text steps down. A query cannot style its own
+       container, so the root's children take the smaller scale. Fields keep their
+       size (forms.module.css). */
+    @container thread-spool-discussion (width < 20rem) {
+      & > * {
+        --_thread-spool-type-prose: 0.875rem;
+        --_thread-spool-type-name: 0.875rem;
+        --_thread-spool-type-secondary: 0.8125rem;
+        --_thread-spool-type-code: 0.75rem;
+        --_thread-spool-type-meta: 0.6875rem;
+        font-size: var(--_thread-spool-type-secondary);
+      }
     }
   }
 }

@@ -6,10 +6,10 @@ import { joinClasses } from "../../utils/classNames";
 const SHAPE_LINES = [2, 1, 2];
 
 /**
- * A comment card still to come, drawn with the card's own classes, so its spacing
- * and type are the card's. The elements follow `CommentCard`, `CommentHeader` and
- * `CommentFooter` by hand: change them together. Decorative, so it takes no public
- * hooks and holds nothing to act on.
+ * A comment card still to come, drawn with the card's own classes, so its spacing,
+ * type and narrow layout are the card's. The elements follow `CommentCard`,
+ * `CommentHeader` and `CommentFooter` by hand: change them together. Decorative, so
+ * it takes no public hooks and holds nothing to act on.
  */
 export function CardSkeleton({ index }: { index: number }) {
   const shape = index % SHAPE_LINES.length;
@@ -41,9 +41,11 @@ export function CardSkeleton({ index }: { index: number }) {
             <span className={joinClasses(styles.ghost, styles.ghostTime)} />
           </span>
           <span className={styles.divider} />
-          <span className={styles.action}>
-            <span className={joinClasses(styles.ghost, styles.ghostAction)} />
-          </span>
+          <div className={styles.actions}>
+            <span className={styles.action}>
+              <span className={joinClasses(styles.ghost, styles.ghostAction)} />
+            </span>
+          </div>
         </div>
       </div>
     </div>

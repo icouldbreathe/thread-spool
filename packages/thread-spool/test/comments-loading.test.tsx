@@ -27,7 +27,7 @@ describe("comments loading", () => {
         `.${card.identity} > .${card.byline}`,
         `.${card.card} > .${card.content} > .${prose.prose}`,
         `.${card.content} > .${card.meta} > .${card.when}`,
-        `.${card.meta} > .${card.action}`,
+        `.${card.meta} > .${card.actions} > .${card.action}`,
       ];
       for (const part of parts) expect(row.querySelector(part), part).not.toBeNull();
     }
