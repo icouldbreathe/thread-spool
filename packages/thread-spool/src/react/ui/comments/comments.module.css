@@ -115,6 +115,14 @@
       animation: loadingEntry var(--_thread-spool-loading-duration) ease-out;
     }
 
+    /* Forced colours drop the block's fill, so an edge draws it. */
+    @media (forced-colors: active) {
+      .sort {
+        outline: 1px solid GrayText;
+        outline-offset: -1px;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .list {
         transition: none;

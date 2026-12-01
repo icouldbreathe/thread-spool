@@ -468,6 +468,29 @@
       display: grid;
       align-content: center;
     }
+
+    /* Forced colours drop shadows and replace backgrounds, so whatever those drew
+       takes an outline. */
+    @media (forced-colors: active) {
+      .card[data-highlighted="true"] {
+        outline: 2px solid Highlight;
+        outline-offset: var(--_thread-spool-highlight-spread);
+      }
+
+      /* A logo is its background, which would otherwise be painted away. */
+      .providerGlyph.providerLogo {
+        forced-color-adjust: none;
+        background-color: CanvasText;
+      }
+
+      /* The skeleton's stand-ins have nothing but their background. Grey, as the
+         sort button's block is: none of it is content yet. */
+      .ghostAvatar,
+      .ghost::after {
+        outline: 1px solid GrayText;
+        outline-offset: -1px;
+      }
+    }
   }
 
   /* On at once, held, then eased away. Each segment sets its own easing: one

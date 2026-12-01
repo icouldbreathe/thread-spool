@@ -79,6 +79,14 @@
       font-weight: 650;
     }
 
+    /* Forced colours replace the surface that sets a code block apart. */
+    @media (forced-colors: active) {
+      .prose pre {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+      }
+    }
+
     .prose hr {
       border: 0;
       border-block-start: 1px solid var(--_thread-spool-structure);

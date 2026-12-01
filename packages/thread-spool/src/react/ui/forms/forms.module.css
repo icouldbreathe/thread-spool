@@ -682,6 +682,35 @@
       }
     }
 
+    /* Forced colours drop shadows and replace the colours that mark focus, an
+       invalid field and an unavailable button. These draw them again in outlines
+       and system colours. */
+    @media (forced-colors: active) {
+      /* Each covers its form's own edge. The composer's stays inside its box, as
+         the edge does; an inline form's straddles its border. */
+      .composerShell:has(.form:focus-within),
+      .form[data-dismissible]:focus-within {
+        outline: 2px solid Highlight;
+        outline-offset: -1px;
+      }
+
+      .composerShell:has(.form:focus-within) {
+        outline-offset: -2px;
+      }
+
+      /* Dashed and inset, apart from the solid focus outline. */
+      .field[aria-invalid="true"] {
+        outline: 2px dashed CanvasText;
+        outline-offset: -4px;
+      }
+
+      /* A busy button is working, not unavailable. */
+      .submit button:disabled:not([data-busy]) {
+        border-color: GrayText;
+        color: GrayText;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .form:not([data-dismissible]) textarea.field,
       .form:not([data-dismissible]) :is(.nameRow, .barRow),
