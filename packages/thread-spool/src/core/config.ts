@@ -45,6 +45,17 @@ export interface ThreadSpoolConfig {
   /** Whether comments by the discussion owner are marked "Author". Defaults to true. */
   showAuthorBadge?: boolean;
 
+  /**
+   * A picture for a signed-in author or viewer whose own is missing or fails to
+   * load. Null, the default, leaves the library's initial.
+   */
+  defaultAuthenticatedAvatarUrl?: string | null;
+  /**
+   * A picture for a guest author whose own is missing or fails to load. Null, the
+   * default, leaves the library's silhouette.
+   */
+  defaultGuestAvatarUrl?: string | null;
+
   /** Maximum number of characters allowed in a comment. */
   maxCommentLength?: number;
 

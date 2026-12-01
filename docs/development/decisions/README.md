@@ -27,3 +27,4 @@ and [schema.md](../../schema.md) for lifecycle/metadata rules.
 | [ADR-0017](0017-inline-form-ownership-and-instant-rendering.md) | Inline form ownership and instant rendering |
 | [ADR-0018](0018-theme-tokens-and-default-colour-schemes.md) | Theme tokens and default colour schemes |
 | [ADR-0019](0019-inline-forms-footer-actions-and-dismissal.md) | Inline forms, footer actions and dismissal |
+| [ADR-0020](0020-theme-tokens-colour-schemes-and-author-avatars.md) | Theme tokens, default colour schemes and author avatars |

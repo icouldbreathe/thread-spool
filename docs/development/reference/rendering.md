@@ -10,7 +10,7 @@ See [integration](integration.md) for provider/config inputs and [styling](styli
 for appearance, layout and reduced motion. Related decisions are
 [ADR-0014](../decisions/0014-host-integration-and-layering.md),
 [ADR-0011](../decisions/0011-internal-cache-and-browser-loading.md),
-[ADR-0018](../decisions/0018-theme-tokens-and-default-colour-schemes.md) and
+[ADR-0020](../decisions/0020-theme-tokens-colour-schemes-and-author-avatars.md) and
 [ADR-0012](../decisions/0012-in-memory-comment-input.md).
 
 ## Key source modules

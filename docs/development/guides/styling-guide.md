@@ -7,7 +7,7 @@ type: guide
 
 Use this guide when changing internal component CSS or verifying it in the gallery.
 The [styling reference](../reference/styling.md) defines supported customization;
-[ADR-0018](../decisions/0018-theme-tokens-and-default-colour-schemes.md) explains the decisions.
+[ADR-0020](../decisions/0020-theme-tokens-colour-schemes-and-author-avatars.md) explains the decisions.
 
 Follow the [presentation area map](../ARCHITECTURE.md#presentation-dependencies).
 The discussion assembly owns `src/react/ui/discussion/Discussion.module.css` beside `Discussion.tsx`.
@@ -15,8 +15,8 @@ Each UI area/subarea owns a nearby module
 such as `comments/card/card.module.css`, imported as `styles`. Card components
 may additionally import their prose module as `proseStyles`. Only
 `primitives/primitives.module.css` is shared across areas, for loading
-indicators and visually hidden text. Other areas reuse components or root tokens rather than
-private sibling styles. Keep `styles/` for layer order, theme and baseline.
+indicators, avatars and visually hidden text. Other areas reuse components or
+root tokens rather than private sibling styles. Keep `styles/` for layer order, theme and baseline.
 Hover states change at once; keep transitions for focus, appearance and resizing.
 Static avatar, indentation, row and line geometry
 lives in the root [theme](../../../packages/thread-spool/src/react/ui/styles/theme.css);
@@ -37,9 +37,11 @@ Use short local role names; audit collisions before combining modules (for
 example, distinguish collapsed replies from collapsed branches). Keep states
 beside their base styles and reduced-motion overrides with their motion owner.
 CSS Modules do not remove same-element precedence requirements: avatar base
-rules precede fallbacks, skeleton shape rules precede circular-avatar overrides,
-and line-row base styles precede last-endpoint overrides. Use explicit file imports
-without area barrels or forwarding modules. The
+rules precede the deleted comment's placeholder, skeleton shape rules precede
+circular-avatar overrides, and line-row base styles precede last-endpoint
+overrides. A rule that must win across modules, as the default avatar's tint does
+over a card's avatar colours, raises its specificity rather than relying on load
+order. Use explicit file imports without area barrels or forwarding modules. The
 [architecture overview](../ARCHITECTURE.md#presentation-dependencies)
 maps the area dependencies.
 

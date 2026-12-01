@@ -9,7 +9,6 @@ import type {
   ThreadSpoolSession,
   ThreadSpoolProviderProps,
   ThreadSpoolAdapter,
-  AvatarProps,
   CommentContentProps,
   SignInPromptProps,
   ThreadSpoolClassNames,
@@ -20,12 +19,6 @@ import type {
 
 // This file is checked independently against the package's public declarations,
 // including library declarations (skipLibCheck:false), never against src/.
-const Avatar = ({ author, size, className }: AvatarProps) => (
-  <span className={className} style={{ width: size, height: size }}>
-    {author.displayName}
-  </span>
-);
-
 const CommentContent = ({ comment, className }: CommentContentProps) => (
   <div className={className}>{comment.body.source.value}</div>
 );
@@ -43,7 +36,7 @@ export const classNames: ThreadSpoolClassNames = {
   reply: "host-reply",
 };
 
-export const components: ThreadSpoolComponents = { Avatar, CommentContent, SignInPrompt };
+export const components: ThreadSpoolComponents = { CommentContent, SignInPrompt };
 
 export const customization: Pick<ThreadSpoolProps, "classNames" | "components"> = {
   classNames,
@@ -86,6 +79,23 @@ export type RemovedSSRProps = import("@icouldbreathe/thread-spool").ThreadSpoolS
 
 // @ts-expect-error Unfinished input persistence is no longer configurable.
 export const removedDraftOption: ThreadSpoolConfig["draftsEnabled"] = false;
+
+export const avatarConfig: ThreadSpoolConfig = {
+  defaultAuthenticatedAvatarUrl: "/member.svg",
+  defaultGuestAvatarUrl: "/guest.svg",
+};
+
+export const picturedGuest: import("@icouldbreathe/thread-spool").CommentAuthor = {
+  type: "guest",
+  displayName: "Visitor",
+  avatarUrl: "/visitor.svg",
+};
+
+// @ts-expect-error Pictures are data; there is no avatar component to replace.
+export type RemovedAvatarProps = import("@icouldbreathe/thread-spool").AvatarProps;
+
+// @ts-expect-error The removed avatar replacement has no compatibility slot.
+export type RemovedAvatarSlot = ThreadSpoolComponents["Avatar"];
 
 export const treeConfig: ThreadSpoolConfig = {
   allowAnonymous: true,

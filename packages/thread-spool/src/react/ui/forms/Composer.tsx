@@ -8,7 +8,7 @@ import styles from "./forms.module.css";
 
 export function Composer() {
   const { viewer, onSignIn } = useThreadSpoolSession();
-  const { allowAnonymous, formHelp } = useThreadSpoolConfig();
+  const { allowAnonymous, formHelp, defaultAuthenticatedAvatarUrl } = useThreadSpoolConfig();
   const form = useCommentForm();
   const { classNames } = usePresentation();
   const showSession = Boolean(viewer || onSignIn);
@@ -25,7 +25,7 @@ export function Composer() {
                 </span>
               </span>
             )}
-            <SessionControls />
+            <SessionControls defaultAvatarUrl={defaultAuthenticatedAvatarUrl} />
           </div>
         )}
         <ComposerForm {...form} formHelp={formHelp} className={classNames.form} />

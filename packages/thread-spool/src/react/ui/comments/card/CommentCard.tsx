@@ -58,7 +58,9 @@ function CommentCard({ node, lineAction, isHighlighted = false, ...props }: Prop
           <span
             className={joinClasses(styles.avatarSlot, "thread-spool-avatar")}
             aria-hidden="true"
-          />
+          >
+            <span className={joinClasses(styles.avatar, styles.avatarPlaceholder)} />
+          </span>
           <p id={nameId} className={styles.tombstone}>
             Deleted comment
           </p>
@@ -75,7 +77,13 @@ function CommentCardContent({
 }: Pick<Props, "canReply"> & { comment: Comment; nameId: string }) {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const { discussionOwner } = useDiscussion();
-  const { showProviderBadge, showHandle, showAuthorBadge } = useThreadSpoolConfig();
+  const {
+    showProviderBadge,
+    showHandle,
+    showAuthorBadge,
+    defaultAuthenticatedAvatarUrl,
+    defaultGuestAvatarUrl,
+  } = useThreadSpoolConfig();
   /**
    * Each card owns its inline reply/edit/delete selection. A card can therefore hold a draft
    * while another one opens or closes its own; within a card, an open form takes the footer's
@@ -139,7 +147,6 @@ function CommentCardContent({
 
   const { components } = usePresentation();
   const Content = components.CommentContent ?? DefaultCommentContent;
-  const Avatar = components.Avatar;
 
   return (
     <>
@@ -147,7 +154,8 @@ function CommentCardContent({
         comment={comment}
         discussionOwner={discussionOwner}
         nameId={nameId}
-        Avatar={Avatar}
+        defaultAuthenticatedAvatarUrl={defaultAuthenticatedAvatarUrl}
+        defaultGuestAvatarUrl={defaultGuestAvatarUrl}
         showProviderBadge={showProviderBadge}
         showHandle={showHandle}
         showAuthorBadge={showAuthorBadge}

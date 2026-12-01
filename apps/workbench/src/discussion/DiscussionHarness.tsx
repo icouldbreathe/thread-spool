@@ -10,7 +10,7 @@ import {
 } from "../fixture/runtime.ts";
 import { fixtureAvatar } from "../fixture/data.ts";
 import { discussionConfig, type WorkbenchArgs } from "./settings";
-import { HostAvatar, CrashingAvatar } from "./customization";
+import { CrashingContent } from "./customization";
 import { QueryDevtools, type DevtoolsPanelPosition } from "./QueryDevtools";
 import { FixtureCommands } from "./FixtureCommands";
 
@@ -185,6 +185,8 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
     showProviderBadge,
     showHandle,
     showAuthorBadge,
+    defaultAuthenticatedAvatarUrl,
+    defaultGuestAvatarUrl,
     commentsPerPage,
     replyPreviewSize,
     replyFetchSize,
@@ -205,6 +207,8 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
         showProviderBadge,
         showHandle,
         showAuthorBadge,
+        defaultAuthenticatedAvatarUrl,
+        defaultGuestAvatarUrl,
         commentsPerPage,
         replyPreviewSize,
         replyFetchSize,
@@ -223,6 +227,8 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
       showProviderBadge,
       showHandle,
       showAuthorBadge,
+      defaultAuthenticatedAvatarUrl,
+      defaultGuestAvatarUrl,
       commentsPerPage,
       replyPreviewSize,
       replyFetchSize,
@@ -242,13 +248,8 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
     [props.customClasses, rootClass],
   );
   const components = useMemo(
-    () =>
-      props.crashOnRender
-        ? { Avatar: CrashingAvatar }
-        : props.customAvatar
-          ? { Avatar: HostAvatar }
-          : undefined,
-    [props.crashOnRender, props.customAvatar],
+    () => (props.crashOnRender ? { CommentContent: CrashingContent } : undefined),
+    [props.crashOnRender],
   );
 
   return (

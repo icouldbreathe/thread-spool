@@ -1,15 +1,14 @@
-import { memo, type ComponentType } from "react";
+import { memo } from "react";
 import type { Comment } from "@/core/models/comment";
 import type { DiscussionOwner } from "@/core/policy";
 import IconGithubBrand from "@/react/ui/primitives/icons/IconGithubBrand";
-import type { AvatarProps } from "../../types";
 import { joinClasses } from "../../utils/classNames";
-import { DefaultAvatar } from "./DefaultAvatar";
+import { PersonAvatar } from "../../primitives/PersonAvatar";
 import styles from "./card.module.css";
 
 const IconGithubBrandMemo = memo(IconGithubBrand);
 
-/** Layout hint for replacement avatars; the slot owns the box. */
+/** The picture's intrinsic size; the slot owns the box. */
 const AVATAR_SIZE = 32;
 
 export interface CommentHeaderProps {
@@ -17,7 +16,8 @@ export interface CommentHeaderProps {
   discussionOwner?: DiscussionOwner;
   /** Put on the author's name, for the card and its actions to refer to. */
   nameId?: string;
-  Avatar?: ComponentType<AvatarProps>;
+  defaultAuthenticatedAvatarUrl?: string | null;
+  defaultGuestAvatarUrl?: string | null;
   showProviderBadge?: boolean;
   showHandle?: boolean;
   showAuthorBadge?: boolean;
@@ -27,7 +27,8 @@ export const CommentHeader = memo(function CommentHeader({
   comment,
   discussionOwner,
   nameId,
-  Avatar = DefaultAvatar,
+  defaultAuthenticatedAvatarUrl,
+  defaultGuestAvatarUrl,
   showProviderBadge = true,
   showHandle = true,
   showAuthorBadge = true,
@@ -78,7 +79,14 @@ export const CommentHeader = memo(function CommentHeader({
   return (
     <div className={styles.header}>
       <span className={joinClasses(styles.avatarSlot, "thread-spool-avatar")}>
-        <Avatar author={comment.author} size={AVATAR_SIZE} className={styles.avatar} />
+        <PersonAvatar
+          name={authAuthor?.displayName}
+          src={comment.author.avatarUrl}
+          defaultSrc={authAuthor ? defaultAuthenticatedAvatarUrl : defaultGuestAvatarUrl}
+          size={AVATAR_SIZE}
+          className={styles.avatar}
+          loading="lazy"
+        />
       </span>
       <div className={styles.identity}>
         <span id={nameId} className={styles.author}>

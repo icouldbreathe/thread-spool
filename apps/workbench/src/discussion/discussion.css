@@ -73,16 +73,6 @@ body {
 .consumer-comment-override {
   border-radius: 1rem;
 }
-.consumer-avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: #93c5fd;
-  color: #0b1220;
-  font-weight: 700;
-}
 @media (max-width: 480px) {
   .workbench-instance {
     padding: 0.75rem;

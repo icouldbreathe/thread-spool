@@ -2,7 +2,11 @@ import { z } from "zod";
 import { count, text, timestamp } from "./fields";
 import { commentAuthorIdentitySchema } from "./identity";
 
-export const guestAuthorSchema = z.object({ type: z.literal("guest"), displayName: text });
+export const guestAuthorSchema = z.object({
+  type: z.literal("guest"),
+  displayName: text,
+  avatarUrl: text.optional(),
+});
 export type GuestAuthor = z.output<typeof guestAuthorSchema>;
 
 export const authenticatedAuthorSchema = z.object({

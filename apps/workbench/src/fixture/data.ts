@@ -1,7 +1,12 @@
 import type { Comment, CommentAuthor } from "@icouldbreathe/thread-spool";
 import type { FixtureSeed } from "./runtime.ts";
 
-export const fixtureAvatar = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="16" fill="#2563eb"/><text x="16" y="22" text-anchor="middle" font-family="sans-serif" font-size="20" fill="white">A</text></svg>')}`;
+/**
+ * An example drawing from DiceBear (dicebear.com), so that it cannot be mistaken for
+ * the library's own initial, which shows instead without network access.
+ */
+export const fixtureAvatar =
+  "https://api.dicebear.com/9.x/lorelei/svg?seed=Alice&backgroundColor=ffd5dc";
 
 export const alice: CommentAuthor = {
   type: "authenticated",

@@ -14,6 +14,90 @@
       border: 0;
     }
 
+    /* A person's tile, filling the box its owner gives it. */
+    .avatar {
+      inline-size: 100%;
+      block-size: 100%;
+      border-radius: var(--thread-spool-avatar-radius);
+      object-fit: cover;
+      overflow: hidden;
+    }
+
+    /* No picture: an initial or the guest mark on a soft tint of its shade, scaled
+       to the box. The element name outranks an owner's own tile colours, whatever
+       order the modules load in. */
+    span.avatarFallback {
+      --_thread-spool-avatar-shade: var(--thread-spool-accent);
+      --_thread-spool-avatar-tint: color-mix(
+        in srgb,
+        var(--_thread-spool-avatar-shade) 16%,
+        var(--thread-spool-background)
+      );
+      container-type: size;
+      display: grid;
+      place-items: center;
+      background: var(--_thread-spool-avatar-tint);
+      color: color-mix(
+        in srgb,
+        var(--_thread-spool-avatar-shade) 78%,
+        var(--thread-spool-foreground)
+      );
+      font-weight: 600;
+      line-height: 1;
+      user-select: none;
+    }
+
+    /* A tint needs to be stronger to show on a dark page. */
+    @supports (color: light-dark(#000, #fff)) {
+      span.avatarFallback {
+        --_thread-spool-avatar-tint: light-dark(
+          color-mix(in srgb, var(--_thread-spool-avatar-shade) 16%, var(--thread-spool-background)),
+          color-mix(in srgb, var(--_thread-spool-avatar-shade) 26%, var(--thread-spool-background))
+        );
+      }
+    }
+
+    /* Names are told apart by turning the accent's hue a little, keeping its
+       lightness. Shade 0 is the accent itself, which guests take too. Without
+       relative colour everyone keeps the accent. */
+    @supports (color: oklch(from #000 l c calc(h + 1))) {
+      .avatarFallback[data-shade="1"] {
+        --_thread-spool-avatar-shade: oklch(from var(--thread-spool-accent) l c calc(h + 22));
+      }
+
+      .avatarFallback[data-shade="2"] {
+        --_thread-spool-avatar-shade: oklch(from var(--thread-spool-accent) l c calc(h - 22));
+      }
+
+      .avatarFallback[data-shade="3"] {
+        --_thread-spool-avatar-shade: oklch(from var(--thread-spool-accent) l c calc(h + 44));
+      }
+
+      .avatarFallback[data-shade="4"] {
+        --_thread-spool-avatar-shade: oklch(from var(--thread-spool-accent) l c calc(h - 44));
+      }
+
+      .avatarFallback[data-shade="5"] {
+        --_thread-spool-avatar-shade: oklch(from var(--thread-spool-accent) l c calc(h + 66));
+      }
+    }
+
+    /* Trimmed to the capital, so that is what sits in the middle, rather than the
+       room a font keeps above and below it. A browser without this centres the
+       whole line. Text snaps to whole pixels, and this size, 11px on a 20px tile
+       and 14px on a 32px one, leaves a system font's capital an even space around
+       it at most display scales. */
+    .avatarFallback > span {
+      font-size: calc(6px + 25cqi);
+      text-box: trim-both cap alphabetic;
+    }
+
+    /* The silhouette stands on the tile's lower edge. */
+    .avatarFallback > svg {
+      inline-size: 100%;
+      block-size: 100%;
+    }
+
     .loadingIndicator {
       font-family: monospace;
       font-weight: 600;

@@ -11,7 +11,6 @@ export type WorkbenchArgs = Required<Omit<ThreadSpoolConfig, "formHelp">> &
     includeRootTotal: boolean;
     theme: "light" | "dark";
     width: "fluid" | "320" | "390" | "640" | "768";
-    customAvatar: boolean;
     customClasses: boolean;
     /** Public theme-token overrides for this instance; undefined uses the preset. */
     tokenBackground?: string;
@@ -39,7 +38,8 @@ export const defaultWorkbenchArgs: WorkbenchArgs = {
   showProviderBadge: true,
   showHandle: true,
   showAuthorBadge: true,
-  customAvatar: false,
+  defaultAuthenticatedAvatarUrl: null,
+  defaultGuestAvatarUrl: null,
   customClasses: false,
   rootCount: 24,
   replyCount: 45,
@@ -70,6 +70,8 @@ export function discussionConfig(args: WorkbenchConfigArgs): ThreadSpoolConfig {
     showProviderBadge: args.showProviderBadge,
     showHandle: args.showHandle,
     showAuthorBadge: args.showAuthorBadge,
+    defaultAuthenticatedAvatarUrl: args.defaultAuthenticatedAvatarUrl,
+    defaultGuestAvatarUrl: args.defaultGuestAvatarUrl,
     commentsPerPage: args.commentsPerPage,
     replyPreviewSize: args.replyPreviewSize,
     replyFetchSize: args.replyFetchSize,
