@@ -66,11 +66,11 @@ export const EditPending: Story = {
   args: { kind: "edit", writeDelayMs: 30000 },
   play: async ({ canvas, userEvent }) => {
     await enterText(
-      await canvas.findByRole("textbox", { name: "Edit your comment:" }),
+      await canvas.findByRole("textbox", { name: "Edit your comment" }),
       "Pending edit",
     );
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
-    await expect(canvas.getByRole("textbox", { name: "Edit your comment:" })).toBeDisabled();
+    await expect(canvas.getByRole("textbox", { name: "Edit your comment" })).toBeDisabled();
   },
 };
 export const ReplyError: Story = {
@@ -87,7 +87,7 @@ export const EditError: Story = {
   args: { kind: "edit", failure: { target: "update", kind: "forbidden" } },
   play: async ({ canvas, userEvent }) => {
     await enterText(
-      await canvas.findByRole("textbox", { name: "Edit your comment:" }),
+      await canvas.findByRole("textbox", { name: "Edit your comment" }),
       "Retained edit",
     );
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
@@ -120,7 +120,7 @@ export const EditCompletion: Story = {
   args: { kind: "edit" },
   play: async ({ canvas, userEvent }) => {
     await enterText(
-      await canvas.findByRole("textbox", { name: "Edit your comment:" }),
+      await canvas.findByRole("textbox", { name: "Edit your comment" }),
       "Completed edit",
     );
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));

@@ -75,3 +75,13 @@ expanded discussion can require many reads. Preserving that reading progress
 costs more than resetting replies to their first slice. Background refresh also
 means a successfully posted comment may not yet be visible; posting confirmation
 is independent of its appearance in the current collection.
+
+## Notes
+
+2026-12-01: added after approval; the decision above is unchanged. A comment
+form now completes its submission once the active collections' refresh settles,
+so it does not clear or close before the discussion shows the result. The write
+still succeeds when persistence is confirmed, and a failed refresh completes the
+persisted write rather than failing the submission. The refresh itself remains
+background work for the discussion. Posting confirmation still does not depend
+on the comment appearing in the current collection.

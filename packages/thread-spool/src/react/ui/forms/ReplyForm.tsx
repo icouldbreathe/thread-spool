@@ -1,18 +1,15 @@
 import { getErrorMessage } from "../feedback/errorMessages";
-import styles from "./forms.module.css";
-import { BodyField } from "./BodyField";
-import { GuestNameField } from "./GuestNameField";
-import { memo, useEffect, useEffectEvent, useRef, useId } from "react";
+import { CommentFormLayout } from "./CommentFormLayout";
+import { memo, useEffect, useRef } from "react";
 import { useCommentInput } from "./useCommentInput";
 import { useSubmitComment } from "../../client/hooks/useSubmitComment";
 import { useDiscussionInteractions } from "../discussion/DiscussionInteractionContext";
 import { useThreadSpoolSession } from "../../client/context/SessionContext";
-import { StatusMessage } from "../feedback/StatusMessage";
+import LoadingIndicator from "../primitives/LoadingIndicator";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolConfigContext";
 import type { CommentCreateDraft } from "@/core/models/commentDraft";
 
 import { usePresentation } from "../context/PresentationContext";
-import { joinClasses } from "../utils/classNames";
 
 interface Props {
   parentId: string;
@@ -21,7 +18,6 @@ interface Props {
 }
 
 function ReplyForm({ parentId, onCancel, onSuccess }: Props) {
-  const id = useId();
   const { classNames } = usePresentation();
   const { viewer } = useThreadSpoolSession();
   const { allowAnonymous, maxCommentLength, maxDisplayNameLength, inputMimeType } =
@@ -29,41 +25,20 @@ function ReplyForm({ parentId, onCancel, onSuccess }: Props) {
   const { onCommentCreated } = useDiscussionInteractions();
 
   const { loading, submitComment } = useSubmitComment();
-  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
-  const {
-    input,
-    setInput,
-    displayName,
-    setDisplayName,
-    errorMsg,
-    setErrorMsg,
-    successMsg,
-    setSuccessMsg,
-    validateAll,
-  } = useCommentInput();
-  const busy = loading || successMsg !== null;
+  const { input, setInput, displayName, setDisplayName, errorMsg, setErrorMsg, validateAll } =
+    useCommentInput();
 
+  // The write resolves after this render, so close through the callback the parent
+  // most recently rendered rather than the one captured at submit time.
+  const closeOnSuccess = useRef(onSuccess);
   useEffect(() => {
-    textareaRef.current?.focus();
-  }, []);
-
-  const finishReply = useEffectEvent(() => {
-    setSuccessMsg(null);
-    onSuccess?.();
-  });
-
-  useEffect(() => {
-    if (successMsg === null) return;
-    const timeout = setTimeout(() => {
-      finishReply();
-    }, 1000);
-    return () => clearTimeout(timeout);
-  }, [successMsg]);
+    closeOnSuccess.current = onSuccess;
+  }, [onSuccess]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy) return;
+    if (loading) return;
     if (!validateAll()) return;
 
     const draft: CommentCreateDraft = {
@@ -80,8 +55,8 @@ function ReplyForm({ parentId, onCancel, onSuccess }: Props) {
     submitComment(draft, {
       onSuccess: (comment) => {
         setInput("");
-        setSuccessMsg("Posted!");
         onCommentCreated(comment);
+        closeOnSuccess.current?.();
       },
       onError: (error) => {
         setErrorMsg(
@@ -95,77 +70,52 @@ function ReplyForm({ parentId, onCancel, onSuccess }: Props) {
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      onKeyDown={(event) => {
-        // Escape leaves the composer, and a submit in flight keeps it open.
-        if (event.key !== "Escape" || busy || !onCancel) return;
-        event.stopPropagation();
-        onCancel();
+    <CommentFormLayout
+      label="Reply form"
+      className={classNames.form}
+      bodyLabel="Reply"
+      bodyPlaceholder="Write a reply…"
+      body={input}
+      onBodyChange={(value) => {
+        setInput(value);
+        setErrorMsg(null);
       }}
-      className={joinClasses("thread-spool-form", styles.form, classNames.form)}
-      aria-label="Reply form"
-      data-dismissible=""
-    >
-      <div>
-        <div>
-          {!viewer && (
-            <GuestNameField
-              id={`${id}-name`}
-              describedBy={`${id}-status`}
-              value={displayName}
-              onValueChange={(value) => {
+      maxCommentLength={maxCommentLength}
+      guestName={
+        viewer
+          ? undefined
+          : {
+              value: displayName,
+              onValueChange: (value) => {
                 setDisplayName(value);
                 setErrorMsg(null);
-              }}
-              placeholder={allowAnonymous ? "Name" : "Sign in to post"}
-              disabled={!allowAnonymous || busy}
-              maxLength={maxDisplayNameLength}
-              autoComplete="name"
-            />
+              },
+              maxLength: maxDisplayNameLength,
+              placeholder: allowAnonymous ? "Name" : "Sign in to post",
+              disabled: !allowAnonymous,
+              autoComplete: "name",
+            }
+      }
+      loading={loading}
+      errorMsg={errorMsg}
+      onSubmit={handleSubmit}
+      onCancel={onCancel}
+      autoFocus
+      actions={
+        <button
+          type="submit"
+          disabled={loading || !input.trim() || input.length > maxCommentLength}
+          data-busy={loading || undefined}
+        >
+          {loading && (
+            <span aria-hidden="true">
+              <LoadingIndicator />
+            </span>
           )}
-          <BodyField
-            id={`${id}-text`}
-            label="Reply"
-            describedBy={`${id}-status`}
-            ref={textareaRef}
-            placeholder="Write a reply..."
-            value={input}
-            maxLength={maxCommentLength}
-            onValueChange={(value) => {
-              setInput(value);
-              setErrorMsg(null);
-            }}
-            disabled={busy}
-          />
-        </div>
-
-        <StatusMessage
-          id={`${id}-status`}
-          loading={loading}
-          errorMsg={errorMsg}
-          successMsg={successMsg}
-          loadingText="Posting.."
-        />
-
-        <div className={styles.actions}>
-          <button type="submit" disabled={busy || !input.trim()}>
-            Reply
-          </button>
-          <button
-            type="button"
-            className={styles.cancel}
-            onClick={() => {
-              setSuccessMsg(null);
-              onCancel();
-            }}
-            disabled={loading}
-          >
-            Cancel
-          </button>
-        </div>
-      </div>
-    </form>
+          {loading ? "Replying" : "Reply"}
+        </button>
+      }
+    />
   );
 }
 

@@ -166,6 +166,7 @@
   --_thread-spool-thread-gap: 16px;
   --_thread-spool-reply-space: 16px;
   --_thread-spool-collapsed-height: 24px;
+  --_thread-spool-session-height: 2.375rem;
 
   /* The gutter is the avatar's width: the stem is at its centre, and a branch
      runs from there to its edge. */

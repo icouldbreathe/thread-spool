@@ -52,8 +52,7 @@ the root UI JavaScript entry does not import Zod. Runtime validators remain in
 the separate `./schema` entry.
 
 React and React DOM are external peers (`>=19.2`), including runtime subpaths
-such as `react/jsx-runtime` and `react/jsx-dev-runtime`. Effect-owned form
-completion uses React's `useEffectEvent`, which requires this peer floor. React Query (`^5.102.8`) is
+such as `react/jsx-runtime` and `react/jsx-dev-runtime`. React Query (`^5.102.8`) is
 an ordinary implementation dependency, externalized from the ESM bundle. Each
 provider owns its client. Public declarations expose no TanStack cache types,
 and hosts need no React Query peer dependency.

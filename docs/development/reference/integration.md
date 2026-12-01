@@ -18,7 +18,7 @@ records the host boundary.
 - [Provider](../../../packages/thread-spool/src/react/ThreadSpoolProvider.tsx), [query provider](../../../packages/thread-spool/src/react/client/context/QueryProvider.tsx) and [ThreadSpool](../../../packages/thread-spool/src/react/ThreadSpool.tsx): props and provider selection.
 - [Configuration context](../../../packages/thread-spool/src/react/client/context/ThreadSpoolConfigContext.tsx), [config](../../../packages/thread-spool/src/core/config.ts), [defaults](../../../packages/thread-spool/src/core/defaults.ts) and [viewer](../../../packages/thread-spool/src/core/session.ts): config and session UI.
 - [Session context](../../../packages/thread-spool/src/react/client/context/SessionContext.tsx) and [policy query](../../../packages/thread-spool/src/react/client/hooks/useViewerCommentPolicy.ts): session-key scoping.
-- [Composer](../../../packages/thread-spool/src/react/ui/forms/Composer.tsx), [auth controls](../../../packages/thread-spool/src/react/ui/session/SessionControls.tsx), [form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx), [form hook](../../../packages/thread-spool/src/react/ui/forms/useCommentForm.ts) and [input hook](../../../packages/thread-spool/src/react/ui/forms/useCommentInput.ts): authentication UI and validation.
+- [Composer](../../../packages/thread-spool/src/react/ui/forms/Composer.tsx), [auth controls](../../../packages/thread-spool/src/react/ui/session/SessionControls.tsx), [form](../../../packages/thread-spool/src/react/ui/forms/ComposerForm.tsx), [form hook](../../../packages/thread-spool/src/react/ui/forms/useCommentForm.ts) and [input hook](../../../packages/thread-spool/src/react/ui/forms/useCommentInput.ts): authentication UI and validation.
 - [Errors](../../../packages/thread-spool/src/core/errors.ts) and [exports](../../../packages/thread-spool/src/index.ts): public failure contract and export surface.
 
 ## Thread Spool Adapter
@@ -280,7 +280,7 @@ states:
 |---|---|
 | Authenticated | Show user identity, allow posting/editing according to backend policy, offer host-provided sign-out action. |
 | Anonymous allowed | Show name input and allow posting without an auth action. |
-| Authentication required | Guest validation rejects submission with a sign-in message; a supplied `onSignIn` adds a generic sign-in button. |
+| Authentication required | Name fields are disabled and read "Sign in to post"; guest validation rejects submission with a sign-in message; a supplied `onSignIn` adds a generic sign-in button. |
 
 `session.viewer` controls displayed sign-in state; session policy controls edit/delete
 affordances. OAuth and OTP remain host implementation details.

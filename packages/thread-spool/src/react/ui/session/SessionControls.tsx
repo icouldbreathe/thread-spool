@@ -17,7 +17,8 @@ export function SessionControls() {
       <div className={styles.viewerIdentity}>
         {viewer.avatarUrl && <img src={viewer.avatarUrl} alt="avatar" width={28} height={28} />}
         <span>
-          Signed in as <b>{viewer.displayName}</b>
+          <span className={styles.prefix}>Commenting as </span>
+          <b>{viewer.displayName}</b>
         </span>
       </div>
       {onSignOut && (

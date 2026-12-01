@@ -121,7 +121,7 @@ it("keeps the same unfinished reply form through short-prefix handoff and refres
 
 it.each([
   { action: "Reply", formName: "Reply form", inputName: "Reply" },
-  { action: "Edit", formName: "Edit form", inputName: "Edit your comment:" },
+  { action: "Edit", formName: "Edit form", inputName: "Edit your comment" },
 ])(
   "preserves unfinished $action input through root refresh failure and recovery",
   async ({ action, formName, inputName }) => {
@@ -247,7 +247,7 @@ it("keeps roots at depth zero without reply controls and reports structural mism
   expect(warn).toHaveBeenCalled();
 });
 
-it("confirms persisted submission while the original discussion refresh is still pending", async () => {
+it("keeps a persisted submission pending until the discussion refresh lands", async () => {
   const { adapter, container } = setup();
   await waitFor(() => expect(roots(container)).toHaveLength(4));
   const get = adapter.getRootComments;
@@ -261,11 +261,17 @@ it("confirms persisted submission while the original discussion refresh is still
     target: { value: "A persisted root" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Post" }));
-  await screen.findByText("Posted!");
-  expect(release).toBeTypeOf("function");
+  // Persisted, but not yet in the discussion: the composer keeps the draft and
+  // its button keeps the pending write until the refresh shows the comment.
+  await waitFor(() => expect(release).toBeTypeOf("function"));
+  expect(screen.getByRole("button", { name: "Posting" })).toBeDisabled();
+  expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue("A persisted root");
   await act(async () => {
     await release();
   });
+  await waitFor(() =>
+    expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue(""),
+  );
 });
 
 it("provides a local retry after a failed expansion while preserving the preview", async () => {
@@ -296,7 +302,9 @@ it.each([false, true])(
       target: { value: "Posted while reading oldest" },
     });
     fireEvent.submit(screen.getByRole("form", { name: "Comment form" }));
-    await screen.findByText("Posted!");
+    await waitFor(() =>
+      expect(main.getByRole("textbox", { name: "Comment text" })).toHaveValue(""),
+    );
     expect(screen.getByRole("button", { name: "Oldest" })).toHaveAttribute("aria-pressed", "true");
     if (omitRootCount) expect(screen.getByText("Page 2")).toBeInTheDocument();
     else expect(screen.getByRole("button", { name: "2" })).toHaveAttribute("aria-current", "page");

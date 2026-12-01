@@ -142,7 +142,7 @@ it("keeps B's newer reply when A's submitted reply completes", async () => {
   }
 });
 
-it("keeps a quickly reopened edit independent of the cancelled success timer", async () => {
+it("reopens a just-saved edit with the saved text and keeps it open", async () => {
   let current = first;
   const adapter = lifecycleAdapter({
     getRootComments: async () => rootResult([current]),
@@ -160,22 +160,21 @@ it("keeps a quickly reopened edit independent of the cancelled success timer", a
     target: { value: "Saved source" },
   });
 
-  vi.useFakeTimers();
   await act(async () => {
     fireEvent.submit(originalForm);
-    await vi.advanceTimersByTimeAsync(1);
   });
-  expect(within(originalForm).getByText("Updated!")).toBeInTheDocument();
-  fireEvent.click(within(originalForm).getByRole("button", { name: "Cancel" }));
-  await act(async () => vi.advanceTimersByTimeAsync(100));
+  // Completion closes the form in the same commit; nothing is left to cancel.
+  await waitFor(() => expect(firstCard.queryByRole("form", { name: "Edit form" })).toBeNull());
   fireEvent.click(firstCard.getByRole("button", { name: "Edit" }));
-  await act(async () => vi.advanceTimersByTimeAsync(50));
 
-  const reopened = firstCard.getByRole("form", { name: "Edit form" });
+  const reopened = await firstCard.findByRole("form", { name: "Edit form" });
   expect(within(reopened).getByRole("textbox")).toBeEnabled();
   expect(within(reopened).getByRole("textbox")).toHaveValue("Saved source");
   expect(reopened).not.toBe(originalForm);
-  await act(async () => vi.advanceTimersByTimeAsync(1500));
+  // No deferred close can reach a form opened after the write.
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  });
   expect(firstCard.getByRole("form", { name: "Edit form" })).toBe(reopened);
 });
 
@@ -192,7 +191,7 @@ it.each<InlineKind>(["edit", "reply"])(
     const firstCard = card("Comment A");
     const action = kind === "edit" ? "Edit" : "Reply";
     const formName = kind === "edit" ? "Edit form" : "Reply form";
-    const inputName = kind === "edit" ? "Edit your comment:" : "Reply";
+    const inputName = kind === "edit" ? "Edit your comment" : "Reply";
     fireEvent.click(await firstCard.findByRole("button", { name: action }));
     const originalForm = await firstCard.findByRole("form", { name: formName });
     fireEvent.change(within(originalForm).getByRole("textbox", { name: inputName }), {
@@ -224,7 +223,7 @@ it.each<InlineKind>(["edit", "reply"])(
     const action = kind === "edit" ? "Edit" : "Reply";
     const otherAction = kind === "edit" ? "Reply" : "Edit";
     const formName = kind === "edit" ? "Edit form" : "Reply form";
-    const inputName = kind === "edit" ? "Edit your comment:" : "Reply";
+    const inputName = kind === "edit" ? "Edit your comment" : "Reply";
     fireEvent.click(await firstCard.findByRole("button", { name: action }));
     const originalForm = await firstCard.findByRole("form", { name: formName });
     fireEvent.change(within(originalForm).getByRole("textbox", { name: inputName }), {
@@ -265,7 +264,7 @@ it.each<InlineKind>(["edit", "reply"])(
     const firstCard = card("Comment A");
     const action = kind === "edit" ? "Edit" : "Reply";
     const formName = kind === "edit" ? "Edit form" : "Reply form";
-    const inputName = kind === "edit" ? "Edit your comment:" : "Reply";
+    const inputName = kind === "edit" ? "Edit your comment" : "Reply";
     fireEvent.click(await firstCard.findByRole("button", { name: action }));
     const originalForm = await firstCard.findByRole("form", { name: formName });
     fireEvent.change(within(originalForm).getByRole("textbox", { name: inputName }), {
@@ -368,11 +367,8 @@ it("returns focus to the trigger after a successful edit", async () => {
   await act(async () => {
     fireEvent.submit(form);
   });
-  expect(within(form).getByText("Updated!")).toBeInTheDocument();
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 1200));
-  });
-  expect(firstCard.queryByRole("form", { name: "Edit form" })).toBeNull();
+  await waitFor(() => expect(firstCard.queryByRole("form", { name: "Edit form" })).toBeNull());
+  expect(document.querySelector("[data-status]")).toBeNull();
   expect(firstCard.getByRole("button", { name: "Edit" })).toHaveFocus();
 });
 

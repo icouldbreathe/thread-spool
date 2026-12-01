@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import { GuestNameField } from "@/react/ui/forms/GuestNameField";
 import { BodyField } from "@/react/ui/forms/BodyField";
 
-it("combines count and status descriptions locally", () => {
+it("keeps body field descriptions local", () => {
   const onValueChange = vi.fn();
   render(
     <>
@@ -11,8 +11,6 @@ it("combines count and status descriptions locally", () => {
         id="main-text"
         label="Comment text"
         value="12345"
-        maxLength={5}
-        showCount
         describedBy="main-status"
         onValueChange={onValueChange}
       />
@@ -21,7 +19,6 @@ it("combines count and status descriptions locally", () => {
         id="reply-text"
         label="Reply"
         value="reply"
-        maxLength={5}
         describedBy="reply-status"
         onValueChange={onValueChange}
       />
@@ -30,8 +27,9 @@ it("combines count and status descriptions locally", () => {
   );
   const main = screen.getByRole("textbox", { name: "Comment text" });
   const reply = screen.getByRole("textbox", { name: "Reply" });
-  expect(main).toHaveAttribute("maxlength", "5");
-  expect(main).toHaveAccessibleDescription("Ready 5/5");
+  expect(main).not.toHaveAttribute("maxlength");
+  expect(main).toHaveAccessibleDescription("Ready");
+  expect(screen.queryByText("5/5")).toBeNull();
   expect(reply).toHaveAccessibleDescription("Reply ready");
   expect(main.id).not.toBe(reply.id);
   fireEvent.change(reply, { target: { value: "new" } });

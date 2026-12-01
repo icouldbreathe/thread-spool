@@ -23,8 +23,12 @@ export function useSubmitComment() {
     throwOnError: false,
     mutationFn: (submission) =>
       adapter.create({ discussionId: submission.discussionId, draft: submission.draft }),
-    onSuccess: (data, submission, _result, { client }) => {
-      void invalidateDiscussionComments(client, submission.discussionId);
+    // The write is persisted here. The submission stays pending until the active
+    // collections have refreshed, so the form completes once the new comment is
+    // in the discussion rather than leaving a silent gap. A failed refresh does
+    // not fail the write: invalidation settles without throwing.
+    onSuccess: async (data, submission, _result, { client }) => {
+      await invalidateDiscussionComments(client, submission.discussionId);
       // These callbacks update their original React state owners only. Unlike
       // observer notifications, they also survive Activity hiding. After a keyed
       // replacement React ignores the obsolete setters; effects own all timers.

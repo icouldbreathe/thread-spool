@@ -254,7 +254,7 @@ it("retains the discussion when viewer policy fails under internal boundary defa
 // Branch start, incremental and background recovery are covered by reply-collections and comment-tree suites.
 
 describe("bounded interaction fixes", () => {
-  it("keeps a posted inline reply disabled until its success state closes", async () => {
+  it("closes a posted inline reply on the write's own tick", async () => {
     const adapter = createFakeAdapter({ create: vi.fn().mockResolvedValue(replyOne) });
     render(
       <ThreadSpool
@@ -270,15 +270,13 @@ describe("bounded interaction fixes", () => {
     const input = form.getByRole("textbox", { name: "Reply" });
     fireEvent.change(input, { target: { value: "A single reply" } });
     fireEvent.change(form.getByRole("textbox", { name: "Name" }), { target: { value: "Guest" } });
+    // A form cannot submit twice before its write lands.
     fireEvent.click(form.getByRole("button", { name: "Reply" }));
-    await form.findByText("Posted!");
-
-    const submit = form.getByRole("button", { name: "Reply" });
-    expect(submit).toBeDisabled();
+    expect(form.getByRole("button", { name: "Replying" })).toBeDisabled();
     expect(input).toBeDisabled();
-    fireEvent.click(submit);
-    expect(adapter.create).toHaveBeenCalledTimes(1);
+    fireEvent.click(form.getByRole("button", { name: "Replying" }));
     await waitFor(() => expect(screen.queryByRole("form", { name: "Reply form" })).toBeNull());
+    expect(adapter.create).toHaveBeenCalledTimes(1);
   });
 
   it("provides a focusable toggle for expanded and collapsed replies", async () => {
@@ -433,7 +431,8 @@ it("successful inline reply preserves unfinished main input", async () => {
     target: { value: "Reply guest" },
   });
   fireEvent.submit(screen.getByRole("form", { name: "Reply form" }));
-  await screen.findByText("Posted!");
+  await waitFor(() => expect(screen.queryByRole("form", { name: "Reply form" })).toBeNull());
+  expect(document.querySelector("[data-status]")).toBeNull();
   expect(main.getByRole("textbox", { name: "Comment text" })).toHaveValue("Main work in progress");
   expect(main.getByRole("textbox", { name: "Name" })).toHaveValue("Main guest");
 });

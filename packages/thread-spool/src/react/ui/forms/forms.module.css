@@ -6,20 +6,41 @@
       margin-block: 1.25rem 0;
     }
 
-    /* Every comment form is one surface, resting on a soft shadow that a focused
-       form trades for its accent ring. */
-    .form {
-      min-inline-size: 0;
-      margin-block: var(--_thread-spool-space-sm);
+    /* The composer is a defined surface: session, writing row, actions. It is
+       the one raised block above a flat discussion.
+
+       Its edge is an outline drawn just inside the box. It takes no room, so the
+       session strip reaches it, and it lines up with its neighbours at every
+       display scale. A transparent border would leave a rim around the strip, and
+       covering a border would break it. */
+    .composerShell {
       background: var(--_thread-spool-form-surface);
-      border: 1px solid var(--_thread-spool-inner-border);
+      outline: 1px solid var(--_thread-spool-inner-border);
+      outline-offset: -1px;
       border-radius: var(--_thread-spool-radius);
       box-shadow: var(--_thread-spool-form-shadow);
+      transition:
+        outline-color var(--_thread-spool-interaction-duration) ease-out,
+        box-shadow var(--_thread-spool-interaction-duration) ease-out;
       /* A field reaching an edge keeps to the rounded corners. */
       overflow: clip;
-      transition:
-        border-color var(--_thread-spool-interaction-duration) ease-out,
-        box-shadow var(--_thread-spool-interaction-duration) ease-out;
+    }
+
+    /* Reply and edit forms rest on the same shadow as the composer. Ahead of the
+       focus rule, which replaces it. */
+    .form[data-dismissible] {
+      box-shadow: var(--_thread-spool-form-shadow);
+    }
+
+    /* The focused composer is marked by its surface, not by a ring around the
+       textarea. */
+    .composerShell:has(.form:focus-within) {
+      outline-color: color-mix(
+        in srgb,
+        var(--_thread-spool-inner-border) 55%,
+        var(--thread-spool-foreground)
+      );
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--thread-spool-accent) 12%, transparent);
     }
 
     .form:focus-within {
@@ -31,11 +52,72 @@
       box-shadow: 0 0 0 3px color-mix(in srgb, var(--thread-spool-accent) 12%, transparent);
     }
 
+    /* Who is commenting, and how to change that: always visible, above the
+       writing line, never in the action bar. One fixed height for guest and
+       viewer alike, so switching identity cannot move the writing row. */
+    .session {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--_thread-spool-space-xs) var(--_thread-spool-space-sm);
+      min-block-size: var(--_thread-spool-session-height);
+      padding-block: 0.4375rem;
+      padding-inline: 0.75rem;
+      border-block-end: 1px solid var(--_thread-spool-inner-border);
+      border-start-start-radius: var(--_thread-spool-radius);
+      border-start-end-radius: var(--_thread-spool-radius);
+      /* The same quiet surface as the sort button and code blocks. */
+      background: var(--thread-spool-muted);
+      color: var(--thread-spool-secondary);
+      font-size: var(--_thread-spool-type-meta);
+    }
+
+    /* Every comment form is one surface: optional guest name, the writing line
+       and the bar. Inline forms stand on their own inside a comment. */
+    .form {
+      min-inline-size: 0;
+      margin-block: var(--_thread-spool-space-sm);
+      background: var(--_thread-spool-form-surface);
+      border: 1px solid var(--_thread-spool-inner-border);
+      border-radius: var(--_thread-spool-radius);
+      /* A field reaching an edge keeps to the rounded corners. */
+      overflow: clip;
+      transition:
+        border-color var(--_thread-spool-interaction-duration) ease-out,
+        box-shadow var(--_thread-spool-interaction-duration) ease-out;
+    }
+
     /* Reply and edit forms end where the comment text does. The width may be
        counted in characters, so it is read at the text's own size. */
     .form[data-dismissible] {
       max-inline-size: var(--thread-spool-content-width);
       font-size: var(--_thread-spool-type-prose);
+    }
+
+    /* Inside the composer card the shell is the surface and carries the focus
+       state, so the form itself is flat. */
+    .composerShell .form {
+      margin-block: 0;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+    }
+
+    .composerShell .form:focus-within {
+      box-shadow: none;
+    }
+
+    /* A row that fades in or out is painted over the composer's edge, which lies
+       inside the box, so it stops short of it. */
+    .composerShell :is(.name, .bar) {
+      margin-inline: 1px;
+    }
+
+    /* Their sides give that pixel back, so what they hold stays in line with the
+       writing line's text. */
+    .composerShell .bar {
+      --_thread-spool-bar-padding-inline: calc(0.75rem - 1px);
     }
 
     /* Under 16px a phone zooms in on a focused field. */
@@ -67,13 +149,202 @@
       resize: vertical;
     }
 
+    /* The guest name sits above the writing line, divided from it. Its count
+       shares the name's line at the inline end instead of adding a row. */
     .name {
+      display: flex;
+      align-items: center;
+      background: transparent;
       border-block-end: 1px solid var(--_thread-spool-inner-border);
+    }
+
+    .name .field {
+      flex: 1 1 auto;
+    }
+
+    .name .count {
+      flex: none;
+      padding-block: 0;
+      padding-inline: 0 0.75rem;
     }
 
     .name .field {
       padding: 0.5rem 0.75rem;
       font-size: 0.875rem;
+    }
+
+    /* As the composer's bar does, above. */
+    .composerShell .name .field {
+      padding-inline: calc(0.75rem - 1px);
+    }
+
+    .composerShell .name .count {
+      padding-inline-end: calc(0.75rem - 1px);
+    }
+
+    /* A field the form has rejected is tinted, a little more strongly than an
+       error message's surface as nothing else outlines it. The name's row takes
+       the tint too, so it runs under the count. */
+    .field[aria-invalid="true"],
+    .name:has([aria-invalid="true"]) {
+      background: color-mix(in srgb, var(--thread-spool-error) 7%, var(--thread-spool-background));
+    }
+
+    /* ---- Resting line ---------------------------------------------------
+
+       A form with nothing to dismiss (the composer) rests as one quiet line.
+       It opens on focus, a draft, or an outcome that has to stay readable after
+       the draft is gone. A dismissible form (reply, edit) was opened on purpose
+       and stays open, so its Cancel is always in reach. The guest name and the
+       bar shrink away instead of popping, so the form settles the way losing
+       focus settles it. */
+
+    .form:not([data-dismissible]) textarea.field {
+      block-size: 2.875rem;
+      min-block-size: 2.875rem;
+      resize: none;
+      transition: block-size var(--_thread-spool-interaction-duration) ease-out;
+    }
+
+    /* Each of the composer's two rows sits in a grid track that runs from 0fr to
+       1fr, so its room grows in step with the writing line whatever its height,
+       without a script measuring it. The row keeps its own size throughout and
+       the room clips it, so only the track changes from frame to frame. */
+    .form:not([data-dismissible]) :is(.nameRow, .barRow) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 0fr);
+      overflow: clip;
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        grid-template-rows var(--_thread-spool-interaction-duration) ease-out,
+        opacity var(--_thread-spool-interaction-duration) ease-out,
+        visibility 0s linear var(--_thread-spool-interaction-duration);
+    }
+
+    /* Each row holds to the side facing the writing line, so its divider stays
+       against that line while it moves. The track is shorter than the room until
+       it is fully open, so both are aligned. */
+    .form:not([data-dismissible]) .name {
+      align-self: end;
+    }
+
+    .form:not([data-dismissible]) .nameRow {
+      align-content: end;
+    }
+
+    .form:not([data-dismissible]) .bar {
+      align-self: start;
+    }
+
+    .form:not([data-dismissible]):is(
+        :focus-within,
+        :has(textarea:not(:placeholder-shown)),
+        :has(.bar [data-status])
+      )
+      textarea.field {
+      block-size: 5.25rem;
+      resize: vertical;
+    }
+
+    .form:not([data-dismissible]):is(
+        :focus-within,
+        :has(textarea:not(:placeholder-shown)),
+        :has(.bar [data-status])
+      )
+      :is(.nameRow, .barRow) {
+      grid-template-rows: minmax(0, 1fr);
+      opacity: 1;
+      visibility: visible;
+      transition-delay: 0s;
+    }
+
+    /* A height the reader dragged is set inline. A resting composer is empty, so
+       it still closes to one line: a maximum holds against that height, which
+       returns when the form opens again. */
+    .form:not(
+        [data-dismissible],
+        :focus-within,
+        :has(textarea:not(:placeholder-shown)),
+        :has(.bar [data-status])
+      )
+      textarea.field[style*="height"] {
+      max-block-size: 2.875rem;
+    }
+
+    /* ---- Growing text---------------------------------------------------
+
+       Where the browser can size a textarea to its text, it grows from the same
+       minimum and scrolls past the maximum. A height the reader drags is set
+       inline, and the maximum leaves it alone. */
+
+    @supports (field-sizing: content) {
+      textarea.field {
+        field-sizing: content;
+      }
+
+      textarea.field:not([style*="height"]) {
+        max-block-size: min(20rem, 50vh);
+      }
+
+      /* The composer rests at its minimum, one line unless its placeholder wraps.
+         Opening it raises the minimum, which still animates when the height
+         itself follows the text. */
+      .form:not([data-dismissible]) textarea.field {
+        block-size: auto;
+        transition: min-block-size var(--_thread-spool-interaction-duration) ease-out;
+      }
+
+      .form:not([data-dismissible]):is(
+          :focus-within,
+          :has(textarea:not(:placeholder-shown)),
+          :has(.bar [data-status])
+        )
+        textarea.field {
+        block-size: auto;
+        min-block-size: 5.25rem;
+      }
+    }
+
+    /* ---- Bar------------------------------------------------------------
+
+       The bar carries the form's outcome at its inline start, read next to the
+       button that caused it. The count, Cancel and the commit button stay at
+       the inline end; the message slot takes the leftover width, so neither
+       end depends on the writing direction. */
+
+    .bar {
+      --_thread-spool-bar-padding-block: 0.5rem;
+      --_thread-spool-bar-padding-inline: 0.75rem;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--_thread-spool-space-sm) var(--_thread-spool-space-md);
+      padding: var(--_thread-spool-bar-padding-block) var(--_thread-spool-bar-padding-inline);
+      border-block-start: 1px solid var(--_thread-spool-inner-border);
+    }
+
+    /* The message slot yields to the button row instead of pushing it out. */
+    .bar > div:first-child {
+      flex: 1 1 12rem;
+      min-inline-size: 0;
+    }
+
+    /* While empty it asks for no width, so a narrow bar does not give it a line
+       of its own above the buttons. */
+    .bar > div:first-child:empty {
+      flex-basis: 0;
+    }
+
+    /* Wraps in a narrow form, which would otherwise clip the commit button. */
+    .submit {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--_thread-spool-space-sm);
+      margin-inline-start: auto;
     }
 
     .count {
@@ -85,19 +356,19 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .bar .count {
+      display: inline;
+      padding: 0;
+      margin-inline-end: var(--_thread-spool-space-xs);
+    }
+
     .count[data-limit="true"] {
       color: var(--_thread-spool-error-text);
     }
 
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--_thread-spool-space-sm);
-      border-block-start: 1px solid var(--_thread-spool-inner-border);
-      padding: 0.5rem 0.75rem;
-    }
+    /* ---- Buttons -------------------------------------------------------- */
 
-    .actions button {
+    .submit button {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -112,18 +383,18 @@
     }
 
     /* The commit button: Post, Reply or Save. */
-    .actions button:not(.cancel) {
+    .submit button:not(.cancel) {
       background: var(--_thread-spool-solid);
       color: var(--_thread-spool-on-solid);
     }
 
-    .actions button:not(.cancel):hover:not(:disabled) {
+    .submit button:not(.cancel):hover:not(:disabled) {
       background: var(--thread-spool-accent);
       color: var(--_thread-spool-on-solid);
     }
 
     /* Shaded from the form's own surface, so it shows on a lifted one too. */
-    .actions button:not(.cancel):disabled {
+    .submit button:not(.cancel):disabled {
       background: color-mix(
         in srgb,
         var(--thread-spool-foreground) calc(8% * var(--_thread-spool-contrast)),
@@ -132,13 +403,20 @@
       color: var(--_thread-spool-disabled-text);
     }
 
-    .actions .cancel {
+    /* A busy commit button is working, not unavailable: it keeps the committing
+       surface so its arc stays legible against the button. */
+    .submit button:not(.cancel)[data-busy] {
+      background: var(--_thread-spool-solid);
+      color: var(--_thread-spool-on-solid);
+    }
+
+    .submit .cancel {
       border-color: var(--_thread-spool-inner-border);
       color: var(--thread-spool-secondary);
     }
 
     /* Shaded from the form's surface. */
-    .actions .cancel:hover:not(:disabled) {
+    .submit .cancel:hover:not(:disabled) {
       background: color-mix(
         in srgb,
         var(--thread-spool-foreground) 4%,
@@ -161,6 +439,9 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+      .form:not([data-dismissible]) textarea.field,
+      .form:not([data-dismissible]) :is(.nameRow, .barRow),
+      .composerShell,
       .form {
         transition: none;
       }

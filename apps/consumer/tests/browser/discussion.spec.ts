@@ -7,9 +7,7 @@ async function armFailure(instance: Locator, operation: "create" | "getRootComme
   }, operation);
 }
 
-test("a quickly reopened edit survives the cancelled form instance's success deadline", async ({
-  page,
-}) => {
+test("an edit reopened straight after saving stays open", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-11-07T08:00:00Z") });
   await page.goto(consumerUrl({ rootCount: 1, replyCount: 0, nestedDepth: 0, delayMs: 0 }));
   const root = page.locator('[data-fixture="default"] li[data-depth="0"]').first();
@@ -17,28 +15,26 @@ test("a quickly reopened edit survives the cancelled form instance's success dea
   await expect(edit).toBeVisible();
   await page.clock.pauseAt(new Date("2026-11-07T09:00:00Z"));
 
-  // Dispatch clicks so actionability waits do not advance the paused clock past a deadline.
+  // Dispatch clicks so actionability waits do not advance the paused clock.
   await edit.dispatchEvent("click");
   await page.clock.runFor(350);
   const form = root.getByRole("form", { name: "Edit form" });
-  const input = form.getByRole("textbox", { name: "Edit your comment:" });
+  const input = form.getByRole("textbox", { name: "Edit your comment" });
   await input.fill("Saved browser edit");
   await form.getByRole("button", { name: "Save", exact: true }).dispatchEvent("click");
-  await page.clock.runFor(50);
-  await expect(form.getByText("Updated!", { exact: true })).toBeVisible();
-
-  await form.getByRole("button", { name: "Cancel", exact: true }).dispatchEvent("click");
   await page.clock.runFor(100);
+  await expect(form).toHaveCount(0);
+
   await edit.dispatchEvent("click");
   await page.clock.runFor(50);
   await expect(input).toBeEnabled();
   await expect(input).toHaveValue("Saved browser edit");
   await input.fill("Fresh browser edit");
+  // Nothing deferred from the finished save can reach the form opened after it.
   await page.clock.runFor(1500);
   await expect(input).toBeVisible();
   await expect(input).toBeEnabled();
   await expect(input).toHaveValue("Fresh browser edit");
-  await expect(form.getByText("Updated!", { exact: true })).toHaveCount(0);
 });
 
 test("reply threads can collapse and expand using the keyboard", async ({ page }) => {
@@ -212,7 +208,7 @@ test("public package supports replies, themes, narrow prose and mutation recover
   const replySubmit = replyForm.getByRole("button", { name: "Reply", exact: true });
   await expect(replySubmit).toBeEnabled();
   await replySubmit.click();
-  await expect(replyForm.getByText("Posted!", { exact: true })).toBeVisible();
+  await expect(replyForm).toHaveCount(0);
   // A canonical refresh may place the new reply inside the bounded preview.
   await expect(day.locator('li[data-depth="0"]').first().locator('li[data-depth="1"]')).toHaveCount(
     3,
@@ -275,6 +271,8 @@ test("loading, empty, viewer controls and reduced motion use the production styl
   expect(animations.every((name) => name === "none")).toBe(true);
   await expect(day.getByRole("textbox", { name: "Comment text", exact: true })).toBeVisible();
   await day.getByRole("button", { name: "Sign out", exact: true }).click();
+  // The resting composer shows the guest name once the writing line has focus.
+  await day.getByRole("textbox", { name: "Comment text", exact: true }).focus();
   await expect(day.getByRole("textbox", { name: "Name", exact: true })).toBeVisible();
   await page.goto(consumerUrl({ viewer: "guest", allowAnonymous: false }));
   await expect(day.getByRole("button", { name: "Sign in", exact: true }).last()).toBeVisible();
@@ -304,6 +302,7 @@ test("unfinished input is not restored after reload", async ({ page }) => {
   const input = form.getByRole("textbox", { name: "Comment text", exact: true });
   const name = form.getByRole("textbox", { name: "Name", exact: true });
   await expect(input).toHaveValue("");
+  await input.focus();
   await expect(name).toHaveValue("");
 
   await input.fill("Temporary text");
@@ -313,6 +312,7 @@ test("unfinished input is not restored after reload", async ({ page }) => {
 
   await page.reload();
   await expect(input).toHaveValue("");
+  await input.focus();
   await expect(name).toHaveValue("");
 
   expect(await page.evaluate(() => localStorage.getItem("thread-spool:draft:night-fixture"))).toBe(

@@ -14,7 +14,7 @@ Use the [styling guide](../guides/styling-guide.md) to author internal CSS and
 
 - [Stylesheet entry](../../../packages/thread-spool/src/react/ui/styles.css), [layers](../../../packages/thread-spool/src/react/ui/styles/layers.css), [theme](../../../packages/thread-spool/src/react/ui/styles/theme.css) and [baseline](../../../packages/thread-spool/src/react/ui/styles/base.css): scoping, defaults and precedence.
 - [Presentation types](../../../packages/thread-spool/src/react/ui/types.ts), [context](../../../packages/thread-spool/src/react/ui/context/PresentationContext.tsx) and [exports](../../../packages/thread-spool/src/index.ts): customization API.
-- [Discussion assembly](../../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx), [card](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx), [reply list](../../../packages/thread-spool/src/react/ui/comments/thread/Replies.tsx), [main form](../../../packages/thread-spool/src/react/ui/forms/CommentForm.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/ReplyForm.tsx) and [edit form](../../../packages/thread-spool/src/react/ui/forms/EditForm.tsx): hook and class forwarding.
+- [Discussion assembly](../../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx), [card](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx), [reply list](../../../packages/thread-spool/src/react/ui/comments/thread/Replies.tsx), [main form](../../../packages/thread-spool/src/react/ui/forms/ComposerForm.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/ReplyForm.tsx) and [edit form](../../../packages/thread-spool/src/react/ui/forms/EditForm.tsx): hook and class forwarding.
 - [Default avatar](../../../packages/thread-spool/src/react/ui/comments/card/DefaultAvatar.tsx), [content](../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx), [auth controls](../../../packages/thread-spool/src/react/ui/session/SessionControls.tsx) and [sign-in prompt](../../../packages/thread-spool/src/react/ui/session/DefaultSignInPrompt.tsx): replacement ownership.
 - [Theme](../../../packages/thread-spool/src/react/ui/styles/theme.css), [card CSS](../../../packages/thread-spool/src/react/ui/comments/card/card.module.css) and [thread CSS](../../../packages/thread-spool/src/react/ui/comments/thread/thread.module.css): shared grid tracks, avatar slots and CSS-drawn lines.
 - [Thread-line browser checks](../../../apps/consumer/tests/browser/thread-lines.spec.ts): branch endpoints, last endpoint, corridors, hover, RTL, token overrides and the indentation cap.
@@ -137,8 +137,8 @@ Browsers without `light-dark()` show the light default and keep the light
 derivations under any scheme.
 Hosts wanting other colours for individual parts override them in their own CSS.
 
-`--thread-spool-border` colours outlines only: form edges, the dividers inside
-forms, secondary buttons and the selected sort order. The default design is an
+`--thread-spool-border` colours outlines only: the composer and form edges, the
+dividers inside them, secondary buttons and the selected sort order. The default design is an
 outlined one, and is tuned and tested as such. Setting the border to `transparent`
 removes the outlines, but the forms keep the structure those outlines hold
 together: a session strip, dividers and a button bar. A borderless or filled look
@@ -390,7 +390,7 @@ adds an Activity boundary.
 ## Reduced motion
 
 Hover states change at once, with or without reduced motion. Reduced motion
-suppresses form focus and highlight transitions and the skeleton pulse, shows a
-static text spinner, and makes pagination scrolling instant. Focus, cleanup,
-message dwell and mount/unmount lifecycle paths remain active; see
+suppresses form focus, expansion and highlight transitions and the skeleton
+pulse, shows a static text spinner, and makes pagination scrolling instant.
+Focus, cleanup and mount/unmount lifecycle paths remain active; see
 [rendering lifecycle](rendering.md#ids-and-accessibility).

@@ -41,8 +41,15 @@ function ReplyTestProvider({
 
 afterEach(() => vi.useRealTimers());
 
-it.each(["unmount", "cancel"])("cancels delayed success handling after %s", async (action) => {
-  vi.useFakeTimers();
+function deferredReply() {
+  let resolve: (comment: typeof replyOne) => void = () => {};
+  const promise = new Promise<typeof replyOne>((settle) => {
+    resolve = settle;
+  });
+  return { promise, resolve };
+}
+
+it("closes the reply as soon as the write lands", async () => {
   const adapter: ThreadSpoolAdapter = {
     getRootComments: vi.fn(),
     getReplies: vi.fn(),
@@ -52,7 +59,7 @@ it.each(["unmount", "cancel"])("cancels delayed success handling after %s", asyn
     delete: vi.fn(),
   };
   const onSuccess = vi.fn();
-  const { unmount } = render(
+  render(
     <ReplyTestProvider adapter={adapter}>
       <ReplyForm parentId="root-1" onCancel={vi.fn()} onSuccess={onSuccess} />
     </ReplyTestProvider>,
@@ -63,19 +70,14 @@ it.each(["unmount", "cancel"])("cancels delayed success handling after %s", asyn
   fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: "Guest" } });
   await act(async () => {
     fireEvent.submit(screen.getByRole("form", { name: "Reply form" }));
-    await vi.advanceTimersByTimeAsync(1);
   });
-  expect(screen.getByText("Posted!")).toBeInTheDocument();
-  if (action === "unmount") unmount();
-  else fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(1000);
-  });
-  expect(onSuccess).not.toHaveBeenCalled();
+  expect(onSuccess).toHaveBeenCalledOnce();
+  // The change is the confirmation: no success row and no pending row survive.
+  expect(screen.queryByText("Posted!")).toBeNull();
+  expect(screen.queryByRole("status")).toBeNull();
 });
 
-it("finishes the success state when a hidden reply form becomes visible again", async () => {
-  vi.useFakeTimers();
+it("completes a reply written while Activity hides the form", async () => {
   const adapter: ThreadSpoolAdapter = {
     getRootComments: vi.fn(),
     getReplies: vi.fn(),
@@ -99,29 +101,21 @@ it("finishes the success state when a hidden reply form becomes visible again", 
   fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: "Guest" } });
   await act(async () => {
     fireEvent.submit(screen.getByRole("form", { name: "Reply form" }));
-    await vi.advanceTimersByTimeAsync(1);
   });
-  expect(screen.getByText("Posted!")).toBeInTheDocument();
+  expect(onSuccess).toHaveBeenCalledOnce();
   rerender(form("hidden"));
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(1000);
-  });
-  expect(onSuccess).not.toHaveBeenCalled();
   rerender(form("visible"));
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(1000);
-  });
   expect(onSuccess).toHaveBeenCalledOnce();
   expect(screen.getByRole("textbox", { name: "Reply" })).toBeEnabled();
 });
 
-it("keeps the original reply completion deadline while using the latest callback", async () => {
-  vi.useFakeTimers();
+it("closes through the callback the parent last rendered", async () => {
+  const pending = deferredReply();
   const adapter: ThreadSpoolAdapter = {
     getRootComments: vi.fn(),
     getReplies: vi.fn(),
     getViewerCommentPolicy: vi.fn(),
-    create: vi.fn().mockResolvedValue(replyOne),
+    create: vi.fn().mockReturnValue(pending.promise),
     update: vi.fn(),
     delete: vi.fn(),
   };
@@ -140,13 +134,10 @@ it("keeps the original reply completion deadline while using the latest callback
   await act(async () => {
     fireEvent.submit(screen.getByRole("form"));
   });
-  expect(screen.getByText("Posted!")).toBeInTheDocument();
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(500);
-  });
   rerender(view(latest));
   await act(async () => {
-    await vi.advanceTimersByTimeAsync(500);
+    pending.resolve(replyOne);
+    await pending.promise;
   });
   expect(initial).not.toHaveBeenCalled();
   expect(latest).toHaveBeenCalledOnce();
@@ -171,8 +162,11 @@ it("describes a missing guest name with the reply validation status", async () =
   });
   fireEvent.submit(screen.getByRole("form", { name: "Reply form" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("Name cannot be empty");
-  expect(screen.getByRole("textbox", { name: "Name" })).toHaveAccessibleDescription(
-    "Name cannot be empty",
-  );
+  const name = screen.getByRole("textbox", { name: "Name" });
+  expect(name).toHaveAccessibleDescription("Name cannot be empty");
+  expect(name).toHaveAttribute("aria-invalid", "true");
+  expect(screen.getByRole("textbox", { name: "Reply" })).not.toHaveAttribute("aria-invalid");
   expect(adapter.create).not.toHaveBeenCalled();
+  fireEvent.change(name, { target: { value: "G" } });
+  expect(name).not.toHaveAttribute("aria-invalid");
 });

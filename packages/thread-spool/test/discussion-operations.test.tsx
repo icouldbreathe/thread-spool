@@ -22,7 +22,7 @@ async function start(ui: ReturnType<typeof within>, kind: Kind) {
   const labels = {
     root: { form: "Comment form", textbox: "Comment text", submit: "Post" },
     reply: { form: "Reply form", textbox: "Reply", submit: "Reply" },
-    edit: { form: "Edit form", textbox: "Edit your comment:", submit: "Save" },
+    edit: { form: "Edit form", textbox: "Edit your comment", submit: "Save" },
   }[kind];
 
   if (kind !== "root")
@@ -110,8 +110,8 @@ describe.each(kinds)("deferred %s ownership", (kind) => {
       expect(ui.getByRole("textbox", { name: "Comment text" })).toHaveValue("Replacement input");
       expect(reply.getByRole("textbox", { name: "Reply" })).toHaveValue("Replacement reply");
       expect(ui.getByRole("button", { name: "Oldest" })).toHaveAttribute("aria-pressed", "true");
-      expect(ui.queryByText("Posted!")).toBeNull();
-      expect(ui.queryByText("Updated!")).toBeNull();
+      // Completion leaves no form message of its own; the other discussion keeps its draft.
+      expect(ui.getByRole("textbox", { name: "Comment text" })).toHaveValue("Replacement input");
       expect(section.querySelector('[data-highlighted="true"]')).toBeNull();
       expect(
         vi
@@ -149,7 +149,7 @@ describe.each(kinds)("deferred %s ownership", (kind) => {
 });
 
 it.each(["root", "reply", "edit"] as const)(
-  "preserves %s completion while Activity hides the surviving lifecycle",
+  "completes %s while Activity hides the lifecycle",
   async (kind) => {
     const { adapter, pending } = pendingBackend();
     const view = (mode: "visible" | "hidden") => (
@@ -166,28 +166,20 @@ it.each(["root", "reply", "edit"] as const)(
     const { rerender, container } = render(view("visible"));
     await start(within(container.querySelector("section")!), kind);
     await waitFor(() => expect(writeMethod(adapter, kind)).toHaveBeenCalledOnce());
-    vi.useFakeTimers();
     rerender(view("hidden"));
     await act(async () => {
       pending.resolve(kind === "reply" ? replyOne : rootComment);
-      await vi.advanceTimersByTimeAsync(1100);
     });
     rerender(view("visible"));
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(20);
-    });
-    expect(screen.getByText(kind === "edit" ? "Updated!" : "Posted!")).toBeInTheDocument();
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(1100);
-    });
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(350);
-    });
-    expect(screen.queryByText(kind === "edit" ? "Updated!" : "Posted!")).toBeNull();
-    if (kind !== "root")
+    if (kind === "root") {
+      expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue("");
+    } else {
       expect(
         screen.queryByRole("form", { name: kind === "reply" ? "Reply form" : "Edit form" }),
       ).toBeNull();
+    }
+    // Completion leaves no row of its own: the change is the confirmation.
+    expect(document.querySelector("[data-status]")).toBeNull();
     expect(writeMethod(adapter, kind)).toHaveBeenCalledOnce();
   },
 );
@@ -225,7 +217,7 @@ it.each(["root", "reply", "edit"] as const)(
       expect(await form.findByRole("alert")).toBeInTheDocument();
       expect(
         form.getByRole("textbox", {
-          name: { root: "Comment text", reply: "Reply", edit: "Edit your comment:" }[kind],
+          name: { root: "Comment text", reply: "Reply", edit: "Edit your comment" }[kind],
         }),
       ).toHaveValue("Original input");
       expect(writeMethod(adapter, kind)).toHaveBeenCalledOnce();
@@ -309,7 +301,7 @@ it("preserves provider-remount isolation for a completed write", async () => {
   expect(screen.queryByText("Posted!")).toBeNull();
 });
 
-it("does not postpone edit completion when the discussion rerenders", async () => {
+it("closes an edit on the write's own tick, whatever rerenders follow", async () => {
   const { adapter, pending } = pendingBackend();
   const view = (className: string) => (
     <ThreadSpool adapter={adapter} discussionId="A" classNames={{ root: className }} />
@@ -317,23 +309,13 @@ it("does not postpone edit completion when the discussion rerenders", async () =
   const { rerender, container } = render(view("original"));
   await start(within(container.querySelector("section")!), "edit");
   await waitFor(() => expect(adapter.update).toHaveBeenCalledOnce());
-  vi.useFakeTimers();
   await act(async () => {
     pending.resolve(rootComment);
   });
-  expect(screen.getByText("Updated!")).toBeInTheDocument();
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(600);
-  });
-  rerender(view("rerendered"));
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(400);
-  });
   expect(screen.queryByRole("form", { name: "Edit form" })).toBeNull();
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(350);
-  });
-  expect(screen.queryByText("Updated!")).toBeNull();
+  rerender(view("rerendered"));
+  expect(screen.queryByRole("form", { name: "Edit form" })).toBeNull();
+  expect(document.querySelector("[data-status]")).toBeNull();
 });
 
 it("highlights a posted comment until its dwell ends and restarts that lifetime on a second post", async () => {
@@ -377,7 +359,7 @@ it("highlights a posted comment until its dwell ends and restarts that lifetime 
 });
 
 it.each(["root", "reply", "edit"] as const)(
-  "blocks repeated %s submissions during pending and success",
+  "blocks repeated %s submissions while a write is pending",
   async (kind) => {
     const { adapter, pending } = pendingBackend();
     const { container } = render(
@@ -390,17 +372,24 @@ it.each(["root", "reply", "edit"] as const)(
     const form = screen.getByRole("form", { name });
     fireEvent.submit(form);
     expect(write).toHaveBeenCalledOnce();
-    vi.useFakeTimers();
-    await act(async () => {
-      pending.resolve(rootComment);
-    });
-    expect(within(form).getByText(kind === "edit" ? "Updated!" : "Posted!")).toBeInTheDocument();
     const text = within(form).getByRole("textbox", {
-      name: kind === "root" ? "Comment text" : kind === "reply" ? "Reply" : "Edit your comment:",
+      name: kind === "root" ? "Comment text" : kind === "reply" ? "Reply" : "Edit your comment",
     });
     expect(text).toBeDisabled();
     fireEvent.change(text, { target: { value: "Another submission" } });
     fireEvent.submit(form);
+    expect(write).toHaveBeenCalledOnce();
+    await act(async () => {
+      pending.resolve(rootComment);
+    });
+    // Completed: the reply and edit forms are gone, and the composer has nothing
+    // left to submit, so a second write cannot start from the same draft.
+    if (kind === "root") {
+      expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue("");
+      fireEvent.submit(screen.getByRole("form", { name }));
+    } else {
+      expect(screen.queryByRole("form", { name })).toBeNull();
+    }
     expect(write).toHaveBeenCalledOnce();
   },
 );

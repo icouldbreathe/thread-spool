@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import type { FormEvent } from "react";
 import type { CommentCreateDraft } from "@/core/models/commentDraft";
 import { useCommentInput } from "./useCommentInput";
 import { useSubmitComment } from "../../client/hooks/useSubmitComment";
@@ -10,34 +10,20 @@ import { getErrorMessage } from "../feedback/errorMessages";
 export function useCommentForm() {
   const { onCommentCreated } = useDiscussionInteractions();
 
-  const { inputMimeType, maxCommentLength, maxDisplayNameLength } = useThreadSpoolConfig();
+  const { allowAnonymous, inputMimeType, maxCommentLength, maxDisplayNameLength } =
+    useThreadSpoolConfig();
 
   const commentInputState = useCommentInput();
   const { viewer } = useThreadSpoolSession();
   const submitMutation = useSubmitComment();
   const { submitComment, loading } = submitMutation;
 
-  const {
-    input,
-    setInput,
-    validateAll,
-    displayName,
-    setDisplayName,
-    errorMsg,
-    successMsg,
-    setSuccessMsg,
-    setErrorMsg,
-  } = commentInputState;
-
-  useEffect(() => {
-    if (successMsg === null) return;
-    const timer = setTimeout(() => setSuccessMsg(null), 1000);
-    return () => clearTimeout(timer);
-  }, [successMsg, setSuccessMsg]);
+  const { input, setInput, validateAll, displayName, setDisplayName, errorMsg, setErrorMsg } =
+    commentInputState;
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (loading || successMsg !== null || !validateAll()) return;
+    if (loading || !validateAll()) return;
 
     const draft: CommentCreateDraft = {
       parentId: null,
@@ -53,7 +39,6 @@ export function useCommentForm() {
     submitComment(draft, {
       onSuccess: (comment) => {
         setInput("");
-        setSuccessMsg("Posted!");
         onCommentCreated(comment);
       },
       onError: (error) => {
@@ -71,9 +56,9 @@ export function useCommentForm() {
     input,
     displayName,
     showGuestName: !viewer,
+    signInRequired: !viewer && !allowAnonymous,
     loading,
     errorMsg,
-    successMsg,
     maxCommentLength,
     maxDisplayNameLength,
     onInputChange: (value: string) => {

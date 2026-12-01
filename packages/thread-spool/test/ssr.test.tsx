@@ -153,8 +153,9 @@ describe("SSR (node environment)", () => {
       const html = renderSubtree(<Composer />);
 
       expect(html).toContain('aria-label="Comment form"');
-      expect(html).toContain('placeholder="Name"');
-      expect(html).toContain('placeholder="Add a comment..."');
+      // Guests cannot post by default, so the name field asks for a sign-in.
+      expect(html).toContain('placeholder="Sign in to post"');
+      expect(html).toContain('placeholder="Write a comment…"');
       expect(html).toContain(">Post</button>");
     });
 

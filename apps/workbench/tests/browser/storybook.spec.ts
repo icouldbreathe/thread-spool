@@ -22,6 +22,7 @@ test("Storybook viewer controls follow sign-out and Actions receive adapter even
   await page.goto(playground);
   const canvas = page.frameLocator("#storybook-preview-iframe");
   await canvas.getByRole("button", { name: "Sign out", exact: true }).click();
+  await canvas.getByRole("textbox", { name: "Comment text", exact: true }).focus();
   await expect(canvas.getByRole("textbox", { name: "Name", exact: true })).toBeVisible();
   await page.getByRole("tab", { name: /Controls/ }).click();
   const viewer = page.getByRole("row").filter({ hasText: /^Viewer/ });
@@ -49,7 +50,7 @@ test("internal component stories render library source", async ({ page }) => {
 test("controlled form preserves input through controls and starts fresh after navigation", async ({
   page,
 }) => {
-  await page.goto("/?path=/story/components-forms-commentform--interactive");
+  await page.goto("/?path=/story/components-forms-composerform--interactive");
   const canvas = page.frameLocator("#storybook-preview-iframe");
   const input = canvas.getByRole("textbox", { name: "Comment text", exact: true });
   await input.fill("Keep this while changing controls");
@@ -57,9 +58,10 @@ test("controlled form preserves input through controls and starts fresh after na
   const limit = page
     .getByRole("row")
     .filter({ has: page.getByText("maxCommentLength", { exact: true }) });
-  await limit.getByRole("spinbutton").fill("2000");
+  await limit.getByRole("spinbutton").fill("20");
   await limit.getByRole("spinbutton").press("Tab");
-  await expect(input).toHaveAttribute("maxlength", "2000");
+  // A draft over the new limit is kept and marked, never cut.
+  await expect(input).toHaveAttribute("aria-invalid", "true");
   await expect(input).toHaveValue("Keep this while changing controls");
   await page.getByRole("link", { name: "Form with header", exact: true }).click();
   await expect(canvas.getByText("Supplied header", { exact: true })).toBeVisible();
