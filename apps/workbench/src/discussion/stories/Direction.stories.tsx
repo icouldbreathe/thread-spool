@@ -23,14 +23,6 @@ export default {
   decorators: [withUnsupportedNote, ...discussionMeta.decorators],
 };
 
-/**
- * The same discussion in a left-to-right and a right-to-left document.
- *
- * Nothing in the thread drawing knows about direction: the grid tracks and the strokes are
- * written with logical properties, so the gutter and the corridor move to the inline end and
- * each elbow's border turns on that side too. Two levels of replies make the mirrored stem
- * and branches easy to compare against the layout.
- */
 const inDirection =
   (dir: "ltr" | "rtl"): Decorator =>
   (Story) => (
@@ -47,22 +39,27 @@ const directionArgs = {
   width: "640",
 } satisfies Partial<DiscussionArgs>;
 
+/**
+ * The same discussion in a left-to-right and a right-to-left document.
+ *
+ * Nothing in the thread drawing knows about direction: the grid tracks and the strokes are
+ * written with logical properties, so the gutter and the corridor move to the inline end and
+ * each elbow's border turns on that side too. Two levels of replies make the mirrored stem
+ * and branches easy to compare against the layout.
+ */
 export const LeftToRight: DiscussionStory = {
   name: "Left to right",
   args: directionArgs,
   decorators: [inDirection("ltr")],
 };
 
+/**
+ * The same tree in an RTL document: the gutter and the corridor are on the inline end, every
+ * elbow bends the other way, and clicking the line still toggles the list. Compare with
+ * **Left to right**.
+ */
 export const RightToLeft: DiscussionStory = {
   name: "Right to left",
   args: directionArgs,
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "The same tree in an RTL document: the gutter and the corridor are on the inline end, every elbow bends the other way, and clicking the line still toggles the list. Compare with **Left to right**.",
-      },
-    },
-  },
   decorators: [inDirection("rtl")],
 };

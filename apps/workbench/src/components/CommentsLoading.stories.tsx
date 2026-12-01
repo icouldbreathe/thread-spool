@@ -37,13 +37,7 @@ export const Text: Story = {
   args: { type: "text" },
 };
 
+/** The skeleton stays hidden for 500 ms so quick loads do not flash a placeholder. */
 export const Delayed: Story = {
   args: { immediate: false },
-  parameters: {
-    docs: {
-      description: {
-        story: "The skeleton stays hidden for 500 ms so quick loads do not flash a placeholder.",
-      },
-    },
-  },
 };

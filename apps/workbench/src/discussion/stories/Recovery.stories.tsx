@@ -10,6 +10,11 @@ import {
   replyError,
 } from "./interactions";
 
+/**
+ * Each story fails once and recovers: the play function brings up the error, checks that what
+ * the reader had is kept, such as a draft or the replies already shown, then retries and
+ * checks that the error clears.
+ */
 export default { ...discussionMeta, title: "Discussion/Recovery" };
 export const SubmissionRetry: DiscussionStory = {
   name: "Submission retry",

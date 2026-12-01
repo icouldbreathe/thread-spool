@@ -1,5 +1,5 @@
 import { useFixtureLifetime } from "../fixture/useFixtureLifetime";
-import { useLayoutEffect, useMemo, useState } from "react";
+import { useId, useLayoutEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { ThreadSpool, ThreadSpoolProvider } from "@icouldbreathe/thread-spool";
 import { createFixtureRuntime } from "../fixture/runtime";
@@ -33,6 +33,7 @@ export function DiscussionHarness(props: HarnessProps) {
     props.initialFailure?.kind,
     props.initialFailure?.userMessage,
     props.holdRequests,
+    props.plainRoot,
     generation,
   ]);
   return (
@@ -47,36 +48,49 @@ export function DiscussionHarness(props: HarnessProps) {
 function WorkbenchInstance({
   instanceId,
   width,
+  bare,
   devtoolsPanelPosition,
   onReset,
   children,
 }: {
   instanceId: string;
   width: WorkbenchArgs["width"];
+  bare?: boolean;
   devtoolsPanelPosition?: DevtoolsPanelPosition;
   onReset(): void;
   children: ReactNode;
 }) {
   return (
-    <article className="workbench-instance" data-fixture={instanceId}>
-      <header className="workbench-heading">
-        <h1>Thread Spool</h1>
-        <span>{instanceId === "default" ? "Discussion preview" : "Independent discussion"}</span>
-      </header>
-      <div className="workbench-commands" role="group" aria-label="Fixture commands">
-        <button type="button" onClick={onReset}>
-          Reset data
-        </button>
-      </div>
+    <article
+      className={bare ? "workbench-instance workbench-instance-bare" : "workbench-instance"}
+      data-fixture={instanceId}
+    >
+      {!bare && (
+        <>
+          <header className="workbench-heading">
+            <h1>Thread Spool</h1>
+            <span>
+              {instanceId === "default" ? "Discussion preview" : "Independent discussion"}
+            </span>
+          </header>
+          <div className="workbench-commands" role="group" aria-label="Fixture commands">
+            <button type="button" onClick={onReset}>
+              Reset data
+            </button>
+          </div>
+        </>
+      )}
       <div
         className="workbench-discussion"
         style={{ maxWidth: width === "fluid" ? undefined : width + "px" }}
       >
         {children}
       </div>
-      <div className="workbench-devtools">
-        <QueryDevtools panelPosition={devtoolsPanelPosition} />
-      </div>
+      {!bare && (
+        <div className="workbench-devtools">
+          <QueryDevtools panelPosition={devtoolsPanelPosition} />
+        </div>
+      )}
     </article>
   );
 }
@@ -87,7 +101,7 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
   const { includeRootTotal, ...seed } = pick(props, dataSetupKeys);
   const [runtime] = useState(() =>
     createFixtureRuntime({
-      seed,
+      seed: { ...seed, plainRoot: props.plainRoot },
       viewer: props.viewer,
       delayMs: props.delayMs,
       holdRequests: props.holdRequests,
@@ -110,8 +124,10 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
   const themeClass = props.theme === "dark" ? "workbench-dark" : "";
 
   // Theme-token controls are written as one scoped rule. Two classes beat the
-  // preset class, so individual tokens win over the light/dark palette.
-  const tokenClass = `workbench-tokens-${props.instanceId}`;
+  // preset class, so individual tokens win over the light/dark palette. The class
+  // comes from the React id, not the instance id: stories that share an instance
+  // id can sit on one docs page, and each rule must reach its own section only.
+  const tokenClass = `workbench-tokens-${useId().replace(/[^\w-]/g, "")}`;
   const tokenDeclarations = themeTokens
     .flatMap(({ arg, cssVar }) => {
       const value = props[arg];
@@ -162,6 +178,7 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
       <WorkbenchInstance
         instanceId={props.instanceId}
         width={props.width}
+        bare={props.bare}
         devtoolsPanelPosition={props.devtoolsPanelPosition}
         onReset={props.onReset}
       >

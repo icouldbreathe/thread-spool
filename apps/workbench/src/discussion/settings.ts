@@ -194,6 +194,8 @@ export type DiscussionArgs = WorkbenchArgs & {
 
 export type HarnessProps = DiscussionArgs & {
   instanceId: string;
+  /** Leaves out the heading, the Reset data command and the Query Devtools. */
+  bare?: boolean;
   devtoolsPanelPosition?: DevtoolsPanelPosition;
   onViewerChange(viewer: FixtureViewer): void;
   /** Stable observer for this runtime lifetime. */

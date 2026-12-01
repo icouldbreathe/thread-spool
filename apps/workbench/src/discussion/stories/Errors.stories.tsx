@@ -7,18 +7,14 @@ import {
   showDeleteError,
 } from "./interactions";
 
+/**
+ * Each play function stops at the error. Inspect the state, then retry manually. Reload the
+ * story to restore its setup.
+ */
 export default {
   ...discussionMeta,
   title: "Discussion/Errors",
   args: { ...discussionMeta.args, ...smallDataset },
-  parameters: {
-    docs: {
-      description: {
-        component:
-          "Each play function stops at the error. Inspect the state, then retry manually. Reload the story to restore its setup.",
-      },
-    },
-  },
 };
 export const LoadingComments: DiscussionStory = {
   name: "Loading comments",

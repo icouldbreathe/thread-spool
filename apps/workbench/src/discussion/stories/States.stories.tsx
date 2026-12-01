@@ -1,32 +1,23 @@
 import { expect } from "storybook/test";
 import { discussionMeta, smallDataset, type DiscussionStory } from "./shared";
 
+/** Discussion states, and layout and configuration cases. */
 export default { ...discussionMeta, title: "Discussion/States" };
 export const Empty: DiscussionStory = { args: { ...smallDataset, rootCount: 0 } };
+/** Requests remain pending for inspection. Switch stories to leave this state. */
 export const Loading: DiscussionStory = {
   args: { ...smallDataset, holdRequests: true },
-  parameters: {
-    docs: {
-      description: {
-        story: "Requests remain pending for inspection. Switch stories to leave this state.",
-      },
-    },
-  },
 };
 export const SignedOut: DiscussionStory = {
   name: "Signed out",
   args: { ...smallDataset, viewer: "guest" },
 };
+/**
+ * A host component throws while rendering. The discussion boundary shows its fallback; Try again
+ * re-renders the same crashing component.
+ */
 export const Crashed: DiscussionStory = {
   args: { ...smallDataset, crashOnRender: true },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "A host component throws while rendering. The discussion boundary shows its fallback; Try again re-renders the same crashing component.",
-      },
-    },
-  },
 };
 
 export const CollapsedReplies: DiscussionStory = {
@@ -60,6 +51,7 @@ export const NarrowColumn: DiscussionStory = {
   name: "Narrow column",
   args: { ...smallDataset, rootCount: 24, replyCount: 2, width: "320" },
 };
+/** Provider badges, handles and the Author mark turned off through configuration. */
 export const MinimalHeaders: DiscussionStory = {
   name: "Minimal headers",
   args: {
@@ -68,13 +60,6 @@ export const MinimalHeaders: DiscussionStory = {
     showProviderBadge: false,
     showHandle: false,
     showAuthorBadge: false,
-  },
-  parameters: {
-    docs: {
-      description: {
-        story: "Provider badges, handles and the Author mark turned off through configuration.",
-      },
-    },
   },
 };
 export const ManySortOptions: DiscussionStory = {

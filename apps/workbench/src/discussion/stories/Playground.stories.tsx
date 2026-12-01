@@ -10,10 +10,6 @@ export default meta;
 export const Playground: DiscussionStory = {
   args: { maxIndentationDepth: 10 },
 };
-/**
- * Two discussions with separate runtimes, one light and one dark on purpose.
- * Their settings start out the same apart from that.
- */
 function IndependentDiscussions({
   args,
   onViewerChange,
@@ -47,6 +43,10 @@ function IndependentDiscussions({
   );
 }
 
+/**
+ * Two discussions with separate runtimes, one light and one dark on purpose.
+ * Their settings start out the same apart from that.
+ */
 export const IndependentInstances: DiscussionStory = {
   name: "Independent instances",
   render: function Render(args) {

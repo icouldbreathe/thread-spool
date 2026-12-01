@@ -78,7 +78,8 @@ const dataSetupArgTypes = Object.fromEntries(
 /**
  * Backgrounds keeps the chosen option key (`ink`) in globals and the colour in the
  * palette. The workbench only needs the colour: it flips its own chrome for the
- * dark host pages. The page itself is painted by Storybook, not by the workbench.
+ * dark host pages. On the canvas page Storybook paints the page; on a docs page the
+ * decorator below does.
  */
 function hostBackgroundColor(context: Parameters<Decorator>[1]) {
   const global = context.globals.backgrounds;
@@ -91,12 +92,19 @@ function hostBackgroundColor(context: Parameters<Decorator>[1]) {
 /**
  * Wraps a discussion story in the host page chrome. Decorators listed first sit innermost,
  * so a story that adds its own must put this one last to keep it outermost.
+ *
+ * On a docs page the stories share one document, so none of them fills the viewport.
  */
 export const withHostBackground: Decorator = (Story, context) => {
   const color = hostBackgroundColor(context);
-  const dark = color ? isDarkBackground(color) : false;
+  const classes = ["workbench-host"];
+  if (context.viewMode !== "docs") classes.push("workbench-host-page");
+  if (color && isDarkBackground(color)) classes.push("workbench-host-dark");
+  // On a docs page Storybook paints a background behind a story only inside a Canvas block,
+  // so the host page is painted here.
+  const style = context.viewMode === "docs" && color ? { background: color } : undefined;
   return (
-    <div className={dark ? "workbench-host workbench-host-dark" : "workbench-host"}>
+    <div className={classes.join(" ")} style={style}>
       <Story />
     </div>
   );
@@ -109,6 +117,7 @@ export const discussionMeta = {
     initialFailure: { control: false, table: { disable: true } },
     holdRequests: { control: false, table: { disable: true } },
     crashOnRender: { control: false, table: { disable: true } },
+    plainRoot: { control: false, table: { disable: true } },
     theme: {
       name: "Preset",
       control: "select",

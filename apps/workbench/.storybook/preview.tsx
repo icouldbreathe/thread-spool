@@ -12,10 +12,12 @@ const preview = {
     options: {
       storySort: {
         order: [
+          "Workbench",
           "Discussion",
           [
             "Playground",
             "Theme",
+            ["Palettes"],
             "Independent instances",
             "States",
             "Errors",

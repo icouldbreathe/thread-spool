@@ -33,6 +33,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * Backend-rendered HTML covers the supported prose: bold, italics, inline code, links,
+ * unordered and ordered lists, blockquotes and fenced code blocks.
+ */
 export const RenderedHtml: Story = {
   args: {
     comment: {
@@ -43,14 +47,6 @@ export const RenderedHtml: Story = {
           value: renderedMarkdown,
           mimeType: "text/html",
         },
-      },
-    },
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Backend-rendered HTML covers the supported prose: bold, italics, inline code, links, unordered and ordered lists, blockquotes and fenced code blocks.",
       },
     },
   },

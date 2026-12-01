@@ -72,6 +72,19 @@ test("zero and small datasets never create missing parents", async (t) => {
   });
 });
 
+test("the first root is the prose sample unless the seed asks for a plain one", async (t) => {
+  const body = async (seed) => {
+    const { adapter } = fixture(t, { seed });
+    const page = await adapter.getRootComments(list);
+    return page.items[0].view.comment.body.rendered.value;
+  };
+  assert.match(await body({}), /<ul>/);
+  assert.equal(
+    await body({ plainRoot: true }),
+    "<p>Fixture comment 1. Test reply, edit, delete and pagination.</p>",
+  );
+});
+
 test("viewer and root totals can change without discarding writes", async (t) => {
   const runtime = fixture(t);
   await runtime.adapter.create({ discussionId: "fixture", draft });

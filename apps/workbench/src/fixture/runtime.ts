@@ -9,6 +9,8 @@ export interface FixtureSeed {
   nestedDepth: number;
   mixedAuthors: boolean;
   deletedParent: boolean;
+  /** The first root is one plain line, not the long prose sample. Left out, it is the sample. */
+  plainRoot?: boolean;
 }
 export interface FixtureFailure {
   target: keyof ThreadSpoolAdapter | "continuation";

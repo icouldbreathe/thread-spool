@@ -34,7 +34,9 @@ pnpm dev
 ```
 
 The **Actions** panel logs fixture requests, **Interactions** steps through
-scripted stories, and **Performance** measures the open story.
+scripted stories, and **Performance** measures the open story. The
+[Workbench guide](src/Workbench.mdx), the first page in the sidebar, explains
+the controls and the story groups.
 
 To add a story, create a `*.stories.tsx` file under `src/`. A component rendered
 outside a discussion needs the

@@ -11,6 +11,10 @@ body {
     0.875rem/1.5 system-ui,
     sans-serif;
 }
+/* A bare instance has no chrome above it, so it needs less room around it. */
+.workbench-instance-bare {
+  padding: 1rem;
+}
 .workbench-heading {
   display: flex;
   align-items: baseline;
@@ -102,7 +106,8 @@ body {
   --workbench-button: #fff;
   --workbench-button-hover: #edf3fa;
 }
-.workbench-host {
+/* A story page is the host page, so it fills the viewport. */
+.workbench-host-page {
   min-block-size: 100vh;
 }
 /* The host page owns the backdrop; the workbench chrome follows its ink. */
@@ -125,4 +130,14 @@ body {
   min-width: 0;
   /* The Charcoal host colour: hostBackgrounds.charcoal in backgrounds.ts. */
   background: #222222;
+}
+/* The palette gallery: pairs side by side where there is room, stacked where there is not. */
+.workbench-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+.workbench-gallery > section {
+  min-width: 0;
 }
