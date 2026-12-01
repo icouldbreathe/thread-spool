@@ -1,7 +1,11 @@
 import { getErrorMessage } from "../../../../packages/thread-spool/src/react/ui/feedback/errorMessages";
 import { useFixtureLifetime } from "../fixture/useFixtureLifetime";
 import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
-import { ThreadSpoolProvider, type CommentView } from "@icouldbreathe/thread-spool";
+import {
+  ThreadSpoolProvider,
+  type CommentView,
+  type ThreadSpoolConfig,
+} from "@icouldbreathe/thread-spool";
 import { DiscussionProvider } from "../../../../packages/thread-spool/src/react/client/context/DiscussionContext";
 import { DiscussionInteractionProvider } from "../../../../packages/thread-spool/src/react/ui/discussion/DiscussionInteractionContext";
 import { useRootComments } from "../../../../packages/thread-spool/src/react/client/hooks/useRootComments";
@@ -12,6 +16,7 @@ interface Props {
   children: (comment: CommentView) => ReactNode;
   viewer?: "alice" | "guest";
   allowAnonymous?: boolean;
+  formHelp?: ThreadSpoolConfig["formHelp"];
   failure?: FixtureFailure;
   writeDelayMs?: number;
 }
@@ -21,6 +26,7 @@ export function ComponentFixture({
   children,
   viewer = "alice",
   allowAnonymous = true,
+  formHelp,
   failure,
   writeDelayMs = 40,
 }: Props) {
@@ -43,7 +49,7 @@ export function ComponentFixture({
         viewer: viewer === "alice" ? { displayName: "Alice" } : null,
         onSignIn: () => {},
       }}
-      config={{ allowAnonymous }}
+      config={{ allowAnonymous, formHelp }}
     >
       <DiscussionProvider
         value={{ discussionId: "fixture", discussionOwner: { provider: "github", id: "alice" } }}

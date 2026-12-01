@@ -158,6 +158,13 @@ export const discussionMeta = {
       control: "text",
       table: { category: "Limits" },
     },
+    formHelp: {
+      name: "Form help",
+      control: "select",
+      options: ["off", "formatting", "rules", "both"],
+      description: "A sample of what a host might put behind the forms' help button.",
+      table: { category: "Limits" },
+    },
     delayMs: numberControl(
       "Request delay (ms)",
       "Timing",
