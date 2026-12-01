@@ -226,7 +226,8 @@ lightness. The same name takes the same shade everywhere, and a new name may
 change it. Guests take the plain accent, as does everyone in a browser without
 relative colour. The composer's session strip draws a signed-in viewer the same
 way, at a smaller size, and no avatar for a guest. A deleted comment keeps an
-empty tile with a dashed outline.
+empty tile with a dashed outline. An empty discussion shows a small face on the
+plain accent tint where the first avatar will sit.
 
 ## Layout
 
@@ -240,6 +241,16 @@ Static avatar, indentation, row and line geometry lives in the root
 no inline geometry variables shared with JavaScript. Long names and URLs wrap,
 code blocks scroll locally, and narrow containers do not depend on a viewport
 breakpoint or hiding overflow to conceal defects.
+
+On the first load the feed draws a
+[skeleton](../../../packages/thread-spool/src/react/ui/comments/CommentsLoading.tsx)
+of up to three comment cards, never more than a page holds. Its
+[rows](../../../packages/thread-spool/src/react/ui/comments/card/CardSkeleton.tsx)
+use the card's own classes, so spacing and type follow the card; the elements
+themselves are kept in step by hand. With more than one sort order, a block stands
+where the sort button will, so the first row starts where the first comment will.
+The skeleton draws no pager, which depends on the first read; with a single sort
+order, a pager that then appears moves the comments down.
 
 A comment's text stands further from its header than from its footer, which
 belongs to it. The room over the text is padding that comes with the class on the
@@ -373,13 +384,11 @@ Override these at the root; the line width and radius are the public inputs
 from [Theme and customization](#theme-and-customization). The avatar size sets
 the gutter and therefore the branch length; the avatar gap sets the column gap
 between the line and the content. The tracks and the drawn elbows resolve from
-the same values. `--_thread-spool-content-indent` remains as the derived
-`avatar size + avatar gap` for non-grid surfaces such as the loading skeleton;
-it no longer drives indentation. Arbitrary host
-padding, margins or indentation applied outside these tokens are out of
-contract: unlike the measured SVG renderer, a CSS line cannot discover a box it
-was not told about. This trade is deliberate: no observers, no measurement
-passes, no stale pass, and lines are present in server markup.
+the same values. Arbitrary host padding, margins or indentation applied outside
+these tokens are out of contract: unlike the measured SVG renderer, a CSS line
+cannot discover a box it was not told about. This trade is deliberate: no
+observers, no measurement passes, no stale pass, and lines are present in server
+markup.
 
 The corridor is the gutter, so it adds no geometry of its own beyond
 `--_thread-spool-line-hit-min`: a gutter narrower than that minimum is widened
@@ -431,7 +440,8 @@ of its own.
 ## Reduced motion
 
 Hover states change at once, with or without reduced motion. Reduced motion
-suppresses form focus and expansion transitions and the skeleton pulse, shows a
-static text spinner, and makes pagination scrolling instant.
-Focus, cleanup and mount/unmount lifecycle paths remain active; see
-[rendering lifecycle](rendering.md#ids-and-accessibility).
+suppresses form focus and expansion transitions, the skeleton pulse and the
+empty discussion's blink, holds the loading arc still in its wound shape, and
+makes pagination scrolling instant. The blink otherwise happens twice and ends
+within five seconds. Focus, cleanup and mount/unmount lifecycle paths remain
+active; see [rendering lifecycle](rendering.md#ids-and-accessibility).
