@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { ReplyLoadMore } from "@/react/ui/comments/thread/ReplyLoadMore";
-import { withThreadSpoolRoot } from "./withThreadSpoolRoot";
+import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
 const meta = {
-  title: "Components/Comments/ReplyLoadMore",
   component: ReplyLoadMore,
+  tags: ["autodocs"],
   args: {
     hasMore: true,
     loading: false,
@@ -27,7 +27,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const LoadMore: Story = {};
+export const LoadMore: Story = { name: "Default" };
 
 export const Loading: Story = {
   args: { loading: true },

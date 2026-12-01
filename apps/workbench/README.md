@@ -12,8 +12,8 @@ source, so library changes show up without a build.
 
 - [.storybook/](.storybook/) holds the Storybook configuration and imports the
   library's public stylesheet.
-- [src/components/](src/components/) holds stories for single components, which
-  may import private library modules.
+- [src/components/](src/components/) holds stories for single components, in a
+  folder for each sidebar group, which may import private library modules.
 - [src/discussion/](src/discussion/) holds the full discussion, its controls and
   its stories.
 - [src/fixture/](src/fixture/) holds the adapter, with sample data and
@@ -38,8 +38,9 @@ scripted stories, and **Performance** measures the open story. The
 [Workbench guide](src/Workbench.mdx), the first page in the sidebar, explains
 the controls and the story groups.
 
-To add a story, create a `*.stories.tsx` file under `src/`. A component rendered
-outside a discussion needs the
+To add a story, create a `*.stories.tsx` file in a group folder under
+`src/components/`, which titles it from its path, or under `src/discussion/`.
+A component rendered outside a discussion needs the
 [root decorator](src/components/withThreadSpoolRoot.tsx) to be styled. In play
 functions, fill text fields with [enterText](src/storyInput.ts) instead of
 `userEvent.type`.

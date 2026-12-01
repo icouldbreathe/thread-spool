@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import DeleteForm from "@/react/ui/forms/DeleteForm";
-import { withThreadSpoolRoot } from "./withThreadSpoolRoot";
+import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
 /** The confirmation on its own. The connected flow is under CommentCard. */
 const meta = {
-  title: "Components/Forms/DeleteForm",
   component: DeleteForm,
+  tags: ["autodocs"],
   args: {
     loading: false,
     errorMsg: null,
@@ -25,7 +25,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Question: Story = {};
+export const Question: Story = { name: "Default" };
 
 export const Pending: Story = {
   args: { loading: true },
@@ -37,6 +37,7 @@ export const Error: Story = {
 };
 
 export const NarrowColumn: Story = {
+  name: "Narrow column",
   args: {
     errorMsg:
       "Something went wrong while deleting the comment. Check the discussion before trying again.",

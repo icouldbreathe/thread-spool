@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DefaultCommentContent } from "@/react/ui/comments/card/DefaultCommentContent";
 import proseStyles from "@/react/ui/comments/card/prose.module.css";
-import { longUrl } from "../fixture/data";
-import { baseComment } from "./componentComment";
-import { withThreadSpoolRoot } from "./withThreadSpoolRoot";
+import { longUrl } from "../../fixture/data";
+import { baseComment } from "../componentComment";
+import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
 const renderedMarkdown = `<p>Rendered <strong>bold text</strong>, <em>italic text</em>, <code>inline code</code> and an <a href="https://example.com">underlined link</a>.</p>
 <ul><li>First unordered item</li><li>Second item with <strong>emphasis</strong></li></ul>
@@ -17,8 +17,8 @@ const longLine = "${"code-scrolls-within-the-comment-".repeat(10)}";</code></pre
 <p><a href="${longUrl}">${longUrl}</a></p>`;
 
 const meta = {
-  title: "Components/Comments/DefaultCommentContent",
   component: DefaultCommentContent,
+  tags: ["autodocs"],
   args: {
     comment: baseComment,
     className: proseStyles.prose,
@@ -38,6 +38,7 @@ type Story = StoryObj<typeof meta>;
  * unordered and ordered lists, blockquotes and fenced code blocks.
  */
 export const RenderedHtml: Story = {
+  name: "Rendered HTML",
   args: {
     comment: {
       ...baseComment,
@@ -53,6 +54,7 @@ export const RenderedHtml: Story = {
 };
 
 export const SourceMarkdown: Story = {
+  name: "Source markdown",
   args: {
     comment: {
       ...baseComment,
@@ -68,6 +70,7 @@ export const SourceMarkdown: Story = {
 };
 
 export const SourcePlainText: Story = {
+  name: "Source plain text",
   args: {
     comment: {
       ...baseComment,

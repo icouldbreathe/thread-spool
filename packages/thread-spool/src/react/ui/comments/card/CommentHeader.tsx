@@ -13,15 +13,23 @@ import styles from "./card.module.css";
 const AVATAR_SIZE = 32;
 
 export interface CommentHeaderProps {
+  /** The comment whose author is shown. */
   comment: Comment;
+  /** The discussion's owner. A comment by this account is marked "Author". */
   discussionOwner?: DiscussionOwner;
   /** Put on the author's name, for the card and its actions to refer to. */
   nameId?: string;
+  /** A picture for a signed-in author whose own is missing or fails to load. */
   defaultAuthenticatedAvatarUrl?: string | null;
+  /** A picture for a guest author whose own is missing or fails to load. */
   defaultGuestAvatarUrl?: string | null;
+  /** Whether to mark the sign-in provider the author used. Defaults to true. */
   showProviderBadge?: boolean;
+  /** The label and logo of each sign-in provider, keyed by id. Defaults to none. */
   identityProviders?: ThreadSpoolConfig["identityProviders"];
+  /** Whether to show the author's handle, which links to their profile when there is one. Defaults to true. */
   showHandle?: boolean;
+  /** Whether to mark the discussion owner's comments "Author". Defaults to true. */
   showAuthorBadge?: boolean;
 }
 

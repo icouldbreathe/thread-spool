@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { StatusMessage } from "@/react/ui/feedback/StatusMessage";
-import { withThreadSpoolRoot } from "./withThreadSpoolRoot";
+import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
 const meta = {
-  title: "Components/Feedback/StatusMessage",
   component: StatusMessage,
+  tags: ["autodocs"],
   args: { errorMsg: null },
   argTypes: {
     id: { control: false },

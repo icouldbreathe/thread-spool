@@ -14,6 +14,24 @@ const preview = {
         order: [
           "Introduction",
           "Components",
+          [
+            "Comments",
+            [
+              "CommentCard",
+              "CommentHeader",
+              "CommentFooter",
+              "DefaultCommentContent",
+              "CommentsLoading",
+              "ReplyLoadMore",
+            ],
+            "Forms",
+            ["Composer", "ReplyForm", "EditForm", "ComposerForm", "DeleteForm"],
+            "Feedback",
+            ["ErrorMessage", "StatusMessage"],
+            "Navigation",
+            "Primitives",
+            "Session",
+          ],
           "Discussion",
           [
             "Docs",

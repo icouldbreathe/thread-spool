@@ -72,14 +72,12 @@ test("controlled form preserves input through controls and starts fresh after na
 });
 
 test("connected forms and cards expose real fixture failures and completion", async ({ page }) => {
-  await page.goto("/iframe.html?id=components-forms-connected-forms--reply-error&viewMode=story");
+  await page.goto("/iframe.html?id=components-forms-replyform--error&viewMode=story");
   await expect(page.getByRole("alert")).toContainText("Check your input");
   await expect(page.getByRole("textbox", { name: "Reply", exact: true })).toHaveValue(
     "Retained reply",
   );
-  await page.goto(
-    "/iframe.html?id=components-forms-connected-forms--edit-completion&viewMode=story",
-  );
+  await page.goto("/iframe.html?id=components-forms-editform--completion&viewMode=story");
   await expect(page.getByRole("button", { name: "Open edit form", exact: true })).toBeVisible();
   await page.goto("/iframe.html?id=components-comments-commentcard--delete-failure&viewMode=story");
   await expect(page.getByRole("alert")).toContainText("You don’t have permission");
@@ -110,7 +108,7 @@ test("isolated auth controls respond to host session updates", async ({ page }) 
 test("connected fixture reports failed reads and collapsed replies expose their state", async ({
   page,
 }) => {
-  await page.goto("/iframe.html?id=components-forms-connected-forms--read-failure&viewMode=story");
+  await page.goto("/iframe.html?id=components-forms-composer--read-failure&viewMode=story");
   await expect(page.getByRole("alert")).toContainText("You don’t have permission");
   await expect(page.getByText("Loading fixture…", { exact: true })).toHaveCount(0);
   await page.goto("/iframe.html?id=discussion-states--collapsed-replies&viewMode=story");

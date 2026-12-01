@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import CommentsLoading from "@/react/ui/comments/CommentsLoading";
-import { withThreadSpoolRoot } from "./withThreadSpoolRoot";
+import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
 const meta = {
-  title: "Components/Comments/CommentsLoading",
   component: CommentsLoading,
+  tags: ["autodocs"],
   args: {
     loading: true,
     count: 1,
@@ -30,6 +30,7 @@ export const Skeleton: Story = {};
 
 /** The feed's first load with more than one sort order. */
 export const SkeletonList: Story = {
+  name: "Skeleton list",
   args: { count: 3, showSort: true },
 };
 

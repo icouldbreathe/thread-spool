@@ -4,20 +4,33 @@ import LoadingIndicator from "../primitives/LoadingIndicator";
 import type { ThreadSpoolConfig } from "@/core/config";
 
 export interface ComposerFormProps {
+  /** The comment text in the writing line. */
   input: string;
+  /** The guest's name in the name field. */
   displayName: string;
+  /** Whether to show the name field, for a reader who has to name themselves. */
   showGuestName: boolean;
   /** Guests cannot post here, so the name field asks for a sign-in instead. */
   signInRequired?: boolean;
+  /** Content above the form's fields. */
   header?: ReactNode;
+  /** Help for writers, opened by a "?" button in the bar. Without it there is no button. */
   formHelp?: ThreadSpoolConfig["formHelp"];
+  /** Set while the comment is posting: the fields are disabled and Post reads Posting. */
   loading: boolean;
+  /** The failure to show in the bar. Null shows none. */
   errorMsg: string | null;
+  /** The most characters a comment may have. Text past it is kept and marked, and cannot be posted. */
   maxCommentLength: number;
+  /** The most characters the guest's name may have. */
   maxDisplayNameLength: number;
+  /** Called with the comment text each time it changes. */
   onInputChange: (value: string) => void;
+  /** Called with the guest's name each time it changes. */
   onDisplayNameChange: (value: string) => void;
+  /** Called when the form is submitted. */
   onSubmit: FormEventHandler<HTMLFormElement>;
+  /** Layout hooks for the surface that places the form. */
   className?: string;
 }
 

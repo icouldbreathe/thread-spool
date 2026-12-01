@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import CommentCard from "@/react/ui/comments/card/CommentCard";
-import type { FixtureFailure } from "../fixture/runtime";
-import { ComponentFixture } from "./ComponentFixture";
-import { withThreadSpoolRoot } from "./withThreadSpoolRoot";
+import type { FixtureFailure } from "../../fixture/runtime";
+import { ComponentFixture } from "../ComponentFixture";
+import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
 const deleteFailureSetup = { target: "delete", kind: "forbidden" } satisfies FixtureFailure;
 
@@ -39,7 +39,6 @@ function CardExample({ deleted, highlighted, deleteFailure, writeDelayMs }: Args
   );
 }
 const meta = {
-  title: "Components/Comments/CommentCard",
   component: CardExample,
   decorators: [withThreadSpoolRoot],
   args: { deleted: false, highlighted: false, deleteFailure: false },
@@ -56,12 +55,14 @@ async function askToDelete({ canvas, userEvent }: Parameters<NonNullable<Story["
 }
 
 export const ConfirmDelete: Story = {
+  name: "Confirm delete",
   play: async (context) => {
     const form = await askToDelete(context);
     await expect(form.getByRole("button", { name: "Cancel" })).toHaveFocus();
   },
 };
 export const DeleteCancellation: Story = {
+  name: "Delete cancellation",
   play: async (context) => {
     const form = await askToDelete(context);
     await context.userEvent.click(form.getByRole("button", { name: "Cancel" }));
@@ -69,6 +70,7 @@ export const DeleteCancellation: Story = {
   },
 };
 export const DeletePending: Story = {
+  name: "Delete pending",
   args: { writeDelayMs: 30000 },
   play: async (context) => {
     const form = await askToDelete(context);
@@ -77,6 +79,7 @@ export const DeletePending: Story = {
   },
 };
 export const DeleteFailure: Story = {
+  name: "Delete failure",
   args: { deleteFailure: true },
   play: async (context) => {
     const form = await askToDelete(context);
@@ -85,6 +88,7 @@ export const DeleteFailure: Story = {
   },
 };
 export const DeleteCompletion: Story = {
+  name: "Delete completion",
   play: async (context) => {
     const form = await askToDelete(context);
     await context.userEvent.click(form.getByRole("button", { name: "Delete" }));

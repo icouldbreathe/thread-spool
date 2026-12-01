@@ -6,9 +6,13 @@ import { useEffect, useState, memo } from "react";
 import { CardSkeleton } from "./card/CardSkeleton";
 
 interface Props {
+  /** Whether comments are loading. Unless it is immediate, the placeholder waits 500 ms and leaves when loading ends. */
   loading: boolean;
+  /** How many skeleton cards to draw. Defaults to 1. */
   count?: number;
+  /** Show the placeholder at once, not after 500 ms. Defaults to false. */
   immediate?: boolean;
+  /** Skeleton cards, or the words "Loading comments" with the busy mark. Defaults to skeleton. */
   type?: "skeleton" | "text";
   /** Draw the sort button's block above the rows, where the feed will show one. */
   showSort?: boolean;

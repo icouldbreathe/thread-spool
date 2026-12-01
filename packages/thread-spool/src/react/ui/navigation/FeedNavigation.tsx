@@ -27,12 +27,19 @@ interface Props {
    * leaves nothing to choose, so no control is drawn.
    */
   sortOptions?: readonly CommentSortOption[];
+  /** The value of the selected order. */
   sortBy: CommentSortBy;
+  /** Called with the order the reader picks, which also sends them back to page 1. */
   setSortBy: (sortBy: CommentSortBy) => void;
+  /** The current page, counted from 1. */
   page: number;
+  /** Called with the page the reader picks. */
   setPage: (page: number) => void;
+  /** How many pages there are. Without it the current page is written out between the arrows. */
   totalPages?: number;
+  /** Whether a page follows this one. Defaults to whether the current page is before the last. */
   hasNextPage?: boolean;
+  /** The element scrolled into view after the reader changes order or page. Null scrolls nothing. */
   scrollToTopRef: React.RefObject<HTMLElement | null> | null;
   /**
    * Set while the order or page the reader picked is loading. The sort icon or the
