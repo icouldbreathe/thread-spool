@@ -50,7 +50,8 @@ rules in `@layer thread-spool.components`. Scope descendants with
 `:where(:global(.thread-spool-root))` so semantic element rules remain local to
 the owning discussion. Keep selectors low in specificity and prefer semantic
 state attributes: use native `disabled` and `aria-expanded` where applicable,
-and explicit data attributes for other visual states. Do not rebuild a generic
+`aria-disabled` for a button that must keep focus while it is unavailable, and
+explicit data attributes for other visual states. Do not rebuild a generic
 utility system or style unrelated host elements. Keep nesting shallow and write
 one declaration per line.
 
