@@ -97,8 +97,9 @@ The internal [DiscussionProvider](../../packages/thread-spool/src/react/client/c
 supplies discussion ID and owner metadata to client hooks and UI consumers.
 The UI [DiscussionInteractionProvider](../../packages/thread-spool/src/react/ui/discussion/DiscussionInteractionContext.tsx)
 supplies highlights and `onCommentCreated`. Both providers distribute values;
-Discussion owns that state. Each comment card owns its inline reply/edit selection,
-so forms on different comments stay open without broadcasting selection updates.
+Discussion owns that state. Each comment card owns its inline reply/edit/delete
+selection, so forms on different comments stay open without broadcasting selection
+updates.
 Client query/mutation hooks read only discussion identity and do not depend on UI
 interaction state. The metadata value remains stable during local interaction changes.
 
@@ -139,16 +140,16 @@ Main, reply and edit forms render through [CommentFormLayout](../../packages/thr
 optional header and guest name, the body field, and one bar with the failure
 message, character count, Cancel and the form's commit button. The layout owns no
 draft or write. A form given `onCancel` is dismissible: it shows Cancel and stays
-open, and Escape cancels it. A form without one (the composer) rests as a single
-line until focused or holding a draft.
+open, and Escape cancels it only while its caller marks it pristine. A form without
+one (the composer) rests as a single line until focused or holding a draft.
 UI-specific hooks stay beside the components they support. Main, reply and edit
 forms share [useCommentInput](../../packages/thread-spool/src/react/ui/forms/useCommentInput.ts)
 for field values and validation feedback, with an independent state instance per
 form. Pure validation rules remain in core; session integration, queries and
 mutations remain in the client layer. All three forms share the body field and
 layout; main and reply forms also share the guest-name field.
-Card footers consume one current action plus reply/edit/delete events; card
-composition retains policy, deletion and transition coordination.
+Card footers consume whether a form is open plus reply/edit/delete events; card
+composition retains policy, deletion, form selection and focus return.
 
 Area CSS Modules sit beside components; prose has its own card module. Shared
 primitives provide transitions, loading indicators and visually hidden text.

@@ -2,10 +2,11 @@
 title: Inline form ownership and instant rendering
 type: decision
 id: ADR-0017
-status: approved
+status: superseded
 date: "2026-11-20"
 supersedes: null
-superseded_by: null
+superseded_by:
+  - ADR-0019
 ---
 
 # Decision 0017: Inline form ownership and instant rendering

@@ -107,6 +107,12 @@ async function checkDiscussion(page: Page, discussion: Locator, more: boolean) {
   }
   await reply.getByRole("button", { name: "Cancel", exact: true }).click();
 
+  await card.getByRole("button", { name: "Delete", exact: true }).first().click();
+  const remove = card.getByRole("form", { name: "Delete comment" });
+  await text("delete question", remove.getByText("Delete this comment?"));
+  await text("delete button", remove.getByRole("button", { name: "Delete", exact: true }));
+  await remove.getByRole("button", { name: "Cancel", exact: true }).click();
+
   await discussion.getByRole("button", { name: "Sign out", exact: true }).click();
   await text("guest note", discussion.getByText("Commenting as a guest"));
   await text(

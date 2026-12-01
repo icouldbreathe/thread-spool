@@ -15,12 +15,15 @@ const AVATAR_SIZE = 32;
 export interface CommentHeaderProps {
   comment: Comment;
   discussionOwner?: DiscussionOwner;
+  /** Put on the author's name, for the card and its actions to refer to. */
+  nameId?: string;
   Avatar?: ComponentType<AvatarProps>;
 }
 
 export const CommentHeader = memo(function CommentHeader({
   comment,
   discussionOwner,
+  nameId,
   Avatar = DefaultAvatar,
 }: CommentHeaderProps) {
   const authAuthor = comment.author.type === "authenticated" ? comment.author : null;
@@ -45,7 +48,9 @@ export const CommentHeader = memo(function CommentHeader({
       </span>
       <div className={styles.identity}>
         <div className={styles.authorRow}>
-          <span className={styles.author}>{comment.author.displayName}</span>
+          <span id={nameId} className={styles.author}>
+            {comment.author.displayName}
+          </span>
 
           <div className={styles.badges}>
             {isGithub && profileUrl && (

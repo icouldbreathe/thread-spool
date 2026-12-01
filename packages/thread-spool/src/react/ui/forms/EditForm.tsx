@@ -79,6 +79,7 @@ function EditForm({ comment, onClose }: Props) {
       errorMsg={errorMsg}
       onSubmit={handleEdit}
       onCancel={onClose}
+      pristine={unchanged}
       autoFocus
       actions={
         <button

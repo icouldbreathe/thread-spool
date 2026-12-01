@@ -31,6 +31,10 @@ test("real Supabase session can create, reply and delete through the example int
   await expect(root.getByText("Browser nested reply", { exact: true })).toBeVisible();
 
   await root.getByRole("button", { name: "Delete", exact: true }).first().click();
+  await page
+    .getByRole("form", { name: "Delete comment", exact: true })
+    .getByRole("button", { name: "Delete", exact: true })
+    .click();
   await expect(page.getByText(content, { exact: true })).toHaveCount(0);
   await expect(page.getByText("Browser nested reply", { exact: true })).toHaveCount(0);
 });

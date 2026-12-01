@@ -49,6 +49,8 @@ export interface CommentFormLayoutProps {
    * open: only a form with nothing to dismiss rests as one line.
    */
   onCancel?: () => void;
+  /** Closing would lose nothing, so Escape cancels too. */
+  pristine?: boolean;
   /** Focus the writing line on mount, with the caret after any existing text. */
   autoFocus?: boolean;
   className?: string;
@@ -59,8 +61,9 @@ export interface CommentFormLayoutProps {
  * name, the writing line, and a bar with the outcome at its inline start and the
  * count (once the text nears its limit), Cancel and commit button at its inline
  * end. It owns no draft or write; the form using it decides what is submitted
- * and when the commit is available. Text past maxCommentLength is kept and
- * marked rather than cut, so each form must keep its commit unavailable then.
+ * and when the commit is available; Ctrl+Enter or Cmd+Enter in the writing line
+ * presses that button. Text past maxCommentLength is kept and marked rather
+ * than cut, so each form must keep its commit unavailable then.
  */
 export function CommentFormLayout({
   label,
@@ -77,6 +80,7 @@ export function CommentFormLayout({
   errorMsg,
   onSubmit,
   onCancel,
+  pristine = false,
   autoFocus = false,
   className,
 }: CommentFormLayoutProps) {
@@ -90,6 +94,7 @@ export function CommentFormLayout({
     guestName !== undefined &&
     errorMsg === validateDisplayName(guestName.value, guestName.maxLength);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const submitRef = useRef<HTMLDivElement | null>(null);
   const focusOnMount = useRef(autoFocus);
 
   useEffect(() => {
@@ -104,10 +109,23 @@ export function CommentFormLayout({
       className={joinClasses("thread-spool-form", styles.form, className)}
       onSubmit={onSubmit}
       onKeyDown={(event) => {
-        // Escape leaves a dismissible form, and a submit in flight keeps it open.
-        if (event.key !== "Escape" || loading || !onCancel) return;
-        event.stopPropagation();
-        onCancel();
+        if (event.key === "Escape") {
+          // Escape never discards writing, and a submit in flight keeps the form open.
+          if (loading || !pristine || !onCancel) return;
+          // The form takes the whole key, so a dialog around it does not close as well.
+          event.preventDefault();
+          event.stopPropagation();
+          onCancel();
+          return;
+        }
+        if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey)) return;
+        if (event.target !== textareaRef.current) return;
+        if (event.repeat || event.nativeEvent.isComposing) return;
+        // The commit button says whether there is anything to submit.
+        const commit = submitRef.current?.querySelector<HTMLButtonElement>('button[type="submit"]');
+        if (!commit || commit.disabled) return;
+        event.preventDefault();
+        event.currentTarget.requestSubmit(commit);
       }}
       aria-label={label}
       aria-busy={loading || undefined}
@@ -143,7 +161,7 @@ export function CommentFormLayout({
       <div className={styles.barRow}>
         <div className={styles.bar}>
           <StatusMessage id={statusId} errorMsg={errorMsg} />
-          <div className={styles.submit}>
+          <div className={styles.submit} ref={submitRef}>
             {showCount && (
               <span id={countId} className={styles.count} data-limit={overLimit}>
                 {body.length}/{maxCommentLength}

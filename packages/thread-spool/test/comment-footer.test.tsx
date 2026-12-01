@@ -3,47 +3,41 @@ import { expect, it, vi } from "vitest";
 import { CommentFooter } from "@/react/ui/comments/card/CommentFooter";
 import { rootComment } from "./fixtures/comments";
 
-it("offers permitted action events and suppresses only the current action", () => {
-  const onReply = vi.fn();
-  const onEdit = vi.fn();
-  const props = {
-    comment: rootComment.comment,
-    canReply: true,
-    canEdit: true,
-    canDelete: true,
-    onReply,
-    onEdit,
-    onDelete: vi.fn(),
-  };
-  const { rerender } = render(<CommentFooter {...props} action={null} />);
+const props = {
+  comment: rootComment.comment,
+  formOpen: false,
+  canReply: true,
+  canEdit: true,
+  canDelete: true,
+  onReply: vi.fn(),
+  onEdit: vi.fn(),
+  onDelete: vi.fn(),
+};
+
+it("offers permitted actions and none of them while a form is open", () => {
+  const { rerender } = render(<CommentFooter {...props} />);
   fireEvent.click(screen.getByRole("button", { name: "Reply" }));
   fireEvent.click(screen.getByRole("button", { name: "Edit" }));
-  expect(onReply).toHaveBeenCalledOnce();
-  expect(onEdit).toHaveBeenCalledOnce();
-  rerender(<CommentFooter {...props} action="reply" />);
-  expect(screen.queryByRole("button", { name: "Reply" })).toBeNull();
-  expect(screen.getByRole("button", { name: "Edit" })).toBeEnabled();
-  rerender(<CommentFooter {...props} action="edit" canDelete={false} />);
-  expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+  expect(props.onReply).toHaveBeenCalledOnce();
+  expect(props.onEdit).toHaveBeenCalledOnce();
+  expect(props.onDelete).toHaveBeenCalledOnce();
+
+  rerender(<CommentFooter {...props} canDelete={false} />);
   expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
-  expect(screen.getByRole("button", { name: "Reply" })).toBeEnabled();
+  rerender(<CommentFooter {...props} formOpen />);
+  expect(screen.queryByRole("button")).toBeNull();
+  expect(screen.getByTitle(/^Posted at/)).toBeInTheDocument();
 });
 
-it("prevents another deletion while the first is pending", () => {
-  const onDelete = vi.fn();
+it("describes each action with the author's name", () => {
   render(
-    <CommentFooter
-      comment={rootComment.comment}
-      action={null}
-      canReply={false}
-      canEdit={false}
-      canDelete
-      onReply={vi.fn()}
-      onEdit={vi.fn()}
-      onDelete={onDelete}
-      isDeleting
-    />,
+    <>
+      <span id="author">Alice</span>
+      <CommentFooter {...props} authorNameId="author" />
+    </>,
   );
-  fireEvent.click(screen.getByRole("button", { name: "Deleting..." }));
-  expect(onDelete).not.toHaveBeenCalled();
+  for (const name of ["Reply", "Edit", "Delete"]) {
+    expect(screen.getByRole("button", { name })).toHaveAccessibleDescription("Alice");
+  }
 });

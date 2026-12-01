@@ -100,6 +100,8 @@ function ReplyForm({ parentId, onCancel, onSuccess }: Props) {
       errorMsg={errorMsg}
       onSubmit={handleSubmit}
       onCancel={onCancel}
+      // A signed-in viewer has no name field, so a name typed before sign-in is not at stake.
+      pristine={!input.trim() && (!!viewer || !displayName.trim())}
       autoFocus
       actions={
         <button
