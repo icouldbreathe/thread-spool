@@ -293,10 +293,17 @@ authority and edit/delete affordances.
 Provider configuration supplies package behavior independently of host config:
 
 ```ts
+export interface IdentityProviderDetails {
+  label: string;
+  iconUrl?: string;
+}
+
 export interface ThreadSpoolConfig {
   allowAnonymous?: boolean;
   /** Comment header details; each defaults to true. */
   showProviderBadge?: boolean;
+  /** Sign-in providers by id; see below. */
+  identityProviders?: Readonly<Record<string, IdentityProviderDetails>>;
   showHandle?: boolean;
   showAuthorBadge?: boolean;
   /** Stand-ins for a missing or failed picture; null, the default, uses neither. */
@@ -386,17 +393,42 @@ provider throws. The help is a
 [native popover](rendering.md#form-feedback-and-submission): a browser without
 popovers shows neither it nor the button.
 `showProviderBadge`, `showHandle` and `showAuthorBadge` control what comment
-headers show beside the display name: the sign-in provider indicator, the handle,
-and the discussion owner's "Author" mark. The indicator is GitHub's logo, or
-"(Authenticated)" for another provider, and stands before the handle, which reads
-`@handle`. They change presentation only. The handle carries the profile link, so
-hiding it removes the link too, and authors who share a display name may no longer
-be distinguishable.
+headers show beside the display name: the sign-in provider mark, the handle, and
+the discussion owner's "Author" mark. The provider mark is the provider's logo,
+or a check in a disc where there is none, and carries the provider's name. It
+stands before the handle in place of its `@`; without the mark the handle reads
+`@handle`, and without the handle the mark follows the display name. They change
+presentation only. The handle links to the author's `identity.profileUrl` where
+there is one; the library derives none. Hiding the handle removes the link too,
+and authors who share a display name may no longer be distinguishable.
+
+`identityProviders` describes sign-in providers, keyed by an author's
+`identity.provider`. The library knows none. Each entry gives the `label` that is
+the provider's name to readers, and may give a logo as an image URL, `iconUrl`.
+An unlisted provider, `github` included, is named by its id as it stands, and shows
+the check in a disc, as does an entry without a logo.
+
+```tsx
+const config = {
+  identityProviders: {
+    github: { label: "GitHub", iconUrl: "/icons/github.svg" },
+    email: { label: "Email" },
+  },
+};
+```
+
+Each label and URL given must be non-empty, or the provider throws. A logo is a
+mask: only its shape is drawn, in the grey of the other marks, so use a
+single-colour image on a transparent ground, which fills a square 10px across at a
+16px root font. An image from another origin must allow it with CORS headers. One
+that cannot load gives way to the check. A content security policy has to allow the
+image's source.
 
 | Field | Default |
 | --- | --- |
 | `allowAnonymous` | `false` (guest submission requires explicit opt-in) |
 | `showProviderBadge` | `true` |
+| `identityProviders` | `{}` (providers named by id, marked with a check in a disc) |
 | `showHandle` | `true` |
 | `showAuthorBadge` | `true` |
 | `defaultAuthenticatedAvatarUrl` | `null` (the library's initial) |

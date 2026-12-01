@@ -31,12 +31,30 @@ export interface FormHelp {
   formatting?: FormHelpFormatting;
 }
 
+/** How comment headers present a sign-in provider. */
+export interface IdentityProviderDetails {
+  /** The provider's name as readers see and hear it. */
+  label: string;
+  /**
+   * An image URL for the provider's logo. Only its shape is drawn, in grey, so supply
+   * one on a transparent ground; one from another origin needs CORS headers. Without
+   * a logo, or if it fails to load, a check in a disc stands in.
+   */
+  iconUrl?: string;
+}
+
 export interface ThreadSpoolConfig {
   /** Whether an unauthenticated visitor may submit with a display name. Defaults to false. */
   allowAnonymous?: boolean;
 
   /** Whether comment headers mark the author's sign-in provider. Defaults to true. */
   showProviderBadge?: boolean;
+  /**
+   * Sign-in providers keyed by id, as in an author's `identity.provider`. The library
+   * knows none: an unlisted provider is named by its id and marked with a check in a
+   * disc.
+   */
+  identityProviders?: Readonly<Record<string, IdentityProviderDetails>>;
   /**
    * Whether comment headers show the author's handle, which links to their profile
    * when there is one. Defaults to true.

@@ -183,6 +183,7 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
   const {
     allowAnonymous,
     showProviderBadge,
+    identityProviders,
     showHandle,
     showAuthorBadge,
     defaultAuthenticatedAvatarUrl,
@@ -205,6 +206,7 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
       discussionConfig({
         allowAnonymous,
         showProviderBadge,
+        identityProviders,
         showHandle,
         showAuthorBadge,
         defaultAuthenticatedAvatarUrl,
@@ -225,6 +227,7 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
     [
       allowAnonymous,
       showProviderBadge,
+      identityProviders,
       showHandle,
       showAuthorBadge,
       defaultAuthenticatedAvatarUrl,

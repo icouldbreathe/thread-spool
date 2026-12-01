@@ -82,6 +82,16 @@
       place-items: center;
     }
 
+    /* A name with its mark, where there is no handle to carry it. Set as text, so
+       the mark follows the last word of a name that wraps; at the name's size, so
+       it fills a line of it. */
+    .nameLine {
+      min-inline-size: 0;
+      font-size: var(--_thread-spool-type-name);
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
     /* The mark and the handle after it, on one baseline. */
     .account {
       display: flex;
@@ -90,15 +100,45 @@
       min-inline-size: 0;
     }
 
-    /* Kept within the line, so it does not make the byline taller. */
+    /* Sits on the text's line like a capital, a little taller so a round mark does
+       not look smaller than one. Its box is the capital's height, from the font's own
+       measure, so the mark reaches past it and never makes its line taller. */
     .providerMark {
-      display: inline-flex;
-      align-self: center;
+      --_thread-spool-provider-size: 0.625rem;
+      display: block;
+      flex: none;
+      inline-size: var(--_thread-spool-provider-size);
+      block-size: 1cap;
     }
 
-    /* With no handle to lead, the mark still stands apart from what follows. */
-    .byline > .providerMark {
-      margin-inline-end: var(--_thread-spool-space-xs);
+    .nameLine > .providerMark {
+      display: inline-block;
+      margin-inline-start: var(--_thread-spool-space-xs);
+    }
+
+    .providerGlyph {
+      display: block;
+      inline-size: var(--_thread-spool-provider-size);
+      block-size: var(--_thread-spool-provider-size);
+      margin-block-start: calc((1cap - var(--_thread-spool-provider-size)) / 2);
+      /* Placed at a fraction of a pixel, a drawing that fills its box would lose an
+         edge to the box's own clip. */
+      overflow: visible;
+      /* A solid shape outweighs letters of its grey, so it takes a lighter one. */
+      color: color-mix(in srgb, var(--thread-spool-secondary) 75%, var(--thread-spool-background));
+    }
+
+    /* A host's logo fills the box the check in a disc would. The pixel of room
+       around it keeps the block's snapped edges off the shape. */
+    .providerGlyph.providerLogo {
+      box-sizing: content-box;
+      padding: 1px;
+      margin: calc((1cap - var(--_thread-spool-provider-size)) / 2 - 1px) -1px -1px;
+      background-color: currentColor;
+      mask-position: center;
+      mask-repeat: no-repeat;
+      mask-size: contain;
+      mask-origin: content-box;
     }
 
     /* Avatar bottom to card bottom, whatever the content height. A border, like
@@ -121,18 +161,6 @@
       letter-spacing: var(--_thread-spool-tracking-name);
       line-height: 1.2;
       overflow-wrap: anywhere;
-    }
-
-    .providerIcon {
-      display: block;
-      inline-size: 0.75rem;
-      block-size: 0.75rem;
-    }
-
-    .authenticated {
-      align-items: center;
-      gap: var(--_thread-spool-space-xs);
-      color: var(--thread-spool-secondary);
     }
 
     /* Plain accent text, after a dot when a handle precedes it: the role is a quiet

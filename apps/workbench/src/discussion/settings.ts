@@ -36,6 +36,7 @@ export const defaultWorkbenchArgs: WorkbenchArgs = {
   allowAnonymous: true,
   width: "fluid",
   showProviderBadge: true,
+  identityProviders: {},
   showHandle: true,
   showAuthorBadge: true,
   defaultAuthenticatedAvatarUrl: null,
@@ -68,6 +69,7 @@ export function discussionConfig(args: WorkbenchConfigArgs): ThreadSpoolConfig {
   return {
     allowAnonymous: args.allowAnonymous,
     showProviderBadge: args.showProviderBadge,
+    identityProviders: args.identityProviders,
     showHandle: args.showHandle,
     showAuthorBadge: args.showAuthorBadge,
     defaultAuthenticatedAvatarUrl: args.defaultAuthenticatedAvatarUrl,

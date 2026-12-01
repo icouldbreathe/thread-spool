@@ -1,12 +1,13 @@
 import { memo } from "react";
 import type { Comment } from "@/core/models/comment";
 import type { DiscussionOwner } from "@/core/policy";
-import IconGithubBrand from "@/react/ui/primitives/icons/IconGithubBrand";
+import type { ThreadSpoolConfig } from "@/core/config";
+import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
+import IconVerified from "@/react/ui/primitives/icons/IconVerified";
 import { joinClasses } from "../../utils/classNames";
 import { PersonAvatar } from "../../primitives/PersonAvatar";
+import { ProviderLogo } from "./ProviderLogo";
 import styles from "./card.module.css";
-
-const IconGithubBrandMemo = memo(IconGithubBrand);
 
 /** The picture's intrinsic size; the slot owns the box. */
 const AVATAR_SIZE = 32;
@@ -19,6 +20,7 @@ export interface CommentHeaderProps {
   defaultAuthenticatedAvatarUrl?: string | null;
   defaultGuestAvatarUrl?: string | null;
   showProviderBadge?: boolean;
+  identityProviders?: ThreadSpoolConfig["identityProviders"];
   showHandle?: boolean;
   showAuthorBadge?: boolean;
 }
@@ -30,14 +32,12 @@ export const CommentHeader = memo(function CommentHeader({
   defaultAuthenticatedAvatarUrl,
   defaultGuestAvatarUrl,
   showProviderBadge = true,
+  identityProviders = THREAD_SPOOL_DEFAULTS.identityProviders,
   showHandle = true,
   showAuthorBadge = true,
 }: CommentHeaderProps) {
   const authAuthor = comment.author.type === "authenticated" ? comment.author : null;
-  const isGithub = authAuthor?.identity.provider === "github";
-  const profileUrl =
-    authAuthor?.identity.profileUrl ??
-    (isGithub && authAuthor ? `https://github.com/${authAuthor.identity.id}` : undefined);
+  const profileUrl = authAuthor?.identity.profileUrl;
 
   const isDiscussionAuthor =
     authAuthor != null &&
@@ -50,29 +50,35 @@ export const CommentHeader = memo(function CommentHeader({
   const handleAuthor = showHandle ? authAuthor : null;
   const markAuthor = showAuthorBadge && isDiscussionAuthor;
 
-  // Names how the account signed in. It leads the handle.
-  const providerMark =
-    showProviderBadge &&
-    authAuthor &&
-    (isGithub ? (
-      <span className={styles.providerMark} title={`GitHub: ${authAuthor.identity.id}`}>
-        <IconGithubBrandMemo className={styles.providerIcon} aria-label="GitHub logo" role="img" />
-      </span>
-    ) : (
-      <span
-        className={joinClasses(styles.providerMark, styles.authenticated)}
-        title={`Authenticated via ${authAuthor.identity.provider}`}
-        aria-label="Authenticated"
-      >
-        <AuthenticatedIcon />
-        <span>(Authenticated)</span>
-      </span>
-    ));
+  const provider = authAuthor?.identity.provider;
+  // Own entries only: a provider may be named like something every object has.
+  const listed =
+    provider && Object.hasOwn(identityProviders, provider)
+      ? identityProviders[provider]
+      : undefined;
+  const providerName = listed?.label ?? provider;
+  const logoUrl = listed?.iconUrl;
+  // Stands for a provider the host gives no logo, or one whose logo fails to load.
+  const verifiedGlyph = <IconVerified className={styles.providerGlyph} aria-hidden="true" />;
+
+  // Names the provider the account signed in with. It leads the handle, in the
+  // place of the "@", and follows the name where there is no handle.
+  const providerMark = showProviderBadge && provider && (
+    <span className={styles.providerMark} role="img" aria-label={providerName} title={providerName}>
+      {logoUrl ? <ProviderLogo url={logoUrl} fallback={verifiedGlyph} /> : verifiedGlyph}
+    </span>
+  );
 
   // Isolated and left to right, so right-to-left text around it cannot move the "@".
   const handleText = authAuthor && (
-    <span className={styles.handleText} dir="ltr">
+    <span className={providerMark ? undefined : styles.handleText} dir="ltr">
       {authAuthor.identity.id}
+    </span>
+  );
+  const handleTitle = authAuthor ? `${authAuthor.identity.id} on ${providerName}` : undefined;
+  const name = (
+    <span id={nameId} className={styles.author}>
+      {comment.author.displayName}
     </span>
   );
 
@@ -89,12 +95,17 @@ export const CommentHeader = memo(function CommentHeader({
         />
       </span>
       <div className={styles.identity}>
-        <span id={nameId} className={styles.author}>
-          {comment.author.displayName}
-        </span>
-        {(providerMark || handleAuthor || markAuthor) && (
+        {providerMark && !handleAuthor ? (
+          <span className={styles.nameLine}>
+            {name}
+            {providerMark}
+          </span>
+        ) : (
+          name
+        )}
+        {(handleAuthor || markAuthor) && (
           <span className={styles.byline}>
-            {handleAuthor ? (
+            {handleAuthor && (
               // One item, so a long handle wraps without leaving its mark behind.
               <span className={styles.account}>
                 {providerMark}
@@ -104,15 +115,16 @@ export const CommentHeader = memo(function CommentHeader({
                     href={profileUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    title={handleTitle}
                   >
                     {handleText}
                   </a>
                 ) : (
-                  <span className={styles.handle}>{handleText}</span>
+                  <span className={styles.handle} title={handleTitle}>
+                    {handleText}
+                  </span>
                 )}
               </span>
-            ) : (
-              providerMark
             )}
             {markAuthor && (
               <span className={styles.authorBadge} title="Discussion author">
@@ -125,15 +137,3 @@ export const CommentHeader = memo(function CommentHeader({
     </div>
   );
 });
-
-function AuthenticatedIcon() {
-  return (
-    <svg className={styles.providerIcon} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-      <path
-        fillRule="evenodd"
-        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-        clipRule="evenodd"
-      />
-    </svg>
-  );
-}
