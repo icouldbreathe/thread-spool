@@ -35,3 +35,15 @@ export const Pending: Story = {
 export const Error: Story = {
   args: { errorMsg: "We couldn’t confirm that the request completed." },
 };
+
+export const NarrowColumn: Story = {
+  args: {
+    errorMsg:
+      "Something went wrong while deleting the comment. Check the discussion before trying again.",
+  },
+  render: (args) => (
+    <div style={{ inlineSize: "16rem" }}>
+      <DeleteForm {...args} />
+    </div>
+  ),
+};

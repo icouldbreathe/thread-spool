@@ -56,6 +56,10 @@ export const UnknownTotal: DiscussionStory = {
   name: "Unknown total pages",
   args: { ...smallDataset, rootCount: 6, includeRootTotal: false },
 };
+export const NarrowColumn: DiscussionStory = {
+  name: "Narrow column",
+  args: { ...smallDataset, rootCount: 24, replyCount: 2, width: "320" },
+};
 export const MinimalHeaders: DiscussionStory = {
   name: "Minimal headers",
   args: {
