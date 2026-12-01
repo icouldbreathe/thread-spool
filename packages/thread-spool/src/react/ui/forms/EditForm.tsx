@@ -24,7 +24,7 @@ function EditForm({ comment, onClose }: Props) {
   }, [onClose]);
 
   const { classNames } = usePresentation();
-  const { maxCommentLength, inputMimeType } = useThreadSpoolConfig();
+  const { maxCommentLength, inputMimeType, formHelp } = useThreadSpoolConfig();
   const { input, setInput, errorMsg, setErrorMsg, validateContent } = useCommentInput({
     initialDisplayName: comment.author.displayName,
     initialInput: comment.body.source.value,
@@ -69,6 +69,7 @@ function EditForm({ comment, onClose }: Props) {
       className={classNames.form}
       bodyLabel="Edit your comment"
       bodyLabelVisible
+      formHelp={formHelp}
       body={input}
       onBodyChange={(value) => {
         setInput(value);

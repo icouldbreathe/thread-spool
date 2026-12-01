@@ -446,3 +446,34 @@ it("successful inline reply preserves unfinished main input", async () => {
   expect(main.getByRole("textbox", { name: "Comment text" })).toHaveValue("Main work in progress");
   expect(main.getByRole("textbox", { name: "Name" })).toHaveValue("Main guest");
 });
+
+it("passes form help to the composer, reply and edit forms", async () => {
+  render(
+    <ThreadSpool
+      adapter={createFakeAdapter({
+        getViewerCommentPolicy: vi.fn().mockResolvedValue({
+          identity: null,
+          canModerate: true,
+          editWindowSeconds: 900,
+        }),
+      })}
+      session={{ sessionKey: null, viewer: null }}
+      discussionId="form-help"
+      config={{
+        allowAnonymous: true,
+        formHelp: { information: { title: "Discussion rules", body: "Be kind." } },
+      }}
+    />,
+  );
+  const helpIn = async (name: string) =>
+    within(await screen.findByRole("form", { name })).getByRole("button", {
+      name: "Discussion rules",
+    });
+  expect(await helpIn("Comment form")).toBeInTheDocument();
+  fireEvent.click(await screen.findByRole("button", { name: "Reply" }));
+  expect(await helpIn("Reply form")).toBeInTheDocument();
+  // A card offers its other actions once its open form has closed.
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
+  expect(await helpIn("Edit form")).toBeInTheDocument();
+});

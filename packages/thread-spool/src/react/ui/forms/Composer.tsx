@@ -8,7 +8,7 @@ import styles from "./forms.module.css";
 
 export function Composer() {
   const { viewer, onSignIn } = useThreadSpoolSession();
-  const { allowAnonymous } = useThreadSpoolConfig();
+  const { allowAnonymous, formHelp } = useThreadSpoolConfig();
   const form = useCommentForm();
   const { classNames } = usePresentation();
   const showSession = Boolean(viewer || onSignIn);
@@ -28,7 +28,7 @@ export function Composer() {
             <SessionControls />
           </div>
         )}
-        <ComposerForm {...form} className={classNames.form} />
+        <ComposerForm {...form} formHelp={formHelp} className={classNames.form} />
       </div>
     </div>
   );

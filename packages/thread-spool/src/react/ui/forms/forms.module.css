@@ -194,10 +194,11 @@
 
        A form with nothing to dismiss (the composer) rests as one quiet line.
        It opens on focus, a draft, or an outcome that has to stay readable after
-       the draft is gone. A dismissible form (reply, edit) was opened on purpose
-       and stays open, so its Cancel is always in reach. The guest name and the
-       bar shrink away instead of popping, so the form settles the way losing
-       focus settles it. */
+       the draft is gone, and stays open under its help, as
+       :focus-within does not see focus inside a popover. A dismissible form
+       (reply, edit) was opened on purpose and stays open, so its Cancel is always
+       in reach. The guest name and the bar shrink away instead of popping, so the
+       form settles the way losing focus settles it. */
 
     .form:not([data-dismissible]) textarea.field {
       block-size: 2.875rem;
@@ -241,7 +242,8 @@
     .form:not([data-dismissible]):is(
         :focus-within,
         :has(textarea:not(:placeholder-shown)),
-        :has(.bar [data-status])
+        :has(.bar [data-status]),
+        :has(.help:popover-open)
       )
       textarea.field {
       block-size: 5.25rem;
@@ -251,7 +253,8 @@
     .form:not([data-dismissible]):is(
         :focus-within,
         :has(textarea:not(:placeholder-shown)),
-        :has(.bar [data-status])
+        :has(.bar [data-status]),
+        :has(.help:popover-open)
       )
       :is(.nameRow, .barRow) {
       grid-template-rows: minmax(0, 1fr);
@@ -267,7 +270,8 @@
         [data-dismissible],
         :focus-within,
         :has(textarea:not(:placeholder-shown)),
-        :has(.bar [data-status])
+        :has(.bar [data-status]),
+        :has(.help:popover-open)
       )
       textarea.field[style*="height"] {
       max-block-size: 2.875rem;
@@ -299,7 +303,8 @@
       .form:not([data-dismissible]):is(
           :focus-within,
           :has(textarea:not(:placeholder-shown)),
-          :has(.bar [data-status])
+          :has(.bar [data-status]),
+          :has(.help:popover-open)
         )
         textarea.field {
         block-size: auto;
@@ -364,6 +369,128 @@
 
     .count[data-limit="true"] {
       color: var(--_thread-spool-error-text);
+    }
+
+    /* ---- Form help ------------------------------------------------------ */
+
+    /* At the bar's inline start, ahead of the message, which it follows in the
+       document. */
+    .helpButton {
+      order: -1;
+      flex: none;
+      display: grid;
+      place-items: center;
+      inline-size: 1.875rem;
+      block-size: 1.875rem;
+      /* The button has no surface to line up, so its icon does: the room around
+         it and the 1.5px inside its 18px drawing are taken back on both sides.
+         The circle starts where the field's text does, and what follows it stands
+         the bar's gap away. */
+      margin-inline: calc((18px - 1.875rem) / 2 - 1.5px);
+      border-radius: var(--_thread-spool-radius-sm);
+      /* Quieter than grey text, so it does not pull the eye from the writing, yet
+         over 3:1 against the form in the default palette, and stronger as that
+         grey is. */
+      color: color-mix(in srgb, var(--thread-spool-secondary) 68%, var(--thread-spool-background));
+      /* Where hover opens the help, a passing pointer does not. */
+      interest-delay: 0.2s;
+    }
+
+    /* Only the colour changes, and it holds while open. */
+    .helpButton:hover {
+      color: var(--thread-spool-foreground);
+    }
+
+    /* Its own rule: a browser without popovers would drop the hover along with it. */
+    .helpButton:has(+ .help:popover-open) {
+      color: var(--thread-spool-foreground);
+    }
+
+    /* A native popover: no display is set here, which would show it while closed.
+       Left to itself it is centred over the page. */
+    .help {
+      box-sizing: border-box;
+      inline-size: max-content;
+      max-inline-size: min(20rem, calc(100vw - 2rem));
+      /* Longer help scrolls, so it still fits beside its button. */
+      max-block-size: min(24rem, calc(100vh - 2rem));
+      overflow: auto;
+      padding: 0.75rem;
+      /* The forms' own surface, lifted off a dark page. */
+      background: var(--_thread-spool-form-surface);
+      color: var(--thread-spool-foreground);
+      border: 1px solid var(--_thread-spool-inner-border);
+      border-radius: var(--_thread-spool-radius);
+      box-shadow: 0 4px 16px rgb(0 0 0 / 16%);
+      font-size: var(--_thread-spool-type-meta);
+      overflow-wrap: anywhere;
+    }
+
+    .help:focus-visible {
+      outline: 2px solid var(--_thread-spool-focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* Placed by its button, on whichever side has room. */
+    @supports (position-area: block-end) {
+      .help {
+        inset: auto;
+        margin: 0.375rem 0;
+        position-area: block-end span-inline-end;
+        position-try-fallbacks:
+          flip-block,
+          flip-inline,
+          flip-block flip-inline;
+      }
+    }
+
+    .helpSection + .helpSection {
+      margin-block-start: var(--_thread-spool-space-md);
+    }
+
+    .helpTitle {
+      margin-block-end: var(--_thread-spool-space-sm);
+      font-weight: 600;
+    }
+
+    /* The host writes its line breaks as they should show. */
+    .helpText {
+      white-space: pre-line;
+    }
+
+    .helpText + .helpText {
+      margin-block-start: var(--_thread-spool-space-sm);
+    }
+
+    .helpList {
+      display: grid;
+      grid-template-columns: auto auto;
+      gap: var(--_thread-spool-space-xs) var(--_thread-spool-space-md);
+      margin: 0;
+    }
+
+    .helpList > div {
+      display: contents;
+    }
+
+    .helpList dt {
+      color: var(--thread-spool-secondary);
+    }
+
+    .helpList dd {
+      margin: 0;
+    }
+
+    .helpList code {
+      font-family: var(--_thread-spool-font-mono);
+    }
+
+    /* Without popovers the button would do nothing and the list would always show. */
+    @supports not selector(:popover-open) {
+      .helpButton,
+      .help {
+        display: none;
+      }
     }
 
     /* ---- Buttons -------------------------------------------------------- */

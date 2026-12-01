@@ -1,6 +1,8 @@
 import styles from "./forms.module.css";
+import type { ThreadSpoolConfig } from "@/core/config";
 import { validateDisplayName } from "@/core/validation";
 import { BodyField } from "./BodyField";
+import { FormHelpButton } from "./FormHelpButton";
 import { GuestNameField } from "./GuestNameField";
 import {
   useEffect,
@@ -16,6 +18,11 @@ import { joinClasses } from "../utils/classNames";
 /** A count appears only once the text nears its limit. */
 function nearsLimit(length: number, maxLength: number) {
   return length > maxLength * 0.7;
+}
+
+/** False where the browser has no popovers, and so none can be showing. */
+function isShowing(popover: HTMLElement | null): popover is HTMLElement {
+  return popover !== null && "showPopover" in popover && popover.matches(":popover-open");
 }
 
 export interface GuestNameOptions {
@@ -39,6 +46,8 @@ export interface CommentFormLayoutProps {
   /** Present when the reader has to name themselves. */
   guestName?: GuestNameOptions;
   header?: ReactNode;
+  /** Help for the writer, opened from a button at the bar's inline start. */
+  formHelp?: ThreadSpoolConfig["formHelp"];
   /** The commit button. */
   actions: ReactNode;
   loading: boolean;
@@ -58,12 +67,13 @@ export interface CommentFormLayoutProps {
 
 /**
  * The one arrangement every comment form shares: an optional header and guest
- * name, the writing line, and a bar with the outcome at its inline start and the
- * count (once the text nears its limit), Cancel and commit button at its inline
- * end. It owns no draft or write; the form using it decides what is submitted
- * and when the commit is available; Ctrl+Enter or Cmd+Enter in the writing line
- * presses that button. Text past maxCommentLength is kept and marked rather
- * than cut, so each form must keep its commit unavailable then.
+ * name, the writing line, and a bar with any help button and the outcome at
+ * its inline start and the count (once the text nears its limit), Cancel and
+ * commit button at its inline end. It owns no draft or write; the form using it
+ * decides what is submitted and when the commit is available; Ctrl+Enter or
+ * Cmd+Enter in the writing line presses that button. Text past maxCommentLength
+ * is kept and marked rather than cut, so each form must keep its commit
+ * unavailable then.
  */
 export function CommentFormLayout({
   label,
@@ -75,6 +85,7 @@ export function CommentFormLayout({
   maxCommentLength,
   guestName,
   header,
+  formHelp,
   actions,
   loading,
   errorMsg,
@@ -96,6 +107,7 @@ export function CommentFormLayout({
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const submitRef = useRef<HTMLDivElement | null>(null);
   const focusOnMount = useRef(autoFocus);
+  const helpRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const textarea = textareaRef.current;
@@ -110,6 +122,15 @@ export function CommentFormLayout({
       onSubmit={onSubmit}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
+          // Open help takes the whole key, and only it closes. The form hides it: left
+          // to the browser, help opened by hover or focus takes a dialog around it along.
+          const help = helpRef.current;
+          if (isShowing(help)) {
+            event.preventDefault();
+            event.stopPropagation();
+            help.hidePopover();
+            return;
+          }
           // Escape never discards writing, and a submit in flight keeps the form open.
           if (loading || !pristine || !onCancel) return;
           // The form takes the whole key, so a dialog around it does not close as well.
@@ -126,6 +147,13 @@ export function CommentFormLayout({
         if (!commit || commit.disabled) return;
         event.preventDefault();
         event.currentTarget.requestSubmit(commit);
+      }}
+      onBlur={(event) => {
+        // Help belongs to its form. A press elsewhere closes it natively; this
+        // covers focus moving on by keyboard.
+        const next = event.relatedTarget;
+        const help = helpRef.current;
+        if (next && !event.currentTarget.contains(next) && isShowing(help)) help.hidePopover();
       }}
       aria-label={label}
       aria-busy={loading || undefined}
@@ -161,6 +189,7 @@ export function CommentFormLayout({
       <div className={styles.barRow}>
         <div className={styles.bar}>
           <StatusMessage id={statusId} errorMsg={errorMsg} />
+          {formHelp && <FormHelpButton help={formHelp} popoverRef={helpRef} />}
           <div className={styles.submit} ref={submitRef}>
             {showCount && (
               <span id={countId} className={styles.count} data-limit={overLimit}>
