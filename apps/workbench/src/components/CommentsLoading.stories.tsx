@@ -10,12 +10,14 @@ const meta = {
     count: 1,
     immediate: true,
     type: "skeleton",
+    showSort: false,
   },
   argTypes: {
     loading: { control: "boolean" },
     count: { control: { type: "number", min: 1, step: 1 } },
     immediate: { control: "boolean" },
     type: { control: "radio", options: ["skeleton", "text"] },
+    showSort: { control: "boolean" },
   },
   parameters: { layout: "padded" },
   decorators: [withThreadSpoolRoot],
@@ -26,8 +28,9 @@ type Story = StoryObj<typeof meta>;
 
 export const Skeleton: Story = {};
 
+/** The feed's first load with more than one sort order. */
 export const SkeletonList: Story = {
-  args: { count: 3 },
+  args: { count: 3, showSort: true },
 };
 
 export const Text: Story = {

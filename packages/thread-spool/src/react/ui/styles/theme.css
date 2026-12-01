@@ -159,13 +159,11 @@
   --_thread-spool-pending-delay: 200ms;
   --_thread-spool-radius-sm: 4px;
   --_thread-spool-radius: 8px;
+  --_thread-spool-radius-pill: 999px;
 
   /* Static geometry, shared by the layout and the drawn lines. */
   --_thread-spool-avatar-size: 32px;
   --_thread-spool-avatar-gap: 8px;
-  --_thread-spool-content-indent: calc(
-    var(--_thread-spool-avatar-size) + var(--_thread-spool-avatar-gap)
-  );
   --_thread-spool-thread-gap: 16px;
   --_thread-spool-reply-space: 16px;
   --_thread-spool-collapsed-height: 24px;

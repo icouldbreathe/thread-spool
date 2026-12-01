@@ -243,7 +243,7 @@ function Busy({ busy, children }: { busy: boolean; children: React.ReactNode }) 
     <>
       <span className={busy ? styles.busyLabel : undefined}>{children}</span>
       {busy && (
-        <span className={styles.busyMark} aria-hidden="true">
+        <span className={styles.busyMark}>
           <LoadingIndicator />
         </span>
       )}

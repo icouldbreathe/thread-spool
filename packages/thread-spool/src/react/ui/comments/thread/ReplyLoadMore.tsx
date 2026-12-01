@@ -1,6 +1,7 @@
 import type { RefObject } from "react";
 import ErrorMessage from "../../feedback/ErrorMessage";
 import LoadingIndicator from "../../primitives/LoadingIndicator";
+import controls from "../../primitives/primitives.module.css";
 import type { LineDraw } from "./LineRow";
 import { ReplyControlRow } from "./ReplyControlRow";
 import styles from "./thread.module.css";
@@ -44,7 +45,14 @@ export function ReplyLoadMore({
   return (
     <ReplyControlRow control="more" draw={draw} lineAction={lineAction}>
       <button type="button" className={styles.loadMore} disabled={loading} onClick={onLoadMore}>
-        {loading ? <LoadingIndicator /> : "Load more replies"}
+        {loading ? (
+          <>
+            <LoadingIndicator />
+            <span className={controls.visuallyHidden}>Loading</span>
+          </>
+        ) : (
+          "Load more replies"
+        )}
       </button>
     </ReplyControlRow>
   );

@@ -110,11 +110,7 @@ function ReplyForm({ parentId, onCancel, onSuccess }: Props) {
           disabled={loading || !input.trim() || input.length > maxCommentLength}
           data-busy={loading || undefined}
         >
-          {loading && (
-            <span aria-hidden="true">
-              <LoadingIndicator />
-            </span>
-          )}
+          {loading && <LoadingIndicator />}
           {loading ? "Replying" : "Reply"}
         </button>
       }

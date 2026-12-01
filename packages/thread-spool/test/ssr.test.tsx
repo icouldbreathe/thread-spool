@@ -141,7 +141,7 @@ describe("SSR (node environment)", () => {
           </QueryClientProvider>,
         );
         expect(html).toContain("Comments");
-        expect(html).toContain("Loading comments..");
+        expect(html).toContain("Loading comments");
         expect(html).not.toContain("Root Author");
         for (const method of Object.values(adapter)) expect(method).not.toHaveBeenCalled();
         hostClient.clear();

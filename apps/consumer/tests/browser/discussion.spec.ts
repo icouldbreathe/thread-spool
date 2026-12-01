@@ -260,7 +260,7 @@ test("loading, empty, viewer controls and reduced motion use the production styl
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(consumerUrl({ delayMs: 1000 }));
   const day = page.locator('[data-fixture="default"]');
-  await expect(day.getByText("Loading comments..", { exact: true })).toBeVisible();
+  await expect(day.getByText("Loading comments", { exact: true })).toBeVisible();
   const animations = await day
     .locator(".thread-spool-root")
     .evaluate((root) =>

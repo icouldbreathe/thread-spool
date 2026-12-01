@@ -1,16 +1,26 @@
 import styles from "./comments.module.css";
 import controls from "../primitives/primitives.module.css";
 import { joinClasses } from "../utils/classNames";
+import LoadingIndicator from "../primitives/LoadingIndicator";
 import { useEffect, useState, memo } from "react";
+import { CardSkeleton } from "./card/CardSkeleton";
 
 interface Props {
   loading: boolean;
   count?: number;
   immediate?: boolean;
   type?: "skeleton" | "text";
+  /** Draw the sort button's block above the rows, where the feed will show one. */
+  showSort?: boolean;
 }
 
-function CommentsLoading({ loading, count = 1, immediate = false, type = "skeleton" }: Props) {
+function CommentsLoading({
+  loading,
+  count = 1,
+  immediate = false,
+  type = "skeleton",
+  showSort = false,
+}: Props) {
   const [show, setShow] = useState(immediate);
 
   useEffect(() => {
@@ -38,25 +48,20 @@ function CommentsLoading({ loading, count = 1, immediate = false, type = "skelet
         role="status"
         data-loading={loading}
       >
-        <p>Loading comments..</p>
+        <LoadingIndicator />
+        <p>Loading comments</p>
       </div>
     );
   }
 
   return (
     <div className={styles.loadingEntry} role="status" data-loading={loading}>
-      <span className={controls.visuallyHidden}>Loading comments..</span>
+      <span className={controls.visuallyHidden}>Loading comments</span>
+      {showSort && <div className={styles.sort} aria-hidden="true" />}
       <ul aria-hidden="true">
         {Array.from({ length: count }, (_, i) => (
           <li key={i} className={styles.skeleton}>
-            <div className={styles.header}>
-              <div className={joinClasses(styles.shape, styles.avatar)} />
-              <div className={joinClasses(styles.shape, styles.name)} />
-            </div>
-            <div className={styles.content}>
-              <div className={joinClasses(styles.shape, styles.body)} />
-              <div className={joinClasses(styles.shape, styles.meta)} />
-            </div>
+            <CardSkeleton index={i} />
           </li>
         ))}
       </ul>

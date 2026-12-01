@@ -43,8 +43,10 @@ test("navigating between stories starts a fresh local discussion", async ({ page
 });
 
 test("internal component stories render library source", async ({ page }) => {
-  await page.goto("/iframe.html?id=components-primitives-loadingindicator--dots&viewMode=story");
-  await expect(page.getByLabel("Loading", { exact: true })).toBeVisible();
+  await page.goto(
+    "/iframe.html?id=components-primitives-loadingindicator--thread-arc&viewMode=story",
+  );
+  await expect(page.locator('[class*="loadingIndicator"]')).toBeVisible();
 });
 
 test("controlled form preserves input through controls and starts fresh after navigation", async ({

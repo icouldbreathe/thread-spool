@@ -37,11 +37,11 @@ Use short local role names; audit collisions before combining modules (for
 example, distinguish collapsed replies from collapsed branches). Keep states
 beside their base styles and reduced-motion overrides with their motion owner.
 CSS Modules do not remove same-element precedence requirements: avatar base
-rules precede the deleted comment's placeholder, skeleton shape rules precede
-circular-avatar overrides, and line-row base styles precede last-endpoint
-overrides. A rule that must win across modules, as the default avatar's tint does
-over a card's avatar colours, raises its specificity rather than relying on load
-order. Use explicit file imports without area barrels or forwarding modules. The
+rules precede the skeleton's stand-in avatar, and line-row base styles precede
+last-endpoint overrides. A rule that must win across modules, as the default
+avatar's tint does over a card's avatar colours, raises its specificity rather
+than relying on load order. Use explicit file imports without area barrels or
+forwarding modules. The
 [architecture overview](../ARCHITECTURE.md#presentation-dependencies)
 maps the area dependencies.
 
