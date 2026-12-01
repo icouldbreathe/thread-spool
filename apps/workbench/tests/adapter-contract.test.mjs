@@ -107,43 +107,11 @@ test("supports unknown totals, empty completion, detached snapshots, tombstones 
   assert.deepEqual(empty, { items: [], page: 1, totalRootCount: 0, hasNextPage: false });
 });
 
-test("forwards cancellable fixture reads and models short or empty progressing slices", async (t) => {
+test("forwards cancellable fixture reads", async (t) => {
   const runtime = fixture(t);
-  const { adapter } = runtime;
-  runtime.limitNextReply(0);
-  assert.equal((await adapter.getRootComments(params)).items[0].replies.items.length, 3);
-  const empty = await adapter.getReplies({
-    discussionId: "fixture",
-    parentId: "fixture-root-1",
-    limit: 15,
-  });
-  assert.deepEqual(empty.items, []);
-  assert.notEqual(empty.continuation, null);
-  assert.equal(
-    (
-      await adapter.getReplies({
-        discussionId: "fixture",
-        parentId: "fixture-root-1",
-        limit: 15,
-        continuation: empty.continuation,
-      })
-    ).items.length,
-    15,
-  );
-  runtime.limitNextReply(2);
-  assert.equal(
-    (
-      await adapter.getReplies({
-        discussionId: "fixture",
-        parentId: "fixture-root-1",
-        limit: 15,
-      })
-    ).items.length,
-    2,
-  );
   runtime.configure({ delayMs: 100 });
   const controller = new AbortController();
-  const read = adapter.getRootComments({ ...params, signal: controller.signal });
+  const read = runtime.adapter.getRootComments({ ...params, signal: controller.signal });
   controller.abort();
   await assert.rejects(read, { name: "AbortError" });
 });

@@ -93,8 +93,8 @@ function WorkbenchInstance({
 function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
   // Creation is inert until the first adapter call, so StrictMode's discarded
   // initializer cannot leave a live controller, timer or subscription behind.
-  const [runtime] = useState(() => {
-    const runtime = createFixtureRuntime({
+  const [runtime] = useState(() =>
+    createFixtureRuntime({
       seed: {
         rootCount: props.rootCount,
         replyCount: props.replyCount,
@@ -106,39 +106,14 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
       delayMs: props.delayMs,
       holdRequests: props.holdRequests,
       includeRootTotal: props.includeRootTotal,
+      initialFailure: props.initialFailure,
       onEvent: props.onEvent,
-    });
-    const policyFailure = props.initialFailure;
-    if (policyFailure?.target === "getViewerCommentPolicy") {
-      const readPolicy = runtime.adapter.getViewerCommentPolicy;
-      let completed = false;
-      runtime.adapter.getViewerCommentPolicy = async (signal) => {
-        // Cards mount after root loading, so their StrictMode replay happens
-        // after the harness's layout effects. Keep setup armed until a read settles.
-        if (!completed) runtime.armFailure(policyFailure);
-        try {
-          return await readPolicy(signal);
-        } finally {
-          if (!signal?.aborted) completed = true;
-        }
-      };
-    }
-    return runtime;
-  });
+    }),
+  );
 
   const [session, setSession] = useState({ viewer: props.viewer, version: 0 });
   if (session.viewer !== props.viewer)
     setSession({ viewer: props.viewer, version: session.version + 1 });
-
-  const failureTarget = props.initialFailure?.target;
-  const failureKind = props.initialFailure?.kind;
-  const failureMessage = props.initialFailure?.userMessage;
-  useLayoutEffect(() => {
-    // Strict Mode cancels initial reads during effect replay. Rearm before
-    // subscriptions restart so the story still exercises a completed failure.
-    if (failureTarget && failureKind)
-      runtime.armFailure({ target: failureTarget, kind: failureKind, userMessage: failureMessage });
-  }, [runtime, failureTarget, failureKind, failureMessage]);
 
   useLayoutEffect(() => {
     runtime.configure({ viewer: props.viewer, delayMs: props.delayMs });

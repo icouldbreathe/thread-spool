@@ -26,15 +26,18 @@ export interface FixtureEvent {
   readonly type: "start" | "success" | "error" | "cancelled";
   readonly request: FixtureRequest;
 }
-export interface FixtureSnapshot {
-  readonly armedFailure: FixtureFailure | null;
-  readonly requests: readonly FixtureRequest[];
-}
 export interface FixtureOptions {
   seed?: Partial<FixtureSeed>;
   viewer?: FixtureViewer;
   delayMs?: number;
+  /** Delay for create, update and delete; reads and policy use `delayMs`. Defaults to `delayMs`. */
+  writeDelayMs?: number;
   holdRequests?: boolean;
+  /**
+   * Fails the first matching request that is not aborted. A request that consumed
+   * it and is aborted, as when React StrictMode replays effects, hands it back.
+   */
+  initialFailure?: FixtureFailure;
   includeRootTotal?: boolean;
   now?: () => number;
   onEvent?: (event: FixtureEvent) => void;
@@ -44,25 +47,30 @@ export interface FixtureRuntime {
   configure(settings: {
     viewer?: FixtureViewer;
     delayMs?: number;
+    writeDelayMs?: number;
     includeRootTotal?: boolean;
   }): void;
-  armFailure(failure: FixtureFailure | null): void;
-  limitNextReply(size: number): void;
-  clearJournal(): void;
-  getSnapshot(): FixtureSnapshot;
-  subscribe(listener: () => void): () => void;
   dispose(): void;
 }
 
+export const defaultFixtureSeed: FixtureSeed = {
+  rootCount: 24,
+  replyCount: 45,
+  nestedDepth: 5,
+  mixedAuthors: true,
+  deletedParent: true,
+};
+export const defaultDelayMs = 40;
+/** One root without replies, for stories that need a single comment. */
+export const smallFixtureDataset = {
+  rootCount: 1,
+  replyCount: 0,
+  nestedDepth: 0,
+  deletedParent: false,
+} satisfies Partial<FixtureSeed>;
+
 export function createFixtureRuntime(options: FixtureOptions = {}): FixtureRuntime {
-  const seed: FixtureSeed = {
-    rootCount: 24,
-    replyCount: 45,
-    nestedDepth: 5,
-    mixedAuthors: true,
-    deletedParent: true,
-    ...options.seed,
-  };
+  const seed: FixtureSeed = { ...defaultFixtureSeed, ...options.seed };
   for (const value of [seed.rootCount, seed.replyCount, seed.nestedDepth])
     if (!Number.isSafeInteger(value) || value < 0)
       throw new Error("Fixture counts must be nonnegative integers");
@@ -70,11 +78,13 @@ export function createFixtureRuntime(options: FixtureOptions = {}): FixtureRunti
     viewer: options.viewer ?? "alice",
     includeRootTotal: options.includeRootTotal ?? true,
   };
-  const requests = createFixtureRequests(
-    options.delayMs ?? 40,
-    options.onEvent,
-    options.holdRequests,
-  );
+  const requests = createFixtureRequests({
+    delayMs: options.delayMs ?? defaultDelayMs,
+    writeDelayMs: options.writeDelayMs,
+    holdRequests: options.holdRequests,
+    initialFailure: options.initialFailure,
+    onEvent: options.onEvent,
+  });
   const store = createFixtureStore(seed, options.now ?? Date.now);
   const adapter: ThreadSpoolAdapter = {
     getViewerCommentPolicy(signal) {
@@ -92,9 +102,7 @@ export function createFixtureRuntime(options: FixtureOptions = {}): FixtureRunti
       );
     },
     getReplies(input) {
-      return requests.run("getReplies", { ...input }, input.signal, (size) =>
-        store.getReplies(input, size),
-      );
+      return requests.run("getReplies", { ...input }, input.signal, () => store.getReplies(input));
     },
     create(input) {
       return requests.run("create", { ...input }, input.signal, () => store.create(input));
@@ -111,12 +119,8 @@ export function createFixtureRuntime(options: FixtureOptions = {}): FixtureRunti
     configure(next) {
       settings = { ...settings, ...next };
       if (next.delayMs !== undefined) requests.setDelay(next.delayMs);
+      if (next.writeDelayMs !== undefined) requests.setWriteDelay(next.writeDelayMs);
     },
-    armFailure: requests.armFailure,
-    limitNextReply: requests.limitNextReply,
-    clearJournal: requests.clearJournal,
-    getSnapshot: requests.getSnapshot,
-    subscribe: requests.subscribe,
     dispose: requests.dispose,
   };
 }

@@ -1,6 +1,6 @@
 import { getErrorMessage } from "../../../../packages/thread-spool/src/react/ui/feedback/errorMessages";
 import { useFixtureLifetime } from "../fixture/useFixtureLifetime";
-import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 import {
   ThreadSpoolProvider,
   type CommentView,
@@ -9,8 +9,7 @@ import {
 import { DiscussionProvider } from "../../../../packages/thread-spool/src/react/client/context/DiscussionContext";
 import { DiscussionInteractionProvider } from "../../../../packages/thread-spool/src/react/ui/discussion/DiscussionInteractionContext";
 import { useRootComments } from "../../../../packages/thread-spool/src/react/client/hooks/useRootComments";
-import { useViewerCommentPolicy } from "../../../../packages/thread-spool/src/react/client/hooks/useViewerCommentPolicy";
-import { createFixtureRuntime, type FixtureFailure, type FixtureRuntime } from "../fixture/runtime";
+import { createFixtureRuntime, smallFixtureDataset, type FixtureFailure } from "../fixture/runtime";
 
 interface Props {
   children: (comment: CommentView) => ReactNode;
@@ -28,18 +27,19 @@ export function ComponentFixture({
   allowAnonymous = true,
   formHelp,
   failure,
-  writeDelayMs = 40,
+  writeDelayMs,
 }: Props) {
   const [runtime] = useState(() =>
     createFixtureRuntime({
       viewer,
-      seed: { rootCount: 1, replyCount: 0, nestedDepth: 0, deletedParent: false },
+      writeDelayMs,
+      initialFailure: failure,
+      seed: smallFixtureDataset,
     }),
   );
   useLayoutEffect(() => {
-    runtime.configure({ viewer });
-    runtime.armFailure(failure ?? null);
-  }, [runtime, viewer, failure]);
+    runtime.configure({ viewer, writeDelayMs });
+  }, [runtime, viewer, writeDelayMs]);
   useFixtureLifetime(runtime);
   return (
     <ThreadSpoolProvider
@@ -61,33 +61,16 @@ export function ComponentFixture({
             highlightedCommentId: null,
           }}
         >
-          <FixtureComment runtime={runtime} writeDelayMs={writeDelayMs}>
-            {children}
-          </FixtureComment>
+          <FixtureComment>{children}</FixtureComment>
         </DiscussionInteractionProvider>
       </DiscussionProvider>
     </ThreadSpoolProvider>
   );
 }
 
-function FixtureComment({
-  children,
-  runtime,
-  writeDelayMs,
-}: {
-  children: Props["children"];
-  runtime: FixtureRuntime;
-  writeDelayMs: number;
-}) {
+function FixtureComment({ children }: { children: Props["children"] }) {
   const { data, error, isError } = useRootComments("newest", 1);
   const node = data?.items[0];
-  // A card asks for the viewer policy only once it is drawn. Slow the runtime after
-  // that read too, or a slow-write story also holds back the Edit and Delete buttons.
-  const { data: policy } = useViewerCommentPolicy();
-  const ready = node?.kind === "comment" && policy !== undefined;
-  useEffect(() => {
-    if (ready) runtime.configure({ delayMs: writeDelayMs });
-  }, [runtime, ready, writeDelayMs]);
   if (isError) return <p role="alert">{getErrorMessage(error, "Failed to load fixture.")}</p>;
   if (!data) return <p role="status">Loading fixture…</p>;
   if (node?.kind === "tombstone") return <p>Deleted comment in fixture.</p>;

@@ -3,6 +3,7 @@ import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DiscussionHarness } from "../DiscussionHarness";
 import { defaultWorkbenchArgs, type WorkbenchArgs } from "../settings";
+import { smallFixtureDataset } from "../../fixture/runtime.ts";
 import type { FixtureEvent, FixtureFailure } from "../../fixture/runtime.ts";
 
 export type DiscussionArgs = WorkbenchArgs & {
@@ -15,7 +16,7 @@ export const observeDefault = (event: FixtureEvent) =>
   requestEvent({ instanceId: "default", ...event });
 export const observeSecond = (event: FixtureEvent) =>
   requestEvent({ instanceId: "second", ...event });
-export const smallDataset = { rootCount: 1, replyCount: 0, nestedDepth: 0, deletedParent: false };
+export const smallDataset = smallFixtureDataset;
 
 function numberControl(
   name: string,

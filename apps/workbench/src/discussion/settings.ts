@@ -1,5 +1,6 @@
 import type { ThreadSpoolConfig } from "@icouldbreathe/thread-spool";
 import { formHelpSamples } from "../fixture/formHelp.ts";
+import { defaultDelayMs, defaultFixtureSeed } from "../fixture/runtime.ts";
 import type { FixtureSeed, FixtureViewer } from "../fixture/runtime.ts";
 
 export type WorkbenchArgs = Required<Omit<ThreadSpoolConfig, "formHelp">> &
@@ -42,11 +43,11 @@ export const defaultWorkbenchArgs: WorkbenchArgs = {
   defaultAuthenticatedAvatarUrl: null,
   defaultGuestAvatarUrl: null,
   customClasses: false,
-  rootCount: 24,
-  replyCount: 45,
-  nestedDepth: 5,
-  mixedAuthors: true,
-  deletedParent: true,
+  rootCount: defaultFixtureSeed.rootCount,
+  replyCount: defaultFixtureSeed.replyCount,
+  nestedDepth: defaultFixtureSeed.nestedDepth,
+  mixedAuthors: defaultFixtureSeed.mixedAuthors,
+  deletedParent: defaultFixtureSeed.deletedParent,
   includeRootTotal: true,
   sortOptions: [
     { value: "newest", label: "Newest" },
@@ -62,7 +63,7 @@ export const defaultWorkbenchArgs: WorkbenchArgs = {
   maxDisplayNameLength: 50,
   inputMimeType: "text/markdown",
   formHelp: "off",
-  delayMs: 40,
+  delayMs: defaultDelayMs,
   commentsStaleTimeMs: 30000,
   policyCacheTimeMs: 300000,
 };

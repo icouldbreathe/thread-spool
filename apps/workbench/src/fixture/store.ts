@@ -74,10 +74,7 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
       );
   }
 
-  function getReplies(
-    { discussionId, parentId, continuation, limit }: RepliesParams,
-    replySize = limit,
-  ): ReplySlice {
+  function getReplies({ discussionId, parentId, continuation, limit }: RepliesParams): ReplySlice {
     let offset = 0;
     if (continuation !== undefined) {
       try {
@@ -97,7 +94,7 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
       }
     }
     const items = ordered(discussionId, parentId, true);
-    const end = Math.min(items.length, offset + Math.min(limit, replySize));
+    const end = Math.min(items.length, offset + limit);
     return {
       items: items.slice(offset, end).map((comment) => node(discussionId, comment)),
       continuation: end < items.length ? JSON.stringify([discussionId, parentId, end]) : null,

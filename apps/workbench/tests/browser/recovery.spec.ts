@@ -25,10 +25,6 @@ for (const scenario of [
       page.getByRole("log").filter({ hasText: "Component test completed successfully." }),
     ).toHaveCount(1, { timeout: 15000 });
     await expect(page.getByText(scenario.step, { exact: true })).toBeVisible({ timeout: 15000 });
-    await expect(canvas.getByRole("button", { name: "Arm failure", exact: true })).toHaveCount(0);
-    await expect(
-      canvas.getByRole("button", { name: "Clear fixture journal", exact: true }),
-    ).toHaveCount(0);
     // Re-entering a story must rerun against a fresh runtime, not prior writes/cache.
     await page.getByRole("link", { name: "Playground", exact: true }).click();
     await expect(
