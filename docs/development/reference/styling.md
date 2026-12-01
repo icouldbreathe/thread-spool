@@ -246,11 +246,11 @@ On the first load the feed draws a
 [skeleton](../../../packages/thread-spool/src/react/ui/comments/CommentsLoading.tsx)
 of up to three comment cards, never more than a page holds. Its
 [rows](../../../packages/thread-spool/src/react/ui/comments/card/CardSkeleton.tsx)
-use the card's own classes, so spacing and type follow the card; the elements
-themselves are kept in step by hand. With more than one sort order, a block stands
-where the sort button will, so the first row starts where the first comment will.
-The skeleton draws no pager, which depends on the first read; with a single sort
-order, a pager that then appears moves the comments down.
+use the card's own classes, so spacing, type and narrow layout follow the card;
+the elements themselves are kept in step by hand. With more than one sort order,
+a block stands where the sort button will, so the first row starts where the
+first comment will. The skeleton draws no pager, which depends on the first read;
+with a single sort order, a pager that then appears moves the comments down.
 
 A comment's text stands further from its header than from its footer, which
 belongs to it. The room over the text is padding that comes with the class on the
@@ -258,6 +258,50 @@ belongs to it. The room over the text is padding that comes with the class on th
 header with only a name ends where the name does, so the text follows it as
 closely as it follows a handle; the avatar reaches a little further down, into the
 empty gutter.
+
+### Narrow containers
+
+The layout is supported in containers from 200px wide. Narrower containers are
+unsupported, and the library neither scales the discussion down nor enforces
+that width. Parts keep wrapping to about 130px; below that, inline form buttons
+start to clip. Pointer targets and the text typed into fields keep their size.
+Other text and layout adapt:
+
+- Under 20rem the discussion's text steps down: comment text from 16px to 14px,
+  names from 15px to 14px, other interface text from 14px to 13px, code from 13px
+  to 12px and small print from 12px to 11px, at a 16px root font.
+- Replies stop indenting where another level would leave comment text under
+  10rem: a replies list narrower than 15rem draws no lines or corridors, its rows
+  give up their gutter, and the card above it drops its stem. With the default
+  geometry, a 16px root font and the default `maxIndentationDepth`, this starts
+  below 320px. A higher cap reaches it in wider containers, deep enough in a
+  thread. The width is fixed, so overriding the avatar size or gap changes how
+  much room it leaves for text.
+- A comment card under 19rem wide puts its footer actions together on a line
+  under the time. Under 11.5rem, where they wrap among themselves, the dots
+  between them go. The loading skeleton's rows are cards in this respect too.
+- In a form bar under 26rem wide the buttons share its width, below any count
+  or message, with as much room above and below them as at the sides. A failure
+  shows on a tinted strip across the form. A help button sits beside the
+  buttons, and they stack sooner to make room.
+- Form buttons wrap. A composer placeholder that wraps makes the resting field
+  taller, where the browser can size a textarea to its content.
+- A session strip with under 16rem inside it shows only the viewer's name, or
+  "Guest"; assistive technology still reads the whole sentence. The default
+  sign-in and sign-out buttons stay beside the identity, whose words wrap,
+  breaking within a word if they must. A replacement `SignInPrompt` wider than
+  about 7.5rem takes its own line.
+- [Feed navigation](../../../packages/thread-spool/src/react/ui/navigation/navigation.module.css)
+  trades numbered pages for a counter, then cuts the order's name short. Under
+  12.5rem the order and the pager stack, centred.
+
+The root, replies lists, comment cards and the session strip are CSS size
+containers, so their contents give them no intrinsic width. Like the navigation,
+the root, replies lists and cards offer `26rem` instead, so a shrink-to-fit host
+gets that width however long the comments are. A host wanting the discussion to
+fill its column gives it a width. The root's `max-inline-size` of `100%` keeps
+the `26rem` within a narrower flex column or grid; a host box sized to its own
+content can still be wider than the room around it. The session strip offers `16rem`.
 
 ### Thread grid
 
@@ -396,7 +440,9 @@ to a pointer target, and the column gap absorbs the difference.
 
 A list past `maxIndentationDepth` renders no line and stops indenting: it loses
 its gutter track, so the cards below it are not pushed further in. The card stem
-has no `content`, and no corridor is rendered. Line
+has no `content`, and no corridor is rendered. A list too
+[narrow to indent](#narrow-containers) looks the same, but the stylesheet alone
+decides it: the row attributes and corridor elements stay, undrawn and hidden. Line
 appearance is the public `--thread-spool-thread-line*` family: colour
 (`--thread-spool-thread-line`), hover colour (`--thread-spool-thread-line-active`,
 the accent), width and bend.
