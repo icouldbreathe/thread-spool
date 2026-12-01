@@ -483,6 +483,19 @@ The sort button opens a native `select`. Browsers that support
 system list, with the same options and behaviour. The library does not draw a menu
 of its own.
 
+## Touch and forced colours
+
+Under a coarse pointer, quiet text buttons grow to at least 2rem tall without
+changing their text: comment footer actions, reply toggles and load-more buttons,
+and session sign-in and sign-out. A fine pointer keeps the compact line.
+
+In forced colours, whatever shadows or backgrounds drew becomes a system-colour
+outline: skeleton shapes, avatars without a picture and code
+blocks. A highlighted comment and a focused form get a `Highlight` outline, and
+an invalid field gets a dashed inset one. The current page and the checked sort
+option keep `Highlight` behind `HighlightText`. Unavailable form buttons and
+pager arrows turn `GrayText`.
+
 ## Reduced motion
 
 Hover states change at once, with or without reduced motion. Reduced motion
