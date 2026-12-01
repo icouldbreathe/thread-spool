@@ -2,28 +2,21 @@ import { useFixtureLifetime } from "../fixture/useFixtureLifetime";
 import { useLayoutEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { ThreadSpool, ThreadSpoolProvider } from "@icouldbreathe/thread-spool";
-import {
-  createFixtureRuntime,
-  type FixtureEvent,
-  type FixtureFailure,
-  type FixtureViewer,
-} from "../fixture/runtime.ts";
+import { createFixtureRuntime } from "../fixture/runtime.ts";
 import { fixtureAvatar } from "../fixture/data.ts";
-import { discussionConfig, type WorkbenchArgs } from "./settings";
+import {
+  configKeys,
+  dataSetupKeys,
+  discussionConfig,
+  pick,
+  themeTokens,
+  type HarnessProps,
+  type WorkbenchArgs,
+  type WorkbenchConfigArgs,
+} from "./settings";
 import { CrashingContent } from "./customization";
 import { QueryDevtools, type DevtoolsPanelPosition } from "./QueryDevtools";
 import { FixtureCommands } from "./FixtureCommands";
-
-type HarnessProps = WorkbenchArgs & {
-  instanceId: string;
-  initialFailure?: FixtureFailure;
-  holdRequests?: boolean;
-  crashOnRender?: boolean;
-  devtoolsPanelPosition?: DevtoolsPanelPosition;
-  onViewerChange(viewer: FixtureViewer): void;
-  /** Stable observer for this runtime lifetime. */
-  onEvent?(event: FixtureEvent): void;
-};
 
 const hostClasses = {
   root: "consumer-root-override",
@@ -36,12 +29,7 @@ export function DiscussionHarness(props: HarnessProps) {
   const [generation, setGeneration] = useState(0);
   const seedKey = JSON.stringify([
     props.instanceId,
-    props.rootCount,
-    props.replyCount,
-    props.nestedDepth,
-    props.mixedAuthors,
-    props.deletedParent,
-    props.includeRootTotal,
+    ...dataSetupKeys.map((key) => props[key]),
     props.initialFailure?.target,
     props.initialFailure?.kind,
     props.initialFailure?.userMessage,
@@ -93,19 +81,14 @@ function WorkbenchInstance({
 function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
   // Creation is inert until the first adapter call, so StrictMode's discarded
   // initializer cannot leave a live controller, timer or subscription behind.
+  const { includeRootTotal, ...seed } = pick(props, dataSetupKeys);
   const [runtime] = useState(() =>
     createFixtureRuntime({
-      seed: {
-        rootCount: props.rootCount,
-        replyCount: props.replyCount,
-        nestedDepth: props.nestedDepth,
-        mixedAuthors: props.mixedAuthors,
-        deletedParent: props.deletedParent,
-      },
+      seed,
       viewer: props.viewer,
       delayMs: props.delayMs,
       holdRequests: props.holdRequests,
-      includeRootTotal: props.includeRootTotal,
+      includeRootTotal,
       initialFailure: props.initialFailure,
       onEvent: props.onEvent,
     }),
@@ -126,23 +109,12 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
   // Theme-token controls are written as one scoped rule. Two classes beat the
   // preset class, so individual tokens win over the light/dark palette.
   const tokenClass = `workbench-tokens-${props.instanceId}`;
-  const tokenDeclarations = [
-    ["--thread-spool-background", props.tokenBackground],
-    ["--thread-spool-foreground", props.tokenForeground],
-    ["--thread-spool-muted", props.tokenMuted],
-    ["--thread-spool-border", props.tokenBorder],
-    ["--thread-spool-secondary", props.tokenSecondary],
-    ["--thread-spool-accent", props.tokenAccent],
-    ["--thread-spool-error", props.tokenError],
-    ["--thread-spool-avatar-radius", props.tokenAvatarRadius],
-    ["--thread-spool-content-width", props.tokenContentWidth],
-    [
-      "--thread-spool-contrast",
-      props.tokenContrast === undefined ? undefined : String(props.tokenContrast),
-    ],
-  ]
-    .filter((entry): entry is [string, string] => Boolean(entry[1]))
-    .map(([name, value]) => `${name}: ${value}`)
+  const tokenDeclarations = themeTokens
+    .flatMap(({ arg, cssVar }) => {
+      const value = props[arg];
+      const text = typeof value === "number" ? String(value) : value;
+      return text ? [`${cssVar}: ${text}`] : [];
+    })
     .join("; ");
   const tokenCss = tokenDeclarations
     ? `.thread-spool-root.${tokenClass} { ${tokenDeclarations} }`
@@ -155,74 +127,11 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
     .filter(Boolean)
     .join(" ");
 
-  const {
-    allowAnonymous,
-    showProviderBadge,
-    identityProviders,
-    showHandle,
-    showAuthorBadge,
-    defaultAuthenticatedAvatarUrl,
-    defaultGuestAvatarUrl,
-    sortOptions,
-    commentsPerPage,
-    replyPreviewSize,
-    replyFetchSize,
-    replyRevealIncrement,
-    maxReplyDepth,
-    maxIndentationDepth,
-    maxCommentLength,
-    maxDisplayNameLength,
-    inputMimeType,
-    formHelp,
-    commentsStaleTimeMs,
-    policyCacheTimeMs,
-  } = props;
+  // The config values are plain JSON, so their serialised form is a stable memo key.
+  const configJson = JSON.stringify(pick(props, configKeys));
   const config = useMemo(
-    () =>
-      discussionConfig({
-        allowAnonymous,
-        showProviderBadge,
-        identityProviders,
-        showHandle,
-        showAuthorBadge,
-        defaultAuthenticatedAvatarUrl,
-        defaultGuestAvatarUrl,
-        sortOptions,
-        commentsPerPage,
-        replyPreviewSize,
-        replyFetchSize,
-        replyRevealIncrement,
-        maxReplyDepth,
-        maxIndentationDepth,
-        maxCommentLength,
-        maxDisplayNameLength,
-        inputMimeType,
-        formHelp,
-        commentsStaleTimeMs,
-        policyCacheTimeMs,
-      }),
-    [
-      allowAnonymous,
-      showProviderBadge,
-      identityProviders,
-      showHandle,
-      showAuthorBadge,
-      defaultAuthenticatedAvatarUrl,
-      defaultGuestAvatarUrl,
-      sortOptions,
-      commentsPerPage,
-      replyPreviewSize,
-      replyFetchSize,
-      replyRevealIncrement,
-      maxReplyDepth,
-      maxIndentationDepth,
-      maxCommentLength,
-      maxDisplayNameLength,
-      inputMimeType,
-      formHelp,
-      commentsStaleTimeMs,
-      policyCacheTimeMs,
-    ],
+    () => discussionConfig(JSON.parse(configJson) as WorkbenchConfigArgs),
+    [configJson],
   );
   const classNames = useMemo(
     () => ({ ...(props.customClasses ? hostClasses : {}), root: rootClass }),

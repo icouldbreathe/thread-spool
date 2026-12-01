@@ -2,15 +2,18 @@ import { useArgs } from "storybook/preview-api";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DiscussionHarness } from "../DiscussionHarness";
-import { defaultWorkbenchArgs, type WorkbenchArgs } from "../settings";
+import {
+  dataSetupKeys,
+  defaultWorkbenchArgs,
+  themeTokens,
+  type DataSetupKey,
+  type DiscussionArgs,
+  type WorkbenchArgs,
+} from "../settings";
 import { smallFixtureDataset } from "../../fixture/runtime.ts";
-import type { FixtureEvent, FixtureFailure } from "../../fixture/runtime.ts";
+import type { FixtureEvent } from "../../fixture/runtime.ts";
 
-export type DiscussionArgs = WorkbenchArgs & {
-  initialFailure?: FixtureFailure;
-  holdRequests?: boolean;
-  crashOnRender?: boolean;
-};
+export type { DiscussionArgs };
 const requestEvent = fn().mockName("fixture request");
 export const observeDefault = (event: FixtureEvent) =>
   requestEvent({ instanceId: "default", ...event });
@@ -46,6 +49,31 @@ function toggle(
 
 const rebuild =
   "Rebuilds data, clears local input/cache/mutations and restores the story fixture setup.";
+
+const themeTokenArgTypes = Object.fromEntries(
+  themeTokens.map((token) => [
+    token.arg,
+    {
+      name: token.name,
+      control: token.control,
+      ...("description" in token ? { description: token.description } : {}),
+      table: { category: "Theme" },
+    },
+  ]),
+);
+
+// Typed by `DataSetupKey`, so the controls and `dataSetupKeys` cannot drift apart.
+const dataSetupControls = {
+  rootCount: numberControl("Root comments", "Data setup"),
+  replyCount: numberControl("Direct replies", "Data setup"),
+  nestedDepth: numberControl("Nested branch depth", "Data setup"),
+  mixedAuthors: toggle("Mixed authors", "Data setup"),
+  deletedParent: toggle("Deleted parent", "Data setup"),
+  includeRootTotal: toggle("Include root total", "Data setup"),
+} satisfies Record<DataSetupKey, unknown>;
+const dataSetupArgTypes = Object.fromEntries(
+  dataSetupKeys.map((key) => [key, { ...dataSetupControls[key], description: rebuild }]),
+) as typeof dataSetupControls;
 export const discussionMeta = {
   args: defaultWorkbenchArgs,
   argTypes: {
@@ -60,64 +88,7 @@ export const discussionMeta = {
         "Base palette: the library default in its light or dark side. The tokens below override it individually.",
       table: { category: "Theme" },
     },
-    tokenBackground: {
-      name: "Background",
-      control: "color",
-      description: "Section surface. Left unset, the host page shows through.",
-      table: { category: "Theme" },
-    },
-    tokenForeground: {
-      name: "Foreground",
-      control: "color",
-      table: { category: "Theme" },
-    },
-    tokenMuted: {
-      name: "Muted",
-      control: "color",
-      description: "Left unset, derived from the background and foreground.",
-      table: { category: "Theme" },
-    },
-    tokenBorder: {
-      name: "Border",
-      control: "color",
-      description: "Left unset, derived from the background and foreground.",
-      table: { category: "Theme" },
-    },
-    tokenSecondary: {
-      name: "Grey text",
-      control: "color",
-      description: "Left unset, derived from the background and foreground.",
-      table: { category: "Theme" },
-    },
-    tokenAccent: {
-      name: "Accent",
-      control: "color",
-      table: { category: "Theme" },
-    },
-    tokenError: {
-      name: "Error",
-      control: "color",
-      table: { category: "Theme" },
-    },
-    tokenAvatarRadius: {
-      name: "Avatar radius",
-      control: "text",
-      description: "Any border-radius value, for example 30%, 10px or 50%.",
-      table: { category: "Theme" },
-    },
-    tokenContrast: {
-      name: "Contrast",
-      control: { type: "range", min: 0.5, max: 2, step: 0.05 },
-      description:
-        "Strength of the derived quiet colours: surfaces, borders, lines. Text is not scaled. Left unset, 1.",
-      table: { category: "Theme" },
-    },
-    tokenContentWidth: {
-      name: "Content width",
-      control: "text",
-      description: "Widest comment text and inline forms, for example 66ch, 40rem or 100%.",
-      table: { category: "Theme" },
-    },
+    ...themeTokenArgTypes,
     viewer: {
       name: "Viewer",
       control: "select",
@@ -152,12 +123,7 @@ export const discussionMeta = {
       table: { category: "Presentation" },
     },
     customClasses: toggle("Class overrides", "Presentation"),
-    rootCount: numberControl("Root comments", "Data setup", 0, rebuild),
-    replyCount: numberControl("Direct replies", "Data setup", 0, rebuild),
-    nestedDepth: numberControl("Nested branch depth", "Data setup", 0, rebuild),
-    mixedAuthors: toggle("Mixed authors", "Data setup", rebuild),
-    deletedParent: toggle("Deleted parent", "Data setup", rebuild),
-    includeRootTotal: toggle("Include root total", "Data setup", rebuild),
+    ...dataSetupArgTypes,
     sortOptions: {
       name: "Sort options",
       control: "object",
