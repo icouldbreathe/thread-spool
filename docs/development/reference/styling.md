@@ -227,6 +227,13 @@ no inline geometry variables shared with JavaScript. Long names and URLs wrap,
 code blocks scroll locally, and narrow containers do not depend on a viewport
 breakpoint or hiding overflow to conceal defects.
 
+A comment's text stands further from its header than from its footer, which
+belongs to it. The room over the text is padding that comes with the class on the
+`.thread-spool-prose` element, so a host rule that sets its padding replaces it. A
+header with only a name ends where the name does, so the text follows it as
+closely as it follows a handle; the avatar reaches a little further down, into the
+empty gutter.
+
 ### Thread grid
 
 Every container in a thread — the item, the card, the header, the replies list,

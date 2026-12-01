@@ -4,7 +4,12 @@ import CommentCard from "@/react/ui/comments/card/CommentCard";
 import { ThreadSpoolProvider } from "@/react/ThreadSpoolProvider";
 import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
 import { DiscussionInteractionProvider } from "@/react/ui/discussion/DiscussionInteractionContext";
-import type { CommentView, ThreadSpoolAdapter, DiscussionOwner } from "@/core/types";
+import type {
+  CommentView,
+  ThreadSpoolAdapter,
+  ThreadSpoolConfig,
+  DiscussionOwner,
+} from "@/core/types";
 import { rootComment } from "./fixtures/comments";
 
 function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
@@ -26,10 +31,11 @@ function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadS
 interface WrapperProps {
   adapter: ThreadSpoolAdapter;
   discussionOwner?: DiscussionOwner;
+  config?: ThreadSpoolConfig;
   children: React.ReactNode;
 }
 
-function Wrapper({ adapter, discussionOwner, children }: WrapperProps) {
+function Wrapper({ adapter, discussionOwner, config, children }: WrapperProps) {
   return (
     <ThreadSpoolProvider
       adapter={adapter}
@@ -38,6 +44,7 @@ function Wrapper({ adapter, discussionOwner, children }: WrapperProps) {
         allowAnonymous: true,
         maxCommentLength: 1000,
         maxDisplayNameLength: 50,
+        ...config,
       }}
     >
       <DiscussionProvider
@@ -373,5 +380,110 @@ describe("CommentCard affordances & UI wiring", () => {
     );
 
     expect(screen.getByRole("article", { name: "Deleted comment" })).toBeInTheDocument();
+  });
+
+  it("labels the provider beside the handle and links the handle to the profile", async () => {
+    const adapter = createFakeAdapter();
+    const comment: CommentView = {
+      comment: {
+        id: "gh-1",
+        parentId: null,
+        author: {
+          type: "authenticated",
+          displayName: "Mona Lisa",
+          identity: { provider: "github", id: "octocat" },
+        },
+        body: { source: { value: "From github", mimeType: "text/markdown" } },
+        timestamps: { createdAt: "2026-01-01T00:00:00.000Z" },
+      },
+      directReplyCount: 0,
+    };
+
+    render(
+      <Wrapper adapter={adapter}>
+        <CommentCard node={{ kind: "comment", view: comment, replies: null }} />
+      </Wrapper>,
+    );
+
+    const link = screen.getByRole("link", { name: "octocat" });
+    expect(link).toHaveAttribute("href", "https://github.com/octocat");
+    // Just before the handle, and nothing over the avatar.
+    expect(link.previousElementSibling).toContainElement(
+      screen.getByRole("img", { name: "GitHub logo" }),
+    );
+    expect(document.querySelector(".thread-spool-avatar [aria-label='GitHub logo']")).toBeNull();
+  });
+
+  it("keeps the handle left to right whatever surrounds it", () => {
+    render(
+      <div dir="rtl">
+        <Wrapper adapter={createFakeAdapter()}>
+          <CommentCard node={{ kind: "comment", view: rootComment, replies: null }} />
+        </Wrapper>
+      </div>,
+    );
+
+    expect(screen.getByText("root-author")).toHaveAttribute("dir", "ltr");
+  });
+
+  it("shows no provider or handle for guests", async () => {
+    const adapter = createFakeAdapter();
+    const guest: CommentView = {
+      comment: {
+        id: "guest-2",
+        parentId: null,
+        author: { type: "guest", displayName: "Visitor" },
+        body: { source: { value: "Guest msg", mimeType: "text/markdown" } },
+        timestamps: { createdAt: "2026-01-01T00:00:00.000Z" },
+      },
+      directReplyCount: 0,
+    };
+
+    render(
+      <Wrapper adapter={adapter}>
+        <CommentCard node={{ kind: "comment", view: guest, replies: null }} />
+      </Wrapper>,
+    );
+
+    expect(screen.queryByRole("img", { name: "GitHub logo" })).not.toBeInTheDocument();
+    expect(screen.queryByText("anonymous")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [{}, { provider: true, handle: true, author: true }],
+    [{ showProviderBadge: false }, { provider: false, handle: true, author: true }],
+    [{ showHandle: false }, { provider: true, handle: false, author: true }],
+    [{ showAuthorBadge: false }, { provider: true, handle: true, author: false }],
+  ])("shows the header details that %o leaves on", (config, shown) => {
+    const comment: CommentView = {
+      comment: {
+        id: "owner-1",
+        parentId: null,
+        author: {
+          type: "authenticated",
+          displayName: "Mona Lisa",
+          identity: { provider: "github", id: "octocat" },
+        },
+        body: { source: { value: "By the owner", mimeType: "text/markdown" } },
+        timestamps: { createdAt: "2026-01-01T00:00:00.000Z" },
+      },
+      directReplyCount: 0,
+    };
+
+    render(
+      <Wrapper
+        adapter={createFakeAdapter()}
+        discussionOwner={{ provider: "github", id: "octocat" }}
+        config={config}
+      >
+        <CommentCard node={{ kind: "comment", view: comment, replies: null }} />
+      </Wrapper>,
+    );
+
+    expect(screen.getByText("Mona Lisa")).toBeInTheDocument();
+    expect(screen.getByRole("article")).toHaveAccessibleName("Mona Lisa");
+    expect(screen.queryByRole("img", { name: "GitHub logo" }) !== null).toBe(shown.provider);
+    expect(screen.queryByRole("link", { name: "octocat" }) !== null).toBe(shown.handle);
+    expect(screen.queryByText("Author") !== null).toBe(shown.author);
   });
 });

@@ -36,6 +36,9 @@ export const defaultWorkbenchArgs: WorkbenchArgs = {
   viewer: "alice",
   allowAnonymous: true,
   width: "fluid",
+  showProviderBadge: true,
+  showHandle: true,
+  showAuthorBadge: true,
   customAvatar: false,
   customClasses: false,
   rootCount: 24,
@@ -64,6 +67,9 @@ export type WorkbenchConfigArgs = Pick<WorkbenchArgs, keyof ThreadSpoolConfig>;
 export function discussionConfig(args: WorkbenchConfigArgs): ThreadSpoolConfig {
   return {
     allowAnonymous: args.allowAnonymous,
+    showProviderBadge: args.showProviderBadge,
+    showHandle: args.showHandle,
+    showAuthorBadge: args.showAuthorBadge,
     commentsPerPage: args.commentsPerPage,
     replyPreviewSize: args.replyPreviewSize,
     replyFetchSize: args.replyFetchSize,

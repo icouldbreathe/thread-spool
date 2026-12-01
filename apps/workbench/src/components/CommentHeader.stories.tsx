@@ -31,11 +31,17 @@ const meta = {
   component: CommentHeader,
   args: {
     comment: baseComment,
+    showProviderBadge: true,
+    showHandle: true,
+    showAuthorBadge: true,
   },
   argTypes: {
     comment: { control: false },
     discussionOwner: { control: false },
     Avatar: { control: false },
+    showProviderBadge: { control: "boolean" },
+    showHandle: { control: "boolean" },
+    showAuthorBadge: { control: "boolean" },
   },
   parameters: { layout: "centered" },
   decorators: [withThreadSpoolRoot],
@@ -67,4 +73,43 @@ export const CustomAvatar: Story = {
     discussionOwner: { provider: "github", id: "alice" },
   },
   render: (args) => <CommentHeader {...args} Avatar={StoryAvatar} />,
+};
+
+const owner = { provider: "github", id: "alice" };
+
+/** The handle is what tells apart two people who share a display name. */
+export const HandleMatchingName: Story = {
+  args: {
+    comment: {
+      ...baseComment,
+      author: {
+        type: "authenticated",
+        displayName: "octocat",
+        identity: { provider: "github", id: "octocat" },
+      },
+    },
+  },
+};
+
+export const WithoutProviderBadge: Story = {
+  args: { discussionOwner: owner, showProviderBadge: false },
+};
+
+/** With no handle before it, the Author mark drops its dot. */
+export const WithoutHandle: Story = {
+  args: { discussionOwner: owner, showHandle: false },
+};
+
+export const WithoutAuthorBadge: Story = {
+  args: { discussionOwner: owner, showAuthorBadge: false },
+};
+
+/** A lone name centres on the avatar. */
+export const NameOnly: Story = {
+  args: {
+    discussionOwner: owner,
+    showProviderBadge: false,
+    showHandle: false,
+    showAuthorBadge: false,
+  },
 };

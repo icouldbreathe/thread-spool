@@ -1,31 +1,45 @@
+const MINUTE = 60;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+/**
+ * "a moment ago", whole minutes, whole hours, then a short date from a day on,
+ * with its year when that is not the current one. It never speaks of the future:
+ * a time ahead of the reader's clock is a server running fast, and reads as just
+ * now.
+ */
 export function formatRelativeTime(dateString: string | Date): string {
   const date = typeof dateString === "string" ? new Date(dateString) : dateString;
   const now = new Date();
-  const diff = (date.getTime() - now.getTime()) / 1000; // in seconds
-  const absDiff = Math.abs(diff);
+  const age = (now.getTime() - date.getTime()) / 1000; // in seconds
 
-  if (absDiff > 60 * 60 * 24) {
-    return date.toLocaleString();
+  // An unreadable date has no parts to format.
+  if (Number.isNaN(age)) return String(date);
+  if (Math.abs(age) >= DAY) return shortDate(date, now);
+  if (age < MINUTE) return "a moment ago";
+  if (age < HOUR) return ago(Math.floor(age / MINUTE), "minute");
+  return ago(Math.floor(age / HOUR), "hour");
+}
+
+/** Without a year and with one. */
+const shortDateFormats = new Map<boolean, Intl.DateTimeFormat>();
+
+// Making a formatter costs far more than using one, and each older comment needs
+// a date on every render, so each is made once and kept.
+function shortDate(date: Date, now: Date): string {
+  const withYear = date.getFullYear() !== now.getFullYear();
+  let format = shortDateFormats.get(withYear);
+  if (!format) {
+    format = new Intl.DateTimeFormat(undefined, {
+      month: "short",
+      day: "numeric",
+      year: withYear ? "numeric" : undefined,
+    });
+    shortDateFormats.set(withYear, format);
   }
+  return format.format(date);
+}
 
-  const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-
-  const units: [Intl.RelativeTimeFormatUnit, number][] = [
-    ["year", 60 * 60 * 24 * 365],
-    ["month", 60 * 60 * 24 * 30],
-    ["week", 60 * 60 * 24 * 7],
-    ["day", 60 * 60 * 24],
-    ["hour", 60 * 60],
-    ["minute", 60],
-    ["second", 1],
-  ];
-
-  for (const [unit, seconds] of units) {
-    if (absDiff >= seconds || unit === "second") {
-      const value = Math.round(diff / seconds);
-      return rtf.format(value, unit);
-    }
-  }
-
-  return "just now";
+function ago(count: number, unit: "minute" | "hour"): string {
+  return `${count} ${unit}${count === 1 ? "" : "s"} ago`;
 }
