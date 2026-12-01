@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import type { Ref, RefObject } from "react";
 import ErrorMessage from "../../feedback/ErrorMessage";
 import LoadingIndicator from "../../primitives/LoadingIndicator";
 import type { LineDraw } from "./LineRow";
@@ -15,6 +15,8 @@ export interface ReplyLoadMoreProps {
   errorMessage: string | null;
   onLoadMore: () => void;
   onRetry: () => void;
+  /** Put on whichever button the row is showing. */
+  controlRef?: Ref<HTMLButtonElement>;
 }
 
 export function ReplyLoadMore({
@@ -25,6 +27,7 @@ export function ReplyLoadMore({
   errorMessage,
   onLoadMore,
   onRetry,
+  controlRef,
 }: ReplyLoadMoreProps) {
   if (errorMessage) {
     return (
@@ -33,6 +36,7 @@ export function ReplyLoadMore({
           message={errorMessage}
           retry={onRetry}
           retrying={loading}
+          retryRef={controlRef}
           className={styles.loadError}
         />
       </ReplyControlRow>
@@ -46,6 +50,7 @@ export function ReplyLoadMore({
       {/* The words stay while it loads, so the control keeps its width and
           its accessible name; the mark only joins them. */}
       <button
+        ref={controlRef}
         type="button"
         className={styles.loadMore}
         // Not the native attribute, which would drop focus from the button pressed.

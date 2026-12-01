@@ -108,6 +108,8 @@ export function CommentFormLayout({
   const submitRef = useRef<HTMLDivElement | null>(null);
   const focusOnMount = useRef(autoFocus);
   const helpRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const wasLoading = useRef(false);
 
   useEffect(() => {
     const textarea = textareaRef.current;
@@ -116,8 +118,25 @@ export function CommentFormLayout({
     textarea.setSelectionRange(textarea.value.length, textarea.value.length);
   }, []);
 
+  // A failed submit returns to the writing line: disabling the form's controls
+  // dropped focus. Focus the reader has since moved elsewhere stays where they put it.
+  useEffect(() => {
+    if (loading) {
+      wasLoading.current = true;
+      return;
+    }
+    if (!wasLoading.current) return;
+    wasLoading.current = false;
+    if (errorMsg === null) return;
+    const { activeElement, body } = document;
+    if (activeElement === body || formRef.current?.contains(activeElement)) {
+      textareaRef.current?.focus({ preventScroll: true });
+    }
+  }, [loading, errorMsg]);
+
   return (
     <form
+      ref={formRef}
       className={joinClasses("thread-spool-form", styles.form, className)}
       onSubmit={onSubmit}
       onKeyDown={(event) => {

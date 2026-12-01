@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CommentSortBy } from "@/core/adapter";
 import { useRootComments } from "../../client/hooks/useRootComments";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolConfigContext";
@@ -62,11 +62,36 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
       setPage(Math.max(1, totalPages));
   }, [data, isPlaceholderData, isError, totalPages, page, setPage]);
 
+  // Retrying a page that has nothing of its own to show swaps the failure for the
+  // skeleton or the previous page. If it fails again, focus goes to the new button.
+  const retryRef = useRef<HTMLButtonElement | null>(null);
+  const retryLostFocus = useRef(false);
+  // The cleanup runs while the button is still there to be asked about focus.
+  const watchRetry = useCallback((button: HTMLButtonElement | null) => {
+    if (!button) return;
+    retryRef.current = button;
+    return () => {
+      if (button === document.activeElement) retryLostFocus.current = true;
+      retryRef.current = null;
+    };
+  }, []);
+  const loaded = data !== undefined && !isPlaceholderData;
+  useLayoutEffect(() => {
+    if (!retryLostFocus.current) return;
+    const button = retryRef.current;
+    // No button and no page yet: the retry is still running.
+    if (!button && !loaded) return;
+    retryLostFocus.current = false;
+    // Focus the reader has since moved elsewhere stays where they put it.
+    if (document.activeElement === document.body) button?.focus({ preventScroll: true });
+  });
+
   const failure = isError ? (
     <ErrorMessage
       message={getErrorMessage(error, "We couldn’t load comments. Please try again.")}
       retry={refetch}
       retrying={isFetching}
+      retryRef={watchRetry}
     />
   ) : null;
   if (!data) {
