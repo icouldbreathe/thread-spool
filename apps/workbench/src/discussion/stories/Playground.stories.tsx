@@ -3,7 +3,7 @@ import { useArgs } from "storybook/preview-api";
 import { DiscussionHarness } from "../DiscussionHarness";
 import { defaultWorkbenchArgs, type WorkbenchArgs } from "../settings";
 import type { FixtureViewer } from "../../fixture/runtime.ts";
-import { discussionMeta, observeDefault, observeNight, type DiscussionStory } from "./shared";
+import { discussionMeta, observeDefault, observeSecond, type DiscussionStory } from "./shared";
 
 const meta = { ...discussionMeta, title: "Discussion" };
 export default meta;
@@ -13,6 +13,10 @@ export const Playground: DiscussionStory = {
     maxIndentationDepth: 10,
   },
 };
+/**
+ * Two discussions with separate runtimes, one light and one dark on purpose.
+ * Their settings start out the same apart from that.
+ */
 function IndependentDiscussions({
   args,
   onViewerChange,
@@ -20,7 +24,7 @@ function IndependentDiscussions({
   args: WorkbenchArgs;
   onViewerChange(viewer: FixtureViewer): void;
 }) {
-  const [secondViewer, setSecondViewer] = useState<FixtureViewer>("guest");
+  const [secondViewer, setSecondViewer] = useState(defaultWorkbenchArgs.viewer);
   return (
     <div className="workbench-comparison">
       <DiscussionHarness
@@ -30,17 +34,18 @@ function IndependentDiscussions({
         onViewerChange={onViewerChange}
         onEvent={observeDefault}
       />
-      <DiscussionHarness
-        {...defaultWorkbenchArgs}
-        width={args.width}
-        viewer={secondViewer}
-        theme="night"
-        customAvatar
-        instanceId="night"
-        devtoolsPanelPosition="right"
-        onViewerChange={setSecondViewer}
-        onEvent={observeNight}
-      />
+      <div className="workbench-dark-surface workbench-host-dark">
+        <DiscussionHarness
+          {...defaultWorkbenchArgs}
+          width={args.width}
+          viewer={secondViewer}
+          theme="dark"
+          instanceId="second"
+          devtoolsPanelPosition="right"
+          onViewerChange={setSecondViewer}
+          onEvent={observeSecond}
+        />
+      </div>
     </div>
   );
 }

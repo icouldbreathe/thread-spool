@@ -13,11 +13,15 @@ section {
   flex: 1 1 320px;
   min-width: 0;
 }
+.night-surface {
+  background: #0b1220;
+  color: #e2e8f0;
+}
 .night-theme {
   --thread-spool-background: #0b1220;
   --thread-spool-foreground: #e2e8f0;
-  --thread-spool-muted: #172033;
-  --thread-spool-border: #475569;
-  --thread-spool-accent: #93c5fd;
+  --thread-spool-accent: #4493f8;
   --thread-spool-error: #fda4af;
+  /* Picks the library's dark derivations, and dark scrollbars and controls. */
+  color-scheme: dark;
 }

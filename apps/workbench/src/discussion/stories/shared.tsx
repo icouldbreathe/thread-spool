@@ -13,8 +13,8 @@ export type DiscussionArgs = WorkbenchArgs & {
 const requestEvent = fn().mockName("fixture request");
 export const observeDefault = (event: FixtureEvent) =>
   requestEvent({ instanceId: "default", ...event });
-export const observeNight = (event: FixtureEvent) =>
-  requestEvent({ instanceId: "night", ...event });
+export const observeSecond = (event: FixtureEvent) =>
+  requestEvent({ instanceId: "second", ...event });
 export const smallDataset = { rootCount: 1, replyCount: 0, nestedDepth: 0, deletedParent: false };
 
 function numberControl(
@@ -52,19 +52,71 @@ export const discussionMeta = {
     holdRequests: { control: false, table: { disable: true } },
     crashOnRender: { control: false, table: { disable: true } },
     theme: {
-      name: "Theme",
+      name: "Preset",
       control: "select",
-      options: ["light", "night"],
-      table: { category: "Appearance" },
+      options: ["light", "dark"],
+      description:
+        "Base palette: the library default in its light or dark side. The tokens below override it individually.",
+      table: { category: "Theme" },
     },
-    width: {
-      name: "Discussion width",
-      control: "select",
-      options: ["fluid", "320", "390", "640", "768"],
-      table: { category: "Appearance" },
+    tokenBackground: {
+      name: "Background",
+      control: "color",
+      description: "Section surface. Left unset, the host page shows through.",
+      table: { category: "Theme" },
     },
-    customAvatar: toggle("Custom avatar", "Appearance"),
-    customClasses: toggle("Class overrides", "Appearance"),
+    tokenForeground: {
+      name: "Foreground",
+      control: "color",
+      table: { category: "Theme" },
+    },
+    tokenMuted: {
+      name: "Muted",
+      control: "color",
+      description: "Left unset, derived from the background and foreground.",
+      table: { category: "Theme" },
+    },
+    tokenBorder: {
+      name: "Border",
+      control: "color",
+      description: "Left unset, derived from the background and foreground.",
+      table: { category: "Theme" },
+    },
+    tokenSecondary: {
+      name: "Grey text",
+      control: "color",
+      description: "Left unset, derived from the background and foreground.",
+      table: { category: "Theme" },
+    },
+    tokenAccent: {
+      name: "Accent",
+      control: "color",
+      table: { category: "Theme" },
+    },
+    tokenError: {
+      name: "Error",
+      control: "color",
+      table: { category: "Theme" },
+    },
+    tokenAvatarRadius: {
+      name: "Avatar radius",
+      control: "text",
+      description: "Any border-radius value, for example 30%, 10px or 50%.",
+      table: { category: "Theme" },
+    },
+    tokenContrast: {
+      name: "Contrast",
+      control: { type: "range", min: 0.5, max: 2, step: 0.05 },
+      description:
+        "Strength of the derived quiet colours: surfaces, borders, lines. Text is not scaled. Left unset, 1.",
+      table: { category: "Theme" },
+    },
+    tokenContentWidth: {
+      name: "Content width",
+      control: "text",
+      description: "Widest comment text and inline forms, for example 66ch, 40rem or 100%.",
+      table: { category: "Theme" },
+    },
     viewer: {
       name: "Viewer",
       control: "select",
@@ -72,18 +124,21 @@ export const discussionMeta = {
       table: { category: "Viewer" },
     },
     allowAnonymous: toggle("Guest posting", "Viewer"),
+    width: {
+      name: "Discussion width",
+      control: "select",
+      options: ["fluid", "320", "390", "640", "768"],
+      description: "Host column width. The browser viewport stays Storybook's.",
+      table: { category: "Presentation" },
+    },
+    customAvatar: toggle("Custom avatar", "Presentation"),
+    customClasses: toggle("Class overrides", "Presentation"),
     rootCount: numberControl("Root comments", "Data setup", 0, rebuild),
     replyCount: numberControl("Direct replies", "Data setup", 0, rebuild),
     nestedDepth: numberControl("Nested branch depth", "Data setup", 0, rebuild),
     mixedAuthors: toggle("Mixed authors", "Data setup", rebuild),
     deletedParent: toggle("Deleted parent", "Data setup", rebuild),
     includeRootTotal: toggle("Include root total", "Data setup", rebuild),
-    delayMs: numberControl(
-      "Request delay (ms)",
-      "Requests",
-      0,
-      "Applies to operations started after this setting changes.",
-    ),
     commentsPerPage: numberControl("Roots per page", "Pagination", 1),
     replyPreviewSize: numberControl("Reply preview size", "Pagination"),
     replyFetchSize: numberControl("Reply fetch size", "Pagination", 1),
@@ -96,11 +151,31 @@ export const discussionMeta = {
       table: { category: "Pagination" },
     },
     maxIndentationDepth: numberControl("Indentation depth", "Pagination"),
-    maxCommentLength: numberControl("Comment length limit", "Content", 1),
-    maxDisplayNameLength: numberControl("Guest name length limit", "Content", 1),
-    inputMimeType: { name: "Input MIME type", control: "text", table: { category: "Content" } },
-    commentsStaleTimeMs: numberControl("Comment freshness (ms)", "Freshness"),
-    policyCacheTimeMs: numberControl("Policy freshness (ms)", "Freshness"),
+    maxCommentLength: numberControl("Comment length limit", "Limits", 1),
+    maxDisplayNameLength: numberControl("Guest name length limit", "Limits", 1),
+    inputMimeType: {
+      name: "Input MIME type",
+      control: "text",
+      table: { category: "Limits" },
+    },
+    delayMs: numberControl(
+      "Request delay (ms)",
+      "Timing",
+      0,
+      "Applies to operations started after this setting changes.",
+    ),
+    commentsStaleTimeMs: numberControl(
+      "Comment freshness (ms)",
+      "Timing",
+      0,
+      "How long comment data stays fresh before the next read refetches it.",
+    ),
+    policyCacheTimeMs: numberControl(
+      "Policy freshness (ms)",
+      "Timing",
+      0,
+      "How long the viewer policy is cached.",
+    ),
   },
   render: function Render(args) {
     const [, updateArgs] = useArgs<WorkbenchArgs>();

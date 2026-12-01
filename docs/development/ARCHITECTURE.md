@@ -146,11 +146,10 @@ composition retains policy, deletion and transition coordination.
 
 Area CSS Modules sit beside components; prose has its own card module. Shared
 primitives provide transitions, loading indicators and visually hidden text.
-Shared styles hold
-layers, theme, baseline and control transitions. See the
+Shared styles hold layers, theme and baseline. See the
 [styling guide](guides/styling-guide.md) for authoring and the
 [styling reference](reference/styling.md) for supported customization under
-[ADR-0007](decisions/0007-styling-and-customization.md).
+[ADR-0018](decisions/0018-theme-tokens-and-default-colour-schemes.md).
 
 ## Host boundary
 

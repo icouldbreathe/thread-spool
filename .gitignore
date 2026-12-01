@@ -34,3 +34,7 @@ playwright-report/
 
 # Repository temporary files
 /tmp/
+
+# Local tooling output
+.pi/
+apps/workbench/.shots/

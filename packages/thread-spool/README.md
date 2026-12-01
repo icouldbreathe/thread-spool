@@ -58,6 +58,30 @@ export function Comments({
 }
 ```
 
+## Styling
+
+The discussion takes its colours from root-level `--thread-spool-*` properties.
+The default palette follows the standard `color-scheme`, so a dark page needs only:
+
+```css
+:root {
+  color-scheme: dark;
+}
+```
+
+Set your own colours on the discussion root, in ordinary CSS:
+
+```css
+.thread-spool-root {
+  --thread-spool-accent: light-dark(#8250df, #c4a7ff);
+}
+```
+
+See the [styling reference](https://github.com/icouldbreathe/thread-spool/blob/main/docs/development/reference/styling.md)
+for every input and the contrast the default palette meets, and the
+[user documentation](https://github.com/icouldbreathe/thread-spool/tree/main/docs/user)
+for example palettes to copy.
+
 ## Server-Side Rendering (SSR)
 
 The library is safe to import and render during SSR.

@@ -4,13 +4,16 @@
   :where(:global(.thread-spool-root)) {
     .prose {
       min-inline-size: 0;
+      max-inline-size: var(--thread-spool-content-width);
       padding-block: var(--_thread-spool-space-sm);
-      line-height: 1.6;
+      font-size: var(--_thread-spool-type-prose);
+      line-height: var(--_thread-spool-leading-prose);
+      color: var(--thread-spool-foreground);
       overflow-wrap: anywhere;
     }
 
     .prose :where(p, ul, ol, blockquote, pre) {
-      margin-block: var(--_thread-spool-space-sm);
+      margin-block: 0.65em;
     }
 
     .prose > :first-child {
@@ -36,21 +39,21 @@
     }
 
     .prose li + li {
-      margin-block-start: var(--_thread-spool-space-xs);
+      margin-block-start: 0.15em;
     }
 
     .prose blockquote {
       margin-inline: 0;
-      border-inline-start: 2px solid var(--thread-spool-border);
+      border-inline-start: 2px solid var(--_thread-spool-structure);
       padding-inline: var(--_thread-spool-space-md);
-      color: var(--_thread-spool-secondary);
+      color: var(--thread-spool-secondary);
     }
 
     .prose code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-family: var(--_thread-spool-font-mono);
       font-size: var(--_thread-spool-type-code);
-      padding: 0.125rem 0.25rem;
-      background: var(--_thread-spool-subtle-surface);
+      padding: 0.0625rem 0.3125rem;
+      background: var(--thread-spool-muted);
       border-radius: var(--_thread-spool-radius-sm);
     }
 
@@ -58,19 +61,27 @@
       max-inline-size: 100%;
       overflow-x: auto;
       padding: var(--_thread-spool-space-md);
-      background: var(--_thread-spool-subtle-surface);
+      background: var(--thread-spool-muted);
       border-radius: var(--_thread-spool-radius);
+      font-size: var(--_thread-spool-type-code);
+      line-height: 1.55;
     }
 
     .prose pre code {
       padding: 0;
-      font-size: var(--_thread-spool-type-code);
+      font-size: inherit;
       overflow-wrap: normal;
       white-space: pre;
     }
 
     .prose strong {
-      font-weight: 600;
+      font-weight: 650;
+    }
+
+    .prose hr {
+      border: 0;
+      border-block-start: 1px solid var(--_thread-spool-structure);
+      margin-block: 1.25em;
     }
   }
 }

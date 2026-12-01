@@ -1,6 +1,5 @@
 body {
   margin: 0;
-  background: #fff;
 }
 .workbench-instance {
   position: relative;
@@ -67,13 +66,9 @@ body {
   width: 100%;
   min-width: 0;
 }
-.consumer-night {
-  --thread-spool-background: #0b1220;
-  --thread-spool-foreground: #e2e8f0;
-  --thread-spool-muted: #172033;
-  --thread-spool-border: #475569;
-  --thread-spool-accent: #93c5fd;
-  --thread-spool-error: #fda4af;
+/* The library's own palette on its dark side. */
+.workbench-dark {
+  color-scheme: dark;
 }
 .consumer-comment-override {
   border-radius: 1rem;
@@ -98,8 +93,35 @@ body {
   }
 }
 
+.workbench-host {
+  min-block-size: 100vh;
+}
+/* The host page owns the backdrop; the workbench chrome follows its ink. */
+.workbench-host-dark .workbench-heading h1 {
+  color: #e2e8f0;
+}
+.workbench-host-dark .workbench-heading span {
+  color: #94a3b8;
+}
+.workbench-host-dark .workbench-commands {
+  border-bottom-color: #334155;
+}
+.workbench-host-dark .workbench-commands button {
+  border-color: #475569;
+  background: #0f172a;
+  color: #e2e8f0;
+}
+.workbench-host-dark .workbench-commands button:hover {
+  background: #1e293b;
+}
 .workbench-comparison {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 34rem), 1fr));
   align-items: start;
+}
+/* The host surface behind a dark discussion that shares a light page. */
+.workbench-dark-surface {
+  align-self: stretch;
+  min-width: 0;
+  background: #222222;
 }

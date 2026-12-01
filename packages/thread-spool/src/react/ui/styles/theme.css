@@ -1,29 +1,107 @@
+/* A number, so a value that is not one is dropped and the default stands. Left
+   untyped, a typo would turn every derived colour invalid. */
+@property --thread-spool-contrast {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
 :where(.thread-spool-root) {
-  /* Public theme inputs, resolved independently for each root. */
+  /* Public theme inputs, resolved independently for each root. Four colours make
+     a palette; the rest derive from them. These are the light default; the
+     standard `color-scheme` picks its dark side and the dark derivations below. A
+     host's own dark palette sets `color-scheme: dark` too. */
   --thread-spool-background: #ffffff;
-  --thread-spool-foreground: #0f172a;
-  --thread-spool-muted: #f8fafc;
-  --thread-spool-border: #e2e8f0;
-  --thread-spool-accent: #2563eb;
-  --thread-spool-error: #ef4444;
+  --thread-spool-foreground: #0b0d10;
+  --thread-spool-accent: #0969da;
+  --thread-spool-error: #d93036;
 
-  /* Thread-line appearance; the derived geometry below resolves from it. */
-  --thread-spool-thread-line: var(--thread-spool-border);
-  --thread-spool-thread-line-active: var(--thread-spool-accent);
-  --thread-spool-thread-line-width: 2px;
-  --thread-spool-thread-line-radius: 12px;
+  /* How strongly the quiet colours below stand apart from the background: muted
+     surfaces, borders, form lines, thread lines and quote bars. 1 is the design;
+     0.75 is softer, 1.25 stronger. Above 1 grey text strengthens too; text never
+     weakens below its default, and accent and error are not scaled. */
+  --thread-spool-contrast: 1;
+  /* The muted surfaces text sits on follow the host's value alone: raising them
+     for a reader who asks for more contrast would cost that text contrast. */
+  --_thread-spool-surface-contrast: clamp(0, var(--thread-spool-contrast), 4);
+  --_thread-spool-contrast: var(--_thread-spool-surface-contrast);
 
-  /* Private semantic roles derived from the public palette. */
-  --_thread-spool-secondary: color-mix(
+  /* The quiet colours are plain mixes of the foreground into the page: serviceable
+     for a palette of any hue, and a host overrides what looks off. These are the
+     light mixes; a dark root takes slightly stronger ones (see below). */
+  --_thread-spool-light-muted: color-mix(
     in srgb,
-    var(--thread-spool-foreground) 70%,
+    var(--thread-spool-foreground) calc(6% * var(--_thread-spool-surface-contrast)),
     var(--thread-spool-background)
   );
-  --_thread-spool-subtle-surface: var(--thread-spool-muted);
-  --_thread-spool-disabled-surface: var(--thread-spool-muted);
+  --_thread-spool-light-border: color-mix(
+    in srgb,
+    var(--thread-spool-foreground) calc(11% * var(--_thread-spool-contrast)),
+    var(--thread-spool-background)
+  );
+  --_thread-spool-light-form-surface: var(--thread-spool-background);
+
+  /* Derived, and overridable: quiet surfaces, outlines and grey text. Above a
+     contrast of 1 grey text also darkens towards the main text, reaching 85% at
+     2; below 1 it never weakens. */
+  --thread-spool-muted: var(--_thread-spool-light-muted);
+  --thread-spool-border: var(--_thread-spool-light-border);
+  --thread-spool-secondary: color-mix(
+    in srgb,
+    var(--thread-spool-foreground) calc(65% + 20% * clamp(0, var(--_thread-spool-contrast) - 1, 1)),
+    var(--thread-spool-background)
+  );
+
+  /* Thread-line appearance; the derived geometry below resolves from it. */
+  --thread-spool-thread-line: var(--_thread-spool-structure);
+  --thread-spool-thread-line-active: var(--thread-spool-accent);
+  --thread-spool-thread-line-width: 2px;
+  --thread-spool-thread-line-radius: 10px;
+
+  /* Avatar shape. A share of the box, so the header's 20px avatar and a 32px
+     comment avatar are recognisably the same shape. 50% is a circle. */
+  --thread-spool-avatar-radius: 30%;
+
+  /* The widest comment text and inline forms grow. A ch value counts characters
+     at the text's size. */
+  --thread-spool-content-width: 66ch;
+
+  /* Private semantic roles derived from the public palette. */
+
+  /* Every line of a form: its edge, its dividers and the Cancel outline, in one
+     colour. */
+  --_thread-spool-inner-border: var(--thread-spool-border);
+
+  /* What comment forms are painted on and rest on, and a soft shadow that a
+     focused form trades for its accent ring. A dark page gives a shadow little to
+     show against, so it is a little stronger there (see below). */
+  --_thread-spool-form-surface: var(--_thread-spool-light-form-surface);
+  /* Where text is typed. */
+  --_thread-spool-field-surface: var(--_thread-spool-form-surface);
+  --_thread-spool-form-shadow: 0 1px 2px rgb(0 0 0 / 5%), 0 1px 6px rgb(0 0 0 / 4%);
+
+  /* Marks that carry meaning: thread lines, quote bars, rules, the skeleton and
+     link underlines. Kept apart from the border colour, so a host can hide every
+     outline without losing them. */
+  --_thread-spool-structure: color-mix(
+    in srgb,
+    var(--thread-spool-foreground) calc(14% * var(--_thread-spool-contrast)),
+    var(--thread-spool-background)
+  );
+  --_thread-spool-faint: color-mix(
+    in srgb,
+    var(--thread-spool-foreground) 38%,
+    var(--thread-spool-background)
+  );
+  --_thread-spool-raised-surface: var(--thread-spool-background);
+  --_thread-spool-disabled-surface: color-mix(
+    in srgb,
+    var(--thread-spool-muted) 70%,
+    var(--thread-spool-background)
+  );
   --_thread-spool-disabled-text: color-mix(
     in srgb,
-    var(--thread-spool-foreground) 55%,
+    var(--thread-spool-foreground) 38%,
     var(--thread-spool-background)
   );
   --_thread-spool-focus-ring: var(--thread-spool-accent);
@@ -32,36 +110,52 @@
     var(--thread-spool-accent) 8%,
     var(--thread-spool-background)
   );
-  --_thread-spool-badge: color-mix(
-    in srgb,
-    var(--thread-spool-accent) 10%,
-    var(--thread-spool-background)
-  );
   --_thread-spool-error-text: color-mix(
     in srgb,
-    var(--thread-spool-error) 80%,
+    var(--thread-spool-error) 88%,
     var(--thread-spool-foreground)
   );
+  --_thread-spool-error-surface: color-mix(
+    in srgb,
+    var(--thread-spool-error) 4%,
+    var(--thread-spool-background)
+  );
+  --_thread-spool-error-border: color-mix(
+    in srgb,
+    var(--thread-spool-error) 26%,
+    var(--thread-spool-background)
+  );
+  /* The one solid surface: where a reader commits a comment. */
+  --_thread-spool-solid: var(--thread-spool-foreground);
+  --_thread-spool-on-solid: var(--thread-spool-background);
+  --_thread-spool-elevation: 0 1px 2px rgb(11 13 16 / 6%);
 
   /* Shared spacing and typography. */
   --_thread-spool-space-xs: 0.25rem;
   --_thread-spool-space-sm: 0.5rem;
   --_thread-spool-space-md: 0.75rem;
   --_thread-spool-space-lg: 1rem;
-  --_thread-spool-space-indent: 1.5rem;
+  --_thread-spool-space-indent: 1.375rem;
   /* Section and discussion/list separation are distinct roles sharing a default. */
-  --_thread-spool-space-section: 2rem;
-  --_thread-spool-space-discussion: 2rem;
+  --_thread-spool-space-section: 1.75rem;
+  --_thread-spool-space-discussion: 1.75rem;
+
+  --_thread-spool-font-ui:
+    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --_thread-spool-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --_thread-spool-type-prose: 1rem;
+  --_thread-spool-type-name: 0.9375rem;
   --_thread-spool-type-secondary: 0.875rem;
-  --_thread-spool-type-meta: 0.8125rem;
-  --_thread-spool-type-code: 0.875em;
-  --_thread-spool-leading-heading: 1.4;
+  --_thread-spool-type-meta: 0.75rem;
+  --_thread-spool-type-code: 0.8125rem;
+  --_thread-spool-leading-prose: 1.6;
+  --_thread-spool-tracking-name: -0.011em;
 
   /* Interaction timing and shape. */
-  --_thread-spool-interaction-duration: 150ms;
+  --_thread-spool-interaction-duration: 140ms;
   --_thread-spool-loading-duration: 200ms;
-  --_thread-spool-radius-sm: 0.25rem;
-  --_thread-spool-radius: 0.375rem;
+  --_thread-spool-radius-sm: 4px;
+  --_thread-spool-radius: 8px;
 
   /* Static geometry, shared by the layout and the drawn lines. */
   --_thread-spool-avatar-size: 32px;
@@ -94,4 +188,85 @@
 
   /* One column template for every thread container. */
   --_thread-spool-thread-grid: var(--_thread-spool-avatar-size) minmax(0, 1fr);
+}
+
+/* Forms on a light page lift lighter than it, like paper on it, keeping the
+   page's own hue; a pure white page cannot go lighter. Asks for light-dark() too:
+   without it a dark root would take this. */
+@supports (color: light-dark(#000, #fff)) and (color: oklch(from #000 l c h)) {
+  :where(.thread-spool-root) {
+    --_thread-spool-light-form-surface: oklch(
+      from var(--thread-spool-background) calc(l + 0.09) calc(c * 0.6) h
+    );
+  }
+}
+
+/* A root under `color-scheme: dark` takes the default palette's dark side and
+   the dark derivations. Set apart, so a browser without light-dark() keeps the
+   light values above. */
+@supports (color: light-dark(#000, #fff)) {
+  :where(.thread-spool-root) {
+    --thread-spool-background: light-dark(#ffffff, #222222);
+    --thread-spool-foreground: light-dark(#0b0d10, #ebebeb);
+    --thread-spool-accent: light-dark(#0969da, #58a6ff);
+    --thread-spool-error: light-dark(#d93036, #ff8f8a);
+    --thread-spool-muted: light-dark(
+      var(--_thread-spool-light-muted),
+      color-mix(
+        in srgb,
+        var(--thread-spool-foreground) calc(8% * var(--_thread-spool-surface-contrast)),
+        var(--thread-spool-background)
+      )
+    );
+    --thread-spool-border: light-dark(
+      var(--_thread-spool-light-border),
+      color-mix(
+        in srgb,
+        var(--thread-spool-foreground) calc(12% * var(--_thread-spool-contrast)),
+        var(--thread-spool-background)
+      )
+    );
+    /* A dark form, its fields included, takes a faint tint of the muted colour:
+       enough to set it apart without weighing on the page. */
+    --_thread-spool-form-surface: light-dark(
+      var(--_thread-spool-light-form-surface),
+      color-mix(in srgb, var(--thread-spool-muted) 20%, var(--thread-spool-background))
+    );
+    --_thread-spool-form-shadow:
+      0 1px 2px light-dark(rgb(0 0 0 / 5%), rgb(0 0 0 / 7.5%)),
+      0 1px 6px light-dark(rgb(0 0 0 / 4%), rgb(0 0 0 / 6%));
+  }
+}
+
+/* A step lighter on a dark page, where the plain border is the faint end of what
+   still reads. Lightening keeps the alpha. Asks for relative colour too: a browser
+   with light-dark() but without it would drop the whole value, and every form line
+   with it, so it keeps the plain border instead. */
+@supports (color: light-dark(#000, #fff)) and (color: rgb(from #000 r g b)) {
+  :where(.thread-spool-root) {
+    --_thread-spool-inner-border: light-dark(
+      var(--thread-spool-border),
+      rgb(
+        from var(--thread-spool-border) calc(r + 26 * var(--_thread-spool-contrast))
+          calc(g + 26 * var(--_thread-spool-contrast))
+          calc(b + 26 * var(--_thread-spool-contrast)) / alpha
+      )
+    );
+  }
+}
+
+/* A reader who asks their system for more contrast gets at least this much,
+   whatever the host chose: edges that reach about 3:1 against the page, and grey
+   text and lines raised with them. A host's own border or grey text colour is used
+   as given. Last, so it follows the dark derivations above. */
+@media (prefers-contrast: more) {
+  :where(.thread-spool-root) {
+    --_thread-spool-contrast: max(2, var(--_thread-spool-surface-contrast));
+    --thread-spool-border: color-mix(
+      in srgb,
+      var(--thread-spool-foreground) 45%,
+      var(--thread-spool-background)
+    );
+    --_thread-spool-inner-border: var(--thread-spool-border);
+  }
 }

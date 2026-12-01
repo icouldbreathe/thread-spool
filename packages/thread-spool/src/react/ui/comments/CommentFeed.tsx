@@ -65,6 +65,7 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
       totalPages={totalPages}
       hasNextPage={data.hasNextPage}
       scrollToTopRef={null}
+      className={styles.feedNavigation}
     />
   );
 

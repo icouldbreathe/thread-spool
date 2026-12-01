@@ -146,8 +146,37 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
 
   useFixtureLifetime(runtime);
 
-  const themeClass = props.theme === "night" ? "consumer-night" : "";
-  const rootClass = [themeClass, props.customClasses ? hostClasses.root : ""]
+  const themeClass = props.theme === "dark" ? "workbench-dark" : "";
+
+  // Theme-token controls are written as one scoped rule. Two classes beat the
+  // preset class, so individual tokens win over the light/dark palette.
+  const tokenClass = `workbench-tokens-${props.instanceId}`;
+  const tokenDeclarations = [
+    ["--thread-spool-background", props.tokenBackground],
+    ["--thread-spool-foreground", props.tokenForeground],
+    ["--thread-spool-muted", props.tokenMuted],
+    ["--thread-spool-border", props.tokenBorder],
+    ["--thread-spool-secondary", props.tokenSecondary],
+    ["--thread-spool-accent", props.tokenAccent],
+    ["--thread-spool-error", props.tokenError],
+    ["--thread-spool-avatar-radius", props.tokenAvatarRadius],
+    ["--thread-spool-content-width", props.tokenContentWidth],
+    [
+      "--thread-spool-contrast",
+      props.tokenContrast === undefined ? undefined : String(props.tokenContrast),
+    ],
+  ]
+    .filter((entry): entry is [string, string] => Boolean(entry[1]))
+    .map(([name, value]) => `${name}: ${value}`)
+    .join("; ");
+  const tokenCss = tokenDeclarations
+    ? `.thread-spool-root.${tokenClass} { ${tokenDeclarations} }`
+    : "";
+  const rootClass = [
+    themeClass,
+    props.customClasses ? hostClasses.root : "",
+    tokenCss ? tokenClass : "",
+  ]
     .filter(Boolean)
     .join(" ");
 
@@ -230,6 +259,7 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
         devtoolsPanelPosition={props.devtoolsPanelPosition}
         onReset={props.onReset}
       >
+        {tokenCss && <style>{tokenCss}</style>}
         <ThreadSpool
           discussionId={props.instanceId + "-fixture"}
           discussionOwner={{ provider: "github", id: "alice" }}

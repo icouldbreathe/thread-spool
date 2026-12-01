@@ -7,7 +7,7 @@ type: guide
 
 Use this guide when changing internal component CSS or verifying it in the gallery.
 The [styling reference](../reference/styling.md) defines supported customization;
-[ADR-0007](../decisions/0007-styling-and-customization.md) explains the decisions.
+[ADR-0018](../decisions/0018-theme-tokens-and-default-colour-schemes.md) explains the decisions.
 
 Follow the [presentation area map](../ARCHITECTURE.md#presentation-dependencies).
 The discussion assembly owns `src/react/ui/discussion/Discussion.module.css` beside `Discussion.tsx`.
@@ -16,8 +16,9 @@ such as `comments/card/card.module.css`, imported as `styles`. Card components
 may additionally import their prose module as `proseStyles`. Only
 `primitives/primitives.module.css` is shared across areas, for loading
 indicators and visually hidden text. Other areas reuse components or root tokens rather than
-private sibling styles. Keep `styles/` for layer order, theme, baseline and
-shared control transitions. Static avatar, indentation, row and line geometry
+private sibling styles. Keep `styles/` for layer order, theme and baseline.
+Hover states change at once; keep transitions for focus, appearance and resizing.
+Static avatar, indentation, row and line geometry
 lives in the root [theme](../../../packages/thread-spool/src/react/ui/styles/theme.css);
 lifecycle/motion timings still come from [motion.ts](../../../packages/thread-spool/src/react/ui/utils/motion.ts).
 A thread item, its card and its replies list share one grid template, so a

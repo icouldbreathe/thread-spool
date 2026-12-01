@@ -75,8 +75,10 @@
     }
 
     .author {
+      font-size: var(--_thread-spool-type-name);
       font-weight: 600;
-      line-height: var(--_thread-spool-leading-heading);
+      letter-spacing: var(--_thread-spool-tracking-name);
+      line-height: 1.2;
       overflow-wrap: anywhere;
     }
 
@@ -90,20 +92,20 @@
       align-items: center;
       gap: var(--_thread-spool-space-xs);
       font-size: var(--_thread-spool-type-meta);
-      color: var(--_thread-spool-secondary);
+      color: var(--thread-spool-secondary);
     }
 
+    /* Plain accent text: the role is a quiet note on the person, not a second
+       badge. */
     .authorBadge {
-      padding: 0.125rem var(--_thread-spool-space-xs);
-      border-radius: var(--_thread-spool-radius-sm);
-      background: var(--_thread-spool-badge);
       color: var(--thread-spool-accent);
       font-size: var(--_thread-spool-type-meta);
+      font-weight: 600;
     }
 
     .handle {
-      color: var(--_thread-spool-secondary);
-      font-size: var(--_thread-spool-type-secondary);
+      color: var(--thread-spool-secondary);
+      font-size: var(--_thread-spool-type-meta);
       overflow-wrap: anywhere;
     }
 
@@ -119,6 +121,9 @@
     .tombstone {
       grid-column: 2;
       min-inline-size: 0;
+      padding-block: var(--_thread-spool-space-sm);
+      color: var(--thread-spool-secondary);
+      font-size: var(--_thread-spool-type-secondary);
     }
 
     /* The card's corridor: its own gutter, below the avatar. */
@@ -136,21 +141,46 @@
       display: none;
     }
 
+    /* The footnote under a comment: when, then what can be done about it. */
     .meta {
       grid-column: 2;
       display: flex;
-      align-items: baseline;
+      align-items: center;
       flex-wrap: wrap;
-      gap: var(--_thread-spool-space-xs);
-      color: var(--_thread-spool-secondary);
+      color: var(--thread-spool-secondary);
       font-size: var(--_thread-spool-type-meta);
+      font-variant-numeric: tabular-nums;
     }
 
+    /* Each action is quiet text: no underline, only its colour changes on hover. The
+       padding is a larger target and the gap beside the dots. */
     .meta button {
-      font-weight: 600;
+      padding: 0.1875rem 0.375rem;
+      color: var(--thread-spool-secondary);
+      font-weight: 500;
+      font-size: inherit;
     }
 
-    .deleteAction:hover:not(:disabled) {
+    .meta button:hover:not(:disabled) {
+      color: var(--thread-spool-foreground);
+    }
+
+    /* A dot between footnote items. The buttons' own padding is the gap after it;
+       the time, which has none, gets the same before. */
+    .meta > :first-child {
+      margin-inline-end: 0.375rem;
+    }
+
+    .divider {
+      align-self: center;
+      line-height: 1;
+    }
+
+    .divider::before {
+      content: "·";
+    }
+
+    .meta .deleteAction:hover:not(:disabled) {
       color: var(--_thread-spool-error-text);
     }
 
@@ -163,16 +193,16 @@
     .avatar {
       inline-size: 100%;
       block-size: 100%;
-      border-radius: 50%;
-      background: var(--thread-spool-border);
-      color: var(--thread-spool-foreground);
+      border-radius: var(--thread-spool-avatar-radius);
+      background: var(--thread-spool-muted);
+      color: var(--thread-spool-secondary);
       object-fit: cover;
       overflow: hidden;
     }
 
     .avatarFallback {
       padding: var(--_thread-spool-space-xs);
-      color: var(--_thread-spool-secondary);
+      color: var(--thread-spool-secondary);
     }
   }
 }

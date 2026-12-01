@@ -8,13 +8,10 @@
 :where(.thread-spool-root) {
   min-inline-size: 0;
   color: var(--thread-spool-foreground);
-  background: var(--thread-spool-background);
-  font:
-    400 1rem/1.5 system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
+  /* The section assumes the page it is placed on; it paints only its surfaces. */
+  font: 400 var(--_thread-spool-type-secondary) / 1.5 var(--_thread-spool-font-ui);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 :where(.thread-spool-root) :where(h3, p, ul, ol) {
@@ -59,6 +56,18 @@
 
 :where(.thread-spool-root) a {
   color: var(--thread-spool-accent);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, var(--thread-spool-accent) 45%, transparent);
+}
+
+:where(.thread-spool-root) a:hover {
+  text-decoration-color: currentColor;
+}
+
+:where(.thread-spool-root) ::selection {
+  background: color-mix(in srgb, var(--thread-spool-accent) 18%, transparent);
 }
 
 :where(.thread-spool-root)

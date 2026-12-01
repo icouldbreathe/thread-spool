@@ -53,6 +53,7 @@ function Discussion({ instanceId }: { instanceId: "default" | "night" }) {
   return (
     <section
       data-fixture={instanceId}
+      className={instanceId === "night" ? "night-surface" : undefined}
       style={{ maxWidth: params.has("width") ? params.get("width") + "px" : undefined }}
     >
       <ThreadSpoolProvider
