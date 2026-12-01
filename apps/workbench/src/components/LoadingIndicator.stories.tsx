@@ -5,10 +5,11 @@ import { withThreadSpoolRoot } from "./withThreadSpoolRoot";
 const meta = {
   title: "Components/Primitives/LoadingIndicator",
   component: LoadingIndicator,
-  args: { label: "Loading", spinner: "dots" },
   parameters: { layout: "centered" },
   decorators: [withThreadSpoolRoot],
 } satisfies Meta<typeof LoadingIndicator>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const Dots: Story = {};
+export const ThreadArc: Story = {
+  name: "Thread arc",
+};

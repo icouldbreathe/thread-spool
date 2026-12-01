@@ -98,24 +98,57 @@
       block-size: 100%;
     }
 
+    /* The busy mark: one arc of thread, wound and unwound while it turns. Sized
+       to the text it sits beside, drawn in the current colour; the words next to
+       it carry the meaning, so the mark stays out of the accessibility tree. */
     .loadingIndicator {
-      font-family: monospace;
-      font-weight: 600;
-      white-space: pre;
+      display: inline-block;
+      flex: none;
+      inline-size: 1em;
+      block-size: 1em;
+      vertical-align: -0.125em;
+      animation: thread-spin 800ms linear infinite;
     }
 
-    .static {
-      display: none;
+    .loadingIndicator circle {
+      /* Nearly a ring: the arc stays long enough that the mark always reads as
+         centred on its own box, while the gap still breathes. Circumference at
+         r=6.4 is 40.2, so each pair below sums to it. */
+      stroke-linecap: round;
+      stroke-dasharray: 33 7.2;
+      animation: thread-wind 1600ms ease-in-out infinite;
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .animated {
-        display: none;
+      .loadingIndicator,
+      .loadingIndicator circle {
+        animation: none;
       }
 
-      .static {
-        display: inline;
+      .loadingIndicator circle {
+        stroke-dasharray: 35 5.2;
       }
+    }
+  }
+
+  @keyframes thread-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  /* Thread taken up, then paid out: a small breath, never a quarter-arc. */
+  @keyframes thread-wind {
+    0% {
+      stroke-dasharray: 30 10.2;
+    }
+
+    50% {
+      stroke-dasharray: 37 3.2;
+    }
+
+    100% {
+      stroke-dasharray: 30 10.2;
     }
   }
 }

@@ -1,33 +1,21 @@
 import styles from "./primitives.module.css";
-import { useEffect, useState } from "react";
 
-type LoadingIndicatorProps = {
-  spinner?: keyof typeof SPINNERS;
-  label?: string;
-};
-
-export default function LoadingIndicator({ spinner = "dots", label = "" }: LoadingIndicatorProps) {
-  const [frameIndex, setFrameIndex] = useState(0);
-
-  useEffect(() => {
-    const id = setInterval(() => {
-      setFrameIndex((i) => (i + 1) % SPINNERS[spinner].frames.length);
-    }, SPINNERS[spinner].interval);
-
-    return () => clearInterval(id);
-  }, [spinner]);
-
+/**
+ * The busy mark: an arc of thread that winds and unwinds while it turns. It is
+ * drawn rather than typed, so it looks the same on any host font stack, and it
+ * is one 1em square coloured by `currentColor`, so a button or a status line only
+ * has to set its own text colour. Purely decorative: the words beside it say what
+ * is happening, and reduced motion holds the same arc still.
+ */
+export default function LoadingIndicator() {
   return (
-    <span className={styles.loadingIndicator} aria-label="Loading">
-      <span className={styles.animated}>{SPINNERS[spinner].frames[frameIndex]}</span>
-      <span className={styles.static}>…</span> {label}
-    </span>
+    <svg
+      className={styles.loadingIndicator}
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle cx="8" cy="8" r="6.4" fill="none" stroke="currentColor" strokeWidth="2" />
+    </svg>
   );
 }
-
-const SPINNERS = {
-  dots: {
-    interval: 80,
-    frames: ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"],
-  },
-};

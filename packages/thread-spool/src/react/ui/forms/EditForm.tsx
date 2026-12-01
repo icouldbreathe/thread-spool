@@ -88,11 +88,7 @@ function EditForm({ comment, onClose }: Props) {
           disabled={loading || !input.trim() || input.length > maxCommentLength || unchanged}
           data-busy={loading || undefined}
         >
-          {loading && (
-            <span aria-hidden="true">
-              <LoadingIndicator />
-            </span>
-          )}
+          {loading && <LoadingIndicator />}
           {loading ? "Saving" : "Save"}
         </button>
       }

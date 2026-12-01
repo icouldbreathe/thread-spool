@@ -81,11 +81,7 @@ function DeleteForm({ loading, errorMsg, onConfirm, onCancel }: Props) {
             data-busy={loading || undefined}
             aria-describedby={describedBy}
           >
-            {loading && (
-              <span aria-hidden="true">
-                <LoadingIndicator />
-              </span>
-            )}
+            {loading && <LoadingIndicator />}
             {loading ? "Deleting" : "Delete"}
           </button>
         </div>

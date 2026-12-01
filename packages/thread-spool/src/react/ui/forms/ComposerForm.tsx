@@ -76,11 +76,7 @@ export function ComposerForm({
           aria-disabled={isDisabled}
           data-busy={loading || undefined}
         >
-          {loading && (
-            <span aria-hidden="true">
-              <LoadingIndicator />
-            </span>
-          )}
+          {loading && <LoadingIndicator />}
           {loading ? "Posting" : "Post"}
         </button>
       }
