@@ -85,6 +85,7 @@ export const StressTest: DiscussionStory = {
     maxCommentLength: 2000,
     maxDisplayNameLength: 50,
     inputMimeType: "text/markdown",
+    formHelp: "off",
     commentsStaleTimeMs: 30000,
     policyCacheTimeMs: 300000,
   },

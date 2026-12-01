@@ -38,6 +38,9 @@ export function ThreadSpoolConfigProvider({
         throw new Error(`Invalid ThreadSpool configuration: ${key}`);
       }
     }
+    if (!isFormHelp(values.formHelp)) {
+      throw new Error("Invalid ThreadSpool configuration: formHelp");
+    }
     return values;
   }, [config]);
 
@@ -45,6 +48,22 @@ export function ThreadSpoolConfigProvider({
     <ThreadSpoolConfigContext.Provider value={resolvedConfig}>
       {children}
     </ThreadSpoolConfigContext.Provider>
+  );
+}
+
+/** Null, or one section or both, each with a title and something under it. */
+function isFormHelp(help: ResolvedThreadSpoolConfig["formHelp"]): boolean {
+  if (help === null) return true;
+  if (!help) return false;
+  const { information, formatting } = help;
+  if (information === undefined && formatting === undefined) return false;
+  if (information !== undefined && !(information?.title && information.body)) return false;
+  if (formatting === undefined) return true;
+  return (
+    Boolean(formatting?.title) &&
+    Array.isArray(formatting.formats) &&
+    formatting.formats.length > 0 &&
+    formatting.formats.every((format) => Boolean(format?.label) && Boolean(format?.syntax))
   );
 }
 

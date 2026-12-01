@@ -1,18 +1,21 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
+import type { ThreadSpoolConfig } from "@icouldbreathe/thread-spool";
 import { enterText } from "../storyInput";
 import { Composer } from "../../../../packages/thread-spool/src/react/ui/forms/Composer";
 import EditForm from "../../../../packages/thread-spool/src/react/ui/forms/EditForm";
 import ReplyForm from "../../../../packages/thread-spool/src/react/ui/forms/ReplyForm";
 import { ComponentFixture } from "./ComponentFixture";
 import { withThreadSpoolRoot } from "./withThreadSpoolRoot";
+import { formHelpSamples, longFormHelp } from "../fixture/formHelp";
 import type { FixtureFailure } from "../fixture/runtime";
 
 type Args = {
   kind: "main" | "reply" | "edit";
   viewer: "alice" | "guest";
   allowAnonymous: boolean;
+  formHelp?: ThreadSpoolConfig["formHelp"];
   failure?: FixtureFailure;
   writeDelayMs?: number;
 };
@@ -51,6 +54,21 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 export const Reply: Story = {};
 export const Edit: Story = { args: { kind: "edit" } };
+export const ComposerFormattingHelp: Story = {
+  args: { kind: "main", formHelp: formHelpSamples.formatting },
+};
+export const ReplyRulesHelp: Story = { args: { formHelp: formHelpSamples.rules } };
+export const EditRulesAndFormattingHelp: Story = {
+  args: { kind: "edit", formHelp: formHelpSamples.both },
+};
+export const ReplyLongHelp: Story = {
+  args: { formHelp: longFormHelp },
+  // Opened on load, so the scrollbar is there to see.
+  play: async ({ canvas, userEvent }) => {
+    const name = new RegExp(`^${longFormHelp.information.title}`);
+    await userEvent.click(await canvas.findByRole("button", { name }));
+  },
+};
 export const SignInRequired: Story = {
   args: { kind: "main", viewer: "guest", allowAnonymous: false },
 };

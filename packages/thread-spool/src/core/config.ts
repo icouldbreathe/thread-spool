@@ -1,5 +1,36 @@
 import type { CommentMimeType } from "./models/comment";
 
+/** One row of the formatting list in the comment forms' help. */
+export interface FormHelpFormat {
+  /** What it produces, such as "Bold". */
+  label: string;
+  /** What the writer types to get it, such as "**text**". */
+  syntax: string;
+}
+
+/** Prose in the comment forms' help, such as discussion rules. */
+export interface FormHelpInformation {
+  /** Heads the section. */
+  title: string;
+  /** Plain text. Line breaks are kept, and a blank line starts a new paragraph. */
+  body: string;
+}
+
+/** The formatting section of the comment forms' help. */
+export interface FormHelpFormatting {
+  /** Heads the section. */
+  title: string;
+  /** Syntax your comment renderer supports. */
+  formats: readonly FormHelpFormat[];
+}
+
+/** What the comment forms' help shows. Give it one section or both. */
+export interface FormHelp {
+  information?: FormHelpInformation;
+  /** Listed below the information. */
+  formatting?: FormHelpFormatting;
+}
+
 export interface ThreadSpoolConfig {
   /** Whether an unauthenticated visitor may submit with a display name. Defaults to false. */
   allowAnonymous?: boolean;
@@ -26,6 +57,25 @@ export interface ThreadSpoolConfig {
 
   /** The MIME type for drafts created by the UI. */
   inputMimeType?: CommentMimeType;
+
+  /**
+   * Help for writers, opened by a "?" button in the composer, reply and edit
+   * forms: any information, then any formatting, each under its title. The titles
+   * also name the button. Defaults to null, which shows no button.
+   *
+   * @example
+   * formHelp: {
+   *   information: { title: "Discussion rules", body: "Be kind.\nStay on topic." },
+   *   formatting: {
+   *     title: "Formatting",
+   *     formats: [
+   *       { label: "Bold", syntax: "**text**" },
+   *       { label: "Quote", syntax: "> text" },
+   *     ],
+   *   },
+   * }
+   */
+  formHelp?: FormHelp | null;
 
   /** How long comment and reply data stays fresh, in ms. Default is 30 seconds; does not enable polling. */
   commentsStaleTimeMs?: number;

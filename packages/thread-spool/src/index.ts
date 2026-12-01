@@ -29,6 +29,10 @@ export type {
   UpdateCommentParams,
   DeleteCommentParams,
   ThreadSpoolConfig,
+  FormHelp,
+  FormHelpFormat,
+  FormHelpFormatting,
+  FormHelpInformation,
   ThreadSpoolViewer,
   ThreadSpoolSession,
 } from "./core/types";

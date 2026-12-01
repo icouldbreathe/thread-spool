@@ -50,4 +50,52 @@ describe("provider read/depth configuration", () => {
         ),
       ).not.toThrow();
   });
+
+  const format = { label: "Bold", syntax: "**text**" };
+  const information = { title: "Rules", body: "Be kind." };
+  const formatting = { title: "Formatting", formats: [format] };
+  const listing = (formats) => ({ formatting: { ...formatting, formats } });
+
+  it.each([
+    ["false", false],
+    ["a name", "markdown"],
+    ["no section", {}],
+    ["information without a title", { information: { ...information, title: "" } }],
+    ["information without a body", { information: { ...information, body: "" } }],
+    ["formatting without a title", { formatting: { ...formatting, title: "" } }],
+    ["formatting without formats", { formatting: { title: "Formatting" } }],
+    ["an empty list of formats", listing([])],
+    ["a format without a label", listing([{ ...format, label: "" }])],
+    ["a format without syntax", listing([{ ...format, syntax: "" }])],
+  ])("rejects form help given %s", (_name, formHelp) => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(() =>
+      render(
+        <ThreadSpoolProvider
+          adapter={lifecycleAdapter()}
+          session={{ sessionKey: null, viewer: null }}
+          config={{ formHelp }}
+        />,
+      ),
+    ).toThrow("Invalid ThreadSpool configuration: formHelp");
+    spy.mockRestore();
+  });
+
+  it.each([
+    ["left out", undefined],
+    ["null", null],
+    ["information alone", { information }],
+    ["formatting alone", { formatting }],
+    ["both", { information, formatting }],
+  ])("accepts form help that is %s", (_name, formHelp) => {
+    expect(() =>
+      render(
+        <ThreadSpoolProvider
+          adapter={lifecycleAdapter()}
+          session={{ sessionKey: null, viewer: null }}
+          config={{ formHelp }}
+        />,
+      ),
+    ).not.toThrow();
+  });
 });

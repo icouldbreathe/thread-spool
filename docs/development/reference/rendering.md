@@ -246,6 +246,20 @@ Closing supplies the captured selection, and the card clears it only when it is 
 same form instance, so an older delete completion cannot close a newer form on that
 comment.
 
+With [`formHelp`](integration.md#configuration), a form with a writing line
+carries a button that opens a native `popover`. A press opens it, and a second
+press leaves it open; Escape or a press elsewhere closes it. While it is open,
+Escape pressed in its form closes only the help: the form stays, and neither the
+host nor a dialog around the discussion gets the key. The help also closes when
+focus moves out of its form. Pressing the button leaves focus where it was, and
+the composer stays open while its help does. The open help is next in the tab
+order after its button, so a keyboard can reach it and scroll it.
+
+The button also names the popover in `interestfor`. Where the browser supports
+interest invokers, resting a pointer on the button or reaching it by keyboard
+opens the help, which closes again once the pointer or focus has left, unless the
+button was pressed. Other browsers open it by a press alone; no script stands in.
+
 Delete asks before it writes: it opens a form headed by the question "Delete this
 comment?" and holding only Cancel and the commit button, with focus on Cancel. The adapter
 is called on confirmation alone. A failure shows under the question and the same button

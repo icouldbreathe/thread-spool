@@ -297,6 +297,14 @@ export interface ThreadSpoolConfig {
   allowAnonymous?: boolean;
   /** MIME type submitted with drafts. Defaults to "text/markdown". */
   inputMimeType?: CommentMimeType;
+  /** Help for writers in comment forms. Defaults to null: none. */
+  formHelp?: {
+    information?: { title: string; body: string };
+    formatting?: {
+      title: string;
+      formats: readonly { label: string; syntax: string }[];
+    };
+  } | null;
   commentsPerPage?: number;
   replyPreviewSize?: number;
   replyFetchSize?: number;
@@ -318,6 +326,59 @@ remains authoritative for whether any individual submission succeeds. `inputMime
 type the form sets on draft bodies; the default is `"text/markdown"`, but hosts
 using plain-text backends should set it to `"text/plain"`.
 
+`formHelp` adds a "?" button to the composer, reply and edit forms. It opens
+help that the host writes: information such as discussion rules, the syntax
+readers will see formatted, or both. The library ships no wording or syntax of
+its own. It does not render comment source, so only the host knows what its
+renderer supports, and `inputMimeType` adds no help by itself.
+
+For a host that renders basic Markdown, keeping only the rows its renderer
+supports:
+
+```tsx
+const config = {
+  formHelp: {
+    information: { title: "Discussion rules", body: "Be kind.\nStay on topic." },
+    formatting: {
+      title: "Formatting",
+      formats: [
+        { label: "Bold", syntax: "**text**" },
+        { label: "Italic", syntax: "_text_" },
+        { label: "Link", syntax: "[text](https://…)" },
+        { label: "Code", syntax: "`code`" },
+        { label: "Quote", syntax: "> text" },
+        { label: "List", syntax: "- item" },
+      ],
+    },
+  },
+};
+```
+
+Each field lands in the help from top to bottom:
+
+```text
+Discussion rules        information.title
+Be kind.                information.body
+Stay on topic.
+Formatting              formatting.title
+Bold      **text**      formatting.formats: label, syntax
+Italic    _text_
+...
+```
+
+Give `information`, `formatting` or both. A section needs its title and what
+goes under it. `body` keeps its line breaks, and a blank line in it starts a new
+paragraph. Each format has a `label`, what a piece of syntax produces, and its
+`syntax`, what the writer types, in a monospace font. The button and the help
+take their accessible name from the section titles, here "Discussion rules,
+Formatting".
+
+Everything is plain text; there is no place for links or markup. Every title,
+body, label and syntax given must be non-empty, as must a list of formats, or the
+provider throws. The help is a
+[native popover](rendering.md#form-feedback-and-submission): a browser without
+popovers shows neither it nor the button.
+
 | Field | Default |
 | --- | --- |
 | `allowAnonymous` | `false` (guest submission requires explicit opt-in) |
@@ -330,6 +391,7 @@ using plain-text backends should set it to `"text/plain"`.
 | `maxCommentLength` | `5000` |
 | `maxDisplayNameLength` | `80` |
 | `inputMimeType` | `"text/markdown"` |
+| `formHelp` | `null` (no help button) |
 | `commentsStaleTimeMs` | `30000` milliseconds |
 | `policyCacheTimeMs` | `300000` milliseconds |
 

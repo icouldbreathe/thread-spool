@@ -11,6 +11,7 @@ export const THREAD_SPOOL_DEFAULTS = {
   maxCommentLength: 5_000,
   maxDisplayNameLength: 80,
   inputMimeType: "text/markdown",
+  formHelp: null,
   commentsStaleTimeMs: 30_000,
   policyCacheTimeMs: 5 * 60 * 1000,
 } as const satisfies Required<ThreadSpoolConfig>;

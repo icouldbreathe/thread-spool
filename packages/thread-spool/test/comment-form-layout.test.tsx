@@ -200,3 +200,137 @@ describe("comment form layout", () => {
     expect(screen.getByText("10/10")).toBeInTheDocument();
   });
 });
+
+describe("comment form help", () => {
+  const information = { title: "Discussion rules", body: "Be kind.\nStay on topic." };
+  const formatting = {
+    title: "Formatting",
+    formats: [
+      { label: "Bold", syntax: "**text**" },
+      { label: "Quote", syntax: "> text" },
+    ],
+  };
+  const formHelp = { information, formatting };
+  const name = "Discussion rules, Formatting";
+  const help = () => document.querySelector<HTMLElement>("[popover]")!;
+
+  /** jsdom has no popovers, so this stands in for one the browser is showing. */
+  function showHelp() {
+    const popover = help();
+    const hidePopover = vi.fn();
+    const matches = popover.matches.bind(popover);
+    Object.assign(popover, {
+      showPopover: vi.fn(),
+      hidePopover,
+      matches: (selector: string) => selector === ":popover-open" || matches(selector),
+    });
+    return hidePopover;
+  }
+
+  it.each([undefined, null])("offers none when it is %s", (given) => {
+    render(<CommentFormLayout {...props} formHelp={given} />);
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(help()).toBeNull();
+  });
+
+  it("opens from a button named by its titles and tied to a native popover", () => {
+    render(<CommentFormLayout {...props} formHelp={formHelp} />);
+    const button = screen.getByRole("button", { name });
+    expect(button).toHaveAttribute("type", "button");
+    expect(button).toHaveAttribute("popovertarget", help().id);
+    // A press after hover has opened the help must not close it.
+    expect(button).toHaveAttribute("popovertargetaction", "show");
+    expect(button).toHaveAttribute("interestfor", help().id);
+    expect(help()).toHaveAttribute("popover", "auto");
+    expect(help()).toHaveAttribute("aria-label", name);
+    // The help is offered, not read out with the field.
+    expect(screen.getByRole("textbox", { name: "Body" })).not.toHaveAccessibleDescription();
+  });
+
+  it("shows the information, then the formatting, each under its title", () => {
+    render(<CommentFormLayout {...props} formHelp={formHelp} />);
+    const [about, syntax] = help().children;
+    const texts = (selector: string) =>
+      [...syntax.querySelectorAll(selector)].map((element) => element.textContent);
+    expect([...about.children].map((element) => element.textContent)).toEqual([
+      "Discussion rules",
+      "Be kind.\nStay on topic.",
+    ]);
+    expect(syntax.firstElementChild).toHaveTextContent("Formatting");
+    expect(texts("dt")).toEqual(["Bold", "Quote"]);
+    expect(texts("dd")).toEqual(["**text**", "> text"]);
+  });
+
+  it.each([
+    ["information", { information }, "Discussion rules", "Discussion rulesBe kind. Stay on topic."],
+    ["formatting", { formatting }, "Formatting", "FormattingBold**text**Quote> text"],
+  ])("shows %s alone, named by its title", (_name, given, title, content) => {
+    render(<CommentFormLayout {...props} formHelp={given} />);
+    expect(screen.getByRole("button", { name: title })).toBeInTheDocument();
+    expect(help().children).toHaveLength(1);
+    expect(help()).toHaveTextContent(content);
+  });
+
+  it("starts a new paragraph at each blank line of the body", () => {
+    const body = "\nBe kind.\nStay on topic.\n\n \nNo spoilers.\n";
+    render(<CommentFormLayout {...props} formHelp={{ information: { title: "Rules", body } }} />);
+    expect([...help().querySelectorAll("p")].map((element) => element.textContent)).toEqual([
+      "Rules",
+      "Be kind.\nStay on topic.",
+      "No spoilers.",
+    ]);
+  });
+
+  it("keeps the help in the tab order, so a keyboard can scroll it", () => {
+    render(<CommentFormLayout {...props} formHelp={formHelp} />);
+    expect(help()).toHaveAttribute("tabindex", "0");
+  });
+
+  it("keeps focus in the writing line while the button is pressed", () => {
+    render(<CommentFormLayout {...props} formHelp={formHelp} />);
+    const button = screen.getByRole("button", { name });
+    expect(fireEvent.mouseDown(button)).toBe(false);
+  });
+
+  it("closes showing help on Escape and nothing else", () => {
+    const onCancel = vi.fn();
+    const onKeyDown = vi.fn();
+    render(
+      <div onKeyDown={onKeyDown}>
+        <CommentFormLayout {...props} formHelp={formHelp} onCancel={onCancel} pristine />
+      </div>,
+    );
+    const body = screen.getByRole("textbox", { name: "Body" });
+    const hidePopover = showHelp();
+    // Cancelled, so the form hides the help itself. Left to the browser, help opened
+    // by hover or focus takes a dialog around it along.
+    expect(fireEvent.keyDown(body, { key: "Escape" })).toBe(false);
+    expect(hidePopover).toHaveBeenCalledOnce();
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(onKeyDown).not.toHaveBeenCalled();
+  });
+
+  it("cancels on Escape while the help is closed", () => {
+    const onCancel = vi.fn();
+    render(<CommentFormLayout {...props} formHelp={formHelp} onCancel={onCancel} pristine />);
+    fireEvent.keyDown(screen.getByRole("textbox", { name: "Body" }), { key: "Escape" });
+    expect(onCancel).toHaveBeenCalledOnce();
+  });
+
+  it("closes the help when focus moves out of its form, and not within it", () => {
+    render(
+      <>
+        <CommentFormLayout {...props} formHelp={formHelp} />
+        <button type="button">Elsewhere</button>
+      </>,
+    );
+    const body = screen.getByRole("textbox", { name: "Body" });
+    const hidePopover = showHelp();
+    body.focus();
+    help().focus();
+    expect(help()).toHaveFocus();
+    expect(hidePopover).not.toHaveBeenCalled();
+    screen.getByRole("button", { name: "Elsewhere" }).focus();
+    expect(hidePopover).toHaveBeenCalledOnce();
+  });
+});

@@ -1,6 +1,7 @@
 import { CommentFormLayout } from "./CommentFormLayout";
 import type { FormEventHandler, ReactNode } from "react";
 import LoadingIndicator from "../primitives/LoadingIndicator";
+import type { ThreadSpoolConfig } from "@/core/config";
 
 export interface ComposerFormProps {
   input: string;
@@ -9,6 +10,7 @@ export interface ComposerFormProps {
   /** Guests cannot post here, so the name field asks for a sign-in instead. */
   signInRequired?: boolean;
   header?: ReactNode;
+  formHelp?: ThreadSpoolConfig["formHelp"];
   loading: boolean;
   errorMsg: string | null;
   maxCommentLength: number;
@@ -31,6 +33,7 @@ export function ComposerForm({
   showGuestName,
   signInRequired = false,
   header,
+  formHelp,
   loading,
   errorMsg,
   maxCommentLength,
@@ -46,6 +49,7 @@ export function ComposerForm({
       label="Comment form"
       className={className}
       header={header}
+      formHelp={formHelp}
       bodyLabel="Comment text"
       bodyPlaceholder="Write a comment…"
       body={input}

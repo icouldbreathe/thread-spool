@@ -1,8 +1,11 @@
 import type { ThreadSpoolConfig } from "@icouldbreathe/thread-spool";
+import { formHelpSamples } from "../fixture/formHelp.ts";
 import type { FixtureSeed, FixtureViewer } from "../fixture/runtime.ts";
 
-export type WorkbenchArgs = Required<ThreadSpoolConfig> &
+export type WorkbenchArgs = Required<Omit<ThreadSpoolConfig, "formHelp">> &
   FixtureSeed & {
+    /** The sample in the forms' help; "off" leaves the setting out. */
+    formHelp: "off" | keyof typeof formHelpSamples;
     viewer: FixtureViewer;
     delayMs: number;
     includeRootTotal: boolean;
@@ -50,6 +53,7 @@ export const defaultWorkbenchArgs: WorkbenchArgs = {
   maxCommentLength: 2000,
   maxDisplayNameLength: 50,
   inputMimeType: "text/markdown",
+  formHelp: "off",
   delayMs: 40,
   commentsStaleTimeMs: 30000,
   policyCacheTimeMs: 300000,
@@ -69,6 +73,7 @@ export function discussionConfig(args: WorkbenchConfigArgs): ThreadSpoolConfig {
     maxCommentLength: args.maxCommentLength,
     maxDisplayNameLength: args.maxDisplayNameLength,
     inputMimeType: args.inputMimeType,
+    formHelp: args.formHelp === "off" ? undefined : formHelpSamples[args.formHelp],
     commentsStaleTimeMs: args.commentsStaleTimeMs,
     policyCacheTimeMs: args.policyCacheTimeMs,
   };

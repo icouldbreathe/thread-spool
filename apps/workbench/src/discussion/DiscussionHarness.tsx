@@ -191,6 +191,7 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
     maxCommentLength,
     maxDisplayNameLength,
     inputMimeType,
+    formHelp,
     commentsStaleTimeMs,
     policyCacheTimeMs,
   } = props;
@@ -207,6 +208,7 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
         maxCommentLength,
         maxDisplayNameLength,
         inputMimeType,
+        formHelp,
         commentsStaleTimeMs,
         policyCacheTimeMs,
       }),
@@ -221,6 +223,7 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
       maxCommentLength,
       maxDisplayNameLength,
       inputMimeType,
+      formHelp,
       commentsStaleTimeMs,
       policyCacheTimeMs,
     ],

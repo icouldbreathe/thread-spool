@@ -20,7 +20,7 @@ interface Props {
 function ReplyForm({ parentId, onCancel, onSuccess }: Props) {
   const { classNames } = usePresentation();
   const { viewer } = useThreadSpoolSession();
-  const { allowAnonymous, maxCommentLength, maxDisplayNameLength, inputMimeType } =
+  const { allowAnonymous, maxCommentLength, maxDisplayNameLength, inputMimeType, formHelp } =
     useThreadSpoolConfig();
   const { onCommentCreated } = useDiscussionInteractions();
 
@@ -75,6 +75,7 @@ function ReplyForm({ parentId, onCancel, onSuccess }: Props) {
       className={classNames.form}
       bodyLabel="Reply"
       bodyPlaceholder="Write a reply…"
+      formHelp={formHelp}
       body={input}
       onBodyChange={(value) => {
         setInput(value);
