@@ -431,7 +431,7 @@ of its own.
 ## Reduced motion
 
 Hover states change at once, with or without reduced motion. Reduced motion
-suppresses form focus, expansion and highlight transitions and the skeleton
-pulse, shows a static text spinner, and makes pagination scrolling instant.
+suppresses form focus and expansion transitions and the skeleton pulse, shows a
+static text spinner, and makes pagination scrolling instant.
 Focus, cleanup and mount/unmount lifecycle paths remain active; see
 [rendering lifecycle](rendering.md#ids-and-accessibility).

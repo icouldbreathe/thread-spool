@@ -58,6 +58,7 @@ function Wrapper({ adapter, discussionOwner, config, children }: WrapperProps) {
         <DiscussionInteractionProvider
           value={{
             onCommentCreated: vi.fn(),
+            onHighlightShown: vi.fn(),
             highlightedCommentId: null,
           }}
         >

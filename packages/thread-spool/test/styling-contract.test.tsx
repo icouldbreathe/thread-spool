@@ -191,13 +191,13 @@ describe("presentation customization through the public entry", () => {
     });
     await waitFor(() => expect(getRootComments).toHaveBeenCalledTimes(2));
     // The comments shown are already current, so a refetch of them is not a wait.
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
     expect(feedList()).not.toHaveAttribute("aria-busy");
     expect(screen.getByText("Root comment")).toBeInTheDocument();
     await act(async () => {
       finish(page);
     });
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
   it.each(["page", "sort"] as const)(
@@ -232,6 +232,7 @@ describe("presentation customization through the public entry", () => {
         await waitFor(() => expect(sortMark()).not.toBeNull());
         expect(pageButton("1")).not.toHaveAttribute("data-busy");
       }
+      expect(screen.getByRole("status")).toHaveTextContent("Updating comments");
       expect(feedList()).toHaveAttribute("aria-busy", "true");
       // The previous page stays readable until the new one arrives.
       expect(screen.getByText("Root comment")).toBeInTheDocument();
@@ -239,7 +240,8 @@ describe("presentation customization through the public entry", () => {
       await act(async () => {
         finish(rootResult([rootComment], change === "page" ? 2 : 1, 20));
       });
-      await waitFor(() => expect(nav.querySelector("[data-busy]")).toBeNull());
+      await waitFor(() => expect(screen.getByRole("status")).toBeEmptyDOMElement());
+      expect(nav.querySelector("[data-busy]")).toBeNull();
       expect(feedList()).not.toHaveAttribute("aria-busy");
     },
   );

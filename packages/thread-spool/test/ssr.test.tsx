@@ -87,6 +87,7 @@ function createUnreachableAdapter(): ThreadSpoolAdapter {
 function createDiscussionInteractionValue(): DiscussionInteractionContextValue {
   return {
     onCommentCreated: () => {},
+    onHighlightShown: () => {},
     highlightedCommentId: null,
   };
 }

@@ -7,7 +7,9 @@ import CommentsLoading from "./CommentsLoading";
 import FeedNavigation, { type PendingChange } from "../navigation/FeedNavigation";
 import ErrorMessage from "../feedback/ErrorMessage";
 import { getErrorMessage } from "../feedback/errorMessages";
+import controls from "../primitives/primitives.module.css";
 import styles from "./comments.module.css";
+import { useDiscussionInteractions } from "../discussion/DiscussionInteractionContext";
 
 interface Props {
   sortBy: CommentSortBy;
@@ -19,6 +21,7 @@ interface Props {
 function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
   const listRef = useRef<HTMLUListElement | null>(null);
   const { commentsPerPage, sortOptions } = useThreadSpoolConfig();
+  const { announcement } = useDiscussionInteractions();
   const { data, isPlaceholderData, isError, error, refetch } = useRootComments(sortBy, page);
   // Which control asked for the page on its way: a sort change also resets the
   // page, so the sort wins when both change together. Derived during render from
@@ -97,6 +100,9 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
     <>
       {nav}
       {failure}
+      <p className={controls.visuallyHidden} role="status">
+        {pending ? "Updating comments" : announcement}
+      </p>
       {data.items.length === 0 ? (
         <p className={styles.empty}>
           {page === 1 ? (

@@ -27,6 +27,7 @@ function ReplyTestProvider({
         <DiscussionInteractionProvider
           value={{
             onCommentCreated: vi.fn(),
+            onHighlightShown: vi.fn(),
             highlightedCommentId: null,
           }}
         >
