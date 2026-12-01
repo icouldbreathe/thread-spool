@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import { CommentFooter } from "../../../../packages/thread-spool/src/react/ui/comments/card/CommentFooter";
+import { CommentFooter } from "@/react/ui/comments/card/CommentFooter";
 import { baseComment } from "./componentComment";
 import { withThreadSpoolRoot } from "./withThreadSpoolRoot";
 

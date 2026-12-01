@@ -1,12 +1,7 @@
 import type { ThreadSpoolConfig } from "@icouldbreathe/thread-spool";
-import { formHelpSamples } from "../fixture/formHelp.ts";
-import { defaultDelayMs, defaultFixtureSeed } from "../fixture/runtime.ts";
-import type {
-  FixtureEvent,
-  FixtureFailure,
-  FixtureSeed,
-  FixtureViewer,
-} from "../fixture/runtime.ts";
+import { formHelpSamples } from "../fixture/formHelp";
+import { defaultDelayMs, defaultFixtureSeed } from "../fixture/runtime";
+import type { FixtureEvent, FixtureFailure, FixtureSeed, FixtureViewer } from "../fixture/runtime";
 import type { DevtoolsPanelPosition } from "./QueryDevtools";
 
 /**

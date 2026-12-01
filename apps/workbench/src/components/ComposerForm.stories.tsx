@@ -1,10 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import {
-  ComposerForm,
-  type ComposerFormProps,
-} from "../../../../packages/thread-spool/src/react/ui/forms/ComposerForm";
+import { ComposerForm, type ComposerFormProps } from "@/react/ui/forms/ComposerForm";
 import { withThreadSpoolRoot } from "./withThreadSpoolRoot";
 
 function ControlledForm(props: ComposerFormProps) {

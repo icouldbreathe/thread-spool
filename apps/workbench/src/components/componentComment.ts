@@ -1,21 +1,10 @@
-import type { Comment, CommentAuthor } from "@icouldbreathe/thread-spool";
+import type { Comment } from "@icouldbreathe/thread-spool";
+import { alice, gitlabAuthor, guest } from "../fixture/data";
 
-export const aliceAuthor: Extract<CommentAuthor, { type: "authenticated" }> = {
-  type: "authenticated",
-  displayName: "Alice — Discussion Author With A Long Name",
-  identity: { provider: "github", id: "alice", profileUrl: "https://github.com/alice" },
-};
-
-export const gitlabAuthor: CommentAuthor = {
-  type: "authenticated",
-  displayName: "morgan deVries",
-  identity: { provider: "gitlab", id: "morgan.dev", profileUrl: "https://gitlab.com/morgan.dev" },
-};
-
-export const guestAuthor: CommentAuthor = {
-  type: "guest",
-  displayName: "Guest WithAnUnbrokenNameThatMustWrapInsideANarrowColumn",
-};
+// The fixture's authors, except that the component stories show Alice's initial, not her picture.
+const { type, displayName, identity } = alice;
+const aliceAuthor = { type, displayName, identity };
+export { aliceAuthor, gitlabAuthor, guest as guestAuthor };
 
 export const baseComment: Comment = {
   id: "component-comment",

@@ -2,8 +2,8 @@ import { useFixtureLifetime } from "../fixture/useFixtureLifetime";
 import { useLayoutEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { ThreadSpool, ThreadSpoolProvider } from "@icouldbreathe/thread-spool";
-import { createFixtureRuntime } from "../fixture/runtime.ts";
-import { fixtureAvatar } from "../fixture/data.ts";
+import { createFixtureRuntime } from "../fixture/runtime";
+import { fixtureAvatar } from "../fixture/data";
 import {
   configKeys,
   dataSetupKeys,
@@ -14,9 +14,8 @@ import {
   type WorkbenchArgs,
   type WorkbenchConfigArgs,
 } from "./settings";
-import { CrashingContent } from "./customization";
+import { CrashingContent } from "./CrashingContent";
 import { QueryDevtools, type DevtoolsPanelPosition } from "./QueryDevtools";
-import { FixtureCommands } from "./FixtureCommands";
 
 const hostClasses = {
   root: "consumer-root-override",
@@ -64,7 +63,11 @@ function WorkbenchInstance({
         <h1>Thread Spool</h1>
         <span>{instanceId === "default" ? "Discussion preview" : "Independent discussion"}</span>
       </header>
-      <FixtureCommands onReset={onReset} />
+      <div className="workbench-commands" role="group" aria-label="Fixture commands">
+        <button type="button" onClick={onReset}>
+          Reset data
+        </button>
+      </div>
       <div
         className="workbench-discussion"
         style={{ maxWidth: width === "fluid" ? undefined : width + "px" }}

@@ -1,8 +1,8 @@
 import { useArgs } from "storybook/preview-api";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import { SessionProvider } from "../../../../packages/thread-spool/src/react/client/context/SessionContext";
-import { SessionControls } from "../../../../packages/thread-spool/src/react/ui/session/SessionControls";
+import { SessionProvider } from "@/react/client/context/SessionContext";
+import { SessionControls } from "@/react/ui/session/SessionControls";
 import { withThreadSpoolRoot } from "./withThreadSpoolRoot";
 
 type Args = { signedIn: boolean; actionsAvailable: boolean };

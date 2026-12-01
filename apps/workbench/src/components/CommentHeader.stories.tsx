@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { CommentHeader } from "../../../../packages/thread-spool/src/react/ui/comments/card/CommentHeader";
-import { fixtureAvatar } from "../fixture/data.ts";
+import { CommentHeader } from "@/react/ui/comments/card/CommentHeader";
+import { fixtureAvatar } from "../fixture/data";
 import { aliceAuthor, baseComment, gitlabAuthor, guestAuthor } from "./componentComment";
 import { withThreadSpoolRoot } from "./withThreadSpoolRoot";
 

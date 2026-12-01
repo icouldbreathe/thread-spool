@@ -1,6 +1,7 @@
 import { useArgs } from "storybook/preview-api";
 import { fn } from "storybook/test";
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
+import { hostBackgrounds, isDarkBackground } from "../backgrounds";
 import { DiscussionHarness } from "../DiscussionHarness";
 import {
   dataSetupKeys,
@@ -10,8 +11,8 @@ import {
   type DiscussionArgs,
   type WorkbenchArgs,
 } from "../settings";
-import { smallFixtureDataset } from "../../fixture/runtime.ts";
-import type { FixtureEvent } from "../../fixture/runtime.ts";
+import { smallFixtureDataset } from "../../fixture/runtime";
+import type { FixtureEvent } from "../../fixture/runtime";
 
 export type { DiscussionArgs };
 const requestEvent = fn().mockName("fixture request");
@@ -74,8 +75,36 @@ const dataSetupControls = {
 const dataSetupArgTypes = Object.fromEntries(
   dataSetupKeys.map((key) => [key, { ...dataSetupControls[key], description: rebuild }]),
 ) as typeof dataSetupControls;
+/**
+ * Backgrounds keeps the chosen option key (`ink`) in globals and the colour in the
+ * palette. The workbench only needs the colour: it flips its own chrome for the
+ * dark host pages. The page itself is painted by Storybook, not by the workbench.
+ */
+function hostBackgroundColor(context: Parameters<Decorator>[1]) {
+  const global = context.globals.backgrounds;
+  const name = typeof global === "string" ? global : global?.value;
+  if (!name) return undefined;
+  const option = (context.parameters.backgrounds?.options ?? hostBackgrounds)[name];
+  return typeof option === "string" ? option : (option?.value ?? name);
+}
+
+/**
+ * Wraps a discussion story in the host page chrome. Decorators listed first sit innermost,
+ * so a story that adds its own must put this one last to keep it outermost.
+ */
+export const withHostBackground: Decorator = (Story, context) => {
+  const color = hostBackgroundColor(context);
+  const dark = color ? isDarkBackground(color) : false;
+  return (
+    <div className={dark ? "workbench-host workbench-host-dark" : "workbench-host"}>
+      <Story />
+    </div>
+  );
+};
+
 export const discussionMeta = {
   args: defaultWorkbenchArgs,
+  decorators: [withHostBackground],
   argTypes: {
     initialFailure: { control: false, table: { disable: true } },
     holdRequests: { control: false, table: { disable: true } },

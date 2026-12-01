@@ -1,4 +1,4 @@
-import { getErrorMessage } from "../../../../packages/thread-spool/src/react/ui/feedback/errorMessages";
+import { getErrorMessage } from "@/react/ui/feedback/errorMessages";
 import { useFixtureLifetime } from "../fixture/useFixtureLifetime";
 import { useLayoutEffect, useState, type ReactNode } from "react";
 import {
@@ -6,9 +6,9 @@ import {
   type CommentView,
   type ThreadSpoolConfig,
 } from "@icouldbreathe/thread-spool";
-import { DiscussionProvider } from "../../../../packages/thread-spool/src/react/client/context/DiscussionContext";
-import { DiscussionInteractionProvider } from "../../../../packages/thread-spool/src/react/ui/discussion/DiscussionInteractionContext";
-import { useRootComments } from "../../../../packages/thread-spool/src/react/client/hooks/useRootComments";
+import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
+import { DiscussionInteractionProvider } from "@/react/ui/discussion/DiscussionInteractionContext";
+import { useRootComments } from "@/react/client/hooks/useRootComments";
 import { createFixtureRuntime, smallFixtureDataset, type FixtureFailure } from "../fixture/runtime";
 
 interface Props {

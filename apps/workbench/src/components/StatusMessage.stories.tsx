@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { StatusMessage } from "../../../../packages/thread-spool/src/react/ui/feedback/StatusMessage";
+import { StatusMessage } from "@/react/ui/feedback/StatusMessage";
 import { withThreadSpoolRoot } from "./withThreadSpoolRoot";
 
 const meta = {

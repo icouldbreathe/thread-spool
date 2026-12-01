@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import CommentCard from "../../../../packages/thread-spool/src/react/ui/comments/card/CommentCard";
+import CommentCard from "@/react/ui/comments/card/CommentCard";
 import type { FixtureFailure } from "../fixture/runtime";
 import { ComponentFixture } from "./ComponentFixture";
 import { withThreadSpoolRoot } from "./withThreadSpoolRoot";

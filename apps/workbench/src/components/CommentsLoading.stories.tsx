@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import CommentsLoading from "../../../../packages/thread-spool/src/react/ui/comments/CommentsLoading";
+import CommentsLoading from "@/react/ui/comments/CommentsLoading";
 import { withThreadSpoolRoot } from "./withThreadSpoolRoot";
 
 const meta = {

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import ErrorMessage from "../../../../packages/thread-spool/src/react/ui/feedback/ErrorMessage";
+import ErrorMessage from "@/react/ui/feedback/ErrorMessage";
 import { withThreadSpoolRoot } from "./withThreadSpoolRoot";
 
 const meta = {

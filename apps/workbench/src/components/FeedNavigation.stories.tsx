@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import { useArgs } from "storybook/preview-api";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import FeedNavigation from "../../../../packages/thread-spool/src/react/ui/navigation/FeedNavigation";
+import FeedNavigation from "@/react/ui/navigation/FeedNavigation";
 import { withThreadSpoolRoot } from "./withThreadSpoolRoot";
 
 type FeedNavigationArgs = ComponentProps<typeof FeedNavigation>;

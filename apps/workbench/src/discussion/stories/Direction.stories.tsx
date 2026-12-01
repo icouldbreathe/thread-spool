@@ -1,21 +1,26 @@
-import { useArgs } from "storybook/preview-api";
-import { DiscussionHarness } from "../DiscussionHarness";
-import type { WorkbenchArgs } from "../settings";
-import {
-  discussionMeta,
-  observeDefault,
-  type DiscussionArgs,
-  type DiscussionStory,
-} from "./shared";
+import type { Decorator } from "@storybook/react-vite";
+import { discussionMeta, type DiscussionArgs, type DiscussionStory } from "./shared";
 
 const unsupported =
   "Right-to-left is not supported yet. These stories are unofficial: they are for inspecting the layout and finding bugs, and promise no behaviour.";
+
+/** Sits outside the `dir` wrapper, inside the host background the shared meta adds. */
+const withUnsupportedNote: Decorator = (Story) => (
+  <>
+    <p className="workbench-note" role="note">
+      {unsupported}
+    </p>
+    <Story />
+  </>
+);
 
 export default {
   ...discussionMeta,
   title: "Discussion/Direction",
   tags: ["unsupported"],
   parameters: { docs: { description: { component: unsupported } } },
+  // The first decorator is the innermost: keep the host background last, so it stays outermost.
+  decorators: [withUnsupportedNote, ...discussionMeta.decorators],
 };
 
 /**
@@ -26,26 +31,13 @@ export default {
  * each elbow's border turns on that side too. Two levels of replies make the mirrored stem
  * and branches easy to compare against the layout.
  */
-function renderIn(dir: "ltr" | "rtl") {
-  return function Render(args: DiscussionArgs) {
-    const [, updateArgs] = useArgs<WorkbenchArgs>();
-    return (
-      <>
-        <p className="workbench-note" role="note">
-          {unsupported}
-        </p>
-        <div dir={dir}>
-          <DiscussionHarness
-            {...args}
-            instanceId="default"
-            onViewerChange={(viewer) => updateArgs({ viewer })}
-            onEvent={observeDefault}
-          />
-        </div>
-      </>
-    );
-  };
-}
+const inDirection =
+  (dir: "ltr" | "rtl"): Decorator =>
+  (Story) => (
+    <div dir={dir}>
+      <Story />
+    </div>
+  );
 
 const directionArgs = {
   rootCount: 1,
@@ -58,7 +50,7 @@ const directionArgs = {
 export const LeftToRight: DiscussionStory = {
   name: "Left to right",
   args: directionArgs,
-  render: renderIn("ltr"),
+  decorators: [inDirection("ltr")],
 };
 
 export const RightToLeft: DiscussionStory = {
@@ -72,5 +64,5 @@ export const RightToLeft: DiscussionStory = {
       },
     },
   },
-  render: renderIn("rtl"),
+  decorators: [inDirection("rtl")],
 };

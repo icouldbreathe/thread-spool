@@ -1,10 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { DefaultCommentContent } from "../../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent";
-import proseStyles from "../../../../packages/thread-spool/src/react/ui/comments/card/prose.module.css";
+import { DefaultCommentContent } from "@/react/ui/comments/card/DefaultCommentContent";
+import proseStyles from "@/react/ui/comments/card/prose.module.css";
+import { longUrl } from "../fixture/data";
 import { baseComment } from "./componentComment";
 import { withThreadSpoolRoot } from "./withThreadSpoolRoot";
-
-const longUrl = `https://example.com/${"a-long-unbroken-path-".repeat(12)}`;
 
 const renderedMarkdown = `<p>Rendered <strong>bold text</strong>, <em>italic text</em>, <code>inline code</code> and an <a href="https://example.com">underlined link</a>.</p>
 <ul><li>First unordered item</li><li>Second item with <strong>emphasis</strong></li></ul>
