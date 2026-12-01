@@ -18,7 +18,13 @@ export type {
   GuestDraftAuthor,
   AuthenticatedDraftAuthor,
 } from "../models/commentDraft";
-export type { ThreadSpoolConfig } from "../config";
+export type {
+  ThreadSpoolConfig,
+  FormHelp,
+  FormHelpFormat,
+  FormHelpFormatting,
+  FormHelpInformation,
+} from "../config";
 export type { ThreadSpoolViewer, ThreadSpoolSession } from "../session";
 export type {
   ThreadSpoolAdapter,
