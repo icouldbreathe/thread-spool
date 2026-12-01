@@ -8,7 +8,15 @@ import {
   type DiscussionStory,
 } from "./shared";
 
-export default { ...discussionMeta, title: "Discussion/Direction" };
+const unsupported =
+  "Right-to-left is not supported yet. These stories are unofficial: they are for inspecting the layout and finding bugs, and promise no behaviour.";
+
+export default {
+  ...discussionMeta,
+  title: "Discussion/Direction",
+  tags: ["unsupported"],
+  parameters: { docs: { description: { component: unsupported } } },
+};
 
 /**
  * The same discussion in a left-to-right and a right-to-left document.
@@ -22,14 +30,19 @@ function renderIn(dir: "ltr" | "rtl") {
   return function Render(args: DiscussionArgs) {
     const [, updateArgs] = useArgs<WorkbenchArgs>();
     return (
-      <div dir={dir}>
-        <DiscussionHarness
-          {...args}
-          instanceId="default"
-          onViewerChange={(viewer) => updateArgs({ viewer })}
-          onEvent={observeDefault}
-        />
-      </div>
+      <>
+        <p className="workbench-note" role="note">
+          {unsupported}
+        </p>
+        <div dir={dir}>
+          <DiscussionHarness
+            {...args}
+            instanceId="default"
+            onViewerChange={(viewer) => updateArgs({ viewer })}
+            onEvent={observeDefault}
+          />
+        </div>
+      </>
     );
   };
 }

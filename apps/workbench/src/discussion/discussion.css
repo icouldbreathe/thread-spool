@@ -83,6 +83,15 @@ body {
   }
 }
 
+.workbench-note {
+  margin: 0;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px dashed #a5b2c4;
+  color: #172033;
+  font:
+    600 0.8125rem/1.5 system-ui,
+    sans-serif;
+}
 .workbench-host {
   min-block-size: 100vh;
 }
@@ -92,6 +101,10 @@ body {
 }
 .workbench-host-dark .workbench-heading span {
   color: #94a3b8;
+}
+.workbench-host-dark .workbench-note {
+  border-bottom-color: #475569;
+  color: #e2e8f0;
 }
 .workbench-host-dark .workbench-commands {
   border-bottom-color: #334155;
