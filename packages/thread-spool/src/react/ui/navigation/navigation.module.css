@@ -346,6 +346,37 @@
         margin-inline-start: 0;
       }
     }
+
+    /* Forced colours drop backgrounds, which alone mark the current page and make
+       the sort button look like a button. The system's selection colours and an
+       edge stand in for them. */
+    @media (forced-colors: active) {
+      .page[aria-current="page"] {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+      }
+
+      .sortMenu {
+        border: 1px solid ButtonText;
+      }
+
+      .arrow[aria-disabled="true"] {
+        color: GrayText;
+      }
+
+      @supports (appearance: base-select) {
+        .sortSelect option:checked {
+          forced-color-adjust: none;
+          background: Highlight;
+          color: HighlightText;
+        }
+
+        .sortSelect option:checked:focus-visible {
+          outline-color: HighlightText;
+        }
+      }
+    }
   }
 
   @keyframes pendingHide {

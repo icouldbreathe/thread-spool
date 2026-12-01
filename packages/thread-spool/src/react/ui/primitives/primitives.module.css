@@ -106,6 +106,14 @@
       animation: thread-blink 4.5s;
     }
 
+    /* Forced colours replace the accent, leaving the tile no shape. */
+    @media (forced-colors: active) {
+      span.avatarFallback {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+      }
+    }
+
     /* The busy mark: one arc of thread, wound and unwound while it turns. Sized
        to the text it sits beside, drawn in the current colour; the words next to
        it carry the meaning, so the mark stays out of the accessibility tree. */
