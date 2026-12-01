@@ -46,7 +46,7 @@ it.each(["self-contained", "surrounding"])(
     const container = document.createElement("div");
     document.body.appendChild(container);
     container.innerHTML = renderToString(element);
-    expect(container.textContent).toContain("Loading comments..");
+    expect(container.textContent).toContain("Loading comments");
     expect(adapter.getRootComments).not.toHaveBeenCalled();
     expect(adapter.getViewerCommentPolicy).not.toHaveBeenCalled();
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -67,7 +67,7 @@ it.each(["self-contained", "surrounding"])(
       });
       await waitFor(() => expect(container.textContent).toContain("Root comment"));
       await waitFor(() => expect(container.textContent).toContain("First reply"));
-      expect(container.textContent).not.toContain("Loading comments..");
+      expect(container.textContent).not.toContain("Loading comments");
       expect(onRecoverableError).not.toHaveBeenCalled();
     } finally {
       consoleError.mockRestore();

@@ -57,48 +57,33 @@
       font-size: var(--_thread-spool-type-secondary);
     }
 
+    /* Where the sort button will be: its size, and the margins around the
+       navigation, so the first row stands where the first comment will. */
+    .sort {
+      inline-size: 5.375rem;
+      max-inline-size: 100%;
+      block-size: 2rem;
+      margin-block: var(--_thread-spool-space-lg) 1.5rem;
+      border-radius: calc(var(--_thread-spool-radius-sm) + 2px);
+      background: var(--thread-spool-muted);
+    }
+
+    /* A row is a card still to come (card/CardSkeleton.tsx). Rows are spaced as
+       the threads are, and each pulses a beat after the one above. */
     .skeleton {
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+
+    .skeleton + .skeleton {
       padding-block-start: var(--_thread-spool-thread-gap);
     }
 
-    .header {
-      display: flex;
-      align-items: center;
-      gap: var(--_thread-spool-avatar-gap);
+    .skeleton:nth-child(3n + 2) {
+      animation-delay: 180ms;
     }
 
-    .shape {
-      background: var(--_thread-spool-structure);
-      border-radius: var(--_thread-spool-radius);
-      max-inline-size: 100%;
-      animation: pulse 1.5s ease-in-out infinite;
-    }
-
-    .avatar {
-      flex-shrink: 0;
-      inline-size: var(--_thread-spool-avatar-size);
-      block-size: var(--_thread-spool-avatar-size);
-      border-radius: var(--thread-spool-avatar-radius);
-    }
-
-    .name {
-      inline-size: 8rem;
-      block-size: 1rem;
-    }
-
-    .content {
-      margin-inline-start: var(--_thread-spool-content-indent);
-    }
-
-    .body {
-      inline-size: 65%;
-      block-size: 2rem;
-      margin-block: var(--_thread-spool-space-sm);
-    }
-
-    .meta {
-      inline-size: 11rem;
-      block-size: 0.75rem;
+    .skeleton:nth-child(3n) {
+      animation-delay: 360ms;
     }
 
     .loadingEntry[data-loading="true"] {
@@ -119,7 +104,7 @@
         animation: none;
       }
 
-      .shape {
+      .skeleton {
         animation: none;
       }
     }
@@ -135,9 +120,10 @@
     }
   }
 
+  /* Never far enough to vanish. */
   @keyframes pulse {
     50% {
-      opacity: 0.5;
+      opacity: 0.55;
     }
   }
 }

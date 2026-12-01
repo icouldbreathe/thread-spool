@@ -47,7 +47,7 @@ const provider = renderToString(
 );
 
 for (const html of [direct, provider]) {
-  assert(html.includes("Loading comments.."));
+  assert(html.includes("Loading comments"));
   assert(html.includes("Comments"));
   assert(!html.includes("No comments yet."));
 }

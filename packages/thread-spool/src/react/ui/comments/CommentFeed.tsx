@@ -11,6 +11,9 @@ import controls from "../primitives/primitives.module.css";
 import styles from "./comments.module.css";
 import { useDiscussionInteractions } from "../discussion/DiscussionInteractionContext";
 
+/** Enough to read as a list; a smaller page draws only what it can hold. */
+const SKELETON_ROWS = 3;
+
 interface Props {
   sortBy: CommentSortBy;
   setSortBy: (sortBy: CommentSortBy) => void;
@@ -64,14 +67,25 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
       retry={refetch}
     />
   ) : null;
-  if (!data)
+  if (!data) {
+    // Known before the first read, unlike the pager, which shares the sort
+    // button's row and needs the response to say whether there are pages.
+    const showSort = sortOptions.length > 1;
     return (
       failure ?? (
-        <div className={styles.loading}>
-          <CommentsLoading loading count={3} immediate type="text" />
+        // The sort button's block brings the navigation's own margins.
+        <div className={showSort ? undefined : styles.loading}>
+          <CommentsLoading
+            loading
+            count={Math.min(SKELETON_ROWS, commentsPerPage)}
+            immediate
+            type="skeleton"
+            showSort={showSort}
+          />
         </div>
       )
     );
+  }
 
   // Nothing to order or page through. A page still on its way out proves nothing
   // about the discussion.

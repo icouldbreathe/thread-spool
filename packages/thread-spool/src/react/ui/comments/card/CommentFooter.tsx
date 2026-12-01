@@ -2,6 +2,7 @@ import { memo } from "react";
 import type { Comment } from "@/core/models/comment";
 import { formatRelativeTime } from "@/core/time";
 import styles from "./card.module.css";
+import { joinClasses } from "../../utils/classNames";
 
 export interface CommentFooterProps {
   comment: Comment;
@@ -54,6 +55,7 @@ export const CommentFooter = memo(function CommentFooter({
               {divider}
               <button
                 type="button"
+                className={styles.action}
                 onClick={onReply}
                 data-thread-action="reply"
                 aria-describedby={authorNameId}
@@ -67,6 +69,7 @@ export const CommentFooter = memo(function CommentFooter({
               {divider}
               <button
                 type="button"
+                className={styles.action}
                 onClick={onEdit}
                 data-thread-action="edit"
                 aria-describedby={authorNameId}
@@ -80,7 +83,7 @@ export const CommentFooter = memo(function CommentFooter({
               {divider}
               <button
                 type="button"
-                className={styles.deleteAction}
+                className={joinClasses(styles.action, styles.deleteAction)}
                 onClick={onDelete}
                 data-thread-action="delete"
                 aria-describedby={authorNameId}
