@@ -485,9 +485,10 @@ of its own.
 
 ## Touch and forced colours
 
-Under a coarse pointer, quiet text buttons grow to at least 2rem tall without
-changing their text: comment footer actions, reply toggles and load-more buttons,
-and session sign-in and sign-out. A fine pointer keeps the compact line.
+Under a coarse pointer, quiet text buttons grow taller without changing their
+text: comment footer actions, reply toggles and load-more buttons to at least
+2rem, and session sign-in and sign-out to at least 32px. A fine pointer keeps
+the compact line.
 
 In forced colours, whatever shadows or backgrounds drew becomes a system-colour
 outline: skeleton shapes, avatars without a picture and code
