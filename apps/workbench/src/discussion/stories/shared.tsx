@@ -132,6 +132,12 @@ export const discussionMeta = {
       table: { category: "Presentation" },
     },
     showProviderBadge: toggle("Provider badges", "Presentation"),
+    identityProviders: {
+      name: "Identity providers",
+      control: "object",
+      description: 'A label and optional iconUrl, keyed by provider id such as "gitlab".',
+      table: { category: "Presentation" },
+    },
     showHandle: toggle("Handles", "Presentation"),
     showAuthorBadge: toggle("Author badge", "Presentation"),
     defaultAuthenticatedAvatarUrl: {

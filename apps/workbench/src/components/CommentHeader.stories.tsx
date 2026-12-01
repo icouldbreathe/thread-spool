@@ -120,6 +120,65 @@ export const HandleMatchingName: Story = {
   },
 };
 
+/** A host's logo, here a plain shape, drawn in the grey of the other marks. */
+export const HostProviderIcon: Story = {
+  args: {
+    comment: { ...baseComment, author: gitlabAuthor },
+    identityProviders: {
+      gitlab: {
+        label: "GitLab",
+        iconUrl: `data:image/svg+xml,${encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M10 0 20 10 10 20 0 10z"/></svg>',
+        )}`,
+      },
+    },
+  },
+};
+
+// Logos from Simple Icons (simpleicons.org), supplied as a host would supply its
+// own. The version is the last line with Slack's.
+const simpleIcon = (slug: string) =>
+  `https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/${slug}.svg`;
+// Email is no brand and has no logo there, so the story draws an envelope.
+const envelopeIcon = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 3h20a2 2 0 0 1 2 2v.5L12 13 0 5.5V5a2 2 0 0 1 2-2zM0 8l12 7.5L24 8v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2z"/></svg>',
+)}`;
+const popularProviders = {
+  google: { label: "Google", iconUrl: simpleIcon("google") },
+  github: { label: "GitHub", iconUrl: simpleIcon("github") },
+  gitlab: { label: "GitLab", iconUrl: simpleIcon("gitlab") },
+  facebook: { label: "Facebook", iconUrl: simpleIcon("facebook") },
+  x: { label: "X", iconUrl: simpleIcon("x") },
+  apple: { label: "Apple", iconUrl: simpleIcon("apple") },
+  slack: { label: "Slack", iconUrl: simpleIcon("slack") },
+  email: { label: "Email", iconUrl: envelopeIcon },
+};
+
+/** Host logos for popular providers, to compare their shapes and weight. */
+export const PopularProviderIcons: Story = {
+  args: { identityProviders: popularProviders },
+  render: (args) => (
+    // As in Shades, each header takes its own box.
+    <div style={{ display: "grid", gap: "1rem" }}>
+      {Object.entries(popularProviders).map(([provider, { label }]) => (
+        <div key={provider}>
+          <CommentHeader
+            {...args}
+            comment={{
+              ...baseComment,
+              author: {
+                type: "authenticated",
+                displayName: label,
+                identity: { provider, id: "morgan.dev" },
+              },
+            }}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
 export const WithoutProviderBadge: Story = {
   args: { discussionOwner: owner, showProviderBadge: false },
 };

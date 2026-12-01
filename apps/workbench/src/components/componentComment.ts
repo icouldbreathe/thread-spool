@@ -3,7 +3,7 @@ import type { Comment, CommentAuthor } from "@icouldbreathe/thread-spool";
 export const aliceAuthor: Extract<CommentAuthor, { type: "authenticated" }> = {
   type: "authenticated",
   displayName: "Alice — Discussion Author With A Long Name",
-  identity: { provider: "github", id: "alice" },
+  identity: { provider: "github", id: "alice", profileUrl: "https://github.com/alice" },
 };
 
 export const gitlabAuthor: CommentAuthor = {
