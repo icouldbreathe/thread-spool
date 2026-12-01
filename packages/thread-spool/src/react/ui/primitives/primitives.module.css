@@ -98,6 +98,14 @@
       block-size: 100%;
     }
 
+    /* The waiting face blinks twice as it appears and then rests: motion that ends
+       within five seconds needs no control to stop it. */
+    .blinkingEyes {
+      transform-box: view-box;
+      transform-origin: 50% 42%;
+      animation: thread-blink 4.5s;
+    }
+
     /* The busy mark: one arc of thread, wound and unwound while it turns. Sized
        to the text it sits beside, drawn in the current colour; the words next to
        it carry the meaning, so the mark stays out of the accessibility tree. */
@@ -120,6 +128,10 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+      .blinkingEyes {
+        animation: none;
+      }
+
       .loadingIndicator,
       .loadingIndicator circle {
         animation: none;
@@ -128,6 +140,22 @@
       .loadingIndicator circle {
         stroke-dasharray: 35 5.2;
       }
+    }
+  }
+
+  @keyframes thread-blink {
+    0%,
+    30%,
+    38%,
+    82%,
+    90%,
+    100% {
+      transform: scaleY(1);
+    }
+
+    34%,
+    86% {
+      transform: scaleY(0.1);
     }
   }
 
