@@ -154,6 +154,8 @@
   /* Interaction timing and shape. */
   --_thread-spool-interaction-duration: 140ms;
   --_thread-spool-loading-duration: 200ms;
+  /* A load quicker than this shows no pending state. */
+  --_thread-spool-pending-delay: 200ms;
   --_thread-spool-radius-sm: 4px;
   --_thread-spool-radius: 8px;
 

@@ -171,8 +171,9 @@ describe("SSR (node environment)", () => {
       // Navigation
       expect(html).toContain("Newest");
       expect(html).toContain("Oldest");
-      expect(html).toContain('aria-label="Previous page"');
-      expect(html).toContain('aria-label="Next page"');
+      // One page of comments draws no pager
+      expect(html).not.toContain('aria-label="Previous page"');
+      expect(html).not.toContain('aria-label="Next page"');
       // Top-level comment card
       expect(html).toContain("Root Author");
       expect(html).toContain("<p>Root comment</p>");

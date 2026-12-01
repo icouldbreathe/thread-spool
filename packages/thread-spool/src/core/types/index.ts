@@ -20,6 +20,7 @@ export type {
 } from "../models/commentDraft";
 export type {
   ThreadSpoolConfig,
+  CommentSortOption,
   FormHelp,
   FormHelpFormat,
   FormHelpFormatting,

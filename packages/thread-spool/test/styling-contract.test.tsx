@@ -171,7 +171,10 @@ describe("presentation customization through the public entry", () => {
     },
   );
 
-  it("keeps cached comments visible and announces a pending refresh", async () => {
+  // The feed's own list comes first; replies nest their own lists inside it.
+  const feedList = () => screen.getAllByRole("list")[0];
+
+  it("keeps cached comments visible and stays quiet during a background refresh", async () => {
     const adapter = fakeAdapter();
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const page = rootResult([rootComment], 1);
@@ -179,19 +182,67 @@ describe("presentation customization through the public entry", () => {
     const pending = new Promise<typeof page>((resolve) => {
       finish = resolve;
     });
-    adapter.getRootComments = vi.fn().mockResolvedValueOnce(page).mockReturnValueOnce(pending);
+    const getRootComments = vi.fn().mockResolvedValueOnce(page).mockReturnValueOnce(pending);
+    adapter.getRootComments = getRootComments;
     render(<CachedDiscussion adapter={adapter} queryClient={queryClient} discussionId="refresh" />);
     await screen.findByText("Root comment");
     act(() => {
       void queryClient.refetchQueries({ queryKey: ["comments", "refresh"] });
     });
-    expect(await screen.findByRole("status")).toHaveTextContent("Updating comments");
+    await waitFor(() => expect(getRootComments).toHaveBeenCalledTimes(2));
+    // The comments shown are already current, so a refetch of them is not a wait.
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(feedList()).not.toHaveAttribute("aria-busy");
     expect(screen.getByText("Root comment")).toBeInTheDocument();
     await act(async () => {
       finish(page);
     });
-    await waitFor(() => expect(screen.queryByText("Updating comments…")).not.toBeInTheDocument());
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
+
+  it.each(["page", "sort"] as const)(
+    "carries a %s change on the control that asked for it",
+    async (change) => {
+      const adapter = fakeAdapter();
+      const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      const first = rootResult([rootComment], 1, 20);
+      let finish: (value: typeof first) => void = () => {};
+      const pending = new Promise<typeof first>((resolve) => {
+        finish = resolve;
+      });
+      adapter.getRootComments = vi.fn().mockResolvedValueOnce(first).mockReturnValueOnce(pending);
+      render(
+        <CachedDiscussion adapter={adapter} queryClient={queryClient} discussionId="navigate" />,
+      );
+      await screen.findByText("Root comment");
+      const nav = screen.getByRole("navigation", { name: "Comment navigation" });
+      const sort = within(nav).getByRole("combobox", { name: "Sort comments" });
+      const pageButton = (name: string) => within(nav).getByRole("button", { name });
+      // The sort mark sits on the icon beside the select that asked for it.
+      const sortMark = () => sort.parentElement!.querySelector("[data-busy]");
+      if (change === "page") fireEvent.click(pageButton("2"));
+      else fireEvent.change(sort, { target: { value: "oldest" } });
+
+      // Only the control that asked carries the mark: a sort change also resets
+      // the page, but page 1 is not what the reader picked.
+      if (change === "page") {
+        await waitFor(() => expect(pageButton("2")).toHaveAttribute("data-busy"));
+        expect(sortMark()).toBeNull();
+      } else {
+        await waitFor(() => expect(sortMark()).not.toBeNull());
+        expect(pageButton("1")).not.toHaveAttribute("data-busy");
+      }
+      expect(feedList()).toHaveAttribute("aria-busy", "true");
+      // The previous page stays readable until the new one arrives.
+      expect(screen.getByText("Root comment")).toBeInTheDocument();
+
+      await act(async () => {
+        finish(rootResult([rootComment], change === "page" ? 2 : 1, 20));
+      });
+      await waitFor(() => expect(nav.querySelector("[data-busy]")).toBeNull());
+      expect(feedList()).not.toHaveAttribute("aria-busy");
+    },
+  );
 
   it("preserves defaults without overrides in independent roots", async () => {
     const { container } = render(

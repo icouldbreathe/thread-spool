@@ -4,6 +4,7 @@ import type { Comment, CommentView } from "@/core/models/comment";
 import type { CommentSortBy } from "@/core/adapter";
 import type { DiscussionOwner } from "@/core/policy";
 import { DiscussionProvider } from "../../client/context/DiscussionContext";
+import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolConfigContext";
 import { DiscussionInteractionProvider } from "./DiscussionInteractionContext";
 import { useDiscussionReset } from "../../client/hooks/useDiscussionReset";
 import { Composer } from "../forms/Composer";
@@ -27,7 +28,12 @@ export function Discussion({ discussionId, discussionOwner }: DiscussionProps) {
     () => ({ discussionId, discussionOwner }),
     [discussionId, discussionOwner],
   );
-  const [sortBy, setSortBy] = useState<CommentSortBy>("newest");
+  const { sortOptions } = useThreadSpoolConfig();
+  const [selectedSort, setSortBy] = useState<CommentSortBy | null>(null);
+  // The first option until the reader picks one, and again if theirs is withdrawn.
+  const sortBy = sortOptions.some((option) => option.value === selectedSort)
+    ? (selectedSort as CommentSortBy)
+    : sortOptions[0].value;
   const [page, setPage] = useState(1);
   const [highlight, setHighlight] = useState<{ id: string } | null>(null);
   const highlightedCommentId = highlight?.id ?? null;

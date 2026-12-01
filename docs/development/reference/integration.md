@@ -309,6 +309,8 @@ export interface ThreadSpoolConfig {
   /** Stand-ins for a missing or failed picture; null, the default, uses neither. */
   defaultAuthenticatedAvatarUrl?: string | null;
   defaultGuestAvatarUrl?: string | null;
+  /** Orders offered for root comments; the first is selected to begin with. */
+  sortOptions?: readonly { value: CommentSortBy; label: string }[];
   /** MIME type submitted with drafts. Defaults to "text/markdown". */
   inputMimeType?: CommentMimeType;
   /** Help for writers in comment forms. Defaults to null: none. */
@@ -392,6 +394,20 @@ body, label and syntax given must be non-empty, as must a list of formats, or th
 provider throws. The help is a
 [native popover](rendering.md#form-feedback-and-submission): a browser without
 popovers shows neither it nor the button.
+`sortOptions` lists the orders a reader can pick. Each `value` reaches the
+adapter's `getRootComments` as `sortBy`, so the host adapter must implement
+every value it offers; `label` is what the reader sees. The first option is
+selected to begin with. A posted root comment returns the reader to page one
+only under the value `"newest"`. The list must be non-empty with distinct values
+and non-empty labels, or the provider throws. Readers pick from a native select
+behind a sort button, which shows the current label beside its icon, cutting a
+long one short. One option draws no sort control.
+
+The pager appears only when there is somewhere to go: a known total above one
+page, a next page when the total is unknown, or a reader already past page one.
+Where numbered pages do not fit, it reads "3 of 12"; with an unknown total it
+reads "Page 3" at every width. An empty discussion draws no navigation.
+
 `showProviderBadge`, `showHandle` and `showAuthorBadge` control what comment
 headers show beside the display name: the sign-in provider mark, the handle, and
 the discussion owner's "Author" mark. The provider mark is the provider's logo,
@@ -433,6 +449,7 @@ image's source.
 | `showAuthorBadge` | `true` |
 | `defaultAuthenticatedAvatarUrl` | `null` (the library's initial) |
 | `defaultGuestAvatarUrl` | `null` (the library's silhouette) |
+| `sortOptions` | newest ("Newest"), oldest ("Oldest") |
 | `commentsPerPage` | `10` |
 | `replyPreviewSize` | `3` |
 | `replyFetchSize` | `15` |

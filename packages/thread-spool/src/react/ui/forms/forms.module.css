@@ -396,7 +396,7 @@
       interest-delay: 0.2s;
     }
 
-    /* Only the colour changes, and it holds while open. */
+    /* As the sort button: only the colour changes, and it holds while open. */
     .helpButton:hover {
       color: var(--thread-spool-foreground);
     }
