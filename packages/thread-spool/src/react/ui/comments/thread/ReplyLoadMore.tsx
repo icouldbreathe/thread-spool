@@ -1,7 +1,6 @@
-import type { RefObject } from "react";
+import type { Ref, RefObject } from "react";
 import ErrorMessage from "../../feedback/ErrorMessage";
 import LoadingIndicator from "../../primitives/LoadingIndicator";
-import controls from "../../primitives/primitives.module.css";
 import type { LineDraw } from "./LineRow";
 import { ReplyControlRow } from "./ReplyControlRow";
 import styles from "./thread.module.css";
@@ -16,6 +15,8 @@ export interface ReplyLoadMoreProps {
   errorMessage: string | null;
   onLoadMore: () => void;
   onRetry: () => void;
+  /** Put on whichever button the row is showing. */
+  controlRef?: Ref<HTMLButtonElement>;
 }
 
 export function ReplyLoadMore({
@@ -26,16 +27,18 @@ export function ReplyLoadMore({
   errorMessage,
   onLoadMore,
   onRetry,
+  controlRef,
 }: ReplyLoadMoreProps) {
   if (errorMessage) {
     return (
       <ReplyControlRow control="more" draw={draw} lineAction={lineAction}>
-        <div>
-          <ErrorMessage message={errorMessage} variant="inline" />
-          <button type="button" className={styles.loadMore} disabled={loading} onClick={onRetry}>
-            Try again
-          </button>
-        </div>
+        <ErrorMessage
+          message={errorMessage}
+          retry={onRetry}
+          retrying={loading}
+          retryRef={controlRef}
+          className={styles.loadError}
+        />
       </ReplyControlRow>
     );
   }
@@ -44,15 +47,20 @@ export function ReplyLoadMore({
 
   return (
     <ReplyControlRow control="more" draw={draw} lineAction={lineAction}>
-      <button type="button" className={styles.loadMore} disabled={loading} onClick={onLoadMore}>
-        {loading ? (
-          <>
-            <LoadingIndicator />
-            <span className={controls.visuallyHidden}>Loading</span>
-          </>
-        ) : (
-          "Load more replies"
-        )}
+      {/* The words stay while it loads, so the control keeps its width and
+          its accessible name; the mark only joins them. */}
+      <button
+        ref={controlRef}
+        type="button"
+        className={styles.loadMore}
+        // Not the native attribute, which would drop focus from the button pressed.
+        aria-disabled={loading || undefined}
+        onClick={() => {
+          if (!loading) onLoadMore();
+        }}
+      >
+        {loading && <LoadingIndicator />}
+        Load more replies
       </button>
     </ReplyControlRow>
   );

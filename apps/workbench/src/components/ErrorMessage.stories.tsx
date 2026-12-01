@@ -7,11 +7,12 @@ const meta = {
   title: "Components/Feedback/ErrorMessage",
   component: ErrorMessage,
   args: {
-    message: "Something went wrong while loading comments. Please try again.",
+    message: "We couldn’t load comments. Please try again.",
   },
   argTypes: {
     message: { control: "text" },
     retry: { control: false },
+    retrying: { control: "boolean" },
     variant: { control: "radio", options: ["block", "inline"] },
     className: { control: false },
   },
@@ -24,6 +25,10 @@ type Story = StoryObj<typeof meta>;
 
 export const Block: Story = {
   args: { retry: fn() },
+};
+
+export const Retrying: Story = {
+  args: { retry: fn(), retrying: true },
 };
 
 export const WithoutRetry: Story = {};

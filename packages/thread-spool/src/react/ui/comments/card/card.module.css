@@ -12,6 +12,12 @@
       border-radius: var(--_thread-spool-radius);
     }
 
+    /* A card takes focus only when it is handed on, as to a newly loaded reply. */
+    .card:focus-visible {
+      outline: 2px solid var(--_thread-spool-focus-ring);
+      outline-offset: 2px;
+    }
+
     /* A new comment is marked the moment it appears: a tint that reaches past its
        content and then settles into the thread. The spread is a shadow, so the
        glow never moves the layout; the animation spans the highlight's lifetime. */

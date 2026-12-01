@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, type RefObject } from "react";
+import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 import type { CommentNode, ReplySlice } from "@/core/models/commentTree";
 import { useReplies } from "../../../client/hooks/useReplies";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
@@ -23,6 +23,13 @@ interface Props {
 
 const idOf = (node: CommentNode) => (node.kind === "comment" ? node.view.comment.id : node.id);
 
+/** Focuses an element that is not otherwise focusable, until focus leaves it. */
+function focusOnce(element: HTMLElement) {
+  element.tabIndex = -1;
+  element.addEventListener("blur", () => element.removeAttribute("tabindex"), { once: true });
+  element.focus({ preventScroll: true });
+}
+
 export default function Replies({
   parentId,
   preview,
@@ -39,6 +46,37 @@ export default function Replies({
     preview,
     directReplyCount,
     active: active && expanded,
+  });
+
+  const listRef = useRef<HTMLUListElement>(null);
+  const controlRef = useRef<HTMLButtonElement | null>(null);
+  /** The focused load-more or retry button has just left the document. */
+  const controlLostFocus = useRef(false);
+  const shownCount = useRef(items.length);
+  // The cleanup runs while the button is still there to be asked about focus.
+  const watchControl = useCallback((button: HTMLButtonElement | null) => {
+    if (!button) return;
+    controlRef.current = button;
+    return () => {
+      if (button === document.activeElement) controlLostFocus.current = true;
+      controlRef.current = null;
+    };
+  }, []);
+  // Load more and retry replace each other, and the last load removes both. Focus
+  // follows to the button now there, or else to the first reply that load showed.
+  useLayoutEffect(() => {
+    const previousCount = shownCount.current;
+    shownCount.current = items.length;
+    if (!controlLostFocus.current) return;
+    controlLostFocus.current = false;
+    if (controlRef.current) {
+      controlRef.current.focus({ preventScroll: true });
+      return;
+    }
+    const rows = listRef.current?.children;
+    const row = rows?.[Math.min(previousCount, rows.length - 1)];
+    const card = row?.querySelector<HTMLElement>(":scope > .thread-spool-comment");
+    if (card) focusOnce(card);
   });
 
   const toggle = useCallback(() => setExpanded(!expanded), [expanded, setExpanded]);
@@ -80,7 +118,7 @@ export default function Replies({
         </ReplyControlRow>
       )}
       <div className={styles.repliesBody} hidden={!expanded} aria-busy={isFetching}>
-        <ul>
+        <ul ref={listRef}>
           {items.map((node, index) => (
             <ThreadNode
               key={idOf(node)}
@@ -100,14 +138,12 @@ export default function Replies({
             loading={isFetching}
             errorMessage={
               hasError
-                ? getErrorMessage(
-                    error,
-                    "Something went wrong while loading replies. Please try again.",
-                  )
+                ? getErrorMessage(error, "We couldn’t load replies. Please try again.")
                 : null
             }
             onLoadMore={() => void reveal()}
             onRetry={() => void retry()}
+            controlRef={watchControl}
           />
         )}
       </div>

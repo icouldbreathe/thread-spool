@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 const errors = [
-  ["loading-comments", "Something went wrong while loading comments. Please try again."],
-  ["loading-replies", "Something went wrong while loading replies. Please try again."],
+  ["loading-comments", "We couldn’t load comments. Please try again."],
+  ["loading-replies", "We couldn’t load replies. Please try again."],
   ["submitting", "Check your input and try again."],
   ["editing", "You don’t have permission to do that."],
   ["deleting", "We couldn’t confirm that the request completed."],
@@ -81,7 +81,7 @@ test("discussion states expose empty, persistent loading and signed-out views", 
 });
 
 test("discussion states expose the crashed boundary", async ({ page }) => {
-  const message = "Something went wrong while displaying the discussion.";
+  const message = "We couldn’t display the discussion. Please try again.";
   await page.goto("/iframe.html?id=discussion-states--crashed&viewMode=story");
   await expect(page.getByText(message, { exact: true })).toBeVisible({ timeout: 15000 });
   await page.getByRole("button", { name: "Try again", exact: true }).click();

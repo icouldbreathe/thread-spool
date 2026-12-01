@@ -116,6 +116,12 @@
       grid-row: 1;
     }
 
+    /* The shared error box, spaced as a thread row rather than a page section. The
+       row's branch meets it halfway down. */
+    .controlRow > .loadError {
+      margin-block: var(--_thread-spool-space-sm);
+    }
+
     /* Unstretched: a stretched button centres its label across the column. */
     /* A thread control is quiet text, like the footer actions: only its colour
        changes on hover. */
@@ -131,8 +137,12 @@
       font-weight: 500;
     }
 
+    .loadMore[aria-disabled="true"] {
+      cursor: default;
+    }
+
     .toggle:hover,
-    .loadMore:hover:not(:disabled) {
+    .loadMore:hover:not([aria-disabled="true"]) {
       color: var(--thread-spool-foreground);
     }
 

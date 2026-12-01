@@ -114,6 +114,16 @@ original diagnostics. Mutation hooks do not initiate cancellation.
 See [operation failures](integration.md#operation-failures).
 
 Reply failures retain previews/loaded siblings and expose a local retry button.
+While a load or retry runs, its button is marked `aria-disabled` rather than
+natively disabled, so it keeps focus. When the focused button is replaced, focus
+moves to the load-more or retry button now in the row; when the last load removes
+the row, it moves to the first reply that load showed, which is focusable only
+until focus leaves it. A load started without focus on its button places none.
+Over a root list already shown, a failed refresh's Try again keeps focus while it
+runs and if it fails again. Retrying a first load or a picked page that failed
+shows the skeleton or the previous page in place of the button; if it fails again,
+the new Try again takes the focus the old one held, unless the reader has moved
+focus elsewhere. A successful root retry places none.
 Retry preserves the unfulfilled reveal target. A known unusable continuation
 permits one automatic restart/resume before ordinary local failure feedback.
 Loaded cards and unfinished forms remain mounted during background failures;
@@ -284,6 +294,10 @@ submit or delete is in flight, Escape does nothing to the form and the key reach
 host; a host that unmounts the discussion on it discards unfinished writing. In a writing
 line, Ctrl+Enter (Cmd+Enter on macOS) submits through the commit button, and only while
 that button is enabled.
+
+A failed submit returns focus to the writing line, which lost it when the form's
+controls were disabled; focus the reader has since moved elsewhere stays there. The
+main composer places no focus after a successful submit.
 
 Cancel, Escape and a completed edit or reply close the form and return focus to the Reply,
 Edit or Delete button the footer renders again, which is a new node rather than the one that
