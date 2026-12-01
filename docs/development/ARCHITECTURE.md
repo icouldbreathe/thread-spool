@@ -137,11 +137,12 @@ guest fields and the author payload. The controlled [ComposerForm](../../package
 requires no client providers and accepts a header slot so the composer controls
 placement without moving authentication into the form.
 Main, reply and edit forms render through [CommentFormLayout](../../packages/thread-spool/src/react/ui/forms/CommentFormLayout.tsx):
-optional header and guest name, the body field, and one bar with the failure
-message, character count, Cancel and the form's commit button. The layout owns no
-draft or write. A form given `onCancel` is dismissible: it shows Cancel and stays
-open, and Escape cancels it only while its caller marks it pristine. A form without
-one (the composer) rests as a single line until focused or holding a draft.
+optional header and guest name, the body field, and one bar with any help
+button, the failure message, character count, Cancel and the form's commit
+button. The layout owns no draft or write. A form given `onCancel` is
+dismissible: it shows Cancel and stays open, and Escape cancels it only while its
+caller marks it pristine. A form without one (the composer) rests as a single
+line until focused or holding a draft.
 UI-specific hooks stay beside the components they support. Main, reply and edit
 forms share [useCommentInput](../../packages/thread-spool/src/react/ui/forms/useCommentInput.ts)
 for field values and validation feedback, with an independent state instance per

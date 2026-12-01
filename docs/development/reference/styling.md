@@ -387,6 +387,19 @@ rendering remain library-owned; an inline form or status message is removed in t
 commit that closes it, so no clipped or hidden copy outlives it and no component
 adds an Activity boundary.
 
+## Form help
+
+The help button sits at the inline start of a form's bar, its icon in line with
+the field's text. The icon is a lighter shade of the grey text colour, over 3:1
+against the form in the default palette. It turns the main text colour on hover
+and holds it while the help is open. The help is a native popover, so it draws
+above the page whatever the surrounding boxes clip, and takes the discussion's
+colours. Browsers with CSS anchor positioning place it by the button, on
+whichever side has room; others centre it over the page. It shows the
+information, with its line breaks and short gaps between paragraphs, above the
+formatting list, each under its title, and scrolls when taller than 24rem or the
+window allows.
+
 ## Reduced motion
 
 Hover states change at once, with or without reduced motion. Reduced motion
