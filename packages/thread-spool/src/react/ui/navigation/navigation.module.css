@@ -227,6 +227,11 @@
       block-size: 0.875rem;
     }
 
+    /* Previous points back towards where reading starts, whichever side that is. */
+    .arrow svg:dir(rtl) {
+      scale: -1 1;
+    }
+
     /* A busy control keeps its label's box and name; the busy mark sits over
        the hidden label, so picking a page or an order never resizes the row. */
     .navigation [data-busy] {
