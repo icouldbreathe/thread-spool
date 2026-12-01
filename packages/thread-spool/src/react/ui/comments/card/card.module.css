@@ -10,6 +10,10 @@
       column-gap: var(--_thread-spool-avatar-gap);
       min-inline-size: 0;
       border-radius: var(--_thread-spool-radius);
+      /* As wide as its replies list, so its stem can follow that list. The
+         intrinsic size is what a shrink-to-fit host is offered instead of none. */
+      container: thread-spool-card / inline-size;
+      contain-intrinsic-inline-size: 26rem;
     }
 
     /* A card takes focus only when it is handed on, as to a newly loaded reply. */
@@ -240,6 +244,18 @@
       display: none;
     }
 
+    /* A list this narrow stops indenting and draws nothing (thread.module.css), so
+       the stem has nowhere to lead. Keep the two widths equal. */
+    @container thread-spool-card (width < 15rem) {
+      [data-thread-node]:has(> [data-thread-lines]) > .card::before {
+        content: none;
+      }
+
+      .card > .lineHit {
+        display: none;
+      }
+    }
+
     /* The footnote under a comment: when, then what can be done about it. It sits
        close under the text, which it belongs to, well within the room over the text.
        The deeper end keeps a thread control below from reading as a second footnote
@@ -296,6 +312,33 @@
 
     .divider::before {
       content: "·";
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* Short of room for the longest footnote on one line, the actions take their
+       own under the time, with no dot between the two. The first label starts
+       where the time does. */
+    @container thread-spool-card (width < 19rem) {
+      .meta > .divider {
+        display: none;
+      }
+
+      .actions {
+        flex-basis: calc(100% + 0.375rem);
+        margin-inline-start: -0.375rem;
+      }
+    }
+
+    /* Where the actions wrap among themselves, a dot would end a line. */
+    @container thread-spool-card (width < 11.5rem) {
+      .actions > .divider {
+        display: none;
+      }
     }
 
     .meta .deleteAction:hover:not(:disabled) {

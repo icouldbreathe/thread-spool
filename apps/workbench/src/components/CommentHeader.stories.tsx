@@ -201,3 +201,12 @@ export const NameOnly: Story = {
     showAuthorBadge: false,
   },
 };
+
+export const NarrowColumn: Story = {
+  args: { discussionOwner: owner },
+  render: (args) => (
+    <div style={{ inlineSize: "14rem" }}>
+      <CommentHeader {...args} />
+    </div>
+  ),
+};

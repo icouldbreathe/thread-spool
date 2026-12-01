@@ -3,7 +3,7 @@
 @layer thread-spool.components {
   :where(:global(.thread-spool-root)) {
     /* One row down to the narrowest supported width: the controls give up detail,
-       never their line. */
+       never their line. Narrower than that they stack, centred. */
     .navigation {
       display: flex;
       flex-wrap: wrap;
@@ -324,6 +324,26 @@
 
       .pages > .counter[data-narrow] {
         display: inline-flex;
+      }
+    }
+
+    /* Narrower still, the arrows tighten to leave the order's name some room. */
+    @container (width < 18rem) {
+      .arrow {
+        min-inline-size: 1.5rem;
+      }
+    }
+
+    /* Short of room for both, each takes a line of its own and sits at its middle. */
+    @container (width < 12.5rem) {
+      .sortMenu {
+        margin-inline: auto;
+      }
+
+      .pagination {
+        flex-basis: 100%;
+        justify-content: center;
+        margin-inline-start: 0;
       }
     }
   }

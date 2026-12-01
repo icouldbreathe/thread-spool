@@ -71,6 +71,37 @@
       background: var(--thread-spool-muted);
       color: var(--thread-spool-secondary);
       font-size: var(--_thread-spool-type-meta);
+      /* Its wording follows the room it has. The intrinsic size is what a
+         shrink-to-fit host is offered instead of none. */
+      container: thread-spool-session / inline-size;
+      contain-intrinsic-inline-size: 16rem;
+    }
+
+    /* A guest's words wrap, within one if they must, to keep the sign-in route
+       beside them. The basis leaves a route 7.5rem; a wider one takes its own
+       line. */
+    .sessionGuest {
+      flex: 1 1 calc(100% - 8rem);
+      min-inline-size: 3rem;
+      overflow-wrap: anywhere;
+    }
+
+    /* Short of room only "Guest" shows; the whole sentence is still read out. A
+       signed-in viewer's name does the same (session.module.css). */
+    @container thread-spool-session (width < 16rem) {
+      .sessionPrefix {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      .sessionGuestName {
+        text-transform: capitalize;
+      }
     }
 
     /* Every comment form is one surface: optional guest name, the writing line
@@ -120,7 +151,8 @@
       --_thread-spool-bar-padding-inline: calc(0.75rem - 1px);
     }
 
-    /* Under 16px a phone zooms in on a focused field. */
+    /* A field's text does not shrink with a narrow discussion: under 16px a phone
+       zooms in on the field. */
     .field {
       display: block;
       inline-size: 100%;
@@ -328,6 +360,10 @@
       gap: var(--_thread-spool-space-sm) var(--_thread-spool-space-md);
       padding: var(--_thread-spool-bar-padding-block) var(--_thread-spool-bar-padding-inline);
       border-block-start: 1px solid var(--_thread-spool-inner-border);
+      /* Its failure layout follows the room it has. The intrinsic size is what a
+         shrink-to-fit host is offered instead of none. */
+      container: thread-spool-bar / inline-size;
+      contain-intrinsic-inline-size: 26rem;
     }
 
     /* The message slot yields to the button row instead of pushing it out. */
@@ -373,8 +409,8 @@
 
     /* ---- Form help ------------------------------------------------------ */
 
-    /* At the bar's inline start, ahead of the message, which it follows in the
-       document. */
+    /* At the bar's inline start, ahead of the message. It follows the message in
+       the document, so a narrow bar can set it beside the buttons instead. */
     .helpButton {
       order: -1;
       flex: none;
@@ -581,6 +617,69 @@
        room below. */
     .question {
       padding-block-end: var(--_thread-spool-space-sm);
+    }
+
+    /* In a narrow form the buttons share the whole width, in taller halves, under
+       whatever the bar has to say. A failure takes a tinted strip across it. */
+    @container thread-spool-bar (width < 26rem) {
+      /* Left in place, an empty message slot would keep a gap above the buttons. */
+      .bar > div:first-child:empty {
+        display: none;
+      }
+
+      /* The buttons stand as far off the divider and the form's foot as off its
+         sides: this tops the bar's own padding up to its side padding. */
+      .submit,
+      .helpButton {
+        margin-block: var(--_thread-spool-space-xs);
+      }
+
+      .submit {
+        flex: 1 1 100%;
+      }
+
+      /* The composer's edge lies inside its box, so its foot makes room for it, as
+         the bar's sides already do. */
+      .composerShell :is(.submit, .helpButton) {
+        margin-block-end: calc(var(--_thread-spool-space-xs) + 1px);
+      }
+
+      .submit .count {
+        flex: 1 1 100%;
+        margin: 0;
+        text-align: end;
+      }
+
+      .submit button {
+        flex: 1 1 0;
+        min-block-size: 2.5rem;
+      }
+
+      /* The help button sits beside the buttons, as tall, and under the message. */
+      .helpButton {
+        order: 0;
+        align-self: flex-end;
+        block-size: 2.5rem;
+      }
+
+      /* The buttons take the rest of the row, wrapping among themselves. */
+      .helpButton ~ .submit {
+        flex: 1 1 0;
+      }
+
+      .bar > div:first-child:has([data-status="error"]) {
+        flex-basis: 100%;
+        margin: calc(-1 * var(--_thread-spool-bar-padding-block))
+          calc(-1 * var(--_thread-spool-bar-padding-inline)) 0;
+        padding: 0.75rem var(--_thread-spool-bar-padding-inline);
+        border-block-end: 1px solid var(--_thread-spool-inner-border);
+        background: var(--_thread-spool-error-surface);
+      }
+
+      .bar > div:first-child [data-status="error"] {
+        font-size: var(--_thread-spool-type-secondary);
+        font-weight: 500;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {

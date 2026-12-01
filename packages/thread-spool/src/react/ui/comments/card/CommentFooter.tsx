@@ -48,11 +48,12 @@ export const CommentFooter = memo(function CommentFooter({
         <time dateTime={shownAt}>{formatRelativeTime(shownAt)}</time>
       </span>
 
-      {!formOpen && (
+      {!formOpen && (canReply || canEdit || canDelete) && (
         <>
-          {canReply && (
-            <>
-              {divider}
+          {divider}
+          {/* One group, so a narrow footer moves the actions under the time together. */}
+          <div className={styles.actions}>
+            {canReply && (
               <button
                 type="button"
                 className={styles.action}
@@ -62,36 +63,36 @@ export const CommentFooter = memo(function CommentFooter({
               >
                 Reply
               </button>
-            </>
-          )}
-          {canEdit && (
-            <>
-              {divider}
-              <button
-                type="button"
-                className={styles.action}
-                onClick={onEdit}
-                data-thread-action="edit"
-                aria-describedby={authorNameId}
-              >
-                Edit
-              </button>
-            </>
-          )}
-          {canDelete && (
-            <>
-              {divider}
-              <button
-                type="button"
-                className={joinClasses(styles.action, styles.deleteAction)}
-                onClick={onDelete}
-                data-thread-action="delete"
-                aria-describedby={authorNameId}
-              >
-                Delete
-              </button>
-            </>
-          )}
+            )}
+            {canEdit && (
+              <>
+                {canReply && divider}
+                <button
+                  type="button"
+                  className={styles.action}
+                  onClick={onEdit}
+                  data-thread-action="edit"
+                  aria-describedby={authorNameId}
+                >
+                  Edit
+                </button>
+              </>
+            )}
+            {canDelete && (
+              <>
+                {(canReply || canEdit) && divider}
+                <button
+                  type="button"
+                  className={joinClasses(styles.action, styles.deleteAction)}
+                  onClick={onDelete}
+                  data-thread-action="delete"
+                  aria-describedby={authorNameId}
+                >
+                  Delete
+                </button>
+              </>
+            )}
+          </div>
         </>
       )}
     </div>

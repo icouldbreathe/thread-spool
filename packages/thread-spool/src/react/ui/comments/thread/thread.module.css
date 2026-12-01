@@ -64,6 +64,10 @@
       grid-template-rows: auto auto;
       /* Per-list colour: a nested list redeclares it, so hover cannot leak out. */
       --_thread-line-parent: var(--_thread-line-own);
+      /* Its rows follow the room the list has. The intrinsic size is what a
+         shrink-to-fit host is offered instead of none. */
+      container: thread-spool-replies / inline-size;
+      contain-intrinsic-inline-size: 26rem;
     }
 
     .replies > .controlRow {
@@ -230,6 +234,32 @@
       inline-size: max(var(--_thread-spool-avatar-size), var(--_thread-spool-line-hit-min));
       cursor: pointer;
       z-index: 2;
+    }
+
+    /* ---- Narrow lists ----------------------------------------------------
+       Indented, a reply's text is the list's width less two gutters and gaps
+       (5rem). Under 10rem of text the list stops indenting: its rows give up the
+       gutter, with the lines and corridors drawn in it. The card drops its stem
+       at the same width (card.module.css). Last, so it follows the rules it
+       overrides. */
+    @container thread-spool-replies (width < 15rem) {
+      .controlRow > :not([data-thread-line-hit]),
+      .reply > :global(.thread-spool-comment),
+      .reply > .replies {
+        grid-column: 1 / -1;
+      }
+
+      .reply[data-thread-draw]::before,
+      .reply[data-thread-draw]::after,
+      .controlRow[data-thread-draw]::before,
+      .controlRow[data-thread-draw]::after {
+        content: none;
+      }
+
+      .reply > .lineHit,
+      .controlRow > .lineHit {
+        display: none;
+      }
     }
   }
 }

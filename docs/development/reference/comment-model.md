@@ -377,7 +377,8 @@ backend calls. Hidden branches disconnect their subscriptions and defer reads.
 
 The [thread renderer](../../../packages/thread-spool/src/react/ui/comments/thread/ThreadNode.tsx)
 renders available nodes recursively without a fetch cascade. Structural depth
-is unlimited by default; visual indentation caps at three. A configured finite
+is unlimited by default; visual indentation caps at three, and stops sooner in a
+[narrow container](styling.md#narrow-containers). A configured finite
 depth limits reading and reply creation. Known excess availability produces a
 developer diagnostic and hides out-of-limit descendants/controls, without
 flattening relationships or fetching to audit depth.

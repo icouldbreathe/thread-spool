@@ -3,17 +3,20 @@
 @layer thread-spool.components {
   :where(:global(.thread-spool-root)) {
     /* The signed-in viewer in the composer's session strip, above the writing
-       line: one quiet line. */
+       line: one quiet line. Sign out stays beside the name, which wraps. */
     .viewer {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
       inline-size: 100%;
       gap: var(--_thread-spool-space-sm);
       min-inline-size: 0;
       color: var(--thread-spool-secondary);
       font-size: var(--_thread-spool-type-meta);
+      /* Its wording follows the room it has. The intrinsic size is what a
+         shrink-to-fit host is offered instead of none. */
+      container: thread-spool-viewer / inline-size;
+      contain-intrinsic-inline-size: 16rem;
     }
 
     .viewerIdentity {
@@ -39,6 +42,19 @@
     .viewerIdentity b {
       color: var(--thread-spool-foreground);
       font-weight: 600;
+    }
+
+    /* Short of room only the name shows; the whole sentence is still read out. */
+    @container thread-spool-viewer (width < 16rem) {
+      .prefix {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
     }
 
     .viewer > button {
