@@ -16,9 +16,8 @@ const withUnsupportedNote: Decorator = (Story) => (
 
 export default {
   ...discussionMeta,
-  title: "Discussion/Direction",
+  title: "Experimental/Right-to-left",
   tags: ["unsupported"],
-  parameters: { docs: { description: { component: unsupported } } },
   // The first decorator is the innermost: keep the host background last, so it stays outermost.
   decorators: [withUnsupportedNote, ...discussionMeta.decorators],
 };
