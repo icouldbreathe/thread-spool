@@ -111,7 +111,9 @@ test("connected fixture reports failed reads and collapsed replies expose their 
   await page.goto("/iframe.html?id=components-forms-composer--read-failure&viewMode=story");
   await expect(page.getByRole("alert")).toContainText("You don’t have permission");
   await expect(page.getByText("Loading fixture…", { exact: true })).toHaveCount(0);
-  await page.goto("/iframe.html?id=discussion-states--collapsed-replies&viewMode=story");
+  await page.goto(
+    "/iframe.html?id=components-comments-commentthread--collapsed-replies&viewMode=story",
+  );
   await expect(page.getByRole("button", { name: "View 8 replies", exact: true })).toHaveAttribute(
     "aria-expanded",
     "false",

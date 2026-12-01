@@ -18,6 +18,7 @@ const preview = {
             "Comments",
             [
               "CommentCard",
+              "CommentThread",
               "CommentHeader",
               "CommentFooter",
               "DefaultCommentContent",

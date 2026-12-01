@@ -9,15 +9,36 @@ import {
 import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
 import { DiscussionInteractionProvider } from "@/react/ui/discussion/DiscussionInteractionContext";
 import { useRootComments } from "@/react/client/hooks/useRootComments";
-import { createFixtureRuntime, smallFixtureDataset, type FixtureFailure } from "../fixture/runtime";
+import type { CommentNode } from "@/core/models/commentTree";
+import {
+  createFixtureRuntime,
+  smallFixtureDataset,
+  type FixtureFailure,
+  type FixtureSeed,
+} from "../fixture/runtime";
+
+/** The `ThreadSpoolConfig` settings that shape a thread. */
+type ThreadConfig = Pick<
+  ThreadSpoolConfig,
+  | "maxReplyDepth"
+  | "maxIndentationDepth"
+  | "replyPreviewSize"
+  | "replyFetchSize"
+  | "replyRevealIncrement"
+>;
 
 interface Props {
-  children: (comment: CommentView) => ReactNode;
+  /** Receives the first root's view, and its node, which carries the reply preview. */
+  children: (comment: CommentView, node: CommentNode) => ReactNode;
   viewer?: "alice" | "guest";
   allowAnonymous?: boolean;
   formHelp?: ThreadSpoolConfig["formHelp"];
   failure?: FixtureFailure;
   writeDelayMs?: number;
+  /** Replaces parts of the single root without replies. Read once, when the fixture is created. */
+  seed?: Partial<FixtureSeed>;
+  /** Thread settings. Left out, the library defaults apply. */
+  threadConfig?: ThreadConfig;
 }
 
 /** Small connected-story fixture. Adapter data/requests remain owned by the existing runtime. */
@@ -28,13 +49,15 @@ export function ComponentFixture({
   formHelp,
   failure,
   writeDelayMs,
+  seed,
+  threadConfig,
 }: Props) {
   const [runtime] = useState(() =>
     createFixtureRuntime({
       viewer,
       writeDelayMs,
       initialFailure: failure,
-      seed: smallFixtureDataset,
+      seed: { ...smallFixtureDataset, ...seed },
     }),
   );
   useLayoutEffect(() => {
@@ -49,7 +72,7 @@ export function ComponentFixture({
         viewer: viewer === "alice" ? { displayName: "Alice" } : null,
         onSignIn: () => {},
       }}
-      config={{ allowAnonymous, formHelp }}
+      config={{ allowAnonymous, formHelp, ...threadConfig }}
     >
       <DiscussionProvider
         value={{ discussionId: "fixture", discussionOwner: { provider: "github", id: "alice" } }}
@@ -74,5 +97,5 @@ function FixtureComment({ children }: { children: Props["children"] }) {
   if (isError) return <p role="alert">{getErrorMessage(error, "Failed to load fixture.")}</p>;
   if (!data) return <p role="status">Loading fixture…</p>;
   if (node?.kind === "tombstone") return <p>Deleted comment in fixture.</p>;
-  return node?.kind === "comment" ? children(node.view) : <p>No comments in fixture.</p>;
+  return node?.kind === "comment" ? children(node.view, node) : <p>No comments in fixture.</p>;
 }

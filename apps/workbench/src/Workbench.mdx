@@ -28,8 +28,8 @@ discussion sits on. Most Theme stories pin their own page, which disables the to
 ## Groups
 
 - **Components**: single components rendered outside a discussion, grouped like the library's
-  folders. Most have a **Docs** page with their props and controls; the fixture-backed card and
-  forms are driven by scripted stories instead.
+  folders. Most have a **Docs** page with their props and controls; the fixture-backed card, thread
+  and forms are driven by scripted stories instead.
 - **Discussion**: the assembled discussion, with every control.
   - **Docs** pairs a playground with a reference for every setting. **Playground** is the same
     discussion on its own.
@@ -37,8 +37,7 @@ discussion sits on. Most Theme stories pin their own page, which disables the to
     the largest fixture the workbench can build.
   - **Theme**: the library's palette, then other palettes as full discussions in the Light and
     Dark groups. **Palettes** shows them all at a glance.
-  - **States**: an empty, loading or crashed discussion, and layout and configuration cases such
-    as collapsed or nested replies and a narrow column.
+  - **States**: an empty, loading or crashed discussion, and a narrow column.
   - **Failures**: **Loading comments** and **Viewer policy** show the discussion after a
     failure, to inspect. The retry flows, for submitting, loading comments, loading replies and
     deleting, fail once and then retry: the play function checks that what the reader had is
