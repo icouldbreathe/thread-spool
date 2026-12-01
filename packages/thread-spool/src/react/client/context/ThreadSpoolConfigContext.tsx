@@ -41,6 +41,9 @@ export function ThreadSpoolConfigProvider({
     if (!isFormHelp(values.formHelp)) {
       throw new Error("Invalid ThreadSpool configuration: formHelp");
     }
+    if (!isIdentityProviders(values.identityProviders)) {
+      throw new Error("Invalid ThreadSpool configuration: identityProviders");
+    }
     return values;
   }, [config]);
 
@@ -64,6 +67,20 @@ function isFormHelp(help: ResolvedThreadSpoolConfig["formHelp"]): boolean {
     Array.isArray(formatting.formats) &&
     formatting.formats.length > 0 &&
     formatting.formats.every((format) => Boolean(format?.label) && Boolean(format?.syntax))
+  );
+}
+
+/** A label for each provider listed, and a URL for each logo given. */
+function isIdentityProviders(providers: ResolvedThreadSpoolConfig["identityProviders"]): boolean {
+  const isFilled = (value: unknown) => typeof value === "string" && value !== "";
+  return (
+    typeof providers === "object" &&
+    providers !== null &&
+    !Array.isArray(providers) &&
+    Object.values(providers).every(
+      (provider) =>
+        isFilled(provider?.label) && (provider.iconUrl === undefined || isFilled(provider.iconUrl)),
+    )
   );
 }
 

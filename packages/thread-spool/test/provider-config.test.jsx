@@ -98,4 +98,29 @@ describe("provider read/depth configuration", () => {
       ),
     ).not.toThrow();
   });
+
+  it.each([
+    ["a list", [{ label: "GitLab" }]],
+    ["null", null],
+    ["a bare URL for a provider", { gitlab: "/gitlab.svg" }],
+    ["null for a provider", { gitlab: null }],
+    ["a provider without a label", { gitlab: { iconUrl: "/gitlab.svg" } }],
+    ["an empty label", { gitlab: { label: "" } }],
+    ["a label that is no text", { gitlab: { label: 1 } }],
+    ["an empty URL", { gitlab: { label: "GitLab", iconUrl: "" } }],
+    ["a logo that is no URL", { gitlab: { label: "GitLab", iconUrl: 1 } }],
+  ])("rejects identity providers given as %s", (_name, identityProviders) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(() =>
+      render(
+        <ThreadSpoolProvider
+          adapter={lifecycleAdapter()}
+          session={{ sessionKey: "test", viewer: null }}
+          config={{ identityProviders }}
+        >
+          <div />
+        </ThreadSpoolProvider>,
+      ),
+    ).toThrow("Invalid ThreadSpool configuration: identityProviders");
+  });
 });

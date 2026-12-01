@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
+import { act, render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import CommentCard from "@/react/ui/comments/card/CommentCard";
 import { ThreadSpoolProvider } from "@/react/ThreadSpoolProvider";
@@ -11,6 +11,8 @@ import type {
   DiscussionOwner,
 } from "@/core/types";
 import { rootComment } from "./fixtures/comments";
+
+const namedGithub = { github: { label: "GitHub" } };
 
 function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
   return {
@@ -318,7 +320,7 @@ describe("CommentCard affordances & UI wiring", () => {
     expect(screen.queryByText("Author")).not.toBeInTheDocument();
   });
 
-  it("renders generic authenticated indicator for authenticated users not from github", async () => {
+  it("shows the provider and handle for authenticated users not from github", async () => {
     const adapter = createFakeAdapter();
     const gitlabComment: CommentView = {
       comment: {
@@ -341,12 +343,13 @@ describe("CommentCard affordances & UI wiring", () => {
     };
 
     render(
-      <Wrapper adapter={adapter}>
+      <Wrapper adapter={adapter} config={{ identityProviders: { gitlab: { label: "GitLab" } } }}>
         <CommentCard node={{ kind: "comment", view: gitlabComment, replies: null }} />
       </Wrapper>,
     );
 
-    expect(screen.getByText("(Authenticated)")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "GitLab" })).toBeInTheDocument();
+    expect(screen.getByText("gl-user")).toBeInTheDocument();
   });
 
   it("is an article named by its author, whose name describes the actions", () => {
@@ -391,7 +394,11 @@ describe("CommentCard affordances & UI wiring", () => {
         author: {
           type: "authenticated",
           displayName: "Mona Lisa",
-          identity: { provider: "github", id: "octocat" },
+          identity: {
+            provider: "github",
+            id: "octocat",
+            profileUrl: "https://github.com/octocat",
+          },
         },
         body: { source: { value: "From github", mimeType: "text/markdown" } },
         timestamps: { createdAt: "2026-01-01T00:00:00.000Z" },
@@ -400,18 +407,17 @@ describe("CommentCard affordances & UI wiring", () => {
     };
 
     render(
-      <Wrapper adapter={adapter}>
+      <Wrapper adapter={adapter} config={{ identityProviders: namedGithub }}>
         <CommentCard node={{ kind: "comment", view: comment, replies: null }} />
       </Wrapper>,
     );
 
     const link = screen.getByRole("link", { name: "octocat" });
     expect(link).toHaveAttribute("href", "https://github.com/octocat");
+    expect(link).toHaveAttribute("title", "octocat on GitHub");
     // Just before the handle, and nothing over the avatar.
-    expect(link.previousElementSibling).toContainElement(
-      screen.getByRole("img", { name: "GitHub logo" }),
-    );
-    expect(document.querySelector(".thread-spool-avatar [aria-label='GitHub logo']")).toBeNull();
+    expect(link.previousElementSibling).toBe(screen.getByRole("img", { name: "GitHub" }));
+    expect(document.querySelector(".thread-spool-avatar [aria-label='GitHub']")).toBeNull();
   });
 
   it.each([undefined, "https://example.com/avatar.png"])(
@@ -592,6 +598,13 @@ describe("CommentCard affordances & UI wiring", () => {
     expect(screen.getByText("root-author")).toHaveAttribute("dir", "ltr");
   });
 
+  it("leaves a handle without a profile URL unlinked", () => {
+    render(card(signedInView("Ada"), createFakeAdapter()));
+
+    expect(screen.getByText("ada")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "ada" })).not.toBeInTheDocument();
+  });
+
   it("shows no provider or handle for guests", async () => {
     const adapter = createFakeAdapter();
     const guest: CommentView = {
@@ -611,7 +624,7 @@ describe("CommentCard affordances & UI wiring", () => {
       </Wrapper>,
     );
 
-    expect(screen.queryByRole("img", { name: "GitHub logo" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
     expect(screen.queryByText("anonymous")).not.toBeInTheDocument();
   });
 
@@ -628,7 +641,11 @@ describe("CommentCard affordances & UI wiring", () => {
         author: {
           type: "authenticated",
           displayName: "Mona Lisa",
-          identity: { provider: "github", id: "octocat" },
+          identity: {
+            provider: "github",
+            id: "octocat",
+            profileUrl: "https://github.com/octocat",
+          },
         },
         body: { source: { value: "By the owner", mimeType: "text/markdown" } },
         timestamps: { createdAt: "2026-01-01T00:00:00.000Z" },
@@ -640,16 +657,93 @@ describe("CommentCard affordances & UI wiring", () => {
       <Wrapper
         adapter={createFakeAdapter()}
         discussionOwner={{ provider: "github", id: "octocat" }}
-        config={config}
+        config={{ identityProviders: namedGithub, ...config }}
       >
         <CommentCard node={{ kind: "comment", view: comment, replies: null }} />
       </Wrapper>,
     );
 
-    expect(screen.getByText("Mona Lisa")).toBeInTheDocument();
+    const name = screen.getByText("Mona Lisa");
+    // With no handle to lead, the mark follows the name without joining it.
+    if (shown.provider && !shown.handle) {
+      expect(name.nextElementSibling).toBe(screen.getByRole("img", { name: "GitHub" }));
+    }
     expect(screen.getByRole("article")).toHaveAccessibleName("Mona Lisa");
-    expect(screen.queryByRole("img", { name: "GitHub logo" }) !== null).toBe(shown.provider);
+    expect(screen.queryByRole("img", { name: "GitHub" }) !== null).toBe(shown.provider);
     expect(screen.queryByRole("link", { name: "octocat" }) !== null).toBe(shown.handle);
     expect(screen.queryByText("Author") !== null).toBe(shown.author);
+  });
+
+  function drawMark(provider: string, identityProviders: ThreadSpoolConfig["identityProviders"]) {
+    render(
+      <Wrapper adapter={createFakeAdapter()} config={{ identityProviders }}>
+        <CommentCard
+          node={{
+            kind: "comment",
+            replies: null,
+            view: {
+              comment: {
+                id: "logo-1",
+                parentId: null,
+                author: {
+                  type: "authenticated",
+                  displayName: "Morgan",
+                  identity: { provider, id: "morgan.dev" },
+                },
+                body: { source: { value: "Hi", mimeType: "text/markdown" } },
+                timestamps: { createdAt: "2026-01-01T00:00:00.000Z" },
+              },
+              directReplyCount: 0,
+            },
+          }}
+        />
+      </Wrapper>,
+    );
+    return screen.getByRole("article").querySelector('[role="img"]')!;
+  }
+
+  /** Stands in for the browser's image loader, which jsdom never runs. */
+  function stubImages() {
+    const images: { src: string; crossOrigin?: string; onerror: (() => void) | null }[] = [];
+    vi.stubGlobal(
+      "Image",
+      class {
+        src = "";
+        onerror = null;
+        constructor() {
+          images.push(this);
+        }
+      },
+    );
+    return images;
+  }
+
+  const gitlabWithLogo = (iconUrl: string) => ({ gitlab: { label: "GitLab", iconUrl } });
+
+  it("draws the host's logo for a provider it names", () => {
+    const images = stubImages();
+    const mark = drawMark("gitlab", gitlabWithLogo("/icons/gitlab.svg"));
+    expect(mark).toHaveAccessibleName("GitLab");
+    expect(mark.querySelector("svg")).toBeNull();
+    expect(mark.firstElementChild).toHaveAttribute("aria-hidden", "true");
+    // Asked for as a mask asks, so that a refusal is heard of.
+    expect(images).toMatchObject([{ src: "/icons/gitlab.svg", crossOrigin: "anonymous" }]);
+    vi.unstubAllGlobals();
+  });
+
+  it("gives a logo that cannot load way to the library's mark", () => {
+    const images = stubImages();
+    const mark = drawMark("gitlab", gitlabWithLogo("/icons/gone.svg"));
+    act(() => images[0].onerror!());
+    expect(mark.querySelector("svg")).not.toBeNull();
+    expect(mark).toHaveAccessibleName("GitLab");
+    vi.unstubAllGlobals();
+  });
+
+  it.each(["acme", "constructor"])("marks %s, which has no logo, with the library's", (name) => {
+    const mark = drawMark(name, gitlabWithLogo("/icons/gitlab.svg"));
+    // Unlisted, so named by its id.
+    expect(mark).toHaveAccessibleName(name);
+    expect(mark.querySelector("svg")).not.toBeNull();
   });
 });

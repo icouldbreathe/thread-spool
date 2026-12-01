@@ -3,6 +3,7 @@ import type { ThreadSpoolConfig } from "./config";
 export const THREAD_SPOOL_DEFAULTS = {
   allowAnonymous: false,
   showProviderBadge: true,
+  identityProviders: {},
   showHandle: true,
   showAuthorBadge: true,
   defaultAuthenticatedAvatarUrl: null,
