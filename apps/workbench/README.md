@@ -37,8 +37,8 @@ pnpm dev
 ```
 
 The **Actions** panel logs fixture requests, **Fixture** arms failures and holds
-requests in the running discussion, and **Interactions** steps through scripted
-stories. The
+requests in the running discussion, **Interactions** steps through scripted
+stories, and **Accessibility** checks the open story. The
 [Workbench guide](src/Workbench.mdx), the first page in the sidebar, explains
 the controls and the story groups.
 
