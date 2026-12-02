@@ -17,12 +17,12 @@ for appearance, layout and reduced motion. Related decisions are
 
 - [Cache definitions](../../../packages/thread-spool/src/react/client/queries.ts): internal query keys and root/policy options.
 - [Provider](../../../packages/thread-spool/src/react/ThreadSpoolProvider.tsx), [root queries](../../../packages/thread-spool/src/react/client/hooks/useRootComments.ts), [reply collections](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts) and [public SSR tests](../../../apps/consumer/tests/package-ssr.mjs): skeleton SSR in both provider modes.
-- [Discussion assembly](../../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx), [form layout](../../../packages/thread-spool/src/react/ui/forms/CommentFormLayout.tsx), [composer form](../../../packages/thread-spool/src/react/ui/forms/ComposerForm.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/ReplyForm.tsx), [edit form](../../../packages/thread-spool/src/react/ui/forms/EditForm.tsx): `useId` and accessibility wiring.
+- [Discussion assembly](../../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx), [form layout](../../../packages/thread-spool/src/react/ui/forms/CommentFormLayout.tsx), [composer form](../../../packages/thread-spool/src/react/ui/forms/ComposerForm.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/ReplyFormView.tsx), [edit form](../../../packages/thread-spool/src/react/ui/forms/EditFormView.tsx): `useId` and accessibility wiring.
 - [Presentation context](../../../packages/thread-spool/src/react/ui/context/PresentationContext.tsx): overrides.
-- [Comment card](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/ReplyForm.tsx) and [edit form](../../../packages/thread-spool/src/react/ui/forms/EditForm.tsx): per-card form selection, instance identity and focus on mount.
+- [Comment card](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/ReplyForm.tsx) and [edit form](../../../packages/thread-spool/src/react/ui/forms/EditForm.tsx): per-card form selection and instance identity, with focus on mount in their [reply view](../../../packages/thread-spool/src/react/ui/forms/ReplyFormView.tsx) and [edit view](../../../packages/thread-spool/src/react/ui/forms/EditFormView.tsx).
 - [Reset hook](../../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts): explicit query-family refetch.
 - [Submit hook](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts): create submissions and query invalidation.
-- [Input hook](../../../packages/thread-spool/src/react/ui/forms/useCommentInput.ts) and [form hook](../../../packages/thread-spool/src/react/ui/forms/useCommentForm.ts): local input, validation and form feedback.
+- [Input hook](../../../packages/thread-spool/src/react/ui/forms/useCommentInput.ts), [form hook](../../../packages/thread-spool/src/react/ui/forms/useCommentForm.ts) and [edit hook](../../../packages/thread-spool/src/react/ui/forms/useEditForm.ts): local input, validation and form feedback.
 - [Reply list](../../../packages/thread-spool/src/react/ui/comments/thread/Replies.tsx) and [browser checks](../../../apps/consumer/tests/browser/discussion.spec.ts): incremental replies and interactions.
 
 ## SSR safety
@@ -313,7 +313,8 @@ hiding preserve the same form instance and its work.
 The composer arranges session-driven auth controls separately from draft/submission
 handling. The form hook reads the viewer for author/guest validation, while the controlled
 form accepts a header slot and guest-field flag without auth callbacks. Auth flows
-and session updates remain host-owned.
+and session updates remain host-owned. The reply form uses the same hook, and the
+reply and edit forms each draw from a props-only view that needs no providers.
 
 Main, reply and edit forms share the comment-text field; main and reply forms also
 share the guest-name field. Each retains separate input and submission state. Labels and optional count/status descriptions

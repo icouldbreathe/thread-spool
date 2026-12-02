@@ -1,4 +1,5 @@
 import { CommentFormLayout } from "./CommentFormLayout";
+import { guestNameOptions } from "./guestNameOptions";
 import type { FormEventHandler, ReactNode } from "react";
 import Button from "../primitives/Button";
 import type { ThreadSpoolConfig } from "@/core/config";
@@ -68,17 +69,13 @@ export function ComposerForm({
       body={input}
       onBodyChange={onInputChange}
       maxCommentLength={maxCommentLength}
-      guestName={
-        showGuestName
-          ? {
-              value: displayName,
-              onValueChange: onDisplayNameChange,
-              maxLength: maxDisplayNameLength,
-              placeholder: signInRequired ? "Sign in to post" : undefined,
-              disabled: signInRequired,
-            }
-          : undefined
-      }
+      guestName={guestNameOptions({
+        showGuestName,
+        signInRequired,
+        value: displayName,
+        onValueChange: onDisplayNameChange,
+        maxLength: maxDisplayNameLength,
+      })}
       loading={loading}
       errorMsg={errorMsg}
       onSubmit={onSubmit}

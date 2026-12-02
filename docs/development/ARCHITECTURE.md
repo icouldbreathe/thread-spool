@@ -131,11 +131,28 @@ Loading is independent of card/thread components and their CSS.
 [Composer](../../packages/thread-spool/src/react/ui/forms/Composer.tsx)
 arranges authentication UI and the main form. [SessionControls](../../packages/thread-spool/src/react/ui/session/SessionControls.tsx)
 reads session state for identity and host sign-in/out callbacks, including the
-replaceable sign-in prompt. The composer's colocated [useCommentForm](../../packages/thread-spool/src/react/ui/forms/useCommentForm.ts)
-hook owns draft, validation, submission and feedback; it reads the viewer for
-guest fields and the author payload. The controlled [ComposerForm](../../packages/thread-spool/src/react/ui/forms/ComposerForm.tsx)
-requires no client providers and accepts a header slot so the composer controls
-placement without moving authentication into the form.
+replaceable sign-in prompt. The colocated [useCommentForm](../../packages/thread-spool/src/react/ui/forms/useCommentForm.ts)
+hook owns the create-comment logic the composer and the reply form share: draft,
+validation, submission and feedback. Given a parent comment and a close callback it
+serves the reply form; without them it serves the composer. It reads the viewer
+for guest fields and the author payload, and decides whether the name field shows
+and whether guests may post.
+Each form is a wired component and a props-only view. The views
+([ComposerForm](../../packages/thread-spool/src/react/ui/forms/ComposerForm.tsx),
+[ReplyFormView](../../packages/thread-spool/src/react/ui/forms/ReplyFormView.tsx) and
+[EditFormView](../../packages/thread-spool/src/react/ui/forms/EditFormView.tsx))
+require no client providers and draw the layout from props; the composer's accepts a
+header slot so the composer controls placement without moving authentication into the
+form. The wired halves read context through hooks and pass the result down:
+Composer and [ReplyForm](../../packages/thread-spool/src/react/ui/forms/ReplyForm.tsx)
+use `useCommentForm`, and [EditForm](../../packages/thread-spool/src/react/ui/forms/EditForm.tsx)
+uses [useEditForm](../../packages/thread-spool/src/react/ui/forms/useEditForm.ts) for the
+input, the save and the close callback. A wired form keeps the name other code
+imports and its view adds `View`; the composer's view is the older `ComposerForm`.
+What differs between the forms stays in each view: labels, placeholders, the name
+field's autocomplete, the commit button and what is dismissible. The one rule for the
+name field, disabled with a sign-in placeholder when guests cannot post, is
+[guestNameOptions](../../packages/thread-spool/src/react/ui/forms/guestNameOptions.ts).
 Main, reply and edit forms render through [CommentFormLayout](../../packages/thread-spool/src/react/ui/forms/CommentFormLayout.tsx):
 optional header and guest name, the body field, and one bar with any help
 button, the failure message, character count, Cancel and the form's commit
