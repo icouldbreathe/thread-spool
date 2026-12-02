@@ -1,6 +1,8 @@
 import type { ThreadSpoolConfig } from "@icouldbreathe/thread-spool";
 import { formHelpSamples } from "../fixture/formHelp";
 import { defaultDelayMs, defaultFixtureSeed } from "../fixture/runtime";
+import { popularProviders } from "../fixture/providers";
+import type { FailureKey } from "../fixture/failurePresets";
 import type { FixtureEvent, FixtureFailure, FixtureSeed, FixtureViewer } from "../fixture/runtime";
 import type { DevtoolsPanelPosition } from "./QueryDevtools";
 
@@ -91,8 +93,19 @@ type ThemeTokenArgs = Partial<Record<Exclude<ThemeTokenArg, "tokenContrast">, st
   tokenContrast?: number;
 };
 
+/** The CSS custom properties, by name, of the theme-token values that are set. */
+export function themeTokenProperties(values: ThemeTokenArgs): Record<string, string> {
+  return Object.fromEntries(
+    themeTokens.flatMap(({ arg, cssVar }) => {
+      const value = values[arg];
+      return value === undefined || value === "" ? [] : [[cssVar, String(value)]];
+    }),
+  );
+}
+
 /** Args whose change rebuilds the fixture data; the Controls say so in their descriptions. */
 export const dataSetupKeys = [
+  "dataset",
   "rootCount",
   "replyCount",
   "nestedDepth",
@@ -101,6 +114,18 @@ export const dataSetupKeys = [
   "includeRootTotal",
 ] as const satisfies readonly (keyof FixtureSeed | "includeRootTotal")[];
 export type DataSetupKey = (typeof dataSetupKeys)[number];
+/**
+ * The data setup args that shape the generated dataset alone. Their controls show for it only,
+ * and Storybook leaves an arg out of a story while its control is hidden, so `resolveArgs`
+ * fills them from the defaults.
+ */
+export const generatedDataKeys = [
+  "rootCount",
+  "replyCount",
+  "nestedDepth",
+  "mixedAuthors",
+  "deletedParent",
+] as const satisfies readonly DataSetupKey[];
 
 /** Every `ThreadSpoolConfig` key. Leaving one out is a type error in `discussionConfig`. */
 export const configKeys = [
@@ -140,12 +165,21 @@ export type WorkbenchArgs = Required<Omit<ThreadSpoolConfig, "formHelp">> &
     theme: "light" | "dark";
     width: "fluid" | "320" | "390" | "640" | "768";
     customClasses: boolean;
+    /** Requests stay pending. */
+    holdRequests: boolean;
+    /** A host component throws while rendering. */
+    crashOnRender: boolean;
+    /**
+     * The failure to arm once. Storybook maps a `FailureKey` to its `FixtureFailure` before
+     * render; `resolveArgs` accepts either so the type stays honest.
+     */
+    initialFailure: FailureKey | FixtureFailure | undefined;
   } & ThemeTokenArgs;
 
 /**
  * The key order below is also the Controls panel order: Storybook groups and orders
  * controls by the order of the story's args, so keep related settings together
- * (theme, viewer, presentation, data, pagination, limits, timing).
+ * (theme, viewer, presentation, data, pagination, limits, timing, simulation).
  */
 export const defaultWorkbenchArgs: WorkbenchArgs = {
   theme: "light",
@@ -153,12 +187,15 @@ export const defaultWorkbenchArgs: WorkbenchArgs = {
   allowAnonymous: true,
   width: "fluid",
   showProviderBadge: true,
-  identityProviders: {},
+  // Every provider the datasets use, with its logo, except the edge cases' `example-sso`.
+  identityProviders: pick(popularProviders, ["github", "gitlab", "google", "email"]),
   showHandle: true,
   showAuthorBadge: true,
   defaultAuthenticatedAvatarUrl: null,
   defaultGuestAvatarUrl: null,
   customClasses: false,
+  // The workbench starts on the realistic discussion; the fixture's own default is generated.
+  dataset: "realistic",
   rootCount: defaultFixtureSeed.rootCount,
   replyCount: defaultFixtureSeed.replyCount,
   nestedDepth: defaultFixtureSeed.nestedDepth,
@@ -182,17 +219,21 @@ export const defaultWorkbenchArgs: WorkbenchArgs = {
   delayMs: defaultDelayMs,
   commentsStaleTimeMs: 30000,
   policyCacheTimeMs: 300000,
+  initialFailure: "none",
+  holdRequests: false,
+  crashOnRender: false,
 };
 
 export type WorkbenchConfigArgs = Pick<WorkbenchArgs, keyof ThreadSpoolConfig>;
 
-export type DiscussionArgs = WorkbenchArgs & {
+export type DiscussionArgs = WorkbenchArgs;
+
+/** What the harness takes: the toolbar's palette is already merged in and the failure is resolved. */
+export type ResolvedArgs = Omit<DiscussionArgs, "initialFailure"> & {
   initialFailure?: FixtureFailure;
-  holdRequests?: boolean;
-  crashOnRender?: boolean;
 };
 
-export type HarnessProps = DiscussionArgs & {
+export type HarnessProps = ResolvedArgs & {
   instanceId: string;
   /** Leaves out the heading, the Reset data command and the Query Devtools. */
   bare?: boolean;

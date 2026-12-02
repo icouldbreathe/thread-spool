@@ -1,30 +1,30 @@
+import preview from "#.storybook/preview";
 import type { ComponentProps } from "react";
 import { useArgs } from "storybook/preview-api";
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import { fn } from "storybook/test";
 import FeedNavigation from "@/react/ui/navigation/FeedNavigation";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
-// The component's props and the width the story gives it. The render supplies the handlers
-// and the scroll target, so they are no controls.
+// The component's props and the width the story gives it.
 type FeedNavigationStoryArgs = ComponentProps<typeof FeedNavigation> & {
   /** The room the navigation is given; unset fills the story. */
   width?: number;
 };
 
-const meta = {
+const meta = preview.type<{ args: FeedNavigationStoryArgs }>().meta({
   component: FeedNavigation,
   tags: ["autodocs"],
   args: {
     sortBy: "newest",
     page: 1,
     totalPages: 3,
+    // The handlers log to the Actions panel, and the render also applies them to the args.
+    setSortBy: fn().mockName("setSortBy"),
+    setPage: fn().mockName("setPage"),
+    scrollToTopRef: null,
   },
   argTypes: {
-    sortOptions: {
-      control: "object",
-      // react-docgen cannot read `readonly CommentSortOption[]` and shows `unknown`.
-      table: { type: { summary: "readonly CommentSortOption[]" } },
-    },
+    sortOptions: { control: "object" },
     sortBy: { control: "text" },
     page: { control: { type: "number", min: 1, step: 1 } },
     totalPages: { control: { type: "number", min: 1, step: 1 } },
@@ -38,62 +38,64 @@ const meta = {
   },
   parameters: { layout: "padded" },
   decorators: [withThreadSpoolRoot],
-  render: function Render({ width, ...args }: FeedNavigationStoryArgs) {
+  render: function Render({ width, setSortBy, setPage, ...args }: FeedNavigationStoryArgs) {
     // Storybook preview hooks must run in the story function, not a child component.
     const [, updateArgs] = useArgs<FeedNavigationStoryArgs>();
     return (
       <div style={{ inlineSize: width, maxInlineSize: "100%" }}>
         <FeedNavigation
           {...args}
-          setSortBy={(sortBy) => updateArgs({ sortBy })}
-          setPage={(page) => updateArgs({ page })}
-          scrollToTopRef={null}
+          setSortBy={(sortBy) => {
+            setSortBy(sortBy);
+            updateArgs({ sortBy });
+          }}
+          setPage={(page) => {
+            setPage(page);
+            updateArgs({ page });
+          }}
         />
       </div>
     );
   },
-} satisfies Meta<FeedNavigationStoryArgs>;
+});
 
-export default meta;
-type Story = StoryObj<FeedNavigationStoryArgs>;
+export const FewPages = meta.story({ name: "Default" });
 
-export const FewPages: Story = { name: "Default" };
-
-export const ManyPages: Story = {
+export const ManyPages = meta.story({
   name: "Many pages",
   args: { page: 6, totalPages: 12 },
-};
+});
 
-export const LastPage: Story = {
+export const LastPage = meta.story({
   name: "Last page",
   args: { page: 12, totalPages: 12 },
-};
+});
 
-export const UnknownTotal: Story = {
+export const UnknownTotal = meta.story({
   name: "Unknown total",
   args: { page: 3, totalPages: undefined, hasNextPage: true },
-};
+});
 
 /** Room for every neighbour the pager draws. */
-export const LongRange: Story = {
+export const LongRange = meta.story({
   name: "Long range",
   args: { page: 10, totalPages: 40 },
-};
+});
 
 /** Short of room beside the sort control, the pager drops neighbouring pages. */
-export const FewerNeighbours: Story = {
+export const FewerNeighbours = meta.story({
   name: "Fewer neighbours",
   args: { page: 10, totalPages: 40, width: 400 },
-};
+});
 
 /** Too narrow for five slots, the page is written out between the arrows. */
-export const PageCounter: Story = {
+export const PageCounter = meta.story({
   name: "Page counter",
   args: { page: 10, totalPages: 40, width: 340 },
-};
+});
 
 /** At the narrowest, a long order's name is cut and the pager keeps its size. */
-export const LongSortName: Story = {
+export const LongSortName = meta.story({
   name: "Long sort name",
   args: {
     sortOptions: [
@@ -104,10 +106,10 @@ export const LongSortName: Story = {
     totalPages: 40,
     width: 220,
   },
-};
+});
 
 /** Any number of orders sits behind the same button. */
-export const ManySortOptions: Story = {
+export const ManySortOptions = meta.story({
   name: "Many sort options",
   args: {
     sortOptions: [
@@ -118,21 +120,21 @@ export const ManySortOptions: Story = {
     page: 10,
     totalPages: 40,
   },
-};
+});
 
 /** Four-digit pages widen the buttons, so each size holds fewer. */
-export const FourDigitPages: Story = {
+export const FourDigitPages = meta.story({
   name: "Four-digit pages",
   args: { page: 4990, totalPages: 5000 },
-};
+});
 
 /** The arc appears once a load has lasted long enough to notice. */
-export const PagePending: Story = {
+export const PagePending = meta.story({
   name: "Page pending",
   args: { page: 6, totalPages: 12, pending: "page" },
-};
+});
 
-export const SortPending: Story = {
+export const SortPending = meta.story({
   name: "Sort pending",
   args: { sortBy: "oldest", totalPages: 12, pending: "sort" },
-};
+});

@@ -393,3 +393,107 @@ for (const target of ["getRootComments", "getViewerCommentPolicy"]) {
     await call(runtime);
   });
 }
+
+test("armFailure arms while running, replaces and disarms, and fails one request", async (t) => {
+  const runtime = fixture(t);
+  assert.equal(runtime.getStatus().armed, null);
+  runtime.armFailure({ target: "create", kind: "rate-limited" });
+  assert.deepEqual(runtime.getStatus().armed, { target: "create", kind: "rate-limited" });
+  runtime.armFailure({ target: "create", kind: "forbidden" });
+  await runtime.adapter.getRootComments(list);
+  assert.notEqual(runtime.getStatus().armed, null);
+  await assert.rejects(runtime.adapter.create({ discussionId: "fixture", draft }), {
+    code: "forbidden",
+  });
+  assert.equal(runtime.getStatus().armed, null);
+  await runtime.adapter.create({ discussionId: "fixture", draft });
+  runtime.armFailure({ target: "create", kind: "unknown" });
+  runtime.armFailure(null);
+  assert.equal(runtime.getStatus().armed, null);
+  await runtime.adapter.create({ discussionId: "fixture", draft });
+});
+
+test("an armed failure returns after an abort and yields to a newer one", async (t) => {
+  const runtime = fixture(t, { delayMs: 60_000 });
+  runtime.armFailure({ target: "create", kind: "rate-limited" });
+  const controller = new AbortController();
+  const aborted = assert.rejects(
+    runtime.adapter.create({ discussionId: "fixture", draft, signal: controller.signal }),
+    { name: "AbortError" },
+  );
+  assert.equal(runtime.getStatus().armed, null);
+  controller.abort();
+  await aborted;
+  assert.deepEqual(runtime.getStatus().armed, { target: "create", kind: "rate-limited" });
+
+  const second = new AbortController();
+  const secondAborted = assert.rejects(
+    runtime.adapter.create({ discussionId: "fixture", draft, signal: second.signal }),
+    { name: "AbortError" },
+  );
+  runtime.armFailure({ target: "create", kind: "forbidden" });
+  second.abort();
+  await secondAborted;
+  assert.deepEqual(runtime.getStatus().armed, { target: "create", kind: "forbidden" });
+});
+
+test("holding keeps new requests pending and releasing starts their delay", async (t) => {
+  const runtime = fixture(t);
+  runtime.setHold(true);
+  assert.equal(runtime.getStatus().holding, true);
+  const read = runtime.adapter.getRootComments(list);
+  let settled = false;
+  read.then(() => (settled = true));
+  await new Promise((resolve) => setTimeout(resolve, 15));
+  assert.equal(settled, false);
+  assert.deepEqual({ ...runtime.getStatus() }, { pending: 1, held: 1, holding: true, armed: null });
+  runtime.setHold(false);
+  assert.equal(runtime.getStatus().held, 0);
+  assert.equal((await read).items.length, 2);
+  assert.deepEqual(
+    { ...runtime.getStatus() },
+    { pending: 0, held: 0, holding: false, armed: null },
+  );
+  // Requests made after the release run at once.
+  await runtime.adapter.getRootComments(list);
+});
+
+test("a held request that is aborted leaves the held count", async (t) => {
+  const runtime = fixture(t, { holdRequests: true });
+  assert.equal(runtime.getStatus().holding, true);
+  const controller = new AbortController();
+  const result = assert.rejects(
+    runtime.adapter.create({ discussionId: "fixture", draft, signal: controller.signal }),
+    { name: "AbortError" },
+  );
+  assert.equal(runtime.getStatus().held, 1);
+  controller.abort();
+  await result;
+  assert.equal(runtime.getStatus().held, 0);
+  assert.equal(runtime.getStatus().pending, 0);
+  runtime.setHold(false);
+});
+
+test("status listeners hear each change once and can unsubscribe", async (t) => {
+  const runtime = fixture(t);
+  const seen = [];
+  const off = runtime.subscribe(() => seen.push({ ...runtime.getStatus() }));
+  const before = runtime.getStatus();
+  runtime.setHold(false);
+  runtime.armFailure(null);
+  assert.equal(seen.length, 0);
+  assert.equal(runtime.getStatus(), before);
+  runtime.armFailure({ target: "getRootComments", kind: "default" });
+  await assert.rejects(runtime.adapter.getRootComments(list));
+  assert.deepEqual(
+    seen.map((status) => [status.pending, status.armed !== null]),
+    [
+      [0, true],
+      [1, false],
+      [0, false],
+    ],
+  );
+  off();
+  runtime.armFailure({ target: "create", kind: "default" });
+  assert.equal(seen.length, 3);
+});

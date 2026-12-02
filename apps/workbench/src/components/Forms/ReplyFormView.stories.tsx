@@ -1,5 +1,5 @@
+import preview from "#.storybook/preview";
 import { useState } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { ReplyFormView, type ReplyFormViewProps } from "@/react/ui/forms/create/ReplyFormView";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
@@ -24,8 +24,7 @@ function ControlledForm(props: ReplyFormViewProps) {
   );
 }
 
-/** Drawn from props. The library's ReplyForm wires it; the Pages playground shows it working. */
-const meta = {
+const meta = preview.meta({
   component: ReplyFormView,
   tags: ["autodocs"],
   decorators: [withThreadSpoolRoot],
@@ -58,19 +57,25 @@ const meta = {
   },
   // A docs page shows every story at once, so none takes focus there and scrolls the page to it.
   render: (args, { viewMode }) => <ControlledForm {...args} autoFocus={viewMode !== "docs"} />,
-} satisfies Meta<typeof ReplyFormView>;
-export default meta;
-type Story = StoryObj<typeof meta>;
-export const Default: Story = {};
-export const GuestName: Story = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "Drawn from props. The library's ReplyForm wires it; the Pages playground shows it working.",
+      },
+    },
+  },
+});
+export const Default = meta.story();
+export const GuestName = meta.story({
   name: "Guest name",
   args: { showGuestName: true },
-};
-export const SignInRequired: Story = {
+});
+export const SignInRequired = meta.story({
   name: "Sign in required",
   args: { showGuestName: true, signInRequired: true, displayName: "" },
-};
-export const Pending: Story = { args: { input: "Posting reply", loading: true } };
-export const Error: Story = {
+});
+export const Pending = meta.story({ args: { input: "Posting reply", loading: true } });
+export const Error = meta.story({
   args: { input: "Retained reply", errorMsg: "Could not post the reply" },
-};
+});

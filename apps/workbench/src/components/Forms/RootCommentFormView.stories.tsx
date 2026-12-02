@@ -1,5 +1,5 @@
+import preview from "#.storybook/preview";
 import { useState } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import {
   RootCommentFormView,
@@ -27,8 +27,7 @@ function ControlledForm(props: RootCommentFormViewProps) {
   );
 }
 
-/** Drawn from props; Connected/Composer wires it to the fixture with the session row. */
-const meta = {
+const meta = preview.meta({
   component: RootCommentFormView,
   tags: ["autodocs"],
   decorators: [withThreadSpoolRoot],
@@ -55,19 +54,25 @@ const meta = {
     maxCommentLength: { control: { type: "number", min: 1 } },
   },
   render: (args) => <ControlledForm {...args} />,
-} satisfies Meta<typeof RootCommentFormView>;
-export default meta;
-type Story = StoryObj<typeof meta>;
-export const Interactive: Story = { name: "Interactive form" };
-export const WithHeader: Story = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "Drawn from props; Connected/Composer wires it to the fixture with the session row.",
+      },
+    },
+  },
+});
+export const Interactive = meta.story({ name: "Interactive form" });
+export const WithHeader = meta.story({
   name: "Form with header",
   args: { showGuestName: false, header: <p>Supplied header</p> },
-};
-export const Error: Story = {
+});
+export const Error = meta.story({
   args: { input: "Retained draft", errorMsg: "Name cannot be empty", displayName: "" },
-};
-export const Pending: Story = { args: { input: "Posting draft", loading: true } };
-export const MaximumLength: Story = {
+});
+export const Pending = meta.story({ args: { input: "Posting draft", loading: true } });
+export const MaximumLength = meta.story({
   name: "Maximum length",
   args: { input: "12345", displayName: "Alice", maxCommentLength: 5, maxDisplayNameLength: 5 },
-};
+});

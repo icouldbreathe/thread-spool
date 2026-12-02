@@ -1,15 +1,16 @@
 import { useFixtureLifetime } from "../fixture/useFixtureLifetime";
+import { useLiveFixture } from "../fixture/liveFixtures";
 import { useId, useLayoutEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { ThreadSpool, ThreadSpoolProvider } from "@icouldbreathe/thread-spool";
 import { createFixtureRuntime } from "../fixture/runtime";
-import { fixtureAvatar } from "../fixture/data";
+import { alice } from "../fixture/data";
 import {
   configKeys,
   dataSetupKeys,
   discussionConfig,
   pick,
-  themeTokens,
+  themeTokenProperties,
   type HarnessProps,
   type WorkbenchArgs,
   type WorkbenchConfigArgs,
@@ -34,6 +35,7 @@ export function DiscussionHarness(props: HarnessProps) {
     props.initialFailure?.userMessage,
     props.holdRequests,
     props.plainRoot,
+    props.thread,
     generation,
   ]);
   return (
@@ -101,7 +103,7 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
   const { includeRootTotal, ...seed } = pick(props, dataSetupKeys);
   const [runtime] = useState(() =>
     createFixtureRuntime({
-      seed: { ...seed, plainRoot: props.plainRoot },
+      seed: { ...seed, plainRoot: props.plainRoot, thread: props.thread },
       viewer: props.viewer,
       delayMs: props.delayMs,
       holdRequests: props.holdRequests,
@@ -120,6 +122,7 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
   }, [runtime, props.viewer, props.delayMs]);
 
   useFixtureLifetime(runtime);
+  useLiveFixture(props.instanceId, runtime, props.onReset);
 
   const themeClass = props.theme === "dark" ? "workbench-dark" : "";
 
@@ -128,12 +131,8 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
   // comes from the React id, not the instance id: stories that share an instance
   // id can sit on one docs page, and each rule must reach its own section only.
   const tokenClass = `workbench-tokens-${useId().replace(/[^\w-]/g, "")}`;
-  const tokenDeclarations = themeTokens
-    .flatMap(({ arg, cssVar }) => {
-      const value = props[arg];
-      const text = typeof value === "number" ? String(value) : value;
-      return text ? [`${cssVar}: ${text}`] : [];
-    })
+  const tokenDeclarations = Object.entries(themeTokenProperties(props))
+    .map(([name, value]) => `${name}: ${value}`)
     .join("; ");
   const tokenCss = tokenDeclarations
     ? `.thread-spool-root.${tokenClass} { ${tokenDeclarations} }`
@@ -168,7 +167,7 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
         sessionKey: session.viewer + "-" + session.version,
         viewer:
           props.viewer === "alice"
-            ? { displayName: "Alice (Author)", avatarUrl: fixtureAvatar }
+            ? { displayName: alice.displayName, avatarUrl: alice.avatarUrl }
             : null,
         onSignIn: () => props.onViewerChange("alice"),
         onSignOut: () => props.onViewerChange("guest"),

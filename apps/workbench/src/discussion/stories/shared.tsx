@@ -1,26 +1,59 @@
 import { useArgs } from "storybook/preview-api";
 import { fn } from "storybook/test";
-import type { ArgTypes, Decorator, Meta, StoryObj } from "@storybook/react-vite";
+import type { ArgTypes, Decorator, StoryContext } from "@storybook/react-vite";
 import { hostBackgrounds, isDarkBackground } from "../backgrounds";
 import { DiscussionHarness } from "../DiscussionHarness";
 import {
   dataSetupKeys,
   defaultWorkbenchArgs,
+  generatedDataKeys,
+  pick,
   themeTokens,
   type DataSetupKey,
   type DiscussionArgs,
+  type ResolvedArgs,
   type WorkbenchArgs,
 } from "../settings";
+import { failurePresets } from "../../fixture/failurePresets";
+import { globalPalette, paletteArgs, palettes, type PaletteSetting } from "../palettes";
 import { smallFixtureDataset } from "../../fixture/runtime";
-import type { FixtureEvent } from "../../fixture/runtime";
+import type { FixtureEvent, FixtureSeed } from "../../fixture/runtime";
 
 export type { DiscussionArgs };
+
+/**
+ * The args the harness takes. The toolbar's palette is the base: its scheme replaces the
+ * Preset, and its tokens apply wherever the token controls are unset, so a token set by hand
+ * wins. Storybook maps a failure key before render; a key that arrives unmapped resolves here.
+ */
+export function resolveArgs(
+  { initialFailure, ...args }: DiscussionArgs,
+  palette: PaletteSetting = "none",
+): ResolvedArgs {
+  const set = Object.fromEntries(
+    themeTokens.flatMap(({ arg }) =>
+      args[arg] === undefined || args[arg] === "" ? [] : [[arg, args[arg]]],
+    ),
+  );
+  return {
+    ...pick(defaultWorkbenchArgs, generatedDataKeys),
+    ...args,
+    ...(palette !== "none" && paletteArgs(palettes[palette])),
+    ...set,
+    initialFailure:
+      typeof initialFailure === "string" ? failurePresets[initialFailure].failure : initialFailure,
+  };
+}
 const requestEvent = fn().mockName("fixture request");
 export const observeDefault = (event: FixtureEvent) =>
   requestEvent({ instanceId: "default", ...event });
 export const observeSecond = (event: FixtureEvent) =>
   requestEvent({ instanceId: "second", ...event });
-export const smallDataset = smallFixtureDataset;
+/** One generated root without replies. Tests and stories that assert on its text pin it here. */
+export const smallDataset = {
+  ...smallFixtureDataset,
+  dataset: "generated",
+} satisfies Partial<FixtureSeed>;
 
 function numberControl(
   name: string,
@@ -63,8 +96,17 @@ const themeTokenArgTypes = Object.fromEntries(
   ]),
 );
 
+const datasetLabels = { realistic: "Realistic", edgeCases: "Edge cases", generated: "Generated" };
 // Typed by `DataSetupKey`, so the controls and `dataSetupKeys` cannot drift apart.
 const dataSetupControls = {
+  dataset: {
+    name: "Dataset",
+    description:
+      "Realistic is a natural discussion, Edge cases has one comment for each awkward case, and Generated builds comments from counts: the count controls appear when it is chosen.",
+    control: { type: "select" as const, labels: datasetLabels },
+    options: ["realistic", "edgeCases", "generated"],
+    table: { category: "Data setup" },
+  },
   rootCount: numberControl("Root comments", "Data setup"),
   replyCount: numberControl("Direct replies", "Data setup"),
   nestedDepth: numberControl("Nested branch depth", "Data setup"),
@@ -73,15 +115,31 @@ const dataSetupControls = {
   includeRootTotal: toggle("Include root total", "Data setup"),
 } satisfies Record<DataSetupKey, unknown>;
 const dataSetupArgTypes = Object.fromEntries(
-  dataSetupKeys.map((key) => [key, { ...dataSetupControls[key], description: rebuild }]),
+  dataSetupKeys.map((key) => {
+    const own = dataSetupControls[key].description;
+    return [
+      key,
+      {
+        ...dataSetupControls[key],
+        description: own ? `${own} ${rebuild}` : rebuild,
+        // The count controls build the generated dataset, so they show for it alone.
+        ...((generatedDataKeys as readonly string[]).includes(key) && {
+          if: { arg: "dataset", eq: "generated" },
+        }),
+      },
+    ];
+  }),
 ) as typeof dataSetupControls;
 /**
  * Backgrounds keeps the chosen option key (`ink`) in globals and the colour in the
  * palette. The workbench only needs the colour: it flips its own chrome for the
  * dark host pages. On the canvas page Storybook paints the page; on a docs page the
- * decorator below does.
+ * decorator below does. A palette from the Palette toolbar brings its own host page, which
+ * overrides the Backgrounds toolbar.
  */
 function hostBackgroundColor(context: Parameters<Decorator>[1]) {
+  const palette = globalPalette(context.globals);
+  if (palette !== "none") return hostBackgrounds[palettes[palette].host].value;
   const global = context.globals.backgrounds;
   const name = typeof global === "string" ? global : global?.value;
   if (!name) return undefined;
@@ -102,7 +160,11 @@ export const withHostBackground: Decorator = (Story, context) => {
   if (color && isDarkBackground(color)) classes.push("workbench-host-dark");
   // On a docs page Storybook paints a background behind a story only inside a Canvas block,
   // so the host page is painted here.
-  const style = context.viewMode === "docs" && color ? { background: color } : undefined;
+  // A chosen palette paints the page in the story view too, which fills the viewport.
+  const style =
+    color && (context.viewMode === "docs" || globalPalette(context.globals) !== "none")
+      ? { background: color }
+      : undefined;
   return (
     <div className={classes.join(" ")} style={style}>
       <Story />
@@ -129,20 +191,30 @@ function withDefaultValues(argTypes: Partial<ArgTypes<DiscussionArgs>>) {
   );
 }
 
+/**
+ * The types a discussion's stories add to the preview: `preview.type<DiscussionTypes>().meta`.
+ * The mapped type flattens `DiscussionArgs`, whose interface parts have no index signature.
+ * Each stories file calls `preview` itself, because Storybook's indexer reads the meta only
+ * where `preview` is imported.
+ */
+export type DiscussionTypes = { args: { [Key in keyof DiscussionArgs]: DiscussionArgs[Key] } };
+
+/**
+ * The annotations every full discussion shares. A stories file spreads them into its own meta,
+ * with a title.
+ */
 export const discussionMeta = {
   args: defaultWorkbenchArgs,
   decorators: [withHostBackground],
   argTypes: withDefaultValues({
-    initialFailure: { control: false, table: { disable: true } },
-    holdRequests: { control: false, table: { disable: true } },
-    crashOnRender: { control: false, table: { disable: true } },
     plainRoot: { control: false, table: { disable: true } },
+    thread: { control: false, table: { disable: true } },
     theme: {
       name: "Preset",
       control: "select",
       options: ["light", "dark"],
       description:
-        "Base palette: the library default in its light or dark side. The tokens below override it individually.",
+        "Base palette: the library default in its light or dark side. The tokens below override it individually. A palette from the Palette toolbar replaces it with its own scheme.",
       table: { category: "Theme" },
     },
     ...themeTokenArgTypes,
@@ -231,19 +303,44 @@ export const discussionMeta = {
       0,
       "How long the viewer policy is cached.",
     ),
+    initialFailure: {
+      name: "Failure",
+      control: {
+        type: "select",
+        labels: Object.fromEntries(
+          Object.entries(failurePresets).map(([key, { label }]) => [key, label]),
+        ),
+      },
+      options: Object.keys(failurePresets),
+      mapping: Object.fromEntries(
+        Object.entries(failurePresets).map(([key, { failure }]) => [key, failure]),
+      ),
+      description: `The first matching request fails once, then the rest succeed. It arms once when the fixture is built: Reset data arms it again. ${rebuild}`,
+      table: { category: "Simulation" },
+    },
+    holdRequests: toggle(
+      "Hold requests",
+      "Simulation",
+      `Requests stay pending, so the loading states stay on screen. ${rebuild}`,
+    ),
+    crashOnRender: toggle(
+      "Crash content",
+      "Simulation",
+      "A host component throws while rendering, to show the discussion's error boundary; Try again renders the same crashing component. Keeps the data: it does not rebuild the fixture.",
+    ),
   }),
-  render: function Render(args) {
+  render: function Render(args: DiscussionArgs, { globals }: StoryContext<DiscussionArgs>) {
     const [, updateArgs] = useArgs<WorkbenchArgs>();
     return (
       <DiscussionHarness
-        {...args}
+        {...resolveArgs(args, globalPalette(globals))}
         instanceId="default"
         onViewerChange={(viewer) => updateArgs({ viewer })}
         onEvent={observeDefault}
       />
     );
   },
-} satisfies Meta<DiscussionArgs>;
+};
 
-export type DiscussionStory = StoryObj<DiscussionArgs>;
-export type PlayContext = Parameters<NonNullable<DiscussionStory["play"]>>[0];
+/** What a play function receives, for the helpers in `interactions.ts` that stories share. */
+export type PlayContext = StoryContext<DiscussionArgs>;

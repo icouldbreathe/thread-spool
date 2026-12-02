@@ -1,15 +1,10 @@
+import preview from "#.storybook/preview";
 import type { CSSProperties, ReactNode } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import Button from "@/react/ui/primitives/Button";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
-/**
- * The boxed button the forms and the retry block share. Each variant is shown
- * at rest and in the states it takes in the library: unavailable, or busy while
- * its action runs.
- */
-const meta = {
+const meta = preview.meta({
   component: Button,
   tags: ["autodocs"],
   args: {
@@ -25,12 +20,17 @@ const meta = {
     children: { control: "text" },
     onClick: { control: false },
   },
-  parameters: { layout: "centered" },
+  parameters: {
+    layout: "centered",
+    docs: {
+      description: {
+        component:
+          "The boxed button the forms and the retry block share. Each variant is shown at rest and in the states it takes in the library: unavailable, or busy while its action runs.",
+      },
+    },
+  },
   decorators: [withThreadSpoolRoot],
-} satisfies Meta<typeof Button>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /**
  * A form's surface. The buttons shade their disabled and hover colours from
@@ -71,10 +71,10 @@ function Surface({ children }: { children: ReactNode }) {
   return <div style={surfaceStyle}>{children}</div>;
 }
 
-export const Default: Story = {};
+export const Default = meta.story();
 
 /** Post, Reply and Save. Busy, it keeps its colour and the label says what is under way. */
-export const Commit: Story = {
+export const Commit = meta.story({
   render: () => (
     <Surface>
       <State caption="Rest">
@@ -92,10 +92,10 @@ export const Commit: Story = {
       </State>
     </Surface>
   ),
-};
+});
 
 /** A commit that removes something. It is disabled only while it is busy. */
-export const Destructive: Story = {
+export const Destructive = meta.story({
   render: () => (
     <Surface>
       <State caption="Rest">
@@ -110,10 +110,10 @@ export const Destructive: Story = {
       </State>
     </Surface>
   ),
-};
+});
 
 /** Cancel is outlined and quiet, and is disabled while the form's write is running. */
-export const Cancel: Story = {
+export const Cancel = meta.story({
   render: () => (
     <Surface>
       <State caption="Rest">
@@ -128,10 +128,10 @@ export const Cancel: Story = {
       </State>
     </Surface>
   ),
-};
+});
 
 /** Retry stays focusable while it runs, so it is marked `aria-disabled`, not disabled. */
-export const Retry: Story = {
+export const Retry = meta.story({
   render: () => (
     <Surface>
       <State caption="Rest">
@@ -146,4 +146,4 @@ export const Retry: Story = {
       </State>
     </Surface>
   ),
-};
+});

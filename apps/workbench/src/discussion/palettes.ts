@@ -1,6 +1,5 @@
-import { hostBackgrounds } from "../backgrounds";
-import type { DiscussionArgs } from "../settings";
-import type { DiscussionStory } from "./shared";
+import { hostBackgrounds } from "./backgrounds";
+import { themeTokenProperties, type DiscussionArgs } from "./settings";
 
 export type PaletteColours = {
   foreground: string;
@@ -23,7 +22,7 @@ export type Palette = {
 };
 
 /**
- * Every palette, once: the Theme stories and the gallery both read this table, in the
+ * Every palette, once: the Palette toolbar and the gallery both read this table, in the
  * order the gallery shows them. Light and dark sides alternate, and the dark-only
  * palettes come last. Where a palette's own colour reads poorly on its page, a stronger
  * shade of the same hue stands in; each note says which. The values match
@@ -139,6 +138,17 @@ export const palettes = {
 
 export type PaletteKey = keyof typeof palettes;
 
+/** The Palette toolbar's value: a palette's key, or "none" for no palette. */
+export type PaletteSetting = PaletteKey | "none";
+
+/** The Palette global of a story, or "none" when it is unset or names no palette. */
+export function globalPalette(globals: Record<string, unknown>): PaletteSetting {
+  const value = globals.palette;
+  return typeof value === "string" && Object.hasOwn(palettes, value)
+    ? (value as PaletteKey)
+    : "none";
+}
+
 /**
  * The args of a palette: the preset, and the four palette tokens unless the palette is the
  * library's own. The page colour is the host's own, read from `hostBackgrounds`, so the
@@ -158,15 +168,16 @@ export function paletteArgs({ scheme, host, colours, extra }: Palette): Partial<
 }
 
 /**
- * A theme story set through the palette tokens alone, pinned to its own host page:
- * Storybook pins a story to the background it names in `globals` and disables the
- * Backgrounds toolbar for it, because the section is transparent and the page is its
- * backdrop. The dark preset supplies `color-scheme: dark`; everything else is derived.
+ * What a palette needs on a `.thread-spool-root`: the library's tokens are set on the root
+ * itself, so they must be applied there, not on an ancestor. `properties` are the custom
+ * properties by their CSS names, `className` carries the scheme (`color-scheme: dark`), and
+ * `host` is the page colour the palette is meant to sit on.
  */
-export function paletteStory(palette: Palette): DiscussionStory {
+export function paletteRoot(key: PaletteKey) {
+  const palette = palettes[key];
   return {
-    globals: { backgrounds: { value: palette.host, grid: false } },
-    args: paletteArgs(palette),
-    parameters: { docs: { description: { story: palette.note } } },
+    properties: themeTokenProperties(paletteArgs(palette)),
+    className: palette.scheme === "dark" ? "workbench-dark" : "",
+    host: hostBackgrounds[palette.host].value,
   };
 }

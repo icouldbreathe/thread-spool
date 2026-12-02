@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import CommentsLoading from "@/react/ui/comments/CommentsLoading";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
-const meta = {
+const meta = preview.meta({
   component: CommentsLoading,
   tags: ["autodocs"],
   args: {
@@ -21,24 +21,21 @@ const meta = {
   },
   parameters: { layout: "padded" },
   decorators: [withThreadSpoolRoot],
-} satisfies Meta<typeof CommentsLoading>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Skeleton: Story = {};
+export const Skeleton = meta.story();
 
 /** The feed's first load with more than one sort order. */
-export const SkeletonList: Story = {
+export const SkeletonList = meta.story({
   name: "Skeleton list",
   args: { count: 3, showSort: true },
-};
+});
 
-export const Text: Story = {
+export const Text = meta.story({
   args: { type: "text" },
-};
+});
 
 /** The skeleton stays hidden for 500 ms so quick loads do not flash a placeholder. */
-export const Delayed: Story = {
+export const Delayed = meta.story({
   args: { immediate: false },
-};
+});

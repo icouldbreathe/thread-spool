@@ -1,6 +1,6 @@
 import { ThreadSpoolError } from "@icouldbreathe/thread-spool";
 import type { ThreadSpoolAdapter } from "@icouldbreathe/thread-spool";
-import type { FixtureEvent, FixtureFailure, FixtureRequest } from "./runtime.ts";
+import type { FixtureEvent, FixtureFailure, FixtureRequest, FixtureStatus } from "./runtime.ts";
 
 interface RequestOptions {
   delayMs: number;
@@ -29,6 +29,29 @@ export function createFixtureRequests({
   // The creation-time failure: used up by an unaborted matching request, handed
   // back when the request that consumed it is aborted.
   let armed: FixtureFailure | null = initialFailure ? { ...initialFailure } : null;
+  let holding = holdRequests;
+  let pending = 0;
+  // Starts the delay of each held request; releasing calls them, aborting removes them.
+  const held = new Set<() => void>();
+  const listeners = new Set<() => void>();
+  let status: FixtureStatus = snapshot();
+
+  function snapshot(): FixtureStatus {
+    return { pending, held: held.size, holding, armed: armed && { ...armed } };
+  }
+  // Every change goes through here, so the status object only changes when a value does.
+  function publish() {
+    const next = snapshot();
+    if (
+      next.pending === status.pending &&
+      next.held === status.held &&
+      next.holding === status.holding &&
+      JSON.stringify(next.armed) === JSON.stringify(status.armed)
+    )
+      return;
+    status = next;
+    for (const listener of [...listeners]) listener();
+  }
 
   function record(type: FixtureEvent["type"], request: FixtureRequest) {
     if (!disposed) {
@@ -47,10 +70,28 @@ export function createFixtureRequests({
     setWriteDelay(value: number) {
       writeDelayMs = value;
     },
+    /** Arms one failure, replacing any armed one; null disarms. It follows the initial failure's rule. */
+    armFailure(failure: FixtureFailure | null) {
+      armed = failure ? { ...failure } : null;
+      publish();
+    },
+    /** While holding, new requests stay pending. Releasing starts each held request's normal delay. */
+    setHold(hold: boolean) {
+      if (holding === hold) return;
+      holding = hold;
+      if (!hold) for (const start of [...held]) start();
+      publish();
+    },
+    getStatus: () => status,
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
+    },
     dispose() {
       disposed = true;
       onEvent = undefined;
       lifetime?.abort(new DOMException("Fixture disposed", "AbortError"));
+      listeners.clear();
     },
     async run<T>(
       operation: keyof ThreadSpoolAdapter,
@@ -80,30 +121,39 @@ export function createFixtureRequests({
           : null;
       const waitMs = (writes.has(operation) ? writeDelayMs : undefined) ?? delayMs;
       if (matched) armed = null;
+      pending++;
       // StrictMode replays effects by aborting a request and starting its replacement
       // in the same commit, so the failure must return synchronously on abort.
       let returned = false;
       const returnFailure = () => {
         if (!matched || returned) return;
         returned = true;
-        armed = matched;
+        // A failure armed since then is the newer choice and stays.
+        armed ??= matched;
+        publish();
       };
       record("start", request);
       try {
         await new Promise<void>((resolve, reject) => {
+          let timer: ReturnType<typeof setTimeout> | undefined;
+          const start = () => {
+            held.delete(start);
+            timer = setTimeout(() => {
+              combined.removeEventListener("abort", abort);
+              resolve();
+            }, waitMs);
+          };
           const abort = () => {
             clearTimeout(timer);
+            held.delete(start);
             returnFailure();
             reject(combined.reason);
           };
-          const timer = holdRequests
-            ? undefined
-            : setTimeout(() => {
-                combined.removeEventListener("abort", abort);
-                resolve();
-              }, waitMs);
           combined.addEventListener("abort", abort, { once: true });
           if (combined.aborted) abort();
+          else if (holding) held.add(start);
+          else start();
+          publish();
         });
         combined.throwIfAborted();
         if (matched) {
@@ -135,6 +185,9 @@ export function createFixtureRequests({
               : { name: "Error", message: String(error) },
         });
         throw error;
+      } finally {
+        pending--;
+        publish();
       }
     },
   };

@@ -1,5 +1,5 @@
+import preview from "#.storybook/preview";
 import type { ComponentType } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import IconArrowLeft from "@/react/ui/primitives/icons/IconArrowLeft";
 import IconArrowRight from "@/react/ui/primitives/icons/IconArrowRight";
 import IconHelp from "@/react/ui/primitives/icons/IconHelp";
@@ -34,7 +34,7 @@ const icons: { name: string; Icon: ComponentType<IconProps>; size: number; color
   },
 ];
 
-const meta = {
+const meta = preview.meta({
   parameters: { layout: "centered" },
   decorators: [withThreadSpoolRoot],
   render: () => (
@@ -50,7 +50,5 @@ const meta = {
       ))}
     </ul>
   ),
-} satisfies Meta;
-export default meta;
-type Story = StoryObj<typeof meta>;
-export const Gallery: Story = {};
+});
+export const Gallery = meta.story();

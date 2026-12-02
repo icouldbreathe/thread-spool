@@ -36,26 +36,29 @@ From the repository root, start Storybook at
 pnpm dev
 ```
 
-The **Actions** panel logs fixture requests, **Interactions** steps through
-scripted stories, and **Performance** measures the open story. The
-[Workbench guide](src/Workbench.mdx), the first page in the sidebar, explains
-the controls and the story groups.
+The **Actions** panel logs fixture requests, **Fixture** arms failures and holds
+requests in the running discussion, **Interactions** steps through scripted
+stories, and **Accessibility** checks the open story. The
+[Introduction](src/Introduction.mdx), the first page in the sidebar, says what
+each group holds.
 
 To add a story, create a `*.stories.tsx` file in a group folder under
 `src/components/`, which titles it from its path, or in `src/connected/` or
-`src/discussion/`.
+`src/discussion/`. Stories use the CSF 4 factories: make the meta with `preview`
+from `#.storybook/preview` and each story with `meta.story`.
 A component rendered outside a discussion needs the
-[root decorator](src/components/withThreadSpoolRoot.tsx) to be styled. In play
-functions, fill text fields with [enterText](src/storyInput.ts) instead of
-`userEvent.type`.
+[root decorator](src/components/withThreadSpoolRoot.tsx) to be styled.
 
-Run the workbench checks, then the browser checks:
+Every story is also a test: it must render, and its play function must pass. The
+Vitest addon runs them in Chromium. Tag a story `!test` to leave it out of the
+tests, and `!dev` to keep it out of the sidebar while the tests still run it.
+
+Run the workbench checks, then the story tests alone or with the browser checks of
+the built Storybook, which drive its panels and sidebar:
 
 ```bash
 pnpm check:workbench
-```
-
-```bash
+pnpm --filter @thread-spool/workbench test:stories
 pnpm --filter @thread-spool/workbench test:browser
 ```
 

@@ -131,13 +131,19 @@ body {
   /* The Charcoal host colour: hostBackgrounds.charcoal in backgrounds.ts. */
   background: #222222;
 }
-/* The palette gallery: pairs side by side where there is room, stacked where there is not. */
+/* The palette gallery: pairs side by side where there is room, stacked where there is not.
+   Each section spans three shared rows (name, note, story), so side by side the names, the
+   notes and the discussions each start on the same line however long a note runs. */
 .workbench-gallery {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
   gap: 1.5rem;
-  align-items: start;
 }
 .workbench-gallery > section {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  align-items: start;
   min-width: 0;
 }

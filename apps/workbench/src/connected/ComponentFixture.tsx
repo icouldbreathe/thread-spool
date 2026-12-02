@@ -1,5 +1,8 @@
 import { getErrorMessage } from "@/react/ui/feedback/errorMessages";
+import { alice } from "../fixture/data";
+import { defaultWorkbenchArgs } from "../discussion/settings";
 import { useFixtureLifetime } from "../fixture/useFixtureLifetime";
+import { useLiveFixture } from "../fixture/liveFixtures";
 import { useLayoutEffect, useState, type ReactNode } from "react";
 import {
   ThreadSpoolProvider,
@@ -41,6 +44,8 @@ interface Props {
   threadConfig?: ThreadConfig;
 }
 
+const { identityProviders } = defaultWorkbenchArgs;
+
 /** Small connected-story fixture. Adapter data/requests remain owned by the existing runtime. */
 export function ComponentFixture({
   children,
@@ -64,15 +69,19 @@ export function ComponentFixture({
     runtime.configure({ viewer, writeDelayMs });
   }, [runtime, viewer, writeDelayMs]);
   useFixtureLifetime(runtime);
+  useLiveFixture("component", runtime);
   return (
     <ThreadSpoolProvider
       adapter={runtime.adapter}
       session={{
         sessionKey: viewer,
-        viewer: viewer === "alice" ? { displayName: "Alice" } : null,
+        viewer:
+          viewer === "alice"
+            ? { displayName: alice.displayName, avatarUrl: alice.avatarUrl }
+            : null,
         onSignIn: () => {},
       }}
-      config={{ allowAnonymous, formHelp, ...threadConfig }}
+      config={{ allowAnonymous, formHelp, identityProviders, ...threadConfig }}
     >
       <DiscussionProvider
         value={{ discussionId: "fixture", discussionOwner: { provider: "github", id: "alice" } }}

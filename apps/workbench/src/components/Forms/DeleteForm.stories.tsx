@@ -1,10 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { fn } from "storybook/test";
 import DeleteForm from "@/react/ui/forms/delete/DeleteForm";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
-/** The confirmation on its own. The connected flow is under CommentCard. */
-const meta = {
+const meta = preview.meta({
   component: DeleteForm,
   tags: ["autodocs"],
   args: {
@@ -20,23 +19,27 @@ const meta = {
     onCancel: { control: false },
   },
   decorators: [withThreadSpoolRoot],
-} satisfies Meta<typeof DeleteForm>;
+  parameters: {
+    docs: {
+      description: {
+        component: "The confirmation on its own. The connected flow is under CommentCard.",
+      },
+    },
+  },
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Question = meta.story({ name: "Default" });
 
-export const Question: Story = { name: "Default" };
-
-export const Pending: Story = {
+export const Pending = meta.story({
   args: { loading: true },
-};
+});
 
 /** The failure shows under the question, and the same button retries. */
-export const Error: Story = {
+export const Error = meta.story({
   args: { errorMsg: "We couldn’t confirm that the request completed." },
-};
+});
 
-export const NarrowColumn: Story = {
+export const NarrowColumn = meta.story({
   name: "Narrow column",
   args: {
     errorMsg:
@@ -47,4 +50,4 @@ export const NarrowColumn: Story = {
       <DeleteForm {...args} />
     </div>
   ),
-};
+});

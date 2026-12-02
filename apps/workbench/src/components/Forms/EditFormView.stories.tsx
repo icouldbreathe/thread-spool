@@ -1,5 +1,5 @@
+import preview from "#.storybook/preview";
 import { useState } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { EditFormView, type EditFormViewProps } from "@/react/ui/forms/edit/EditFormView";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
@@ -18,8 +18,7 @@ function ControlledForm(props: EditFormViewProps) {
   );
 }
 
-/** Drawn from props. The library's EditForm wires it; the Pages playground shows it working. */
-const meta = {
+const meta = preview.meta({
   component: EditFormView,
   tags: ["autodocs"],
   decorators: [withThreadSpoolRoot],
@@ -46,12 +45,18 @@ const meta = {
   },
   // A docs page shows every story at once, so none takes focus there and scrolls the page to it.
   render: (args, { viewMode }) => <ControlledForm {...args} autoFocus={viewMode !== "docs"} />,
-} satisfies Meta<typeof EditFormView>;
-export default meta;
-type Story = StoryObj<typeof meta>;
-export const Default: Story = {};
-export const Unchanged: Story = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "Drawn from props. The library's EditForm wires it; the Pages playground shows it working.",
+      },
+    },
+  },
+});
+export const Default = meta.story();
+export const Unchanged = meta.story({
   args: { input: "A comment, as it was saved.", unchanged: true },
-};
-export const Pending: Story = { args: { loading: true } };
-export const Error: Story = { args: { errorMsg: "Could not save the edit" } };
+});
+export const Pending = meta.story({ args: { loading: true } });
+export const Error = meta.story({ args: { errorMsg: "Could not save the edit" } });
