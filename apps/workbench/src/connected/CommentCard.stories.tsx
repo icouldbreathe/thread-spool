@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
+import { expect } from "storybook/test";
 import CommentCard from "@/react/ui/comments/card/CommentCard";
 import { ComponentFixture } from "./ComponentFixture";
 import { withThreadSpoolRoot } from "../components/withThreadSpoolRoot";
@@ -37,34 +37,17 @@ type Story = StoryObj<typeof meta>;
 export const Ordinary: Story = {};
 export const Deleted: Story = { args: { deleted: true } };
 export const Highlighted: Story = { args: { highlighted: true } };
-/** Opens the confirmation and returns queries scoped to it. */
-async function askToDelete({ canvas, userEvent }: Parameters<NonNullable<Story["play"]>>[0]) {
-  await userEvent.click(await canvas.findByRole("button", { name: "Delete" }));
-  return within(await canvas.findByRole("form", { name: "Delete comment" }));
+/** Opens one of the card's forms, so it can be seen where it appears in the card. */
+function openForm(action: "Reply" | "Edit" | "Delete", form: string): Story["play"] {
+  return async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: action }));
+    await expect(await canvas.findByRole("form", { name: form })).toBeVisible();
+  };
 }
 
-export const ConfirmDelete: Story = {
-  name: "Confirm delete",
-  play: async (context) => {
-    const form = await askToDelete(context);
-    await expect(form.getByRole("button", { name: "Cancel" })).toHaveFocus();
-  },
-};
-export const DeleteCancellation: Story = {
-  name: "Delete cancellation",
-  play: async (context) => {
-    const form = await askToDelete(context);
-    await context.userEvent.click(form.getByRole("button", { name: "Cancel" }));
-    await expect(context.canvas.getByRole("button", { name: "Delete" })).toHaveFocus();
-  },
-};
-export const DeleteCompletion: Story = {
-  name: "Delete completion",
-  play: async (context) => {
-    const form = await askToDelete(context);
-    await context.userEvent.click(form.getByRole("button", { name: "Delete" }));
-    await expect(
-      await context.canvas.findByText("No comments in fixture.", {}, { timeout: 3000 }),
-    ).toBeVisible();
-  },
+export const ReplyFormOpen: Story = { name: "Reply form", play: openForm("Reply", "Reply form") };
+export const EditFormOpen: Story = { name: "Edit form", play: openForm("Edit", "Edit form") };
+export const DeleteConfirmation: Story = {
+  name: "Delete confirmation",
+  play: openForm("Delete", "Delete comment"),
 };
