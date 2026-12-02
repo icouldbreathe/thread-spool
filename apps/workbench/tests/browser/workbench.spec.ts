@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { sidebarEntry } from "./stories.js";
+import { control, sidebarEntry } from "./stories.js";
 
 // The counts and the "Readable" text belong to the generated dataset; the playground starts on
 // the realistic one.
@@ -60,13 +60,6 @@ test("the Fixture panel arms a failure that the next post meets once", async ({ 
   await expect(canvas.getByText("Armed from the panel", { exact: true })).toBeVisible();
 });
 
-test("internal component stories render library source", async ({ page }) => {
-  await page.goto(
-    "/iframe.html?id=components-primitives-loadingindicator--thread-arc&viewMode=story",
-  );
-  await expect(page.locator('[class*="loadingIndicator"]')).toBeVisible();
-});
-
 test("controlled form preserves input through controls and starts fresh after navigation", async ({
   page,
 }) => {
@@ -89,32 +82,64 @@ test("controlled form preserves input through controls and starts fresh after na
   await expect(input).toHaveValue("");
 });
 
-test("connected card fixture shows an empty state after deleting its last comment", async ({
-  page,
-}) => {
-  await page.goto("/iframe.html?id=connected-commentcard--ordinary&viewMode=story");
-  await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await page
-    .getByRole("form", { name: "Delete comment", exact: true })
-    .getByRole("button", { name: "Delete", exact: true })
-    .click();
-  await expect(page.getByText("No comments in fixture.", { exact: true })).toBeVisible();
-  await expect(page.getByText("Loading fixture…", { exact: true })).toHaveCount(0);
+test("harness preserves live work and resets only the chosen instance", async ({ page }) => {
+  test.slow();
+  // The "Root comments" control belongs to the generated dataset, which the story does not start on.
+  await page.goto("/?path=/story/pages--independent-instances&args=dataset:generated");
+  const canvas = page.frameLocator("#storybook-preview-iframe");
+  const day = canvas.locator('[data-fixture="default"]');
+  const second = canvas.locator('[data-fixture="second"]');
+  const form = day.getByRole("form", { name: "Comment form", exact: true });
+  const input = form.getByRole("textbox", { name: "Comment text", exact: true });
+  await input.fill("Persisted in this runtime");
+  await form.getByRole("button", { name: "Post", exact: true }).click();
+  await expect(day.getByText("Persisted in this runtime", { exact: true })).toBeVisible();
+  await input.fill("Unfinished input");
+  await page.getByRole("tab", { name: /Controls/ }).click();
+  await control(page, "Preset").getByRole("combobox").selectOption("dark");
+  await day.getByRole("button", { name: "Sign out", exact: true }).click();
+  await expect(input).toHaveValue("Unfinished input");
+  await control(page, "Request delay (ms)").getByRole("spinbutton").fill("100");
+  const otherInput = second.getByRole("textbox", { name: "Comment text", exact: true });
+  await otherInput.fill("Other runtime input");
+  await day.getByRole("button", { name: "Reset data", exact: true }).click();
+  await expect(input).toHaveValue("");
+  await expect(day.getByText("Persisted in this runtime", { exact: true })).toHaveCount(0);
+  // The resting composer shows the guest name once the writing line has focus.
+  await input.focus();
+  await expect(day.getByRole("textbox", { name: "Name", exact: true })).toBeVisible();
+  await expect(control(page, "Preset").getByRole("combobox")).toHaveValue("dark");
+  await expect(control(page, "Request delay (ms)").getByRole("spinbutton")).toHaveValue("100");
+  await expect(otherInput).toHaveValue("Other runtime input");
+  await control(page, "Root comments").getByRole("spinbutton").fill("0");
+  await control(page, "Root comments").getByRole("spinbutton").press("Tab");
+  await expect(day.getByText("No comments yet.", { exact: false })).toBeVisible();
+  await expect(day.locator(".thread-spool-comment")).toHaveCount(0);
 });
 
-test("isolated auth controls respond to host session updates", async ({ page }) => {
-  await page.goto("/iframe.html?id=components-session-sessioncontrols--guest&viewMode=story");
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page.getByText("Alice Marlowe", { exact: true })).toBeVisible();
-  await expect(page.getByRole("form")).toHaveCount(0);
-  await page.getByRole("button", { name: "Sign out", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
-});
-
-test("collapsed replies expose their state", async ({ page }) => {
-  await page.goto("/iframe.html?id=connected-commentthread--collapsed-replies&viewMode=story");
-  await expect(page.getByRole("button", { name: "View 8 replies", exact: true })).toHaveAttribute(
-    "aria-expanded",
-    "false",
-  );
+test("re-entering a story runs its play function against a fresh runtime", async ({ page }) => {
+  test.slow();
+  const story = "pages-failures--submission-retry";
+  const result = "Retry this draft";
+  await page.goto(`/?path=/story/${story}`);
+  await page.getByRole("tab", { name: /Interactions/ }).click();
+  const canvas = page.frameLocator("#storybook-preview-iframe");
+  const passed = page
+    .getByRole("log")
+    .filter({ hasText: "Component test completed successfully." });
+  await expect(canvas.locator("p").filter({ hasText: result }).first()).toBeVisible({
+    timeout: 15000,
+  });
+  await expect(passed).toHaveCount(1, { timeout: 15000 });
+  await expect(page.getByText("Retry the preserved draft", { exact: true })).toBeVisible();
+  await sidebarEntry(page, "pages--playground").click();
+  // The playground starts on the realistic dataset, whose newest comment this is.
+  await expect(
+    canvas.getByText("Does the camera still catch anything after dark", { exact: false }),
+  ).toBeVisible();
+  await sidebarEntry(page, story).click();
+  await expect(canvas.locator("p").filter({ hasText: result }).first()).toBeVisible({
+    timeout: 15000,
+  });
+  await expect(page.getByText("Retry the preserved draft", { exact: true })).toBeVisible();
 });

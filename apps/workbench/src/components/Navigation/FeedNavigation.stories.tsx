@@ -1,11 +1,11 @@
 import preview from "#.storybook/preview";
 import type { ComponentProps } from "react";
 import { useArgs } from "storybook/preview-api";
+import { fn } from "storybook/test";
 import FeedNavigation from "@/react/ui/navigation/FeedNavigation";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
-// The component's props and the width the story gives it. The render supplies the handlers
-// and the scroll target, so they are no controls.
+// The component's props and the width the story gives it.
 type FeedNavigationStoryArgs = ComponentProps<typeof FeedNavigation> & {
   /** The room the navigation is given; unset fills the story. */
   width?: number;
@@ -14,19 +14,17 @@ type FeedNavigationStoryArgs = ComponentProps<typeof FeedNavigation> & {
 const meta = preview.type<{ args: FeedNavigationStoryArgs }>().meta({
   component: FeedNavigation,
   tags: ["autodocs"],
-  // `render` supplies the handlers and the scroll ref, so the type leaves every prop optional
-  // for the stories.
   args: {
     sortBy: "newest",
     page: 1,
     totalPages: 3,
-  } as Partial<FeedNavigationStoryArgs>,
+    // The handlers log to the Actions panel, and the render also applies them to the args.
+    setSortBy: fn().mockName("setSortBy"),
+    setPage: fn().mockName("setPage"),
+    scrollToTopRef: null,
+  },
   argTypes: {
-    sortOptions: {
-      control: "object",
-      // react-docgen cannot read `readonly CommentSortOption[]` and shows `unknown`.
-      table: { type: { summary: "readonly CommentSortOption[]" } },
-    },
+    sortOptions: { control: "object" },
     sortBy: { control: "text" },
     page: { control: { type: "number", min: 1, step: 1 } },
     totalPages: { control: { type: "number", min: 1, step: 1 } },
@@ -40,16 +38,21 @@ const meta = preview.type<{ args: FeedNavigationStoryArgs }>().meta({
   },
   parameters: { layout: "padded" },
   decorators: [withThreadSpoolRoot],
-  render: function Render({ width, ...args }: FeedNavigationStoryArgs) {
+  render: function Render({ width, setSortBy, setPage, ...args }: FeedNavigationStoryArgs) {
     // Storybook preview hooks must run in the story function, not a child component.
     const [, updateArgs] = useArgs<FeedNavigationStoryArgs>();
     return (
       <div style={{ inlineSize: width, maxInlineSize: "100%" }}>
         <FeedNavigation
           {...args}
-          setSortBy={(sortBy) => updateArgs({ sortBy })}
-          setPage={(page) => updateArgs({ page })}
-          scrollToTopRef={null}
+          setSortBy={(sortBy) => {
+            setSortBy(sortBy);
+            updateArgs({ sortBy });
+          }}
+          setPage={(page) => {
+            setPage(page);
+            updateArgs({ page });
+          }}
         />
       </div>
     );

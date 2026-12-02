@@ -2,7 +2,7 @@ import { defineMain } from "@storybook/react-vite/node";
 
 export default defineMain({
   framework: { name: "@storybook/react-vite", options: { strictMode: true } },
-  addons: ["@storybook/addon-docs", "@storybook/addon-a11y"],
+  addons: ["@storybook/addon-docs", "@storybook/addon-a11y", "@storybook/addon-vitest"],
   // The illustrations the sample comments show, served as /birds/*.svg in dev and in the build.
   staticDirs: [{ from: "../static/birds", to: "/birds" }],
   stories: [

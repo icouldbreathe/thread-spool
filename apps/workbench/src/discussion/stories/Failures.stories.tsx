@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview";
-import { expect, waitFor, within } from "storybook/test";
+import { expect, spyOn, waitFor, within, type Mock } from "storybook/test";
 import { discussionMeta, type DiscussionTypes, smallDataset } from "./shared";
 import {
   showSubmissionError,
@@ -25,6 +25,8 @@ const meta = preview.type<DiscussionTypes>().meta({
   },
 });
 
+let consoleError: Mock<typeof console.error>;
+
 export const LoadingComments = meta.story({
   name: "Loading comments",
   args: { initialFailure: "loadingComments" },
@@ -43,6 +45,31 @@ export const ViewerPolicy = meta.story({
     rootCount: 3,
     commentsPerPage: 3,
     initialFailure: "viewerPolicy",
+  },
+  // The failure is reported while the story renders, before its play function starts, so the
+  // spy has to be in place by then. Storybook restores it after the story.
+  beforeEach: () => {
+    consoleError = spyOn(console, "error");
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const reported = () =>
+      consoleError.mock.calls.filter(([message]) =>
+        String(message).startsWith("Failed to load viewer policy:"),
+      );
+    const cards = () => canvasElement.querySelectorAll(".thread-spool-comment");
+    const noOwnerActions = async () => {
+      await expect(canvas.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
+      await expect(canvas.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
+      await expect(canvas.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
+    };
+    await waitFor(() => expect(cards()).toHaveLength(3));
+    await waitFor(() => expect(reported()).toHaveLength(1));
+    await noOwnerActions();
+    // Reset data builds the fixture again, which arms the failure again.
+    await userEvent.click(canvas.getByRole("button", { name: "Reset data" }));
+    await waitFor(() => expect(cards()).toHaveLength(3));
+    await waitFor(() => expect(reported()).toHaveLength(2));
+    await noOwnerActions();
   },
 });
 
