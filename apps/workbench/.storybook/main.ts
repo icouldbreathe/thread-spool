@@ -2,7 +2,7 @@ import type { StorybookConfig } from "@storybook/react-vite";
 
 const config = {
   framework: { name: "@storybook/react-vite", options: { strictMode: true } },
-  addons: ["@storybook/addon-docs", "@github-ui/storybook-addon-performance-panel"],
+  addons: ["@storybook/addon-docs"],
   stories: [
     "../src/**/*.mdx",
     "../src/discussion/**/*.stories.tsx",
