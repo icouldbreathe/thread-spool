@@ -132,7 +132,7 @@ Loading is independent of card/thread components and their CSS.
 places the session row and the root comment form, and holds no form logic.
 [SessionControls](../../packages/thread-spool/src/react/ui/session/SessionControls.tsx)
 reads session state for identity and host sign-in/out callbacks, including the
-replaceable sign-in prompt. The colocated [useCommentForm](../../packages/thread-spool/src/react/ui/forms/useCommentForm.ts)
+replaceable sign-in prompt. The colocated [useCreateForm](../../packages/thread-spool/src/react/ui/forms/create/useCreateForm.ts)
 hook owns the create-comment logic the root comment form and the reply form share:
 draft, validation, submission and feedback. Given a parent comment and a close
 callback it serves the reply form; without them it serves the root comment form. It
@@ -141,22 +141,23 @@ name field shows and whether guests may post.
 Each comment form follows one rule: a wired form pairs a hook with a props-only
 view named for the wired form plus `View`. The wired form calls the hook, reads the
 presentation and configuration it needs, and passes the result to the view. The views
-([RootCommentFormView](../../packages/thread-spool/src/react/ui/forms/RootCommentFormView.tsx),
-[ReplyFormView](../../packages/thread-spool/src/react/ui/forms/ReplyFormView.tsx) and
-[EditFormView](../../packages/thread-spool/src/react/ui/forms/EditFormView.tsx))
+([RootCommentFormView](../../packages/thread-spool/src/react/ui/forms/create/RootCommentFormView.tsx),
+[ReplyFormView](../../packages/thread-spool/src/react/ui/forms/create/ReplyFormView.tsx) and
+[EditFormView](../../packages/thread-spool/src/react/ui/forms/edit/EditFormView.tsx))
 require no client providers and draw the layout from props; the root comment form's
 accepts a header slot so its caller controls placement without moving authentication
 into the form. The wired forms are
-[RootCommentForm](../../packages/thread-spool/src/react/ui/forms/RootCommentForm.tsx) and
-[ReplyForm](../../packages/thread-spool/src/react/ui/forms/ReplyForm.tsx), which use
-`useCommentForm`, and [EditForm](../../packages/thread-spool/src/react/ui/forms/EditForm.tsx),
-which uses [useEditForm](../../packages/thread-spool/src/react/ui/forms/useEditForm.ts)
+[RootCommentForm](../../packages/thread-spool/src/react/ui/forms/create/RootCommentForm.tsx) and
+[ReplyForm](../../packages/thread-spool/src/react/ui/forms/create/ReplyForm.tsx), which use
+`useCreateForm`, and [EditForm](../../packages/thread-spool/src/react/ui/forms/edit/EditForm.tsx),
+which uses [useEditForm](../../packages/thread-spool/src/react/ui/forms/edit/useEditForm.ts)
 for the input, the save and the close callback.
+The `forms/` folder splits by role: `fields/` holds the shared form kit, `create/` the forms that post a new comment, and `edit/` the edit form.
 What differs between the forms stays in each view: labels, placeholders, the name
 field's autocomplete, the commit button and what is dismissible. The one rule for the
 name field, disabled with a sign-in placeholder when guests cannot post, is
-[guestNameOptions](../../packages/thread-spool/src/react/ui/forms/guestNameOptions.ts).
-Root comment, reply and edit forms render through [CommentFormLayout](../../packages/thread-spool/src/react/ui/forms/CommentFormLayout.tsx):
+[guestNameOptions](../../packages/thread-spool/src/react/ui/forms/fields/guestNameOptions.ts).
+Root comment, reply and edit forms render through [CommentFormLayout](../../packages/thread-spool/src/react/ui/forms/fields/CommentFormLayout.tsx):
 optional header and guest name, the body field, and one bar with any help
 button, the failure message, character count, Cancel and the form's commit
 button. The layout owns no draft or write. A form given `onCancel` is
@@ -164,7 +165,7 @@ dismissible: it shows Cancel and stays open, and Escape cancels it only while it
 caller marks it pristine. A form without one (the root comment form) rests as a single
 line until focused or holding a draft.
 UI-specific hooks stay beside the components they support. Root comment, reply and edit
-forms share [useCommentInput](../../packages/thread-spool/src/react/ui/forms/useCommentInput.ts)
+forms share [useCommentInput](../../packages/thread-spool/src/react/ui/forms/fields/useCommentInput.ts)
 for field values and validation feedback, with an independent state instance per
 form. Pure validation rules remain in core; session integration, queries and
 mutations remain in the client layer. All three forms share the body field and

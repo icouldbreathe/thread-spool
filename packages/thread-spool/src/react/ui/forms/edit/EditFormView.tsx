@@ -1,6 +1,6 @@
 import type { FormEventHandler } from "react";
-import { CommentFormLayout } from "./CommentFormLayout";
-import Button from "../primitives/Button";
+import { CommentFormLayout } from "../fields/CommentFormLayout";
+import Button from "../../primitives/Button";
 import type { ThreadSpoolConfig } from "@/core/config";
 
 export interface EditFormViewProps {

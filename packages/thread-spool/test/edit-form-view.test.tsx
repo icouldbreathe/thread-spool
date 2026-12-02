@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { EditFormView, type EditFormViewProps } from "@/react/ui/forms/EditFormView";
+import { EditFormView, type EditFormViewProps } from "@/react/ui/forms/edit/EditFormView";
 
 const props = {
   input: "An edited comment",

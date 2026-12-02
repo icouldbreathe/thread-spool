@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   RootCommentFormView,
   type RootCommentFormViewProps,
-} from "@/react/ui/forms/RootCommentFormView";
+} from "@/react/ui/forms/create/RootCommentFormView";
 
 const props = {
   input: "A draft",

@@ -1,10 +1,10 @@
 import { useEffect, useRef, type FormEvent } from "react";
 import type { Comment } from "@/core/models/comment";
 import type { CommentUpdateDraft } from "@/core/models/commentDraft";
-import { useCommentInput } from "./useCommentInput";
-import { useCommentMutations } from "../../client/hooks/useCommentMutations";
-import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolConfigContext";
-import { getErrorMessage } from "../feedback/errorMessages";
+import { useCommentInput } from "../fields/useCommentInput";
+import { useCommentMutations } from "../../../client/hooks/useCommentMutations";
+import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
+import { getErrorMessage } from "../../feedback/errorMessages";
 
 /**
  * The edit-comment logic: the input, starting from the comment's own text, the

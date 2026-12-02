@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import { EditFormView, type EditFormViewProps } from "@/react/ui/forms/EditFormView";
+import { EditFormView, type EditFormViewProps } from "@/react/ui/forms/edit/EditFormView";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
 function ControlledForm(props: EditFormViewProps) {

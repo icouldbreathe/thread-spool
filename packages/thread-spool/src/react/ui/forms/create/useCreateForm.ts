@@ -1,13 +1,13 @@
 import { useEffect, useRef, type FormEvent } from "react";
 import type { CommentCreateDraft } from "@/core/models/commentDraft";
-import { useCommentInput } from "./useCommentInput";
-import { useSubmitComment } from "../../client/hooks/useSubmitComment";
-import { useDiscussionInteractions } from "../discussion/DiscussionInteractionContext";
-import { useThreadSpoolSession } from "../../client/context/SessionContext";
-import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolConfigContext";
-import { getErrorMessage } from "../feedback/errorMessages";
+import { useCommentInput } from "../fields/useCommentInput";
+import { useSubmitComment } from "../../../client/hooks/useSubmitComment";
+import { useDiscussionInteractions } from "../../discussion/DiscussionInteractionContext";
+import { useThreadSpoolSession } from "../../../client/context/SessionContext";
+import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
+import { getErrorMessage } from "../../feedback/errorMessages";
 
-export interface UseCommentFormOptions {
+export interface UseCreateFormOptions {
   /** The comment being replied to. Without it the comment is a root comment. */
   parentId?: string;
   /** Called once the comment has posted, after the input is cleared. The latest one given runs. */
@@ -21,7 +21,7 @@ export interface UseCommentFormOptions {
  * Whether a name field is needed and whether guests may post are decided here,
  * so every form reads them the same way.
  */
-export function useCommentForm({ parentId, onSuccess }: UseCommentFormOptions = {}) {
+export function useCreateForm({ parentId, onSuccess }: UseCreateFormOptions = {}) {
   const { onCommentCreated } = useDiscussionInteractions();
 
   const { allowAnonymous, inputMimeType, maxCommentLength, maxDisplayNameLength } =

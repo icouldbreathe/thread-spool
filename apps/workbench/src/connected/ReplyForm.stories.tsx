@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
-import ReplyForm from "@/react/ui/forms/ReplyForm";
+import ReplyForm from "@/react/ui/forms/create/ReplyForm";
 import { withThreadSpoolRoot } from "../components/withThreadSpoolRoot";
 import { enterText } from "../storyInput";
 import { ConnectedForm } from "./ConnectedForm";

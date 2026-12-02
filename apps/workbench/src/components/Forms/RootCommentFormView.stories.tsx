@@ -4,7 +4,7 @@ import { fn } from "storybook/test";
 import {
   RootCommentFormView,
   type RootCommentFormViewProps,
-} from "@/react/ui/forms/RootCommentFormView";
+} from "@/react/ui/forms/create/RootCommentFormView";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
 function ControlledForm(props: RootCommentFormViewProps) {

@@ -1,7 +1,7 @@
 import { useThreadSpoolSession } from "../../client/context/SessionContext";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolConfigContext";
 import { SessionControls } from "../session/SessionControls";
-import { RootCommentForm } from "./RootCommentForm";
+import { RootCommentForm } from "./create/RootCommentForm";
 import styles from "./forms.module.css";
 
 export function Composer() {

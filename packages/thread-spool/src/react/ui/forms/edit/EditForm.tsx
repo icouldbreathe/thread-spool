@@ -2,8 +2,8 @@ import { memo } from "react";
 import { EditFormView } from "./EditFormView";
 import { useEditForm } from "./useEditForm";
 import type { Comment } from "@/core/models/comment";
-import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolConfigContext";
-import { usePresentation } from "../context/PresentationContext";
+import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
+import { usePresentation } from "../../context/PresentationContext";
 
 interface Props {
   comment: Comment;

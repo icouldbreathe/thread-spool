@@ -2,7 +2,10 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { QueryClient } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CommentNode, ThreadSpoolAdapter, ThreadSpoolConfig } from "@/core/types";
-import { CommentFormLayout, type CommentFormLayoutProps } from "@/react/ui/forms/CommentFormLayout";
+import {
+  CommentFormLayout,
+  type CommentFormLayoutProps,
+} from "@/react/ui/forms/fields/CommentFormLayout";
 import { CachedDiscussion } from "./helpers/cache";
 import { deferred, lifecycleAdapter } from "./helpers/lifecycle";
 import { commentNode, replyOne, rootComment, rootResult } from "./fixtures/comments";

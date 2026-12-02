@@ -1,4 +1,4 @@
-import styles from "./forms.module.css";
+import styles from "../forms.module.css";
 import type { ThreadSpoolConfig } from "@/core/config";
 import { validateDisplayName } from "@/core/validation";
 import { BodyField } from "./BodyField";
@@ -12,9 +12,9 @@ import {
   type HTMLInputAutoCompleteAttribute,
   type ReactNode,
 } from "react";
-import { StatusMessage } from "../feedback/StatusMessage";
-import Button from "../primitives/Button";
-import { joinClasses } from "../utils/classNames";
+import { StatusMessage } from "../../feedback/StatusMessage";
+import Button from "../../primitives/Button";
+import { joinClasses } from "../../utils/classNames";
 
 /** A count appears only once the text nears its limit. */
 function nearsLimit(length: number, maxLength: number) {

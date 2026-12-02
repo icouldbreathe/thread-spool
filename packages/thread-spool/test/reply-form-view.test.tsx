@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ReplyFormView, type ReplyFormViewProps } from "@/react/ui/forms/ReplyFormView";
+import { ReplyFormView, type ReplyFormViewProps } from "@/react/ui/forms/create/ReplyFormView";
 
 const props = {
   input: "A reply",

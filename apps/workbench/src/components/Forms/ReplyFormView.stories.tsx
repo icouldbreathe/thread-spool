@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import { ReplyFormView, type ReplyFormViewProps } from "@/react/ui/forms/ReplyFormView";
+import { ReplyFormView, type ReplyFormViewProps } from "@/react/ui/forms/create/ReplyFormView";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
 function ControlledForm(props: ReplyFormViewProps) {

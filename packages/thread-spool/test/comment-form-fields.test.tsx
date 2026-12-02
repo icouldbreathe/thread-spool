@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { GuestNameField } from "@/react/ui/forms/GuestNameField";
-import { BodyField } from "@/react/ui/forms/BodyField";
+import { GuestNameField } from "@/react/ui/forms/fields/GuestNameField";
+import { BodyField } from "@/react/ui/forms/fields/BodyField";
 
 it("keeps body field descriptions local", () => {
   const onValueChange = vi.fn();

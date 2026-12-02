@@ -1,7 +1,7 @@
 import { RootCommentFormView } from "./RootCommentFormView";
-import { useCommentForm } from "./useCommentForm";
-import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolConfigContext";
-import { usePresentation } from "../context/PresentationContext";
+import { useCreateForm } from "./useCreateForm";
+import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
+import { usePresentation } from "../../context/PresentationContext";
 
 /**
  * The discussion's form for a root comment. Unlike the reply and edit forms it
@@ -10,6 +10,6 @@ import { usePresentation } from "../context/PresentationContext";
 export function RootCommentForm() {
   const { classNames } = usePresentation();
   const { formHelp } = useThreadSpoolConfig();
-  const form = useCommentForm();
+  const form = useCreateForm();
   return <RootCommentFormView {...form} formHelp={formHelp} className={classNames.form} />;
 }

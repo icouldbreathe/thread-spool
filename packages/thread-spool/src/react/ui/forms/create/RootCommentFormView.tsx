@@ -1,7 +1,7 @@
-import { CommentFormLayout } from "./CommentFormLayout";
-import { guestNameOptions } from "./guestNameOptions";
+import { CommentFormLayout } from "../fields/CommentFormLayout";
+import { guestNameOptions } from "../fields/guestNameOptions";
 import type { FormEventHandler, ReactNode } from "react";
-import Button from "../primitives/Button";
+import Button from "../../primitives/Button";
 import type { ThreadSpoolConfig } from "@/core/config";
 
 export interface RootCommentFormViewProps {
