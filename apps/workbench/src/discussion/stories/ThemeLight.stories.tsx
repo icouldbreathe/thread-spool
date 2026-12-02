@@ -1,7 +1,7 @@
 import { discussionMeta, type DiscussionStory } from "./shared";
 import { palettes, paletteStory } from "./themes";
 
-export default { ...discussionMeta, title: "Discussion/Theme/Light" };
+export default { ...discussionMeta, title: "Pages/Theme/Light" };
 
 /**
  * The library's own palette. Every public token is also a control under **Theme**.
@@ -14,7 +14,7 @@ export const Default: DiscussionStory = {
   args: { theme: "light" },
 };
 
-// Paired with Discussion/Theme/Dark: each palette appears in both groups, in the
+// Paired with Pages/Theme/Dark: each palette appears in both groups, in the
 // same order. The colours are in the palette table in themes.ts.
 
 export const CatppuccinLatte = paletteStory(palettes.catppuccinLatte);

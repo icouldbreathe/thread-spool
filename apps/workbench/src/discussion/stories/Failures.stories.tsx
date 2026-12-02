@@ -19,7 +19,7 @@ import {
  */
 export default {
   ...discussionMeta,
-  title: "Discussion/Failures",
+  title: "Pages/Failures",
   args: { ...discussionMeta.args, ...smallDataset },
 };
 

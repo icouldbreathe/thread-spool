@@ -13,7 +13,7 @@ import { discussionMeta, observeDefault, observeSecond, type DiscussionStory } f
  */
 export default {
   ...discussionMeta,
-  title: "Discussion",
+  title: "Pages",
   // Only this file gets a docs page: the other groups spread `discussionMeta`, not this meta.
   tags: ["autodocs"],
   parameters: { docs: { page: DiscussionDocs, canvas: { sourceState: "none" } } },

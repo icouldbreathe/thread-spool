@@ -1,7 +1,7 @@
 import { discussionMeta, smallDataset, type DiscussionStory } from "./shared";
 
 /** An empty, loading or crashed discussion, and a narrow column. */
-export default { ...discussionMeta, title: "Discussion/States" };
+export default { ...discussionMeta, title: "Pages/States" };
 export const Empty: DiscussionStory = { args: { ...smallDataset, rootCount: 0 } };
 /** Requests remain pending for inspection. Switch stories to leave this state. */
 export const Loading: DiscussionStory = {

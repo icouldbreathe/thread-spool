@@ -15,7 +15,7 @@ for (const scenario of [
 ]) {
   test(`${scenario.id} runs its play function and exposes interaction steps`, async ({ page }) => {
     test.slow();
-    await page.goto(`/?path=/story/discussion-failures--${scenario.id}`);
+    await page.goto(`/?path=/story/pages-failures--${scenario.id}`);
     await page.getByRole("tab", { name: /Interactions/ }).click();
     const canvas = page.frameLocator("#storybook-preview-iframe");
     await expect(canvas.locator("p").filter({ hasText: scenario.result }).first()).toBeVisible({
@@ -30,7 +30,7 @@ for (const scenario of [
     await expect(
       canvas.getByText("Fixture comment 2. Test reply, edit, delete and pagination."),
     ).toBeVisible();
-    await page.locator(`a[href="/?path=/story/discussion-failures--${scenario.id}"]`).click();
+    await page.locator(`a[href="/?path=/story/pages-failures--${scenario.id}"]`).click();
     await expect(canvas.locator("p").filter({ hasText: scenario.result }).first()).toBeVisible({
       timeout: 15000,
     });

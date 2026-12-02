@@ -1,7 +1,7 @@
 import { discussionMeta, type DiscussionStory } from "./shared";
 import { palettes, paletteStory } from "./themes";
 
-export default { ...discussionMeta, title: "Discussion/Theme/Dark" };
+export default { ...discussionMeta, title: "Pages/Theme/Dark" };
 
 /**
  * The library's own palette under `color-scheme: dark`.
@@ -14,7 +14,7 @@ export const Default: DiscussionStory = {
   globals: { backgrounds: { value: "charcoal", grid: false } },
 };
 
-// Paired with Discussion/Theme/Light: each palette appears in both groups, in the
+// Paired with Pages/Theme/Light: each palette appears in both groups, in the
 // same order. Pure black and directly set colours follow. The colours are in the
 // palette table in themes.ts.
 

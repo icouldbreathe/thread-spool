@@ -5,7 +5,7 @@ export function storyUrl(
   independent = false,
 ) {
   const params = new URLSearchParams({
-    id: "discussion--" + (independent ? "independent-instances" : "playground"),
+    id: "pages--" + (independent ? "independent-instances" : "playground"),
     viewMode: "story",
   });
   if (Object.keys(args).length)

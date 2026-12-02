@@ -33,7 +33,7 @@ const preview = {
             "Primitives",
             "Session",
           ],
-          "Discussion",
+          "Pages",
           [
             "Docs",
             "Playground",

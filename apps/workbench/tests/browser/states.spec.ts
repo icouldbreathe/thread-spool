@@ -9,7 +9,7 @@ test("viewer policy failure reports once for multiple cards and replays on reset
       diagnostics.push(message.text());
     }
   });
-  await page.goto("/iframe.html?id=discussion-failures--viewer-policy&viewMode=story");
+  await page.goto("/iframe.html?id=pages-failures--viewer-policy&viewMode=story");
   await expect(page.locator(".thread-spool-comment")).toHaveCount(3);
   await expect.poll(() => diagnostics.length).toBe(1);
   await expect(page.getByRole("button", { name: "Edit", exact: true })).toHaveCount(0);
@@ -22,7 +22,7 @@ test("viewer policy failure reports once for multiple cards and replays on reset
 });
 
 test("loading comments failure remains available for manual inspection", async ({ page }) => {
-  await page.goto("/iframe.html?id=discussion-failures--loading-comments&viewMode=story");
+  await page.goto("/iframe.html?id=pages-failures--loading-comments&viewMode=story");
   await expect(
     page.getByText("We couldn’t load comments. Please try again.", { exact: true }),
   ).toBeVisible({
@@ -31,9 +31,9 @@ test("loading comments failure remains available for manual inspection", async (
 });
 
 test("discussion states expose empty and persistent loading views", async ({ page }) => {
-  await page.goto("/iframe.html?id=discussion-states--empty&viewMode=story");
+  await page.goto("/iframe.html?id=pages-states--empty&viewMode=story");
   await expect(page.getByText("No comments yet.", { exact: false })).toBeVisible();
-  await page.goto("/iframe.html?id=discussion-states--loading&viewMode=story");
+  await page.goto("/iframe.html?id=pages-states--loading&viewMode=story");
   await expect(page.locator('[role="status"][data-loading="true"]')).toBeVisible();
   await expect(page.locator(".thread-spool-comment")).toHaveCount(0);
   await page.getByRole("button", { name: "Reset data", exact: true }).click();
@@ -42,7 +42,7 @@ test("discussion states expose empty and persistent loading views", async ({ pag
 
 test("discussion states expose the crashed boundary", async ({ page }) => {
   const message = "We couldn’t display the discussion. Please try again.";
-  await page.goto("/iframe.html?id=discussion-states--crashed&viewMode=story");
+  await page.goto("/iframe.html?id=pages-states--crashed&viewMode=story");
   await expect(page.getByText(message, { exact: true })).toBeVisible({ timeout: 15000 });
   await page.getByRole("button", { name: "Try again", exact: true }).click();
   await expect(page.getByText(message, { exact: true })).toBeVisible({ timeout: 15000 });
