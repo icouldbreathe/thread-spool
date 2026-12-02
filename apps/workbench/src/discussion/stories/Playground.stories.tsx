@@ -74,18 +74,3 @@ export const IndependentInstances: DiscussionStory = {
     );
   },
 };
-
-/** The largest fixture the workbench can build: every root holds every reply. */
-export const StressTest: DiscussionStory = {
-  name: "Stress test",
-  tags: ["!autodocs"],
-  args: {
-    rootCount: 500,
-    replyCount: 500,
-    nestedDepth: 500,
-    commentsPerPage: 500,
-    replyPreviewSize: 300,
-    replyRevealIncrement: 500,
-    maxIndentationDepth: 10,
-  },
-};

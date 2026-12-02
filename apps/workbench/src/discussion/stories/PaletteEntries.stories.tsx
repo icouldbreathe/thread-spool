@@ -12,7 +12,7 @@ import { palettes, paletteStory, type PaletteKey } from "./themes";
  */
 export default {
   ...discussionMeta,
-  title: "Pages/Theme/Palette entries",
+  title: "Pages/Palette entries",
   tags: ["!dev"],
   // The lookup below is not a story.
   excludeStories: ["paletteEntries"],

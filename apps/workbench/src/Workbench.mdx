@@ -42,12 +42,11 @@ requests rebuild the fixture; Crash content keeps its data.
 - **Connected**: the components that read and write, rendered outside a discussion against the
   in-memory fixture and driven by play functions.
 - **Pages**: the assembled discussion, with every control.
-  - **Docs** pairs a playground with a reference for every setting. **Playground** is the same
-    discussion on its own.
-  - **Independent instances** shows two discussions with separate runtimes. **Stress test** is
-    the largest fixture the workbench can build.
-  - **Theme** holds **Palettes**, every palette at a glance. The **Palette** control applies
-    one to the playground.
+  - **Docs** pairs a playground with a reference for every setting.
+  - **Palettes** shows every palette at a glance. The **Palette** control applies one to the
+    playground.
+  - **Playground** is the discussion on its own, and **Independent instances** shows two
+    discussions with separate runtimes.
   - **Failures**: **Loading comments** and **Viewer policy** show the discussion after a
     failure, to inspect. The retry flows, for submitting, loading comments, loading replies and
     deleting, fail once and then retry: the play function checks that what the reader had is
