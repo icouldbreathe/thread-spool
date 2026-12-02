@@ -12,10 +12,11 @@ for (const scenario of [
     step: "Retry loading replies",
     result: "Reply 4: open and collapsed branches align with avatars.",
   },
+  { id: "deletion-retry", step: "Retry from the confirmation", result: "No comments yet." },
 ]) {
   test(`${scenario.id} runs its play function and exposes interaction steps`, async ({ page }) => {
     test.slow();
-    await page.goto(`/?path=/story/discussion-recovery--${scenario.id}`);
+    await page.goto(`/?path=/story/pages-failures--${scenario.id}`);
     await page.getByRole("tab", { name: /Interactions/ }).click();
     const canvas = page.frameLocator("#storybook-preview-iframe");
     await expect(canvas.locator("p").filter({ hasText: scenario.result }).first()).toBeVisible({
@@ -25,16 +26,12 @@ for (const scenario of [
       page.getByRole("log").filter({ hasText: "Component test completed successfully." }),
     ).toHaveCount(1, { timeout: 15000 });
     await expect(page.getByText(scenario.step, { exact: true })).toBeVisible({ timeout: 15000 });
-    await expect(canvas.getByRole("button", { name: "Arm failure", exact: true })).toHaveCount(0);
-    await expect(
-      canvas.getByRole("button", { name: "Clear fixture journal", exact: true }),
-    ).toHaveCount(0);
     // Re-entering a story must rerun against a fresh runtime, not prior writes/cache.
     await page.getByRole("link", { name: "Playground", exact: true }).click();
     await expect(
       canvas.getByText("Fixture comment 2. Test reply, edit, delete and pagination."),
     ).toBeVisible();
-    await page.locator(`a[href="/?path=/story/discussion-recovery--${scenario.id}"]`).click();
+    await page.locator(`a[href="/?path=/story/pages-failures--${scenario.id}"]`).click();
     await expect(canvas.locator("p").filter({ hasText: scenario.result }).first()).toBeVisible({
       timeout: 15000,
     });

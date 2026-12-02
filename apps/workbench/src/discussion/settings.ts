@@ -1,6 +1,134 @@
 import type { ThreadSpoolConfig } from "@icouldbreathe/thread-spool";
-import { formHelpSamples } from "../fixture/formHelp.ts";
-import type { FixtureSeed, FixtureViewer } from "../fixture/runtime.ts";
+import { formHelpSamples } from "../fixture/formHelp";
+import { defaultDelayMs, defaultFixtureSeed } from "../fixture/runtime";
+import type { FixtureEvent, FixtureFailure, FixtureSeed, FixtureViewer } from "../fixture/runtime";
+import type { DevtoolsPanelPosition } from "./QueryDevtools";
+
+/**
+ * Public theme-token overrides, in Controls panel order. One row per CSS custom
+ * property: it drives the `token*` args, their Controls and the harness's scoped rule.
+ */
+export const themeTokens = [
+  {
+    arg: "tokenBackground",
+    cssVar: "--thread-spool-background",
+    name: "Background",
+    control: "color",
+    description: "Section surface. Left unset, the host page shows through.",
+  },
+  {
+    arg: "tokenForeground",
+    cssVar: "--thread-spool-foreground",
+    name: "Foreground",
+    control: "color",
+  },
+  {
+    arg: "tokenMuted",
+    cssVar: "--thread-spool-muted",
+    name: "Muted",
+    control: "color",
+    description: "Left unset, derived from the background and foreground.",
+  },
+  {
+    arg: "tokenBorder",
+    cssVar: "--thread-spool-border",
+    name: "Border",
+    control: "color",
+    description: "Left unset, derived from the background and foreground.",
+  },
+  {
+    arg: "tokenSecondary",
+    cssVar: "--thread-spool-secondary",
+    name: "Grey text",
+    control: "color",
+    description: "Left unset, derived from the background and foreground.",
+  },
+  {
+    arg: "tokenAccent",
+    cssVar: "--thread-spool-accent",
+    name: "Accent",
+    control: "color",
+  },
+  {
+    arg: "tokenError",
+    cssVar: "--thread-spool-error",
+    name: "Error",
+    control: "color",
+  },
+  {
+    arg: "tokenAvatarRadius",
+    cssVar: "--thread-spool-avatar-radius",
+    name: "Avatar radius",
+    control: "text",
+    description: "Any border-radius value, for example 30%, 10px or 50%.",
+  },
+  {
+    arg: "tokenContrast",
+    cssVar: "--thread-spool-contrast",
+    name: "Contrast",
+    control: { type: "range", min: 0.5, max: 2, step: 0.05 },
+    description:
+      "Strength of the derived quiet colours: surfaces, borders, lines. Text is not scaled. Left unset, 1.",
+  },
+  {
+    arg: "tokenContentWidth",
+    cssVar: "--thread-spool-content-width",
+    name: "Content width",
+    control: "text",
+    description: "Widest comment text and inline forms, for example 66ch, 40rem or 100%.",
+  },
+] as const satisfies readonly {
+  arg: `token${string}`;
+  cssVar: `--thread-spool-${string}`;
+  name: string;
+  control: "color" | "text" | { type: "range"; min: number; max: number; step: number };
+  description?: string;
+}[];
+
+type ThemeTokenArg = (typeof themeTokens)[number]["arg"];
+/** Optional strings, except the contrast multiplier. Undefined uses the preset. */
+type ThemeTokenArgs = Partial<Record<Exclude<ThemeTokenArg, "tokenContrast">, string>> & {
+  tokenContrast?: number;
+};
+
+/** Args whose change rebuilds the fixture data; the Controls say so in their descriptions. */
+export const dataSetupKeys = [
+  "rootCount",
+  "replyCount",
+  "nestedDepth",
+  "mixedAuthors",
+  "deletedParent",
+  "includeRootTotal",
+] as const satisfies readonly (keyof FixtureSeed | "includeRootTotal")[];
+export type DataSetupKey = (typeof dataSetupKeys)[number];
+
+/** Every `ThreadSpoolConfig` key. Leaving one out is a type error in `discussionConfig`. */
+export const configKeys = [
+  "allowAnonymous",
+  "showProviderBadge",
+  "identityProviders",
+  "showHandle",
+  "showAuthorBadge",
+  "defaultAuthenticatedAvatarUrl",
+  "defaultGuestAvatarUrl",
+  "sortOptions",
+  "commentsPerPage",
+  "replyPreviewSize",
+  "replyFetchSize",
+  "replyRevealIncrement",
+  "maxReplyDepth",
+  "maxIndentationDepth",
+  "maxCommentLength",
+  "maxDisplayNameLength",
+  "inputMimeType",
+  "formHelp",
+  "commentsStaleTimeMs",
+  "policyCacheTimeMs",
+] as const satisfies readonly (keyof ThreadSpoolConfig)[];
+
+export function pick<T, K extends keyof T>(source: T, keys: readonly K[]): Pick<T, K> {
+  return Object.fromEntries(keys.map((key) => [key, source[key]])) as Pick<T, K>;
+}
 
 export type WorkbenchArgs = Required<Omit<ThreadSpoolConfig, "formHelp">> &
   FixtureSeed & {
@@ -12,18 +140,7 @@ export type WorkbenchArgs = Required<Omit<ThreadSpoolConfig, "formHelp">> &
     theme: "light" | "dark";
     width: "fluid" | "320" | "390" | "640" | "768";
     customClasses: boolean;
-    /** Public theme-token overrides for this instance; undefined uses the preset. */
-    tokenBackground?: string;
-    tokenForeground?: string;
-    tokenMuted?: string;
-    tokenBorder?: string;
-    tokenSecondary?: string;
-    tokenAccent?: string;
-    tokenError?: string;
-    tokenAvatarRadius?: string;
-    tokenContentWidth?: string;
-    tokenContrast?: number;
-  };
+  } & ThemeTokenArgs;
 
 /**
  * The key order below is also the Controls panel order: Storybook groups and orders
@@ -42,11 +159,11 @@ export const defaultWorkbenchArgs: WorkbenchArgs = {
   defaultAuthenticatedAvatarUrl: null,
   defaultGuestAvatarUrl: null,
   customClasses: false,
-  rootCount: 24,
-  replyCount: 45,
-  nestedDepth: 5,
-  mixedAuthors: true,
-  deletedParent: true,
+  rootCount: defaultFixtureSeed.rootCount,
+  replyCount: defaultFixtureSeed.replyCount,
+  nestedDepth: defaultFixtureSeed.nestedDepth,
+  mixedAuthors: defaultFixtureSeed.mixedAuthors,
+  deletedParent: defaultFixtureSeed.deletedParent,
   includeRootTotal: true,
   sortOptions: [
     { value: "newest", label: "Newest" },
@@ -62,34 +179,33 @@ export const defaultWorkbenchArgs: WorkbenchArgs = {
   maxDisplayNameLength: 50,
   inputMimeType: "text/markdown",
   formHelp: "off",
-  delayMs: 40,
+  delayMs: defaultDelayMs,
   commentsStaleTimeMs: 30000,
   policyCacheTimeMs: 300000,
 };
 
 export type WorkbenchConfigArgs = Pick<WorkbenchArgs, keyof ThreadSpoolConfig>;
 
+export type DiscussionArgs = WorkbenchArgs & {
+  initialFailure?: FixtureFailure;
+  holdRequests?: boolean;
+  crashOnRender?: boolean;
+};
+
+export type HarnessProps = DiscussionArgs & {
+  instanceId: string;
+  /** Leaves out the heading, the Reset data command and the Query Devtools. */
+  bare?: boolean;
+  devtoolsPanelPosition?: DevtoolsPanelPosition;
+  onViewerChange(viewer: FixtureViewer): void;
+  /** Stable observer for this runtime lifetime. */
+  onEvent?(event: FixtureEvent): void;
+};
+
 export function discussionConfig(args: WorkbenchConfigArgs): ThreadSpoolConfig {
+  const config: WorkbenchConfigArgs = pick(args, configKeys);
   return {
-    allowAnonymous: args.allowAnonymous,
-    showProviderBadge: args.showProviderBadge,
-    identityProviders: args.identityProviders,
-    showHandle: args.showHandle,
-    showAuthorBadge: args.showAuthorBadge,
-    defaultAuthenticatedAvatarUrl: args.defaultAuthenticatedAvatarUrl,
-    defaultGuestAvatarUrl: args.defaultGuestAvatarUrl,
-    sortOptions: args.sortOptions,
-    commentsPerPage: args.commentsPerPage,
-    replyPreviewSize: args.replyPreviewSize,
-    replyFetchSize: args.replyFetchSize,
-    replyRevealIncrement: args.replyRevealIncrement,
-    maxReplyDepth: args.maxReplyDepth,
-    maxIndentationDepth: args.maxIndentationDepth,
-    maxCommentLength: args.maxCommentLength,
-    maxDisplayNameLength: args.maxDisplayNameLength,
-    inputMimeType: args.inputMimeType,
+    ...config,
     formHelp: args.formHelp === "off" ? undefined : formHelpSamples[args.formHelp],
-    commentsStaleTimeMs: args.commentsStaleTimeMs,
-    policyCacheTimeMs: args.policyCacheTimeMs,
   };
 }

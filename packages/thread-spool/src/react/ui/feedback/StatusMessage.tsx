@@ -11,7 +11,9 @@ export const StatusMessage = memo(function StatusMessage({
   id,
   errorMsg,
 }: {
+  /** The id of the element holding the message, for a control to describe itself by. Generated when omitted. */
   id?: string;
+  /** The failure to show. Null leaves the row empty. */
   errorMsg: string | null;
 }) {
   const generatedId = useId();

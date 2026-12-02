@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import { CommentFooter } from "../../../../packages/thread-spool/src/react/ui/comments/card/CommentFooter";
-import { baseComment } from "./componentComment";
-import { withThreadSpoolRoot } from "./withThreadSpoolRoot";
+import { CommentFooter } from "@/react/ui/comments/card/CommentFooter";
+import { baseComment } from "../componentComment";
+import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
 const editedComment = {
   ...baseComment,
@@ -16,8 +16,8 @@ const editedComment = {
 const justPosted = { ...baseComment, timestamps: { createdAt: new Date().toISOString() } };
 
 const meta = {
-  title: "Components/Comments/CommentFooter",
   component: CommentFooter,
+  tags: ["autodocs"],
   args: {
     comment: baseComment,
     formOpen: false,
@@ -46,18 +46,21 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Actions: Story = {};
+export const Actions: Story = { name: "Default" };
 
 export const ReadOnly: Story = {
+  name: "Read only",
   args: { canReply: false, canEdit: false, canDelete: false },
 };
 
 /** A reply, edit or delete form is open below, so only the time is left. */
 export const FormOpen: Story = {
+  name: "Form open",
   args: { formOpen: true },
 };
 
 export const JustPosted: Story = {
+  name: "Just posted",
   args: { comment: justPosted },
 };
 

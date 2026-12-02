@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const playground = "/?path=/story/discussion--playground";
+const playground = "/?path=/story/pages--playground";
 
 test("Storybook exposes grouped controls and updates the actual discussion", async ({ page }) => {
   await page.goto(playground);
@@ -71,24 +71,15 @@ test("controlled form preserves input through controls and starts fresh after na
   await expect(input).toHaveValue("");
 });
 
-test("connected forms and cards expose real fixture failures and completion", async ({ page }) => {
-  await page.goto("/iframe.html?id=components-forms-connected-forms--reply-error&viewMode=story");
-  await expect(page.getByRole("alert")).toContainText("Check your input");
-  await expect(page.getByRole("textbox", { name: "Reply", exact: true })).toHaveValue(
-    "Retained reply",
-  );
-  await page.goto(
-    "/iframe.html?id=components-forms-connected-forms--edit-completion&viewMode=story",
-  );
+test("connected edit form closes once its write completes", async ({ page }) => {
+  await page.goto("/iframe.html?id=connected-editform--completion&viewMode=story");
   await expect(page.getByRole("button", { name: "Open edit form", exact: true })).toBeVisible();
-  await page.goto("/iframe.html?id=components-comments-commentcard--delete-failure&viewMode=story");
-  await expect(page.getByRole("alert")).toContainText("You don’t have permission");
 });
 
 test("connected card fixture shows an empty state after deleting its last comment", async ({
   page,
 }) => {
-  await page.goto("/iframe.html?id=components-comments-commentcard--ordinary&viewMode=story");
+  await page.goto("/iframe.html?id=connected-commentcard--ordinary&viewMode=story");
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await page
     .getByRole("form", { name: "Delete comment", exact: true })
@@ -107,13 +98,8 @@ test("isolated auth controls respond to host session updates", async ({ page }) 
   await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
 });
 
-test("connected fixture reports failed reads and collapsed replies expose their state", async ({
-  page,
-}) => {
-  await page.goto("/iframe.html?id=components-forms-connected-forms--read-failure&viewMode=story");
-  await expect(page.getByRole("alert")).toContainText("You don’t have permission");
-  await expect(page.getByText("Loading fixture…", { exact: true })).toHaveCount(0);
-  await page.goto("/iframe.html?id=discussion-states--collapsed-replies&viewMode=story");
+test("collapsed replies expose their state", async ({ page }) => {
+  await page.goto("/iframe.html?id=connected-commentthread--collapsed-replies&viewMode=story");
   await expect(page.getByRole("button", { name: "View 8 replies", exact: true })).toHaveAttribute(
     "aria-expanded",
     "false",

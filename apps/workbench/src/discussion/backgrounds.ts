@@ -13,7 +13,7 @@ export const hostBackgrounds = {
   ink: { name: "Ink", value: "#0b1220" },
   charcoal: { name: "Charcoal", value: "#222222" },
   black: { name: "Black", value: "#000000" },
-  // The page colours of the palettes in Discussion/Theme/Light and /Dark.
+  // The page colours of the palettes in Pages/Theme/Light and /Dark.
   latte: { name: "Catppuccin Latte", value: "#eff1f5" },
   mocha: { name: "Catppuccin Mocha", value: "#1e1e2e" },
   gruvbox: { name: "Gruvbox Light", value: "#fbf1c7" },

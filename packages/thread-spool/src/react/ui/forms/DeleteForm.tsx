@@ -6,10 +6,13 @@ import { usePresentation } from "../context/PresentationContext";
 import { joinClasses } from "../utils/classNames";
 
 interface Props {
+  /** Set while the delete is running: the buttons are disabled and Delete reads Deleting. */
   loading: boolean;
   /** A failed attempt, shown under the question until the form closes. */
   errorMsg: string | null;
+  /** Called when the reader confirms the delete. */
   onConfirm: () => void;
+  /** Called when the reader cancels, or presses Escape. */
   onCancel: () => void;
 }
 

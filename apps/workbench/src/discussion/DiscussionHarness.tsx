@@ -1,29 +1,21 @@
 import { useFixtureLifetime } from "../fixture/useFixtureLifetime";
-import { useLayoutEffect, useMemo, useState } from "react";
+import { useId, useLayoutEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { ThreadSpool, ThreadSpoolProvider } from "@icouldbreathe/thread-spool";
+import { createFixtureRuntime } from "../fixture/runtime";
+import { fixtureAvatar } from "../fixture/data";
 import {
-  createFixtureRuntime,
-  type FixtureEvent,
-  type FixtureFailure,
-  type FixtureViewer,
-} from "../fixture/runtime.ts";
-import { fixtureAvatar } from "../fixture/data.ts";
-import { discussionConfig, type WorkbenchArgs } from "./settings";
-import { CrashingContent } from "./customization";
+  configKeys,
+  dataSetupKeys,
+  discussionConfig,
+  pick,
+  themeTokens,
+  type HarnessProps,
+  type WorkbenchArgs,
+  type WorkbenchConfigArgs,
+} from "./settings";
+import { CrashingContent } from "./CrashingContent";
 import { QueryDevtools, type DevtoolsPanelPosition } from "./QueryDevtools";
-import { FixtureCommands } from "./FixtureCommands";
-
-type HarnessProps = WorkbenchArgs & {
-  instanceId: string;
-  initialFailure?: FixtureFailure;
-  holdRequests?: boolean;
-  crashOnRender?: boolean;
-  devtoolsPanelPosition?: DevtoolsPanelPosition;
-  onViewerChange(viewer: FixtureViewer): void;
-  /** Stable observer for this runtime lifetime. */
-  onEvent?(event: FixtureEvent): void;
-};
 
 const hostClasses = {
   root: "consumer-root-override",
@@ -36,16 +28,12 @@ export function DiscussionHarness(props: HarnessProps) {
   const [generation, setGeneration] = useState(0);
   const seedKey = JSON.stringify([
     props.instanceId,
-    props.rootCount,
-    props.replyCount,
-    props.nestedDepth,
-    props.mixedAuthors,
-    props.deletedParent,
-    props.includeRootTotal,
+    ...dataSetupKeys.map((key) => props[key]),
     props.initialFailure?.target,
     props.initialFailure?.kind,
     props.initialFailure?.userMessage,
     props.holdRequests,
+    props.plainRoot,
     generation,
   ]);
   return (
@@ -60,32 +48,49 @@ export function DiscussionHarness(props: HarnessProps) {
 function WorkbenchInstance({
   instanceId,
   width,
+  bare,
   devtoolsPanelPosition,
   onReset,
   children,
 }: {
   instanceId: string;
   width: WorkbenchArgs["width"];
+  bare?: boolean;
   devtoolsPanelPosition?: DevtoolsPanelPosition;
   onReset(): void;
   children: ReactNode;
 }) {
   return (
-    <article className="workbench-instance" data-fixture={instanceId}>
-      <header className="workbench-heading">
-        <h1>Thread Spool</h1>
-        <span>{instanceId === "default" ? "Discussion preview" : "Independent discussion"}</span>
-      </header>
-      <FixtureCommands onReset={onReset} />
+    <article
+      className={bare ? "workbench-instance workbench-instance-bare" : "workbench-instance"}
+      data-fixture={instanceId}
+    >
+      {!bare && (
+        <>
+          <header className="workbench-heading">
+            <h1>Thread Spool</h1>
+            <span>
+              {instanceId === "default" ? "Discussion preview" : "Independent discussion"}
+            </span>
+          </header>
+          <div className="workbench-commands" role="group" aria-label="Fixture commands">
+            <button type="button" onClick={onReset}>
+              Reset data
+            </button>
+          </div>
+        </>
+      )}
       <div
         className="workbench-discussion"
         style={{ maxWidth: width === "fluid" ? undefined : width + "px" }}
       >
         {children}
       </div>
-      <div className="workbench-devtools">
-        <QueryDevtools panelPosition={devtoolsPanelPosition} />
-      </div>
+      {!bare && (
+        <div className="workbench-devtools">
+          <QueryDevtools panelPosition={devtoolsPanelPosition} />
+        </div>
+      )}
     </article>
   );
 }
@@ -93,52 +98,22 @@ function WorkbenchInstance({
 function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
   // Creation is inert until the first adapter call, so StrictMode's discarded
   // initializer cannot leave a live controller, timer or subscription behind.
-  const [runtime] = useState(() => {
-    const runtime = createFixtureRuntime({
-      seed: {
-        rootCount: props.rootCount,
-        replyCount: props.replyCount,
-        nestedDepth: props.nestedDepth,
-        mixedAuthors: props.mixedAuthors,
-        deletedParent: props.deletedParent,
-      },
+  const { includeRootTotal, ...seed } = pick(props, dataSetupKeys);
+  const [runtime] = useState(() =>
+    createFixtureRuntime({
+      seed: { ...seed, plainRoot: props.plainRoot },
       viewer: props.viewer,
       delayMs: props.delayMs,
       holdRequests: props.holdRequests,
-      includeRootTotal: props.includeRootTotal,
+      includeRootTotal,
+      initialFailure: props.initialFailure,
       onEvent: props.onEvent,
-    });
-    const policyFailure = props.initialFailure;
-    if (policyFailure?.target === "getViewerCommentPolicy") {
-      const readPolicy = runtime.adapter.getViewerCommentPolicy;
-      let completed = false;
-      runtime.adapter.getViewerCommentPolicy = async (signal) => {
-        // Cards mount after root loading, so their StrictMode replay happens
-        // after the harness's layout effects. Keep setup armed until a read settles.
-        if (!completed) runtime.armFailure(policyFailure);
-        try {
-          return await readPolicy(signal);
-        } finally {
-          if (!signal?.aborted) completed = true;
-        }
-      };
-    }
-    return runtime;
-  });
+    }),
+  );
 
   const [session, setSession] = useState({ viewer: props.viewer, version: 0 });
   if (session.viewer !== props.viewer)
     setSession({ viewer: props.viewer, version: session.version + 1 });
-
-  const failureTarget = props.initialFailure?.target;
-  const failureKind = props.initialFailure?.kind;
-  const failureMessage = props.initialFailure?.userMessage;
-  useLayoutEffect(() => {
-    // Strict Mode cancels initial reads during effect replay. Rearm before
-    // subscriptions restart so the story still exercises a completed failure.
-    if (failureTarget && failureKind)
-      runtime.armFailure({ target: failureTarget, kind: failureKind, userMessage: failureMessage });
-  }, [runtime, failureTarget, failureKind, failureMessage]);
 
   useLayoutEffect(() => {
     runtime.configure({ viewer: props.viewer, delayMs: props.delayMs });
@@ -149,25 +124,16 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
   const themeClass = props.theme === "dark" ? "workbench-dark" : "";
 
   // Theme-token controls are written as one scoped rule. Two classes beat the
-  // preset class, so individual tokens win over the light/dark palette.
-  const tokenClass = `workbench-tokens-${props.instanceId}`;
-  const tokenDeclarations = [
-    ["--thread-spool-background", props.tokenBackground],
-    ["--thread-spool-foreground", props.tokenForeground],
-    ["--thread-spool-muted", props.tokenMuted],
-    ["--thread-spool-border", props.tokenBorder],
-    ["--thread-spool-secondary", props.tokenSecondary],
-    ["--thread-spool-accent", props.tokenAccent],
-    ["--thread-spool-error", props.tokenError],
-    ["--thread-spool-avatar-radius", props.tokenAvatarRadius],
-    ["--thread-spool-content-width", props.tokenContentWidth],
-    [
-      "--thread-spool-contrast",
-      props.tokenContrast === undefined ? undefined : String(props.tokenContrast),
-    ],
-  ]
-    .filter((entry): entry is [string, string] => Boolean(entry[1]))
-    .map(([name, value]) => `${name}: ${value}`)
+  // preset class, so individual tokens win over the light/dark palette. The class
+  // comes from the React id, not the instance id: stories that share an instance
+  // id can sit on one docs page, and each rule must reach its own section only.
+  const tokenClass = `workbench-tokens-${useId().replace(/[^\w-]/g, "")}`;
+  const tokenDeclarations = themeTokens
+    .flatMap(({ arg, cssVar }) => {
+      const value = props[arg];
+      const text = typeof value === "number" ? String(value) : value;
+      return text ? [`${cssVar}: ${text}`] : [];
+    })
     .join("; ");
   const tokenCss = tokenDeclarations
     ? `.thread-spool-root.${tokenClass} { ${tokenDeclarations} }`
@@ -180,74 +146,11 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
     .filter(Boolean)
     .join(" ");
 
-  const {
-    allowAnonymous,
-    showProviderBadge,
-    identityProviders,
-    showHandle,
-    showAuthorBadge,
-    defaultAuthenticatedAvatarUrl,
-    defaultGuestAvatarUrl,
-    sortOptions,
-    commentsPerPage,
-    replyPreviewSize,
-    replyFetchSize,
-    replyRevealIncrement,
-    maxReplyDepth,
-    maxIndentationDepth,
-    maxCommentLength,
-    maxDisplayNameLength,
-    inputMimeType,
-    formHelp,
-    commentsStaleTimeMs,
-    policyCacheTimeMs,
-  } = props;
+  // The config values are plain JSON, so their serialised form is a stable memo key.
+  const configJson = JSON.stringify(pick(props, configKeys));
   const config = useMemo(
-    () =>
-      discussionConfig({
-        allowAnonymous,
-        showProviderBadge,
-        identityProviders,
-        showHandle,
-        showAuthorBadge,
-        defaultAuthenticatedAvatarUrl,
-        defaultGuestAvatarUrl,
-        sortOptions,
-        commentsPerPage,
-        replyPreviewSize,
-        replyFetchSize,
-        replyRevealIncrement,
-        maxReplyDepth,
-        maxIndentationDepth,
-        maxCommentLength,
-        maxDisplayNameLength,
-        inputMimeType,
-        formHelp,
-        commentsStaleTimeMs,
-        policyCacheTimeMs,
-      }),
-    [
-      allowAnonymous,
-      showProviderBadge,
-      identityProviders,
-      showHandle,
-      showAuthorBadge,
-      defaultAuthenticatedAvatarUrl,
-      defaultGuestAvatarUrl,
-      sortOptions,
-      commentsPerPage,
-      replyPreviewSize,
-      replyFetchSize,
-      replyRevealIncrement,
-      maxReplyDepth,
-      maxIndentationDepth,
-      maxCommentLength,
-      maxDisplayNameLength,
-      inputMimeType,
-      formHelp,
-      commentsStaleTimeMs,
-      policyCacheTimeMs,
-    ],
+    () => discussionConfig(JSON.parse(configJson) as WorkbenchConfigArgs),
+    [configJson],
   );
   const classNames = useMemo(
     () => ({ ...(props.customClasses ? hostClasses : {}), root: rootClass }),
@@ -275,6 +178,7 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
       <WorkbenchInstance
         instanceId={props.instanceId}
         width={props.width}
+        bare={props.bare}
         devtoolsPanelPosition={props.devtoolsPanelPosition}
         onReset={props.onReset}
       >

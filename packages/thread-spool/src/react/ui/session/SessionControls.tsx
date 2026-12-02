@@ -4,7 +4,12 @@ import { PersonAvatar } from "../primitives/PersonAvatar";
 import { DefaultSignInPrompt } from "./DefaultSignInPrompt";
 import styles from "./session.module.css";
 
-export function SessionControls({ defaultAvatarUrl }: { defaultAvatarUrl?: string | null }) {
+export function SessionControls({
+  defaultAvatarUrl,
+}: {
+  /** A picture for a signed-in viewer whose own is missing or fails to load. */
+  defaultAvatarUrl?: string | null;
+}) {
   const { viewer, onSignIn, onSignOut } = useThreadSpoolSession();
   const { components } = usePresentation();
   const SignInPrompt = components.SignInPrompt ?? DefaultSignInPrompt;

@@ -1,21 +1,26 @@
 import { useArgs } from "storybook/preview-api";
 import { fn } from "storybook/test";
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { ArgTypes, Decorator, Meta, StoryObj } from "@storybook/react-vite";
+import { hostBackgrounds, isDarkBackground } from "../backgrounds";
 import { DiscussionHarness } from "../DiscussionHarness";
-import { defaultWorkbenchArgs, type WorkbenchArgs } from "../settings";
-import type { FixtureEvent, FixtureFailure } from "../../fixture/runtime.ts";
+import {
+  dataSetupKeys,
+  defaultWorkbenchArgs,
+  themeTokens,
+  type DataSetupKey,
+  type DiscussionArgs,
+  type WorkbenchArgs,
+} from "../settings";
+import { smallFixtureDataset } from "../../fixture/runtime";
+import type { FixtureEvent } from "../../fixture/runtime";
 
-export type DiscussionArgs = WorkbenchArgs & {
-  initialFailure?: FixtureFailure;
-  holdRequests?: boolean;
-  crashOnRender?: boolean;
-};
+export type { DiscussionArgs };
 const requestEvent = fn().mockName("fixture request");
 export const observeDefault = (event: FixtureEvent) =>
   requestEvent({ instanceId: "default", ...event });
 export const observeSecond = (event: FixtureEvent) =>
   requestEvent({ instanceId: "second", ...event });
-export const smallDataset = { rootCount: 1, replyCount: 0, nestedDepth: 0, deletedParent: false };
+export const smallDataset = smallFixtureDataset;
 
 function numberControl(
   name: string,
@@ -45,12 +50,93 @@ function toggle(
 
 const rebuild =
   "Rebuilds data, clears local input/cache/mutations and restores the story fixture setup.";
+
+const themeTokenArgTypes = Object.fromEntries(
+  themeTokens.map((token) => [
+    token.arg,
+    {
+      name: token.name,
+      control: token.control,
+      ...("description" in token ? { description: token.description } : {}),
+      table: { category: "Theme" },
+    },
+  ]),
+);
+
+// Typed by `DataSetupKey`, so the controls and `dataSetupKeys` cannot drift apart.
+const dataSetupControls = {
+  rootCount: numberControl("Root comments", "Data setup"),
+  replyCount: numberControl("Direct replies", "Data setup"),
+  nestedDepth: numberControl("Nested branch depth", "Data setup"),
+  mixedAuthors: toggle("Mixed authors", "Data setup"),
+  deletedParent: toggle("Deleted parent", "Data setup"),
+  includeRootTotal: toggle("Include root total", "Data setup"),
+} satisfies Record<DataSetupKey, unknown>;
+const dataSetupArgTypes = Object.fromEntries(
+  dataSetupKeys.map((key) => [key, { ...dataSetupControls[key], description: rebuild }]),
+) as typeof dataSetupControls;
+/**
+ * Backgrounds keeps the chosen option key (`ink`) in globals and the colour in the
+ * palette. The workbench only needs the colour: it flips its own chrome for the
+ * dark host pages. On the canvas page Storybook paints the page; on a docs page the
+ * decorator below does.
+ */
+function hostBackgroundColor(context: Parameters<Decorator>[1]) {
+  const global = context.globals.backgrounds;
+  const name = typeof global === "string" ? global : global?.value;
+  if (!name) return undefined;
+  const option = (context.parameters.backgrounds?.options ?? hostBackgrounds)[name];
+  return typeof option === "string" ? option : (option?.value ?? name);
+}
+
+/**
+ * Wraps a discussion story in the host page chrome. Decorators listed first sit innermost,
+ * so a story that adds its own must put this one last to keep it outermost.
+ *
+ * On a docs page the stories share one document, so none of them fills the viewport.
+ */
+export const withHostBackground: Decorator = (Story, context) => {
+  const color = hostBackgroundColor(context);
+  const classes = ["workbench-host"];
+  if (context.viewMode !== "docs") classes.push("workbench-host-page");
+  if (color && isDarkBackground(color)) classes.push("workbench-host-dark");
+  // On a docs page Storybook paints a background behind a story only inside a Canvas block,
+  // so the host page is painted here.
+  const style = context.viewMode === "docs" && color ? { background: color } : undefined;
+  return (
+    <div className={classes.join(" ")} style={style}>
+      <Story />
+    </div>
+  );
+};
+
+/**
+ * Fills each argType's Default column from `defaultWorkbenchArgs`, so the table cannot drift
+ * from the values the stories start with. Storybook quotes strings and prints numbers and
+ * booleans plainly, which is what `JSON.stringify` gives, with `null` and compact objects.
+ * Settings without a default, such as the optional theme tokens, are left as they are.
+ */
+function withDefaultValues(argTypes: Partial<ArgTypes<DiscussionArgs>>) {
+  return Object.fromEntries(
+    Object.entries(argTypes).map(([key, argType]) => {
+      const value: unknown = Object.hasOwn(defaultWorkbenchArgs, key)
+        ? defaultWorkbenchArgs[key as keyof WorkbenchArgs]
+        : undefined;
+      if (value === undefined) return [key, argType];
+      const defaultValue = { summary: JSON.stringify(value) };
+      return [key, { ...argType, table: { ...argType.table, defaultValue } }];
+    }),
+  );
+}
+
 export const discussionMeta = {
   args: defaultWorkbenchArgs,
-  argTypes: {
+  decorators: [withHostBackground],
+  argTypes: withDefaultValues({
     initialFailure: { control: false, table: { disable: true } },
     holdRequests: { control: false, table: { disable: true } },
     crashOnRender: { control: false, table: { disable: true } },
+    plainRoot: { control: false, table: { disable: true } },
     theme: {
       name: "Preset",
       control: "select",
@@ -59,64 +145,7 @@ export const discussionMeta = {
         "Base palette: the library default in its light or dark side. The tokens below override it individually.",
       table: { category: "Theme" },
     },
-    tokenBackground: {
-      name: "Background",
-      control: "color",
-      description: "Section surface. Left unset, the host page shows through.",
-      table: { category: "Theme" },
-    },
-    tokenForeground: {
-      name: "Foreground",
-      control: "color",
-      table: { category: "Theme" },
-    },
-    tokenMuted: {
-      name: "Muted",
-      control: "color",
-      description: "Left unset, derived from the background and foreground.",
-      table: { category: "Theme" },
-    },
-    tokenBorder: {
-      name: "Border",
-      control: "color",
-      description: "Left unset, derived from the background and foreground.",
-      table: { category: "Theme" },
-    },
-    tokenSecondary: {
-      name: "Grey text",
-      control: "color",
-      description: "Left unset, derived from the background and foreground.",
-      table: { category: "Theme" },
-    },
-    tokenAccent: {
-      name: "Accent",
-      control: "color",
-      table: { category: "Theme" },
-    },
-    tokenError: {
-      name: "Error",
-      control: "color",
-      table: { category: "Theme" },
-    },
-    tokenAvatarRadius: {
-      name: "Avatar radius",
-      control: "text",
-      description: "Any border-radius value, for example 30%, 10px or 50%.",
-      table: { category: "Theme" },
-    },
-    tokenContrast: {
-      name: "Contrast",
-      control: { type: "range", min: 0.5, max: 2, step: 0.05 },
-      description:
-        "Strength of the derived quiet colours: surfaces, borders, lines. Text is not scaled. Left unset, 1.",
-      table: { category: "Theme" },
-    },
-    tokenContentWidth: {
-      name: "Content width",
-      control: "text",
-      description: "Widest comment text and inline forms, for example 66ch, 40rem or 100%.",
-      table: { category: "Theme" },
-    },
+    ...themeTokenArgTypes,
     viewer: {
       name: "Viewer",
       control: "select",
@@ -151,12 +180,7 @@ export const discussionMeta = {
       table: { category: "Presentation" },
     },
     customClasses: toggle("Class overrides", "Presentation"),
-    rootCount: numberControl("Root comments", "Data setup", 0, rebuild),
-    replyCount: numberControl("Direct replies", "Data setup", 0, rebuild),
-    nestedDepth: numberControl("Nested branch depth", "Data setup", 0, rebuild),
-    mixedAuthors: toggle("Mixed authors", "Data setup", rebuild),
-    deletedParent: toggle("Deleted parent", "Data setup", rebuild),
-    includeRootTotal: toggle("Include root total", "Data setup", rebuild),
+    ...dataSetupArgTypes,
     sortOptions: {
       name: "Sort options",
       control: "object",
@@ -207,7 +231,7 @@ export const discussionMeta = {
       0,
       "How long the viewer policy is cached.",
     ),
-  },
+  }),
   render: function Render(args) {
     const [, updateArgs] = useArgs<WorkbenchArgs>();
     return (

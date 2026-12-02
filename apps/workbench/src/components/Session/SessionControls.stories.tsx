@@ -1,15 +1,23 @@
+import type { ComponentProps } from "react";
 import { useArgs } from "storybook/preview-api";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import { SessionProvider } from "../../../../packages/thread-spool/src/react/client/context/SessionContext";
-import { SessionControls } from "../../../../packages/thread-spool/src/react/ui/session/SessionControls";
-import { withThreadSpoolRoot } from "./withThreadSpoolRoot";
+import { SessionProvider } from "@/react/client/context/SessionContext";
+import { SessionControls } from "@/react/ui/session/SessionControls";
+import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
-type Args = { signedIn: boolean; actionsAvailable: boolean };
+type Args = ComponentProps<typeof SessionControls> & {
+  /** Whether the viewer is signed in. */
+  signedIn: boolean;
+  /** Whether the host supplies the sign-in and sign-out actions. */
+  actionsAvailable: boolean;
+};
 const signIn = fn().mockName("sign in");
 const signOut = fn().mockName("sign out");
 const meta = {
-  title: "Components/Session/SessionControls",
+  component: SessionControls,
+  tags: ["autodocs"],
+  argTypes: { defaultAvatarUrl: { control: "text" } },
   decorators: [withThreadSpoolRoot],
   args: { signedIn: false, actionsAvailable: true },
   render: function Render(args: Args) {
@@ -33,13 +41,16 @@ const meta = {
             : undefined,
         }}
       >
-        <SessionControls />
+        <SessionControls defaultAvatarUrl={args.defaultAvatarUrl} />
       </SessionProvider>
     );
   },
 } satisfies Meta<Args>;
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Args>;
 export const Guest: Story = {};
-export const SignedIn: Story = { args: { signedIn: true } };
-export const WithoutActions: Story = { args: { signedIn: true, actionsAvailable: false } };
+export const SignedIn: Story = { name: "Signed in", args: { signedIn: true } };
+export const WithoutActions: Story = {
+  name: "Without actions",
+  args: { signedIn: true, actionsAvailable: false },
+};

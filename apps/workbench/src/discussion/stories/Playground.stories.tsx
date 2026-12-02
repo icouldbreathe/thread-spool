@@ -2,21 +2,25 @@ import { useState } from "react";
 import { useArgs } from "storybook/preview-api";
 import { DiscussionHarness } from "../DiscussionHarness";
 import { defaultWorkbenchArgs, type WorkbenchArgs } from "../settings";
-import type { FixtureViewer } from "../../fixture/runtime.ts";
+import type { FixtureViewer } from "../../fixture/runtime";
+import { DiscussionDocs } from "./DiscussionDocs";
 import { discussionMeta, observeDefault, observeSecond, type DiscussionStory } from "./shared";
 
-const meta = { ...discussionMeta, title: "Discussion" };
-export default meta;
-export const Playground: DiscussionStory = {
-  args: {
-    nestedDepth: 5,
-    maxIndentationDepth: 10,
-  },
-};
 /**
- * Two discussions with separate runtimes, one light and one dark on purpose.
- * Their settings start out the same apart from that.
+ * The assembled discussion with every setting as a control. Below the playground, the table
+ * lists each setting by group with what it does. Changing a value in the table updates the
+ * playground above it.
  */
+export default {
+  ...discussionMeta,
+  title: "Pages",
+  // Only this file gets a docs page: the other groups spread `discussionMeta`, not this meta.
+  tags: ["autodocs"],
+  parameters: { docs: { page: DiscussionDocs, canvas: { sourceState: "none" } } },
+};
+export const Playground: DiscussionStory = {
+  args: { maxIndentationDepth: 10 },
+};
 function IndependentDiscussions({
   args,
   onViewerChange,
@@ -50,8 +54,13 @@ function IndependentDiscussions({
   );
 }
 
+/**
+ * Two discussions with separate runtimes, one light and one dark on purpose.
+ * Their settings start out the same apart from that.
+ */
 export const IndependentInstances: DiscussionStory = {
   name: "Independent instances",
+  tags: ["!autodocs"],
   render: function Render(args) {
     const [, updateArgs] = useArgs<WorkbenchArgs>();
     return (
@@ -62,30 +71,15 @@ export const IndependentInstances: DiscussionStory = {
 
 /** The largest fixture the workbench can build: every root holds every reply. */
 export const StressTest: DiscussionStory = {
+  name: "Stress test",
+  tags: ["!autodocs"],
   args: {
     rootCount: 500,
     replyCount: 500,
     nestedDepth: 500,
-    mixedAuthors: true,
-    deletedParent: true,
-    viewer: "alice",
-    delayMs: 40,
-    includeRootTotal: true,
-    theme: "light",
-    width: "fluid",
-    customClasses: false,
-    allowAnonymous: true,
     commentsPerPage: 500,
     replyPreviewSize: 300,
-    replyFetchSize: 15,
     replyRevealIncrement: 500,
-    maxReplyDepth: null,
     maxIndentationDepth: 10,
-    maxCommentLength: 2000,
-    maxDisplayNameLength: 50,
-    inputMimeType: "text/markdown",
-    formHelp: "off",
-    commentsStaleTimeMs: 30000,
-    policyCacheTimeMs: 300000,
   },
 };

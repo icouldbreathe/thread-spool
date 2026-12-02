@@ -1,11 +1,8 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import {
-  ComposerForm,
-  type ComposerFormProps,
-} from "../../../../packages/thread-spool/src/react/ui/forms/ComposerForm";
-import { withThreadSpoolRoot } from "./withThreadSpoolRoot";
+import { ComposerForm, type ComposerFormProps } from "@/react/ui/forms/ComposerForm";
+import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
 function ControlledForm(props: ComposerFormProps) {
   const [input, setInput] = useState(props.input);
@@ -28,8 +25,8 @@ function ControlledForm(props: ComposerFormProps) {
 }
 
 const meta = {
-  title: "Components/Forms/ComposerForm",
   component: ComposerForm,
+  tags: ["autodocs"],
   decorators: [withThreadSpoolRoot],
   args: {
     input: "",
@@ -47,6 +44,7 @@ const meta = {
     input: { control: false },
     displayName: { control: false },
     header: { control: false },
+    errorMsg: { control: "text" },
     onInputChange: { control: false },
     onDisplayNameChange: { control: false },
     onSubmit: { control: false },
@@ -66,5 +64,6 @@ export const Error: Story = {
 };
 export const Pending: Story = { args: { input: "Posting draft", loading: true } };
 export const MaximumLength: Story = {
+  name: "Maximum length",
   args: { input: "12345", displayName: "Alice", maxCommentLength: 5, maxDisplayNameLength: 5 },
 };

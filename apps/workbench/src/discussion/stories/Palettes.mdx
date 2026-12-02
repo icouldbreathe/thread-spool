@@ -1,0 +1,21 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks";
+import * as Entries from "./PaletteEntries.stories";
+import { palettes } from "./themes";
+
+<Meta title="Pages/Theme/Palettes" />
+
+# Palettes
+
+Every palette as a small discussion on its own host page, with its colour note. The library's own
+palette comes first, then each light palette beside its dark pair, then the dark-only ones. The
+**Light** and **Dark** groups hold the same palettes as full discussions with the Theme controls.
+
+<div className="workbench-gallery">
+  {Object.entries(palettes).map(([key, palette]) => (
+    <section key={key}>
+      <h3>{palette.name}</h3>
+      <p>{palette.note}</p>
+      <Story of={Entries.paletteEntries[key]} meta={Entries} />
+    </section>
+  ))}
+</div>

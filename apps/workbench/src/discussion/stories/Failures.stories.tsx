@@ -10,10 +10,46 @@ import {
   replyError,
 } from "./interactions";
 
-export default { ...discussionMeta, title: "Discussion/Recovery" };
+/**
+ * A failed request. Loading comments and Viewer policy stop at the failure, so you can inspect
+ * the state and retry by hand. Reload the story to restore its setup. Each retry flow fails
+ * once and recovers: the play function brings up the error, checks that what the reader had
+ * is kept, such as a draft or the replies already shown, then retries and checks that the
+ * error clears.
+ */
+export default {
+  ...discussionMeta,
+  title: "Pages/Failures",
+  args: { ...discussionMeta.args, ...smallDataset },
+};
+
+export const LoadingComments: DiscussionStory = {
+  name: "Loading comments",
+  args: { initialFailure: { target: "getRootComments", kind: "default" } },
+  play: async (context) => {
+    await showRootError(context);
+  },
+};
+
+/**
+ * Reading the viewer policy fails. The failure is reported once, however many cards there
+ * are, and the cards show no Edit or Delete.
+ */
+export const ViewerPolicy: DiscussionStory = {
+  name: "Viewer policy",
+  args: {
+    rootCount: 3,
+    commentsPerPage: 3,
+    initialFailure: {
+      target: "getViewerCommentPolicy",
+      kind: "forbidden",
+    },
+  },
+};
+
 export const SubmissionRetry: DiscussionStory = {
   name: "Submission retry",
-  args: { ...smallDataset, initialFailure: { target: "create", kind: "default" } },
+  args: { initialFailure: { target: "create", kind: "default" } },
   play: async (context) => {
     await context.step("Submit a draft and preserve it after failure", () =>
       showSubmissionError(context),
@@ -33,7 +69,7 @@ export const SubmissionRetry: DiscussionStory = {
 };
 export const CommentLoadingRetry: DiscussionStory = {
   name: "Comment loading retry",
-  args: { ...smallDataset, initialFailure: { target: "getRootComments", kind: "default" } },
+  args: { initialFailure: { target: "getRootComments", kind: "default" } },
   play: async (context) => {
     await context.step("Show the failed comment read", () => showRootError(context));
     await context.step("Retry loading comments", async () => {
@@ -47,11 +83,7 @@ export const CommentLoadingRetry: DiscussionStory = {
 };
 export const ReplyLoadingRetry: DiscussionStory = {
   name: "Reply loading retry",
-  args: {
-    ...smallDataset,
-    replyCount: 8,
-    initialFailure: { target: "getReplies", kind: "default" },
-  },
+  args: { replyCount: 8, initialFailure: { target: "getReplies", kind: "default" } },
   play: async (context) => {
     await context.step("Keep the preview when loading more replies fails", () =>
       showReplyError(context),
@@ -67,7 +99,7 @@ export const ReplyLoadingRetry: DiscussionStory = {
 };
 export const DeletionRetry: DiscussionStory = {
   name: "Deletion retry",
-  args: { ...smallDataset, initialFailure: { target: "delete", kind: "unavailable" } },
+  args: { initialFailure: { target: "delete", kind: "unavailable" } },
   play: async (context) => {
     const message = "We couldn’t confirm that the request completed.";
     await context.step("Keep the comment when deleting fails", () =>

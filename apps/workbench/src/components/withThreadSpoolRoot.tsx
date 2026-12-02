@@ -1,8 +1,5 @@
 import type { Decorator } from "@storybook/react-vite";
-import {
-  motionStyle,
-  type PrivateStyle,
-} from "../../../../packages/thread-spool/src/react/ui/utils/motion";
+import { motionStyle, type PrivateStyle } from "@/react/ui/utils/motion";
 
 const frameStyle: PrivateStyle = {
   ...motionStyle,
