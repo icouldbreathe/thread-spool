@@ -28,12 +28,21 @@ export interface FixtureEvent {
   readonly type: "start" | "success" | "error" | "cancelled";
   readonly request: FixtureRequest;
 }
+/** What the panel shows: requests in flight, those held, and the failure waiting to fire. */
+export interface FixtureStatus {
+  readonly pending: number;
+  readonly held: number;
+  /** New requests are held. */
+  readonly holding: boolean;
+  readonly armed: Readonly<FixtureFailure> | null;
+}
 export interface FixtureOptions {
   seed?: Partial<FixtureSeed>;
   viewer?: FixtureViewer;
   delayMs?: number;
   /** Delay for create, update and delete; reads and policy use `delayMs`. Defaults to `delayMs`. */
   writeDelayMs?: number;
+  /** Starts held, as `setHold(true)` does. */
   holdRequests?: boolean;
   /**
    * Fails the first matching request that is not aborted. A request that consumed
@@ -52,6 +61,17 @@ export interface FixtureRuntime {
     writeDelayMs?: number;
     includeRootTotal?: boolean;
   }): void;
+  /**
+   * Arms one failure while the fixture runs, by the rule of `initialFailure`: the first
+   * matching unaborted request uses it up and an aborted one hands it back. Null disarms.
+   */
+  armFailure(failure: FixtureFailure | null): void;
+  /** While held, new requests stay pending. Releasing starts their normal delay. */
+  setHold(hold: boolean): void;
+  /** A new object whenever a value changes, so it is safe for change detection. */
+  getStatus(): FixtureStatus;
+  /** Calls the listener after each status change; returns the unsubscribe. */
+  subscribe(listener: () => void): () => void;
   dispose(): void;
 }
 
@@ -123,6 +143,10 @@ export function createFixtureRuntime(options: FixtureOptions = {}): FixtureRunti
       if (next.delayMs !== undefined) requests.setDelay(next.delayMs);
       if (next.writeDelayMs !== undefined) requests.setWriteDelay(next.writeDelayMs);
     },
+    armFailure: requests.armFailure,
+    setHold: requests.setHold,
+    getStatus: requests.getStatus,
+    subscribe: requests.subscribe,
     dispose: requests.dispose,
   };
 }

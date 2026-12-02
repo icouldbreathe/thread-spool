@@ -42,6 +42,21 @@ test("navigating between stories starts a fresh local discussion", async ({ page
   await expect(input).toHaveValue("");
 });
 
+test("the Fixture panel arms a failure that the next post meets once", async ({ page }) => {
+  await page.goto(playground);
+  const canvas = page.frameLocator("#storybook-preview-iframe");
+  await page.getByRole("tab", { name: "Fixture", exact: true }).click();
+  await page.getByRole("button", { name: "Arm", exact: true }).click();
+  await expect(page.getByText("Rate-limited", { exact: true }).last()).toBeVisible();
+  const input = canvas.getByRole("textbox", { name: "Comment text", exact: true });
+  await input.fill("Armed from the panel");
+  await canvas.getByRole("button", { name: "Post", exact: true }).click();
+  await expect(canvas.getByText("Too many requests", { exact: false })).toBeVisible();
+  await canvas.getByRole("button", { name: "Post", exact: true }).click();
+  await expect(canvas.getByText("Too many requests", { exact: false })).toHaveCount(0);
+  await expect(canvas.getByText("Armed from the panel", { exact: true })).toBeVisible();
+});
+
 test("internal component stories render library source", async ({ page }) => {
   await page.goto(
     "/iframe.html?id=components-primitives-loadingindicator--thread-arc&viewMode=story",

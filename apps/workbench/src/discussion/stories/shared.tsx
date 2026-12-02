@@ -6,13 +6,13 @@ import { DiscussionHarness } from "../DiscussionHarness";
 import {
   dataSetupKeys,
   defaultWorkbenchArgs,
-  failurePresets,
   themeTokens,
   type DataSetupKey,
   type DiscussionArgs,
   type ResolvedArgs,
   type WorkbenchArgs,
 } from "../settings";
+import { failurePresets } from "../../fixture/failurePresets";
 import { paletteArgs, palettes } from "./themes";
 import { smallFixtureDataset } from "../../fixture/runtime";
 import type { FixtureEvent } from "../../fixture/runtime";

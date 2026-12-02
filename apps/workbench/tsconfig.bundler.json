@@ -11,5 +11,11 @@
     "incremental": true,
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.bundler.tsbuildinfo"
   },
-  "include": ["src", ".storybook/preview.tsx", ".storybook/main.ts"]
+  "include": [
+    "src",
+    ".storybook/preview.tsx",
+    ".storybook/manager.tsx",
+    ".storybook/FixturePanel.tsx",
+    ".storybook/main.ts"
+  ]
 }

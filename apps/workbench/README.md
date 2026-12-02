@@ -36,8 +36,9 @@ From the repository root, start Storybook at
 pnpm dev
 ```
 
-The **Actions** panel logs fixture requests, **Interactions** steps through
-scripted stories, and **Performance** measures the open story. The
+The **Actions** panel logs fixture requests, **Fixture** arms failures and holds
+requests in the running discussion, **Interactions** steps through scripted
+stories, and **Performance** measures the open story. The
 [Workbench guide](src/Workbench.mdx), the first page in the sidebar, explains
 the controls and the story groups.
 

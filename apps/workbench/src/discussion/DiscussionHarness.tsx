@@ -1,4 +1,5 @@
 import { useFixtureLifetime } from "../fixture/useFixtureLifetime";
+import { useLiveFixture } from "../fixture/liveFixtures";
 import { useId, useLayoutEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { ThreadSpool, ThreadSpoolProvider } from "@icouldbreathe/thread-spool";
@@ -120,6 +121,7 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
   }, [runtime, props.viewer, props.delayMs]);
 
   useFixtureLifetime(runtime);
+  useLiveFixture(props.instanceId, runtime, props.onReset);
 
   const themeClass = props.theme === "dark" ? "workbench-dark" : "";
 

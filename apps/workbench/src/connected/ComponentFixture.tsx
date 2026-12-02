@@ -1,5 +1,6 @@
 import { getErrorMessage } from "@/react/ui/feedback/errorMessages";
 import { useFixtureLifetime } from "../fixture/useFixtureLifetime";
+import { useLiveFixture } from "../fixture/liveFixtures";
 import { useLayoutEffect, useState, type ReactNode } from "react";
 import {
   ThreadSpoolProvider,
@@ -64,6 +65,7 @@ export function ComponentFixture({
     runtime.configure({ viewer, writeDelayMs });
   }, [runtime, viewer, writeDelayMs]);
   useFixtureLifetime(runtime);
+  useLiveFixture("component", runtime);
   return (
     <ThreadSpoolProvider
       adapter={runtime.adapter}
