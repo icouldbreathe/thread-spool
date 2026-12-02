@@ -31,6 +31,8 @@ export interface ReplyFormViewProps {
   onSubmit: FormEventHandler<HTMLFormElement>;
   /** Called by Cancel, and by Escape while nothing has been written. */
   onCancel: () => void;
+  /** Whether the writing line takes focus when the form opens. Defaults to true. */
+  autoFocus?: boolean;
   /** Layout hooks for the surface that places the form. */
   className?: string;
 }
@@ -54,6 +56,7 @@ export function ReplyFormView({
   onSubmit,
   onCancel,
   className,
+  autoFocus = true,
 }: ReplyFormViewProps) {
   return (
     <CommentFormLayout
@@ -79,7 +82,7 @@ export function ReplyFormView({
       onCancel={onCancel}
       // A signed-in viewer has no name field, so a name typed before sign-in is not at stake.
       pristine={!input.trim() && (!showGuestName || !displayName.trim())}
-      autoFocus
+      autoFocus={autoFocus}
       actions={
         <Button
           type="submit"

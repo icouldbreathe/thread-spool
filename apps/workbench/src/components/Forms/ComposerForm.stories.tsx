@@ -24,6 +24,7 @@ function ControlledForm(props: ComposerFormProps) {
   );
 }
 
+/** Drawn from props; Connected/Composer wires it to the fixture. */
 const meta = {
   component: ComposerForm,
   tags: ["autodocs"],

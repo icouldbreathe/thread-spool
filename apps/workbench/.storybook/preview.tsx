@@ -24,7 +24,7 @@ const preview = {
               "ReplyLoadMore",
             ],
             "Forms",
-            ["ComposerForm", "DeleteForm", "FormHelpButton"],
+            ["ComposerForm", "ReplyFormView", "EditFormView", "DeleteForm", "FormHelpButton"],
             "Feedback",
             ["ErrorMessage"],
             "Navigation",

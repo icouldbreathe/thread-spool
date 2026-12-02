@@ -22,6 +22,8 @@ export interface EditFormViewProps {
   onSubmit: FormEventHandler<HTMLFormElement>;
   /** Called by Cancel, and by Escape while the text is unchanged. */
   onCancel: () => void;
+  /** Whether the writing line takes focus when the form opens. Defaults to true. */
+  autoFocus?: boolean;
   /** Layout hooks for the surface that places the form. */
   className?: string;
 }
@@ -42,6 +44,7 @@ export function EditFormView({
   onSubmit,
   onCancel,
   className,
+  autoFocus = true,
 }: EditFormViewProps) {
   return (
     <CommentFormLayout
@@ -58,7 +61,7 @@ export function EditFormView({
       onSubmit={onSubmit}
       onCancel={onCancel}
       pristine={unchanged}
-      autoFocus
+      autoFocus={autoFocus}
       actions={
         <Button
           type="submit"

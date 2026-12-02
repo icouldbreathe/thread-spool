@@ -14,6 +14,7 @@ function EditFormExample(fixture: ConnectedFormArgs) {
   );
 }
 
+/** Wired to the fixture; Components/Forms/EditFormView draws it from props. */
 const meta = {
   component: EditFormExample,
   decorators: [withThreadSpoolRoot],

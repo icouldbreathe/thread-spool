@@ -8,6 +8,7 @@ function ComposerExample(fixture: ConnectedFormArgs) {
   return <ComponentFixture {...fixture}>{() => <Composer />}</ComponentFixture>;
 }
 
+/** Wired to the fixture; Components/Forms/ComposerForm draws it from props. */
 const meta = {
   component: ComposerExample,
   decorators: [withThreadSpoolRoot],

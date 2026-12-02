@@ -14,6 +14,7 @@ function ReplyFormExample(fixture: ConnectedFormArgs) {
   );
 }
 
+/** Wired to the fixture; Components/Forms/ReplyFormView draws it from props. */
 const meta = {
   component: ReplyFormExample,
   decorators: [withThreadSpoolRoot],
