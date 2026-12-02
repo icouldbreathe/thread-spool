@@ -21,6 +21,7 @@ const preview = {
               "CommentFooter",
               "DefaultCommentContent",
               "CommentsLoading",
+              "EmptyFeed",
               "ReplyLoadMore",
             ],
             "Forms",
