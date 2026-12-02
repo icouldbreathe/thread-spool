@@ -153,8 +153,8 @@ Card footers consume whether a form is open plus reply/edit/delete events; card
 composition retains policy, deletion, form selection and focus return.
 
 Area CSS Modules sit beside components; prose has its own card module. Shared
-primitives provide transitions, loading indicators, the default avatar and
-visually hidden text. Shared styles hold layers, theme and baseline. See the
+primitives provide transitions, loading indicators, the boxed button, the default
+avatar and visually hidden text. Shared styles hold layers, theme and baseline. See the
 [styling guide](guides/styling-guide.md) for authoring and the
 [styling reference](reference/styling.md) for supported customization under
 [ADR-0020](decisions/0020-theme-tokens-colour-schemes-and-author-avatars.md).

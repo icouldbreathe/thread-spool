@@ -1,7 +1,7 @@
 import type { Ref } from "react";
 import styles from "./feedback.module.css";
 import { joinClasses } from "../utils/classNames";
-import LoadingIndicator from "../primitives/LoadingIndicator";
+import Button from "../primitives/Button";
 
 interface ErrorMessageProps {
   /** What went wrong. Nothing is drawn without one. */
@@ -41,20 +41,20 @@ export default function ErrorMessage({
       <p className={styles.title}>Something went wrong</p>
       <p className={styles.detail}>{message}</p>
       {retry && (
-        <button
+        <Button
           ref={retryRef}
           type="button"
+          variant="retry"
           onClick={() => {
             if (!retrying) retry();
           }}
           className={styles.retry}
           // Not the native attribute, which would drop focus from the button pressed.
           aria-disabled={retrying || undefined}
-          data-busy={retrying || undefined}
+          busy={retrying}
         >
-          {retrying && <LoadingIndicator />}
           {retrying ? "Trying again" : "Try again"}
-        </button>
+        </Button>
       )}
     </div>
   );

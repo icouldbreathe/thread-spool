@@ -531,82 +531,6 @@
       }
     }
 
-    /* ---- Buttons -------------------------------------------------------- */
-
-    .submit button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.375em;
-      min-block-size: 1.875rem;
-      padding: 0.25rem 0.875rem;
-      border: 1px solid transparent;
-      border-radius: var(--_thread-spool-radius-sm);
-      font-size: var(--_thread-spool-type-secondary);
-      font-weight: 600;
-      letter-spacing: -0.006em;
-    }
-
-    /* The commit button: Post, Reply or Save. */
-    .submit button:not(.cancel) {
-      background: var(--_thread-spool-solid);
-      color: var(--_thread-spool-on-solid);
-    }
-
-    .submit button:not(.cancel):hover:not(:disabled) {
-      background: var(--thread-spool-accent);
-      color: var(--_thread-spool-on-solid);
-    }
-
-    /* Shaded from the form's own surface, so it shows on a lifted one too. */
-    .submit button:not(.cancel):disabled {
-      background: color-mix(
-        in srgb,
-        var(--thread-spool-foreground) calc(8% * var(--_thread-spool-contrast)),
-        var(--_thread-spool-form-surface)
-      );
-      color: var(--_thread-spool-disabled-text);
-    }
-
-    /* A busy commit button is working, not unavailable: it keeps the committing
-       surface so its arc stays legible against the button. */
-    .submit button:not(.cancel)[data-busy] {
-      background: var(--_thread-spool-solid);
-      color: var(--_thread-spool-on-solid);
-    }
-
-    /* A commit that removes something wears the error colour, at rest and busy. */
-    .submit button.destructive:not(.cancel),
-    .submit button.destructive:not(.cancel)[data-busy] {
-      background: var(--thread-spool-error);
-      color: var(--thread-spool-background);
-    }
-
-    .submit button.destructive:not(.cancel):hover:not(:disabled) {
-      background: var(--_thread-spool-error-text);
-      color: var(--thread-spool-background);
-    }
-
-    .submit .cancel {
-      border-color: var(--_thread-spool-inner-border);
-      color: var(--thread-spool-secondary);
-    }
-
-    /* Shaded from the form's surface. */
-    .submit .cancel:hover:not(:disabled) {
-      background: color-mix(
-        in srgb,
-        var(--thread-spool-foreground) 4%,
-        var(--_thread-spool-form-surface)
-      );
-      border-color: color-mix(
-        in srgb,
-        var(--_thread-spool-inner-border) 70%,
-        var(--thread-spool-foreground)
-      );
-      color: var(--thread-spool-foreground);
-    }
-
     .label {
       display: block;
       padding: var(--_thread-spool-space-sm) 0.75rem var(--_thread-spool-space-xs);
@@ -684,9 +608,8 @@
       }
     }
 
-    /* Forced colours drop shadows and replace the colours that mark focus, an
-       invalid field and an unavailable button. These draw them again in outlines
-       and system colours. */
+    /* Forced colours drop shadows and replace the colours that mark focus and an
+       invalid field. These draw them again in outlines and system colours. */
     @media (forced-colors: active) {
       /* Each covers its form's own edge. The composer's stays inside its box, as
          the edge does; an inline form's straddles its border. */
@@ -704,12 +627,6 @@
       .field[aria-invalid="true"] {
         outline: 2px dashed CanvasText;
         outline-offset: -4px;
-      }
-
-      /* A busy button is working, not unavailable. */
-      .submit button:disabled:not([data-busy]) {
-        border-color: GrayText;
-        color: GrayText;
       }
     }
 

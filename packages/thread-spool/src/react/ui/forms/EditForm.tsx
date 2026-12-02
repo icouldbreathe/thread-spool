@@ -5,7 +5,7 @@ import { useCommentInput } from "./useCommentInput";
 import { useCommentMutations } from "../../client/hooks/useCommentMutations";
 import type { Comment } from "@/core/models/comment";
 import type { CommentUpdateDraft } from "@/core/models/commentDraft";
-import LoadingIndicator from "../primitives/LoadingIndicator";
+import Button from "../primitives/Button";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolConfigContext";
 
 import { usePresentation } from "../context/PresentationContext";
@@ -83,14 +83,13 @@ function EditForm({ comment, onClose }: Props) {
       pristine={unchanged}
       autoFocus
       actions={
-        <button
+        <Button
           type="submit"
           disabled={loading || !input.trim() || input.length > maxCommentLength || unchanged}
-          data-busy={loading || undefined}
+          busy={loading}
         >
-          {loading && <LoadingIndicator />}
           {loading ? "Saving" : "Save"}
-        </button>
+        </Button>
       }
     />
   );

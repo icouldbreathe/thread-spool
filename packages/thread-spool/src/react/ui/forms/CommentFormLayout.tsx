@@ -13,6 +13,7 @@ import {
   type ReactNode,
 } from "react";
 import { StatusMessage } from "../feedback/StatusMessage";
+import Button from "../primitives/Button";
 import { joinClasses } from "../utils/classNames";
 
 /** A count appears only once the text nears its limit. */
@@ -216,9 +217,9 @@ export function CommentFormLayout({
               </span>
             )}
             {onCancel && (
-              <button type="button" className={styles.cancel} onClick={onCancel} disabled={loading}>
+              <Button type="button" variant="cancel" onClick={onCancel} disabled={loading}>
                 Cancel
-              </button>
+              </Button>
             )}
             {actions}
           </div>

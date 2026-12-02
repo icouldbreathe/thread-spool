@@ -23,29 +23,9 @@
       font-size: var(--_thread-spool-type-secondary);
     }
 
+    /* Where the retry button stands under the message; its look is the Button's. */
     .retry {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.375em;
       margin-block-start: var(--_thread-spool-space-md);
-      padding: 0.25rem 0.875rem;
-      min-block-size: 1.875rem;
-      border: 1px solid var(--_thread-spool-error-border);
-      border-radius: var(--_thread-spool-radius-sm);
-      background: var(--_thread-spool-raised-surface);
-      color: var(--_thread-spool-error-text);
-      font-size: var(--_thread-spool-type-secondary);
-      font-weight: 600;
-    }
-
-    .retry[aria-disabled="true"] {
-      cursor: default;
-    }
-
-    .retry:hover:not([aria-disabled="true"]) {
-      background: var(--_thread-spool-raised-surface);
-      border-color: var(--thread-spool-error);
-      color: var(--_thread-spool-error-text);
     }
 
     .status {

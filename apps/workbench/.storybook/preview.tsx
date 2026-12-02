@@ -29,7 +29,7 @@ const preview = {
             ["ErrorMessage"],
             "Navigation",
             "Primitives",
-            ["PersonAvatar", "WaitingAvatar", "LoadingIndicator", "Icons"],
+            ["PersonAvatar", "WaitingAvatar", "LoadingIndicator", "Button", "Icons"],
             "Session",
           ],
           "Connected",

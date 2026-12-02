@@ -149,6 +149,112 @@
         stroke-dasharray: 35 5.2;
       }
     }
+
+    /* ---- Button --------------------------------------------------------- */
+
+    /* The box every button shares. Its colours come from a variant. */
+    .button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375em;
+      min-block-size: 1.875rem;
+      padding: 0.25rem 0.875rem;
+      border: 1px solid transparent;
+      border-radius: var(--_thread-spool-radius-sm);
+      font-size: var(--_thread-spool-type-secondary);
+      font-weight: 600;
+    }
+
+    /* The form's buttons also centre their label and tighten it a little. */
+    :is(.commit, .destructive, .cancel) {
+      justify-content: center;
+      letter-spacing: -0.006em;
+    }
+
+    /* The commit button: Post, Reply or Save. */
+    .commit {
+      background: var(--_thread-spool-solid);
+      color: var(--_thread-spool-on-solid);
+    }
+
+    .commit:hover:not(:disabled) {
+      background: var(--thread-spool-accent);
+      color: var(--_thread-spool-on-solid);
+    }
+
+    /* Shaded from the form's own surface, so it shows on a lifted one too. */
+    .commit:disabled {
+      background: color-mix(
+        in srgb,
+        var(--thread-spool-foreground) calc(8% * var(--_thread-spool-contrast)),
+        var(--_thread-spool-form-surface)
+      );
+      color: var(--_thread-spool-disabled-text);
+    }
+
+    /* A busy commit button is working, not unavailable: it keeps the committing
+       surface so its arc stays legible against the button. */
+    .commit[data-busy] {
+      background: var(--_thread-spool-solid);
+      color: var(--_thread-spool-on-solid);
+    }
+
+    /* A commit that removes something wears the error colour, at rest and busy. */
+    .destructive {
+      background: var(--thread-spool-error);
+      color: var(--thread-spool-background);
+    }
+
+    .destructive:hover:not(:disabled) {
+      background: var(--_thread-spool-error-text);
+      color: var(--thread-spool-background);
+    }
+
+    .cancel {
+      border-color: var(--_thread-spool-inner-border);
+      color: var(--thread-spool-secondary);
+    }
+
+    /* Shaded from the form's surface. */
+    .cancel:hover:not(:disabled) {
+      background: color-mix(
+        in srgb,
+        var(--thread-spool-foreground) 4%,
+        var(--_thread-spool-form-surface)
+      );
+      border-color: color-mix(
+        in srgb,
+        var(--_thread-spool-inner-border) 70%,
+        var(--thread-spool-foreground)
+      );
+      color: var(--thread-spool-foreground);
+    }
+
+    .retry {
+      border-color: var(--_thread-spool-error-border);
+      background: var(--_thread-spool-raised-surface);
+      color: var(--_thread-spool-error-text);
+    }
+
+    /* Retrying keeps focus, so the button is marked unavailable, not disabled. */
+    .retry[aria-disabled="true"] {
+      cursor: default;
+    }
+
+    .retry:hover:not([aria-disabled="true"]) {
+      background: var(--_thread-spool-raised-surface);
+      border-color: var(--thread-spool-error);
+      color: var(--_thread-spool-error-text);
+    }
+
+    /* Forced colours replace the colours that mark an unavailable button; this
+       draws it again in system colours. A busy button is working, not unavailable. */
+    @media (forced-colors: active) {
+      .button:disabled:not([data-busy]) {
+        border-color: GrayText;
+        color: GrayText;
+      }
+    }
   }
 
   @keyframes thread-blink {

@@ -1,6 +1,6 @@
 import { CommentFormLayout } from "./CommentFormLayout";
 import type { FormEventHandler, ReactNode } from "react";
-import LoadingIndicator from "../primitives/LoadingIndicator";
+import Button from "../primitives/Button";
 import type { ThreadSpoolConfig } from "@/core/config";
 
 export interface ComposerFormProps {
@@ -83,15 +83,9 @@ export function ComposerForm({
       errorMsg={errorMsg}
       onSubmit={onSubmit}
       actions={
-        <button
-          type="submit"
-          disabled={isDisabled}
-          aria-disabled={isDisabled}
-          data-busy={loading || undefined}
-        >
-          {loading && <LoadingIndicator />}
+        <Button type="submit" disabled={isDisabled} aria-disabled={isDisabled} busy={loading}>
           {loading ? "Posting" : "Post"}
-        </button>
+        </Button>
       }
     />
   );

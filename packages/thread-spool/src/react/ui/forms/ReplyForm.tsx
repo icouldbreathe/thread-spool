@@ -5,7 +5,7 @@ import { useCommentInput } from "./useCommentInput";
 import { useSubmitComment } from "../../client/hooks/useSubmitComment";
 import { useDiscussionInteractions } from "../discussion/DiscussionInteractionContext";
 import { useThreadSpoolSession } from "../../client/context/SessionContext";
-import LoadingIndicator from "../primitives/LoadingIndicator";
+import Button from "../primitives/Button";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolConfigContext";
 import type { CommentCreateDraft } from "@/core/models/commentDraft";
 
@@ -105,14 +105,13 @@ function ReplyForm({ parentId, onCancel, onSuccess }: Props) {
       pristine={!input.trim() && (!!viewer || !displayName.trim())}
       autoFocus
       actions={
-        <button
+        <Button
           type="submit"
           disabled={loading || !input.trim() || input.length > maxCommentLength}
-          data-busy={loading || undefined}
+          busy={loading}
         >
-          {loading && <LoadingIndicator />}
           {loading ? "Replying" : "Reply"}
-        </button>
+        </Button>
       }
     />
   );
