@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { sidebarEntry } from "./stories.js";
 
 for (const scenario of [
   {
@@ -27,11 +28,11 @@ for (const scenario of [
     ).toHaveCount(1, { timeout: 15000 });
     await expect(page.getByText(scenario.step, { exact: true })).toBeVisible({ timeout: 15000 });
     // Re-entering a story must rerun against a fresh runtime, not prior writes/cache.
-    await page.getByRole("link", { name: "Playground", exact: true }).click();
+    await sidebarEntry(page, "pages--playground").click();
     await expect(
       canvas.getByText("Fixture comment 2. Test reply, edit, delete and pagination."),
     ).toBeVisible();
-    await page.locator(`a[href="/?path=/story/pages-failures--${scenario.id}"]`).click();
+    await sidebarEntry(page, `pages-failures--${scenario.id}`).click();
     await expect(canvas.locator("p").filter({ hasText: scenario.result }).first()).toBeVisible({
       timeout: 15000,
     });

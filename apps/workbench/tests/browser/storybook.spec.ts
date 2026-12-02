@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { sidebarEntry } from "./stories.js";
 
 const playground = "/?path=/story/pages--playground";
 
@@ -36,9 +37,9 @@ test("navigating between stories starts a fresh local discussion", async ({ page
   const canvas = page.frameLocator("#storybook-preview-iframe");
   const input = canvas.getByRole("textbox", { name: "Comment text", exact: true });
   await input.fill("Do not carry this into another story");
-  await page.getByRole("link", { name: "Independent instances", exact: true }).click();
+  await sidebarEntry(page, "pages--independent-instances").click();
   await expect(canvas.locator("[data-fixture]")).toHaveCount(2);
-  await page.getByRole("link", { name: "Playground", exact: true }).click();
+  await sidebarEntry(page, "pages--playground").click();
   await expect(input).toHaveValue("");
 });
 
@@ -80,9 +81,9 @@ test("controlled form preserves input through controls and starts fresh after na
   // A draft over the new limit is kept and marked, never cut.
   await expect(input).toHaveAttribute("aria-invalid", "true");
   await expect(input).toHaveValue("Keep this while changing controls");
-  await page.getByRole("link", { name: "Form with header", exact: true }).click();
+  await sidebarEntry(page, "components-forms-rootcommentformview--with-header").click();
   await expect(canvas.getByText("Supplied header", { exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "Interactive form", exact: true }).click();
+  await sidebarEntry(page, "components-forms-rootcommentformview--interactive").click();
   await expect(input).toHaveValue("");
 });
 

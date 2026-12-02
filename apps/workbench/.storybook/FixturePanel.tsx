@@ -10,7 +10,7 @@ import {
   Select,
   ToggleButton,
 } from "storybook/internal/components";
-import { styled } from "storybook/theming";
+import { styled } from "storybook/theming/emotion";
 import { failurePresets } from "../src/fixture/failurePresets";
 import type { FailureKey } from "../src/fixture/failurePresets";
 import { panelEvents } from "../src/fixture/panelProtocol";
@@ -128,6 +128,7 @@ export function FixturePanel({ active }: { active?: boolean }) {
                   Failure
                 </Select>
                 <Button
+                  ariaLabel={false}
                   size="medium"
                   variant="solid"
                   onClick={() =>
@@ -147,6 +148,7 @@ export function FixturePanel({ active }: { active?: boolean }) {
               <Heading>Requests</Heading>
               <Row>
                 <ToggleButton
+                  ariaLabel={false}
                   size="medium"
                   variant="outline"
                   pressed={fixture.status.holding}
@@ -163,6 +165,7 @@ export function FixturePanel({ active }: { active?: boolean }) {
               <Heading>Data</Heading>
               <Row>
                 <Button
+                  ariaLabel={false}
                   size="medium"
                   variant="outline"
                   disabled={!fixture.canReset}

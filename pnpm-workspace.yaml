@@ -5,9 +5,10 @@ packages:
 allowBuilds:
   esbuild@0.28.2: true
 minimumReleaseAgeExclude:
-  - "@storybook/builder-vite@10.6.6"
-  - "@storybook/react-dom-shim@10.6.6"
-  - "@storybook/react-vite@10.6.6"
-  - "@storybook/react@10.6.6"
-  - eslint-plugin-storybook@10.6.6
-  - storybook@10.6.6
+  - "@storybook/addon-a11y@11.0.1"
+  - "@storybook/addon-docs@11.0.1"
+  - "@storybook/builder-vite@11.0.1"
+  - "@storybook/react-vite@11.0.1"
+  - "@storybook/react@11.0.1"
+  - eslint-plugin-storybook@11.0.1
+  - storybook@11.0.1

@@ -26,44 +26,6 @@ const preview = {
     layout: "fullscreen",
     controls: { expanded: true },
     backgrounds: { options: hostBackgrounds },
-    options: {
-      storySort: {
-        order: [
-          "Introduction",
-          "Components",
-          [
-            "Comments",
-            [
-              "CommentHeader",
-              "CommentFooter",
-              "DefaultCommentContent",
-              "CommentsLoading",
-              "EmptyFeed",
-              "ReplyLoadMore",
-            ],
-            "Forms",
-            [
-              "RootCommentFormView",
-              "ReplyFormView",
-              "EditFormView",
-              "DeleteForm",
-              "FormHelpButton",
-            ],
-            "Feedback",
-            ["ErrorMessage"],
-            "Navigation",
-            "Primitives",
-            ["PersonAvatar", "WaitingAvatar", "LoadingIndicator", "Button", "Icons"],
-            "Session",
-          ],
-          "Connected",
-          ["CommentCard", "CommentThread", "Composer"],
-          "Pages",
-          ["Docs", "Palettes", "Playground", "Independent instances", "Failures"],
-          "Experimental",
-        ],
-      },
-    },
   },
 } satisfies Preview;
 
