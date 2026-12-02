@@ -1,6 +1,6 @@
 import { useArgs } from "storybook/preview-api";
 import { fn } from "storybook/test";
-import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
+import type { ArgTypes, Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import { hostBackgrounds, isDarkBackground } from "../backgrounds";
 import { DiscussionHarness } from "../DiscussionHarness";
 import {
@@ -110,10 +110,29 @@ export const withHostBackground: Decorator = (Story, context) => {
   );
 };
 
+/**
+ * Fills each argType's Default column from `defaultWorkbenchArgs`, so the table cannot drift
+ * from the values the stories start with. Storybook quotes strings and prints numbers and
+ * booleans plainly, which is what `JSON.stringify` gives, with `null` and compact objects.
+ * Settings without a default, such as the optional theme tokens, are left as they are.
+ */
+function withDefaultValues(argTypes: Partial<ArgTypes<DiscussionArgs>>) {
+  return Object.fromEntries(
+    Object.entries(argTypes).map(([key, argType]) => {
+      const value: unknown = Object.hasOwn(defaultWorkbenchArgs, key)
+        ? defaultWorkbenchArgs[key as keyof WorkbenchArgs]
+        : undefined;
+      if (value === undefined) return [key, argType];
+      const defaultValue = { summary: JSON.stringify(value) };
+      return [key, { ...argType, table: { ...argType.table, defaultValue } }];
+    }),
+  );
+}
+
 export const discussionMeta = {
   args: defaultWorkbenchArgs,
   decorators: [withHostBackground],
-  argTypes: {
+  argTypes: withDefaultValues({
     initialFailure: { control: false, table: { disable: true } },
     holdRequests: { control: false, table: { disable: true } },
     crashOnRender: { control: false, table: { disable: true } },
@@ -212,7 +231,7 @@ export const discussionMeta = {
       0,
       "How long the viewer policy is cached.",
     ),
-  },
+  }),
   render: function Render(args) {
     const [, updateArgs] = useArgs<WorkbenchArgs>();
     return (

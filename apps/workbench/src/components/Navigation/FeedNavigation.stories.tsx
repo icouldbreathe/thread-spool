@@ -20,7 +20,11 @@ const meta = {
     totalPages: 3,
   },
   argTypes: {
-    sortOptions: { control: "object" },
+    sortOptions: {
+      control: "object",
+      // react-docgen cannot read `readonly CommentSortOption[]` and shows `unknown`.
+      table: { type: { summary: "readonly CommentSortOption[]" } },
+    },
     sortBy: { control: "text" },
     page: { control: { type: "number", min: 1, step: 1 } },
     totalPages: { control: { type: "number", min: 1, step: 1 } },

@@ -7,10 +7,11 @@ import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 type Args = { replyCount: number; nestedDepth: number; maxIndentationDepth: number };
 function ThreadExample({ replyCount, nestedDepth, maxIndentationDepth }: Args) {
   return (
-    // The fixture reads its seed once, so a changed control builds a new one.
+    // The fixture reads its seed once, so a changed control builds a new one. The root is one
+    // plain line, not the long prose sample, so the thread is what the story shows.
     <ComponentFixture
       key={`${replyCount}-${nestedDepth}`}
-      seed={{ replyCount, nestedDepth }}
+      seed={{ replyCount, nestedDepth, plainRoot: true }}
       threadConfig={{ maxIndentationDepth }}
     >
       {(_view, node) => (
@@ -27,6 +28,7 @@ function ThreadExample({ replyCount, nestedDepth, maxIndentationDepth }: Args) {
  * load, collapse and page as in a discussion.
  */
 const meta = {
+  tags: ["connected"],
   component: ThreadExample,
   decorators: [withThreadSpoolRoot],
   args: { replyCount: 3, nestedDepth: 0, maxIndentationDepth: 3 },

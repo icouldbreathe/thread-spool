@@ -28,8 +28,9 @@ discussion sits on. Most Theme stories pin their own page, which disables the to
 ## Groups
 
 - **Components**: single components rendered outside a discussion, grouped like the library's
-  folders. Most have a **Docs** page with their props and controls; the fixture-backed card, thread
-  and forms are driven by scripted stories instead.
+  folders. Stories tagged **connected**, which the sidebar's tag filter offers, run against the
+  in-memory fixture and are driven by play functions; the others render from props and have **Docs**
+  pages.
 - **Discussion**: the assembled discussion, with every control.
   - **Docs** pairs a playground with a reference for every setting. **Playground** is the same
     discussion on its own.

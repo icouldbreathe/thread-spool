@@ -39,6 +39,7 @@ function CardExample({ deleted, highlighted, deleteFailure, writeDelayMs }: Args
   );
 }
 const meta = {
+  tags: ["connected"],
   component: CardExample,
   decorators: [withThreadSpoolRoot],
   args: { deleted: false, highlighted: false, deleteFailure: false },

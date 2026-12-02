@@ -16,6 +16,7 @@ function EditFormExample(fixture: ConnectedFormArgs) {
 }
 
 const meta = {
+  tags: ["connected"],
   component: EditFormExample,
   decorators: [withThreadSpoolRoot],
   args: { viewer: "alice", allowAnonymous: true },

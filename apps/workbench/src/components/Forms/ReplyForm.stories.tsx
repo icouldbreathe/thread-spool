@@ -16,6 +16,7 @@ function ReplyFormExample(fixture: ConnectedFormArgs) {
 }
 
 const meta = {
+  tags: ["connected"],
   component: ReplyFormExample,
   decorators: [withThreadSpoolRoot],
   args: { viewer: "alice", allowAnonymous: true },

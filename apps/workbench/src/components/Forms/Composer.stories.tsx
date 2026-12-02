@@ -10,6 +10,7 @@ function ComposerExample(fixture: ConnectedFormArgs) {
 }
 
 const meta = {
+  tags: ["connected"],
   component: ComposerExample,
   decorators: [withThreadSpoolRoot],
   args: { viewer: "alice", allowAnonymous: true },
