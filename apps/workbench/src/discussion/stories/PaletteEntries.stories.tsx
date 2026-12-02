@@ -17,7 +17,7 @@ export default {
   // The lookup below is not a story.
   excludeStories: ["paletteEntries"],
   // One short root comment with two replies and no nested branch, from the realistic dataset.
-  args: { ...discussionMeta.args, dataset: "realistic", thread: "first-loaf" },
+  args: { ...discussionMeta.args, dataset: "realistic", thread: "first-visitor" },
   // Each story is its own fixture: the story id is the instance id.
   render: function Render(args, { id, globals }) {
     const [, updateArgs] = useArgs<WorkbenchArgs>();

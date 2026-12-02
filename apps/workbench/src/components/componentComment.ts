@@ -13,7 +13,7 @@ export const baseComment: Comment = {
   body: {
     source: {
       value:
-        "Thanks for reading, everyone. If your starter is misbehaving, tell me how long it takes to rise and how warm your kitchen is.",
+        "Thanks for reading, everyone. If your camera is misbehaving, tell me which Pi and camera module you use and I will try to help.",
       mimeType: "text/markdown",
     },
   },

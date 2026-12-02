@@ -18,7 +18,7 @@ function ThreadExample({ dataset, replyCount, nestedDepth, maxIndentationDepth }
       key={`${dataset}-${replyCount}-${nestedDepth}`}
       seed={
         dataset === "realistic"
-          ? { dataset, thread: "smell" }
+          ? { dataset, thread: "motion-config" }
           : { dataset, replyCount, nestedDepth, plainRoot: true }
       }
       threadConfig={{ maxIndentationDepth }}

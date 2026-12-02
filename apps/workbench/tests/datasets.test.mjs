@@ -105,8 +105,8 @@ test("the realistic dataset pages and has the shape the stories rely on", async 
     comments.filter((c) => c.parentId !== null && c.author.identity?.id === "alice").length >= 3,
     "the discussion author replies",
   );
-  const jars = nodes.find((node) => idOf(node) === "realistic-many-jars");
-  assert(jars.view.directReplyCount > 3, "more replies than the preview shows");
+  const squirrels = nodes.find((node) => idOf(node) === "realistic-squirrels");
+  assert(squirrels.view.directReplyCount > 3, "more replies than the preview shows");
   const depth = (id) => {
     const parent = comments.find((comment) => comment.id === id)?.parentId;
     return parent ? 1 + depth(parent) : 0;
@@ -198,10 +198,10 @@ test("hand-written ids are scoped to the discussion and writes find them by id",
 });
 
 test("a thread seed keeps one realistic thread and the dataset must exist", async (t) => {
-  const { nodes } = await readAll(fixture(t, "realistic", { thread: "first-loaf" }));
+  const { nodes } = await readAll(fixture(t, "realistic", { thread: "first-visitor" }));
   assert.deepEqual(
     nodes.map(idOf),
-    ["realistic-first-loaf", "realistic-first-loaf-1", "realistic-first-loaf-2"].sort(),
+    ["realistic-first-visitor", "realistic-first-visitor-1", "realistic-first-visitor-2"].sort(),
   );
   await assert.rejects(
     fixture(t, "realistic", { thread: "missing" }).adapter.getRootComments({
@@ -225,4 +225,30 @@ test("rendered Markdown is escaped, simple HTML", () => {
     "<ul><li>one<ul><li>two</li></ul></li><li>three</li></ul><blockquote><p>quote</p></blockquote><pre><code>code &lt;b&gt;\n\nmore</code></pre>",
   );
   assert.equal(renderMarkdown("[x](javascript:alert(1))"), "<p>[x](javascript:alert(1))</p>");
+});
+
+test("a picture renders as an escaped image from a web or root-relative address only", () => {
+  assert.equal(
+    renderMarkdown('![A *robin* & "feeder"](/birds/a.svg?x=1&y=2)'),
+    '<p><img alt="A *robin* &amp; &quot;feeder&quot;" src="/birds/a.svg?x=1&amp;y=2"></p>',
+  );
+  assert.equal(
+    renderMarkdown("See ![chart](https://example.com/c.png) and **more**."),
+    '<p>See <img alt="chart" src="https://example.com/c.png"> and <strong>more</strong>.</p>',
+  );
+  // A picture alone on its line is its own paragraph, apart from the lines around it.
+  assert.equal(
+    renderMarkdown("Before\n![one](/a.svg)\nAfter"),
+    '<p>Before</p><p><img alt="one" src="/a.svg"></p><p>After</p>',
+  );
+  // Inside code, it stays code.
+  assert.equal(renderMarkdown("`![x](/a.svg)`"), "<p><code>![x](/a.svg)</code></p>");
+  for (const source of [
+    "![x](javascript:alert(1))",
+    "![x](//example.com/a.svg)",
+    "![x](data:image/svg+xml,a)",
+    "![x](a.svg)",
+    "![x]()",
+  ])
+    assert.equal(renderMarkdown(source).includes("<img"), false, source);
 });

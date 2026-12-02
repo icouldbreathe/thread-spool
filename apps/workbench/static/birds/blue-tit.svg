@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-labelledby="t"><title id="t">A blue tit hanging from a branch</title>
+<rect width="480" height="320" fill="#e9f0d8"/>
+<circle cx="90" cy="70" r="46" fill="#f6e6a6"/>
+<path d="M-10 230L200 215 330 175 500 150" stroke="#6b4a32" stroke-width="16" fill="none" stroke-linecap="round"/>
+<path d="M330 175l60-50M270 192l-30-60" stroke="#6b4a32" stroke-width="7" fill="none" stroke-linecap="round"/>
+<g fill="#7fb069"><ellipse cx="392" cy="116" rx="26" ry="12" transform="rotate(-30 392 116)"/><ellipse cx="238" cy="124" rx="24" ry="11" transform="rotate(70 238 124)"/><ellipse cx="420" cy="170" rx="24" ry="11" transform="rotate(20 420 170)"/></g>
+<ellipse cx="230" cy="150" rx="48" ry="36" fill="#f2d24b" transform="rotate(-18 230 150)"/>
+<path d="M200 138q40-30 80 0q-30 28-80 0z" fill="#4f86c6"/>
+<path d="M186 160l-64 32 12 10 62-26z" fill="#3f6fae"/>
+<circle cx="276" cy="112" r="26" fill="#fdfdf6"/>
+<path d="M252 100q24-26 48-4q-24 6-48 4z" fill="#4f86c6"/>
+<path d="M254 112h44" stroke="#27324a" stroke-width="4" stroke-linecap="round"/>
+<circle cx="286" cy="112" r="4.5" fill="#27324a"/>
+<circle cx="287.5" cy="110.5" r="1.4" fill="#fff"/>
+<path d="M300 116l12 4-12 5z" fill="#4a4a4a"/>
+<path d="M226 184l-4 14m16-12l-2 14" stroke="#4a4a4a" stroke-width="3" stroke-linecap="round"/>
+</svg>

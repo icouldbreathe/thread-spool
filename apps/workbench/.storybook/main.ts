@@ -3,6 +3,8 @@ import type { StorybookConfig } from "@storybook/react-vite";
 const config = {
   framework: { name: "@storybook/react-vite", options: { strictMode: true } },
   addons: ["@storybook/addon-docs", "@storybook/addon-a11y"],
+  // The illustrations the sample comments show, served as /birds/*.svg in dev and in the build.
+  staticDirs: [{ from: "../static/birds", to: "/birds" }],
   stories: [
     "../src/**/*.mdx",
     "../src/discussion/**/*.stories.tsx",

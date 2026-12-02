@@ -31,7 +31,7 @@ for (const scenario of [
     await sidebarEntry(page, "pages--playground").click();
     // The playground starts on the realistic dataset, whose newest comment this is.
     await expect(
-      canvas.getByText("Does swapping a quarter of the flour for rye", { exact: false }),
+      canvas.getByText("Does the camera still catch anything after dark", { exact: false }),
     ).toBeVisible();
     await sidebarEntry(page, `pages-failures--${scenario.id}`).click();
     await expect(canvas.locator("p").filter({ hasText: scenario.result }).first()).toBeVisible({

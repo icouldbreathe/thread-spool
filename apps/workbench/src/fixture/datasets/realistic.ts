@@ -1,7 +1,7 @@
 import { thread, type ThreadSpec } from "./build.ts";
 import { guestNamed, owner as alice, picture, signedIn } from "./people.ts";
 
-// The comments under a blog post about keeping a sourdough starter alive. The post's author
+// The comments under a blog post about building a bird-feeder camera with a Raspberry Pi. The post's author
 // is github alice, the discussion owner.
 const priya = signedIn("github", "priyar", "Priya Raman", {
   profileUrl: "https://github.com/priyar",
@@ -26,7 +26,7 @@ const jonas = signedIn("email", "jonas-w", "Jonas Weber", {
   avatarUrl: picture("Jonas", "c0aede"),
 });
 const mira = guestNamed("Mira");
-const dan = guestNamed("dough_dan");
+const dan = guestNamed("pi_dan");
 const lena = guestNamed("Lena K.");
 
 /** Two of the people above, for stories that draw one comment from props. */
@@ -34,25 +34,25 @@ export { mira, ravi };
 
 /** The root threads by key, which is also the key of the `thread` seed option. */
 export const realisticThreads: Readonly<Record<string, ThreadSpec>> = {
-  "rye-switch": thread({
+  "night-shots": thread({
     author: ingrid,
     ago: "9m",
-    body: "Does swapping a quarter of the flour for rye change the feeding schedule? I tried it last week and the starter doubled in about four hours instead of six.",
+    body: "Does the camera still catch anything after dark? Mine gives me black frames as soon as the garden light goes off.",
     replies: [
       thread({
         author: alice,
         ago: "6m",
-        body: "Yes, a little. Rye has more fermentable sugars and enzymes, so the culture gets going faster. Two things I would watch:\n\n- feed it a bit earlier than usual\n- expect a looser, stickier texture, which is normal\n\nIf it collapses before the next feeding, lower the rye share or the room temperature.",
+        body: "Not with the standard module, it needs light. Two things you can try:\n\n- a small infrared lamp with a **NoIR** camera module\n- a warm white LED on a timer\n\nIf you go infrared, expect grey pictures and glowing eyes, which is normal.",
         replies: [
           thread({
             author: ingrid,
             ago: "4m",
-            body: "That matches what I saw: it peaked, then dipped and left a thin layer of liquid on top. Is that liquid a problem?",
+            body: "I have a NoIR module in a drawer! Do I need to change anything in the software?",
             replies: [
               thread({
                 author: alice,
                 ago: "2m",
-                body: "Not a problem. It is called *hooch* and it means the starter is hungry. Stir it in or pour it off, then feed. A darker liquid just means it waited longer.",
+                body: "Only one thing: turn off automatic white balance, or every frame comes out *purple*. A fixed gain is enough for a feeder.",
               }),
             ],
           }),
@@ -61,7 +61,7 @@ export const realisticThreads: Readonly<Record<string, ThreadSpec>> = {
       thread({
         author: mira,
         ago: "5m",
-        body: "Same with whole wheat here. I now feed twice a day in summer.",
+        body: "Same here, only shadows. The best I managed was this blue tit at dusk:\n\n![A blue tit clinging to a branch, caught at dusk](/birds/blue-tit.svg)",
       }),
     ],
   }),
@@ -69,28 +69,28 @@ export const realisticThreads: Readonly<Record<string, ThreadSpec>> = {
   "author-note": thread({
     author: alice,
     ago: "40m",
-    body: "Thanks for reading, everyone. If your starter is misbehaving, tell me what it smells like, how long it takes to rise and how warm your kitchen is, and I will try to help.",
+    body: "Thanks for reading, everyone. Here is last week's count from my own feeder, with Saturday the busiest day:\n\n![Bar chart of feeder visits per day, with 58 visits on Saturday](/birds/visits.svg)\n\nIf your camera is misbehaving, tell me which Pi and camera module you use and where the feeder stands, and I will try to help.",
   }),
 
-  smell: thread({
+  "motion-config": thread({
     author: tomasz,
     ago: "3h",
-    body: "My starter smells like nail polish remover about a day after feeding. Is it dead, or just hungry?",
+    body: "My camera fires about 400 times a day, mostly when leaves move in the wind. Is the motion detection too sensitive, or is it just my garden?",
     replies: [
       thread({
         author: priya,
         ago: "170m",
-        body: "Hungry, almost certainly. That sharp, solvent-like smell comes from a starter that has run out of food. Feed it and it should mellow within a couple of cycles.",
+        body: "Too sensitive, almost certainly. Leaves and shadows trigger it long before a bird does. Raise the threshold and ask for a few busy frames in a row before it counts as an event.",
         replies: [
           thread({
             author: tomasz,
             ago: "160m",
-            body: "Feeding twice a day now. How much should I keep each time?",
+            body: "Raising it now. Which values do you use?",
             replies: [
               thread({
                 author: priya,
                 ago: "150m",
-                body: "Just a spoonful. Something like this works for a day on the counter:\n\n```\n10 g starter\n50 g flour\n50 g water\n```\n\nThat is 1:5:5 by weight.",
+                body: "Start with these and adjust after a day:\n\n```\nthreshold = 25\nminimum_motion_frames = 3\nevent_gap = 2\n```\n\nThat means three busy frames in a row, then two seconds of quiet before a new event.",
               }),
             ],
           }),
@@ -99,79 +99,79 @@ export const realisticThreads: Readonly<Record<string, ThreadSpec>> = {
       thread({
         author: alice,
         ago: "140m",
-        body: "What Priya said. And do not throw it out: I have never seen an acetone-smelling starter that could not be rescued.",
+        body: "What Priya said. And mask off the part of the picture with the hedge: a bird at the feeder only needs the middle of the frame.",
       }),
     ],
   }),
 
-  "fridge-neglect": thread({
+  "cold-snap": thread({
     author: dan,
     ago: "7h",
     edited: "5h",
-    body: "Left my starter in the fridge for three weeks while travelling. There was a grey liquid on top and it smelled a bit sour.\n\nEdit: it lives! Two feedings and it is bubbling again.",
+    body: "The Pi shut down twice last night when it fell to -4 °C. The battery pack was empty by morning.\n\nEdit: it was the cold, not the Pi. A USB cable from the house through the window frame and it has run for three nights.",
     replies: [
       thread({
         author: sam,
         ago: "6h",
-        body: "Congratulations. A good reminder that these things are tougher than they look.",
+        body: "Thanks for the update. Battery cells really do not like frost.",
       }),
       thread({
         author: mira,
         ago: "330m",
-        body: "Mine survived two months at the back of the fridge.",
+        body: "Mine runs on a cable through the window frame too, and it has never missed a morning.",
       }),
     ],
   }),
 
-  "many-jars": thread({
+  squirrels: thread({
     author: hollis,
     ago: "26h",
-    body: "What are you all keeping your starter in? Mine is in a recycled jam jar and I am wondering whether the lid matters.",
+    body: "A squirrel found my feeder yesterday and the camera caught every second of it, 214 frames of one very determined visitor.\n\n![A squirrel reaching for a bird feeder](/birds/squirrel.svg)\n\nAny ideas for keeping it out without scaring the birds?",
     replies: [
       thread({
         author: ravi,
         ago: "25h",
-        body: "A wide-mouth glass jar with the lid resting on top, not screwed down. A tight lid builds up pressure.",
+        body: "A baffle on the pole: a plastic dome about 30 cm wide below the feeder. Squirrels cannot climb around it.",
       }),
       thread({
         author: lena,
         ago: "24h",
-        body: "Plastic deli container here. It works fine, and it is easy to mark the level with a rubber band.",
+        body: "I moved the feeder two metres away from any branch. Squirrels jump, but not that far.",
       }),
       thread({
         author: priya,
         ago: "23h",
-        body: "Glass, with a rubber band around it so I can see how far it rose. I wash it every week or so.",
+        body: "Safflower seed. The birds like it and most squirrels do not, so the camera sees more birds.",
       }),
       thread({
         author: wen,
         ago: "22h",
-        body: "A tall, narrow jar makes the rise easy to read, but it is harder to stir.",
+        body: "I let mine have a corner of the feeder. They are fun to watch and the footage is great.",
       }),
       thread({
         author: dan,
         ago: "21h",
-        body: "Anything but a sealed jar. I learned that the loud way.",
+        body: "I would not share. Mine emptied a full feeder in an afternoon.",
       }),
       thread({
         author: ingrid,
         ago: "20h",
-        body: "A ceramic crock with a loose cloth cover, like my grandmother used. It looks nice and stays cool.",
+        body: "A feeder with weight-sensitive perches closes the ports under a squirrel. Pricey, but it works.",
       }),
       thread({
         author: jonas,
         ago: "19h",
-        body: "I use two jars and rotate them, so one is always being washed.",
+        body: "Do you want to keep them out or just count them? I added a squirrel label to my detection and now it counts both.",
       }),
       thread({
         author: alice,
         ago: "18h",
-        body: "All of these work. What matters is that you can see the level and that the lid lets gas out.",
+        body: "All of these work. I started with a baffle and still count the squirrel visits, which is a fine side project.",
         replies: [
           thread({
             author: hollis,
             ago: "17h",
-            body: "That settles it: a rubber band and a loose lid. Thank you!",
+            body: "A baffle it is, with a squirrel counter as a bonus. Thank you!",
           }),
         ],
       }),
@@ -190,25 +190,25 @@ export const realisticThreads: Readonly<Record<string, ThreadSpec>> = {
       thread({
         author: alice,
         ago: "48h",
-        body: "The short answer is yes, tap water works for most kitchens. If yours is heavily chlorinated, let it sit out for an hour first.",
+        body: "The short answer is yes, an older Pi can run it. A newer one just leaves more room for detection at full resolution.",
       }),
     ],
   }),
 
-  "first-loaf": thread({
+  "first-visitor": thread({
     author: lena,
     ago: "5d",
-    body: "My first loaf came out dense and gummy. What did I do wrong?",
+    body: "Our first visitor, a robin, after two weeks of empty frames!\n\n![A robin perched on the feeder](/birds/robin.svg)",
     replies: [
       thread({
         author: alice,
         ago: "118h",
-        body: "Probably under-proofed. Give the dough more time before shaping.",
+        body: "Congratulations! Robins are usually the first. Give it a few days and the others will follow.",
       }),
       thread({
         author: jonas,
         ago: "4d",
-        body: "And let it cool for an hour before slicing.",
+        body: "Lovely. Now watch for the blue tits next.",
       }),
     ],
   }),
@@ -216,30 +216,30 @@ export const realisticThreads: Readonly<Record<string, ThreadSpec>> = {
   temperature: thread({
     author: sam,
     ago: "2w",
-    body: "Our kitchen sits around 17 °C in winter and the starter barely moves. The post says:\n\n> Feed when it has doubled and just begins to fall.\n\nIn a cold kitchen that point can take 12 hours or more, so the schedule has to follow the starter, not the clock. What worked for me:\n\n1. A spot on top of the fridge\n2. An oven with only the light on\n3. Slightly warmer water at feeding",
+    body: "In summer the Pi gets very warm in its sealed box and the camera starts dropping frames. The post says:\n\n> Keep the enclosure in the shade and leave a gap for air.\n\nOn a sunny deck that is hard, and the box itself heats up. What worked for me:\n\n1. A white box instead of a black one\n2. A small heatsink on the processor\n3. Vents low on the sides, covered with fine mesh",
     replies: [
       thread({
         author: hollis,
         ago: "13d",
-        body: "The oven light trick is great, but put a note on the door so nobody preheats it.",
+        body: "The mesh is a good call, it keeps the spiders out as well as the rain.",
       }),
     ],
   }),
 
-  "flour-brand": thread({
+  "camera-module": thread({
     author: ravi,
     ago: "5w",
-    body: "Is it worth paying more for flour? I compared two bags and wrote down the results: [flour comparison notes](https://example.org/notes/flour-comparison). The short version is that the protein content on the label mattered more than the brand.",
+    body: "Is the newer camera module worth the money? I compared it with the older one and wrote down the results: [module comparison notes](https://example.org/notes/camera-modules). The short version is that the lens mattered more than the megapixels.",
     replies: [
       thread({
         author: priya,
         ago: "34d",
-        body: "Agree. Look for `protein` on the nutrition panel: 11 to 13 g per 100 g is a good range for bread.",
+        body: "Agree. Look for the `focus` range in the datasheet: a lens fixed near one metre is just right for a feeder.",
         replies: [
           thread({
             author: ravi,
             ago: "33d",
-            body: "Thanks, I will check the rest of my cupboard.",
+            body: "Thanks, I will check the lens on mine.",
           }),
         ],
       }),
@@ -247,20 +247,20 @@ export const realisticThreads: Readonly<Record<string, ThreadSpec>> = {
   }),
 
   thanks: thread({
-    author: guestNamed("Anonymous baker"),
+    author: guestNamed("Anonymous birder"),
     ago: "9w",
     body: "Great write-up!",
   }),
 
-  "water-quality": thread({
+  "rain-proofing": thread({
     author: jonas,
     ago: "95d",
-    body: "I live in a hard-water area and my starter was sluggish for months. After switching to filtered water it started doubling reliably within a week. I do not know whether the minerals or the chlorine were the problem, but the difference was obvious.\n\nIf you are stuck, try a side-by-side test with two jars: same flour, same feeding times, one with tap water and one with filtered. Write down the rise after four, six and eight hours. It takes a week and costs almost nothing.",
+    body: "My first camera died after a week of rain. Water got in along the cable and I did not notice until the lens fogged up. I do not know whether the gland or the lid was the problem, but the difference after resealing both was obvious.\n\nIf you are stuck, log the humidity inside the box for a week. A few lines of Python are enough:\n\n```python\nfrom time import sleep\n\nwhile True:\n    print(read_humidity())\n    sleep(600)\n```\n\nIt takes a week and costs almost nothing.",
     replies: [
       thread({
         author: alice,
         ago: "90d",
-        body: "Thanks for sharing this. A side-by-side test is exactly how I would approach it too.",
+        body: "Thanks for sharing this. Logging the humidity is exactly how I would approach it too.",
       }),
     ],
   }),
