@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Composer } from "@/react/ui/forms/Composer";
-import { ComponentFixture } from "../ComponentFixture";
-import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
+import { ComponentFixture } from "./ComponentFixture";
+import { withThreadSpoolRoot } from "../components/withThreadSpoolRoot";
 import { connectedFormArgTypes, type ConnectedFormArgs } from "./connectedFormArgs";
 
 function ComposerExample(fixture: ConnectedFormArgs) {
@@ -9,7 +9,6 @@ function ComposerExample(fixture: ConnectedFormArgs) {
 }
 
 const meta = {
-  tags: ["connected"],
   component: ComposerExample,
   decorators: [withThreadSpoolRoot],
   args: { viewer: "alice", allowAnonymous: true },

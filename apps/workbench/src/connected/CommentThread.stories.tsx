@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import ThreadNode from "@/react/ui/comments/thread/ThreadNode";
-import { ComponentFixture } from "../ComponentFixture";
-import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
+import { ComponentFixture } from "./ComponentFixture";
+import { withThreadSpoolRoot } from "../components/withThreadSpoolRoot";
 
 type Args = { replyCount: number; nestedDepth: number; maxIndentationDepth: number };
 function ThreadExample({ replyCount, nestedDepth, maxIndentationDepth }: Args) {
@@ -28,7 +28,6 @@ function ThreadExample({ replyCount, nestedDepth, maxIndentationDepth }: Args) {
  * load, collapse and page as in a discussion.
  */
 const meta = {
-  tags: ["connected"],
   component: ThreadExample,
   decorators: [withThreadSpoolRoot],
   args: { replyCount: 3, nestedDepth: 0, maxIndentationDepth: 3 },

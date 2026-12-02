@@ -1,5 +1,5 @@
 import type { ThreadSpoolConfig } from "@icouldbreathe/thread-spool";
-import type { FixtureFailure } from "../../fixture/runtime";
+import type { FixtureFailure } from "../fixture/runtime";
 
 /** The fixture setup the connected form stories share as args. */
 export type ConnectedFormArgs = {

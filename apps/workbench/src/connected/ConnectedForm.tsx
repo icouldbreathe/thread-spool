@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import type { CommentView } from "@icouldbreathe/thread-spool";
-import { ComponentFixture } from "../ComponentFixture";
+import { ComponentFixture } from "./ComponentFixture";
 import type { ConnectedFormArgs } from "./connectedFormArgs";
 
 type Props = ConnectedFormArgs & {

@@ -72,14 +72,14 @@ test("controlled form preserves input through controls and starts fresh after na
 });
 
 test("connected edit form closes once its write completes", async ({ page }) => {
-  await page.goto("/iframe.html?id=components-forms-editform--completion&viewMode=story");
+  await page.goto("/iframe.html?id=connected-editform--completion&viewMode=story");
   await expect(page.getByRole("button", { name: "Open edit form", exact: true })).toBeVisible();
 });
 
 test("connected card fixture shows an empty state after deleting its last comment", async ({
   page,
 }) => {
-  await page.goto("/iframe.html?id=components-comments-commentcard--ordinary&viewMode=story");
+  await page.goto("/iframe.html?id=connected-commentcard--ordinary&viewMode=story");
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await page
     .getByRole("form", { name: "Delete comment", exact: true })
@@ -99,9 +99,7 @@ test("isolated auth controls respond to host session updates", async ({ page }) 
 });
 
 test("collapsed replies expose their state", async ({ page }) => {
-  await page.goto(
-    "/iframe.html?id=components-comments-commentthread--collapsed-replies&viewMode=story",
-  );
+  await page.goto("/iframe.html?id=connected-commentthread--collapsed-replies&viewMode=story");
   await expect(page.getByRole("button", { name: "View 8 replies", exact: true })).toHaveAttribute(
     "aria-expanded",
     "false",

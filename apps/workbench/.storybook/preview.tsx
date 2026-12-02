@@ -17,8 +17,6 @@ const preview = {
           [
             "Comments",
             [
-              "CommentCard",
-              "CommentThread",
               "CommentHeader",
               "CommentFooter",
               "DefaultCommentContent",
@@ -26,13 +24,16 @@ const preview = {
               "ReplyLoadMore",
             ],
             "Forms",
-            ["Composer", "ReplyForm", "EditForm", "ComposerForm", "DeleteForm"],
+            ["ComposerForm", "DeleteForm", "FormHelpButton"],
             "Feedback",
             ["ErrorMessage"],
             "Navigation",
             "Primitives",
+            ["PersonAvatar", "WaitingAvatar", "LoadingIndicator", "Icons"],
             "Session",
           ],
+          "Connected",
+          ["CommentCard", "CommentThread", "Composer", "ReplyForm", "EditForm"],
           "Pages",
           [
             "Docs",

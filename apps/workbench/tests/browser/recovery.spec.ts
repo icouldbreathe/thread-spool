@@ -12,6 +12,7 @@ for (const scenario of [
     step: "Retry loading replies",
     result: "Reply 4: open and collapsed branches align with avatars.",
   },
+  { id: "deletion-retry", step: "Retry from the confirmation", result: "No comments yet." },
 ]) {
   test(`${scenario.id} runs its play function and exposes interaction steps`, async ({ page }) => {
     test.slow();

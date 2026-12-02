@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import CommentCard from "@/react/ui/comments/card/CommentCard";
-import { ComponentFixture } from "../ComponentFixture";
-import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
+import { ComponentFixture } from "./ComponentFixture";
+import { withThreadSpoolRoot } from "../components/withThreadSpoolRoot";
 
 type Args = { deleted: boolean; highlighted: boolean };
 function CardExample({ deleted, highlighted }: Args) {
@@ -28,7 +28,6 @@ function CardExample({ deleted, highlighted }: Args) {
   );
 }
 const meta = {
-  tags: ["connected"],
   component: CardExample,
   decorators: [withThreadSpoolRoot],
   args: { deleted: false, highlighted: false },

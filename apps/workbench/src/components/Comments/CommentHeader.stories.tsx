@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CommentHeader } from "@/react/ui/comments/card/CommentHeader";
-import { fixtureAvatar } from "../../fixture/data";
-import { aliceAuthor, baseComment, gitlabAuthor, guestAuthor } from "../componentComment";
+import { baseComment, gitlabAuthor, guestAuthor } from "../componentComment";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
 const meta = {
@@ -48,68 +47,6 @@ export const OtherProvider: Story = {
   name: "Other provider",
   args: {
     comment: { ...baseComment, author: gitlabAuthor },
-  },
-};
-
-export const Picture: Story = {
-  args: { comment: { ...baseComment, author: { ...aliceAuthor, avatarUrl: fixtureAvatar } } },
-};
-
-/** A picture that cannot load gives way to the initial. */
-export const FailedPicture: Story = {
-  name: "Failed picture",
-  args: {
-    comment: {
-      ...baseComment,
-      author: { ...aliceAuthor, avatarUrl: "data:image/png;base64," },
-    },
-  },
-};
-
-/** One name for each shade a signed-in avatar can take, then a guest. */
-export const Shades: Story = {
-  render: (args) => {
-    const names = [
-      "Priya Raman",
-      "Ada Lovelace",
-      "Lena Fischer",
-      "Jonas Wirth",
-      "Morgan deVries",
-      "Zoe Martin",
-    ];
-    const authors = [...names.map((displayName) => ({ ...aliceAuthor, displayName })), guestAuthor];
-    // A header places itself in its parent grid's first row, so each takes its own box.
-    return (
-      <div style={{ display: "grid", gap: "1rem" }}>
-        {authors.map((author) => (
-          <div key={author.displayName}>
-            <CommentHeader {...args} comment={{ ...baseComment, author }} />
-          </div>
-        ))}
-      </div>
-    );
-  },
-};
-
-// Example drawings from DiceBear (dicebear.com), unlike anything the library draws.
-const guestPicture = "https://api.dicebear.com/9.x/lorelei/svg?seed=Guest&backgroundColor=d1d4f9";
-const memberDefault = "https://api.dicebear.com/9.x/shapes/svg?seed=member";
-
-/** A guest's own picture, which only the host can supply. */
-export const GuestPicture: Story = {
-  name: "Guest picture",
-  args: { comment: { ...baseComment, author: { ...guestAuthor, avatarUrl: guestPicture } } },
-};
-
-/** The host's default stands in for a picture that is missing or fails. */
-export const HostDefaultPicture: Story = {
-  name: "Host default picture",
-  args: {
-    comment: {
-      ...baseComment,
-      author: { ...aliceAuthor, avatarUrl: "data:image/png;base64," },
-    },
-    defaultAuthenticatedAvatarUrl: memberDefault,
   },
 };
 

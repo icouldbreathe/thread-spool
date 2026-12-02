@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import ReplyForm from "@/react/ui/forms/ReplyForm";
-import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
-import { enterText } from "../../storyInput";
+import { withThreadSpoolRoot } from "../components/withThreadSpoolRoot";
+import { enterText } from "../storyInput";
 import { ConnectedForm } from "./ConnectedForm";
 import { connectedFormArgTypes, type ConnectedFormArgs } from "./connectedFormArgs";
 
@@ -15,7 +15,6 @@ function ReplyFormExample(fixture: ConnectedFormArgs) {
 }
 
 const meta = {
-  tags: ["connected"],
   component: ReplyFormExample,
   decorators: [withThreadSpoolRoot],
   args: { viewer: "alice", allowAnonymous: true },
