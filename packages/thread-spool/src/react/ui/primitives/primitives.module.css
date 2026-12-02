@@ -163,12 +163,8 @@
       border-radius: var(--_thread-spool-radius-sm);
       font-size: var(--_thread-spool-type-secondary);
       font-weight: 600;
-    }
-
-    /* The form's buttons also centre their label and tighten it a little. */
-    :is(.commit, .destructive, .cancel) {
-      justify-content: center;
       letter-spacing: -0.006em;
+      justify-content: center;
     }
 
     /* The commit button: Post, Reply or Save. */
