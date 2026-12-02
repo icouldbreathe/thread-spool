@@ -9,7 +9,7 @@ interface GuestNameInput {
   value: string;
   onValueChange: (value: string) => void;
   maxLength: number;
-  /** Set by the form: the main composer leaves it out, the reply form asks for "name". */
+  /** Set by the form: the root comment form leaves it out, the reply form asks for "name". */
   autoComplete?: HTMLInputAutoCompleteAttribute;
 }
 

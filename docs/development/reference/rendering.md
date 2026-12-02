@@ -17,7 +17,7 @@ for appearance, layout and reduced motion. Related decisions are
 
 - [Cache definitions](../../../packages/thread-spool/src/react/client/queries.ts): internal query keys and root/policy options.
 - [Provider](../../../packages/thread-spool/src/react/ThreadSpoolProvider.tsx), [root queries](../../../packages/thread-spool/src/react/client/hooks/useRootComments.ts), [reply collections](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts) and [public SSR tests](../../../apps/consumer/tests/package-ssr.mjs): skeleton SSR in both provider modes.
-- [Discussion assembly](../../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx), [form layout](../../../packages/thread-spool/src/react/ui/forms/CommentFormLayout.tsx), [composer form](../../../packages/thread-spool/src/react/ui/forms/ComposerForm.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/ReplyFormView.tsx), [edit form](../../../packages/thread-spool/src/react/ui/forms/EditFormView.tsx): `useId` and accessibility wiring.
+- [Discussion assembly](../../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx), [form layout](../../../packages/thread-spool/src/react/ui/forms/CommentFormLayout.tsx), [root comment view](../../../packages/thread-spool/src/react/ui/forms/RootCommentFormView.tsx), [reply view](../../../packages/thread-spool/src/react/ui/forms/ReplyFormView.tsx), [edit view](../../../packages/thread-spool/src/react/ui/forms/EditFormView.tsx): `useId` and accessibility wiring.
 - [Presentation context](../../../packages/thread-spool/src/react/ui/context/PresentationContext.tsx): overrides.
 - [Comment card](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx), [reply form](../../../packages/thread-spool/src/react/ui/forms/ReplyForm.tsx) and [edit form](../../../packages/thread-spool/src/react/ui/forms/EditForm.tsx): per-card form selection and instance identity, with focus on mount in their [reply view](../../../packages/thread-spool/src/react/ui/forms/ReplyFormView.tsx) and [edit view](../../../packages/thread-spool/src/react/ui/forms/EditFormView.tsx).
 - [Reset hook](../../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts): explicit query-family refetch.
@@ -249,7 +249,7 @@ failures. The historical problem and rationale are in
 ## Form feedback and submission
 
 Each comment card owns its inline reply/edit/delete selection in local React state, independently
-of the main composer. Forms on different comments stay open at once and keep their own
+of the root comment form. Forms on different comments stay open at once and keep their own
 input; a card has at most one open. While it is open the card's footer shows only the
 time, without Reply, Edit or Delete, so moving to another form on that comment goes
 through Cancel or a commit first ([ADR-0019](../decisions/0019-inline-forms-footer-actions-and-dismissal.md)).
@@ -297,7 +297,7 @@ that button is enabled.
 
 A failed submit returns focus to the writing line, which lost it when the form's
 controls were disabled; focus the reader has since moved elsewhere stays there. The
-main composer places no focus after a successful submit.
+root comment form places no focus after a successful submit.
 
 Cancel, Escape and a completed edit or reply close the form and return focus to the Reply,
 Edit or Delete button the footer renders again, which is a new node rather than the one that
@@ -310,11 +310,12 @@ creates fresh input and submission feedback. A previous instance's completion
 cannot clear, disable or close the new form. Ordinary rerenders and Activity
 hiding preserve the same form instance and its work.
 
-The composer arranges session-driven auth controls separately from draft/submission
-handling. The form hook reads the viewer for author/guest validation, while the controlled
-form accepts a header slot and guest-field flag without auth callbacks. Auth flows
-and session updates remain host-owned. The reply form uses the same hook, and the
-reply and edit forms each draw from a props-only view that needs no providers.
+The composer places session-driven auth controls beside the root comment form,
+separately from draft/submission handling. The form hook reads the viewer for
+author/guest validation, while the root comment view accepts a header slot and
+guest-field flag without auth callbacks. Auth flows and session updates remain
+host-owned. The reply form uses the same hook, and the root comment, reply and edit
+forms each draw from a props-only view that needs no providers.
 
 Main, reply and edit forms share the comment-text field; main and reply forms also
 share the guest-name field. Each retains separate input and submission state. Labels and optional count/status descriptions

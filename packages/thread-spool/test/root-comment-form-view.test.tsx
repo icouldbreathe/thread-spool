@@ -1,6 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ComposerForm, type ComposerFormProps } from "@/react/ui/forms/ComposerForm";
+import {
+  RootCommentFormView,
+  type RootCommentFormViewProps,
+} from "@/react/ui/forms/RootCommentFormView";
 
 const props = {
   input: "A draft",
@@ -13,11 +16,11 @@ const props = {
   onInputChange: vi.fn(),
   onDisplayNameChange: vi.fn(),
   onSubmit: vi.fn((event) => event.preventDefault()),
-} satisfies ComposerFormProps;
+} satisfies RootCommentFormViewProps;
 
-describe("controlled composer form", () => {
+describe("props-only root comment form", () => {
   it("renders without providers and forwards edits/submission without owning input", () => {
-    const { rerender } = render(<ComposerForm {...props} className="host-form" />);
+    const { rerender } = render(<RootCommentFormView {...props} className="host-form" />);
     const text = screen.getByRole("textbox", { name: "Comment text" });
     expect(text).toHaveValue("A draft");
     expect(text).toHaveAttribute("placeholder", "Write a comment…");
@@ -29,19 +32,21 @@ describe("controlled composer form", () => {
     expect(props.onDisplayNameChange).toHaveBeenCalledWith("Alice");
     fireEvent.submit(screen.getByRole("form"));
     expect(props.onSubmit).toHaveBeenCalledOnce();
-    rerender(<ComposerForm {...props} input="Updated by parent" />);
+    rerender(<RootCommentFormView {...props} input="Updated by parent" />);
     expect(screen.getByRole("textbox", { name: "Comment text" })).toBe(text);
     expect(text).toHaveValue("Updated by parent");
   });
 
   it("renders a supplied header without managing authentication", () => {
-    render(<ComposerForm {...props} showGuestName={false} header={<p>Supplied identity</p>} />);
+    render(
+      <RootCommentFormView {...props} showGuestName={false} header={<p>Supplied identity</p>} />,
+    );
     expect(screen.queryByRole("textbox", { name: "Name" })).toBeNull();
     expect(screen.getByRole("form")).toContainElement(screen.getByText("Supplied identity"));
     expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue("A draft");
   });
   it("associates guest-name errors with the name input", async () => {
-    render(<ComposerForm {...props} errorMsg="Enter your name" />);
+    render(<RootCommentFormView {...props} errorMsg="Enter your name" />);
     expect(await screen.findByRole("alert")).toHaveTextContent("Enter your name");
     expect(screen.getByRole("textbox", { name: "Name" })).toHaveAccessibleDescription(
       "Enter your name",
@@ -53,7 +58,7 @@ describe("controlled composer form", () => {
   });
 
   it("carries the pending write in the button and disables the fields", () => {
-    render(<ComposerForm {...props} loading />);
+    render(<RootCommentFormView {...props} loading />);
     expect(screen.getByRole("textbox", { name: "Name" })).toBeDisabled();
     expect(screen.getByRole("textbox", { name: "Comment text" })).toBeDisabled();
     expect(screen.getByRole("form", { name: "Comment form" })).toHaveAttribute("aria-busy", "true");
@@ -69,7 +74,7 @@ describe("controlled composer form", () => {
     ["12345", false],
     ["123456", true],
   ])("gates submission for body %j", (input, disabled) => {
-    render(<ComposerForm {...props} input={input} maxCommentLength={5} />);
+    render(<RootCommentFormView {...props} input={input} maxCommentLength={5} />);
     const button = screen.getByRole("button", { name: "Post" });
     if (disabled) expect(button).toBeDisabled();
     else expect(button).toBeEnabled();

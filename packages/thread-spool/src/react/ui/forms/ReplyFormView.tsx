@@ -39,7 +39,7 @@ export interface ReplyFormViewProps {
 
 /**
  * A comment's reply form. It can be dismissed, so it shows Cancel and takes focus
- * when it opens. Unlike the composer's, its name field asks the browser for a name.
+ * when it opens. Unlike the root comment form's, its name field asks the browser for a name.
  */
 export function ReplyFormView({
   input,

@@ -8,14 +8,14 @@ import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolConfigCont
 import { getErrorMessage } from "../feedback/errorMessages";
 
 export interface UseCommentFormOptions {
-  /** The comment being replied to. Without it the comment is a main comment. */
+  /** The comment being replied to. Without it the comment is a root comment. */
   parentId?: string;
   /** Called once the comment has posted, after the input is cleared. The latest one given runs. */
   onSuccess?: () => void;
 }
 
 /**
- * The create-comment logic that the main composer and the reply form share: the
+ * The create-comment logic that the root comment form and the reply form share: the
  * draft, its validation and submission, and the feedback. It returns the props
  * of a props-only form view; the form adds its own labels, buttons and layout.
  * Whether a name field is needed and whether guests may post are decided here,

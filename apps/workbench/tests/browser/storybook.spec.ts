@@ -52,7 +52,7 @@ test("internal component stories render library source", async ({ page }) => {
 test("controlled form preserves input through controls and starts fresh after navigation", async ({
   page,
 }) => {
-  await page.goto("/?path=/story/components-forms-composerform--interactive");
+  await page.goto("/?path=/story/components-forms-rootcommentformview--interactive");
   const canvas = page.frameLocator("#storybook-preview-iframe");
   const input = canvas.getByRole("textbox", { name: "Comment text", exact: true });
   await input.fill("Keep this while changing controls");
