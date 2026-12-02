@@ -7,7 +7,8 @@ import { withThreadSpoolRoot } from "../components/withThreadSpoolRoot";
 type Args = { deleted: boolean; highlighted: boolean };
 function CardExample({ deleted, highlighted }: Args) {
   return (
-    <ComponentFixture>
+    // The discussion owner's own comment, so Edit and Delete show, with no replies to keep it.
+    <ComponentFixture seed={{ dataset: "realistic", thread: "author-note" }}>
       {(view) => (
         <CommentCard
           node={

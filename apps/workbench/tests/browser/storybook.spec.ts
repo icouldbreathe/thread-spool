@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { sidebarEntry } from "./stories.js";
 
-const playground = "/?path=/story/pages--playground";
+// The counts and the "Readable" text belong to the generated dataset; the playground starts on
+// the realistic one.
+const playground = "/?path=/story/pages--playground&args=dataset:generated";
 
 test("Storybook exposes grouped controls and updates the actual discussion", async ({ page }) => {
   await page.goto(playground);

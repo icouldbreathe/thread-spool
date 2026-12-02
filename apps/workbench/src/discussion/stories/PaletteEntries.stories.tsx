@@ -2,7 +2,7 @@ import { useArgs } from "storybook/preview-api";
 import type { Meta } from "@storybook/react-vite";
 import { DiscussionHarness } from "../DiscussionHarness";
 import type { DiscussionArgs, WorkbenchArgs } from "../settings";
-import { discussionMeta, resolveArgs, smallDataset, type DiscussionStory } from "./shared";
+import { discussionMeta, resolveArgs, type DiscussionStory } from "./shared";
 import { globalPalette, paletteArgs, palettes, type Palette, type PaletteKey } from "../palettes";
 
 /**
@@ -16,8 +16,8 @@ export default {
   tags: ["!dev"],
   // The lookup below is not a story.
   excludeStories: ["paletteEntries"],
-  // One short root comment with two replies and no nested branch.
-  args: { ...discussionMeta.args, ...smallDataset, replyCount: 2, plainRoot: true },
+  // One short root comment with two replies and no nested branch, from the realistic dataset.
+  args: { ...discussionMeta.args, dataset: "realistic", thread: "first-loaf" },
   // Each story is its own fixture: the story id is the instance id.
   render: function Render(args, { id, globals }) {
     const [, updateArgs] = useArgs<WorkbenchArgs>();

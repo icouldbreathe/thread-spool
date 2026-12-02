@@ -6,6 +6,8 @@ import { DiscussionHarness } from "../DiscussionHarness";
 import {
   dataSetupKeys,
   defaultWorkbenchArgs,
+  generatedDataKeys,
+  pick,
   themeTokens,
   type DataSetupKey,
   type DiscussionArgs,
@@ -15,7 +17,7 @@ import {
 import { failurePresets } from "../../fixture/failurePresets";
 import { globalPalette, paletteArgs, palettes, type PaletteSetting } from "../palettes";
 import { smallFixtureDataset } from "../../fixture/runtime";
-import type { FixtureEvent } from "../../fixture/runtime";
+import type { FixtureEvent, FixtureSeed } from "../../fixture/runtime";
 
 export type { DiscussionArgs };
 
@@ -34,6 +36,7 @@ export function resolveArgs(
     ),
   );
   return {
+    ...pick(defaultWorkbenchArgs, generatedDataKeys),
     ...args,
     ...(palette !== "none" && paletteArgs(palettes[palette])),
     ...set,
@@ -46,7 +49,11 @@ export const observeDefault = (event: FixtureEvent) =>
   requestEvent({ instanceId: "default", ...event });
 export const observeSecond = (event: FixtureEvent) =>
   requestEvent({ instanceId: "second", ...event });
-export const smallDataset = smallFixtureDataset;
+/** One generated root without replies. Tests and stories that assert on its text pin it here. */
+export const smallDataset = {
+  ...smallFixtureDataset,
+  dataset: "generated",
+} satisfies Partial<FixtureSeed>;
 
 function numberControl(
   name: string,
@@ -89,8 +96,17 @@ const themeTokenArgTypes = Object.fromEntries(
   ]),
 );
 
+const datasetLabels = { realistic: "Realistic", edgeCases: "Edge cases", generated: "Generated" };
 // Typed by `DataSetupKey`, so the controls and `dataSetupKeys` cannot drift apart.
 const dataSetupControls = {
+  dataset: {
+    name: "Dataset",
+    description:
+      "Realistic is a natural discussion, Edge cases has one comment for each awkward case, and Generated builds comments from counts: the count controls appear when it is chosen.",
+    control: { type: "select" as const, labels: datasetLabels },
+    options: ["realistic", "edgeCases", "generated"],
+    table: { category: "Data setup" },
+  },
   rootCount: numberControl("Root comments", "Data setup"),
   replyCount: numberControl("Direct replies", "Data setup"),
   nestedDepth: numberControl("Nested branch depth", "Data setup"),
@@ -99,7 +115,20 @@ const dataSetupControls = {
   includeRootTotal: toggle("Include root total", "Data setup"),
 } satisfies Record<DataSetupKey, unknown>;
 const dataSetupArgTypes = Object.fromEntries(
-  dataSetupKeys.map((key) => [key, { ...dataSetupControls[key], description: rebuild }]),
+  dataSetupKeys.map((key) => {
+    const own = dataSetupControls[key].description;
+    return [
+      key,
+      {
+        ...dataSetupControls[key],
+        description: own ? `${own} ${rebuild}` : rebuild,
+        // The count controls build the generated dataset, so they show for it alone.
+        ...((generatedDataKeys as readonly string[]).includes(key) && {
+          if: { arg: "dataset", eq: "generated" },
+        }),
+      },
+    ];
+  }),
 ) as typeof dataSetupControls;
 /**
  * Backgrounds keeps the chosen option key (`ink`) in globals and the colour in the
@@ -167,6 +196,7 @@ export const discussionMeta = {
   decorators: [withHostBackground],
   argTypes: withDefaultValues({
     plainRoot: { control: false, table: { disable: true } },
+    thread: { control: false, table: { disable: true } },
     theme: {
       name: "Preset",
       control: "select",

@@ -31,9 +31,9 @@ const inDirection =
   );
 
 const directionArgs = {
-  rootCount: 1,
-  replyCount: 4,
-  nestedDepth: 2,
+  // One realistic thread, four levels deep, as the mirrored stem and branches need.
+  dataset: "realistic",
+  thread: "smell",
   replyPreviewSize: 4,
   width: "640",
 } satisfies Partial<DiscussionArgs>;

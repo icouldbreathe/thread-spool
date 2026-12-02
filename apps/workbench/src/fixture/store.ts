@@ -10,7 +10,11 @@ import type {
   UpdateCommentParams,
   DeleteCommentParams,
 } from "@icouldbreathe/thread-spool";
-import { alice, buildComments } from "./data.ts";
+import { alice, buildComments, scopedId } from "./data.ts";
+import { buildTree } from "./datasets/build.ts";
+import { edgeCaseThreads } from "./datasets/edgeCases.ts";
+import { owner } from "./datasets/people.ts";
+import { realisticThreads } from "./datasets/realistic.ts";
 import type { FixtureSeed } from "./runtime.ts";
 
 const escapeHtml = (value: string) =>
@@ -24,11 +28,12 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
   const deleted = new Set<string>();
   let nextId = 1;
 
-  function data(discussionId: string) {
-    let items = discussions.get(discussionId);
-    if (!items) {
-      items = buildComments(discussionId, seed, createdAt);
-      discussions.set(discussionId, items);
+  // What the viewer posts as: the discussion owner, by the name the dataset gives her.
+  const viewerAuthor = seed.dataset === "generated" ? alice : owner;
+
+  function build(discussionId: string): Comment[] {
+    if (seed.dataset === "generated") {
+      const items = buildComments(discussionId, seed, createdAt);
       const deletedParent = items.filter((item) => item.parentId === null)[2];
       if (
         seed.deletedParent &&
@@ -36,6 +41,32 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
         items.some((item) => item.parentId === deletedParent.id)
       )
         deleted.add(deletedParent.id);
+      return items;
+    }
+    // Hand-written data says which comments are deleted itself.
+    const threads = seed.dataset === "edgeCases" ? edgeCaseThreads : realisticThreads;
+    const prefix = seed.dataset === "edgeCases" ? "edge" : "realistic";
+    const only = seed.thread;
+    if (only !== undefined && !(seed.dataset === "realistic" && Object.hasOwn(threads, only)))
+      throw new Error(`Unknown thread "${only}" in the ${seed.dataset} dataset`);
+    const built = buildTree(
+      prefix,
+      only === undefined ? threads : { [only]: threads[only] },
+      createdAt,
+    );
+    for (const id of built.deleted) deleted.add(scopedId(discussionId, id));
+    return built.comments.map((comment) => ({
+      ...comment,
+      id: scopedId(discussionId, comment.id),
+      parentId: comment.parentId === null ? null : scopedId(discussionId, comment.parentId),
+    }));
+  }
+
+  function data(discussionId: string) {
+    let items = discussions.get(discussionId);
+    if (!items) {
+      items = build(discussionId);
+      discussions.set(discussionId, items);
     }
     return items;
   }
@@ -154,7 +185,7 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
         author:
           draft.author.type === "guest"
             ? { type: "guest", displayName: draft.author.displayName }
-            : alice,
+            : viewerAuthor,
         body: {
           source: structuredClone(draft.body.source),
           rendered: {

@@ -29,8 +29,9 @@ for (const scenario of [
     await expect(page.getByText(scenario.step, { exact: true })).toBeVisible({ timeout: 15000 });
     // Re-entering a story must rerun against a fresh runtime, not prior writes/cache.
     await sidebarEntry(page, "pages--playground").click();
+    // The playground starts on the realistic dataset, whose newest comment this is.
     await expect(
-      canvas.getByText("Fixture comment 2. Test reply, edit, delete and pagination."),
+      canvas.getByText("Does swapping a quarter of the flour for rye", { exact: false }),
     ).toBeVisible();
     await sidebarEntry(page, `pages-failures--${scenario.id}`).click();
     await expect(canvas.locator("p").filter({ hasText: scenario.result }).first()).toBeVisible({

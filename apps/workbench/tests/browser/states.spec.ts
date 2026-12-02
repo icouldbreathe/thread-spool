@@ -32,7 +32,7 @@ test("loading comments failure remains available for manual inspection", async (
 });
 
 test("discussion states expose empty and persistent loading views", async ({ page }) => {
-  await page.goto(storyUrl({ rootCount: 0 }));
+  await page.goto(storyUrl({ dataset: "generated", rootCount: 0 }));
   await expect(page.getByText("No comments yet.", { exact: false })).toBeVisible();
   await page.goto(storyUrl({ holdRequests: true }));
   await expect(page.locator('[role="status"][data-loading="true"]')).toBeVisible();

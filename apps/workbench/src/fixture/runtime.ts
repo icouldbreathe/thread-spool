@@ -3,7 +3,11 @@ import { createFixtureRequests } from "./requests.ts";
 import { createFixtureStore } from "./store.ts";
 
 export type FixtureViewer = "alice" | "guest";
+/** The data a fixture starts with: hand-written discussions, or counts the seed generates. */
+export type FixtureDataset = "realistic" | "edgeCases" | "generated";
 export interface FixtureSeed {
+  /** The source of the data. The counts and `deletedParent` apply to "generated" only. */
+  dataset: FixtureDataset;
   rootCount: number;
   replyCount: number;
   nestedDepth: number;
@@ -11,6 +15,8 @@ export interface FixtureSeed {
   deletedParent: boolean;
   /** The first root is one plain line, not the long prose sample. Left out, it is the sample. */
   plainRoot?: boolean;
+  /** Keeps only the root thread with this key of the hand-written "realistic" dataset. */
+  thread?: string;
 }
 export interface FixtureFailure {
   target: keyof ThreadSpoolAdapter | "continuation";
@@ -76,6 +82,7 @@ export interface FixtureRuntime {
 }
 
 export const defaultFixtureSeed: FixtureSeed = {
+  dataset: "generated",
   rootCount: 24,
   replyCount: 45,
   nestedDepth: 5,
@@ -93,6 +100,8 @@ export const smallFixtureDataset = {
 
 export function createFixtureRuntime(options: FixtureOptions = {}): FixtureRuntime {
   const seed: FixtureSeed = { ...defaultFixtureSeed, ...options.seed };
+  if (!["realistic", "edgeCases", "generated"].includes(seed.dataset))
+    throw new Error(`Unknown fixture dataset: ${String(seed.dataset)}`);
   for (const value of [seed.rootCount, seed.replyCount, seed.nestedDepth])
     if (!Number.isSafeInteger(value) || value < 0)
       throw new Error("Fixture counts must be nonnegative integers");

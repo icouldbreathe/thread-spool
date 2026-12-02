@@ -30,6 +30,11 @@ export const longUrl = `https://example.com/${"a-long-unbroken-path-".repeat(12)
 
 const renderedProse = `<p>Readable <strong>strong text</strong>, <em>emphasis</em>, <code>inline code</code> and an <a href="https://example.com">underlined link</a>.</p><ul><li>First unordered item</li><li>Second item with <strong>emphasis</strong></li></ul><ol><li>First ordered item</li><li>Second ordered item</li></ol><blockquote><p>A quoted paragraph retains its own clear visual hierarchy.</p></blockquote><pre><code>const longLine = "${"code-scrolls-within-the-comment-".repeat(10)}";</code></pre><p><a href="${longUrl}">${longUrl}</a></p>`;
 
+// Canonical update/delete identify persisted comments by ID alone.
+// Namespace secondary discussions so those writes have one unambiguous owner.
+export const scopedId = (discussionId: string, id: string) =>
+  discussionId === "fixture" ? id : `${encodeURIComponent(discussionId)}:${id}`;
+
 export function buildComments(discussionId: string, seed: FixtureSeed, now: number): Comment[] {
   const showProse = (i: number) => i === 0 && !seed.plainRoot;
   const roots: Comment[] = Array.from({ length: seed.rootCount }, (_, i) => ({
@@ -86,14 +91,9 @@ export function buildComments(discussionId: string, seed: FixtureSeed, now: numb
     seed.deletedParent && roots[2] && replies[0]
       ? [{ ...structuredClone(replies[0]), id: "fixture-orphan-1", parentId: roots[2].id }]
       : [];
-  // Canonical update/delete identify persisted comments by ID alone.
-  // Namespace secondary discussions so those writes have one unambiguous owner.
-  const scopedId = (id: string) =>
-    discussionId === "fixture" ? id : `${encodeURIComponent(discussionId)}:${id}`;
-
   return [...roots, ...replies, ...deeper, ...orphans].map((comment) => ({
     ...comment,
-    id: scopedId(comment.id),
-    parentId: comment.parentId === null ? null : scopedId(comment.parentId),
+    id: scopedId(discussionId, comment.id),
+    parentId: comment.parentId === null ? null : scopedId(discussionId, comment.parentId),
   }));
 }

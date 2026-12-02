@@ -104,6 +104,7 @@ export function themeTokenProperties(values: ThemeTokenArgs): Record<string, str
 
 /** Args whose change rebuilds the fixture data; the Controls say so in their descriptions. */
 export const dataSetupKeys = [
+  "dataset",
   "rootCount",
   "replyCount",
   "nestedDepth",
@@ -112,6 +113,18 @@ export const dataSetupKeys = [
   "includeRootTotal",
 ] as const satisfies readonly (keyof FixtureSeed | "includeRootTotal")[];
 export type DataSetupKey = (typeof dataSetupKeys)[number];
+/**
+ * The data setup args that shape the generated dataset alone. Their controls show for it only,
+ * and Storybook leaves an arg out of a story while its control is hidden, so `resolveArgs`
+ * fills them from the defaults.
+ */
+export const generatedDataKeys = [
+  "rootCount",
+  "replyCount",
+  "nestedDepth",
+  "mixedAuthors",
+  "deletedParent",
+] as const satisfies readonly DataSetupKey[];
 
 /** Every `ThreadSpoolConfig` key. Leaving one out is a type error in `discussionConfig`. */
 export const configKeys = [
@@ -173,12 +186,19 @@ export const defaultWorkbenchArgs: WorkbenchArgs = {
   allowAnonymous: true,
   width: "fluid",
   showProviderBadge: true,
-  identityProviders: {},
+  identityProviders: {
+    github: { label: "GitHub" },
+    gitlab: { label: "GitLab" },
+    google: { label: "Google" },
+    email: { label: "Email" },
+  },
   showHandle: true,
   showAuthorBadge: true,
   defaultAuthenticatedAvatarUrl: null,
   defaultGuestAvatarUrl: null,
   customClasses: false,
+  // The workbench starts on the realistic discussion; the fixture's own default is generated.
+  dataset: "realistic",
   rootCount: defaultFixtureSeed.rootCount,
   replyCount: defaultFixtureSeed.replyCount,
   nestedDepth: defaultFixtureSeed.nestedDepth,

@@ -35,6 +35,7 @@ export function DiscussionHarness(props: HarnessProps) {
     props.initialFailure?.userMessage,
     props.holdRequests,
     props.plainRoot,
+    props.thread,
     generation,
   ]);
   return (
@@ -102,7 +103,7 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
   const { includeRootTotal, ...seed } = pick(props, dataSetupKeys);
   const [runtime] = useState(() =>
     createFixtureRuntime({
-      seed: { ...seed, plainRoot: props.plainRoot },
+      seed: { ...seed, plainRoot: props.plainRoot, thread: props.thread },
       viewer: props.viewer,
       delayMs: props.delayMs,
       holdRequests: props.holdRequests,
