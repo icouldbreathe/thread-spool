@@ -53,6 +53,13 @@ export const realisticThreads: Readonly<Record<string, ThreadSpec>> = {
                 author: alice,
                 ago: "2m",
                 body: "Only one thing: turn off automatic white balance, or every frame comes out *purple*. A fixed gain is enough for a feeder.",
+                replies: [
+                  thread({
+                    author: ingrid,
+                    ago: "1m",
+                    body: "That did it. First evening with the NoIR module, a blue tit at dusk:\n\n![A blue tit clinging to a branch, caught at dusk](/birds/blue-tit.svg)",
+                  }),
+                ],
               }),
             ],
           }),
@@ -61,7 +68,7 @@ export const realisticThreads: Readonly<Record<string, ThreadSpec>> = {
       thread({
         author: mira,
         ago: "5m",
-        body: "Same here, only shadows. The best I managed was this blue tit at dusk:\n\n![A blue tit clinging to a branch, caught at dusk](/birds/blue-tit.svg)",
+        body: "Same here, only shadows once the garden light goes off.",
       }),
     ],
   }),
@@ -69,7 +76,7 @@ export const realisticThreads: Readonly<Record<string, ThreadSpec>> = {
   "author-note": thread({
     author: alice,
     ago: "40m",
-    body: "Thanks for reading, everyone. Here is last week's count from my own feeder, with Saturday the busiest day:\n\n![Bar chart of feeder visits per day, with 58 visits on Saturday](/birds/visits.svg)\n\nIf your camera is misbehaving, tell me which Pi and camera module you use and where the feeder stands, and I will try to help.",
+    body: "Thanks for reading, everyone. If your camera is misbehaving, tell me which Pi and camera module you use and where the feeder stands, and I will try to help.",
   }),
 
   "motion-config": thread({
@@ -242,6 +249,11 @@ export const realisticThreads: Readonly<Record<string, ThreadSpec>> = {
             body: "Thanks, I will check the lens on mine.",
           }),
         ],
+      }),
+      thread({
+        author: alice,
+        ago: "33d",
+        body: "I still use the older module and it is plenty for a feeder. Here is last week's count from mine, with Saturday the busiest day:\n\n![Bar chart of feeder visits per day, with 58 visits on Saturday](/birds/visits.svg)",
       }),
     ],
   }),
