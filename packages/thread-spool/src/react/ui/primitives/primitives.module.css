@@ -114,9 +114,9 @@
       }
     }
 
-    /* The busy mark: one arc of thread, wound and unwound while it turns. Sized
-       to the text it sits beside, drawn in the current colour; the words next to
-       it carry the meaning, so the mark stays out of the accessibility tree. */
+    /* The busy mark: one arc of thread that turns. Sized to the text it sits
+       beside, drawn in the current colour; the words next to it carry the
+       meaning, so the mark stays out of the accessibility tree. */
     .loadingIndicator {
       display: inline-block;
       flex: none;
@@ -124,15 +124,18 @@
       block-size: 1em;
       vertical-align: -0.125em;
       animation: thread-spin 800ms linear infinite;
+      /* Only the turn moves, so the arc is drawn once and rotated on its own
+         layer: it stays smooth while the page is busy with the work it marks. */
+      will-change: transform;
     }
 
     .loadingIndicator circle {
-      /* Nearly a ring: the arc stays long enough that the mark always reads as
-         centred on its own box, while the gap still breathes. Circumference at
-         r=6.4 is 40.2, so each pair below sums to it. */
+      /* Nearly a ring: the arc is long enough that the mark always reads as
+         centred on its own box. Circumference at r=6.4 is 40.2, so the pair sums
+         to it. The gap is fixed: animating the dash would repaint on the main
+         thread every frame and stutter whenever that thread is busy. */
       stroke-linecap: round;
       stroke-dasharray: 33 7.2;
-      animation: thread-wind 1600ms ease-in-out infinite;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -140,13 +143,8 @@
         animation: none;
       }
 
-      .loadingIndicator,
-      .loadingIndicator circle {
+      .loadingIndicator {
         animation: none;
-      }
-
-      .loadingIndicator circle {
-        stroke-dasharray: 35 5.2;
       }
     }
 
@@ -272,21 +270,6 @@
   @keyframes thread-spin {
     to {
       transform: rotate(1turn);
-    }
-  }
-
-  /* Thread taken up, then paid out: a small breath, never a quarter-arc. */
-  @keyframes thread-wind {
-    0% {
-      stroke-dasharray: 30 10.2;
-    }
-
-    50% {
-      stroke-dasharray: 37 3.2;
-    }
-
-    100% {
-      stroke-dasharray: 30 10.2;
     }
   }
 }
