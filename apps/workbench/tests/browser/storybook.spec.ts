@@ -105,7 +105,7 @@ test("connected card fixture shows an empty state after deleting its last commen
 test("isolated auth controls respond to host session updates", async ({ page }) => {
   await page.goto("/iframe.html?id=components-session-sessioncontrols--guest&viewMode=story");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page.getByText("Alice", { exact: true })).toBeVisible();
+  await expect(page.getByText("Alice Marlowe", { exact: true })).toBeVisible();
   await expect(page.getByRole("form")).toHaveCount(0);
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();

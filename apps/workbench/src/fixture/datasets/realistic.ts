@@ -29,6 +29,9 @@ const mira = guestNamed("Mira");
 const dan = guestNamed("dough_dan");
 const lena = guestNamed("Lena K.");
 
+/** Two of the people above, for stories that draw one comment from props. */
+export { mira, ravi };
+
 /** The root threads by key, which is also the key of the `thread` seed option. */
 export const realisticThreads: Readonly<Record<string, ThreadSpec>> = {
   "rye-switch": thread({

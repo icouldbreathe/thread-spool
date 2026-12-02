@@ -13,7 +13,6 @@ import type {
 import { alice, buildComments, scopedId } from "./data.ts";
 import { buildTree } from "./datasets/build.ts";
 import { edgeCaseThreads } from "./datasets/edgeCases.ts";
-import { owner } from "./datasets/people.ts";
 import { realisticThreads } from "./datasets/realistic.ts";
 import type { FixtureSeed } from "./runtime.ts";
 
@@ -28,8 +27,8 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
   const deleted = new Set<string>();
   let nextId = 1;
 
-  // What the viewer posts as: the discussion owner, by the name the dataset gives her.
-  const viewerAuthor = seed.dataset === "generated" ? alice : owner;
+  // What the viewer posts as: the discussion owner.
+  const viewerAuthor = alice;
 
   function build(discussionId: string): Comment[] {
     if (seed.dataset === "generated") {

@@ -28,5 +28,5 @@ export const guestNamed = (displayName: string, avatarUrl?: string): CommentAuth
   ...(avatarUrl ? { avatarUrl } : {}),
 });
 
-/** The discussion owner, github alice, under a readable name. Hand-written datasets use her. */
-export const owner: Authenticated = { ...alice, displayName: "Alice Marlowe" };
+/** The discussion owner, github alice, as every dataset names her. */
+export const owner: Authenticated = alice;

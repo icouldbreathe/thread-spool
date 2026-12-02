@@ -1,6 +1,7 @@
 import type { ThreadSpoolConfig } from "@icouldbreathe/thread-spool";
 import { formHelpSamples } from "../fixture/formHelp";
 import { defaultDelayMs, defaultFixtureSeed } from "../fixture/runtime";
+import { popularProviders } from "../fixture/providers";
 import type { FailureKey } from "../fixture/failurePresets";
 import type { FixtureEvent, FixtureFailure, FixtureSeed, FixtureViewer } from "../fixture/runtime";
 import type { DevtoolsPanelPosition } from "./QueryDevtools";
@@ -186,12 +187,8 @@ export const defaultWorkbenchArgs: WorkbenchArgs = {
   allowAnonymous: true,
   width: "fluid",
   showProviderBadge: true,
-  identityProviders: {
-    github: { label: "GitHub" },
-    gitlab: { label: "GitLab" },
-    google: { label: "Google" },
-    email: { label: "Email" },
-  },
+  // Every provider the datasets use, with its logo, except the edge cases' `example-sso`.
+  identityProviders: pick(popularProviders, ["github", "gitlab", "google", "email"]),
   showHandle: true,
   showAuthorBadge: true,
   defaultAuthenticatedAvatarUrl: null,

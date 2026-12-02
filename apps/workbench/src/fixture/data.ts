@@ -8,9 +8,10 @@ import type { FixtureSeed } from "./runtime.ts";
 export const fixtureAvatar =
   "https://api.dicebear.com/9.x/lorelei/svg?seed=Alice&backgroundColor=ffd5dc";
 
+/** The discussion owner, github alice. Every dataset and the viewer's session use her. */
 export const alice: Extract<CommentAuthor, { type: "authenticated" }> = {
   type: "authenticated",
-  displayName: "Alice — Discussion Author With A Long Name",
+  displayName: "Alice Marlowe",
   identity: { provider: "github", id: "alice", profileUrl: "https://github.com/alice" },
   avatarUrl: fixtureAvatar,
 };

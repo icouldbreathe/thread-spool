@@ -26,7 +26,7 @@ const meta = {
       <SessionProvider
         session={{
           sessionKey: args.signedIn ? "alice" : null,
-          viewer: args.signedIn ? { displayName: "Alice" } : null,
+          viewer: args.signedIn ? { displayName: "Alice Marlowe" } : null,
           onSignIn: args.actionsAvailable
             ? () => {
                 signIn();

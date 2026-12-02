@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CommentHeader } from "@/react/ui/comments/card/CommentHeader";
-import { baseComment, gitlabAuthor, guestAuthor } from "../componentComment";
+import { longName } from "../../fixture/datasets/edgeCases";
+import { popularProviders } from "../../fixture/providers";
+import { aliceAuthor, baseComment, gitlabAuthor, guestAuthor } from "../componentComment";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
 const meta = {
@@ -11,6 +13,7 @@ const meta = {
     showProviderBadge: true,
     showHandle: true,
     showAuthorBadge: true,
+    identityProviders: popularProviders,
   },
   argTypes: {
     comment: { control: false },
@@ -52,7 +55,7 @@ export const OtherProvider: Story = {
 
 const owner = { provider: "github", id: "alice" };
 
-/** The handle is what tells apart two people who share a display name. */
+/** Edge case: the handle is what tells apart two people who share a display name. */
 export const HandleMatchingName: Story = {
   name: "Handle matching name",
   args: {
@@ -81,25 +84,6 @@ export const HostProviderIcon: Story = {
       },
     },
   },
-};
-
-// Logos from Simple Icons (simpleicons.org), supplied as a host would supply its
-// own. The version is the last line with Slack's.
-const simpleIcon = (slug: string) =>
-  `https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/${slug}.svg`;
-// Email is no brand and has no logo there, so the story draws an envelope.
-const envelopeIcon = `data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 3h20a2 2 0 0 1 2 2v.5L12 13 0 5.5V5a2 2 0 0 1 2-2zM0 8l12 7.5L24 8v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2z"/></svg>',
-)}`;
-const popularProviders = {
-  google: { label: "Google", iconUrl: simpleIcon("google") },
-  github: { label: "GitHub", iconUrl: simpleIcon("github") },
-  gitlab: { label: "GitLab", iconUrl: simpleIcon("gitlab") },
-  facebook: { label: "Facebook", iconUrl: simpleIcon("facebook") },
-  x: { label: "X", iconUrl: simpleIcon("x") },
-  apple: { label: "Apple", iconUrl: simpleIcon("apple") },
-  slack: { label: "Slack", iconUrl: simpleIcon("slack") },
-  email: { label: "Email", iconUrl: envelopeIcon },
 };
 
 /** Host logos for popular providers, to compare their shapes and weight. */
@@ -145,9 +129,13 @@ export const NameOnly: Story = {
   },
 };
 
+/** Edge case: a narrow column and a display name with no break opportunities. */
 export const NarrowColumn: Story = {
   name: "Narrow column",
-  args: { discussionOwner: owner },
+  args: {
+    discussionOwner: owner,
+    comment: { ...baseComment, author: { ...aliceAuthor, displayName: longName } },
+  },
   render: (args) => (
     <div style={{ inlineSize: "14rem" }}>
       <CommentHeader {...args} />

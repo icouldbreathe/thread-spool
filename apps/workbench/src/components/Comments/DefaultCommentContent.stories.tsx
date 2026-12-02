@@ -35,7 +35,8 @@ type Story = StoryObj<typeof meta>;
 
 /**
  * Backend-rendered HTML covers the supported prose: bold, italics, inline code, links,
- * unordered and ordered lists, blockquotes and fenced code blocks.
+ * unordered and ordered lists, blockquotes and fenced code blocks. It ends with a long
+ * code line and a long URL, which scroll or wrap inside the comment.
  */
 export const RenderedHtml: Story = {
   name: "Rendered HTML",
@@ -43,7 +44,7 @@ export const RenderedHtml: Story = {
     comment: {
       ...baseComment,
       body: {
-        source: { value: "A comment supplied by the adapter.", mimeType: "text/markdown" },
+        source: baseComment.body.source,
         rendered: {
           value: renderedMarkdown,
           mimeType: "text/html",
@@ -53,6 +54,7 @@ export const RenderedHtml: Story = {
   },
 };
 
+/** Edge case: literal markup. */
 export const SourceMarkdown: Story = {
   name: "Source markdown",
   args: {
@@ -69,6 +71,7 @@ export const SourceMarkdown: Story = {
   },
 };
 
+/** Edge case: literal markup. */
 export const SourcePlainText: Story = {
   name: "Source plain text",
   args: {

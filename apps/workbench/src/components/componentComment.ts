@@ -1,17 +1,21 @@
 import type { Comment } from "@icouldbreathe/thread-spool";
-import { alice, gitlabAuthor, guest } from "../fixture/data";
+import { mira, ravi } from "../fixture/datasets/realistic";
+import { owner } from "../fixture/datasets/people";
 
-// The fixture's authors, except that the component stories show Alice's initial, not her picture.
-const { type, displayName, identity } = alice;
-const aliceAuthor = { type, displayName, identity };
-export { aliceAuthor, gitlabAuthor, guest as guestAuthor };
+// Props-only stories draw one comment by the realistic dataset's people. A story about an edge
+// case takes its values from the edge-case dataset and says so.
+export { owner as aliceAuthor, mira as guestAuthor, ravi as gitlabAuthor };
 
 export const baseComment: Comment = {
   id: "component-comment",
   parentId: null,
-  author: aliceAuthor,
+  author: owner,
   body: {
-    source: { value: "A comment supplied by the adapter.", mimeType: "text/markdown" },
+    source: {
+      value:
+        "Thanks for reading, everyone. If your starter is misbehaving, tell me how long it takes to rise and how warm your kitchen is.",
+      mimeType: "text/markdown",
+    },
   },
   timestamps: { createdAt: "2026-01-01T00:00:00.000Z" },
 };

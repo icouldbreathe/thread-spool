@@ -4,7 +4,7 @@ import { useId, useLayoutEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { ThreadSpool, ThreadSpoolProvider } from "@icouldbreathe/thread-spool";
 import { createFixtureRuntime } from "../fixture/runtime";
-import { fixtureAvatar } from "../fixture/data";
+import { alice } from "../fixture/data";
 import {
   configKeys,
   dataSetupKeys,
@@ -167,7 +167,7 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
         sessionKey: session.viewer + "-" + session.version,
         viewer:
           props.viewer === "alice"
-            ? { displayName: "Alice (Author)", avatarUrl: fixtureAvatar }
+            ? { displayName: alice.displayName, avatarUrl: alice.avatarUrl }
             : null,
         onSignIn: () => props.onViewerChange("alice"),
         onSignOut: () => props.onViewerChange("guest"),

@@ -19,7 +19,7 @@ export const atLimit = (intro + "The quick brown fox jumps over the lazy dog. ".
   .slice(0, limitLength - 1)
   .concat(".");
 
-const longName =
+export const longName =
   "Supercalifragilisticexpialidocious_Pneumonoultramicroscopicsilicovolcanoconiosis_Hippopotomonstrosesquippedaliophobia";
 
 /** The reply count of the thread that pages. */

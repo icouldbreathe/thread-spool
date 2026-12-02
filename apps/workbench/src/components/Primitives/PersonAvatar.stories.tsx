@@ -16,7 +16,7 @@ function AvatarBox(props: ComponentProps<typeof PersonAvatar>) {
 const meta = {
   component: PersonAvatar,
   tags: ["autodocs"],
-  args: { name: "Alice", size: 32 },
+  args: { name: "Alice Marlowe", size: 32 },
   argTypes: {
     name: { control: "text" },
     src: { control: "text" },
