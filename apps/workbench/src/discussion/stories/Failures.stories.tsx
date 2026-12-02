@@ -25,7 +25,7 @@ export default {
 
 export const LoadingComments: DiscussionStory = {
   name: "Loading comments",
-  args: { initialFailure: { target: "getRootComments", kind: "default" } },
+  args: { initialFailure: "loadingComments" },
   play: async (context) => {
     await showRootError(context);
   },
@@ -40,16 +40,13 @@ export const ViewerPolicy: DiscussionStory = {
   args: {
     rootCount: 3,
     commentsPerPage: 3,
-    initialFailure: {
-      target: "getViewerCommentPolicy",
-      kind: "forbidden",
-    },
+    initialFailure: "viewerPolicy",
   },
 };
 
 export const SubmissionRetry: DiscussionStory = {
   name: "Submission retry",
-  args: { initialFailure: { target: "create", kind: "default" } },
+  args: { initialFailure: "posting" },
   play: async (context) => {
     await context.step("Submit a draft and preserve it after failure", () =>
       showSubmissionError(context),
@@ -69,7 +66,7 @@ export const SubmissionRetry: DiscussionStory = {
 };
 export const CommentLoadingRetry: DiscussionStory = {
   name: "Comment loading retry",
-  args: { initialFailure: { target: "getRootComments", kind: "default" } },
+  args: { initialFailure: "loadingComments" },
   play: async (context) => {
     await context.step("Show the failed comment read", () => showRootError(context));
     await context.step("Retry loading comments", async () => {
@@ -83,7 +80,7 @@ export const CommentLoadingRetry: DiscussionStory = {
 };
 export const ReplyLoadingRetry: DiscussionStory = {
   name: "Reply loading retry",
-  args: { replyCount: 8, initialFailure: { target: "getReplies", kind: "default" } },
+  args: { replyCount: 8, initialFailure: "loadingReplies" },
   play: async (context) => {
     await context.step("Keep the preview when loading more replies fails", () =>
       showReplyError(context),
@@ -99,7 +96,7 @@ export const ReplyLoadingRetry: DiscussionStory = {
 };
 export const DeletionRetry: DiscussionStory = {
   name: "Deletion retry",
-  args: { initialFailure: { target: "delete", kind: "unavailable" } },
+  args: { initialFailure: "deleting" },
   play: async (context) => {
     const message = "We couldn’t confirm that the request completed.";
     await context.step("Keep the comment when deleting fails", () =>

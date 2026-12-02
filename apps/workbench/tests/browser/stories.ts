@@ -1,5 +1,10 @@
 import type { Page } from "@playwright/test";
 
+/** Storybook reads a bare `true` as a string; booleans are `!true` and `!false`. */
+function urlValue(value: string | number | boolean) {
+  return typeof value === "boolean" ? "!" + value : value;
+}
+
 export function storyUrl(
   args: Record<string, string | number | boolean | null> = {},
   independent = false,
@@ -12,7 +17,7 @@ export function storyUrl(
     params.set(
       "args",
       Object.entries(args)
-        .map(([key, value]) => key + ":" + (value === null ? "!null" : value))
+        .map(([key, value]) => key + ":" + (value === null ? "!null" : urlValue(value)))
         .join(";"),
     );
   return "/iframe.html?" + params;

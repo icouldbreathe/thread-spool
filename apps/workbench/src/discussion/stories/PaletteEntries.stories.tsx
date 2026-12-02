@@ -2,7 +2,7 @@ import { useArgs } from "storybook/preview-api";
 import type { Meta } from "@storybook/react-vite";
 import { DiscussionHarness } from "../DiscussionHarness";
 import type { DiscussionArgs, WorkbenchArgs } from "../settings";
-import { discussionMeta, smallDataset, type DiscussionStory } from "./shared";
+import { discussionMeta, resolveArgs, smallDataset, type DiscussionStory } from "./shared";
 import { palettes, paletteStory, type PaletteKey } from "./themes";
 
 /**
@@ -23,7 +23,7 @@ export default {
     const [, updateArgs] = useArgs<WorkbenchArgs>();
     return (
       <DiscussionHarness
-        {...args}
+        {...resolveArgs(args)}
         instanceId={id}
         bare
         onViewerChange={(viewer) => updateArgs({ viewer })}

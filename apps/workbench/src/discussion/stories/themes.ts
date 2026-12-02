@@ -23,7 +23,7 @@ export type Palette = {
 };
 
 /**
- * Every palette, once: the Theme stories and the gallery both read this table, in the
+ * Every palette, once: the Palette control and the gallery both read this table, in the
  * order the gallery shows them. Light and dark sides alternate, and the dark-only
  * palettes come last. Where a palette's own colour reads poorly on its page, a stronger
  * shade of the same hue stands in; each note says which. The values match
@@ -158,7 +158,7 @@ export function paletteArgs({ scheme, host, colours, extra }: Palette): Partial<
 }
 
 /**
- * A theme story set through the palette tokens alone, pinned to its own host page:
+ * A gallery story set through the palette tokens alone, pinned to its own host page:
  * Storybook pins a story to the background it names in `globals` and disables the
  * Backgrounds toolbar for it, because the section is transparent and the page is its
  * backdrop. The dark preset supplies `color-scheme: dark`; everything else is derived.

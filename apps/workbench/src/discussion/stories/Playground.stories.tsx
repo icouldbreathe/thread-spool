@@ -4,7 +4,13 @@ import { DiscussionHarness } from "../DiscussionHarness";
 import { defaultWorkbenchArgs, type WorkbenchArgs } from "../settings";
 import type { FixtureViewer } from "../../fixture/runtime";
 import { DiscussionDocs } from "./DiscussionDocs";
-import { discussionMeta, observeDefault, observeSecond, type DiscussionStory } from "./shared";
+import {
+  discussionMeta,
+  observeDefault,
+  observeSecond,
+  resolveArgs,
+  type DiscussionStory,
+} from "./shared";
 
 /**
  * The assembled discussion with every setting as a control. Below the playground, the table
@@ -32,7 +38,7 @@ function IndependentDiscussions({
   return (
     <div className="workbench-comparison">
       <DiscussionHarness
-        {...args}
+        {...resolveArgs(args)}
         instanceId="default"
         devtoolsPanelPosition="left"
         onViewerChange={onViewerChange}
@@ -40,7 +46,7 @@ function IndependentDiscussions({
       />
       <div className="workbench-dark-surface workbench-host-dark">
         <DiscussionHarness
-          {...defaultWorkbenchArgs}
+          {...resolveArgs(defaultWorkbenchArgs)}
           width={args.width}
           viewer={secondViewer}
           theme="dark"

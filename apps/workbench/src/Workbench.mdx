@@ -14,10 +14,17 @@ Most controls apply to the running discussion and keep its data. The **Data setu
 rebuild the fixture instead, clearing writes, navigation and cached reads. **Reset data**, at the
 top of each full discussion, rebuilds it with the current settings.
 
-Under **Theme**, **Preset** picks the library's light or dark palette, and the tokens below it
-override that palette one by one. Tokens left unset use the preset, and muted, border and grey text
-are derived from the background and foreground. The **Backgrounds** toolbar picks the host page the
-discussion sits on. Most Theme stories pin their own page, which disables the toolbar for them.
+Under **Theme**, **Palette** picks a ready-made palette with its own host page, and **Preset**
+picks the library's light or dark palette. The tokens below override the palette or preset one by
+one: tokens left unset use it, and muted, border and grey text are derived from the background and
+foreground. The **Backgrounds** toolbar picks the host page the discussion sits on, until a palette
+brings its own.
+
+The **Simulation** controls stage what the fixture usually hides. **Failure** arms one named
+failure, such as a rate-limited post or a failed comment load; it fires once, and **Reset data**
+arms it again. **Hold requests** leaves requests pending to keep the loading states on screen.
+**Crash content** makes a host component throw, to show the error boundary. Failure and Hold
+requests rebuild the fixture; Crash content keeps its data.
 
 ## Panels
 
@@ -37,13 +44,13 @@ discussion sits on. Most Theme stories pin their own page, which disables the to
     discussion on its own.
   - **Independent instances** shows two discussions with separate runtimes. **Stress test** is
     the largest fixture the workbench can build.
-  - **Theme**: the library's palette, then other palettes as full discussions in the Light and
-    Dark groups. **Palettes** shows them all at a glance.
-  - **States**: an empty, loading or crashed discussion, and a narrow column.
+  - **Theme** holds **Palettes**, every palette at a glance. The **Palette** control applies
+    one to the playground.
   - **Failures**: **Loading comments** and **Viewer policy** show the discussion after a
     failure, to inspect. The retry flows, for submitting, loading comments, loading replies and
     deleting, fail once and then retry: the play function checks that what the reader had is
-    kept and that the error clears.
+    kept and that the error clears. Other states, such as an empty, loading or crashed
+    discussion or a narrow column, are settings of the playground.
 - **Experimental**: **Right-to-left** shows left-to-right and right-to-left layouts. Right-to-left
   is not supported yet, so these stories are unofficial: they are for inspecting the layout and
   promise no behaviour.

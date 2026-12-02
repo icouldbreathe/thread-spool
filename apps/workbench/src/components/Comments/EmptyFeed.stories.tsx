@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import EmptyFeed from "@/react/ui/comments/EmptyFeed";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
-/** What the feed shows in place of its list. Pages/States Empty shows it in a discussion. */
+/** What the feed shows in place of its list. The Playground shows it at 0 root comments. */
 const meta = {
   component: EmptyFeed,
   tags: ["autodocs"],

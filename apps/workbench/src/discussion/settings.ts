@@ -3,6 +3,7 @@ import { formHelpSamples } from "../fixture/formHelp";
 import { defaultDelayMs, defaultFixtureSeed } from "../fixture/runtime";
 import type { FixtureEvent, FixtureFailure, FixtureSeed, FixtureViewer } from "../fixture/runtime";
 import type { DevtoolsPanelPosition } from "./QueryDevtools";
+import type { PaletteKey } from "./stories/themes";
 
 /**
  * Public theme-token overrides, in Controls panel order. One row per CSS custom
@@ -130,6 +131,52 @@ export function pick<T, K extends keyof T>(source: T, keys: readonly K[]): Pick<
   return Object.fromEntries(keys.map((key) => [key, source[key]])) as Pick<T, K>;
 }
 
+/**
+ * The named failures of the Failure control, by the key a story or a URL sets. Each fails
+ * its first matching request once; `kind: "default"` is the target's own plain failure.
+ */
+export const failurePresets = {
+  none: { label: "None", failure: undefined },
+  loadingComments: {
+    label: "Loading comments",
+    failure: { target: "getRootComments", kind: "default" },
+  },
+  loadingReplies: {
+    label: "Loading replies",
+    failure: { target: "getReplies", kind: "default" },
+  },
+  replyContinuation: {
+    label: "Reply continuation",
+    failure: { target: "continuation", kind: "default" },
+  },
+  posting: { label: "Posting", failure: { target: "create", kind: "invalid-input" } },
+  signInRequired: {
+    label: "Sign-in required",
+    failure: { target: "create", kind: "unauthenticated" },
+  },
+  rateLimited: { label: "Rate-limited", failure: { target: "create", kind: "rate-limited" } },
+  unknownError: { label: "Unknown error", failure: { target: "create", kind: "unknown" } },
+  customMessage: {
+    label: "Custom message",
+    failure: {
+      target: "create",
+      kind: "invalid-input",
+      userMessage: "Choose a different display name before posting.",
+    },
+  },
+  editing: { label: "Editing", failure: { target: "update", kind: "forbidden" } },
+  missingComment: {
+    label: "Missing comment",
+    failure: { target: "update", kind: "not-found" },
+  },
+  deleting: { label: "Deleting", failure: { target: "delete", kind: "unavailable" } },
+  viewerPolicy: {
+    label: "Viewer policy",
+    failure: { target: "getViewerCommentPolicy", kind: "forbidden" },
+  },
+} as const satisfies Record<string, { label: string; failure: FixtureFailure | undefined }>;
+export type FailureKey = keyof typeof failurePresets;
+
 export type WorkbenchArgs = Required<Omit<ThreadSpoolConfig, "formHelp">> &
   FixtureSeed & {
     /** The sample in the forms' help; "off" leaves the setting out. */
@@ -140,14 +187,26 @@ export type WorkbenchArgs = Required<Omit<ThreadSpoolConfig, "formHelp">> &
     theme: "light" | "dark";
     width: "fluid" | "320" | "390" | "640" | "768";
     customClasses: boolean;
+    /** A key of the palette table, or "none" for the Preset and tokens alone. */
+    palette: PaletteKey | "none";
+    /** Requests stay pending. */
+    holdRequests: boolean;
+    /** A host component throws while rendering. */
+    crashOnRender: boolean;
+    /**
+     * The failure to arm once. Storybook maps a `FailureKey` to its `FixtureFailure` before
+     * render; `resolveArgs` accepts either so the type stays honest.
+     */
+    initialFailure: FailureKey | FixtureFailure | undefined;
   } & ThemeTokenArgs;
 
 /**
  * The key order below is also the Controls panel order: Storybook groups and orders
  * controls by the order of the story's args, so keep related settings together
- * (theme, viewer, presentation, data, pagination, limits, timing).
+ * (theme, viewer, presentation, data, pagination, limits, timing, simulation).
  */
 export const defaultWorkbenchArgs: WorkbenchArgs = {
+  palette: "none",
   theme: "light",
   viewer: "alice",
   allowAnonymous: true,
@@ -182,17 +241,21 @@ export const defaultWorkbenchArgs: WorkbenchArgs = {
   delayMs: defaultDelayMs,
   commentsStaleTimeMs: 30000,
   policyCacheTimeMs: 300000,
+  initialFailure: "none",
+  holdRequests: false,
+  crashOnRender: false,
 };
 
 export type WorkbenchConfigArgs = Pick<WorkbenchArgs, keyof ThreadSpoolConfig>;
 
-export type DiscussionArgs = WorkbenchArgs & {
+export type DiscussionArgs = WorkbenchArgs;
+
+/** What the harness takes: the palette is already merged in and the failure is resolved. */
+export type ResolvedArgs = Omit<DiscussionArgs, "initialFailure" | "palette"> & {
   initialFailure?: FixtureFailure;
-  holdRequests?: boolean;
-  crashOnRender?: boolean;
 };
 
-export type HarnessProps = DiscussionArgs & {
+export type HarnessProps = ResolvedArgs & {
   instanceId: string;
   /** Leaves out the heading, the Reset data command and the Query Devtools. */
   bare?: boolean;
