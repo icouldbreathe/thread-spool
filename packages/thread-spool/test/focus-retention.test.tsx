@@ -5,7 +5,7 @@ import type { CommentNode, ThreadSpoolAdapter, ThreadSpoolConfig } from "@/core/
 import {
   CommentFormLayout,
   type CommentFormLayoutProps,
-} from "@/react/ui/forms/fields/CommentFormLayout";
+} from "@/react/ui/forms/layout/CommentFormLayout";
 import { CachedDiscussion } from "./helpers/cache";
 import { deferred, lifecycleAdapter } from "./helpers/lifecycle";
 import { commentNode, replyOne, rootComment, rootResult } from "./fixtures/comments";

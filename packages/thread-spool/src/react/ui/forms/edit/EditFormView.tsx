@@ -1,5 +1,5 @@
 import type { FormEventHandler } from "react";
-import { CommentFormLayout } from "../fields/CommentFormLayout";
+import { CommentFormLayout } from "../layout/CommentFormLayout";
 import Button from "../../primitives/Button";
 import type { ThreadSpoolConfig } from "@/core/config";
 

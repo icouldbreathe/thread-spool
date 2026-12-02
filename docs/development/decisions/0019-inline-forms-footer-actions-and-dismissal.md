@@ -96,7 +96,7 @@ change, a collapsed thread), as with any in-memory input.
 - [Comment card](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx),
   [reply form](../../../packages/thread-spool/src/react/ui/forms/create/ReplyForm.tsx),
   [edit form](../../../packages/thread-spool/src/react/ui/forms/edit/EditForm.tsx) and
-  [delete form](../../../packages/thread-spool/src/react/ui/forms/DeleteForm.tsx)
+  [delete form](../../../packages/thread-spool/src/react/ui/forms/delete/DeleteForm.tsx)
 - [Inline form lifecycle](https://github.com/icouldbreathe/thread-spool/issues/47)
 - [In-memory comment input](0012-in-memory-comment-input.md)
 - Superseded: [ADR-0017](0017-inline-form-ownership-and-instant-rendering.md)

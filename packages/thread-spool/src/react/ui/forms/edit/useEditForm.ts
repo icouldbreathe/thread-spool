@@ -1,7 +1,7 @@
 import { useEffect, useRef, type FormEvent } from "react";
 import type { Comment } from "@/core/models/comment";
 import type { CommentUpdateDraft } from "@/core/models/commentDraft";
-import { useCommentInput } from "../fields/useCommentInput";
+import { useCommentInput } from "../layout/useCommentInput";
 import { useCommentMutations } from "../../../client/hooks/useCommentMutations";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
 import { getErrorMessage } from "../../feedback/errorMessages";

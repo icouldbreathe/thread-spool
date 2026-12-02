@@ -1,9 +1,9 @@
 import styles from "../forms.module.css";
 import type { ThreadSpoolConfig } from "@/core/config";
 import { validateDisplayName } from "@/core/validation";
-import { BodyField } from "./BodyField";
-import { FormHelpButton } from "./FormHelpButton";
-import { GuestNameField } from "./GuestNameField";
+import { BodyField } from "../controls/BodyField";
+import { FormHelpButton } from "../controls/FormHelpButton";
+import { GuestNameField } from "../controls/GuestNameField";
 import {
   useEffect,
   useId,

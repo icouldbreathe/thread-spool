@@ -1,9 +1,9 @@
 import { memo, useEffect, useId, useRef } from "react";
-import styles from "./forms.module.css";
-import { StatusMessage } from "../feedback/StatusMessage";
-import Button from "../primitives/Button";
-import { usePresentation } from "../context/PresentationContext";
-import { joinClasses } from "../utils/classNames";
+import styles from "../forms.module.css";
+import { StatusMessage } from "../../feedback/StatusMessage";
+import Button from "../../primitives/Button";
+import { usePresentation } from "../../context/PresentationContext";
+import { joinClasses } from "../../utils/classNames";
 
 interface Props {
   /** Set while the delete is running: the buttons are disabled and Delete reads Deleting. */

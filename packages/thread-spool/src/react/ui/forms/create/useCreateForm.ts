@@ -1,6 +1,6 @@
 import { useEffect, useRef, type FormEvent } from "react";
 import type { CommentCreateDraft } from "@/core/models/commentDraft";
-import { useCommentInput } from "../fields/useCommentInput";
+import { useCommentInput } from "../layout/useCommentInput";
 import { useSubmitComment } from "../../../client/hooks/useSubmitComment";
 import { useDiscussionInteractions } from "../../discussion/DiscussionInteractionContext";
 import { useThreadSpoolSession } from "../../../client/context/SessionContext";

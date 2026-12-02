@@ -16,7 +16,7 @@ import type { CommentNode } from "@/core/models/commentTree";
 import { useCommentAffordances } from "../../../client/hooks/useCommentAffordances";
 import EditForm from "../../forms/edit/EditForm";
 import ReplyForm from "../../forms/create/ReplyForm";
-import DeleteForm from "../../forms/DeleteForm";
+import DeleteForm from "../../forms/delete/DeleteForm";
 import { useDiscussion } from "../../../client/context/DiscussionContext";
 import { useViewerCommentPolicy } from "../../../client/hooks/useViewerCommentPolicy";
 import { useCommentMutations } from "../../../client/hooks/useCommentMutations";

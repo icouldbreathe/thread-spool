@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   CommentFormLayout,
   type CommentFormLayoutProps,
-} from "@/react/ui/forms/fields/CommentFormLayout";
+} from "@/react/ui/forms/layout/CommentFormLayout";
 
 const props = {
   label: "Test form",
