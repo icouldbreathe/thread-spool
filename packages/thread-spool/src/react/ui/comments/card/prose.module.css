@@ -79,6 +79,14 @@
       font-weight: 650;
     }
 
+    /* A picture fits the text column and keeps its proportions. */
+    .prose img {
+      max-inline-size: 100%;
+      block-size: auto;
+      vertical-align: middle;
+      border-radius: var(--_thread-spool-radius);
+    }
+
     /* Forced colours replace the surface that sets a code block apart. */
     @media (forced-colors: active) {
       .prose pre {
