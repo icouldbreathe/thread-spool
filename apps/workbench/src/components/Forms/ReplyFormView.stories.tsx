@@ -24,7 +24,7 @@ function ControlledForm(props: ReplyFormViewProps) {
   );
 }
 
-/** Drawn from props; Connected/ReplyForm wires it to the fixture. */
+/** Drawn from props. The library's ReplyForm wires it; the Pages playground shows it working. */
 const meta = {
   component: ReplyFormView,
   tags: ["autodocs"],

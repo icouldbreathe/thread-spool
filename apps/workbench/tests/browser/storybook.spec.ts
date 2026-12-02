@@ -71,11 +71,6 @@ test("controlled form preserves input through controls and starts fresh after na
   await expect(input).toHaveValue("");
 });
 
-test("connected edit form closes once its write completes", async ({ page }) => {
-  await page.goto("/iframe.html?id=connected-editform--completion&viewMode=story");
-  await expect(page.getByRole("button", { name: "Open edit form", exact: true })).toBeVisible();
-});
-
 test("connected card fixture shows an empty state after deleting its last comment", async ({
   page,
 }) => {

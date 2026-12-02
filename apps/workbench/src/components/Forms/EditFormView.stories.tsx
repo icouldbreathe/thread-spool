@@ -18,7 +18,7 @@ function ControlledForm(props: EditFormViewProps) {
   );
 }
 
-/** Drawn from props; Connected/EditForm wires it to the fixture. */
+/** Drawn from props. The library's EditForm wires it; the Pages playground shows it working. */
 const meta = {
   component: EditFormView,
   tags: ["autodocs"],

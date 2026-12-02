@@ -39,7 +39,7 @@ const preview = {
             "Session",
           ],
           "Connected",
-          ["CommentCard", "CommentThread", "Composer", "ReplyForm", "EditForm"],
+          ["CommentCard", "CommentThread", "Composer"],
           "Pages",
           [
             "Docs",
