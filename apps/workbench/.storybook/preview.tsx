@@ -1,10 +1,12 @@
-import type { Preview } from "@storybook/react-vite";
+import { definePreview } from "@storybook/react-vite";
 import "@icouldbreathe/thread-spool/style.css";
 import "../src/discussion/discussion.css";
 import { hostBackgrounds } from "../src/discussion/backgrounds";
 import { palettes } from "../src/discussion/palettes";
+import addonDocs from "@storybook/addon-docs";
+import addonA11y from "@storybook/addon-a11y";
 
-const preview = {
+export default definePreview({
   globalTypes: {
     palette: {
       description: "A ready-made palette, applied to every story",
@@ -27,6 +29,5 @@ const preview = {
     controls: { expanded: true },
     backgrounds: { options: hostBackgrounds },
   },
-} satisfies Preview;
-
-export default preview;
+  addons: [addonDocs(), addonA11y()],
+});

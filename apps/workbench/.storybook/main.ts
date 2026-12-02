@@ -1,6 +1,6 @@
-import type { StorybookConfig } from "@storybook/react-vite";
+import { defineMain } from "@storybook/react-vite/node";
 
-const config = {
+export default defineMain({
   framework: { name: "@storybook/react-vite", options: { strictMode: true } },
   addons: ["@storybook/addon-docs", "@storybook/addon-a11y"],
   // The illustrations the sample comments show, served as /birds/*.svg in dev and in the build.
@@ -45,6 +45,4 @@ const config = {
       ],
     },
   ],
-} satisfies StorybookConfig;
-
-export default config;
+});

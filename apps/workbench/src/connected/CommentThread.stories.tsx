@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import ThreadNode from "@/react/ui/comments/thread/ThreadNode";
 import { ComponentFixture } from "./ComponentFixture";
@@ -32,13 +32,7 @@ function ThreadExample({ dataset, replyCount, nestedDepth, maxIndentationDepth }
     </ComponentFixture>
   );
 }
-/**
- * One root comment with its replies, rendered by `ThreadNode`. Fixture-backed, so the replies
- * load, collapse and page as in a discussion. The default is a realistic thread four levels deep;
- * the stories that need a number of replies or levels use generated data, which the reply and
- * nesting controls shape.
- */
-const meta = {
+const meta = preview.meta({
   component: ThreadExample,
   decorators: [withThreadSpoolRoot],
   args: { dataset: "realistic", replyCount: 3, nestedDepth: 0, maxIndentationDepth: 3 },
@@ -63,12 +57,18 @@ const meta = {
       control: { type: "number", min: 0, step: 1 },
     },
   },
-} satisfies Meta<typeof ThreadExample>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "One root comment with its replies, rendered by `ThreadNode`. Fixture-backed, so the replies load, collapse and page as in a discussion. The default is a realistic thread four levels deep; the stories that need a number of replies or levels use generated data, which the reply and nesting controls shape.",
+      },
+    },
+  },
+});
 
-export const Default: Story = {};
-export const CollapsedReplies: Story = {
+export const Default = meta.story();
+export const CollapsedReplies = meta.story({
   name: "Collapsed replies",
   args: { dataset: "generated", replyCount: 8 },
   play: async ({ canvas, userEvent }) => {
@@ -78,12 +78,12 @@ export const CollapsedReplies: Story = {
       "false",
     );
   },
-};
-export const NestedReplies: Story = {
+});
+export const NestedReplies = meta.story({
   name: "Nested replies",
   args: { dataset: "generated", replyCount: 2, nestedDepth: 5 },
-};
-export const CappedIndentation: Story = {
+});
+export const CappedIndentation = meta.story({
   name: "Capped indentation",
   args: { maxIndentationDepth: 1 },
-};
+});

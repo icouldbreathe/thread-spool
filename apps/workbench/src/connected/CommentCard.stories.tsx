@@ -1,4 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
+import type { StoryContext } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import CommentCard from "@/react/ui/comments/card/CommentCard";
 import { ComponentFixture } from "./ComponentFixture";
@@ -28,27 +29,28 @@ function CardExample({ deleted, highlighted }: Args) {
     </ComponentFixture>
   );
 }
-const meta = {
+const meta = preview.meta({
   component: CardExample,
   decorators: [withThreadSpoolRoot],
   args: { deleted: false, highlighted: false },
-} satisfies Meta<typeof CardExample>;
-export default meta;
-type Story = StoryObj<typeof meta>;
-export const Ordinary: Story = {};
-export const Deleted: Story = { args: { deleted: true } };
-export const Highlighted: Story = { args: { highlighted: true } };
+});
+export const Ordinary = meta.story();
+export const Deleted = meta.story({ args: { deleted: true } });
+export const Highlighted = meta.story({ args: { highlighted: true } });
 /** Opens one of the card's forms, so it can be seen where it appears in the card. */
-function openForm(action: "Reply" | "Edit" | "Delete", form: string): Story["play"] {
-  return async ({ canvas, userEvent }) => {
+function openForm(action: "Reply" | "Edit" | "Delete", form: string) {
+  return async ({ canvas, userEvent }: StoryContext) => {
     await userEvent.click(await canvas.findByRole("button", { name: action }));
     await expect(await canvas.findByRole("form", { name: form })).toBeVisible();
   };
 }
 
-export const ReplyFormOpen: Story = { name: "Reply form", play: openForm("Reply", "Reply form") };
-export const EditFormOpen: Story = { name: "Edit form", play: openForm("Edit", "Edit form") };
-export const DeleteConfirmation: Story = {
+export const ReplyFormOpen = meta.story({
+  name: "Reply form",
+  play: openForm("Reply", "Reply form"),
+});
+export const EditFormOpen = meta.story({ name: "Edit form", play: openForm("Edit", "Edit form") });
+export const DeleteConfirmation = meta.story({
   name: "Delete confirmation",
   play: openForm("Delete", "Delete comment"),
-};
+});

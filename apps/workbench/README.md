@@ -44,7 +44,8 @@ the controls and the story groups.
 
 To add a story, create a `*.stories.tsx` file in a group folder under
 `src/components/`, which titles it from its path, or in `src/connected/` or
-`src/discussion/`.
+`src/discussion/`. Stories use the CSF 4 factories: make the meta with `preview`
+from `#.storybook/preview` and each story with `meta.story`.
 A component rendered outside a discussion needs the
 [root decorator](src/components/withThreadSpoolRoot.tsx) to be styled. In play
 functions, fill text fields with [enterText](src/storyInput.ts) instead of

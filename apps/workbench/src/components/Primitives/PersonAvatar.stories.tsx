@@ -1,5 +1,5 @@
+import preview from "#.storybook/preview";
 import type { ComponentProps } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { PersonAvatar } from "@/react/ui/primitives/PersonAvatar";
 import { fixtureAvatar } from "../../fixture/data";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
@@ -13,7 +13,7 @@ function AvatarBox(props: ComponentProps<typeof PersonAvatar>) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   component: PersonAvatar,
   tags: ["autodocs"],
   args: { name: "Alice Marlowe", size: 32 },
@@ -28,25 +28,22 @@ const meta = {
   parameters: { layout: "centered" },
   decorators: [withThreadSpoolRoot],
   render: (args) => <AvatarBox {...args} />,
-} satisfies Meta<typeof PersonAvatar>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Picture: Story = {
+export const Picture = meta.story({
   args: { src: fixtureAvatar },
-};
+});
 
 /** A picture that cannot load gives way to the initial. */
-export const FailedPicture: Story = {
+export const FailedPicture = meta.story({
   name: "Failed picture",
   args: { src: "data:image/png;base64," },
-};
+});
 
 /** One name for each shade a signed-in avatar can take, then a guest. */
-export const Shades: Story = {
+export const Shades = meta.story({
   render: (args) => {
     const names = [
       "Priya Raman",
@@ -71,20 +68,20 @@ export const Shades: Story = {
       </div>
     );
   },
-};
+});
 
 // Example drawings from DiceBear (dicebear.com), unlike anything the library draws.
 const guestPicture = "https://api.dicebear.com/9.x/lorelei/svg?seed=Guest&backgroundColor=d1d4f9";
 const memberDefault = "https://api.dicebear.com/9.x/shapes/svg?seed=member";
 
 /** A guest's own picture, which only the host can supply. */
-export const GuestPicture: Story = {
+export const GuestPicture = meta.story({
   name: "Guest picture",
   args: { name: undefined, src: guestPicture },
-};
+});
 
 /** The host's default stands in for a picture that is missing or fails. */
-export const HostDefaultPicture: Story = {
+export const HostDefaultPicture = meta.story({
   name: "Host default picture",
   args: { src: "data:image/png;base64,", defaultSrc: memberDefault },
-};
+});

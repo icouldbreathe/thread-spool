@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { fn } from "storybook/test";
 import ErrorMessage from "@/react/ui/feedback/ErrorMessage";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
-const meta = {
+const meta = preview.meta({
   component: ErrorMessage,
   tags: ["autodocs"],
   args: {
@@ -18,31 +18,28 @@ const meta = {
   },
   parameters: { layout: "centered" },
   decorators: [withThreadSpoolRoot],
-} satisfies Meta<typeof ErrorMessage>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Block: Story = {
+export const Block = meta.story({
   name: "Default",
   args: { retry: fn() },
-};
+});
 
-export const Retrying: Story = {
+export const Retrying = meta.story({
   args: { retry: fn(), retrying: true },
-};
+});
 
-export const WithoutRetry: Story = { name: "Without retry" };
+export const WithoutRetry = meta.story({ name: "Without retry" });
 
-export const Inline: Story = {
+export const Inline = meta.story({
   args: { variant: "inline" },
-};
+});
 
-export const LongMessage: Story = {
+export const LongMessage = meta.story({
   name: "Long message",
   args: {
     message:
       "We could not load this discussion because the connection ended before the server responded. Check your network and try again.",
     retry: fn(),
   },
-};
+});

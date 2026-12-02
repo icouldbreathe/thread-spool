@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { DefaultCommentContent } from "@/react/ui/comments/card/DefaultCommentContent";
 import proseStyles from "@/react/ui/comments/card/prose.module.css";
 import { longUrl } from "../../fixture/data";
@@ -16,7 +16,7 @@ const renderedMarkdown = `<p>Rendered <strong>bold text</strong>, <em>italic tex
 const longLine = "${"code-scrolls-within-the-comment-".repeat(10)}";</code></pre>
 <p><a href="${longUrl}">${longUrl}</a></p>`;
 
-const meta = {
+const meta = preview.meta({
   component: DefaultCommentContent,
   tags: ["autodocs"],
   args: {
@@ -28,17 +28,14 @@ const meta = {
     className: { control: false },
   },
   decorators: [withThreadSpoolRoot],
-} satisfies Meta<typeof DefaultCommentContent>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /**
  * Backend-rendered HTML covers the supported prose: bold, italics, inline code, links,
  * unordered and ordered lists, blockquotes and fenced code blocks. It ends with a long
  * code line and a long URL, which scroll or wrap inside the comment.
  */
-export const RenderedHtml: Story = {
+export const RenderedHtml = meta.story({
   name: "Rendered HTML",
   args: {
     comment: {
@@ -52,10 +49,10 @@ export const RenderedHtml: Story = {
       },
     },
   },
-};
+});
 
 /** Edge case: literal markup. */
-export const SourceMarkdown: Story = {
+export const SourceMarkdown = meta.story({
   name: "Source markdown",
   args: {
     comment: {
@@ -69,10 +66,10 @@ export const SourceMarkdown: Story = {
       },
     },
   },
-};
+});
 
 /** Edge case: literal markup. */
-export const SourcePlainText: Story = {
+export const SourcePlainText = meta.story({
   name: "Source plain text",
   args: {
     comment: {
@@ -85,7 +82,7 @@ export const SourcePlainText: Story = {
       },
     },
   },
-};
+});
 
 // No empty-rendered story: an explicit empty rendered value intentionally shows
 // nothing instead of falling back to the source. The library test covers it.

@@ -1,5 +1,6 @@
+import preview from "#.storybook/preview";
 import { expect, waitFor, within } from "storybook/test";
-import { discussionMeta, smallDataset, type DiscussionStory } from "./shared";
+import { discussionMeta, type DiscussionTypes, smallDataset } from "./shared";
 import {
   showSubmissionError,
   showRootError,
@@ -10,41 +11,42 @@ import {
   replyError,
 } from "./interactions";
 
-/**
- * A failed request. Loading comments and Viewer policy stop at the failure, so you can inspect
- * the state and retry by hand. Reload the story to restore its setup. Each retry flow fails
- * once and recovers: the play function brings up the error, checks that what the reader had
- * is kept, such as a draft or the replies already shown, then retries and checks that the
- * error clears.
- */
-export default {
+const meta = preview.type<DiscussionTypes>().meta({
   ...discussionMeta,
   title: "Pages/Failures",
   args: { ...discussionMeta.args, ...smallDataset },
-};
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "A failed request. Loading comments and Viewer policy stop at the failure, so you can inspect the state and retry by hand. Reload the story to restore its setup. Each retry flow fails once and recovers: the play function brings up the error, checks that what the reader had is kept, such as a draft or the replies already shown, then retries and checks that the error clears.",
+      },
+    },
+  },
+});
 
-export const LoadingComments: DiscussionStory = {
+export const LoadingComments = meta.story({
   name: "Loading comments",
   args: { initialFailure: "loadingComments" },
   play: async (context) => {
     await showRootError(context);
   },
-};
+});
 
 /**
  * Reading the viewer policy fails. The failure is reported once, however many cards there
  * are, and the cards show no Edit or Delete.
  */
-export const ViewerPolicy: DiscussionStory = {
+export const ViewerPolicy = meta.story({
   name: "Viewer policy",
   args: {
     rootCount: 3,
     commentsPerPage: 3,
     initialFailure: "viewerPolicy",
   },
-};
+});
 
-export const SubmissionRetry: DiscussionStory = {
+export const SubmissionRetry = meta.story({
   name: "Submission retry",
   args: { initialFailure: "posting" },
   play: async (context) => {
@@ -63,8 +65,8 @@ export const SubmissionRetry: DiscussionStory = {
       await expect(form.queryByText(submissionError)).not.toBeInTheDocument();
     });
   },
-};
-export const CommentLoadingRetry: DiscussionStory = {
+});
+export const CommentLoadingRetry = meta.story({
   name: "Comment loading retry",
   args: { initialFailure: "loadingComments" },
   play: async (context) => {
@@ -77,8 +79,8 @@ export const CommentLoadingRetry: DiscussionStory = {
       await expect(context.canvas.queryByText(rootError)).not.toBeInTheDocument();
     });
   },
-};
-export const ReplyLoadingRetry: DiscussionStory = {
+});
+export const ReplyLoadingRetry = meta.story({
   name: "Reply loading retry",
   args: { replyCount: 8, initialFailure: "loadingReplies" },
   play: async (context) => {
@@ -93,8 +95,8 @@ export const ReplyLoadingRetry: DiscussionStory = {
       await expect(context.canvas.queryByText(replyError)).not.toBeInTheDocument();
     });
   },
-};
-export const DeletionRetry: DiscussionStory = {
+});
+export const DeletionRetry = meta.story({
   name: "Deletion retry",
   args: { initialFailure: "deleting" },
   play: async (context) => {
@@ -111,4 +113,4 @@ export const DeletionRetry: DiscussionStory = {
       await expect(context.canvas.queryByText(message)).not.toBeInTheDocument();
     });
   },
-};
+});

@@ -1,15 +1,13 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import LoadingIndicator from "@/react/ui/primitives/LoadingIndicator";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
-const meta = {
+const meta = preview.meta({
   component: LoadingIndicator,
   tags: ["autodocs"],
   parameters: { layout: "centered" },
   decorators: [withThreadSpoolRoot],
-} satisfies Meta<typeof LoadingIndicator>;
-export default meta;
-type Story = StoryObj<typeof meta>;
-export const ThreadArc: Story = {
+});
+export const ThreadArc = meta.story({
   name: "Thread arc",
-};
+});

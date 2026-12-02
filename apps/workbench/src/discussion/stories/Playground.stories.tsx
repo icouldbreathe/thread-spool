@@ -1,3 +1,4 @@
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { useArgs } from "storybook/preview-api";
 import { DiscussionHarness } from "../DiscussionHarness";
@@ -7,27 +8,31 @@ import { globalPalette, type PaletteSetting } from "../palettes";
 import { DiscussionDocs } from "./DiscussionDocs";
 import {
   discussionMeta,
+  type DiscussionTypes,
   observeDefault,
   observeSecond,
   resolveArgs,
-  type DiscussionStory,
 } from "./shared";
 
-/**
- * The assembled discussion with every setting as a control. Below the playground, the table
- * lists each setting by group with what it does. Changing a value in the table updates the
- * playground above it.
- */
-export default {
+const meta = preview.type<DiscussionTypes>().meta({
   ...discussionMeta,
   title: "Pages",
   // Only this file gets a docs page: the other groups spread `discussionMeta`, not this meta.
   tags: ["autodocs"],
-  parameters: { docs: { page: DiscussionDocs, canvas: { sourceState: "none" } } },
-};
-export const Playground: DiscussionStory = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "The assembled discussion with every setting as a control. Below the playground, the table lists each setting by group with what it does. Changing a value in the table updates the playground above it.",
+      },
+      page: DiscussionDocs,
+      canvas: { sourceState: "none" },
+    },
+  },
+});
+export const Playground = meta.story({
   args: { maxIndentationDepth: 10 },
-};
+});
 function IndependentDiscussions({
   args,
   palette,
@@ -67,7 +72,7 @@ function IndependentDiscussions({
  * Two discussions with separate runtimes, one light and one dark on purpose.
  * Their settings start out the same apart from that.
  */
-export const IndependentInstances: DiscussionStory = {
+export const IndependentInstances = meta.story({
   name: "Independent instances",
   tags: ["!autodocs"],
   render: function Render(args, { globals }) {
@@ -80,4 +85,4 @@ export const IndependentInstances: DiscussionStory = {
       />
     );
   },
-};
+});

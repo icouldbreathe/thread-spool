@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { WaitingAvatar } from "@/react/ui/primitives/WaitingAvatar";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
-const meta = {
+const meta = preview.meta({
   component: WaitingAvatar,
   parameters: { layout: "centered" },
   decorators: [withThreadSpoolRoot],
@@ -12,7 +12,5 @@ const meta = {
       <WaitingAvatar />
     </div>
   ),
-} satisfies Meta<typeof WaitingAvatar>;
-export default meta;
-type Story = StoryObj<typeof meta>;
-export const Default: Story = {};
+});
+export const Default = meta.story();

@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { CommentHeader } from "@/react/ui/comments/card/CommentHeader";
 import { longName } from "../../fixture/datasets/edgeCases";
 import { popularProviders } from "../../fixture/providers";
 import { aliceAuthor, baseComment, gitlabAuthor, guestAuthor } from "../componentComment";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
-const meta = {
+const meta = preview.meta({
   component: CommentHeader,
   tags: ["autodocs"],
   args: {
@@ -26,37 +26,34 @@ const meta = {
   },
   parameters: { layout: "centered" },
   decorators: [withThreadSpoolRoot],
-} satisfies Meta<typeof CommentHeader>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const DiscussionAuthor: Story = {
+export const DiscussionAuthor = meta.story({
   name: "Discussion author",
   args: {
     discussionOwner: { provider: "github", id: "alice" },
   },
-};
+});
 
-export const Guest: Story = {
+export const Guest = meta.story({
   args: {
     comment: { ...baseComment, author: guestAuthor },
   },
-};
+});
 
-export const OtherProvider: Story = {
+export const OtherProvider = meta.story({
   name: "Other provider",
   args: {
     comment: { ...baseComment, author: gitlabAuthor },
   },
-};
+});
 
 const owner = { provider: "github", id: "alice" };
 
 /** Edge case: the handle is what tells apart two people who share a display name. */
-export const HandleMatchingName: Story = {
+export const HandleMatchingName = meta.story({
   name: "Handle matching name",
   args: {
     comment: {
@@ -68,10 +65,10 @@ export const HandleMatchingName: Story = {
       },
     },
   },
-};
+});
 
 /** A host's logo, here a plain shape, drawn in the grey of the other marks. */
-export const HostProviderIcon: Story = {
+export const HostProviderIcon = meta.story({
   name: "Host provider icon",
   args: {
     comment: { ...baseComment, author: gitlabAuthor },
@@ -84,10 +81,10 @@ export const HostProviderIcon: Story = {
       },
     },
   },
-};
+});
 
 /** Host logos for popular providers, to compare their shapes and weight. */
-export const PopularProviderIcons: Story = {
+export const PopularProviderIcons = meta.story({
   name: "Popular provider icons",
   args: { identityProviders: popularProviders },
   render: (args) => (
@@ -110,16 +107,16 @@ export const PopularProviderIcons: Story = {
       ))}
     </div>
   ),
-};
+});
 
 /** With no handle before it, the Author mark drops its dot. */
-export const WithoutHandle: Story = {
+export const WithoutHandle = meta.story({
   name: "Without handle",
   args: { discussionOwner: owner, showHandle: false },
-};
+});
 
 /** A lone name centres on the avatar. */
-export const NameOnly: Story = {
+export const NameOnly = meta.story({
   name: "Name only",
   args: {
     discussionOwner: owner,
@@ -127,10 +124,10 @@ export const NameOnly: Story = {
     showHandle: false,
     showAuthorBadge: false,
   },
-};
+});
 
 /** Edge case: a narrow column and a display name with no break opportunities. */
-export const NarrowColumn: Story = {
+export const NarrowColumn = meta.story({
   name: "Narrow column",
   args: {
     discussionOwner: owner,
@@ -141,4 +138,4 @@ export const NarrowColumn: Story = {
       <CommentHeader {...args} />
     </div>
   ),
-};
+});

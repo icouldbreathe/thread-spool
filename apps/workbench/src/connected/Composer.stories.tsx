@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { Composer } from "@/react/ui/forms/Composer";
 import { ComponentFixture } from "./ComponentFixture";
 import { withThreadSpoolRoot } from "../components/withThreadSpoolRoot";
@@ -18,11 +18,7 @@ function ComposerExample(fixture: ComposerArgs) {
   return <ComponentFixture {...fixture}>{() => <Composer />}</ComponentFixture>;
 }
 
-/**
- * Wired to the fixture: the session row and the root comment form.
- * Components/Forms/RootCommentFormView draws the form from props.
- */
-const meta = {
+const meta = preview.meta({
   component: ComposerExample,
   decorators: [withThreadSpoolRoot],
   args: { viewer: "alice", allowAnonymous: true },
@@ -31,11 +27,17 @@ const meta = {
     viewer: { control: "radio", options: ["alice", "guest"] },
     failure: { control: false },
   },
-} satisfies Meta<typeof ComposerExample>;
-export default meta;
-type Story = StoryObj<typeof meta>;
-export const Default: Story = {};
-export const SignInRequired: Story = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "Wired to the fixture: the session row and the root comment form. Components/Forms/RootCommentFormView draws the form from props.",
+      },
+    },
+  },
+});
+export const Default = meta.story();
+export const SignInRequired = meta.story({
   name: "Sign in required",
   args: { viewer: "guest", allowAnonymous: false },
-};
+});

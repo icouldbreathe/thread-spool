@@ -1,6 +1,6 @@
 import { useArgs } from "storybook/preview-api";
 import { fn } from "storybook/test";
-import type { ArgTypes, Decorator, Meta, StoryObj } from "@storybook/react-vite";
+import type { ArgTypes, Decorator, StoryContext } from "@storybook/react-vite";
 import { hostBackgrounds, isDarkBackground } from "../backgrounds";
 import { DiscussionHarness } from "../DiscussionHarness";
 import {
@@ -191,6 +191,18 @@ function withDefaultValues(argTypes: Partial<ArgTypes<DiscussionArgs>>) {
   );
 }
 
+/**
+ * The types a discussion's stories add to the preview: `preview.type<DiscussionTypes>().meta`.
+ * The mapped type flattens `DiscussionArgs`, whose interface parts have no index signature.
+ * Each stories file calls `preview` itself, because Storybook's indexer reads the meta only
+ * where `preview` is imported.
+ */
+export type DiscussionTypes = { args: { [Key in keyof DiscussionArgs]: DiscussionArgs[Key] } };
+
+/**
+ * The annotations every full discussion shares. A stories file spreads them into its own meta,
+ * with a title.
+ */
 export const discussionMeta = {
   args: defaultWorkbenchArgs,
   decorators: [withHostBackground],
@@ -317,7 +329,7 @@ export const discussionMeta = {
       "A host component throws while rendering, to show the discussion's error boundary; Try again renders the same crashing component. Keeps the data: it does not rebuild the fixture.",
     ),
   }),
-  render: function Render(args, { globals }) {
+  render: function Render(args: DiscussionArgs, { globals }: StoryContext<DiscussionArgs>) {
     const [, updateArgs] = useArgs<WorkbenchArgs>();
     return (
       <DiscussionHarness
@@ -328,7 +340,7 @@ export const discussionMeta = {
       />
     );
   },
-} satisfies Meta<DiscussionArgs>;
+};
 
-export type DiscussionStory = StoryObj<DiscussionArgs>;
-export type PlayContext = Parameters<NonNullable<DiscussionStory["play"]>>[0];
+/** What a play function receives, for the helpers in `interactions.ts` that stories share. */
+export type PlayContext = StoryContext<DiscussionArgs>;

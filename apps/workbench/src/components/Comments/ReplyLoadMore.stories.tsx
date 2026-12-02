@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { fn } from "storybook/test";
 import { ReplyLoadMore } from "@/react/ui/comments/thread/ReplyLoadMore";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
-const meta = {
+const meta = preview.meta({
   component: ReplyLoadMore,
   tags: ["autodocs"],
   args: {
@@ -22,19 +22,16 @@ const meta = {
   },
   parameters: { layout: "centered" },
   decorators: [withThreadSpoolRoot],
-} satisfies Meta<typeof ReplyLoadMore>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const LoadMore = meta.story({ name: "Default" });
 
-export const LoadMore: Story = { name: "Default" };
-
-export const Loading: Story = {
+export const Loading = meta.story({
   args: { loading: true },
-};
+});
 
-export const Error: Story = {
+export const Error = meta.story({
   args: {
     errorMessage: "We couldn’t load replies. Please try again.",
   },
-};
+});

@@ -1,5 +1,6 @@
+import preview from "#.storybook/preview";
 import type { Decorator } from "@storybook/react-vite";
-import { discussionMeta, type DiscussionArgs, type DiscussionStory } from "./shared";
+import { discussionMeta, type DiscussionTypes, type DiscussionArgs } from "./shared";
 
 const unsupported =
   "Right-to-left is not supported yet. These stories are unofficial: they are for inspecting the layout and finding bugs, and promise no behaviour.";
@@ -14,13 +15,13 @@ const withUnsupportedNote: Decorator = (Story) => (
   </>
 );
 
-export default {
+const meta = preview.type<DiscussionTypes>().meta({
   ...discussionMeta,
   title: "Experimental/Right-to-left",
   tags: ["unsupported"],
   // The first decorator is the innermost: keep the host background last, so it stays outermost.
   decorators: [withUnsupportedNote, ...discussionMeta.decorators],
-};
+});
 
 const inDirection =
   (dir: "ltr" | "rtl"): Decorator =>
@@ -46,19 +47,19 @@ const directionArgs = {
  * each elbow's border turns on that side too. Two levels of replies make the mirrored stem
  * and branches easy to compare against the layout.
  */
-export const LeftToRight: DiscussionStory = {
+export const LeftToRight = meta.story({
   name: "Left to right",
   args: directionArgs,
   decorators: [inDirection("ltr")],
-};
+});
 
 /**
  * The same tree in an RTL document: the gutter and the corridor are on the inline end, every
  * elbow bends the other way, and clicking the line still toggles the list. Compare with
  * **Left to right**.
  */
-export const RightToLeft: DiscussionStory = {
+export const RightToLeft = meta.story({
   name: "Right to left",
   args: directionArgs,
   decorators: [inDirection("rtl")],
-};
+});

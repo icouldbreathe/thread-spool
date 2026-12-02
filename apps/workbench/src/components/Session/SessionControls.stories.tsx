@@ -1,6 +1,6 @@
+import preview from "#.storybook/preview";
 import type { ComponentProps } from "react";
 import { useArgs } from "storybook/preview-api";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { SessionProvider } from "@/react/client/context/SessionContext";
 import { SessionControls } from "@/react/ui/session/SessionControls";
@@ -14,7 +14,7 @@ type Args = ComponentProps<typeof SessionControls> & {
 };
 const signIn = fn().mockName("sign in");
 const signOut = fn().mockName("sign out");
-const meta = {
+const meta = preview.type<{ args: Args }>().meta({
   component: SessionControls,
   tags: ["autodocs"],
   argTypes: { defaultAvatarUrl: { control: "text" } },
@@ -45,12 +45,10 @@ const meta = {
       </SessionProvider>
     );
   },
-} satisfies Meta<Args>;
-export default meta;
-type Story = StoryObj<Args>;
-export const Guest: Story = {};
-export const SignedIn: Story = { name: "Signed in", args: { signedIn: true } };
-export const WithoutActions: Story = {
+});
+export const Guest = meta.story();
+export const SignedIn = meta.story({ name: "Signed in", args: { signedIn: true } });
+export const WithoutActions = meta.story({
   name: "Without actions",
   args: { signedIn: true, actionsAvailable: false },
-};
+});
