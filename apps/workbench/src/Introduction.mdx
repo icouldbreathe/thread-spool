@@ -1,0 +1,19 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Introduction" />
+
+# Thread Spool workbench
+
+The development Storybook for Thread Spool, a React library for threaded comment discussions. It
+runs the library from source against an in-memory backend, so changes show up as you make them.
+
+- **Components**: the library's parts, each drawn from props.
+- **Connected**: the parts that read and write, running against the in-memory backend.
+- **Pages**: the whole discussion. Its controls change the data, settings and theme; the
+  **Fixture** panel fails or holds requests while it runs.
+- **Experimental**: right-to-left layout, which is not supported yet.
+
+The **Palette** menu in the toolbar applies a colour palette to every story.
+
+The published package is checked separately, in `apps/consumer`. To add a story or run the checks,
+see the [workbench README](https://github.com/icouldbreathe/thread-spool/blob/main/apps/workbench/README.md).

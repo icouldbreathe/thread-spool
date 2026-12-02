@@ -39,8 +39,8 @@ pnpm dev
 The **Actions** panel logs fixture requests, **Fixture** arms failures and holds
 requests in the running discussion, **Interactions** steps through scripted
 stories, and **Accessibility** checks the open story. The
-[Workbench guide](src/Workbench.mdx), the first page in the sidebar, explains
-the controls and the story groups.
+[Introduction](src/Introduction.mdx), the first page in the sidebar, says what
+each group holds.
 
 To add a story, create a `*.stories.tsx` file in a group folder under
 `src/components/`, which titles it from its path, or in `src/connected/` or
