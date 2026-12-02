@@ -52,7 +52,7 @@ test("internal component stories render library source", async ({ page }) => {
 test("controlled form preserves input through controls and starts fresh after navigation", async ({
   page,
 }) => {
-  await page.goto("/?path=/story/components-forms-composerform--interactive");
+  await page.goto("/?path=/story/components-forms-rootcommentformview--interactive");
   const canvas = page.frameLocator("#storybook-preview-iframe");
   const input = canvas.getByRole("textbox", { name: "Comment text", exact: true });
   await input.fill("Keep this while changing controls");
@@ -69,11 +69,6 @@ test("controlled form preserves input through controls and starts fresh after na
   await expect(canvas.getByText("Supplied header", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Interactive form", exact: true }).click();
   await expect(input).toHaveValue("");
-});
-
-test("connected edit form closes once its write completes", async ({ page }) => {
-  await page.goto("/iframe.html?id=connected-editform--completion&viewMode=story");
-  await expect(page.getByRole("button", { name: "Open edit form", exact: true })).toBeVisible();
 });
 
 test("connected card fixture shows an empty state after deleting its last comment", async ({

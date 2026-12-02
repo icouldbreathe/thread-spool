@@ -1,9 +1,9 @@
-import styles from "./forms.module.css";
+import styles from "../forms.module.css";
 import type { ThreadSpoolConfig } from "@/core/config";
 import { validateDisplayName } from "@/core/validation";
-import { BodyField } from "./BodyField";
-import { FormHelpButton } from "./FormHelpButton";
-import { GuestNameField } from "./GuestNameField";
+import { BodyField } from "../controls/BodyField";
+import { FormHelpButton } from "../controls/FormHelpButton";
+import { GuestNameField } from "../controls/GuestNameField";
 import {
   useEffect,
   useId,
@@ -12,8 +12,9 @@ import {
   type HTMLInputAutoCompleteAttribute,
   type ReactNode,
 } from "react";
-import { StatusMessage } from "../feedback/StatusMessage";
-import { joinClasses } from "../utils/classNames";
+import { StatusMessage } from "../../feedback/StatusMessage";
+import Button from "../../primitives/Button";
+import { joinClasses } from "../../utils/classNames";
 
 /** A count appears only once the text nears its limit. */
 function nearsLimit(length: number, maxLength: number) {
@@ -216,9 +217,9 @@ export function CommentFormLayout({
               </span>
             )}
             {onCancel && (
-              <button type="button" className={styles.cancel} onClick={onCancel} disabled={loading}>
+              <Button type="button" variant="cancel" onClick={onCancel} disabled={loading}>
                 Cancel
-              </button>
+              </Button>
             )}
             {actions}
           </div>

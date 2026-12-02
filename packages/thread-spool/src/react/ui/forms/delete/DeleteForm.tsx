@@ -1,9 +1,9 @@
 import { memo, useEffect, useId, useRef } from "react";
-import styles from "./forms.module.css";
-import { StatusMessage } from "../feedback/StatusMessage";
-import LoadingIndicator from "../primitives/LoadingIndicator";
-import { usePresentation } from "../context/PresentationContext";
-import { joinClasses } from "../utils/classNames";
+import styles from "../forms.module.css";
+import { StatusMessage } from "../../feedback/StatusMessage";
+import Button from "../../primitives/Button";
+import { usePresentation } from "../../context/PresentationContext";
+import { joinClasses } from "../../utils/classNames";
 
 interface Props {
   /** Set while the delete is running: the buttons are disabled and Delete reads Deleting. */
@@ -67,26 +67,25 @@ function DeleteForm({ loading, errorMsg, onConfirm, onCancel }: Props) {
       <div className={styles.bar}>
         <StatusMessage id={statusId} errorMsg={errorMsg} />
         <div className={styles.submit}>
-          <button
+          <Button
             ref={cancelRef}
             type="button"
-            className={styles.cancel}
+            variant="cancel"
             onClick={onCancel}
             disabled={loading}
             aria-describedby={describedBy}
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
-            className={styles.destructive}
+            variant="destructive"
             disabled={loading}
-            data-busy={loading || undefined}
+            busy={loading}
             aria-describedby={describedBy}
           >
-            {loading && <LoadingIndicator />}
             {loading ? "Deleting" : "Delete"}
-          </button>
+          </Button>
         </div>
       </div>
     </form>

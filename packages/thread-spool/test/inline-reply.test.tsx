@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { ThreadSpoolProvider } from "@/react/ThreadSpoolProvider";
 import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
 import { DiscussionInteractionProvider } from "@/react/ui/discussion/DiscussionInteractionContext";
-import ReplyForm from "@/react/ui/forms/ReplyForm";
+import ReplyForm from "@/react/ui/forms/create/ReplyForm";
 import type { ThreadSpoolAdapter, ThreadSpoolSession } from "@/core/types";
 import { replyOne } from "./fixtures/comments";
 

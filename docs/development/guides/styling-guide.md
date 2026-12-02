@@ -15,7 +15,7 @@ Each UI area/subarea owns a nearby module
 such as `comments/card/card.module.css`, imported as `styles`. Card components
 may additionally import their prose module as `proseStyles`. Only
 `primitives/primitives.module.css` is shared across areas, for loading
-indicators, avatars and visually hidden text. Other areas reuse components or
+indicators, the boxed button, avatars and visually hidden text. Other areas reuse components or
 root tokens rather than private sibling styles. Keep `styles/` for layer order, theme and baseline.
 Hover states change at once; keep transitions for focus, appearance and resizing.
 Static avatar, indentation, row and line geometry

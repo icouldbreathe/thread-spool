@@ -1,6 +1,6 @@
 import type { HTMLInputAutoCompleteAttribute } from "react";
-import styles from "./forms.module.css";
-import controls from "../primitives/primitives.module.css";
+import styles from "../forms.module.css";
+import controls from "../../primitives/primitives.module.css";
 
 interface Props {
   id: string;

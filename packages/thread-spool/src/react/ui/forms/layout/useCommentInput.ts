@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { validateCommentContent, validateDisplayName } from "@/core/validation";
-import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolConfigContext";
-import { useThreadSpoolSession } from "../../client/context/SessionContext";
+import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
+import { useThreadSpoolSession } from "../../../client/context/SessionContext";
 
 interface UseCommentInputOptions {
   initialInput?: string;

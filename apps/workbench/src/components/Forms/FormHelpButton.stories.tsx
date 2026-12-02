@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { FormHelpButton } from "@/react/ui/forms/FormHelpButton";
+import { FormHelpButton } from "@/react/ui/forms/controls/FormHelpButton";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 import { formHelpSamples, longFormHelp } from "../../fixture/formHelp";
 

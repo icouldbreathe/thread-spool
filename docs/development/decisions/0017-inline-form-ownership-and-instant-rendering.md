@@ -72,7 +72,7 @@ it while the form is open.
 - [Rendering reference: form feedback and submission](../reference/rendering.md#form-feedback-and-submission)
 - [Styling reference: layout](../reference/styling.md#layout)
 - [Comment card](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx),
-  [reply form](../../../packages/thread-spool/src/react/ui/forms/ReplyForm.tsx) and
-  [edit form](../../../packages/thread-spool/src/react/ui/forms/EditForm.tsx)
+  [reply form](../../../packages/thread-spool/src/react/ui/forms/create/ReplyForm.tsx) and
+  [edit form](../../../packages/thread-spool/src/react/ui/forms/edit/EditForm.tsx)
 - [Inline form lifecycle](https://github.com/icouldbreathe/thread-spool/issues/47)
 - [In-memory comment input](0012-in-memory-comment-input.md)

@@ -4,10 +4,10 @@ import { useRootComments } from "../../client/hooks/useRootComments";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolConfigContext";
 import ThreadNode from "./thread/ThreadNode";
 import CommentsLoading from "./CommentsLoading";
+import EmptyFeed from "./EmptyFeed";
 import FeedNavigation, { type PendingChange } from "../navigation/FeedNavigation";
 import ErrorMessage from "../feedback/ErrorMessage";
 import { getErrorMessage } from "../feedback/errorMessages";
-import { WaitingAvatar } from "../primitives/WaitingAvatar";
 import controls from "../primitives/primitives.module.css";
 import styles from "./comments.module.css";
 import { useDiscussionInteractions } from "../discussion/DiscussionInteractionContext";
@@ -145,18 +145,9 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
         {pending ? "Updating comments" : announcement}
       </p>
       {emptyDiscussion ? (
-        <div className={styles.empty}>
-          {/* Where the first comment's avatar will sit. */}
-          <span className={styles.seat}>
-            <WaitingAvatar />
-          </span>
-          <div>
-            <p className={styles.emptyTitle}>No comments yet.</p>
-            <p>Be the first!</p>
-          </div>
-        </div>
+        <EmptyFeed variant="discussion" />
       ) : data.items.length === 0 ? (
-        <p className={styles.emptyPage}>No comments on this page.</p>
+        <EmptyFeed variant="page" />
       ) : (
         <ul className={styles.list} ref={listRef} aria-busy={pending ? true : undefined}>
           {data.items.map((node) => (

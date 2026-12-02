@@ -114,9 +114,9 @@
       }
     }
 
-    /* The busy mark: one arc of thread, wound and unwound while it turns. Sized
-       to the text it sits beside, drawn in the current colour; the words next to
-       it carry the meaning, so the mark stays out of the accessibility tree. */
+    /* The busy mark: one arc of thread that turns. Sized to the text it sits
+       beside, drawn in the current colour; the words next to it carry the
+       meaning, so the mark stays out of the accessibility tree. */
     .loadingIndicator {
       display: inline-block;
       flex: none;
@@ -124,15 +124,18 @@
       block-size: 1em;
       vertical-align: -0.125em;
       animation: thread-spin 800ms linear infinite;
+      /* Only the turn moves, so the arc is drawn once and rotated on its own
+         layer: it stays smooth while the page is busy with the work it marks. */
+      will-change: transform;
     }
 
     .loadingIndicator circle {
-      /* Nearly a ring: the arc stays long enough that the mark always reads as
-         centred on its own box, while the gap still breathes. Circumference at
-         r=6.4 is 40.2, so each pair below sums to it. */
+      /* Nearly a ring: the arc is long enough that the mark always reads as
+         centred on its own box. Circumference at r=6.4 is 40.2, so the pair sums
+         to it. The gap is fixed: animating the dash would repaint on the main
+         thread every frame and stutter whenever that thread is busy. */
       stroke-linecap: round;
-      stroke-dasharray: 33 7.2;
-      animation: thread-wind 1600ms ease-in-out infinite;
+      stroke-dasharray: 30 10.2;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -140,13 +143,110 @@
         animation: none;
       }
 
-      .loadingIndicator,
-      .loadingIndicator circle {
+      .loadingIndicator {
         animation: none;
       }
+    }
 
-      .loadingIndicator circle {
-        stroke-dasharray: 35 5.2;
+    /* ---- Button --------------------------------------------------------- */
+
+    /* The box every button shares. Its colours come from a variant. */
+    .button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375em;
+      min-block-size: 1.875rem;
+      padding: 0.25rem 0.875rem;
+      border: 1px solid transparent;
+      border-radius: var(--_thread-spool-radius-sm);
+      font-size: var(--_thread-spool-type-secondary);
+      font-weight: 600;
+      letter-spacing: -0.006em;
+      justify-content: center;
+    }
+
+    /* The commit button: Post, Reply or Save. */
+    .commit {
+      background: var(--_thread-spool-solid);
+      color: var(--_thread-spool-on-solid);
+    }
+
+    .commit:hover:not(:disabled) {
+      background: var(--thread-spool-accent);
+      color: var(--_thread-spool-on-solid);
+    }
+
+    /* Shaded from the form's own surface, so it shows on a lifted one too. */
+    .commit:disabled {
+      background: color-mix(
+        in srgb,
+        var(--thread-spool-foreground) calc(8% * var(--_thread-spool-contrast)),
+        var(--_thread-spool-form-surface)
+      );
+      color: var(--_thread-spool-disabled-text);
+    }
+
+    /* A busy commit button is working, not unavailable: it keeps the committing
+       surface so its arc stays legible against the button. */
+    .commit[data-busy] {
+      background: var(--_thread-spool-solid);
+      color: var(--_thread-spool-on-solid);
+    }
+
+    /* A commit that removes something wears the error colour, at rest and busy. */
+    .destructive {
+      background: var(--thread-spool-error);
+      color: var(--thread-spool-background);
+    }
+
+    .destructive:hover:not(:disabled) {
+      background: var(--_thread-spool-error-text);
+      color: var(--thread-spool-background);
+    }
+
+    .cancel {
+      border-color: var(--_thread-spool-inner-border);
+      color: var(--thread-spool-secondary);
+    }
+
+    /* Shaded from the form's surface. */
+    .cancel:hover:not(:disabled) {
+      background: color-mix(
+        in srgb,
+        var(--thread-spool-foreground) 4%,
+        var(--_thread-spool-form-surface)
+      );
+      border-color: color-mix(
+        in srgb,
+        var(--_thread-spool-inner-border) 70%,
+        var(--thread-spool-foreground)
+      );
+      color: var(--thread-spool-foreground);
+    }
+
+    .retry {
+      border-color: var(--_thread-spool-error-border);
+      background: var(--_thread-spool-raised-surface);
+      color: var(--_thread-spool-error-text);
+    }
+
+    /* Retrying keeps focus, so the button is marked unavailable, not disabled. */
+    .retry[aria-disabled="true"] {
+      cursor: default;
+    }
+
+    .retry:hover:not([aria-disabled="true"]) {
+      background: var(--_thread-spool-raised-surface);
+      border-color: var(--thread-spool-error);
+      color: var(--_thread-spool-error-text);
+    }
+
+    /* Forced colours replace the colours that mark an unavailable button; this
+       draws it again in system colours. A busy button is working, not unavailable. */
+    @media (forced-colors: active) {
+      .button:disabled:not([data-busy]) {
+        border-color: GrayText;
+        color: GrayText;
       }
     }
   }
@@ -170,21 +270,6 @@
   @keyframes thread-spin {
     to {
       transform: rotate(1turn);
-    }
-  }
-
-  /* Thread taken up, then paid out: a small breath, never a quarter-arc. */
-  @keyframes thread-wind {
-    0% {
-      stroke-dasharray: 30 10.2;
-    }
-
-    50% {
-      stroke-dasharray: 37 3.2;
-    }
-
-    100% {
-      stroke-dasharray: 30 10.2;
     }
   }
 }

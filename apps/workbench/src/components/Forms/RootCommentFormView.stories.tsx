@@ -1,14 +1,17 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import { ComposerForm, type ComposerFormProps } from "@/react/ui/forms/ComposerForm";
+import {
+  RootCommentFormView,
+  type RootCommentFormViewProps,
+} from "@/react/ui/forms/create/RootCommentFormView";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
-function ControlledForm(props: ComposerFormProps) {
+function ControlledForm(props: RootCommentFormViewProps) {
   const [input, setInput] = useState(props.input);
   const [displayName, setDisplayName] = useState(props.displayName);
   return (
-    <ComposerForm
+    <RootCommentFormView
       {...props}
       input={input}
       displayName={displayName}
@@ -24,8 +27,9 @@ function ControlledForm(props: ComposerFormProps) {
   );
 }
 
+/** Drawn from props; Connected/Composer wires it to the fixture with the session row. */
 const meta = {
-  component: ComposerForm,
+  component: RootCommentFormView,
   tags: ["autodocs"],
   decorators: [withThreadSpoolRoot],
   args: {
@@ -51,7 +55,7 @@ const meta = {
     maxCommentLength: { control: { type: "number", min: 1 } },
   },
   render: (args) => <ControlledForm {...args} />,
-} satisfies Meta<typeof ComposerForm>;
+} satisfies Meta<typeof RootCommentFormView>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Interactive: Story = { name: "Interactive form" };

@@ -1,9 +1,10 @@
-import { CommentFormLayout } from "./CommentFormLayout";
+import { CommentFormLayout } from "../layout/CommentFormLayout";
+import { guestNameOptions } from "../layout/guestNameOptions";
 import type { FormEventHandler, ReactNode } from "react";
-import LoadingIndicator from "../primitives/LoadingIndicator";
+import Button from "../../primitives/Button";
 import type { ThreadSpoolConfig } from "@/core/config";
 
-export interface ComposerFormProps {
+export interface RootCommentFormViewProps {
   /** The comment text in the writing line. */
   input: string;
   /** The guest's name in the name field. */
@@ -35,12 +36,12 @@ export interface ComposerFormProps {
 }
 
 /**
- * The main composer's form. It has nothing to dismiss, so it rests as a single
+ * The root comment form's view. It has nothing to dismiss, so it rests as a single
  * quiet line until it is used: focusing it, or leaving text in it, reveals the
  * guest name field and the bar. The stylesheet decides that from focus and the
  * placeholder state, so there is no second source of truth in React.
  */
-export function ComposerForm({
+export function RootCommentFormView({
   input,
   displayName,
   showGuestName,
@@ -55,7 +56,7 @@ export function ComposerForm({
   onDisplayNameChange,
   onSubmit,
   className,
-}: ComposerFormProps) {
+}: RootCommentFormViewProps) {
   const isDisabled = loading || !input.trim() || input.length > maxCommentLength;
   return (
     <CommentFormLayout
@@ -68,30 +69,20 @@ export function ComposerForm({
       body={input}
       onBodyChange={onInputChange}
       maxCommentLength={maxCommentLength}
-      guestName={
-        showGuestName
-          ? {
-              value: displayName,
-              onValueChange: onDisplayNameChange,
-              maxLength: maxDisplayNameLength,
-              placeholder: signInRequired ? "Sign in to post" : undefined,
-              disabled: signInRequired,
-            }
-          : undefined
-      }
+      guestName={guestNameOptions({
+        showGuestName,
+        signInRequired,
+        value: displayName,
+        onValueChange: onDisplayNameChange,
+        maxLength: maxDisplayNameLength,
+      })}
       loading={loading}
       errorMsg={errorMsg}
       onSubmit={onSubmit}
       actions={
-        <button
-          type="submit"
-          disabled={isDisabled}
-          aria-disabled={isDisabled}
-          data-busy={loading || undefined}
-        >
-          {loading && <LoadingIndicator />}
+        <Button type="submit" disabled={isDisabled} aria-disabled={isDisabled} busy={loading}>
           {loading ? "Posting" : "Post"}
-        </button>
+        </Button>
       }
     />
   );

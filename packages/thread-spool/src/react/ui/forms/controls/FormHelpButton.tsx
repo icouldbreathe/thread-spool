@@ -1,7 +1,7 @@
 import { useId, type Ref } from "react";
 import type { FormHelp } from "@/core/config";
-import IconHelp from "../primitives/icons/IconHelp";
-import styles from "./forms.module.css";
+import IconHelp from "../../primitives/icons/IconHelp";
+import styles from "../forms.module.css";
 
 interface Props {
   help: FormHelp;

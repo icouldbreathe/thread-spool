@@ -1,16 +1,12 @@
 import { useThreadSpoolSession } from "../../client/context/SessionContext";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolConfigContext";
 import { SessionControls } from "../session/SessionControls";
-import { ComposerForm } from "./ComposerForm";
-import { useCommentForm } from "./useCommentForm";
-import { usePresentation } from "../context/PresentationContext";
+import { RootCommentForm } from "./create/RootCommentForm";
 import styles from "./forms.module.css";
 
 export function Composer() {
   const { viewer, onSignIn } = useThreadSpoolSession();
-  const { allowAnonymous, formHelp, defaultAuthenticatedAvatarUrl } = useThreadSpoolConfig();
-  const form = useCommentForm();
-  const { classNames } = usePresentation();
+  const { allowAnonymous, defaultAuthenticatedAvatarUrl } = useThreadSpoolConfig();
   const showSession = Boolean(viewer || onSignIn);
   return (
     <div className={styles.region}>
@@ -28,7 +24,7 @@ export function Composer() {
             <SessionControls defaultAvatarUrl={defaultAuthenticatedAvatarUrl} />
           </div>
         )}
-        <ComposerForm {...form} formHelp={formHelp} className={classNames.form} />
+        <RootCommentForm />
       </div>
     </div>
   );

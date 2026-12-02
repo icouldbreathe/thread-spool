@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ThreadSpoolProvider } from "@/react/ThreadSpoolProvider";
-import { useCommentInput } from "@/react/ui/forms/useCommentInput";
+import { useCommentInput } from "@/react/ui/forms/layout/useCommentInput";
 import type { ThreadSpoolAdapter, ThreadSpoolConfig, ThreadSpoolViewer } from "@/core/types";
 
 function createFakeAdapter(): ThreadSpoolAdapter {

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import DeleteForm from "@/react/ui/forms/DeleteForm";
+import DeleteForm from "@/react/ui/forms/delete/DeleteForm";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
 /** The confirmation on its own. The connected flow is under CommentCard. */
