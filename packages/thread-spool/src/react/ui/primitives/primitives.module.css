@@ -135,7 +135,7 @@
          to it. The gap is fixed: animating the dash would repaint on the main
          thread every frame and stutter whenever that thread is busy. */
       stroke-linecap: round;
-      stroke-dasharray: 33 7.2;
+      stroke-dasharray: 30 10.2;
     }
 
     @media (prefers-reduced-motion: reduce) {
