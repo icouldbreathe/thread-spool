@@ -10,7 +10,7 @@ import {
   dataSetupKeys,
   discussionConfig,
   pick,
-  themeTokens,
+  themeTokenProperties,
   type HarnessProps,
   type WorkbenchArgs,
   type WorkbenchConfigArgs,
@@ -130,12 +130,8 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
   // comes from the React id, not the instance id: stories that share an instance
   // id can sit on one docs page, and each rule must reach its own section only.
   const tokenClass = `workbench-tokens-${useId().replace(/[^\w-]/g, "")}`;
-  const tokenDeclarations = themeTokens
-    .flatMap(({ arg, cssVar }) => {
-      const value = props[arg];
-      const text = typeof value === "number" ? String(value) : value;
-      return text ? [`${cssVar}: ${text}`] : [];
-    })
+  const tokenDeclarations = Object.entries(themeTokenProperties(props))
+    .map(([name, value]) => `${name}: ${value}`)
     .join("; ");
   const tokenCss = tokenDeclarations
     ? `.thread-spool-root.${tokenClass} { ${tokenDeclarations} }`

@@ -3,7 +3,7 @@ import type { Meta } from "@storybook/react-vite";
 import { DiscussionHarness } from "../DiscussionHarness";
 import type { DiscussionArgs, WorkbenchArgs } from "../settings";
 import { discussionMeta, resolveArgs, smallDataset, type DiscussionStory } from "./shared";
-import { palettes, paletteStory, type PaletteKey } from "./themes";
+import { globalPalette, paletteArgs, palettes, type Palette, type PaletteKey } from "../palettes";
 
 /**
  * The small discussions on the Palettes page. They are docs-only: `!dev` keeps them out of
@@ -19,11 +19,11 @@ export default {
   // One short root comment with two replies and no nested branch.
   args: { ...discussionMeta.args, ...smallDataset, replyCount: 2, plainRoot: true },
   // Each story is its own fixture: the story id is the instance id.
-  render: function Render(args, { id }) {
+  render: function Render(args, { id, globals }) {
     const [, updateArgs] = useArgs<WorkbenchArgs>();
     return (
       <DiscussionHarness
-        {...resolveArgs(args)}
+        {...resolveArgs(args, globalPalette(globals))}
         instanceId={id}
         bare
         onViewerChange={(viewer) => updateArgs({ viewer })}
@@ -31,6 +31,21 @@ export default {
     );
   },
 } satisfies Meta<DiscussionArgs>;
+
+/**
+ * A gallery story set through the palette tokens alone, pinned to its own host page and to no
+ * toolbar palette: Storybook pins a story to the globals it names and disables their toolbar
+ * items for it, so every entry shows its own palette whatever the Palette toolbar holds. The
+ * section is transparent and the page is its backdrop. The dark preset supplies
+ * `color-scheme: dark`; everything else is derived.
+ */
+function paletteStory(palette: Palette): DiscussionStory {
+  return {
+    globals: { backgrounds: { value: palette.host, grid: false }, palette: "none" },
+    args: paletteArgs(palette),
+    parameters: { docs: { description: { story: palette.note } } },
+  };
+}
 
 export const LibraryLight: DiscussionStory = paletteStory(palettes.libraryLight);
 export const LibraryDark: DiscussionStory = paletteStory(palettes.libraryDark);

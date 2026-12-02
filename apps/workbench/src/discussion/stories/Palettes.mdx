@@ -1,7 +1,7 @@
 import { Meta, Story } from "@storybook/addon-docs/blocks";
 import * as Entries from "./PaletteEntries.stories";
 import * as Pages from "./Playground.stories";
-import { palettes } from "./themes";
+import { palettes } from "../palettes";
 
 <Meta of={Pages} name="Palettes" />
 
@@ -9,7 +9,7 @@ import { palettes } from "./themes";
 
 Every palette as a small discussion on its own host page, with its colour note. The library's own
 palette comes first, then each light palette beside its dark pair, then the dark-only ones. The
-playground's **Palette** control applies any of them to a full discussion.
+**Palette** toolbar menu applies any of them to every story.
 
 <div className="workbench-gallery">
   {Object.entries(palettes).map(([key, palette]) => (

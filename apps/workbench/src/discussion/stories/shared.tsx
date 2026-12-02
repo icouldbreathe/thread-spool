@@ -13,18 +13,21 @@ import {
   type WorkbenchArgs,
 } from "../settings";
 import { failurePresets } from "../../fixture/failurePresets";
-import { paletteArgs, palettes } from "./themes";
+import { globalPalette, paletteArgs, palettes, type PaletteSetting } from "../palettes";
 import { smallFixtureDataset } from "../../fixture/runtime";
 import type { FixtureEvent } from "../../fixture/runtime";
 
 export type { DiscussionArgs };
 
 /**
- * The args the harness takes. A chosen palette is the base: its scheme replaces the Preset,
- * and its tokens apply wherever the token controls are unset, so a token set by hand wins.
- * Storybook maps a failure key before render; a key that arrives unmapped resolves here.
+ * The args the harness takes. The toolbar's palette is the base: its scheme replaces the
+ * Preset, and its tokens apply wherever the token controls are unset, so a token set by hand
+ * wins. Storybook maps a failure key before render; a key that arrives unmapped resolves here.
  */
-export function resolveArgs({ palette, initialFailure, ...args }: DiscussionArgs): ResolvedArgs {
+export function resolveArgs(
+  { initialFailure, ...args }: DiscussionArgs,
+  palette: PaletteSetting = "none",
+): ResolvedArgs {
   const set = Object.fromEntries(
     themeTokens.flatMap(({ arg }) =>
       args[arg] === undefined || args[arg] === "" ? [] : [[arg, args[arg]]],
@@ -102,11 +105,12 @@ const dataSetupArgTypes = Object.fromEntries(
  * Backgrounds keeps the chosen option key (`ink`) in globals and the colour in the
  * palette. The workbench only needs the colour: it flips its own chrome for the
  * dark host pages. On the canvas page Storybook paints the page; on a docs page the
- * decorator below does. A chosen palette brings its own host page, which overrides the toolbar.
+ * decorator below does. A palette from the Palette toolbar brings its own host page, which
+ * overrides the Backgrounds toolbar.
  */
 function hostBackgroundColor(context: Parameters<Decorator>[1]) {
-  const palette = (context.args as Partial<DiscussionArgs>).palette;
-  if (palette && palette !== "none") return hostBackgrounds[palettes[palette].host].value;
+  const palette = globalPalette(context.globals);
+  if (palette !== "none") return hostBackgrounds[palettes[palette].host].value;
   const global = context.globals.backgrounds;
   const name = typeof global === "string" ? global : global?.value;
   if (!name) return undefined;
@@ -128,9 +132,8 @@ export const withHostBackground: Decorator = (Story, context) => {
   // On a docs page Storybook paints a background behind a story only inside a Canvas block,
   // so the host page is painted here.
   // A chosen palette paints the page in the story view too, which fills the viewport.
-  const palette = (context.args as Partial<DiscussionArgs>).palette ?? "none";
   const style =
-    color && (context.viewMode === "docs" || palette !== "none")
+    color && (context.viewMode === "docs" || globalPalette(context.globals) !== "none")
       ? { background: color }
       : undefined;
   return (
@@ -164,26 +167,12 @@ export const discussionMeta = {
   decorators: [withHostBackground],
   argTypes: withDefaultValues({
     plainRoot: { control: false, table: { disable: true } },
-    palette: {
-      name: "Palette",
-      control: {
-        type: "select",
-        labels: {
-          none: "None",
-          ...Object.fromEntries(Object.entries(palettes).map(([key, { name }]) => [key, name])),
-        },
-      },
-      options: ["none", ...Object.keys(palettes)],
-      description:
-        "A ready-made palette, with its own host page. It sets the Preset and the tokens below as the base: a token set by hand still wins, and the Backgrounds toolbar yields to the palette's page. None leaves the Preset and tokens alone.",
-      table: { category: "Theme" },
-    },
     theme: {
       name: "Preset",
       control: "select",
       options: ["light", "dark"],
       description:
-        "Base palette: the library default in its light or dark side. The tokens below override it individually. A chosen Palette sets this to its own scheme.",
+        "Base palette: the library default in its light or dark side. The tokens below override it individually. A palette from the Palette toolbar replaces it with its own scheme.",
       table: { category: "Theme" },
     },
     ...themeTokenArgTypes,
@@ -298,11 +287,11 @@ export const discussionMeta = {
       "A host component throws while rendering, to show the discussion's error boundary; Try again renders the same crashing component. Keeps the data: it does not rebuild the fixture.",
     ),
   }),
-  render: function Render(args) {
+  render: function Render(args, { globals }) {
     const [, updateArgs] = useArgs<WorkbenchArgs>();
     return (
       <DiscussionHarness
-        {...resolveArgs(args)}
+        {...resolveArgs(args, globalPalette(globals))}
         instanceId="default"
         onViewerChange={(viewer) => updateArgs({ viewer })}
         onEvent={observeDefault}

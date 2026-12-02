@@ -4,7 +4,6 @@ import { defaultDelayMs, defaultFixtureSeed } from "../fixture/runtime";
 import type { FailureKey } from "../fixture/failurePresets";
 import type { FixtureEvent, FixtureFailure, FixtureSeed, FixtureViewer } from "../fixture/runtime";
 import type { DevtoolsPanelPosition } from "./QueryDevtools";
-import type { PaletteKey } from "./stories/themes";
 
 /**
  * Public theme-token overrides, in Controls panel order. One row per CSS custom
@@ -93,6 +92,16 @@ type ThemeTokenArgs = Partial<Record<Exclude<ThemeTokenArg, "tokenContrast">, st
   tokenContrast?: number;
 };
 
+/** The CSS custom properties, by name, of the theme-token values that are set. */
+export function themeTokenProperties(values: ThemeTokenArgs): Record<string, string> {
+  return Object.fromEntries(
+    themeTokens.flatMap(({ arg, cssVar }) => {
+      const value = values[arg];
+      return value === undefined || value === "" ? [] : [[cssVar, String(value)]];
+    }),
+  );
+}
+
 /** Args whose change rebuilds the fixture data; the Controls say so in their descriptions. */
 export const dataSetupKeys = [
   "rootCount",
@@ -142,8 +151,6 @@ export type WorkbenchArgs = Required<Omit<ThreadSpoolConfig, "formHelp">> &
     theme: "light" | "dark";
     width: "fluid" | "320" | "390" | "640" | "768";
     customClasses: boolean;
-    /** A key of the palette table, or "none" for the Preset and tokens alone. */
-    palette: PaletteKey | "none";
     /** Requests stay pending. */
     holdRequests: boolean;
     /** A host component throws while rendering. */
@@ -161,7 +168,6 @@ export type WorkbenchArgs = Required<Omit<ThreadSpoolConfig, "formHelp">> &
  * (theme, viewer, presentation, data, pagination, limits, timing, simulation).
  */
 export const defaultWorkbenchArgs: WorkbenchArgs = {
-  palette: "none",
   theme: "light",
   viewer: "alice",
   allowAnonymous: true,
@@ -205,8 +211,8 @@ export type WorkbenchConfigArgs = Pick<WorkbenchArgs, keyof ThreadSpoolConfig>;
 
 export type DiscussionArgs = WorkbenchArgs;
 
-/** What the harness takes: the palette is already merged in and the failure is resolved. */
-export type ResolvedArgs = Omit<DiscussionArgs, "initialFailure" | "palette"> & {
+/** What the harness takes: the toolbar's palette is already merged in and the failure is resolved. */
+export type ResolvedArgs = Omit<DiscussionArgs, "initialFailure"> & {
   initialFailure?: FixtureFailure;
 };
 

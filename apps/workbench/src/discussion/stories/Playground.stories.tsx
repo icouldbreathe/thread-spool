@@ -3,6 +3,7 @@ import { useArgs } from "storybook/preview-api";
 import { DiscussionHarness } from "../DiscussionHarness";
 import { defaultWorkbenchArgs, type WorkbenchArgs } from "../settings";
 import type { FixtureViewer } from "../../fixture/runtime";
+import { globalPalette, type PaletteSetting } from "../palettes";
 import { DiscussionDocs } from "./DiscussionDocs";
 import {
   discussionMeta,
@@ -29,16 +30,18 @@ export const Playground: DiscussionStory = {
 };
 function IndependentDiscussions({
   args,
+  palette,
   onViewerChange,
 }: {
   args: WorkbenchArgs;
+  palette: PaletteSetting;
   onViewerChange(viewer: FixtureViewer): void;
 }) {
   const [secondViewer, setSecondViewer] = useState(defaultWorkbenchArgs.viewer);
   return (
     <div className="workbench-comparison">
       <DiscussionHarness
-        {...resolveArgs(args)}
+        {...resolveArgs(args, palette)}
         instanceId="default"
         devtoolsPanelPosition="left"
         onViewerChange={onViewerChange}
@@ -67,10 +70,14 @@ function IndependentDiscussions({
 export const IndependentInstances: DiscussionStory = {
   name: "Independent instances",
   tags: ["!autodocs"],
-  render: function Render(args) {
+  render: function Render(args, { globals }) {
     const [, updateArgs] = useArgs<WorkbenchArgs>();
     return (
-      <IndependentDiscussions args={args} onViewerChange={(viewer) => updateArgs({ viewer })} />
+      <IndependentDiscussions
+        args={args}
+        palette={globalPalette(globals)}
+        onViewerChange={(viewer) => updateArgs({ viewer })}
+      />
     );
   },
 };

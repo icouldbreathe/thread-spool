@@ -2,9 +2,24 @@ import type { Preview } from "@storybook/react-vite";
 import "@icouldbreathe/thread-spool/style.css";
 import "../src/discussion/discussion.css";
 import { hostBackgrounds } from "../src/discussion/backgrounds";
+import { palettes } from "../src/discussion/palettes";
 
 const preview = {
-  initialGlobals: { backgrounds: { value: "paper" } },
+  globalTypes: {
+    palette: {
+      description: "A ready-made palette, applied to every story",
+      toolbar: {
+        title: "Palette",
+        icon: "paintbrush",
+        dynamicTitle: true,
+        items: [
+          { value: "none", title: "None" },
+          ...Object.entries(palettes).map(([value, { name }]) => ({ value, title: name })),
+        ],
+      },
+    },
+  },
+  initialGlobals: { backgrounds: { value: "paper" }, palette: "none" },
   parameters: {
     layout: "fullscreen",
     controls: { expanded: true },
