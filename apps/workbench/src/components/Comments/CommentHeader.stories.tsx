@@ -191,20 +191,10 @@ export const PopularProviderIcons: Story = {
   ),
 };
 
-export const WithoutProviderBadge: Story = {
-  name: "Without provider badge",
-  args: { discussionOwner: owner, showProviderBadge: false },
-};
-
 /** With no handle before it, the Author mark drops its dot. */
 export const WithoutHandle: Story = {
   name: "Without handle",
   args: { discussionOwner: owner, showHandle: false },
-};
-
-export const WithoutAuthorBadge: Story = {
-  name: "Without author badge",
-  args: { discussionOwner: owner, showAuthorBadge: false },
 };
 
 /** A lone name centres on the avatar. */

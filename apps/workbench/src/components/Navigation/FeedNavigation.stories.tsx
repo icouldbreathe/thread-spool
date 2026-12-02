@@ -74,11 +74,6 @@ export const UnknownTotal: Story = {
   args: { page: 3, totalPages: undefined, hasNextPage: true },
 };
 
-export const OldestFirst: Story = {
-  name: "Oldest first",
-  args: { sortBy: "oldest", page: 2, totalPages: 5 },
-};
-
 /** Room for every neighbour the pager draws. */
 export const LongRange: Story = {
   name: "Long range",

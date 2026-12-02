@@ -28,7 +28,7 @@ const preview = {
             "Forms",
             ["Composer", "ReplyForm", "EditForm", "ComposerForm", "DeleteForm"],
             "Feedback",
-            ["ErrorMessage", "StatusMessage"],
+            ["ErrorMessage"],
             "Navigation",
             "Primitives",
             "Session",

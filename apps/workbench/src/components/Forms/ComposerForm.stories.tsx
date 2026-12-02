@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { ComposerForm, type ComposerFormProps } from "@/react/ui/forms/ComposerForm";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
+import { formHelpSamples, longFormHelp } from "../../fixture/formHelp";
 
 function ControlledForm(props: ComposerFormProps) {
   const [input, setInput] = useState(props.input);
@@ -66,4 +67,28 @@ export const Pending: Story = { args: { input: "Posting draft", loading: true } 
 export const MaximumLength: Story = {
   name: "Maximum length",
   args: { input: "12345", displayName: "Alice", maxCommentLength: 5, maxDisplayNameLength: 5 },
+};
+
+// The bar, and the help button in it, shows once the form has text.
+const helpArgs = { input: "A draft to show the help beside" };
+export const FormattingHelp: Story = {
+  name: "Formatting help",
+  args: { ...helpArgs, formHelp: formHelpSamples.formatting },
+};
+export const RulesHelp: Story = {
+  name: "Rules help",
+  args: { ...helpArgs, formHelp: formHelpSamples.rules },
+};
+export const RulesAndFormattingHelp: Story = {
+  name: "Rules and formatting help",
+  args: { ...helpArgs, formHelp: formHelpSamples.both },
+};
+export const LongHelp: Story = {
+  name: "Long help",
+  args: { ...helpArgs, formHelp: longFormHelp },
+  // Opened on load, so the scrollbar is there to see.
+  play: async ({ canvas, userEvent }) => {
+    const name = new RegExp(`^${longFormHelp.information.title}`);
+    await userEvent.click(await canvas.findByRole("button", { name }));
+  },
 };

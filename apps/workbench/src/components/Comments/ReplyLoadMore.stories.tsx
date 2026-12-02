@@ -38,10 +38,3 @@ export const Error: Story = {
     errorMessage: "We couldn’t load replies. Please try again.",
   },
 };
-
-export const Retrying: Story = {
-  args: {
-    loading: true,
-    errorMessage: "We couldn’t load replies. Please try again.",
-  },
-};
