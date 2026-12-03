@@ -24,7 +24,6 @@ import { usePresentation } from "../../context/PresentationContext";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
 import { useThreadSpoolSession } from "../../../client/context/SessionContext";
 import { joinClasses } from "../../utils/classNames";
-import { shouldReduceMotion } from "../../utils/motion";
 import { DefaultCommentContent } from "./DefaultCommentContent";
 import { lockFor } from "../../forms/layout/formLock";
 import { CommentHeader } from "./CommentHeader";
@@ -41,9 +40,11 @@ interface Props {
   lineAction?: RefObject<(() => void) | null>;
   canReply?: boolean;
   isHighlighted?: boolean;
+  /** The highlight animation has ended or been cancelled. */
+  onHighlightEnd?: () => void;
 }
 
-function CommentCard({ node, lineAction, isHighlighted = false, ...props }: Props) {
+function CommentCard({ node, lineAction, isHighlighted = false, onHighlightEnd, ...props }: Props) {
   const { classNames } = usePresentation();
   const cardRef = useRef<HTMLDivElement | null>(null);
   /** The text that names the card: the author, or what stands in for a deleted comment. */
@@ -56,8 +57,23 @@ function CommentCard({ node, lineAction, isHighlighted = false, ...props }: Prop
     if (!isHighlighted || !card) return;
     const { top, bottom } = card.getBoundingClientRect();
     if (top >= 0 && bottom <= window.innerHeight) return;
-    card.scrollIntoView?.({ block: "nearest", behavior: shouldReduceMotion() ? "auto" : "smooth" });
+    // No behavior: the scroll follows the host's scroll-behavior.
+    card.scrollIntoView?.({ block: "nearest" });
   }, [isHighlighted]);
+
+  // The stylesheet owns how long the highlight lasts; the card only reports its
+  // end. The animation is drawn on the card's ::after, so its events arrive here.
+  // It is absent under reduced motion, where there is no highlight to end.
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!isHighlighted || !card || !onHighlightEnd) return;
+    card.addEventListener("animationend", onHighlightEnd);
+    card.addEventListener("animationcancel", onHighlightEnd);
+    return () => {
+      card.removeEventListener("animationend", onHighlightEnd);
+      card.removeEventListener("animationcancel", onHighlightEnd);
+    };
+  }, [isHighlighted, onHighlightEnd]);
 
   return (
     <div

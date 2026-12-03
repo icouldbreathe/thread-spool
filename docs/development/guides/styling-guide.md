@@ -20,7 +20,7 @@ root tokens rather than private sibling styles. Keep `styles/` for layer order, 
 Hover states change at once; keep transitions for focus, appearance and resizing.
 Static avatar, indentation, row and line geometry
 lives in the root [theme](../../../packages/thread-spool/src/react/ui/styles/theme.css);
-lifecycle/motion timings still come from [motion.ts](../../../packages/thread-spool/src/react/ui/utils/motion.ts).
+motion lives with its owner in CSS. The library does not choose how it scrolls: a host that wants smooth scrolling sets `scroll-behavior` on its scroll container, ideally under `prefers-reduced-motion: no-preference`.
 A thread item, its card and its replies list share one grid template, so a
 geometry change is a token change rather than a new offset. Keep line selectors
 in the owning module (`card.module.css` for the card segment, `thread.module.css`

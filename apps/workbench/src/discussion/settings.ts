@@ -58,11 +58,48 @@ export const themeTokens = [
     control: "color",
   },
   {
+    arg: "tokenThreadLine",
+    cssVar: "--thread-spool-thread-line",
+    name: "Thread line",
+    control: "color",
+    description:
+      "Drawn opaque; any alpha is ignored. Left unset, derived from the background and foreground.",
+  },
+  {
+    arg: "tokenThreadLineActive",
+    cssVar: "--thread-spool-thread-line-active",
+    name: "Thread line hover",
+    control: "color",
+    description:
+      "The line under the pointer. Drawn opaque; any alpha is ignored. Left unset, the accent.",
+  },
+  {
+    arg: "tokenThreadLineWidth",
+    cssVar: "--thread-spool-thread-line-width",
+    name: "Thread line width",
+    control: "text",
+    description: "A length, for example 2px or 3px. Left unset, 2px.",
+  },
+  {
+    arg: "tokenThreadLineRadius",
+    cssVar: "--thread-spool-thread-line-radius",
+    name: "Thread line radius",
+    control: "text",
+    description: "How far the elbow bends, for example 10px or 0. Left unset, 10px.",
+  },
+  {
     arg: "tokenAvatarRadius",
     cssVar: "--thread-spool-avatar-radius",
     name: "Avatar radius",
     control: "text",
     description: "Any border-radius value, for example 30%, 10px or 50%.",
+  },
+  {
+    arg: "tokenAvatarSize",
+    cssVar: "--thread-spool-avatar-size",
+    name: "Avatar size",
+    control: "text",
+    description: "A length from 20px to 48px. The thread lines follow it. Left unset, 32px.",
   },
   {
     arg: "tokenContrast",

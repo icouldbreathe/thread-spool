@@ -217,10 +217,13 @@ section uses the same discussion ID. Hidden Activity state still receives its
 own completion and shows the outcome on reopening. Mutation observer subscription
 is not used as a lifecycle test.
 
-Success/highlight timers run in React effects with cleanup; mutation callbacks
-do not start timers or manipulate DOM. A new comment's highlight dwell starts
-when its thread node reports it rendered, not when the write completes, so a page
-change on the way to it does not use up the highlight. Hidden effects resume on reopening, while
+Success timers run in React effects with cleanup; mutation callbacks
+do not start timers or manipulate DOM. A new comment's highlight is a CSS
+animation on its card, which starts when the card renders, not when the write
+completes, so a page change on the way to it does not use up the highlight. The
+card reports the animation's end or cancellation and the highlight is removed
+then; under reduced motion the animation is not declared and there is no
+highlight. Hidden effects resume on reopening, while
 unmounted owners cannot start new local work. Write failures keep original
 input/diagnostics without adding feedback to a replacement. Writes remain
 uncancelled and are never automatically replayed.
@@ -257,7 +260,7 @@ The edit form stands where the comment's text was; reply and delete forms follow
 footer. Closing or submitting one
 comment's form does not close another comment's form, and selection changes reach no other
 card, so the discussion interaction context carries only highlights,
-`onCommentCreated` and `onHighlightShown`. That context coordinates highlights and returning newest-first root
+`onCommentCreated`, `onHighlightShown` and `onHighlightEnd`. That context coordinates highlights and returning newest-first root
 submissions to page one. Discussion identity is provided separately to client
 queries/mutations.
 

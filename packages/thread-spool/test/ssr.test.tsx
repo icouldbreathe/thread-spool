@@ -88,6 +88,7 @@ function createDiscussionInteractionValue(): DiscussionInteractionContextValue {
   return {
     onCommentCreated: () => {},
     onHighlightShown: () => {},
+    onHighlightEnd: () => {},
     highlightedCommentId: null,
   };
 }

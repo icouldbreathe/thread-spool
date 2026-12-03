@@ -7,8 +7,10 @@ export interface DiscussionInteractionContextValue {
   onCommentCreated: (comment?: CommentView | Comment) => void;
   /** What a screen reader hears once a new comment is on screen. */
   announcement?: string | null;
-  /** A highlighted comment reports that it is on screen, which starts its dwell. */
+  /** A highlighted comment reports that it is on screen, which announces it. */
   onHighlightShown: (id: string) => void;
+  /** A highlighted comment reports that its highlight animation has ended or been cancelled. */
+  onHighlightEnd: (id: string) => void;
 }
 
 const DiscussionInteractionContext = createContext<DiscussionInteractionContextValue | undefined>(

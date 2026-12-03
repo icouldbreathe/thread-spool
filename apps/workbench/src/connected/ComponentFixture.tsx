@@ -92,6 +92,7 @@ export function ComponentFixture({
           value={{
             onCommentCreated: () => {},
             onHighlightShown: () => {},
+            onHighlightEnd: () => {},
             highlightedCommentId: null,
           }}
         >

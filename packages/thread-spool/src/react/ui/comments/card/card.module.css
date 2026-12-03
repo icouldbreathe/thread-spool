@@ -30,18 +30,35 @@
     }
 
     /* A new comment is marked the moment it appears: a tint that reaches past its
-       content and then settles into the thread. The spread is a shadow, so the
-       glow never moves the layout; the animation spans the highlight's lifetime. */
-    .card[data-highlighted="true"] {
-      animation: thread-spool-arrive var(--_thread-spool-highlight-duration) linear both;
-    }
+       content and then settles into the thread. It is drawn behind the card, on a
+       layer larger than it, so the layout never moves; the animation spans the
+       highlight's lifetime. The tint is an inset shadow, which follows the layer's
+       rounded shape: blurred by the fade's width and spread by half of it, it is
+       full at the edge and clear one fade in, under a fine line at the edge. The
+       card isolates its stacking context so the layer can sit behind its content
+       without going behind the page.
 
-    /* Without motion the tint simply holds, and clears when the lifetime ends. */
-    @media (prefers-reduced-motion: reduce) {
+       The animation is the highlight's whole lifetime: the card reports its end
+       and the highlight is removed then. All of it is declared only where motion
+       is welcome, because an animation that never runs never ends, and a tint
+       that is drawn without one would never clear. */
+    @media (prefers-reduced-motion: no-preference) {
       .card[data-highlighted="true"] {
-        animation: none;
-        background-color: var(--_thread-spool-highlight);
-        box-shadow: 0 0 0 var(--_thread-spool-highlight-spread) var(--_thread-spool-highlight);
+        isolation: isolate;
+      }
+
+      .card[data-highlighted="true"]::after {
+        content: "";
+        position: absolute;
+        inset: calc(-1 * var(--_thread-spool-highlight-spread));
+        z-index: -1;
+        border-radius: calc(var(--_thread-spool-radius) + var(--_thread-spool-highlight-spread));
+        box-shadow:
+          inset 0 0 0 1px var(--_thread-spool-highlight-edge),
+          inset 0 0 var(--_thread-spool-highlight-fade)
+            calc(var(--_thread-spool-highlight-fade) / 2) var(--_thread-spool-highlight);
+        pointer-events: none;
+        animation: thread-spool-arrive 2s linear both;
       }
     }
 
@@ -65,7 +82,7 @@
       align-content: center;
       justify-items: start;
       /* Two tight lines fill the avatar's height; a lone name centres on it. */
-      min-block-size: var(--_thread-spool-avatar-size);
+      min-block-size: var(--thread-spool-avatar-size);
       min-inline-size: 0;
     }
 
@@ -75,7 +92,7 @@
        what one line of the name, at its line height, leaves under it. */
     .header:has(> .identity > :only-child) {
       --_thread-spool-lone-name-room: calc(
-        (var(--_thread-spool-avatar-size) - var(--_thread-spool-type-name) * 1.2) / 2
+        (var(--thread-spool-avatar-size) - var(--_thread-spool-type-name) * 1.2) / 2
       );
     }
 
@@ -86,7 +103,7 @@
     /* A name that wraps outgrows this and starts at the top. */
     .header:has(> .identity > :only-child) > .identity {
       align-content: end;
-      min-block-size: calc(var(--_thread-spool-avatar-size) - var(--_thread-spool-lone-name-room));
+      min-block-size: calc(var(--thread-spool-avatar-size) - var(--_thread-spool-lone-name-room));
     }
 
     .byline {
@@ -103,8 +120,8 @@
       grid-column: 1;
       grid-row: 1;
       align-self: start;
-      inline-size: var(--_thread-spool-avatar-size);
-      block-size: var(--_thread-spool-avatar-size);
+      inline-size: var(--thread-spool-avatar-size);
+      block-size: var(--thread-spool-avatar-size);
       min-inline-size: 0;
       display: grid;
       place-items: center;
@@ -168,7 +185,7 @@
     [data-thread-node]:has(> [data-thread-lines]) > .card::before {
       content: "";
       position: absolute;
-      inset-block-start: var(--_thread-spool-avatar-size);
+      inset-block-start: var(--thread-spool-avatar-size);
       inset-block-end: 0;
       inset-inline-start: var(--_thread-spool-line-start);
       inline-size: 0;
@@ -275,10 +292,10 @@
     /* The card's corridor: its own gutter, below the avatar. */
     .lineHit {
       position: absolute;
-      inset-block-start: var(--_thread-spool-avatar-size);
+      inset-block-start: var(--thread-spool-avatar-size);
       inset-block-end: 0;
       inset-inline-start: 0;
-      inline-size: max(var(--_thread-spool-avatar-size), var(--_thread-spool-line-hit-min));
+      inline-size: max(var(--thread-spool-avatar-size), var(--_thread-spool-line-hit-min));
       cursor: pointer;
       z-index: 2;
     }
@@ -529,9 +546,9 @@
     /* Forced colours drop shadows and replace backgrounds, so whatever those drew
        takes an outline. */
     @media (forced-colors: active) {
-      .card[data-highlighted="true"] {
+      .card[data-highlighted="true"]::after {
+        box-shadow: none;
         outline: 2px solid Highlight;
-        outline-offset: var(--_thread-spool-highlight-spread);
       }
 
       /* A logo is its background, which would otherwise be painted away. */
@@ -555,14 +572,12 @@
   @keyframes thread-spool-arrive {
     0%,
     50% {
-      background-color: var(--_thread-spool-highlight);
-      box-shadow: 0 0 0 var(--_thread-spool-highlight-spread) var(--_thread-spool-highlight);
+      opacity: 1;
       animation-timing-function: ease-in-out;
     }
 
     100% {
-      background-color: transparent;
-      box-shadow: 0 0 0 var(--_thread-spool-highlight-spread) transparent;
+      opacity: 0;
     }
   }
 }

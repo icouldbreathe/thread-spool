@@ -168,6 +168,7 @@ describe("CommentCard collapsing", () => {
             value={{
               onCommentCreated: vi.fn(),
               onHighlightShown: vi.fn(),
+              onHighlightEnd: vi.fn(),
               highlightedCommentId: null,
             }}
           >

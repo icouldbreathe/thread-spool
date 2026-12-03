@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, type RefObject } from "react";
+import { memo, useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import type { CommentNode } from "@/core/models/commentTree";
 import { useDiscussionInteractions } from "../../discussion/DiscussionInteractionContext";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
@@ -20,7 +20,7 @@ interface Props {
 }
 
 function ThreadNode({ node, depth, active, draw = null, parentLineAction }: Props) {
-  const { highlightedCommentId, onHighlightShown } = useDiscussionInteractions();
+  const { highlightedCommentId, onHighlightShown, onHighlightEnd } = useDiscussionInteractions();
   const { maxReplyDepth } = useThreadSpoolConfig();
   const { classNames } = usePresentation();
   const [expanded, setExpanded] = useState(true);
@@ -35,6 +35,7 @@ function ThreadNode({ node, depth, active, draw = null, parentLineAction }: Prop
   useEffect(() => {
     if (isHighlighted) onHighlightShown(id);
   }, [isHighlighted, onHighlightShown, id]);
+  const endHighlight = useCallback(() => onHighlightEnd(id), [onHighlightEnd, id]);
   const mismatch = !canDescend && hasReplies;
   const warned = useRef(false);
   useEffect(() => {
@@ -61,6 +62,7 @@ function ThreadNode({ node, depth, active, draw = null, parentLineAction }: Prop
         node={node}
         canReply={canDescend}
         isHighlighted={isHighlighted}
+        onHighlightEnd={endHighlight}
         lineAction={canDescend && hasReplies ? lineAction : undefined}
       />
       {canDescend && hasReplies && (

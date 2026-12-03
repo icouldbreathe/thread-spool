@@ -62,6 +62,10 @@
      comment avatar are recognisably the same shape. 50% is a circle. */
   --thread-spool-avatar-radius: 30%;
 
+  /* The avatar's side. It is also the gutter, so the thread lines, their branches
+     and the column the comments sit in follow it; supported from 20px to 48px. */
+  --thread-spool-avatar-size: 32px;
+
   /* The widest comment text and inline forms grow. A ch value counts characters
      at the text's size. */
   --thread-spool-content-width: 66ch;
@@ -106,9 +110,17 @@
   );
   --_thread-spool-focus-ring: var(--thread-spool-accent);
   --_thread-spool-highlight-spread: 0.5rem;
+  /* How far in from its edge the highlight takes to fade out. */
+  --_thread-spool-highlight-fade: 1.5rem;
   --_thread-spool-highlight: color-mix(
     in srgb,
     var(--thread-spool-accent) 12%,
+    var(--thread-spool-background)
+  );
+  /* The soft line round the highlight, a stronger mix of the same accent. */
+  --_thread-spool-highlight-edge: color-mix(
+    in srgb,
+    var(--thread-spool-accent) 28%,
     var(--thread-spool-background)
   );
   --_thread-spool-error-text: color-mix(
@@ -162,7 +174,6 @@
   --_thread-spool-radius-pill: 999px;
 
   /* Static geometry, shared by the layout and the drawn lines. */
-  --_thread-spool-avatar-size: 32px;
   --_thread-spool-avatar-gap: 8px;
   --_thread-spool-thread-gap: 16px;
   --_thread-spool-reply-space: 16px;
@@ -171,7 +182,7 @@
 
   /* The gutter is the avatar's width: the stem is at its centre, and a branch
      runs from there to its edge. */
-  --_thread-spool-avatar-half: calc(var(--_thread-spool-avatar-size) / 2);
+  --_thread-spool-avatar-half: calc(var(--thread-spool-avatar-size) / 2);
   --_thread-spool-line-half: calc(var(--thread-spool-thread-line-width) / 2);
   /* Stroke start, and the elbow's inline size. */
   --_thread-spool-line-start: calc(
@@ -189,7 +200,7 @@
   --_thread-spool-line-hit-min: 24px;
 
   /* One column template for every thread container. */
-  --_thread-spool-thread-grid: var(--_thread-spool-avatar-size) minmax(0, 1fr);
+  --_thread-spool-thread-grid: var(--thread-spool-avatar-size) minmax(0, 1fr);
 }
 
 /* Forms on a light page lift lighter than it, like paper on it, keeping the

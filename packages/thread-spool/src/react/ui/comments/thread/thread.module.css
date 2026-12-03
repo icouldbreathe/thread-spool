@@ -218,8 +218,10 @@
 
     /* Each selector names one row type by its exact position in the owning list,
        so a corridor inside a nested row cannot light an ancestor's drawing. */
+    /* The stem and the elbow share a column, so a line with alpha would show
+       through itself there. The colours are read with their alpha dropped. */
     [data-thread-node] {
-      --_thread-line-own: var(--thread-spool-thread-line);
+      --_thread-line-own: rgb(from var(--thread-spool-thread-line) r g b / 1);
     }
 
     [data-thread-node]:has(> :global(.thread-spool-comment) > [data-thread-line-hit]:hover),
@@ -230,7 +232,7 @@
     [data-thread-node]:has(
       > .replies > .repliesBody > ul > [data-thread-node] > [data-thread-line-hit]:hover
     ) {
-      --_thread-line-own: var(--thread-spool-thread-line-active);
+      --_thread-line-own: rgb(from var(--thread-spool-thread-line-active) r g b / 1);
     }
 
     /* ---- Pointer corridor -------------------------------------------------
@@ -239,7 +241,7 @@
       position: absolute;
       inset-block: 0;
       inset-inline-start: 0;
-      inline-size: max(var(--_thread-spool-avatar-size), var(--_thread-spool-line-hit-min));
+      inline-size: max(var(--thread-spool-avatar-size), var(--_thread-spool-line-hit-min));
       cursor: pointer;
       z-index: 2;
     }

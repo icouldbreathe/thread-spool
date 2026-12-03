@@ -59,6 +59,7 @@ function Wrapper({ adapter, discussionOwner, config, children }: WrapperProps) {
           value={{
             onCommentCreated: vi.fn(),
             onHighlightShown: vi.fn(),
+            onHighlightEnd: vi.fn(),
             highlightedCommentId: null,
           }}
         >

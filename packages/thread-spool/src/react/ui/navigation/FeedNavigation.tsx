@@ -7,7 +7,6 @@ import type { CommentSortBy } from "@/core/adapter";
 import type { CommentSortOption } from "@/core/config";
 import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
 import { joinClasses } from "../utils/classNames";
-import { shouldReduceMotion } from "../utils/motion";
 import LoadingIndicator from "../primitives/LoadingIndicator";
 
 /**
@@ -64,11 +63,8 @@ export default function FeedNavigation({
   className,
 }: Props) {
   const scrollToTop = () => {
-    scrollToTopRef?.current?.scrollIntoView({
-      behavior: shouldReduceMotion() ? "auto" : "smooth",
-      block: "start",
-      inline: "start",
-    });
+    // No behavior: the scroll follows the host's scroll-behavior.
+    scrollToTopRef?.current?.scrollIntoView({ block: "start", inline: "start" });
   };
 
   const chooseSort = (value: CommentSortBy) => {
