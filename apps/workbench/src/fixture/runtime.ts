@@ -15,7 +15,7 @@ export interface FixtureSeed {
   deletedParent: boolean;
   /** The first root is one plain line, not the long prose sample. Left out, it is the sample. */
   plainRoot?: boolean;
-  /** Keeps only the root thread with this key of the hand-written "realistic" dataset. */
+  /** Keeps only the root thread with this key of the hand-written "realistic" or "edgeCases" dataset. */
   thread?: string;
 }
 export interface FixtureFailure {

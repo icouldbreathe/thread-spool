@@ -308,6 +308,10 @@ export interface ThreadSpoolConfig {
   identityProviders?: Readonly<Record<string, IdentityProviderDetails>>;
   showHandle?: boolean;
   showAuthorBadge?: boolean;
+  /** Cut a tall comment short behind "Show more"; see below. Defaults to true. */
+  collapseLongComments?: boolean;
+  /** Lines of it kept in view. A whole number of at least 1. Defaults to 14. */
+  collapsedCommentLines?: number;
   /** Stand-ins for a missing or failed picture; null, the default, uses neither. */
   defaultAuthenticatedAvatarUrl?: string | null;
   defaultGuestAvatarUrl?: string | null;
@@ -439,6 +443,21 @@ const config = {
 };
 ```
 
+`collapseLongComments` and `collapsedCommentLines` cut a tall comment short. The
+height decides, not the character count: a few characters can render tall, as a
+list of short lines or a code block does. Once the browser has measured a body and
+found it more than a quarter past `collapsedCommentLines` lines, it keeps that
+many in view, fades the last few, and shows a "Show more" button below. A body
+within that margin is shown whole, so the button never hides just a line or two.
+The lines are those of the body's own text, so the limit follows the font size.
+Pressing the button, or tabbing to a link or button inside the cut part, shows the
+whole body, and there is no button to fold it again. A comment its writer has just
+posted starts whole, and the body stays whole through an edit. Only the body is
+cut: the footer and the replies are not. The server render and a visitor without
+scripts have the whole text, because nothing is cut before measuring.
+`collapsedCommentLines` must be a whole number of at least 1, or the provider
+throws.
+
 Each label and URL given must be non-empty, or the provider throws. A logo is a
 mask: only its shape is drawn, in the grey of the other marks, so use a
 single-colour image on a transparent ground. It is fitted inside a square and set at
@@ -458,6 +477,8 @@ policy has to allow the image's source.
 | `identityProviders` | `{}` (providers named by id, marked with a check in a disc) |
 | `showHandle` | `true` |
 | `showAuthorBadge` | `true` |
+| `collapseLongComments` | `true` |
+| `collapsedCommentLines` | `14` |
 | `defaultAuthenticatedAvatarUrl` | `null` (the library's initial) |
 | `defaultGuestAvatarUrl` | `null` (the library's silhouette) |
 | `sortOptions` | newest ("Newest"), oldest ("Oldest") |

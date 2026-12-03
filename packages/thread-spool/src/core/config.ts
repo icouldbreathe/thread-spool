@@ -80,6 +80,18 @@ export interface ThreadSpoolConfig {
   showAuthorBadge?: boolean;
 
   /**
+   * Whether a long comment is cut short, with a fade and a "Show more" button. A body
+   * is as long as its height: a few characters can render tall. Defaults to true.
+   */
+  collapseLongComments?: boolean;
+  /**
+   * The lines of a long comment that stay in view. A comment collapses only when it
+   * runs a quarter past them, so the button never hides just a line or two. A whole
+   * number of at least 1. Defaults to 14.
+   */
+  collapsedCommentLines?: number;
+
+  /**
    * A picture for a signed-in author or viewer whose own is missing or fails to
    * load. Null, the default, leaves the library's initial.
    */

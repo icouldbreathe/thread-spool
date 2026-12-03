@@ -17,6 +17,12 @@
       margin-block: 0.65em;
     }
 
+    /* The note for a body its host rendered to nothing. */
+    .empty {
+      color: var(--thread-spool-secondary);
+      font-style: italic;
+    }
+
     .prose > :first-child {
       margin-block-start: 0;
     }

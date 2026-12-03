@@ -25,6 +25,8 @@ type ThreadConfig = Pick<
   ThreadSpoolConfig,
   | "maxReplyDepth"
   | "maxIndentationDepth"
+  | "collapseLongComments"
+  | "collapsedCommentLines"
   | "replyPreviewSize"
   | "replyFetchSize"
   | "replyRevealIncrement"

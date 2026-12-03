@@ -84,5 +84,16 @@ export const SourcePlainText = meta.story({
   },
 });
 
-// No empty-rendered story: an explicit empty rendered value intentionally shows
-// nothing instead of falling back to the source. The library test covers it.
+/** Edge case: the host rendered the body to nothing, so a note stands in; the source stays hidden. */
+export const EmptyRendered = meta.story({
+  name: "Empty rendered",
+  args: {
+    comment: {
+      ...baseComment,
+      body: {
+        source: { value: "<script>alert(1)</script>", mimeType: "text/markdown" },
+        rendered: { value: "", mimeType: "text/html" },
+      },
+    },
+  },
+});

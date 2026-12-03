@@ -464,6 +464,16 @@ rendering remain library-owned; an inline form or status message is removed in t
 commit that closes it, so no clipped or hidden copy outlives it and no component
 adds an Activity boundary.
 
+## Collapsed comments
+
+A tall comment body is cut at `collapsedCommentLines` lines, measured in `lh`
+against the body's own font size and line height. The cut part fades out under a
+mask, so it works on any background in light or dark, and a "Show more" button in
+the footnote's quiet style follows. The fade covers three lines, or half the body
+where it is shorter. The body takes focus by script only, to hold it when the
+button goes, and shows no ring. See
+[the option](integration.md#configuration) for when a body collapses.
+
 ## Form help
 
 The help button sits at the inline start of a form's bar, its icon in line with

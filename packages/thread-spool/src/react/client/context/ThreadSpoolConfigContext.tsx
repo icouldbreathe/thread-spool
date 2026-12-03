@@ -27,11 +27,15 @@ export function ThreadSpoolConfigProvider({
       "replyPreviewSize",
       "maxIndentationDepth",
       "maxReplyDepth",
+      "collapsedCommentLines",
     ] as const) {
       const value = values[key];
       if (key === "maxReplyDepth" && value === null) continue;
       const minimum =
-        key === "commentsPerPage" || key === "replyFetchSize" || key === "replyRevealIncrement"
+        key === "commentsPerPage" ||
+        key === "replyFetchSize" ||
+        key === "replyRevealIncrement" ||
+        key === "collapsedCommentLines"
           ? 1
           : 0;
       if (typeof value !== "number" || !Number.isInteger(value) || value < minimum) {

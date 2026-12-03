@@ -27,6 +27,7 @@ import { shouldReduceMotion } from "../../utils/motion";
 import { DefaultCommentContent } from "./DefaultCommentContent";
 import { CommentHeader } from "./CommentHeader";
 import { CommentFooter } from "./CommentFooter";
+import { CollapsibleBody } from "./CollapsibleBody";
 
 /** One opened inline form: which form, and which opening of it. */
 type InlineFormType = "reply" | "edit" | "delete";
@@ -74,7 +75,12 @@ function CommentCard({ node, lineAction, isHighlighted = false, ...props }: Prop
         />
       )}
       {node.kind === "comment" ? (
-        <CommentCardContent comment={node.view.comment} nameId={nameId} {...props} />
+        <CommentCardContent
+          comment={node.view.comment}
+          nameId={nameId}
+          isHighlighted={isHighlighted}
+          {...props}
+        />
       ) : (
         <div className={styles.header}>
           <span
@@ -95,8 +101,9 @@ function CommentCard({ node, lineAction, isHighlighted = false, ...props }: Prop
 function CommentCardContent({
   comment,
   nameId,
+  isHighlighted,
   canReply = true,
-}: Pick<Props, "canReply"> & { comment: Comment; nameId: string }) {
+}: Pick<Props, "canReply" | "isHighlighted"> & { comment: Comment; nameId: string }) {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const { discussionOwner } = useDiscussion();
   const {
@@ -105,6 +112,8 @@ function CommentCardContent({
     identityProviders,
     showHandle,
     showAuthorBadge,
+    collapseLongComments,
+    collapsedCommentLines,
     defaultAuthenticatedAvatarUrl,
     defaultGuestAvatarUrl,
   } = useThreadSpoolConfig();
@@ -114,6 +123,11 @@ function CommentCardContent({
    * actions away, so it has to close before another opens.
    */
   const [selectedForm, setSelectedForm] = useState<InlineFormSelection>(null);
+  /**
+   * Whether the whole body is shown. It lives here, not in the body, so it survives an
+   * edit. A comment that has just been posted starts shown: its writer has read it.
+   */
+  const [bodyExpanded, setBodyExpanded] = useState(Boolean(isHighlighted));
   const nextFormInstanceId = useRef(0);
   const contentRef = useRef<HTMLDivElement>(null);
   /** The trigger whose form is closing, focused again once it is back in the DOM. */
@@ -196,10 +210,16 @@ function CommentCardContent({
             onClose={() => closeAndRestoreFocus(selectedForm)}
           />
         ) : (
-          <Content
-            comment={comment}
-            className={joinClasses("thread-spool-prose", proseStyles.prose)}
-          />
+          <CollapsibleBody
+            lines={collapsedCommentLines}
+            expanded={bodyExpanded || !collapseLongComments}
+            onExpand={() => setBodyExpanded(true)}
+          >
+            <Content
+              comment={comment}
+              className={joinClasses("thread-spool-prose", proseStyles.prose)}
+            />
+          </CollapsibleBody>
         )}
 
         <CommentFooter

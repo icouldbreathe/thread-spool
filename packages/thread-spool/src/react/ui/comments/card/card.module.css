@@ -232,6 +232,38 @@
       min-inline-size: 0;
     }
 
+    /* Takes the body's own size and line height, so a line counted in lh here is a line
+       of its text. Focused by script only, so no ring marks it. */
+    .body {
+      font-size: var(--_thread-spool-type-prose);
+      line-height: var(--_thread-spool-leading-prose);
+    }
+
+    .body:focus {
+      outline: none;
+    }
+
+    /* A long body cut short, fading out over its last lines or half of it where it is
+       short. The mask lets any background show through, in either theme. Its height
+       comes from the line count (CollapsibleBody). */
+    .bodyCollapsed {
+      overflow: hidden;
+      mask-image: linear-gradient(to bottom, #000 calc(100% - min(3lh, 50%)), transparent);
+    }
+
+    /* Quiet text, as the footnote's actions are. It stands where the fade ends. */
+    .expand {
+      display: block;
+      padding-block: 0.1875rem;
+      color: var(--thread-spool-secondary);
+      font-size: var(--_thread-spool-type-meta);
+      font-weight: 500;
+    }
+
+    .expand:hover:not(:disabled) {
+      color: var(--thread-spool-foreground);
+    }
+
     .tombstone {
       grid-column: 2;
       min-inline-size: 0;

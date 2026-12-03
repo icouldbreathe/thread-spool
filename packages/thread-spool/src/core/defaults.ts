@@ -7,6 +7,8 @@ export const THREAD_SPOOL_DEFAULTS = {
   identityProviders: {},
   showHandle: true,
   showAuthorBadge: true,
+  collapseLongComments: true,
+  collapsedCommentLines: 14,
   defaultAuthenticatedAvatarUrl: null,
   defaultGuestAvatarUrl: null,
   sortOptions: [

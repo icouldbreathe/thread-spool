@@ -111,6 +111,22 @@ export const edgeCaseThreads: Readonly<Record<string, ThreadSpec>> = {
     ago: "125m",
     body: `Edge case: a very long code line.\n\n\`\`\`\nconst longLine = "${"code-scrolls-within-the-comment-".repeat(12)}";\n\`\`\``,
   }),
+  "text-tall-list": thread({
+    author: plain,
+    ago: "127m",
+    body: `Edge case: a tall comment from short lines, so it collapses.\n\n${Array.from(
+      { length: 24 },
+      (_, index) => `- Item ${index + 1}`,
+    ).join("\n")}`,
+  }),
+  "text-tall-code": thread({
+    author: plain,
+    ago: "128m",
+    body: `Edge case: a tall code block, so it collapses.\n\n\`\`\`\n${Array.from(
+      { length: 30 },
+      (_, index) => `const line${index + 1} = ${index + 1};`,
+    ).join("\n")}\n\`\`\``,
+  }),
   "text-nesting": thread({
     author: plain,
     ago: "130m",
@@ -161,11 +177,12 @@ export const edgeCaseThreads: Readonly<Record<string, ThreadSpec>> = {
     },
   }),
   "text-empty-rendered": thread({
-    // The comment shows no text, so the author's name says what it is.
-    author: guestNamed("Edge case: empty rendered body"),
+    // The empty value breaks the model, which wants one with something in it. The card
+    // notes that there is nothing to show instead of leaving a blank.
+    author: guestNamed("Edge case: contract-breaking empty rendered body"),
     ago: "175m",
     body: {
-      source: "Edge case: an explicitly empty rendered body, so nothing shows.",
+      source: "Edge case: an explicitly empty rendered body, so a note shows instead.",
       rendered: "",
     },
   }),

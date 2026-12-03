@@ -119,8 +119,11 @@ export interface CommentTimestamps {
 `body.source` preserves the editable comment body, normally `text/markdown`.
 `body.rendered` is the optional display-ready representation, normally sanitized
 `text/html`, generated when the comment is persisted. When absent, the UI
-displays `body.source.value` as plain text without HTML injection. The backend
-remains responsible for sanitizing rendered HTML.
+displays `body.source.value` as plain text without HTML injection. A rendered
+`value` that is empty or only whitespace breaks the model, which wants text in
+every `value`. The default content then shows a note that the comment has no
+visible content, and not the source: a host that rendered a body to nothing chose
+not to show it. The backend remains responsible for sanitizing rendered HTML.
 
 `CommentAuthorIdentity.id` is a stable public identity key. Identity
 comparisons use the `(provider, id)` pair exclusively; they never compare a
