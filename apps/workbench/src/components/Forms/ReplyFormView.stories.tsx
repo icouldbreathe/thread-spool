@@ -36,7 +36,7 @@ const meta = preview.meta({
     loading: false,
     errorMsg: null,
     maxCommentLength: 1000,
-    maxDisplayNameLength: 50,
+    maxDisplayNameLength: 30,
     onInputChange: fn(),
     onDisplayNameChange: fn(),
     onSubmit: fn((event) => event.preventDefault()),

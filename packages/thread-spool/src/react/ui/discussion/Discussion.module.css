@@ -18,11 +18,11 @@
        size (forms.module.css). */
     @container thread-spool-discussion (width < 20rem) {
       & > * {
-        --_thread-spool-type-prose: 0.875rem;
-        --_thread-spool-type-name: 0.875rem;
-        --_thread-spool-type-secondary: 0.8125rem;
-        --_thread-spool-type-code: 0.75rem;
-        --_thread-spool-type-meta: 0.6875rem;
+        --_thread-spool-type-prose: calc(14rem / 16);
+        --_thread-spool-type-name: calc(13rem / 16);
+        --_thread-spool-type-secondary: calc(12rem / 16);
+        --_thread-spool-type-code: calc(12rem / 16);
+        --_thread-spool-type-meta: calc(11rem / 16);
         font-size: var(--_thread-spool-type-secondary);
       }
     }

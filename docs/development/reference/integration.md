@@ -302,6 +302,8 @@ export interface ThreadSpoolConfig {
   allowAnonymous?: boolean;
   /** Comment header details; each defaults to true. */
   showProviderBadge?: boolean;
+  /** "handle" (default) or "name": see below. */
+  providerBadgePlacement?: "handle" | "name";
   /** Sign-in providers by id; see below. */
   identityProviders?: Readonly<Record<string, IdentityProviderDetails>>;
   showHandle?: boolean;
@@ -411,12 +413,16 @@ reads "Page 3" at every width. An empty discussion draws no navigation.
 `showProviderBadge`, `showHandle` and `showAuthorBadge` control what comment
 headers show beside the display name: the sign-in provider mark, the handle, and
 the discussion owner's "Author" mark. The provider mark is the provider's logo,
-or a check in a disc where there is none, and carries the provider's name. It
-stands before the handle in place of its `@`; without the mark the handle reads
-`@handle`, and without the handle the mark follows the display name. They change
-presentation only. The handle links to the author's `identity.profileUrl` where
-there is one; the library derives none. Hiding the handle removes the link too,
-and authors who share a display name may no longer be distinguishable.
+or a check in a disc where there is none, and carries the provider's name. By
+default, `providerBadgePlacement: "handle"`, it stands before the handle in place
+of its `@`; without the mark the handle reads `@handle`. With `"name"` it follows
+the display name and the handle keeps its `@`. Without the handle the mark follows
+the display name either way. They change presentation only, but a
+`providerBadgePlacement` that is neither value makes the provider throw. The
+handle links to the author's `identity.profileUrl` where there is one, and the
+mark leading it is part of that link; the library derives none. Hiding the handle
+removes the link too, and authors who share a display name may no longer be
+distinguishable.
 
 `identityProviders` describes sign-in providers, keyed by an author's
 `identity.provider`. The library knows none. Each entry gives the `label` that is
@@ -435,29 +441,34 @@ const config = {
 
 Each label and URL given must be non-empty, or the provider throws. A logo is a
 mask: only its shape is drawn, in the grey of the other marks, so use a
-single-colour image on a transparent ground, which fills a square 10px across at a
-16px root font. An image from another origin must allow it with CORS headers. One
-that cannot load gives way to the check. A content security policy has to allow the
-image's source.
+single-colour image on a transparent ground. It is fitted inside a square and set at
+the square's foot, which is the baseline of the handle or name beside it, as tall as
+a capital (about 8.5px at the handle's 12px size, 10px at the name's 14px). A
+square image that fills its box suits best: a wider one is as wide as the square
+and stays small. Crop the image to its drawing, since empty space inside it counts
+as part of the image and lifts the mark. An image from another origin must allow it
+with CORS headers. One that cannot load gives way to the check. A content security
+policy has to allow the image's source.
 
 | Field | Default |
 | --- | --- |
 | `allowAnonymous` | `false` (guest submission requires explicit opt-in) |
 | `showProviderBadge` | `true` |
+| `providerBadgePlacement` | `"name"` |
 | `identityProviders` | `{}` (providers named by id, marked with a check in a disc) |
 | `showHandle` | `true` |
 | `showAuthorBadge` | `true` |
 | `defaultAuthenticatedAvatarUrl` | `null` (the library's initial) |
 | `defaultGuestAvatarUrl` | `null` (the library's silhouette) |
 | `sortOptions` | newest ("Newest"), oldest ("Oldest") |
-| `commentsPerPage` | `10` |
+| `commentsPerPage` | `5` |
 | `replyPreviewSize` | `3` |
 | `replyFetchSize` | `15` |
 | `replyRevealIncrement` | `5` |
 | `maxReplyDepth` | `null` (unlimited) |
 | `maxIndentationDepth` | `3` |
-| `maxCommentLength` | `5000` |
-| `maxDisplayNameLength` | `80` |
+| `maxCommentLength` | `2000` |
+| `maxDisplayNameLength` | `30` |
 | `inputMimeType` | `"text/markdown"` |
 | `formHelp` | `null` (no help button) |
 | `commentsStaleTimeMs` | `30000` milliseconds |

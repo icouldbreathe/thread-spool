@@ -408,16 +408,21 @@ describe("CommentCard affordances & UI wiring", () => {
     };
 
     render(
-      <Wrapper adapter={adapter} config={{ identityProviders: namedGithub }}>
+      <Wrapper
+        adapter={adapter}
+        config={{ identityProviders: namedGithub, providerBadgePlacement: "handle" }}
+      >
         <CommentCard node={{ kind: "comment", view: comment, replies: null }} />
       </Wrapper>,
     );
 
-    const link = screen.getByRole("link", { name: "octocat" });
+    // The mark is part of the link, ahead of the handle, so the link names both. The
+    // stylesheet is not loaded here, so nothing yet sets the two words apart.
+    const link = screen.getByRole("link", { name: /^GitHub\s*octocat$/ });
     expect(link).toHaveAttribute("href", "https://github.com/octocat");
     expect(link).toHaveAttribute("title", "octocat on GitHub");
-    // Just before the handle, and nothing over the avatar.
-    expect(link.previousElementSibling).toBe(screen.getByRole("img", { name: "GitHub" }));
+    expect(link.firstElementChild).toBe(screen.getByRole("img", { name: "GitHub" }));
+    expect(screen.getByRole("img", { name: "GitHub" })).not.toHaveAttribute("title");
     expect(document.querySelector(".thread-spool-avatar [aria-label='GitHub']")).toBeNull();
   });
 
@@ -671,8 +676,47 @@ describe("CommentCard affordances & UI wiring", () => {
     }
     expect(screen.getByRole("article")).toHaveAccessibleName("Mona Lisa");
     expect(screen.queryByRole("img", { name: "GitHub" }) !== null).toBe(shown.provider);
-    expect(screen.queryByRole("link", { name: "octocat" }) !== null).toBe(shown.handle);
+    expect(screen.queryByRole("link", { name: /octocat/ }) !== null).toBe(shown.handle);
     expect(screen.queryByText("Author") !== null).toBe(shown.author);
+  });
+
+  it.each([
+    ["handle", true],
+    ["name", false],
+  ] as const)("places the provider mark by the %s", (providerBadgePlacement, leadsHandle) => {
+    render(
+      <Wrapper
+        adapter={createFakeAdapter()}
+        config={{ identityProviders: namedGithub, providerBadgePlacement }}
+      >
+        <CommentCard
+          node={{
+            kind: "comment",
+            replies: null,
+            view: {
+              comment: {
+                id: "placement-1",
+                parentId: null,
+                author: {
+                  type: "authenticated",
+                  displayName: "Mona Lisa",
+                  identity: { provider: "github", id: "octocat" },
+                },
+                body: { source: { value: "Hi", mimeType: "text/markdown" } },
+                timestamps: { createdAt: "2026-01-01T00:00:00.000Z" },
+              },
+              directReplyCount: 0,
+            },
+          }}
+        />
+      </Wrapper>,
+    );
+
+    const mark = screen.getByRole("img", { name: "GitHub" });
+    // Leading the handle, the mark stands in for its "@"; after the name, the "@" stays.
+    expect(screen.getByText("Mona Lisa").nextElementSibling === mark).toBe(!leadsHandle);
+    expect(mark.nextElementSibling?.textContent).toBe(leadsHandle ? "octocat" : undefined);
+    expect(screen.getByText("octocat").className.includes("handleText")).toBe(!leadsHandle);
   });
 
   function drawMark(provider: string, identityProviders: ThreadSpoolConfig["identityProviders"]) {

@@ -50,7 +50,7 @@ function seedThreadSpoolCache(queryClient: QueryClient): void {
       discussionId: DISCUSSION_ID,
       sortBy: "newest",
       page: 1,
-      limit: 10,
+      limit: THREAD_SPOOL_DEFAULTS.commentsPerPage,
       previewLimit: 3,
     }),
     ROOT_PAGE,

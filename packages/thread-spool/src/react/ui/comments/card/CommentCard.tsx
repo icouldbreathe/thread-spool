@@ -101,6 +101,7 @@ function CommentCardContent({
   const { discussionOwner } = useDiscussion();
   const {
     showProviderBadge,
+    providerBadgePlacement,
     identityProviders,
     showHandle,
     showAuthorBadge,
@@ -180,6 +181,7 @@ function CommentCardContent({
         defaultAuthenticatedAvatarUrl={defaultAuthenticatedAvatarUrl}
         defaultGuestAvatarUrl={defaultGuestAvatarUrl}
         showProviderBadge={showProviderBadge}
+        providerBadgePlacement={providerBadgePlacement}
         identityProviders={identityProviders}
         showHandle={showHandle}
         showAuthorBadge={showAuthorBadge}

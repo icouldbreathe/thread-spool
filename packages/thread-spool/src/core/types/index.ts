@@ -26,6 +26,7 @@ export type {
   FormHelpFormatting,
   FormHelpInformation,
   IdentityProviderDetails,
+  ProviderBadgePlacement,
 } from "../config";
 export type { ThreadSpoolViewer, ThreadSpoolSession } from "../session";
 export type {

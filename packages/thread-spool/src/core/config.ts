@@ -50,12 +50,21 @@ export interface IdentityProviderDetails {
   iconUrl?: string;
 }
 
+/** Where a comment header puts the provider's mark. */
+export type ProviderBadgePlacement = "handle" | "name";
+
 export interface ThreadSpoolConfig {
   /** Whether an unauthenticated visitor may submit with a display name. Defaults to false. */
   allowAnonymous?: boolean;
 
   /** Whether comment headers mark the author's sign-in provider. Defaults to true. */
   showProviderBadge?: boolean;
+  /**
+   * Where the provider's mark stands: "handle" puts it before the handle in place of
+   * its "@", and "name" puts it after the display name, leaving the handle its "@".
+   * Without a handle the mark follows the name either way. Defaults to "name".
+   */
+  providerBadgePlacement?: ProviderBadgePlacement;
   /**
    * Sign-in providers keyed by id, as in an author's `identity.provider`. The library
    * knows none: an unlisted provider is named by its id and marked with a check in a

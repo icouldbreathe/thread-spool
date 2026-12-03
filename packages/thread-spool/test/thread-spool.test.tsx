@@ -1,3 +1,4 @@
+import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
 import { commentNode, rootResult } from "./fixtures/comments";
 import { QueryClient } from "@tanstack/react-query";
 import { CachedDiscussion } from "./helpers/cache";
@@ -331,7 +332,7 @@ describe("bounded interaction fixes", () => {
       };
       const adapter = createFakeAdapter({
         getRootComments: vi.fn().mockImplementation(({ page }) => {
-          const total = (deleted ? 1 : lastPage) * 10;
+          const total = (deleted ? 1 : lastPage) * THREAD_SPOOL_DEFAULTS.commentsPerPage;
           if (page === 1)
             return Promise.resolve(rootResult([{ ...rootComment, directReplyCount: 0 }], 1, total));
           return Promise.resolve(rootResult(deleted ? [] : [last], 1, total));

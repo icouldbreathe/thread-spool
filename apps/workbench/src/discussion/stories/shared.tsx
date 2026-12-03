@@ -233,6 +233,13 @@ export const discussionMeta = {
       table: { category: "Presentation" },
     },
     showProviderBadge: toggle("Provider badges", "Presentation"),
+    providerBadgePlacement: {
+      name: "Provider badge placement",
+      control: "inline-radio",
+      options: ["handle", "name"],
+      description: 'Before the handle in place of its "@", or after the display name.',
+      table: { category: "Presentation" },
+    },
     identityProviders: {
       name: "Identity providers",
       control: "object",

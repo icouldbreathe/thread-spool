@@ -35,6 +35,7 @@ export type {
   FormHelpFormatting,
   FormHelpInformation,
   IdentityProviderDetails,
+  ProviderBadgePlacement,
   ThreadSpoolViewer,
   ThreadSpoolSession,
 } from "./core/types";

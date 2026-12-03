@@ -123,4 +123,19 @@ describe("provider read/depth configuration", () => {
       ),
     ).toThrow("Invalid ThreadSpool configuration: identityProviders");
   });
+
+  it.each(["start", "", null])("rejects the badge placement %j", (providerBadgePlacement) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(() =>
+      render(
+        <ThreadSpoolProvider
+          adapter={lifecycleAdapter()}
+          session={{ sessionKey: "test", viewer: null }}
+          config={{ providerBadgePlacement }}
+        >
+          <div />
+        </ThreadSpoolProvider>,
+      ),
+    ).toThrow("Invalid ThreadSpool configuration: providerBadgePlacement");
+  });
 });

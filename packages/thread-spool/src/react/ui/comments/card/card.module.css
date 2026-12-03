@@ -14,6 +14,13 @@
          intrinsic size is what a shrink-to-fit host is offered instead of none. */
       container: thread-spool-card / inline-size;
       contain-intrinsic-inline-size: 26rem;
+      /* The dots between header and footnote items: quieter than the text they
+         separate, which they only divide. */
+      --_thread-spool-dot: color-mix(
+        in srgb,
+        var(--thread-spool-secondary) 70%,
+        var(--thread-spool-background)
+      );
     }
 
     /* A card takes focus only when it is handed on, as to a newly loaded reply. */
@@ -104,8 +111,8 @@
     }
 
     /* A name with its mark, where there is no handle to carry it. Set as text, so
-       the mark follows the last word of a name that wraps; at the name's size, so
-       it fills a line of it. */
+       the mark follows the last word of a name that wraps, standing on the name's
+       baseline at the height of its capitals. */
     .nameLine {
       min-inline-size: 0;
       font-size: var(--_thread-spool-type-name);
@@ -113,27 +120,21 @@
       overflow-wrap: anywhere;
     }
 
-    /* The mark and the handle after it, on one baseline. */
-    .account {
-      display: flex;
-      align-items: baseline;
-      gap: var(--_thread-spool-space-xs);
-      min-inline-size: 0;
-    }
-
-    /* Sits on the text's line like a capital, a little taller so a round mark does
-       not look smaller than one. Its box is the capital's height, from the font's own
-       measure, so the mark reaches past it and never makes its line taller. */
+    /* A square mark as tall as the capitals, which stand about as high as an "l", on
+       the baseline with the letters beside it. The font's own measure of that
+       height, so it follows the text in whatever font the host sets. */
     .providerMark {
-      --_thread-spool-provider-size: 0.625rem;
+      --_thread-spool-provider-size: 1cap;
       display: block;
       flex: none;
       inline-size: var(--_thread-spool-provider-size);
-      block-size: 1cap;
+      block-size: var(--_thread-spool-provider-size);
     }
 
+    /* After a name it is set in the text, on its baseline. */
     .nameLine > .providerMark {
       display: inline-block;
+      vertical-align: baseline;
       margin-inline-start: var(--_thread-spool-space-xs);
     }
 
@@ -141,12 +142,10 @@
       display: block;
       inline-size: var(--_thread-spool-provider-size);
       block-size: var(--_thread-spool-provider-size);
-      margin-block-start: calc((1cap - var(--_thread-spool-provider-size)) / 2);
       /* Placed at a fraction of a pixel, a drawing that fills its box would lose an
          edge to the box's own clip. */
       overflow: visible;
-      /* A solid shape outweighs letters of its grey, so it takes a lighter one. */
-      color: color-mix(in srgb, var(--thread-spool-secondary) 75%, var(--thread-spool-background));
+      color: var(--thread-spool-secondary);
     }
 
     /* A host's logo fills the box the check in a disc would. The pixel of room
@@ -154,9 +153,11 @@
     .providerGlyph.providerLogo {
       box-sizing: content-box;
       padding: 1px;
-      margin: calc((1cap - var(--_thread-spool-provider-size)) / 2 - 1px) -1px -1px;
+      margin: -1px;
       background-color: currentColor;
-      mask-position: center;
+      /* Stands on the baseline like a letter, whatever the shape: a wide logo would
+         otherwise float in the middle of its box. */
+      mask-position: center bottom;
       mask-repeat: no-repeat;
       mask-size: contain;
       mask-origin: content-box;
@@ -192,19 +193,29 @@
       font-weight: 600;
     }
 
-    .account + .authorBadge::before {
+    .handle + .authorBadge::before {
       content: "·";
       content: "·" / "";
-      margin-inline: 0.375rem;
-      color: var(--thread-spool-secondary);
+      margin-inline: var(--_thread-spool-space-xs);
+      color: var(--_thread-spool-dot);
       font-weight: 400;
     }
 
+    /* The provider mark, where it leads, and the handle after it, on one baseline. */
     .handle {
+      display: flex;
+      align-items: baseline;
+      gap: var(--_thread-spool-space-xs);
+      min-inline-size: 0;
       color: var(--thread-spool-secondary);
       font-size: var(--_thread-spool-type-meta);
       text-decoration: none;
       overflow-wrap: anywhere;
+    }
+
+    /* The mark takes the handle's colour, hover included, as one item with it. */
+    .handle .providerGlyph {
+      color: inherit;
     }
 
     a.handle:hover {
@@ -265,7 +276,7 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      padding-block-end: 0.75rem;
+      padding-block-end: var(--_thread-spool-space-xs);
       color: var(--thread-spool-secondary);
       font-size: var(--_thread-spool-type-meta);
       font-variant-numeric: tabular-nums;
@@ -289,7 +300,8 @@
        padding is a larger target and the gap beside the dots. A class, so the
        skeleton's stand-in takes the same room. */
     .meta .action {
-      padding: 0.1875rem 0.375rem;
+      padding-block: 0.1875rem;
+      padding-inline: var(--_thread-spool-space-xs);
       color: var(--thread-spool-secondary);
       font-weight: 500;
       font-size: inherit;
@@ -302,7 +314,7 @@
     /* A dot between footnote items, as in the header. The buttons' own padding is
        the gap after it; the time, which has none, gets the same before. */
     .meta > :first-child {
-      margin-inline-end: 0.375rem;
+      margin-inline-end: var(--_thread-spool-space-xs);
     }
 
     .divider {
@@ -312,6 +324,7 @@
 
     .divider::before {
       content: "·";
+      color: var(--_thread-spool-dot);
     }
 
     .actions {
@@ -329,8 +342,8 @@
       }
 
       .actions {
-        flex-basis: calc(100% + 0.375rem);
-        margin-inline-start: -0.375rem;
+        flex-basis: calc(100% + var(--_thread-spool-space-xs));
+        margin-inline-start: calc(-1 * var(--_thread-spool-space-xs));
       }
     }
 
