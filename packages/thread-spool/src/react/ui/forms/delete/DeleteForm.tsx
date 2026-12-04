@@ -1,11 +1,14 @@
 import { memo, useEffect, useId, useRef } from "react";
 import styles from "../forms.module.css";
-import { StatusMessage } from "../../feedback/StatusMessage";
+import { FormMessage } from "../../feedback/FormMessage";
 import Button from "../../primitives/Button";
 import { usePresentation } from "../../context/PresentationContext";
+import { lockMessage, type FormLock } from "../layout/formLock";
 import { joinClasses } from "../../utils/classNames";
 
 interface Props {
+  /** Why the form is locked, if it is: Delete is unavailable, and Cancel stays. */
+  lock?: FormLock;
   /** Set while the delete is running: the buttons are disabled and Delete reads Deleting. */
   loading: boolean;
   /** A failed attempt, shown under the question until the form closes. */
@@ -21,7 +24,7 @@ interface Props {
  * heads the edit form, over a comment form's bar with nothing to write. The card
  * owns the write and its failure.
  */
-function DeleteForm({ loading, errorMsg, onConfirm, onCancel }: Props) {
+function DeleteForm({ lock, loading, errorMsg, onConfirm, onCancel }: Props) {
   const { classNames } = usePresentation();
   const id = useId();
   const questionId = `${id}-question`;
@@ -47,7 +50,7 @@ function DeleteForm({ loading, errorMsg, onConfirm, onCancel }: Props) {
       className={joinClasses("thread-spool-form", styles.form, classNames.form)}
       onSubmit={(event) => {
         event.preventDefault();
-        if (!loading) onConfirm();
+        if (!loading && lock === undefined) onConfirm();
       }}
       onKeyDown={(event) => {
         // Escape leaves the form, and a delete in flight keeps it open.
@@ -60,12 +63,17 @@ function DeleteForm({ loading, errorMsg, onConfirm, onCancel }: Props) {
       aria-label="Delete comment"
       aria-busy={loading || undefined}
       data-dismissible=""
+      data-locked={lock ?? undefined}
     >
       <p id={questionId} className={joinClasses(styles.label, styles.question)}>
         Delete this comment?
       </p>
       <div className={styles.bar}>
-        <StatusMessage id={statusId} errorMsg={errorMsg} />
+        <FormMessage
+          id={statusId}
+          errorMsg={errorMsg}
+          notice={lock && !loading ? lockMessage(lock) : null}
+        />
         <div className={styles.submit}>
           <Button
             ref={cancelRef}
@@ -80,7 +88,7 @@ function DeleteForm({ loading, errorMsg, onConfirm, onCancel }: Props) {
           <Button
             type="submit"
             variant="destructive"
-            disabled={loading}
+            disabled={loading || lock !== undefined}
             busy={loading}
             aria-describedby={describedBy}
           >

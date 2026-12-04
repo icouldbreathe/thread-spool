@@ -13,7 +13,6 @@ const meta = preview.meta({
     message: { control: "text" },
     retry: { control: false },
     retrying: { control: "boolean" },
-    variant: { control: "radio", options: ["block", "inline"] },
     className: { control: false },
   },
   parameters: { layout: "centered" },
@@ -30,10 +29,6 @@ export const Retrying = meta.story({
 });
 
 export const WithoutRetry = meta.story({ name: "Without retry" });
-
-export const Inline = meta.story({
-  args: { variant: "inline" },
-});
 
 export const LongMessage = meta.story({
   name: "Long message",

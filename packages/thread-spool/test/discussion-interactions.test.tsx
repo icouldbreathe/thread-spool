@@ -408,6 +408,7 @@ it("does not rerender another comment's content when a local form opens or close
     <ThreadSpool
       adapter={adapter}
       discussionId="discussion"
+      config={{ allowAnonymous: true }}
       components={{ CommentContent: Content }}
     />,
   );

@@ -22,9 +22,11 @@ import { useViewerCommentPolicy } from "../../../client/hooks/useViewerCommentPo
 import { useCommentMutations } from "../../../client/hooks/useCommentMutations";
 import { usePresentation } from "../../context/PresentationContext";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
+import { useThreadSpoolSession } from "../../../client/context/SessionContext";
 import { joinClasses } from "../../utils/classNames";
 import { shouldReduceMotion } from "../../utils/motion";
 import { DefaultCommentContent } from "./DefaultCommentContent";
+import { lockFor } from "../../forms/layout/formLock";
 import { CommentHeader } from "./CommentHeader";
 import { CommentFooter } from "./CommentFooter";
 import { CollapsibleBody } from "./CollapsibleBody";
@@ -116,7 +118,11 @@ function CommentCardContent({
     collapsedCommentLines,
     defaultAuthenticatedAvatarUrl,
     defaultGuestAvatarUrl,
+    allowAnonymous,
   } = useThreadSpoolConfig();
+  const { viewer } = useThreadSpoolSession();
+  // A reader who can neither sign in as themselves nor post as a guest has no reply to write.
+  const mayReply = canReply && (viewer !== null || allowAnonymous);
   /**
    * Each card owns its inline reply/edit/delete selection. A card can therefore hold a draft
    * while another one opens or closes its own; within a card, an open form takes the footer's
@@ -207,6 +213,7 @@ function CommentCardContent({
           <EditForm
             key={selectedForm.instanceId}
             comment={comment}
+            lock={lockFor(canEdit, viewer !== null)}
             onClose={() => closeAndRestoreFocus(selectedForm)}
           />
         ) : (
@@ -228,7 +235,7 @@ function CommentCardContent({
           formOpen={selectedForm !== null}
           onReply={() => openForm("reply")}
           onEdit={() => openForm("edit")}
-          canReply={canReply}
+          canReply={mayReply}
           canEdit={canEdit}
           canDelete={canDelete}
           onDelete={() => openForm("delete")}
@@ -239,6 +246,7 @@ function CommentCardContent({
           <Fragment key={selectedForm.instanceId}>
             {selectedForm.type === "delete" && (
               <DeleteForm
+                lock={lockFor(canDelete, viewer !== null)}
                 loading={isDeleteLoading}
                 errorMsg={deleteError}
                 onConfirm={handleDelete}

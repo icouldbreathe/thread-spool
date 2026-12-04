@@ -97,14 +97,14 @@ failure meanings; it does not translate backend codes or establish that a messag
 is safe to display.
 Adapters map recognized backend failures to these framework-neutral meanings:
 
-| Code | Meaning |
-| --- | --- |
-| `unauthenticated` | Sign-in is required. |
-| `forbidden` | The current viewer lacks permission. |
-| `invalid-input` | The submitted input was rejected. |
-| `not-found` | The requested comment/discussion could not be found. |
-| `rate-limited` | Too many requests were made. |
-| `unavailable` | A connection/service failure prevents confirming completion. |
+| Code                   | Meaning                                                                                |
+| ---------------------- | -------------------------------------------------------------------------------------- |
+| `unauthenticated`      | Sign-in is required.                                                                   |
+| `forbidden`            | The current viewer lacks permission.                                                   |
+| `invalid-input`        | The submitted input was rejected.                                                      |
+| `not-found`            | The requested comment/discussion could not be found.                                   |
+| `rate-limited`         | Too many requests were made.                                                           |
+| `unavailable`          | A connection/service failure prevents confirming completion.                           |
 | `invalid-continuation` | The adapter knows that a reply position cannot be used; branch recovery restarts once. |
 
 ```ts
@@ -192,10 +192,11 @@ interface DiscussionPresentationProps {
   components?: ThreadSpoolComponents;
 }
 
-export type ThreadSpoolProps = DiscussionPresentationProps & (
-  | Omit<ThreadSpoolProviderProps, "children">
-  | { adapter?: never; session?: never; config?: never }
-);
+export type ThreadSpoolProps = DiscussionPresentationProps &
+  (
+    | Omit<ThreadSpoolProviderProps, "children">
+    | { adapter?: never; session?: never; config?: never }
+  );
 ```
 
 `classNames` and `components` are presentation props available in both integration
@@ -250,11 +251,11 @@ a replacement section or invalidate a new backend provider. See
 The package exports context helpers for host components rendered beneath a
 `ThreadSpoolProvider`:
 
-| Export | Contract |
-| --- | --- |
-| `useThreadSpoolConfig()` | Returns `Required<ThreadSpoolConfig>` with defaults resolved. |
-| `useThreadSpoolAdapter()` | Returns the provider's exact `ThreadSpoolAdapter` instance. |
-| `useThreadSpoolSession()` | Returns the current `ThreadSpoolSession`. |
+| Export                    | Contract                                                      |
+| ------------------------- | ------------------------------------------------------------- |
+| `useThreadSpoolConfig()`  | Returns `Required<ThreadSpoolConfig>` with defaults resolved. |
+| `useThreadSpoolAdapter()` | Returns the provider's exact `ThreadSpoolAdapter` instance.   |
+| `useThreadSpoolSession()` | Returns the current `ThreadSpoolSession`.                     |
 
 `ThreadSpoolSession` is defined in [core/session.ts](../../../packages/thread-spool/src/core/session.ts) and contains `sessionKey: string | null`,
 `viewer: ThreadSpoolViewer | null`, and optional `onSignIn`/`onSignOut` callbacks
@@ -276,11 +277,11 @@ The host owns
 OAuth, OTP, redirects, and session handling. The package supports three generic
 states:
 
-| State | UI behavior |
-|---|---|
-| Authenticated | Show user identity, allow posting/editing according to backend policy, offer host-provided sign-out action. |
-| Anonymous allowed | Show name input and allow posting without an auth action. |
-| Authentication required | Name fields are disabled and read "Sign in to post"; guest validation rejects submission with a sign-in message; a supplied `onSignIn` adds a generic sign-in button. |
+| State                   | UI behavior                                                                                                                                                                                                 |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authenticated           | Show user identity, allow posting/editing according to backend policy, offer host-provided sign-out action.                                                                                                 |
+| Anonymous allowed       | Show name input and allow posting without an auth action.                                                                                                                                                   |
+| Authentication required | The writing line and name field are disabled and the writing line reads "Sign in to post"; guest validation rejects submission with a sign-in message; a supplied `onSignIn` adds a generic sign-in button. |
 
 `session.viewer` controls displayed sign-in state; session policy controls edit/delete
 affordances. OAuth and OTP remain host implementation details.
@@ -469,31 +470,31 @@ as part of the image and lifts the mark. An image from another origin must allow
 with CORS headers. One that cannot load gives way to the check. A content security
 policy has to allow the image's source.
 
-| Field | Default |
-| --- | --- |
-| `allowAnonymous` | `false` (guest submission requires explicit opt-in) |
-| `showProviderBadge` | `true` |
-| `providerBadgePlacement` | `"name"` |
-| `identityProviders` | `{}` (providers named by id, marked with a check in a disc) |
-| `showHandle` | `true` |
-| `showAuthorBadge` | `true` |
-| `collapseLongComments` | `true` |
-| `collapsedCommentLines` | `14` |
-| `defaultAuthenticatedAvatarUrl` | `null` (the library's initial) |
-| `defaultGuestAvatarUrl` | `null` (the library's silhouette) |
-| `sortOptions` | newest ("Newest"), oldest ("Oldest") |
-| `commentsPerPage` | `5` |
-| `replyPreviewSize` | `3` |
-| `replyFetchSize` | `15` |
-| `replyRevealIncrement` | `5` |
-| `maxReplyDepth` | `null` (unlimited) |
-| `maxIndentationDepth` | `3` |
-| `maxCommentLength` | `2000` |
-| `maxDisplayNameLength` | `30` |
-| `inputMimeType` | `"text/markdown"` |
-| `formHelp` | `null` (no help button) |
-| `commentsStaleTimeMs` | `30000` milliseconds |
-| `policyCacheTimeMs` | `300000` milliseconds |
+| Field                           | Default                                                     |
+| ------------------------------- | ----------------------------------------------------------- |
+| `allowAnonymous`                | `false` (guest submission requires explicit opt-in)         |
+| `showProviderBadge`             | `true`                                                      |
+| `providerBadgePlacement`        | `"name"`                                                    |
+| `identityProviders`             | `{}` (providers named by id, marked with a check in a disc) |
+| `showHandle`                    | `true`                                                      |
+| `showAuthorBadge`               | `true`                                                      |
+| `collapseLongComments`          | `true`                                                      |
+| `collapsedCommentLines`         | `14`                                                        |
+| `defaultAuthenticatedAvatarUrl` | `null` (the library's initial)                              |
+| `defaultGuestAvatarUrl`         | `null` (the library's silhouette)                           |
+| `sortOptions`                   | newest ("Newest"), oldest ("Oldest")                        |
+| `commentsPerPage`               | `5`                                                         |
+| `replyPreviewSize`              | `3`                                                         |
+| `replyFetchSize`                | `15`                                                        |
+| `replyRevealIncrement`          | `5`                                                         |
+| `maxReplyDepth`                 | `null` (unlimited)                                          |
+| `maxIndentationDepth`           | `3`                                                         |
+| `maxCommentLength`              | `2000`                                                      |
+| `maxDisplayNameLength`          | `30`                                                        |
+| `inputMimeType`                 | `"text/markdown"`                                           |
+| `formHelp`                      | `null` (no help button)                                     |
+| `commentsStaleTimeMs`           | `30000` milliseconds                                        |
+| `policyCacheTimeMs`             | `300000` milliseconds                                       |
 
 Root/fetch/reveal sizes are positive integers. Preview size and indentation
 are nonnegative integers; structural depth is null or a nonnegative integer.

@@ -1,6 +1,7 @@
 import type { FormEventHandler } from "react";
 import { CommentFormLayout } from "../layout/CommentFormLayout";
 import Button from "../../primitives/Button";
+import type { FormLock } from "../layout/formLock";
 import type { ThreadSpoolConfig } from "@/core/config";
 
 export interface EditFormViewProps {
@@ -10,6 +11,8 @@ export interface EditFormViewProps {
   unchanged: boolean;
   /** Help for writers, opened by a "?" button in the bar. Without it there is no button. */
   formHelp?: ThreadSpoolConfig["formHelp"];
+  /** Why the form is locked, if it is: the text stays, and the form can only be cancelled. */
+  lock?: FormLock;
   /** Set while the changes are saving: the field is disabled and Save reads Saving. */
   loading: boolean;
   /** The failure to show in the bar. Null shows none. */
@@ -36,6 +39,7 @@ export interface EditFormViewProps {
 export function EditFormView({
   input,
   unchanged,
+  lock,
   formHelp,
   loading,
   errorMsg,
@@ -56,6 +60,7 @@ export function EditFormView({
       body={input}
       onBodyChange={onInputChange}
       maxCommentLength={maxCommentLength}
+      lock={lock}
       loading={loading}
       errorMsg={errorMsg}
       onSubmit={onSubmit}
@@ -65,7 +70,13 @@ export function EditFormView({
       actions={
         <Button
           type="submit"
-          disabled={loading || !input.trim() || input.length > maxCommentLength || unchanged}
+          disabled={
+            loading ||
+            lock !== undefined ||
+            !input.trim() ||
+            input.length > maxCommentLength ||
+            unchanged
+          }
           busy={loading}
         >
           {loading ? "Saving" : "Save"}

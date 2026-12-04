@@ -17,6 +17,15 @@ const props = {
 } satisfies ReplyFormViewProps;
 
 describe("props-only reply form", () => {
+  it("holds the reply while a guest name is past its limit", () => {
+    const { rerender } = render(
+      <ReplyFormView {...props} displayName="Alexandria" maxDisplayNameLength={5} />,
+    );
+    expect(screen.getByRole("button", { name: "Reply" })).toBeDisabled();
+    rerender(<ReplyFormView {...props} displayName="Alex" maxDisplayNameLength={5} />);
+    expect(screen.getByRole("button", { name: "Reply" })).toBeEnabled();
+  });
+
   it("renders without providers and forwards edits, submission and cancelling", () => {
     render(<ReplyFormView {...props} className="host-form" />);
     const form = screen.getByRole("form", { name: "Reply form" });
@@ -49,11 +58,13 @@ describe("props-only reply form", () => {
     expect(screen.queryByRole("textbox", { name: "Name" })).toBeNull();
   });
 
-  it("disables the name field and asks for a sign-in when guests cannot post", () => {
-    render(<ReplyFormView {...props} signInRequired />);
-    const name = screen.getByRole("textbox", { name: "Name" });
-    expect(name).toBeDisabled();
-    expect(name).toHaveAttribute("placeholder", "Sign in to post");
+  it("locks the form and asks for a sign-in when guests cannot post", () => {
+    render(<ReplyFormView {...props} input="draft" lock="guests-off" />);
+    expect(screen.getByRole("textbox", { name: "Name" })).toBeDisabled();
+    const reply = screen.getByRole("textbox", { name: "Reply" });
+    expect(reply).toBeDisabled();
+    expect(reply).toHaveAttribute("placeholder", "Sign in to post");
+    expect(screen.getByRole("button", { name: "Reply" })).toBeDisabled();
   });
 
   it("carries the pending write in the button and disables the fields", () => {

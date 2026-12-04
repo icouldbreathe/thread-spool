@@ -32,7 +32,7 @@ const meta = preview.meta({
     input: "",
     displayName: "Guest",
     showGuestName: false,
-    signInRequired: false,
+    lock: undefined,
     loading: false,
     errorMsg: null,
     maxCommentLength: 1000,
@@ -73,7 +73,7 @@ export const GuestName = meta.story({
 });
 export const SignInRequired = meta.story({
   name: "Sign in required",
-  args: { showGuestName: true, signInRequired: true, displayName: "" },
+  args: { showGuestName: true, lock: "guests-off", displayName: "" },
 });
 export const Pending = meta.story({ args: { input: "Posting reply", loading: true } });
 export const Error = meta.story({

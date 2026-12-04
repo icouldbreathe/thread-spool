@@ -178,6 +178,13 @@
       opacity: 1;
     }
 
+    /* A form guests cannot use shows it is shut, not busy: while it posts, its
+       controls keep the pointer. */
+    .form[data-locked],
+    .form[data-locked] :disabled {
+      cursor: not-allowed;
+    }
+
     textarea.field {
       min-block-size: 5.25rem;
       resize: vertical;
@@ -593,16 +600,21 @@
         flex: 1 1 0;
       }
 
-      .bar > div:first-child:has([data-status="error"]) {
+      .bar > div:first-child:has([data-status="error"], [data-status="notice"]) {
         flex-basis: 100%;
         margin: calc(-1 * var(--_thread-spool-bar-padding-block))
           calc(-1 * var(--_thread-spool-bar-padding-inline)) 0;
         padding: 0.75rem var(--_thread-spool-bar-padding-inline);
         border-block-end: 1px solid var(--_thread-spool-inner-border);
+      }
+
+      /* A failure tints its band; a notice leaves the bar's own surface. */
+      .bar > div:first-child:has([data-status="error"]) {
         background: var(--_thread-spool-error-surface);
       }
 
-      .bar > div:first-child [data-status="error"] {
+      .bar > div:first-child [data-status="error"],
+      .bar > div:first-child [data-status="notice"] {
         font-size: var(--_thread-spool-type-secondary);
         font-weight: 500;
       }

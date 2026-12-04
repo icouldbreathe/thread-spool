@@ -368,6 +368,16 @@ describe("CommentCard affordances & UI wiring", () => {
     );
   });
 
+  it("offers no Reply to a signed-out reader when guests cannot post", () => {
+    render(
+      <Wrapper adapter={createFakeAdapter()} config={{ allowAnonymous: false }}>
+        <CommentCard node={{ kind: "comment", view: rootComment, replies: null }} />
+      </Wrapper>,
+    );
+
+    expect(screen.queryByRole("button", { name: "Reply" })).toBeNull();
+  });
+
   it("names a deleted comment's article for what stands in its place", () => {
     render(
       <Wrapper adapter={createFakeAdapter()}>

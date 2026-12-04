@@ -4,8 +4,8 @@ import type { GuestNameOptions } from "./CommentFormLayout";
 interface GuestNameInput {
   /** Whether the reader has to name themselves. Without it there is no name field. */
   showGuestName: boolean;
-  /** Guests cannot post, so the name field asks for a sign-in instead. */
-  signInRequired: boolean;
+  /** The form is locked, so the name field is too. */
+  locked: boolean;
   value: string;
   onValueChange: (value: string) => void;
   maxLength: number;
@@ -14,18 +14,17 @@ interface GuestNameInput {
 }
 
 /**
- * The name field the form views share. When sign-in is required the field is
- * disabled and says so; otherwise it keeps the field's own "Name" placeholder.
+ * The name field the form views share. A locked form disables the field; the
+ * writing line and the bar carry the reason.
  */
 export function guestNameOptions({
   showGuestName,
-  signInRequired,
+  locked,
   ...field
 }: GuestNameInput): GuestNameOptions | undefined {
   if (!showGuestName) return undefined;
   return {
     ...field,
-    placeholder: signInRequired ? "Sign in to post" : undefined,
-    disabled: signInRequired,
+    disabled: locked,
   };
 }

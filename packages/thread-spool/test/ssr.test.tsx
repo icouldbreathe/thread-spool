@@ -154,9 +154,9 @@ describe("SSR (node environment)", () => {
       const html = renderSubtree(<Composer />);
 
       expect(html).toContain('aria-label="Comment form"');
-      // Guests cannot post by default, so the name field asks for a sign-in.
+      // Guests cannot post by default, so the writing line is locked and asks for a sign-in.
       expect(html).toContain('placeholder="Sign in to post"');
-      expect(html).toContain('placeholder="Write a comment…"');
+      expect(html).not.toContain('placeholder="Write a comment…"');
       expect(html).toContain(">Post</button>");
     });
 
@@ -178,7 +178,8 @@ describe("SSR (node environment)", () => {
       // Top-level comment card
       expect(html).toContain("Root Author");
       expect(html).toContain("<p>Root comment</p>");
-      expect(html).toContain(">Reply</button>");
+      // Guests cannot post by default, so there is nothing to reply with.
+      expect(html).not.toContain(">Reply</button>");
       // Plain <ul> reply list
       expect(html).toContain("First reply");
       expect(html).toContain("Second reply");
@@ -196,7 +197,7 @@ describe("SSR (node environment)", () => {
       expect(html).toContain("Root Author");
       expect(html).toContain("<p>Root comment</p>");
       expect(html).toContain('href="https://github.com/root-author"');
-      expect(html).toContain(">Reply</button>");
+      expect(html).not.toContain(">Reply</button>");
     });
 
     it("escapes source-only comment markup during SSR", () => {

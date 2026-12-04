@@ -3,6 +3,7 @@ import type { ThreadSpoolConfig } from "@/core/config";
 import { validateDisplayName } from "@/core/validation";
 import { BodyField } from "../controls/BodyField";
 import { FormHelpButton } from "../controls/FormHelpButton";
+import { lockMessage, type FormLock } from "./formLock";
 import { GuestNameField } from "../controls/GuestNameField";
 import {
   useEffect,
@@ -12,7 +13,7 @@ import {
   type HTMLInputAutoCompleteAttribute,
   type ReactNode,
 } from "react";
-import { StatusMessage } from "../../feedback/StatusMessage";
+import { FormMessage } from "../../feedback/FormMessage";
 import Button from "../../primitives/Button";
 import { joinClasses } from "../../utils/classNames";
 
@@ -44,6 +45,8 @@ export interface CommentFormLayoutProps {
   body: string;
   onBodyChange: (value: string) => void;
   maxCommentLength: number;
+  /** Why the form is locked, if it is: the writing line is disabled and the reason shown. Cancel stays. */
+  lock?: FormLock;
   /** Present when the reader has to name themselves. */
   guestName?: GuestNameOptions;
   header?: ReactNode;
@@ -67,6 +70,15 @@ export interface CommentFormLayoutProps {
 }
 
 /**
+ * Why a locked form is shut, for the bar. An empty form guests cannot use says it in its
+ * placeholder, but the placeholder is gone once there is text, so the bar says it then.
+ */
+function lockNotice(lock: FormLock | undefined, body: string): string | null {
+  if (!lock) return null;
+  return lock !== "guests-off" || body.trim() ? lockMessage(lock) : null;
+}
+
+/**
  * The one arrangement every comment form shares: an optional header and guest
  * name, the writing line, and a bar with any help button and the outcome at
  * its inline start and the count (once the text nears its limit), Cancel and
@@ -85,6 +97,7 @@ export function CommentFormLayout({
   onBodyChange,
   maxCommentLength,
   guestName,
+  lock,
   header,
   formHelp,
   actions,
@@ -101,10 +114,11 @@ export function CommentFormLayout({
   const countId = `${id}-count`;
   const overLimit = body.length > maxCommentLength;
   const showCount = nearsLimit(body.length, maxCommentLength);
-  // The name's error applies when it is the one this name earns.
+  // Over its limit, or showing the error this name earns.
   const nameInvalid =
     guestName !== undefined &&
-    errorMsg === validateDisplayName(guestName.value, guestName.maxLength);
+    (guestName.value.length > guestName.maxLength ||
+      errorMsg === validateDisplayName(guestName.value, guestName.maxLength));
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const submitRef = useRef<HTMLDivElement | null>(null);
   const focusOnMount = useRef(autoFocus);
@@ -140,6 +154,7 @@ export function CommentFormLayout({
       ref={formRef}
       className={joinClasses("thread-spool-form", styles.form, className)}
       onSubmit={onSubmit}
+      data-locked={lock ?? undefined}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           // Open help takes the whole key, and only it closes. The form hides it: left
@@ -199,16 +214,20 @@ export function CommentFormLayout({
         ref={textareaRef}
         label={bodyLabel}
         labelVisible={bodyLabelVisible}
-        placeholder={bodyPlaceholder}
+        placeholder={lock === "guests-off" ? lockMessage(lock) : bodyPlaceholder}
         value={body}
         onValueChange={onBodyChange}
-        disabled={loading}
+        disabled={loading || lock !== undefined}
         invalid={overLimit}
         describedBy={showCount ? `${statusId} ${countId}` : statusId}
       />
       <div className={styles.barRow}>
         <div className={styles.bar}>
-          <StatusMessage id={statusId} errorMsg={errorMsg} />
+          <FormMessage
+            id={statusId}
+            errorMsg={errorMsg}
+            notice={loading ? null : lockNotice(lock, body)}
+          />
           {formHelp && <FormHelpButton help={formHelp} popoverRef={helpRef} />}
           <div className={styles.submit} ref={submitRef}>
             {showCount && (
