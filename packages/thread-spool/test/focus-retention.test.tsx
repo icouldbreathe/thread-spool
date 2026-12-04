@@ -16,6 +16,13 @@ beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   // jsdom lays nothing out, so the pager's scroll has nothing to do.
   Element.prototype.scrollIntoView = vi.fn();
+  // ...and has no height: a list of more than five roots stands for one taller than the window.
+  vi.spyOn(HTMLUListElement.prototype, "getBoundingClientRect").mockImplementation(function (
+    this: HTMLUListElement,
+  ) {
+    const height = this.querySelectorAll(":scope > li").length > 5 ? 5000 : 100;
+    return { height } as DOMRect;
+  });
 });
 
 const formProps = {

@@ -460,7 +460,8 @@ scripts have the whole text, because nothing is cut before measuring.
 throws.
 
 Each label and URL given must be non-empty, or the provider throws. A logo is a
-mask: only its shape is drawn, in the grey of the other marks, so use a
+mask, which reports no failure: a URL that cannot load, or a cross-origin one
+without CORS headers, leaves its space empty. Only its shape is drawn, in the grey of the other marks, so use a
 single-colour image on a transparent ground. It is fitted inside a square and set at
 the square's foot, which is the baseline of the handle or name beside it, as tall as
 a capital (about 8.5px at the handle's 12px size, 10px at the name's 14px). A

@@ -193,6 +193,11 @@ Stable hooks are `.thread-spool-root`, `.thread-spool-comment`,
 `.thread-spool-prose` hooks. `.thread-spool-avatar` is the box around a comment's
 avatar: its side is `--thread-spool-avatar-size`, and it is where the stem
 starts.
+
+Each thread item, a root or a reply, also carries `data-depth`, its nesting level:
+`0` for a root, `1` for a reply to it, and so on. It is a supported hook, for
+example `li[data-depth="0"]` to style roots apart; select it on the item, as
+`li[data-depth]`, since a rendered comment body can carry attributes of its own.
 Targeted customization types are:
 
 ```ts

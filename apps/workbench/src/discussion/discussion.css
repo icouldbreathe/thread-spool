@@ -1,3 +1,13 @@
+/* Reserve the scrollbar's space, so a story growing past the window does not
+   shift the page. That is the host page's call, so the library does not make it. */
+html {
+  scrollbar-gutter: stable;
+}
+/* An inline docs story grows to fit its story, but a frame behind it: while a form
+   opens, its content briefly outgrows the box and a scrollbar would flash in. */
+.docs-story.docs-story {
+  overflow-y: hidden;
+}
 body {
   margin: 0;
 }

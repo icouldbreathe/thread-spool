@@ -19,7 +19,7 @@ const meta = preview.meta({
   decorators: [withThreadSpoolRoot],
 });
 
-export const Block = meta.story({
+export const Default = meta.story({
   name: "Default",
   args: { retry: fn() },
 });

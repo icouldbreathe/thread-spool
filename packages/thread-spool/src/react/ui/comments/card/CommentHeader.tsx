@@ -84,7 +84,7 @@ export const CommentHeader = memo(function CommentHeader({
         aria-label={providerName}
         title={tooltip ? providerName : undefined}
       >
-        {logoUrl ? <ProviderLogo url={logoUrl} fallback={verifiedGlyph} /> : verifiedGlyph}
+        {logoUrl ? <ProviderLogo url={logoUrl} /> : verifiedGlyph}
       </span>
     );
   const providerMark = renderProviderMark(true);

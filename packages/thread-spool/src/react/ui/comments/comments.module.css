@@ -10,8 +10,8 @@
 
     /* Below a navigation its margin is the gap; with nothing to navigate the
        content keeps its own distance from the composer. */
-    nav ~ .list,
-    nav ~ .emptyPage {
+    [role="navigation"] ~ .list,
+    [role="navigation"] ~ .emptyPage {
       margin-block-start: 0;
     }
 
@@ -29,9 +29,9 @@
     }
 
     /* The feed's top navigation keeps the band between it and the comments that
-       the old refresh row used to hold. The element selector outranks the
+       the old refresh row used to hold. The attribute selector outranks the
        navigation's own margin. */
-    nav.feedNavigation {
+    [role="navigation"].feedNavigation {
       margin-block-end: 1.5rem;
     }
 

@@ -104,11 +104,7 @@ export interface CommentBodyRepresentation {
   mimeType: CommentMimeType;
 }
 
-export type CommentMimeType =
-  | "text/markdown"
-  | "text/html"
-  | "text/plain"
-  | (string & {});
+export type CommentMimeType = "text/markdown" | "text/html" | "text/plain" | (string & {});
 
 export interface CommentTimestamps {
   createdAt: string;
@@ -220,7 +216,7 @@ export interface CommentAffordances {
 function getCommentAffordances(
   comment: Comment,
   policy: ViewerCommentPolicy | undefined,
-  now: Date = new Date()
+  now: Date = new Date(),
 ): CommentAffordances {
   if (policy == null) {
     // Policy is loading or unavailable: no affordances yet.
@@ -234,8 +230,7 @@ function getCommentAffordances(
     comment.author.identity.id === policy.identity.id;
 
   const withinEditWindow =
-    (now.getTime() - Date.parse(comment.timestamps.createdAt)) / 1000 <=
-    policy.editWindowSeconds;
+    (now.getTime() - Date.parse(comment.timestamps.createdAt)) / 1000 <= policy.editWindowSeconds;
 
   return {
     canEdit: policy.canModerate || (isOwn && withinEditWindow),
@@ -300,10 +295,7 @@ discussion-author badge is rendered.
 
 ```ts
 // Internal comment-card helper; not exported from the package API.
-function isDiscussionAuthor(
-  comment: Comment,
-  discussionOwner?: DiscussionOwner
-): boolean {
+function isDiscussionAuthor(comment: Comment, discussionOwner?: DiscussionOwner): boolean {
   return (
     discussionOwner != null &&
     comment.author.type === "authenticated" &&
@@ -322,8 +314,13 @@ author badges; hosts that need them compute them from their own data.
 ```ts
 type CommentNode =
   | { kind: "comment"; view: CommentView; replies: ReplySlice | null }
-  | { kind: "tombstone"; id: string; parentId: string | null;
-      directReplyCount: number; replies: ReplySlice | null };
+  | {
+      kind: "tombstone";
+      id: string;
+      parentId: string | null;
+      directReplyCount: number;
+      replies: ReplySlice | null;
+    };
 interface ReplySlice {
   items: readonly CommentNode[];
   continuation: string | null;
@@ -355,9 +352,9 @@ retaining page one for a known empty discussion. The count includes retained
 root markers and excludes replies. Without a count, Previous/Next uses the
 current page and required `hasNextPage`; no total or last page is guessed.
 An empty unknown-count page beyond page one retains Previous. Page one with no
-further page draws no pager. The navigation repeats under a list of more than five
-comments, and under a shorter page picked from there, so the control just pressed
-stays. An arrow at either end is marked `aria-disabled` and does nothing; it keeps
+further page draws no pager. The navigation repeats under a list taller than the window
+(measured, so page size, long comments and opened replies all count), and under a
+shorter page picked from there, so the control just pressed stays. An arrow at either end is marked `aria-disabled` and does nothing; it keeps
 focus and its place in the tab order.
 
 `getReplies` starts a parent's oldest-first collection when continuation is

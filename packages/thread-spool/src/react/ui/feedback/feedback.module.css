@@ -40,9 +40,5 @@
     .status[data-status="notice"] {
       color: var(--thread-spool-secondary);
     }
-
-    .status[data-status="success"] {
-      color: var(--thread-spool-accent);
-    }
   }
 }

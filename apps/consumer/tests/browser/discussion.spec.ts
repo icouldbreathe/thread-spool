@@ -363,12 +363,14 @@ test("supports unknown root totals using Previous/Next without numbered last-pag
   await page.goto(consumerUrl({ includeRootTotal: false }));
 
   const day = page.locator('[data-fixture="default"]');
-  await expect(day.getByText("Page 1", { exact: true })).toBeVisible();
+  await expect(day.getByText("Page 1", { exact: true }).first()).toBeVisible();
   await expect(day.getByRole("button", { name: "12", exact: true })).toHaveCount(0);
 
-  await day.getByRole("button", { name: "Next page", exact: true }).click();
-  await expect(day.getByText("Page 2", { exact: true })).toBeVisible();
-  await expect(day.getByRole("button", { name: "Previous page", exact: true })).toBeEnabled();
+  await day.getByRole("button", { name: "Next page", exact: true }).first().click();
+  await expect(day.getByText("Page 2", { exact: true }).first()).toBeVisible();
+  await expect(
+    day.getByRole("button", { name: "Previous page", exact: true }).first(),
+  ).toBeEnabled();
 });
 
 test("zero preview and structural depth controls leave valid root-only discussions", async ({

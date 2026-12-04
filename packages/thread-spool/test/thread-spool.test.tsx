@@ -305,6 +305,9 @@ describe("bounded interaction fixes", () => {
     hide.focus();
     expect(hide).toHaveFocus();
     expect(hide).toHaveAttribute("aria-expanded", "true");
+    // The button names the region it shows and hides.
+    const controlled = document.getElementById(hide.getAttribute("aria-controls")!);
+    expect(controlled).toContainElement(screen.getByText("First reply"));
     fireEvent.click(hide);
     const show = screen.getByRole("button", { name: "View 2 replies" });
     expect(show).toHaveAttribute("aria-expanded", "false");
@@ -363,7 +366,9 @@ describe("bounded interaction fixes", () => {
 
       await screen.findByText("Root comment");
       expect(screen.queryByText(/No comments yet/)).toBeNull();
-      expect(screen.getByRole("button", { name: "1" })).toHaveAttribute("aria-current", "page");
+      expect(screen.queryByText(/No comments on this page/)).toBeNull();
+      // One page is left, so once the count settles there is nothing to page through.
+      await waitFor(() => expect(screen.queryByRole("button", { name: "2" })).toBeNull());
     },
   );
 });

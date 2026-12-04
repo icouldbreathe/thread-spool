@@ -87,7 +87,12 @@ export default function FeedNavigation({
   const pages = getPageItems(page, totalPages);
 
   return (
-    <nav className={joinClasses(styles.navigation, className)} aria-label="Comment navigation">
+    // A role rather than a <nav>, so a host's nav styles cannot reach it.
+    <div
+      role="navigation"
+      className={joinClasses(styles.navigation, className)}
+      aria-label="Comment navigation"
+    >
       {/* The platform's own select, unseen over the icon: its keyboard, screen
           reader and touch behaviour come with it. */}
       {showSort && (
@@ -190,7 +195,7 @@ export default function FeedNavigation({
           </button>
         </div>
       )}
-    </nav>
+    </div>
   );
 }
 

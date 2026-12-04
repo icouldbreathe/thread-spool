@@ -1,4 +1,4 @@
-import { act, render, screen, fireEvent, waitFor, within } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import CommentCard from "@/react/ui/comments/card/CommentCard";
 import { ThreadSpoolProvider } from "@/react/ThreadSpoolProvider";
@@ -71,6 +71,22 @@ function Wrapper({ adapter, discussionOwner, config, children }: WrapperProps) {
 }
 
 describe("CommentCard affordances & UI wiring", () => {
+  it("gives the time element a machine-readable datetime whatever form the adapter's timestamp takes", () => {
+    const view: CommentView = {
+      ...rootComment,
+      comment: {
+        ...rootComment.comment,
+        timestamps: { createdAt: "July 4, 2026 10:30 UTC" },
+      },
+    };
+    const { container } = render(
+      <Wrapper adapter={createFakeAdapter()}>
+        <CommentCard node={{ kind: "comment", view, replies: null }} />
+      </Wrapper>,
+    );
+    expect(container.querySelector("time")).toHaveAttribute("datetime", "2026-07-04T10:30:00.000Z");
+  });
+
   it("renders Edit and Delete buttons when viewer has canModerate policy", async () => {
     const adapter = createFakeAdapter({
       getViewerCommentPolicy: vi.fn().mockResolvedValue({
@@ -758,41 +774,17 @@ describe("CommentCard affordances & UI wiring", () => {
     return screen.getByRole("article").querySelector('[role="img"]')!;
   }
 
-  /** Stands in for the browser's image loader, which jsdom never runs. */
-  function stubImages() {
-    const images: { src: string; crossOrigin?: string; onerror: (() => void) | null }[] = [];
-    vi.stubGlobal(
-      "Image",
-      class {
-        src = "";
-        onerror = null;
-        constructor() {
-          images.push(this);
-        }
-      },
-    );
-    return images;
-  }
-
   const gitlabWithLogo = (iconUrl: string) => ({ gitlab: { label: "GitLab", iconUrl } });
 
-  it("draws the host's logo for a provider it names", () => {
-    const images = stubImages();
+  it("draws the host's logo for a provider it names, as a mask that asks for nothing else", () => {
+    const image = vi.fn();
+    vi.stubGlobal("Image", image);
     const mark = drawMark("gitlab", gitlabWithLogo("/icons/gitlab.svg"));
     expect(mark).toHaveAccessibleName("GitLab");
     expect(mark.querySelector("svg")).toBeNull();
     expect(mark.firstElementChild).toHaveAttribute("aria-hidden", "true");
-    // Asked for as a mask asks, so that a refusal is heard of.
-    expect(images).toMatchObject([{ src: "/icons/gitlab.svg", crossOrigin: "anonymous" }]);
-    vi.unstubAllGlobals();
-  });
-
-  it("gives a logo that cannot load way to the library's mark", () => {
-    const images = stubImages();
-    const mark = drawMark("gitlab", gitlabWithLogo("/icons/gone.svg"));
-    act(() => images[0].onerror!());
-    expect(mark.querySelector("svg")).not.toBeNull();
-    expect(mark).toHaveAccessibleName("GitLab");
+    expect(mark.firstElementChild).toHaveStyle({ maskImage: 'url("/icons/gitlab.svg")' });
+    expect(image).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
 
