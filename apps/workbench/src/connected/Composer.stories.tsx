@@ -3,6 +3,7 @@ import { Composer } from "@/react/ui/forms/Composer";
 import { ComponentFixture } from "./ComponentFixture";
 import { withThreadSpoolRoot } from "../components/withThreadSpoolRoot";
 import type { ThreadSpoolConfig } from "@icouldbreathe/thread-spool";
+import { formHelpSamples } from "../fixture/formHelp";
 import type { FixtureFailure } from "../fixture/runtime";
 
 /** The fixture setup the composer stories take as args. */
@@ -37,6 +38,8 @@ const meta = preview.meta({
   },
 });
 export const Default = meta.story();
+/** The help button stands beside the buttons. */
+export const WithHelp = meta.story({ name: "With help", args: { formHelp: formHelpSamples.both } });
 export const SignInRequired = meta.story({
   name: "Sign in required",
   args: { viewer: "guest", allowAnonymous: false },

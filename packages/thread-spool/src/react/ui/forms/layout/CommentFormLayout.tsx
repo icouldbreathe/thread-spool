@@ -228,13 +228,13 @@ export function CommentFormLayout({
             errorMsg={errorMsg}
             notice={loading ? null : lockNotice(lock, body)}
           />
-          {formHelp && <FormHelpButton help={formHelp} popoverRef={helpRef} />}
           <div className={styles.submit} ref={submitRef}>
             {showCount && (
               <span id={countId} className={styles.count} data-limit={overLimit}>
                 {body.length}/{maxCommentLength}
               </span>
             )}
+            {formHelp && <FormHelpButton help={formHelp} popoverRef={helpRef} />}
             {onCancel && (
               <Button type="button" variant="cancel" onClick={onCancel} disabled={loading}>
                 Cancel
