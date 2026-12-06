@@ -9,21 +9,29 @@
     /* The composer is a defined surface: session, writing row, actions. It is
        the one raised block above a flat discussion.
 
-       Its edge is an outline drawn just inside the box. It takes no room, so the
-       session strip reaches it, and it lines up with its neighbours at every
-       display scale. A transparent border would leave a rim around the strip, and
+       Its edge is a border drawn over the box, just inside it, by a pseudo-element.
+       It takes no room, so the session strip reaches it, and it is painted above
+       what it edges, so a row's own line cannot run over it at any display scale or
+       in any browser. A transparent border would leave a rim around the strip, and
        covering a border would break it. */
     .composerShell {
-      background: var(--_thread-spool-form-surface);
-      outline: 1px solid var(--_thread-spool-inner-border);
-      outline-offset: -1px;
+      position: relative;
       border-radius: var(--_thread-spool-radius);
       box-shadow: var(--_thread-spool-form-shadow);
-      transition:
-        outline-color var(--_thread-spool-interaction-duration) ease-out,
-        box-shadow var(--_thread-spool-interaction-duration) ease-out;
+      transition: box-shadow var(--_thread-spool-interaction-duration) ease-out;
       /* A field reaching an edge keeps to the rounded corners. */
       overflow: clip;
+    }
+
+    .composerShell::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border: 1px solid var(--_thread-spool-inner-border);
+      border-radius: inherit;
+      pointer-events: none;
+      transition: border-color var(--_thread-spool-interaction-duration) ease-out;
     }
 
     /* Reply, edit and delete forms rest on the same shadow as the composer. Ahead
@@ -35,12 +43,15 @@
     /* The focused composer is marked by its surface, not by a ring around the
        textarea. */
     .composerShell:has(.form:focus-within) {
-      outline-color: color-mix(
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--thread-spool-accent) 12%, transparent);
+    }
+
+    .composerShell:has(.form:focus-within)::after {
+      border-color: color-mix(
         in srgb,
         var(--_thread-spool-inner-border) 55%,
         var(--thread-spool-foreground)
       );
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--thread-spool-accent) 12%, transparent);
     }
 
     .form:focus-within {
@@ -128,11 +139,13 @@
       font-size: var(--_thread-spool-type-prose);
     }
 
-    /* Inside the composer card the shell is the surface and carries the focus
-       state, so the form itself is flat. */
+    /* Inside the composer card the shell carries the edge and the focus state, so
+       the form itself is flat. The shell has no surface of its own: one behind the
+       session strip would show as a pale fringe where the strip's corners are
+       smoothed. */
     .composerShell .form {
       margin-block: 0;
-      background: transparent;
+      background: var(--_thread-spool-form-surface);
       border: 0;
       border-radius: 0;
     }
@@ -178,6 +191,13 @@
       opacity: 1;
     }
 
+    /* A form guests cannot use shows it is shut, not busy: while it posts, its
+       controls keep the pointer. */
+    .form[data-locked],
+    .form[data-locked] :disabled {
+      cursor: not-allowed;
+    }
+
     textarea.field {
       min-block-size: 5.25rem;
       resize: vertical;
@@ -202,9 +222,9 @@
       padding-inline: 0 0.75rem;
     }
 
+    /* The same size as the writing line: a smaller name would make a phone zoom in. */
     .name .field {
       padding: 0.5rem 0.75rem;
-      font-size: 0.875rem;
     }
 
     /* As the composer's bar does, above. */
@@ -411,20 +431,13 @@
 
     /* ---- Form help ------------------------------------------------------ */
 
-    /* At the bar's inline start, ahead of the message. It follows the message in
-       the document, so a narrow bar can set it beside the buttons instead. */
+    /* First in the buttons' row, so the buttons' own gap spaces it from them. */
     .helpButton {
-      order: -1;
       flex: none;
       display: grid;
       place-items: center;
       inline-size: 1.875rem;
       block-size: 1.875rem;
-      /* The button has no surface to line up, so its icon does: the room around
-         it and the 1.5px inside its 18px drawing are taken back on both sides.
-         The circle starts where the field's text does, and what follows it stands
-         the bar's gap away. */
-      margin-inline: calc((18px - 1.875rem) / 2 - 1.5px);
       border-radius: var(--_thread-spool-radius-sm);
       /* Quieter than grey text, so it does not pull the eye from the writing, yet
          over 3:1 against the form in the default palette, and stronger as that
@@ -555,8 +568,7 @@
 
       /* The buttons stand as far off the divider and the form's foot as off its
          sides: this tops the bar's own padding up to its side padding. */
-      .submit,
-      .helpButton {
+      .submit {
         margin-block: var(--_thread-spool-space-xs);
       }
 
@@ -566,7 +578,7 @@
 
       /* The composer's edge lies inside its box, so its foot makes room for it, as
          the bar's sides already do. */
-      .composerShell :is(.submit, .helpButton) {
+      .composerShell .submit {
         margin-block-end: calc(var(--_thread-spool-space-xs) + 1px);
       }
 
@@ -581,28 +593,27 @@
         min-block-size: 2.5rem;
       }
 
-      /* The help button sits beside the buttons, as tall, and under the message. */
-      .helpButton {
-        order: 0;
-        align-self: flex-end;
+      /* The help button keeps its own width among the buttons, as tall. */
+      .submit .helpButton {
+        flex: none;
         block-size: 2.5rem;
       }
 
-      /* The buttons take the rest of the row, wrapping among themselves. */
-      .helpButton ~ .submit {
-        flex: 1 1 0;
-      }
-
-      .bar > div:first-child:has([data-status="error"]) {
+      .bar > div:first-child:has([data-status="error"], [data-status="notice"]) {
         flex-basis: 100%;
         margin: calc(-1 * var(--_thread-spool-bar-padding-block))
           calc(-1 * var(--_thread-spool-bar-padding-inline)) 0;
         padding: 0.75rem var(--_thread-spool-bar-padding-inline);
         border-block-end: 1px solid var(--_thread-spool-inner-border);
+      }
+
+      /* A failure tints its band; a notice leaves the bar's own surface. */
+      .bar > div:first-child:has([data-status="error"]) {
         background: var(--_thread-spool-error-surface);
       }
 
-      .bar > div:first-child [data-status="error"] {
+      .bar > div:first-child [data-status="error"],
+      .bar > div:first-child [data-status="notice"] {
         font-size: var(--_thread-spool-type-secondary);
         font-weight: 500;
       }
@@ -613,14 +624,13 @@
     @media (forced-colors: active) {
       /* Each covers its form's own edge. The composer's stays inside its box, as
          the edge does; an inline form's straddles its border. */
-      .composerShell:has(.form:focus-within),
       .form[data-dismissible]:focus-within {
         outline: 2px solid Highlight;
         outline-offset: -1px;
       }
 
-      .composerShell:has(.form:focus-within) {
-        outline-offset: -2px;
+      .composerShell:has(.form:focus-within)::after {
+        border: 2px solid Highlight;
       }
 
       /* Dashed and inset, apart from the solid focus outline. */
@@ -634,6 +644,7 @@
       .form:not([data-dismissible]) textarea.field,
       .form:not([data-dismissible]) :is(.nameRow, .barRow),
       .composerShell,
+      .composerShell::after,
       .form {
         transition: none;
       }

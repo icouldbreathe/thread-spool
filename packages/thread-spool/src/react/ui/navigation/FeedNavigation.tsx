@@ -7,7 +7,6 @@ import type { CommentSortBy } from "@/core/adapter";
 import type { CommentSortOption } from "@/core/config";
 import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
 import { joinClasses } from "../utils/classNames";
-import { shouldReduceMotion } from "../utils/motion";
 import LoadingIndicator from "../primitives/LoadingIndicator";
 
 /**
@@ -64,11 +63,8 @@ export default function FeedNavigation({
   className,
 }: Props) {
   const scrollToTop = () => {
-    scrollToTopRef?.current?.scrollIntoView({
-      behavior: shouldReduceMotion() ? "auto" : "smooth",
-      block: "start",
-      inline: "start",
-    });
+    // No behavior: the scroll follows the host's scroll-behavior.
+    scrollToTopRef?.current?.scrollIntoView({ block: "start", inline: "start" });
   };
 
   const chooseSort = (value: CommentSortBy) => {
@@ -91,7 +87,12 @@ export default function FeedNavigation({
   const pages = getPageItems(page, totalPages);
 
   return (
-    <nav className={joinClasses(styles.navigation, className)} aria-label="Comment navigation">
+    // A role rather than a <nav>, so a host's nav styles cannot reach it.
+    <div
+      role="navigation"
+      className={joinClasses(styles.navigation, className)}
+      aria-label="Comment navigation"
+    >
       {/* The platform's own select, unseen over the icon: its keyboard, screen
           reader and touch behaviour come with it. */}
       {showSort && (
@@ -194,7 +195,7 @@ export default function FeedNavigation({
           </button>
         </div>
       )}
-    </nav>
+    </div>
   );
 }
 

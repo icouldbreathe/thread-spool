@@ -32,6 +32,23 @@ describe("props-only edit form", () => {
     expect(props.onCancel).toHaveBeenCalledOnce();
   });
 
+  it("locks the text and Save but still cancels when the reader may no longer edit", () => {
+    render(<EditFormView {...props} lock="signed-out" />);
+    expect(screen.getByRole("textbox", { name: "Edit your comment" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    // The bar says why, since the text is not empty and shows no placeholder.
+    expect(screen.getByText(/signed out/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(props.onCancel).toHaveBeenCalledOnce();
+  });
+
+  it("holds back the lock's reason while the write is pending", () => {
+    const { rerender } = render(<EditFormView {...props} lock="signed-out" loading />);
+    expect(screen.queryByText(/signed out/)).toBeNull();
+    rerender(<EditFormView {...props} lock="signed-out" />);
+    expect(screen.getByText(/signed out/)).toBeVisible();
+  });
+
   it("keeps Save unavailable until the text has changed", () => {
     const { rerender } = render(<EditFormView {...props} unchanged />);
     expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();

@@ -8,8 +8,7 @@ afterEach(() => {
 });
 
 describe("comment navigation", () => {
-  it.each([false, true])("changes page and scrolls at once with reduced motion %s", (reduce) => {
-    vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({ matches: reduce }));
+  it("changes page and scrolls at once, leaving the scroll behaviour to the host", () => {
     const scrollIntoView = vi.fn();
     const target = document.createElement("div");
     target.scrollIntoView = scrollIntoView;
@@ -30,11 +29,7 @@ describe("comment navigation", () => {
     expect(screen.getByRole("button", { name: "2" })).toHaveAttribute("aria-current", "page");
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
     expect(setPage).toHaveBeenCalledWith(3);
-    expect(scrollIntoView).toHaveBeenCalledWith({
-      behavior: reduce ? "auto" : "smooth",
-      block: "start",
-      inline: "start",
-    });
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: "start", inline: "start" });
   });
 
   it("names the arrow buttons once, keeping their icons out of the tree", () => {

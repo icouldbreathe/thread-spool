@@ -30,7 +30,7 @@ const icons: { name: string; Icon: ComponentType<IconProps>; size: number; color
     name: "IconVerified",
     Icon: IconVerified,
     size: 10,
-    color: `color-mix(in srgb, ${secondary} 75%, var(--thread-spool-background))`,
+    color: secondary,
   },
 ];
 

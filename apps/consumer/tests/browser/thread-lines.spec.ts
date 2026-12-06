@@ -429,7 +429,7 @@ test("the avatar token drives the gutter and the branch length", async ({ page }
   await page.goto(consumerUrl({ rootCount: 1, replyCount: 2, replyPreviewSize: 2, delayMs: 0 }));
   await expect(page.locator(`${fixture} [data-thread-lines]`).first()).toBeVisible();
   await page.addStyleTag({
-    content: ".thread-spool-root { --_thread-spool-avatar-size: 48px; }",
+    content: ".thread-spool-root { --thread-spool-avatar-size: 48px; }",
   });
   await expect
     .poll(async () => {

@@ -2,6 +2,7 @@ import type { FormEventHandler } from "react";
 import { CommentFormLayout } from "../layout/CommentFormLayout";
 import { guestNameOptions } from "../layout/guestNameOptions";
 import Button from "../../primitives/Button";
+import type { FormLock } from "../layout/formLock";
 import type { ThreadSpoolConfig } from "@/core/config";
 
 export interface ReplyFormViewProps {
@@ -11,8 +12,8 @@ export interface ReplyFormViewProps {
   displayName: string;
   /** Whether to show the name field, for a reader who has to name themselves. */
   showGuestName: boolean;
-  /** Guests cannot post here, so the name field asks for a sign-in instead. */
-  signInRequired?: boolean;
+  /** Why the form is locked, if it is. */
+  lock?: FormLock;
   /** Help for writers, opened by a "?" button in the bar. Without it there is no button. */
   formHelp?: ThreadSpoolConfig["formHelp"];
   /** Set while the reply is posting: the fields are disabled and Reply reads Replying. */
@@ -45,7 +46,7 @@ export function ReplyFormView({
   input,
   displayName,
   showGuestName,
-  signInRequired = false,
+  lock,
   formHelp,
   loading,
   errorMsg,
@@ -70,12 +71,13 @@ export function ReplyFormView({
       maxCommentLength={maxCommentLength}
       guestName={guestNameOptions({
         showGuestName,
-        signInRequired,
+        locked: lock !== undefined,
         value: displayName,
         onValueChange: onDisplayNameChange,
         maxLength: maxDisplayNameLength,
         autoComplete: "name",
       })}
+      lock={lock}
       loading={loading}
       errorMsg={errorMsg}
       onSubmit={onSubmit}
@@ -86,7 +88,13 @@ export function ReplyFormView({
       actions={
         <Button
           type="submit"
-          disabled={loading || !input.trim() || input.length > maxCommentLength}
+          disabled={
+            loading ||
+            lock !== undefined ||
+            !input.trim() ||
+            input.length > maxCommentLength ||
+            (showGuestName && displayName.length > maxDisplayNameLength)
+          }
           busy={loading}
         >
           {loading ? "Replying" : "Reply"}

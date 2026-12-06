@@ -52,7 +52,7 @@ export const CommentFooter = memo(function CommentFooter({
         }
       >
         {updatedAt && "Edited "}
-        <time dateTime={shownAt}>{formatRelativeTime(shownAt)}</time>
+        <time dateTime={new Date(shownAt).toISOString()}>{formatRelativeTime(shownAt)}</time>
       </span>
 
       {!formOpen && (canReply || canEdit || canDelete) && (

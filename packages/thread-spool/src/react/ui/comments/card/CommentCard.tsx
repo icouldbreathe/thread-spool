@@ -22,11 +22,13 @@ import { useViewerCommentPolicy } from "../../../client/hooks/useViewerCommentPo
 import { useCommentMutations } from "../../../client/hooks/useCommentMutations";
 import { usePresentation } from "../../context/PresentationContext";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
+import { useThreadSpoolSession } from "../../../client/context/SessionContext";
 import { joinClasses } from "../../utils/classNames";
-import { shouldReduceMotion } from "../../utils/motion";
 import { DefaultCommentContent } from "./DefaultCommentContent";
+import { lockFor } from "../../forms/layout/formLock";
 import { CommentHeader } from "./CommentHeader";
 import { CommentFooter } from "./CommentFooter";
+import { CollapsibleBody } from "./CollapsibleBody";
 
 /** One opened inline form: which form, and which opening of it. */
 type InlineFormType = "reply" | "edit" | "delete";
@@ -38,9 +40,11 @@ interface Props {
   lineAction?: RefObject<(() => void) | null>;
   canReply?: boolean;
   isHighlighted?: boolean;
+  /** The highlight animation has ended or been cancelled. */
+  onHighlightEnd?: () => void;
 }
 
-function CommentCard({ node, lineAction, isHighlighted = false, ...props }: Props) {
+function CommentCard({ node, lineAction, isHighlighted = false, onHighlightEnd, ...props }: Props) {
   const { classNames } = usePresentation();
   const cardRef = useRef<HTMLDivElement | null>(null);
   /** The text that names the card: the author, or what stands in for a deleted comment. */
@@ -53,8 +57,23 @@ function CommentCard({ node, lineAction, isHighlighted = false, ...props }: Prop
     if (!isHighlighted || !card) return;
     const { top, bottom } = card.getBoundingClientRect();
     if (top >= 0 && bottom <= window.innerHeight) return;
-    card.scrollIntoView?.({ block: "nearest", behavior: shouldReduceMotion() ? "auto" : "smooth" });
+    // No behavior: the scroll follows the host's scroll-behavior.
+    card.scrollIntoView?.({ block: "nearest" });
   }, [isHighlighted]);
+
+  // The stylesheet owns how long the highlight lasts; the card only reports its
+  // end. The animation is drawn on the card's ::after, so its events arrive here.
+  // It is absent under reduced motion, where there is no highlight to end.
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!isHighlighted || !card || !onHighlightEnd) return;
+    card.addEventListener("animationend", onHighlightEnd);
+    card.addEventListener("animationcancel", onHighlightEnd);
+    return () => {
+      card.removeEventListener("animationend", onHighlightEnd);
+      card.removeEventListener("animationcancel", onHighlightEnd);
+    };
+  }, [isHighlighted, onHighlightEnd]);
 
   return (
     <div
@@ -74,7 +93,12 @@ function CommentCard({ node, lineAction, isHighlighted = false, ...props }: Prop
         />
       )}
       {node.kind === "comment" ? (
-        <CommentCardContent comment={node.view.comment} nameId={nameId} {...props} />
+        <CommentCardContent
+          comment={node.view.comment}
+          nameId={nameId}
+          isHighlighted={isHighlighted}
+          {...props}
+        />
       ) : (
         <div className={styles.header}>
           <span
@@ -95,24 +119,37 @@ function CommentCard({ node, lineAction, isHighlighted = false, ...props }: Prop
 function CommentCardContent({
   comment,
   nameId,
+  isHighlighted,
   canReply = true,
-}: Pick<Props, "canReply"> & { comment: Comment; nameId: string }) {
+}: Pick<Props, "canReply" | "isHighlighted"> & { comment: Comment; nameId: string }) {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const { discussionOwner } = useDiscussion();
   const {
     showProviderBadge,
+    providerBadgePlacement,
     identityProviders,
     showHandle,
     showAuthorBadge,
+    collapseLongComments,
+    collapsedCommentLines,
     defaultAuthenticatedAvatarUrl,
     defaultGuestAvatarUrl,
+    allowAnonymous,
   } = useThreadSpoolConfig();
+  const { viewer } = useThreadSpoolSession();
+  // A reader who can neither sign in as themselves nor post as a guest has no reply to write.
+  const mayReply = canReply && (viewer !== null || allowAnonymous);
   /**
    * Each card owns its inline reply/edit/delete selection. A card can therefore hold a draft
    * while another one opens or closes its own; within a card, an open form takes the footer's
    * actions away, so it has to close before another opens.
    */
   const [selectedForm, setSelectedForm] = useState<InlineFormSelection>(null);
+  /**
+   * Whether the whole body is shown. It lives here, not in the body, so it survives an
+   * edit. A comment that has just been posted starts shown: its writer has read it.
+   */
+  const [bodyExpanded, setBodyExpanded] = useState(Boolean(isHighlighted));
   const nextFormInstanceId = useRef(0);
   const contentRef = useRef<HTMLDivElement>(null);
   /** The trigger whose form is closing, focused again once it is back in the DOM. */
@@ -180,6 +217,7 @@ function CommentCardContent({
         defaultAuthenticatedAvatarUrl={defaultAuthenticatedAvatarUrl}
         defaultGuestAvatarUrl={defaultGuestAvatarUrl}
         showProviderBadge={showProviderBadge}
+        providerBadgePlacement={providerBadgePlacement}
         identityProviders={identityProviders}
         showHandle={showHandle}
         showAuthorBadge={showAuthorBadge}
@@ -191,13 +229,20 @@ function CommentCardContent({
           <EditForm
             key={selectedForm.instanceId}
             comment={comment}
+            lock={lockFor(canEdit, viewer !== null)}
             onClose={() => closeAndRestoreFocus(selectedForm)}
           />
         ) : (
-          <Content
-            comment={comment}
-            className={joinClasses("thread-spool-prose", proseStyles.prose)}
-          />
+          <CollapsibleBody
+            lines={collapsedCommentLines}
+            expanded={bodyExpanded || !collapseLongComments}
+            onExpand={() => setBodyExpanded(true)}
+          >
+            <Content
+              comment={comment}
+              className={joinClasses("thread-spool-prose", proseStyles.prose)}
+            />
+          </CollapsibleBody>
         )}
 
         <CommentFooter
@@ -206,7 +251,7 @@ function CommentCardContent({
           formOpen={selectedForm !== null}
           onReply={() => openForm("reply")}
           onEdit={() => openForm("edit")}
-          canReply={canReply}
+          canReply={mayReply}
           canEdit={canEdit}
           canDelete={canDelete}
           onDelete={() => openForm("delete")}
@@ -217,6 +262,7 @@ function CommentCardContent({
           <Fragment key={selectedForm.instanceId}>
             {selectedForm.type === "delete" && (
               <DeleteForm
+                lock={lockFor(canDelete, viewer !== null)}
                 loading={isDeleteLoading}
                 errorMsg={deleteError}
                 onConfirm={handleDelete}

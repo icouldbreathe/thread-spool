@@ -5,6 +5,7 @@ import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolConfigCont
 import ThreadNode from "./thread/ThreadNode";
 import CommentsLoading from "./CommentsLoading";
 import EmptyFeed from "./EmptyFeed";
+import { useTallerThanViewport } from "./useTallerThanViewport";
 import FeedNavigation, { type PendingChange } from "../navigation/FeedNavigation";
 import ErrorMessage from "../feedback/ErrorMessage";
 import { getErrorMessage } from "../feedback/errorMessages";
@@ -45,6 +46,9 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
   // The previous page stays on screen while the one the reader picked loads. A
   // background refetch of the page already shown is not a wait: it stays silent.
   const pending = isPlaceholderData ? origin : undefined;
+  // The navigation repeats under the list only when the list is long enough to
+  // carry the reader past the one above it.
+  const longList = useTallerThanViewport(listRef, Boolean(data?.items.length), data?.items);
 
   const totalPages =
     data?.totalRootCount === undefined
@@ -160,7 +164,7 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
           ))}
         </ul>
       )}
-      {(data.items.length > 5 || pickedBelow === page) && (
+      {(longList || pickedBelow === page) && (
         <FeedNavigation
           sortOptions={sortOptions}
           sortBy={sortBy}

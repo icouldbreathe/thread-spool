@@ -1,3 +1,4 @@
+import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
 import { commentNode, rootResult } from "./fixtures/comments";
 import { QueryClient } from "@tanstack/react-query";
 import { CachedDiscussion } from "./helpers/cache";
@@ -304,6 +305,9 @@ describe("bounded interaction fixes", () => {
     hide.focus();
     expect(hide).toHaveFocus();
     expect(hide).toHaveAttribute("aria-expanded", "true");
+    // The button names the region it shows and hides.
+    const controlled = document.getElementById(hide.getAttribute("aria-controls")!);
+    expect(controlled).toContainElement(screen.getByText("First reply"));
     fireEvent.click(hide);
     const show = screen.getByRole("button", { name: "View 2 replies" });
     expect(show).toHaveAttribute("aria-expanded", "false");
@@ -331,7 +335,7 @@ describe("bounded interaction fixes", () => {
       };
       const adapter = createFakeAdapter({
         getRootComments: vi.fn().mockImplementation(({ page }) => {
-          const total = (deleted ? 1 : lastPage) * 10;
+          const total = (deleted ? 1 : lastPage) * THREAD_SPOOL_DEFAULTS.commentsPerPage;
           if (page === 1)
             return Promise.resolve(rootResult([{ ...rootComment, directReplyCount: 0 }], 1, total));
           return Promise.resolve(rootResult(deleted ? [] : [last], 1, total));
@@ -362,7 +366,9 @@ describe("bounded interaction fixes", () => {
 
       await screen.findByText("Root comment");
       expect(screen.queryByText(/No comments yet/)).toBeNull();
-      expect(screen.getByRole("button", { name: "1" })).toHaveAttribute("aria-current", "page");
+      expect(screen.queryByText(/No comments on this page/)).toBeNull();
+      // One page is left, so once the count settles there is nothing to page through.
+      await waitFor(() => expect(screen.queryByRole("button", { name: "2" })).toBeNull());
     },
   );
 });

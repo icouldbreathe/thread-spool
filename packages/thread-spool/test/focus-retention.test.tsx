@@ -16,6 +16,13 @@ beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   // jsdom lays nothing out, so the pager's scroll has nothing to do.
   Element.prototype.scrollIntoView = vi.fn();
+  // ...and has no height: a list of more than five roots stands for one taller than the window.
+  vi.spyOn(HTMLUListElement.prototype, "getBoundingClientRect").mockImplementation(function (
+    this: HTMLUListElement,
+  ) {
+    const height = this.querySelectorAll(":scope > li").length > 5 ? 5000 : 100;
+    return { height } as DOMRect;
+  });
 });
 
 const formProps = {
@@ -96,7 +103,12 @@ describe("signed out where guests cannot post", () => {
     const form = await screen.findByRole("form", { name: "Comment form" });
     const name = within(form).getByRole("textbox", { name: "Name" });
     expect(name).toHaveProperty("disabled", !allowAnonymous);
-    expect(name).toHaveAttribute("placeholder", allowAnonymous ? "Name" : "Sign in to post");
+    const text = within(form).getByRole("textbox", { name: "Comment text" });
+    expect(text).toHaveProperty("disabled", !allowAnonymous);
+    expect(text).toHaveAttribute(
+      "placeholder",
+      allowAnonymous ? "Write a comment…" : "Sign in to post",
+    );
   });
 });
 
@@ -232,7 +244,8 @@ describe("focus on the feed's Try again", () => {
 
   it("stays where the reader has since moved it", async () => {
     const { adapter, second } = failingTwice();
-    draw(adapter);
+    // Guests may post, so the writing line can take focus.
+    draw(adapter, { allowAnonymous: true });
     await pressRetry();
     await screen.findByText("Loading comments");
     const body = screen.getByRole("textbox", { name: "Comment text" });

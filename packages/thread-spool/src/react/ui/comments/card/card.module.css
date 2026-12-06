@@ -14,6 +14,13 @@
          intrinsic size is what a shrink-to-fit host is offered instead of none. */
       container: thread-spool-card / inline-size;
       contain-intrinsic-inline-size: 26rem;
+      /* The dots between header and footnote items: quieter than the text they
+         separate, which they only divide. */
+      --_thread-spool-dot: color-mix(
+        in srgb,
+        var(--thread-spool-secondary) 70%,
+        var(--thread-spool-background)
+      );
     }
 
     /* A card takes focus only when it is handed on, as to a newly loaded reply. */
@@ -23,18 +30,35 @@
     }
 
     /* A new comment is marked the moment it appears: a tint that reaches past its
-       content and then settles into the thread. The spread is a shadow, so the
-       glow never moves the layout; the animation spans the highlight's lifetime. */
-    .card[data-highlighted="true"] {
-      animation: thread-spool-arrive var(--_thread-spool-highlight-duration) linear both;
-    }
+       content and then settles into the thread. It is drawn behind the card, on a
+       layer larger than it, so the layout never moves; the animation spans the
+       highlight's lifetime. The tint is an inset shadow, which follows the layer's
+       rounded shape: blurred by the fade's width and spread by half of it, it is
+       full at the edge and clear one fade in, under a fine line at the edge. The
+       card isolates its stacking context so the layer can sit behind its content
+       without going behind the page.
 
-    /* Without motion the tint simply holds, and clears when the lifetime ends. */
-    @media (prefers-reduced-motion: reduce) {
+       The animation is the highlight's whole lifetime: the card reports its end
+       and the highlight is removed then. All of it is declared only where motion
+       is welcome, because an animation that never runs never ends, and a tint
+       that is drawn without one would never clear. */
+    @media (prefers-reduced-motion: no-preference) {
       .card[data-highlighted="true"] {
-        animation: none;
-        background-color: var(--_thread-spool-highlight);
-        box-shadow: 0 0 0 var(--_thread-spool-highlight-spread) var(--_thread-spool-highlight);
+        isolation: isolate;
+      }
+
+      .card[data-highlighted="true"]::after {
+        content: "";
+        position: absolute;
+        inset: calc(-1 * var(--_thread-spool-highlight-spread));
+        z-index: -1;
+        border-radius: calc(var(--_thread-spool-radius) + var(--_thread-spool-highlight-spread));
+        box-shadow:
+          inset 0 0 0 1px var(--_thread-spool-highlight-edge),
+          inset 0 0 var(--_thread-spool-highlight-fade)
+            calc(var(--_thread-spool-highlight-fade) / 2) var(--_thread-spool-highlight);
+        pointer-events: none;
+        animation: thread-spool-arrive 2s linear both;
       }
     }
 
@@ -58,7 +82,7 @@
       align-content: center;
       justify-items: start;
       /* Two tight lines fill the avatar's height; a lone name centres on it. */
-      min-block-size: var(--_thread-spool-avatar-size);
+      min-block-size: var(--thread-spool-avatar-size);
       min-inline-size: 0;
     }
 
@@ -68,7 +92,7 @@
        what one line of the name, at its line height, leaves under it. */
     .header:has(> .identity > :only-child) {
       --_thread-spool-lone-name-room: calc(
-        (var(--_thread-spool-avatar-size) - var(--_thread-spool-type-name) * 1.2) / 2
+        (var(--thread-spool-avatar-size) - var(--_thread-spool-type-name) * 1.2) / 2
       );
     }
 
@@ -79,7 +103,7 @@
     /* A name that wraps outgrows this and starts at the top. */
     .header:has(> .identity > :only-child) > .identity {
       align-content: end;
-      min-block-size: calc(var(--_thread-spool-avatar-size) - var(--_thread-spool-lone-name-room));
+      min-block-size: calc(var(--thread-spool-avatar-size) - var(--_thread-spool-lone-name-room));
     }
 
     .byline {
@@ -96,16 +120,16 @@
       grid-column: 1;
       grid-row: 1;
       align-self: start;
-      inline-size: var(--_thread-spool-avatar-size);
-      block-size: var(--_thread-spool-avatar-size);
+      inline-size: var(--thread-spool-avatar-size);
+      block-size: var(--thread-spool-avatar-size);
       min-inline-size: 0;
       display: grid;
       place-items: center;
     }
 
     /* A name with its mark, where there is no handle to carry it. Set as text, so
-       the mark follows the last word of a name that wraps; at the name's size, so
-       it fills a line of it. */
+       the mark follows the last word of a name that wraps, standing on the name's
+       baseline at the height of its capitals. */
     .nameLine {
       min-inline-size: 0;
       font-size: var(--_thread-spool-type-name);
@@ -113,27 +137,21 @@
       overflow-wrap: anywhere;
     }
 
-    /* The mark and the handle after it, on one baseline. */
-    .account {
-      display: flex;
-      align-items: baseline;
-      gap: var(--_thread-spool-space-xs);
-      min-inline-size: 0;
-    }
-
-    /* Sits on the text's line like a capital, a little taller so a round mark does
-       not look smaller than one. Its box is the capital's height, from the font's own
-       measure, so the mark reaches past it and never makes its line taller. */
+    /* A square mark as tall as the capitals, which stand about as high as an "l", on
+       the baseline with the letters beside it. The font's own measure of that
+       height, so it follows the text in whatever font the host sets. */
     .providerMark {
-      --_thread-spool-provider-size: 0.625rem;
+      --_thread-spool-provider-size: 1cap;
       display: block;
       flex: none;
       inline-size: var(--_thread-spool-provider-size);
-      block-size: 1cap;
+      block-size: var(--_thread-spool-provider-size);
     }
 
+    /* After a name it is set in the text, on its baseline. */
     .nameLine > .providerMark {
       display: inline-block;
+      vertical-align: baseline;
       margin-inline-start: var(--_thread-spool-space-xs);
     }
 
@@ -141,12 +159,10 @@
       display: block;
       inline-size: var(--_thread-spool-provider-size);
       block-size: var(--_thread-spool-provider-size);
-      margin-block-start: calc((1cap - var(--_thread-spool-provider-size)) / 2);
       /* Placed at a fraction of a pixel, a drawing that fills its box would lose an
          edge to the box's own clip. */
       overflow: visible;
-      /* A solid shape outweighs letters of its grey, so it takes a lighter one. */
-      color: color-mix(in srgb, var(--thread-spool-secondary) 75%, var(--thread-spool-background));
+      color: var(--thread-spool-secondary);
     }
 
     /* A host's logo fills the box the check in a disc would. The pixel of room
@@ -154,9 +170,11 @@
     .providerGlyph.providerLogo {
       box-sizing: content-box;
       padding: 1px;
-      margin: calc((1cap - var(--_thread-spool-provider-size)) / 2 - 1px) -1px -1px;
+      margin: -1px;
       background-color: currentColor;
-      mask-position: center;
+      /* Stands on the baseline like a letter, whatever the shape: a wide logo would
+         otherwise float in the middle of its box. */
+      mask-position: center bottom;
       mask-repeat: no-repeat;
       mask-size: contain;
       mask-origin: content-box;
@@ -167,7 +185,7 @@
     [data-thread-node]:has(> [data-thread-lines]) > .card::before {
       content: "";
       position: absolute;
-      inset-block-start: var(--_thread-spool-avatar-size);
+      inset-block-start: var(--thread-spool-avatar-size);
       inset-block-end: 0;
       inset-inline-start: var(--_thread-spool-line-start);
       inline-size: 0;
@@ -192,19 +210,29 @@
       font-weight: 600;
     }
 
-    .account + .authorBadge::before {
+    .handle + .authorBadge::before {
       content: "·";
       content: "·" / "";
-      margin-inline: 0.375rem;
-      color: var(--thread-spool-secondary);
+      margin-inline: var(--_thread-spool-space-xs);
+      color: var(--_thread-spool-dot);
       font-weight: 400;
     }
 
+    /* The provider mark, where it leads, and the handle after it, on one baseline. */
     .handle {
+      display: flex;
+      align-items: baseline;
+      gap: var(--_thread-spool-space-xs);
+      min-inline-size: 0;
       color: var(--thread-spool-secondary);
       font-size: var(--_thread-spool-type-meta);
       text-decoration: none;
       overflow-wrap: anywhere;
+    }
+
+    /* The mark takes the handle's colour, hover included, as one item with it. */
+    .handle .providerGlyph {
+      color: inherit;
     }
 
     a.handle:hover {
@@ -221,6 +249,38 @@
       min-inline-size: 0;
     }
 
+    /* Takes the body's own size and line height, so a line counted in lh here is a line
+       of its text. Focused by script only, so no ring marks it. */
+    .body {
+      font-size: var(--_thread-spool-type-prose);
+      line-height: var(--_thread-spool-leading-prose);
+    }
+
+    .body:focus {
+      outline: none;
+    }
+
+    /* A long body cut short, fading out over its last lines or half of it where it is
+       short. The mask lets any background show through, in either theme. Its height
+       comes from the line count (CollapsibleBody). */
+    .bodyCollapsed {
+      overflow: hidden;
+      mask-image: linear-gradient(to bottom, #000 calc(100% - min(3lh, 50%)), transparent);
+    }
+
+    /* Quiet text, as the footnote's actions are. It stands where the fade ends. */
+    .expand {
+      display: block;
+      padding-block: 0.1875rem;
+      color: var(--thread-spool-secondary);
+      font-size: var(--_thread-spool-type-meta);
+      font-weight: 500;
+    }
+
+    .expand:hover:not(:disabled) {
+      color: var(--thread-spool-foreground);
+    }
+
     .tombstone {
       grid-column: 2;
       min-inline-size: 0;
@@ -232,10 +292,10 @@
     /* The card's corridor: its own gutter, below the avatar. */
     .lineHit {
       position: absolute;
-      inset-block-start: var(--_thread-spool-avatar-size);
+      inset-block-start: var(--thread-spool-avatar-size);
       inset-block-end: 0;
       inset-inline-start: 0;
-      inline-size: max(var(--_thread-spool-avatar-size), var(--_thread-spool-line-hit-min));
+      inline-size: max(var(--thread-spool-avatar-size), var(--_thread-spool-line-hit-min));
       cursor: pointer;
       z-index: 2;
     }
@@ -265,7 +325,7 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      padding-block-end: 0.75rem;
+      padding-block-end: var(--_thread-spool-space-xs);
       color: var(--thread-spool-secondary);
       font-size: var(--_thread-spool-type-meta);
       font-variant-numeric: tabular-nums;
@@ -289,7 +349,8 @@
        padding is a larger target and the gap beside the dots. A class, so the
        skeleton's stand-in takes the same room. */
     .meta .action {
-      padding: 0.1875rem 0.375rem;
+      padding-block: 0.1875rem;
+      padding-inline: var(--_thread-spool-space-xs);
       color: var(--thread-spool-secondary);
       font-weight: 500;
       font-size: inherit;
@@ -302,7 +363,7 @@
     /* A dot between footnote items, as in the header. The buttons' own padding is
        the gap after it; the time, which has none, gets the same before. */
     .meta > :first-child {
-      margin-inline-end: 0.375rem;
+      margin-inline-end: var(--_thread-spool-space-xs);
     }
 
     .divider {
@@ -312,6 +373,7 @@
 
     .divider::before {
       content: "·";
+      color: var(--_thread-spool-dot);
     }
 
     .actions {
@@ -329,8 +391,8 @@
       }
 
       .actions {
-        flex-basis: calc(100% + 0.375rem);
-        margin-inline-start: -0.375rem;
+        flex-basis: calc(100% + var(--_thread-spool-space-xs));
+        margin-inline-start: calc(-1 * var(--_thread-spool-space-xs));
       }
     }
 
@@ -484,9 +546,9 @@
     /* Forced colours drop shadows and replace backgrounds, so whatever those drew
        takes an outline. */
     @media (forced-colors: active) {
-      .card[data-highlighted="true"] {
+      .card[data-highlighted="true"]::after {
+        box-shadow: none;
         outline: 2px solid Highlight;
-        outline-offset: var(--_thread-spool-highlight-spread);
       }
 
       /* A logo is its background, which would otherwise be painted away. */
@@ -510,14 +572,12 @@
   @keyframes thread-spool-arrive {
     0%,
     50% {
-      background-color: var(--_thread-spool-highlight);
-      box-shadow: 0 0 0 var(--_thread-spool-highlight-spread) var(--_thread-spool-highlight);
+      opacity: 1;
       animation-timing-function: ease-in-out;
     }
 
     100% {
-      background-color: transparent;
-      box-shadow: 0 0 0 var(--_thread-spool-highlight-spread) transparent;
+      opacity: 0;
     }
   }
 }

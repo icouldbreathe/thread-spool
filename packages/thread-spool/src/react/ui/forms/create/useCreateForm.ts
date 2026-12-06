@@ -78,7 +78,7 @@ export function useCreateForm({ parentId, onSuccess }: UseCreateFormOptions = {}
     input,
     displayName,
     showGuestName: !viewer,
-    signInRequired: !viewer && !allowAnonymous,
+    lock: !viewer && !allowAnonymous ? ("guests-off" as const) : undefined,
     loading,
     errorMsg,
     maxCommentLength,

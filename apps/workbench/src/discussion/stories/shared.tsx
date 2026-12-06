@@ -233,6 +233,13 @@ export const discussionMeta = {
       table: { category: "Presentation" },
     },
     showProviderBadge: toggle("Provider badges", "Presentation"),
+    providerBadgePlacement: {
+      name: "Provider badge placement",
+      control: "inline-radio",
+      options: ["handle", "name"],
+      description: 'Before the handle in place of its "@", or after the display name.',
+      table: { category: "Presentation" },
+    },
     identityProviders: {
       name: "Identity providers",
       control: "object",
@@ -241,6 +248,17 @@ export const discussionMeta = {
     },
     showHandle: toggle("Handles", "Presentation"),
     showAuthorBadge: toggle("Author badge", "Presentation"),
+    collapseLongComments: toggle(
+      "Collapse long comments",
+      "Presentation",
+      "Cuts a tall comment short, with a fade and a Show more button.",
+    ),
+    collapsedCommentLines: numberControl(
+      "Collapsed lines",
+      "Presentation",
+      1,
+      "Lines kept in view; a comment collapses once it runs a quarter past them.",
+    ),
     defaultAuthenticatedAvatarUrl: {
       name: "Default signed-in picture",
       control: "text",

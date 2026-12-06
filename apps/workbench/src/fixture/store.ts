@@ -46,7 +46,7 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
     const threads = seed.dataset === "edgeCases" ? edgeCaseThreads : realisticThreads;
     const prefix = seed.dataset === "edgeCases" ? "edge" : "realistic";
     const only = seed.thread;
-    if (only !== undefined && !(seed.dataset === "realistic" && Object.hasOwn(threads, only)))
+    if (only !== undefined && !Object.hasOwn(threads, only))
       throw new Error(`Unknown thread "${only}" in the ${seed.dataset} dataset`);
     const built = buildTree(
       prefix,

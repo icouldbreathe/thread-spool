@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useMemo } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import type { Comment, CommentView } from "@/core/models/comment";
 import type { CommentSortBy } from "@/core/adapter";
@@ -13,7 +13,6 @@ import ErrorMessage from "../feedback/ErrorMessage";
 import { getErrorMessage } from "../feedback/errorMessages";
 import { joinClasses } from "../utils/classNames";
 import { usePresentation } from "../context/PresentationContext";
-import { UI_MOTION, motionStyle } from "../utils/motion";
 import styles from "./Discussion.module.css";
 
 interface DiscussionProps {
@@ -35,9 +34,10 @@ export function Discussion({ discussionId, discussionOwner }: DiscussionProps) {
     ? (selectedSort as CommentSortBy)
     : sortOptions[0].value;
   const [page, setPage] = useState(1);
-  // A new comment is highlighted from the moment it exists, but its dwell starts
-  // only once it is on screen: a slow refresh or a page change must not use up
-  // the highlight before the reader can see it.
+  // A new comment is highlighted from the moment it exists. Its card's animation
+  // runs only once it is on screen, so a slow refresh or a page change cannot use
+  // up the highlight before the reader can see it, and the card reports when the
+  // animation ends, which is the end of the highlight.
   const [highlight, setHighlight] = useState<{
     id: string;
     reply: boolean;
@@ -49,14 +49,6 @@ export function Discussion({ discussionId, discussionOwner }: DiscussionProps) {
       ? "Reply posted"
       : "Comment posted"
     : null;
-
-  useEffect(() => {
-    if (!highlight?.shown) return;
-    const timer = setTimeout(() => {
-      setHighlight((current) => (current === highlight ? null : current));
-    }, UI_MOTION.highlightDwell);
-    return () => clearTimeout(timer);
-  }, [highlight]);
 
   const onCommentCreated = useCallback(
     (newComment?: CommentView | Comment) => {
@@ -89,12 +81,22 @@ export function Discussion({ discussionId, discussionOwner }: DiscussionProps) {
     );
   }, []);
 
+  const onHighlightEnd = useCallback((id: string) => {
+    setHighlight((current) => (current?.id === id ? null : current));
+  }, []);
+
   // Every thread node reads this context, so the value changes only when an interaction does:
   // a page, a sort or a reset re-renders the discussion without touching one. Comment cards
   // keep their inline form selection locally, so opening or closing one reaches no other card.
   const interactions = useMemo(
-    () => ({ highlightedCommentId, announcement, onCommentCreated, onHighlightShown }),
-    [highlightedCommentId, announcement, onCommentCreated, onHighlightShown],
+    () => ({
+      highlightedCommentId,
+      announcement,
+      onCommentCreated,
+      onHighlightShown,
+      onHighlightEnd,
+    }),
+    [highlightedCommentId, announcement, onCommentCreated, onHighlightShown, onHighlightEnd],
   );
 
   return (
@@ -102,7 +104,6 @@ export function Discussion({ discussionId, discussionOwner }: DiscussionProps) {
       <DiscussionInteractionProvider value={interactions}>
         <section
           className={joinClasses("thread-spool-root", styles.root, classNames.root)}
-          style={motionStyle}
           aria-label="Comments"
         >
           <ErrorBoundary

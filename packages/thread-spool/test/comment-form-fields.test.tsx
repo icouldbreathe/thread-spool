@@ -36,12 +36,13 @@ it("keeps body field descriptions local", () => {
   expect(onValueChange).toHaveBeenCalledWith("new");
 });
 
-it("shows an optional guest-name count and forwards the configured maximum", () => {
+it("shows an optional guest-name count and leaves the configured maximum to the form", () => {
   const { rerender } = render(
     <GuestNameField id="guest" value="Alice" maxLength={5} showCount onValueChange={vi.fn()} />,
   );
   expect(screen.getByRole("textbox", { name: "Name" })).toHaveAccessibleDescription("5/5");
-  expect(screen.getByRole("textbox", { name: "Name" })).toHaveAttribute("maxlength", "5");
+  // The limit is marked, not enforced by the browser, so a longer name is kept.
+  expect(screen.getByRole("textbox", { name: "Name" })).not.toHaveAttribute("maxlength");
   rerender(<GuestNameField id="guest" value="Alice" maxLength={5} onValueChange={vi.fn()} />);
   expect(screen.queryByText("5/5")).toBeNull();
   expect(screen.getByRole("textbox", { name: "Name" })).not.toHaveAttribute("aria-describedby");

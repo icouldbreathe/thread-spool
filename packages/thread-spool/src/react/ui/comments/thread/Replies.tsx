@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
+import { useCallback, useId, useLayoutEffect, useRef, type RefObject } from "react";
 import type { CommentNode, ReplySlice } from "@/core/models/commentTree";
 import { useReplies } from "../../../client/hooks/useReplies";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
@@ -40,6 +40,7 @@ export default function Replies({
   setExpanded,
   lineActionRef,
 }: Props) {
+  const bodyId = useId();
   const { maxIndentationDepth } = useThreadSpoolConfig();
   const { items, hasMore, isFetching, hasError, error, reveal, retry } = useReplies({
     parentId,
@@ -111,13 +112,19 @@ export default function Replies({
           draw={indented ? (expanded ? "stem" : "elbow") : null}
           lineAction={lineActionRef}
         >
-          <button type="button" className={styles.toggle} aria-expanded={expanded} onClick={toggle}>
+          <button
+            type="button"
+            className={styles.toggle}
+            aria-expanded={expanded}
+            aria-controls={bodyId}
+            onClick={toggle}
+          >
             {expanded ? "Hide" : "View"} {directReplyCount}{" "}
             {directReplyCount === 1 ? "reply" : "replies"}
           </button>
         </ReplyControlRow>
       )}
-      <div className={styles.repliesBody} hidden={!expanded} aria-busy={isFetching}>
+      <div id={bodyId} className={styles.repliesBody} hidden={!expanded} aria-busy={isFetching}>
         <ul ref={listRef}>
           {items.map((node, index) => (
             <ThreadNode

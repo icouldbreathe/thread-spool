@@ -27,11 +27,15 @@ export function ThreadSpoolConfigProvider({
       "replyPreviewSize",
       "maxIndentationDepth",
       "maxReplyDepth",
+      "collapsedCommentLines",
     ] as const) {
       const value = values[key];
       if (key === "maxReplyDepth" && value === null) continue;
       const minimum =
-        key === "commentsPerPage" || key === "replyFetchSize" || key === "replyRevealIncrement"
+        key === "commentsPerPage" ||
+        key === "replyFetchSize" ||
+        key === "replyRevealIncrement" ||
+        key === "collapsedCommentLines"
           ? 1
           : 0;
       if (typeof value !== "number" || !Number.isInteger(value) || value < minimum) {
@@ -43,6 +47,9 @@ export function ThreadSpoolConfigProvider({
     }
     if (!isFormHelp(values.formHelp)) {
       throw new Error("Invalid ThreadSpool configuration: formHelp");
+    }
+    if (values.providerBadgePlacement !== "handle" && values.providerBadgePlacement !== "name") {
+      throw new Error("Invalid ThreadSpool configuration: providerBadgePlacement");
     }
     if (!isIdentityProviders(values.identityProviders)) {
       throw new Error("Invalid ThreadSpool configuration: identityProviders");

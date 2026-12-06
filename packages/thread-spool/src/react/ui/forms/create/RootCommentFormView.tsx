@@ -2,6 +2,7 @@ import { CommentFormLayout } from "../layout/CommentFormLayout";
 import { guestNameOptions } from "../layout/guestNameOptions";
 import type { FormEventHandler, ReactNode } from "react";
 import Button from "../../primitives/Button";
+import type { FormLock } from "../layout/formLock";
 import type { ThreadSpoolConfig } from "@/core/config";
 
 export interface RootCommentFormViewProps {
@@ -11,8 +12,8 @@ export interface RootCommentFormViewProps {
   displayName: string;
   /** Whether to show the name field, for a reader who has to name themselves. */
   showGuestName: boolean;
-  /** Guests cannot post here, so the name field asks for a sign-in instead. */
-  signInRequired?: boolean;
+  /** Why the form is locked, if it is. */
+  lock?: FormLock;
   /** Content above the form's fields. */
   header?: ReactNode;
   /** Help for writers, opened by a "?" button in the bar. Without it there is no button. */
@@ -45,7 +46,7 @@ export function RootCommentFormView({
   input,
   displayName,
   showGuestName,
-  signInRequired = false,
+  lock,
   header,
   formHelp,
   loading,
@@ -57,7 +58,13 @@ export function RootCommentFormView({
   onSubmit,
   className,
 }: RootCommentFormViewProps) {
-  const isDisabled = loading || !input.trim() || input.length > maxCommentLength;
+  const nameOverLimit = showGuestName && displayName.length > maxDisplayNameLength;
+  const isDisabled =
+    loading ||
+    lock !== undefined ||
+    !input.trim() ||
+    input.length > maxCommentLength ||
+    nameOverLimit;
   return (
     <CommentFormLayout
       label="Comment form"
@@ -71,16 +78,17 @@ export function RootCommentFormView({
       maxCommentLength={maxCommentLength}
       guestName={guestNameOptions({
         showGuestName,
-        signInRequired,
+        locked: lock !== undefined,
         value: displayName,
         onValueChange: onDisplayNameChange,
         maxLength: maxDisplayNameLength,
       })}
+      lock={lock}
       loading={loading}
       errorMsg={errorMsg}
       onSubmit={onSubmit}
       actions={
-        <Button type="submit" disabled={isDisabled} aria-disabled={isDisabled} busy={loading}>
+        <Button type="submit" disabled={isDisabled} busy={loading}>
           {loading ? "Posting" : "Post"}
         </Button>
       }

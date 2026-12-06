@@ -97,14 +97,14 @@ failure meanings; it does not translate backend codes or establish that a messag
 is safe to display.
 Adapters map recognized backend failures to these framework-neutral meanings:
 
-| Code | Meaning |
-| --- | --- |
-| `unauthenticated` | Sign-in is required. |
-| `forbidden` | The current viewer lacks permission. |
-| `invalid-input` | The submitted input was rejected. |
-| `not-found` | The requested comment/discussion could not be found. |
-| `rate-limited` | Too many requests were made. |
-| `unavailable` | A connection/service failure prevents confirming completion. |
+| Code                   | Meaning                                                                                |
+| ---------------------- | -------------------------------------------------------------------------------------- |
+| `unauthenticated`      | Sign-in is required.                                                                   |
+| `forbidden`            | The current viewer lacks permission.                                                   |
+| `invalid-input`        | The submitted input was rejected.                                                      |
+| `not-found`            | The requested comment/discussion could not be found.                                   |
+| `rate-limited`         | Too many requests were made.                                                           |
+| `unavailable`          | A connection/service failure prevents confirming completion.                           |
 | `invalid-continuation` | The adapter knows that a reply position cannot be used; branch recovery restarts once. |
 
 ```ts
@@ -192,10 +192,11 @@ interface DiscussionPresentationProps {
   components?: ThreadSpoolComponents;
 }
 
-export type ThreadSpoolProps = DiscussionPresentationProps & (
-  | Omit<ThreadSpoolProviderProps, "children">
-  | { adapter?: never; session?: never; config?: never }
-);
+export type ThreadSpoolProps = DiscussionPresentationProps &
+  (
+    | Omit<ThreadSpoolProviderProps, "children">
+    | { adapter?: never; session?: never; config?: never }
+  );
 ```
 
 `classNames` and `components` are presentation props available in both integration
@@ -250,11 +251,11 @@ a replacement section or invalidate a new backend provider. See
 The package exports context helpers for host components rendered beneath a
 `ThreadSpoolProvider`:
 
-| Export | Contract |
-| --- | --- |
-| `useThreadSpoolConfig()` | Returns `Required<ThreadSpoolConfig>` with defaults resolved. |
-| `useThreadSpoolAdapter()` | Returns the provider's exact `ThreadSpoolAdapter` instance. |
-| `useThreadSpoolSession()` | Returns the current `ThreadSpoolSession`. |
+| Export                    | Contract                                                      |
+| ------------------------- | ------------------------------------------------------------- |
+| `useThreadSpoolConfig()`  | Returns `Required<ThreadSpoolConfig>` with defaults resolved. |
+| `useThreadSpoolAdapter()` | Returns the provider's exact `ThreadSpoolAdapter` instance.   |
+| `useThreadSpoolSession()` | Returns the current `ThreadSpoolSession`.                     |
 
 `ThreadSpoolSession` is defined in [core/session.ts](../../../packages/thread-spool/src/core/session.ts) and contains `sessionKey: string | null`,
 `viewer: ThreadSpoolViewer | null`, and optional `onSignIn`/`onSignOut` callbacks
@@ -276,11 +277,11 @@ The host owns
 OAuth, OTP, redirects, and session handling. The package supports three generic
 states:
 
-| State | UI behavior |
-|---|---|
-| Authenticated | Show user identity, allow posting/editing according to backend policy, offer host-provided sign-out action. |
-| Anonymous allowed | Show name input and allow posting without an auth action. |
-| Authentication required | Name fields are disabled and read "Sign in to post"; guest validation rejects submission with a sign-in message; a supplied `onSignIn` adds a generic sign-in button. |
+| State                   | UI behavior                                                                                                                                                                                                 |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authenticated           | Show user identity, allow posting/editing according to backend policy, offer host-provided sign-out action.                                                                                                 |
+| Anonymous allowed       | Show name input and allow posting without an auth action.                                                                                                                                                   |
+| Authentication required | The writing line and name field are disabled and the writing line reads "Sign in to post"; guest validation rejects submission with a sign-in message; a supplied `onSignIn` adds a generic sign-in button. |
 
 `session.viewer` controls displayed sign-in state; session policy controls edit/delete
 affordances. OAuth and OTP remain host implementation details.
@@ -302,10 +303,16 @@ export interface ThreadSpoolConfig {
   allowAnonymous?: boolean;
   /** Comment header details; each defaults to true. */
   showProviderBadge?: boolean;
+  /** "handle" (default) or "name": see below. */
+  providerBadgePlacement?: "handle" | "name";
   /** Sign-in providers by id; see below. */
   identityProviders?: Readonly<Record<string, IdentityProviderDetails>>;
   showHandle?: boolean;
   showAuthorBadge?: boolean;
+  /** Cut a tall comment short behind "Show more"; see below. Defaults to true. */
+  collapseLongComments?: boolean;
+  /** Lines of it kept in view. A whole number of at least 1. Defaults to 14. */
+  collapsedCommentLines?: number;
   /** Stand-ins for a missing or failed picture; null, the default, uses neither. */
   defaultAuthenticatedAvatarUrl?: string | null;
   defaultGuestAvatarUrl?: string | null;
@@ -411,12 +418,16 @@ reads "Page 3" at every width. An empty discussion draws no navigation.
 `showProviderBadge`, `showHandle` and `showAuthorBadge` control what comment
 headers show beside the display name: the sign-in provider mark, the handle, and
 the discussion owner's "Author" mark. The provider mark is the provider's logo,
-or a check in a disc where there is none, and carries the provider's name. It
-stands before the handle in place of its `@`; without the mark the handle reads
-`@handle`, and without the handle the mark follows the display name. They change
-presentation only. The handle links to the author's `identity.profileUrl` where
-there is one; the library derives none. Hiding the handle removes the link too,
-and authors who share a display name may no longer be distinguishable.
+or a check in a disc where there is none, and carries the provider's name. By
+default, `providerBadgePlacement: "handle"`, it stands before the handle in place
+of its `@`; without the mark the handle reads `@handle`. With `"name"` it follows
+the display name and the handle keeps its `@`. Without the handle the mark follows
+the display name either way. They change presentation only, but a
+`providerBadgePlacement` that is neither value makes the provider throw. The
+handle links to the author's `identity.profileUrl` where there is one, and the
+mark leading it is part of that link; the library derives none. Hiding the handle
+removes the link too, and authors who share a display name may no longer be
+distinguishable.
 
 `identityProviders` describes sign-in providers, keyed by an author's
 `identity.provider`. The library knows none. Each entry gives the `label` that is
@@ -433,35 +444,58 @@ const config = {
 };
 ```
 
-Each label and URL given must be non-empty, or the provider throws. A logo is a
-mask: only its shape is drawn, in the grey of the other marks, so use a
-single-colour image on a transparent ground, which fills a square 10px across at a
-16px root font. An image from another origin must allow it with CORS headers. One
-that cannot load gives way to the check. A content security policy has to allow the
-image's source.
+`collapseLongComments` and `collapsedCommentLines` cut a tall comment short. The
+height decides, not the character count: a few characters can render tall, as a
+list of short lines or a code block does. Once the browser has measured a body and
+found it more than a quarter past `collapsedCommentLines` lines, it keeps that
+many in view, fades the last few, and shows a "Show more" button below. A body
+within that margin is shown whole, so the button never hides just a line or two.
+The lines are those of the body's own text, so the limit follows the font size.
+Pressing the button, or tabbing to a link or button inside the cut part, shows the
+whole body, and there is no button to fold it again. A comment its writer has just
+posted starts whole, and the body stays whole through an edit. Only the body is
+cut: the footer and the replies are not. The server render and a visitor without
+scripts have the whole text, because nothing is cut before measuring.
+`collapsedCommentLines` must be a whole number of at least 1, or the provider
+throws.
 
-| Field | Default |
-| --- | --- |
-| `allowAnonymous` | `false` (guest submission requires explicit opt-in) |
-| `showProviderBadge` | `true` |
-| `identityProviders` | `{}` (providers named by id, marked with a check in a disc) |
-| `showHandle` | `true` |
-| `showAuthorBadge` | `true` |
-| `defaultAuthenticatedAvatarUrl` | `null` (the library's initial) |
-| `defaultGuestAvatarUrl` | `null` (the library's silhouette) |
-| `sortOptions` | newest ("Newest"), oldest ("Oldest") |
-| `commentsPerPage` | `10` |
-| `replyPreviewSize` | `3` |
-| `replyFetchSize` | `15` |
-| `replyRevealIncrement` | `5` |
-| `maxReplyDepth` | `null` (unlimited) |
-| `maxIndentationDepth` | `3` |
-| `maxCommentLength` | `5000` |
-| `maxDisplayNameLength` | `80` |
-| `inputMimeType` | `"text/markdown"` |
-| `formHelp` | `null` (no help button) |
-| `commentsStaleTimeMs` | `30000` milliseconds |
-| `policyCacheTimeMs` | `300000` milliseconds |
+Each label and URL given must be non-empty, or the provider throws. A logo is a
+mask, which reports no failure: a URL that cannot load, or a cross-origin one
+without CORS headers, leaves its space empty. Only its shape is drawn, in the grey of the other marks, so use a
+single-colour image on a transparent ground. It is fitted inside a square and set at
+the square's foot, which is the baseline of the handle or name beside it, as tall as
+a capital (about 8.5px at the handle's 12px size, 10px at the name's 14px). A
+square image that fills its box suits best: a wider one is as wide as the square
+and stays small. Crop the image to its drawing, since empty space inside it counts
+as part of the image and lifts the mark. An image from another origin must allow it
+with CORS headers. One that cannot load gives way to the check. A content security
+policy has to allow the image's source.
+
+| Field                           | Default                                                     |
+| ------------------------------- | ----------------------------------------------------------- |
+| `allowAnonymous`                | `false` (guest submission requires explicit opt-in)         |
+| `showProviderBadge`             | `true`                                                      |
+| `providerBadgePlacement`        | `"name"`                                                    |
+| `identityProviders`             | `{}` (providers named by id, marked with a check in a disc) |
+| `showHandle`                    | `true`                                                      |
+| `showAuthorBadge`               | `true`                                                      |
+| `collapseLongComments`          | `true`                                                      |
+| `collapsedCommentLines`         | `14`                                                        |
+| `defaultAuthenticatedAvatarUrl` | `null` (the library's initial)                              |
+| `defaultGuestAvatarUrl`         | `null` (the library's silhouette)                           |
+| `sortOptions`                   | newest ("Newest"), oldest ("Oldest")                        |
+| `commentsPerPage`               | `5`                                                         |
+| `replyPreviewSize`              | `3`                                                         |
+| `replyFetchSize`                | `15`                                                        |
+| `replyRevealIncrement`          | `5`                                                         |
+| `maxReplyDepth`                 | `null` (unlimited)                                          |
+| `maxIndentationDepth`           | `3`                                                         |
+| `maxCommentLength`              | `2000`                                                      |
+| `maxDisplayNameLength`          | `30`                                                        |
+| `inputMimeType`                 | `"text/markdown"`                                           |
+| `formHelp`                      | `null` (no help button)                                     |
+| `commentsStaleTimeMs`           | `30000` milliseconds                                        |
+| `policyCacheTimeMs`             | `300000` milliseconds                                       |
 
 Root/fetch/reveal sizes are positive integers. Preview size and indentation
 are nonnegative integers; structural depth is null or a nonnegative integer.

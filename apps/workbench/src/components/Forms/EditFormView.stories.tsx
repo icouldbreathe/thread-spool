@@ -37,6 +37,7 @@ const meta = preview.meta({
     formHelp: { control: false },
     className: { control: false },
     errorMsg: { control: "text" },
+    lock: { control: "select", options: [undefined, "guests-off", "signed-out", "not-permitted"] },
     onInputChange: { control: false },
     onSubmit: { control: false },
     onCancel: { control: false },
@@ -60,3 +61,6 @@ export const Unchanged = meta.story({
 });
 export const Pending = meta.story({ args: { loading: true } });
 export const Error = meta.story({ args: { errorMsg: "Could not save the edit" } });
+/** Signed out, or past the edit window, with the form open: the text stays and says why. */
+export const SignedOut = meta.story({ name: "Signed out", args: { lock: "signed-out" } });
+export const NotPermitted = meta.story({ name: "Not permitted", args: { lock: "not-permitted" } });

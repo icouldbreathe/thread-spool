@@ -52,7 +52,11 @@ const useTestReplies = () =>
 
 function pair(adapter: ThreadSpoolAdapter, id = "A") {
   return (
-    <ThreadSpoolProvider adapter={adapter} session={{ sessionKey: null, viewer: null }}>
+    <ThreadSpoolProvider
+      adapter={adapter}
+      session={{ sessionKey: null, viewer: null }}
+      config={{ allowAnonymous: true }}
+    >
       <ThreadSpool key="moving" discussionId={id} />
       <ThreadSpool key="staying" discussionId="A" />
     </ThreadSpoolProvider>

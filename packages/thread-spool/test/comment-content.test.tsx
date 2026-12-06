@@ -41,16 +41,20 @@ describe("DefaultCommentContent", () => {
     expect(container).not.toHaveTextContent("Editable source");
   });
 
-  it("preserves an explicitly empty rendered representation", () => {
-    const { container } = render(
-      <DefaultCommentContent
-        comment={{
-          ...rootCommentEntity,
-          body: { ...rootCommentEntity.body, rendered: { value: "", mimeType: "text/html" } },
-        }}
-      />,
-    );
+  it.each(["", "  \n "])(
+    "notes a rendered representation that is empty (%j) and leaves the source unshown",
+    (value) => {
+      const { container } = render(
+        <DefaultCommentContent
+          comment={{
+            ...rootCommentEntity,
+            body: { ...rootCommentEntity.body, rendered: { value, mimeType: "text/html" } },
+          }}
+        />,
+      );
 
-    expect(container.firstElementChild).toBeEmptyDOMElement();
-  });
+      expect(container).toHaveTextContent("This comment has no visible content.");
+      expect(container).not.toHaveTextContent(rootCommentEntity.body.source.value);
+    },
+  );
 });

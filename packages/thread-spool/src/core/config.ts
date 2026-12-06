@@ -50,12 +50,21 @@ export interface IdentityProviderDetails {
   iconUrl?: string;
 }
 
+/** Where a comment header puts the provider's mark. */
+export type ProviderBadgePlacement = "handle" | "name";
+
 export interface ThreadSpoolConfig {
   /** Whether an unauthenticated visitor may submit with a display name. Defaults to false. */
   allowAnonymous?: boolean;
 
   /** Whether comment headers mark the author's sign-in provider. Defaults to true. */
   showProviderBadge?: boolean;
+  /**
+   * Where the provider's mark stands: "handle" puts it before the handle in place of
+   * its "@", and "name" puts it after the display name, leaving the handle its "@".
+   * Without a handle the mark follows the name either way. Defaults to "name".
+   */
+  providerBadgePlacement?: ProviderBadgePlacement;
   /**
    * Sign-in providers keyed by id, as in an author's `identity.provider`. The library
    * knows none: an unlisted provider is named by its id and marked with a check in a
@@ -69,6 +78,18 @@ export interface ThreadSpoolConfig {
   showHandle?: boolean;
   /** Whether comments by the discussion owner are marked "Author". Defaults to true. */
   showAuthorBadge?: boolean;
+
+  /**
+   * Whether a long comment is cut short, with a fade and a "Show more" button. A body
+   * is as long as its height: a few characters can render tall. Defaults to true.
+   */
+  collapseLongComments?: boolean;
+  /**
+   * The lines of a long comment that stay in view. A comment collapses only when it
+   * runs a quarter past them, so the button never hides just a line or two. A whole
+   * number of at least 1. Defaults to 14.
+   */
+  collapsedCommentLines?: number;
 
   /**
    * A picture for a signed-in author or viewer whose own is missing or fails to

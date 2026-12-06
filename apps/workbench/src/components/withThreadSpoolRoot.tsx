@@ -1,18 +1,15 @@
 import type { CSSProperties } from "react";
 import type { Decorator } from "@storybook/react-vite";
-import { motionStyle, type PrivateStyle } from "@/react/ui/utils/motion";
 import { globalPalette, paletteRoot } from "../discussion/palettes";
 
-const frameStyle: PrivateStyle = {
-  ...motionStyle,
+const frameStyle: CSSProperties = {
   padding: "1.5rem",
   maxWidth: "40rem",
   margin: "0 auto",
 };
 
 /**
- * Component styles are scoped under the library's public root class. The root
- * also receives the private motion variables from Discussion.
+ * Component styles are scoped under the library's public root class.
  *
  * A palette chosen in the Palette toolbar is applied on the root itself, where the library
  * sets its tokens, and its host page colour is painted behind the frame. In the story view

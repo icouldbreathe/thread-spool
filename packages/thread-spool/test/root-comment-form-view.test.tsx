@@ -79,4 +79,38 @@ describe("props-only root comment form", () => {
     if (disabled) expect(button).toBeDisabled();
     else expect(button).toBeEnabled();
   });
+
+  it("keeps a guest name past its limit, marks it and holds the commit until it fits", () => {
+    const { rerender } = render(
+      <RootCommentFormView {...props} displayName="Alexandria" maxDisplayNameLength={5} />,
+    );
+    const name = screen.getByRole("textbox", { name: "Name" });
+    expect(name).toHaveValue("Alexandria");
+    expect(name).toBeInvalid();
+    expect(screen.getByText("10/5")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Post" })).toBeDisabled();
+    // A signed-in reader has no name field to hold it up.
+    rerender(
+      <RootCommentFormView
+        {...props}
+        displayName="Alexandria"
+        maxDisplayNameLength={5}
+        showGuestName={false}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Post" })).toBeEnabled();
+  });
+
+  it("explains a lock in the bar only once the placeholder is hidden by text", () => {
+    const { rerender } = render(<RootCommentFormView {...props} input="" lock="guests-off" />);
+    expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveAttribute(
+      "placeholder",
+      "Sign in to post",
+    );
+    expect(document.querySelector("[data-status]")).toBeNull();
+
+    rerender(<RootCommentFormView {...props} input="A draft" lock="guests-off" />);
+    expect(screen.getByRole("textbox", { name: "Comment text" })).toBeDisabled();
+    expect(screen.getByText("Sign in to post")).toHaveAttribute("data-status", "notice");
+  });
 });

@@ -6,6 +6,7 @@ interface Props {
   id: string;
   value: string;
   onValueChange: (value: string) => void;
+  /** Past it the text is kept and marked, not cut: the form keeps its commit unavailable. */
   maxLength: number;
   disabled?: boolean;
   describedBy?: string;
@@ -41,7 +42,6 @@ export function GuestNameField({
           className={styles.field}
           value={value}
           onChange={(event) => onValueChange(event.target.value)}
-          maxLength={maxLength}
           disabled={disabled}
           placeholder={placeholder}
           autoComplete={autoComplete}

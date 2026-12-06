@@ -37,8 +37,8 @@
       color: var(--_thread-spool-error-text);
     }
 
-    .status[data-status="success"] {
-      color: var(--thread-spool-accent);
+    .status[data-status="notice"] {
+      color: var(--thread-spool-secondary);
     }
   }
 }

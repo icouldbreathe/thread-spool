@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { CacheTestProvider } from "./helpers/cache";
 import { ThreadSpoolProvider } from "@/react/ThreadSpoolProvider";
 import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
+import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
 import { useViewerCommentPolicy } from "@/react/client/hooks/useViewerCommentPolicy";
 import { useRootComments } from "@/react/client/hooks/useRootComments";
 import { useReplies } from "@/react/client/hooks/useReplies";
@@ -223,7 +224,13 @@ it.each([
   client.setQueryData(
     rootCommentsOptions(
       adapter,
-      { discussionId: "post-1", sortBy: "newest", page: 1, limit: 10, previewLimit: 3 },
+      {
+        discussionId: "post-1",
+        sortBy: "newest",
+        page: 1,
+        limit: THREAD_SPOOL_DEFAULTS.commentsPerPage,
+        previewLimit: 3,
+      },
       30000,
     ).queryKey,
     page,

@@ -25,6 +25,8 @@ type ThreadConfig = Pick<
   ThreadSpoolConfig,
   | "maxReplyDepth"
   | "maxIndentationDepth"
+  | "collapseLongComments"
+  | "collapsedCommentLines"
   | "replyPreviewSize"
   | "replyFetchSize"
   | "replyRevealIncrement"
@@ -90,6 +92,7 @@ export function ComponentFixture({
           value={{
             onCommentCreated: () => {},
             onHighlightShown: () => {},
+            onHighlightEnd: () => {},
             highlightedCommentId: null,
           }}
         >

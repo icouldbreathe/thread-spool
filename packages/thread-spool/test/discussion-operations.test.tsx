@@ -1,6 +1,5 @@
 import { rootResult } from "./fixtures/comments";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { UI_MOTION } from "@/react/ui/utils/motion";
 import { Activity } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ThreadSpool, ThreadSpoolProvider } from "@/index";
@@ -322,13 +321,12 @@ it("closes an edit on the write's own tick, whatever rerenders follow", async ()
   expect(document.querySelector("[data-status]")).toBeNull();
 });
 
-it("highlights a posted comment until its dwell ends and restarts that lifetime on a second post", async () => {
+it("highlights a posted comment until its animation ends or is cancelled", async () => {
   const adapter = lifecycleAdapter({}, 0);
   const { container } = render(
     <ThreadSpool adapter={adapter} discussionId="A" config={{ allowAnonymous: true }} />,
   );
   await screen.findByText("A newest 1");
-  vi.useFakeTimers();
   const form = within(screen.getByRole("form", { name: "Comment form" }));
   const post = async (text: string) => {
     fireEvent.change(form.getByRole("textbox", { name: "Comment text" }), {
@@ -337,29 +335,24 @@ it("highlights a posted comment until its dwell ends and restarts that lifetime 
     fireEvent.change(form.getByRole("textbox", { name: "Name" }), { target: { value: "Guest" } });
     await act(async () => {
       fireEvent.submit(form.getByRole("button", { name: "Post" }).closest("form")!);
-      await vi.advanceTimersByTimeAsync(0);
     });
   };
   await post("First post");
-  const card = container.querySelector('[data-highlighted="true"]');
-  expect(card).not.toBeNull();
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(UI_MOTION.highlightDwell / 2);
+  const first = await waitFor(() => {
+    const card = container.querySelector('[data-highlighted="true"]');
+    expect(card).not.toBeNull();
+    return card!;
   });
+  fireEvent.animationEnd(first);
+  expect(first).toHaveAttribute("data-highlighted", "false");
   await post("Second post");
-  expect(card).toHaveAttribute("data-highlighted", "true");
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(UI_MOTION.highlightDwell / 2);
+  const second = await waitFor(() => {
+    const card = container.querySelector('[data-highlighted="true"]');
+    expect(card).not.toBeNull();
+    return card!;
   });
-  expect(card).toHaveAttribute("data-highlighted", "true");
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(UI_MOTION.highlightDwell / 2 - 1);
-  });
-  expect(card).toHaveAttribute("data-highlighted", "true");
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(1);
-  });
-  expect(card).toHaveAttribute("data-highlighted", "false");
+  fireEvent(second, new Event("animationcancel"));
+  expect(second).toHaveAttribute("data-highlighted", "false");
 });
 
 it("announces a posted comment once it is on screen and brings it into view", async () => {
@@ -396,9 +389,7 @@ it("announces a posted comment once it is on screen and brings it into view", as
     });
     expect(screen.getByRole("status")).toHaveTextContent("Comment posted");
     expect(scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: "nearest" }));
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(UI_MOTION.highlightDwell);
-    });
+    fireEvent.animationEnd(document.querySelector('[data-highlighted="true"]')!);
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
   } finally {
     Element.prototype.scrollIntoView = originalScroll;

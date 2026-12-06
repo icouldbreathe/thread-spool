@@ -11,6 +11,7 @@ const meta = preview.meta({
   args: {
     comment: baseComment,
     showProviderBadge: true,
+    providerBadgePlacement: "name",
     showHandle: true,
     showAuthorBadge: true,
     identityProviders: popularProviders,
@@ -21,6 +22,7 @@ const meta = preview.meta({
     defaultAuthenticatedAvatarUrl: { control: "text" },
     defaultGuestAvatarUrl: { control: "text" },
     showProviderBadge: { control: "boolean" },
+    providerBadgePlacement: { control: "inline-radio", options: ["handle", "name"] },
     showHandle: { control: "boolean" },
     showAuthorBadge: { control: "boolean" },
   },
@@ -107,6 +109,12 @@ export const PopularProviderIcons = meta.story({
       ))}
     </div>
   ),
+});
+
+/** The mark in place of the handle's "@", before the handle. */
+export const ProviderBeforeHandle = meta.story({
+  name: "Provider before handle",
+  args: { discussionOwner: owner, providerBadgePlacement: "handle" },
 });
 
 /** With no handle before it, the Author mark drops its dot. */

@@ -20,7 +20,7 @@ Use the [styling guide](../guides/styling-guide.md) to author internal CSS and
 - [Content](../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx), [auth controls](../../../packages/thread-spool/src/react/ui/session/SessionControls.tsx) and [sign-in prompt](../../../packages/thread-spool/src/react/ui/session/DefaultSignInPrompt.tsx): replacement ownership.
 - [Theme](../../../packages/thread-spool/src/react/ui/styles/theme.css), [card CSS](../../../packages/thread-spool/src/react/ui/comments/card/card.module.css) and [thread CSS](../../../packages/thread-spool/src/react/ui/comments/thread/thread.module.css): shared grid tracks, avatar slots and CSS-drawn lines.
 - [Thread-line browser checks](../../../apps/consumer/tests/browser/thread-lines.spec.ts): branch endpoints, last endpoint, corridors, hover, RTL, token overrides and the indentation cap.
-- [Prose CSS](../../../packages/thread-spool/src/react/ui/comments/card/prose.module.css), [root CSS](../../../packages/thread-spool/src/react/ui/discussion/Discussion.module.css), [session CSS](../../../packages/thread-spool/src/react/ui/session/session.module.css), [primitives CSS](../../../packages/thread-spool/src/react/ui/primitives/primitives.module.css), [loading CSS](../../../packages/thread-spool/src/react/ui/comments/comments.module.css), [motion utilities](../../../packages/thread-spool/src/react/ui/utils/motion.ts) and [navigation](../../../packages/thread-spool/src/react/ui/navigation/FeedNavigation.tsx): layout/motion.
+- [Prose CSS](../../../packages/thread-spool/src/react/ui/comments/card/prose.module.css), [root CSS](../../../packages/thread-spool/src/react/ui/discussion/Discussion.module.css), [session CSS](../../../packages/thread-spool/src/react/ui/session/session.module.css), [primitives CSS](../../../packages/thread-spool/src/react/ui/primitives/primitives.module.css), [loading CSS](../../../packages/thread-spool/src/react/ui/comments/comments.module.css) and [navigation](../../../packages/thread-spool/src/react/ui/navigation/FeedNavigation.tsx): layout/motion.
 - [Styling contract checks](../../../packages/thread-spool/test/styling-contract.test.tsx): class forwarding and replacement-component props in both provider modes.
 - [Browser checks](../../../apps/consumer/tests/browser/discussion.spec.ts): root theme variables, responsive layout and reduced motion using built exports.
 - [Contrast checks](../../../apps/consumer/tests/browser/contrast.spec.ts): the default palette's contrast targets under each colour scheme and under more contrast, and the text of each [example palette](../../user/palettes.md).
@@ -161,12 +161,20 @@ and bend of the CSS-drawn connections:
 --thread-spool-thread-line-radius
 ```
 
-Two inputs set shape and size:
+The two line colours are drawn opaque: any alpha in them is ignored.
+
+Three inputs set shape and size:
 
 ```css
 --thread-spool-avatar-radius
+--thread-spool-avatar-size
 --thread-spool-content-width
 ```
+
+`--thread-spool-avatar-size` (default `32px`, supported from `20px` to `48px`) is
+the avatar's side and also the gutter, so the thread lines, their branches and
+the comment column follow it. It is the one spacing value that is public: the gaps
+and spaces around it are fixed.
 
 `--thread-spool-content-width` (default `66ch`) is the widest that comment text and
 the inline reply, edit and delete forms grow; narrower columns are still filled. A
@@ -183,8 +191,13 @@ supported host customization APIs.
 Stable hooks are `.thread-spool-root`, `.thread-spool-comment`,
 `.thread-spool-avatar`, `.thread-spool-form`, `.thread-spool-reply`, and
 `.thread-spool-prose` hooks. `.thread-spool-avatar` is the box around a comment's
-avatar: its side is `--_thread-spool-avatar-size`, and it is where the stem
+avatar: its side is `--thread-spool-avatar-size`, and it is where the stem
 starts.
+
+Each thread item, a root or a reply, also carries `data-depth`, its nesting level:
+`0` for a root, `1` for a reply to it, and so on. It is a supported hook, for
+example `li[data-depth="0"]` to style roots apart; select it on the item, as
+`li[data-depth]`, since a rendered comment body can carry attributes of its own.
 Targeted customization types are:
 
 ```ts
@@ -357,12 +370,13 @@ The stem and the elbow's inline-start edge cover the same column, so a row that
 draws both paints it twice. That is deliberate: clipping the elbow's edge away
 leaves a seam or a gap there whenever the geometry is fractional, with any colour,
 and no clip value fixes both ends — measured values ranged from a gap to a denser
-edge depending on width and sub-pixel phase. An overlap is invisible with the
-opaque line colour the theme ships; with a translucent
-`--thread-spool-thread-line` the shared column reads darker along the elbow's
-straight run. A translucent line is therefore supported but not seamless, and
-deriving an opaque colour with `color-mix()` against `--thread-spool-background` is
-the way to keep translucency out of the renderer.
+edge depending on width and sub-pixel phase. An overlap is invisible with an
+opaque colour, so the line colours are read with their alpha dropped
+(`rgb(from … r g b / 1)`): a translucent `--thread-spool-thread-line` or
+`--thread-spool-thread-line-active` draws as the same colour, solid. CSS cannot
+flatten a colour onto the background, so a host that wants a pale line passes an
+opaque pale colour, for example one derived with `color-mix()` against
+`--thread-spool-background`.
 
 Shortening the elbow to the curve instead (so the stem owns the straight part) was
 also measured and rejected: it leaves the same sliver where the arc leaves the stem
@@ -413,10 +427,10 @@ pin the corridor against the gutter and the drawing it covers.
 
 ### Geometry contract and limits
 
-The lines are CSS and do not measure. They follow the root geometry tokens:
+The lines are CSS and do not measure. They follow the root geometry values:
 
 ```
---_thread-spool-avatar-size
+--thread-spool-avatar-size
 --_thread-spool-avatar-gap
 --_thread-spool-reply-space
 --_thread-spool-thread-gap
@@ -425,11 +439,12 @@ The lines are CSS and do not measure. They follow the root geometry tokens:
 --thread-spool-thread-line-radius
 ```
 
-Override these at the root; the line width and radius are the public inputs
-from [Theme and customization](#theme-and-customization). The avatar size sets
-the gutter and therefore the branch length; the avatar gap sets the column gap
-between the line and the content. The tracks and the drawn elbows resolve from
-the same values. Arbitrary host padding, margins or indentation applied outside
+The avatar size, line width and radius are public inputs, from
+[Theme and customization](#theme-and-customization). The other four are private:
+they are one coupled system with the avatar size, so a host cannot set them one at
+a time, and they may change in any release. The avatar size sets the gutter and therefore the branch
+length; the avatar gap sets the column gap between the line and the content. The
+tracks and the drawn elbows resolve from the same values. Arbitrary host padding, margins or indentation applied outside
 these tokens are out of contract: unlike the measured SVG renderer, a CSS line
 cannot discover a box it was not told about. This trade is deliberate: no
 observers, no measurement passes, no stale pass, and lines are present in server
@@ -463,6 +478,16 @@ Whole-discussion visibility belongs to the host. Reply toggles and form/status
 rendering remain library-owned; an inline form or status message is removed in the
 commit that closes it, so no clipped or hidden copy outlives it and no component
 adds an Activity boundary.
+
+## Collapsed comments
+
+A tall comment body is cut at `collapsedCommentLines` lines, measured in `lh`
+against the body's own font size and line height. The cut part fades out under a
+mask, so it works on any background in light or dark, and a "Show more" button in
+the footnote's quiet style follows. The fade covers three lines, or half the body
+where it is shorter. The body takes focus by script only, to hold it when the
+button goes, and shows no ring. See
+[the option](integration.md#configuration) for when a body collapses.
 
 ## Form help
 
@@ -502,7 +527,7 @@ pager arrows turn `GrayText`.
 
 Hover states change at once, with or without reduced motion. Reduced motion
 suppresses form focus and expansion transitions, the skeleton pulse and the
-empty discussion's blink, holds the loading arc still in its wound shape, and
-makes pagination scrolling instant. The blink otherwise happens twice and ends
+empty discussion's blink, the new-comment highlight (it is not drawn), holds the loading arc still in its wound shape, and
+leaves scrolling to the host. The blink otherwise happens twice and ends
 within five seconds. Focus, cleanup and mount/unmount lifecycle paths remain
 active; see [rendering lifecycle](rendering.md#ids-and-accessibility).
