@@ -2,16 +2,21 @@
 title: Theme tokens, default colour schemes and author avatars
 type: decision
 id: ADR-0020
-status: approved
+status: superseded
 date: "2026-11-28"
 supersedes:
   - ADR-0018
-superseded_by: null
+superseded_by:
+  - ADR-0023
 ---
 
 # Decision 0020: Theme tokens, default colour schemes and author avatars
 
 ## Status and scope
+
+Superseded on 2026-12-07 by
+[ADR-0023](0023-theme-tokens-colour-schemes-and-avatar-shades.md).
+The original decision and rationale below are preserved as history.
 
 Approved on 2026-11-28. Carries forward
 [ADR-0018](0018-theme-tokens-and-default-colour-schemes.md) and changes how

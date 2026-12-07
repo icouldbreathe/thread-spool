@@ -15,9 +15,9 @@ superseded_by: null
 
 Approved on 2026-12-07. Carries forward
 [ADR-0002](0002-comment-domain-and-content.md) and changes how authenticated
-authors and the discussion owner are identified, and what the library knows about
-sign-in providers. Viewer policy and pagination/mutation behavior are decided
-separately.
+authors and the discussion owner are identified, what else an author carries and
+what comment headers show about one. Viewer policy and pagination/mutation
+behavior are decided separately.
 
 ## Context
 
@@ -32,6 +32,15 @@ handle. A backend that stores its own account ids then has to report itself as t
 provider and show an opaque id as a handle. Naming the real sign-in provider
 instead would let the matching key change with the sign-in method, and an account
 can link several.
+
+A session also need not say which provider started it. Marking each comment with
+the provider used to post it would make one person's comments read as different
+people's. A provider mark also cannot tell two namesakes apart: everyone using that
+provider has the same one.
+
+Readers need to know that an author is signed in, which comments are by the same
+account, and where that account can be checked elsewhere. How the author signed in
+answers none of these.
 
 ## Decision
 
@@ -52,24 +61,18 @@ can link several.
 
 ### Authors
 
-An authenticated author has an account `id`, a display name, an optional avatar
-URL and optional `signIn` details:
-
 ```ts
 {
   type: "authenticated";
   id: string;
   displayName: string;
   avatarUrl?: string;
-  signIn?: {
-    provider: string;
-    handle?: string;
-    profileUrl?: string;
-  };
+  profiles?: { provider: string; handle: string; url?: string }[];
+  tag?: string;
 }
 ```
 
-Guests have a display name and no account `id` or `signIn`.
+Guests have a display name and no account `id`, `profiles` or `tag`.
 
 The `id` names the account in the backend that serves the adapter:
 
@@ -79,21 +82,57 @@ The `id` names the account in the backend that serves the adapter:
   need not be readable.
 - Ownership and discussion-owner matching use only this `id`.
 
-`signIn` describes how the author signed in, for display only:
+A profile is a public account the author holds with a provider:
 
-- It is never compared. A backend with nothing to report omits it.
-- `provider` names the sign-in provider, such as `github` or `email`, never the
-  backend that offers it.
-- It records the sign-in used to post the comment and is not rewritten when the
-  account later signs in another way.
-- `handle` is the public name of the account at that provider. It is omitted where
-  there is none, as for an email sign-in, and is never an email address.
-- The backend derives these values from the verified session and the provider's
-  account records, never from the client request or from data the user can edit.
+- `provider` names that provider, such as `github`, never the backend that serves
+  the adapter. `handle` is the public name there and is never an email address.
+- A sign-in with no public name, such as an email address, gives no profile.
+- The backend takes profiles from the provider's account records, never from the
+  client request or from data the user can edit.
+- Profiles do not depend on how the author signed in, and the model does not record
+  that.
 
-The host names each provider and supplies its logo, keyed by `provider`; the
-library knows none. Handles and profile URLs come from the adapter; the library
-derives neither.
+`tag` is text the backend chooses to tell this account apart from others.
+
+A backend sends an account's current display name, picture, profiles and tag with
+every one of its comments, earlier ones included. The library compares none of
+them.
+
+### What comment headers show
+
+- Every authenticated author has one signed-in mark, named "Signed in", whatever
+  they signed in with. It says that they signed in, not that anyone checked who
+  they are.
+- Below the name are all of the author's profiles, in the order sent. Each has its
+  provider's icon or an `@`, and links to its `url` when there is one.
+- Where no profile is shown, there is a tag instead: the backend's `tag`, otherwise
+  one the library generates.
+- Guests have no mark, profile or tag.
+
+The generated tag is `#adjective-animal`, such as `#cozy-otter`:
+
+- It comes from the account `id` alone, so an account has the same tag everywhere,
+  on the server and in the browser.
+- The library owns two lists of 64 neutral, friendly English words, none longer
+  than five letters. Changing the lists or how a tag is chosen changes people's
+  tags and is a breaking change.
+- It is named "Automatic nickname", is not a link, and is neither unique nor proof
+  of anything.
+
+Hosts may:
+
+- hide the signed-in mark, or give their own icon for it (`showSignedInMark`,
+  `signedInMarkUrl`);
+- hide profiles (`showProfiles`);
+- lead each profile with the provider's icon, the default, or with `@`
+  (`profilePrefix`). A provider without an icon gets `@`;
+- turn off the generated tag (`showGeneratedTag`). A tag the backend sends still
+  shows;
+- name each provider and supply its icon, keyed by `provider`
+  (`identityProviders`).
+
+The library knows no providers, ships no provider logos and requests none that the
+host did not name.
 
 ### Discussion owner
 
@@ -108,8 +147,8 @@ The package models no additional author-role badges.
   editable; rendered content is backend-sanitized HTML. If rendered content is
   absent, display source as literal text. The backend owns sanitization, and
   presentation replacement does not transfer that responsibility to the library.
-- Sign-in providers and MIME types are extensible strings. Draft submission MIME
-  type is host-configurable, defaulting to `text/markdown`.
+- Providers and MIME types are extensible strings. Draft submission MIME type is
+  host-configurable, defaulting to `text/markdown`.
 - Adapters normalize legacy transport before values enter caches or UI. The
   legacy `total_replies` maps to `directReplyCount`; legacy `is_author` does not
   define discussion authorship. The incomplete legacy payload must not weaken
@@ -123,15 +162,30 @@ hide invalid states. The separate types require explicit adapter mapping.
 
 Keeping the `(provider, id)` pair and adding a handle is a smaller change, but the
 backend would have to pin one provider to each account, and the id of an email
-sign-in would still be the backend's own. Putting `provider`, `handle` and
-`profileUrl` directly on the author would allow a handle without its provider and
-would not show which fields are only for display.
+sign-in would still be the backend's own.
+
+Recording the sign-in used for each comment never adds anything to earlier
+comments, but makes one account look like several. Showing only the sign-in an
+account was created with is consistent, but hides profiles linked later. A tag of
+random characters is shorter and needs no language, but reads as technical. Unique
+usernames tell people apart reliably, but every backend would have to manage them.
+Logos shipped with the library would save hosts a step, at the cost of upkeep and
+other companies' brand rules.
+
+A profile that an account links appears on its earlier comments too. Authors may
+not expect that, so a host should tell them, and a backend that wants consent sends
+only the profiles an author chose. A backend has to keep these values with the
+account, or update its comments. Comments a browser already holds keep the old
+values until they are fetched again.
+
+Where profiles lead with `@` or have no icon, the same handle at two providers
+looks alike; only the link and the profile's description differ. Two accounts can
+generate the same tag. A host that needs other words or another language sends
+`tag` or turns the generated one off.
 
 A backend that draws accounts from several user systems must make their ids unique
 itself. A host needs the account `id` to mark the discussion owner; a provider
-handle does not do. One person's comments can carry different provider marks. A
-stored handle or profile URL can go stale when the account is renamed at the
-provider.
+handle does not do.
 
 Stored `(provider, id)` pairs do not match the new model. The library supplies no
 compatibility mapping; each backend converts or discards its own data.
@@ -147,6 +201,8 @@ interfaces.
 - [Sign-in provider task](https://github.com/icouldbreathe/thread-spool/issues/53)
 - [OpenID Connect claim stability](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability):
   names, usernames and email addresses do not identify a user
+- [W3C Privacy Principles](https://www.w3.org/TR/privacy-principles/): people
+  should be able to expect and control being recognized across contexts
 - [Domain types](../../../packages/thread-spool/src/core/types/index.ts)
 - [Content rendering](../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx)
 - [Integration contract](../reference/integration.md)

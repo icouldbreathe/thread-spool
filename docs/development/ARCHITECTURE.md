@@ -178,7 +178,7 @@ primitives provide transitions, loading indicators, the boxed button, the defaul
 avatar and visually hidden text. Shared styles hold layers, theme and baseline. See the
 [styling guide](guides/styling-guide.md) for authoring and the
 [styling reference](reference/styling.md) for supported customization under
-[ADR-0020](decisions/0020-theme-tokens-colour-schemes-and-author-avatars.md).
+[ADR-0023](decisions/0023-theme-tokens-colour-schemes-and-avatar-shades.md).
 
 ## Host boundary
 

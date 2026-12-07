@@ -30,3 +30,4 @@ and [schema.md](../../schema.md) for lifecycle/metadata rules.
 | [ADR-0020](0020-theme-tokens-colour-schemes-and-author-avatars.md) | Theme tokens, default colour schemes and author avatars |
 | [ADR-0021](0021-comment-domain-content-and-author-accounts.md) | Comment domain, content representation and author accounts |
 | [ADR-0022](0022-viewer-policy-authority-and-account-matching.md) | Session-scoped viewer policy, backend authority and account matching |
+| [ADR-0023](0023-theme-tokens-colour-schemes-and-avatar-shades.md) | Theme tokens, default colour schemes and avatar shades |
