@@ -34,7 +34,7 @@ it("reports each failed shared policy request once across observers, including a
 });
 
 it("does not report a cached policy failure again when another observer mounts", async () => {
-  const policy = { identity: null, canModerate: true, editWindowSeconds: 300 };
+  const policy = { viewerId: null, canModerate: true, editWindowSeconds: 300 };
   const failure = new Error("background policy failure");
   const report = vi.spyOn(console, "error").mockImplementation(() => {});
   const nextRequest = deferred<ViewerCommentPolicy>();

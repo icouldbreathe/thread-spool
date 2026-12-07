@@ -85,9 +85,7 @@ export function ComponentFixture({
       }}
       config={{ allowAnonymous, formHelp, identityProviders, ...threadConfig }}
     >
-      <DiscussionProvider
-        value={{ discussionId: "fixture", discussionOwner: { provider: "github", id: "alice" } }}
-      >
+      <DiscussionProvider value={{ discussionId: "fixture", discussionOwnerId: "alice" }}>
         <DiscussionInteractionProvider
           value={{
             onCommentCreated: () => {},

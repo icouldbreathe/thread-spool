@@ -5,7 +5,6 @@ import {
 } from "@icouldbreathe/thread-spool";
 import type {
   CommentNode,
-  DiscussionOwner,
   ThreadSpoolSession,
   ThreadSpoolProviderProps,
   ThreadSpoolAdapter,
@@ -43,11 +42,9 @@ export const customization: Pick<ThreadSpoolProps, "classNames" | "components"> 
   components,
 };
 
-const discussionOwner: DiscussionOwner = { provider: "github", id: "article-author" };
-
-export const discussionIdentity: Pick<ThreadSpoolProps, "discussionId" | "discussionOwner"> = {
+export const discussionIdentity: Pick<ThreadSpoolProps, "discussionId" | "discussionOwnerId"> = {
   discussionId: "article-comments",
-  discussionOwner,
+  discussionOwnerId: "article-author",
 };
 
 const failureCode: ThreadSpoolErrorCode = "invalid-input";

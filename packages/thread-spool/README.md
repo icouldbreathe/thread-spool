@@ -31,17 +31,17 @@ Wrap your application or comment view with `ThreadSpoolProvider`, supplying your
 
 ```tsx
 import "@icouldbreathe/thread-spool/style.css";
-import { ThreadSpoolProvider, ThreadSpool, type DiscussionOwner, type ThreadSpoolSession } from "@icouldbreathe/thread-spool";
+import { ThreadSpoolProvider, ThreadSpool, type ThreadSpoolSession } from "@icouldbreathe/thread-spool";
 import { adapter } from "./myAdapter";
 
 export function Comments({
   discussionId,
   session,
-  discussionOwner
+  discussionOwnerId
 }: {
   discussionId: string;
   session?: ThreadSpoolSession;
-  discussionOwner?: DiscussionOwner;
+  discussionOwnerId?: string;
 }) {
   return (
     <ThreadSpoolProvider
@@ -51,7 +51,7 @@ export function Comments({
     >
       <ThreadSpool
         discussionId={discussionId}
-        discussionOwner={discussionOwner}
+        discussionOwnerId={discussionOwnerId}
       />
     </ThreadSpoolProvider>
   );

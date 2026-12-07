@@ -46,7 +46,7 @@ try {
 
   assert.match(root.comment.body.rendered.value, /<strong>Canonical<\/strong>/);
   assert.doesNotMatch(root.comment.body.rendered.value, /script|unsafe\(\)/);
-  assert.equal(root.comment.author.identity.id, process.env.SMOKE_USER_0_ID);
+  assert.equal(root.comment.author.id, process.env.SMOKE_USER_0_ID);
 
   const replies = await Promise.all(
     Array.from({ length: 18 }, (_, n) =>
@@ -120,7 +120,7 @@ try {
 
   const viewer = await adapter.getViewerCommentPolicy();
 
-  assert.deepEqual(viewer.identity, { provider: "supabase", id: process.env.SMOKE_USER_0_ID });
+  assert.equal(viewer.viewerId, process.env.SMOKE_USER_0_ID);
   assert.equal(viewer.canModerate, false);
 
   await adapter.delete({ commentId: root.comment.id });

@@ -66,7 +66,7 @@ export interface ThreadSpoolConfig {
    */
   providerBadgePlacement?: ProviderBadgePlacement;
   /**
-   * Sign-in providers keyed by id, as in an author's `identity.provider`. The library
+   * Sign-in providers keyed by id, as in an author's `signIn.provider`. The library
    * knows none: an unlisted provider is named by its id and marked with a check in a
    * disc.
    */

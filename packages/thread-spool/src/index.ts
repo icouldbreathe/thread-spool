@@ -21,7 +21,6 @@ export type {
   CommentCreateDraft,
   CommentUpdateDraft,
   ViewerCommentPolicy,
-  DiscussionOwner,
   ThreadSpoolAdapter,
   RootCommentsParams,
   RepliesParams,

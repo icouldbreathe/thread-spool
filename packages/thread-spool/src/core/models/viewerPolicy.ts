@@ -1,9 +1,8 @@
 import { z } from "zod";
-import { count } from "./fields";
-import { viewerIdentitySchema } from "./identity";
+import { count, text } from "./fields";
 
 export const viewerCommentPolicySchema = z.object({
-  identity: viewerIdentitySchema.nullable(),
+  viewerId: text.nullable(),
   canModerate: z.boolean(),
   editWindowSeconds: count,
 });

@@ -5,10 +5,10 @@ import { ThreadSpoolProvider } from "@/react/ThreadSpoolProvider";
 import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
 import { DiscussionInteractionProvider } from "@/react/ui/discussion/DiscussionInteractionContext";
 import type {
+  AuthorSignIn,
   CommentView,
   ThreadSpoolAdapter,
   ThreadSpoolConfig,
-  DiscussionOwner,
 } from "@/core/types";
 import { rootComment } from "./fixtures/comments";
 
@@ -17,7 +17,7 @@ const namedGithub = { github: { label: "GitHub" } };
 function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
   return {
     getViewerCommentPolicy: vi.fn().mockResolvedValue({
-      identity: null,
+      viewerId: null,
       canModerate: false,
       editWindowSeconds: 3600,
     }),
@@ -32,12 +32,12 @@ function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadS
 
 interface WrapperProps {
   adapter: ThreadSpoolAdapter;
-  discussionOwner?: DiscussionOwner;
+  discussionOwnerId?: string;
   config?: ThreadSpoolConfig;
   children: React.ReactNode;
 }
 
-function Wrapper({ adapter, discussionOwner, config, children }: WrapperProps) {
+function Wrapper({ adapter, discussionOwnerId, config, children }: WrapperProps) {
   return (
     <ThreadSpoolProvider
       adapter={adapter}
@@ -52,7 +52,7 @@ function Wrapper({ adapter, discussionOwner, config, children }: WrapperProps) {
       <DiscussionProvider
         value={{
           discussionId: "demo-post",
-          discussionOwner,
+          discussionOwnerId,
         }}
       >
         <DiscussionInteractionProvider
@@ -90,7 +90,7 @@ describe("CommentCard affordances & UI wiring", () => {
   it("renders Edit and Delete buttons when viewer has canModerate policy", async () => {
     const adapter = createFakeAdapter({
       getViewerCommentPolicy: vi.fn().mockResolvedValue({
-        identity: null,
+        viewerId: null,
         canModerate: true,
         editWindowSeconds: 3600,
       }),
@@ -120,7 +120,7 @@ describe("CommentCard affordances & UI wiring", () => {
 
     const adapter = createFakeAdapter({
       getViewerCommentPolicy: vi.fn().mockResolvedValue({
-        identity: { provider: "github", id: "root-author" },
+        viewerId: "root-author",
         canModerate: false,
         editWindowSeconds: 3600,
       }),
@@ -149,7 +149,7 @@ describe("CommentCard affordances & UI wiring", () => {
 
     const adapter = createFakeAdapter({
       getViewerCommentPolicy: vi.fn().mockResolvedValue({
-        identity: { provider: "github", id: "root-author" },
+        viewerId: "root-author",
         canModerate: false,
         editWindowSeconds: 3600,
       }),
@@ -168,7 +168,7 @@ describe("CommentCard affordances & UI wiring", () => {
   it("does not render Edit or Delete buttons for unauthorized viewer", async () => {
     const adapter = createFakeAdapter({
       getViewerCommentPolicy: vi.fn().mockResolvedValue({
-        identity: { provider: "github", id: "other-user" },
+        viewerId: "other-user",
         canModerate: false,
         editWindowSeconds: 3600,
       }),
@@ -189,7 +189,7 @@ describe("CommentCard affordances & UI wiring", () => {
   it("invokes adapter delete once the deletion is confirmed", async () => {
     const adapter = createFakeAdapter({
       getViewerCommentPolicy: vi.fn().mockResolvedValue({
-        identity: null,
+        viewerId: null,
         canModerate: true,
         editWindowSeconds: 3600,
       }),
@@ -220,7 +220,7 @@ describe("CommentCard affordances & UI wiring", () => {
     async (way) => {
       const adapter = createFakeAdapter({
         getViewerCommentPolicy: vi.fn().mockResolvedValue({
-          identity: null,
+          viewerId: null,
           canModerate: true,
           editWindowSeconds: 3600,
         }),
@@ -253,7 +253,7 @@ describe("CommentCard affordances & UI wiring", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const adapter = createFakeAdapter({
       getViewerCommentPolicy: vi.fn().mockResolvedValue({
-        identity: null,
+        viewerId: null,
         canModerate: true,
         editWindowSeconds: 3600,
       }),
@@ -287,11 +287,11 @@ describe("CommentCard affordances & UI wiring", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders Author badge when author identity matches discussionOwner", async () => {
+  it("renders Author badge when author identity matches discussionOwnerId", async () => {
     const adapter = createFakeAdapter();
 
     render(
-      <Wrapper adapter={adapter} discussionOwner={{ provider: "github", id: "root-author" }}>
+      <Wrapper adapter={adapter} discussionOwnerId="root-author">
         <CommentCard node={{ kind: "comment", view: rootComment, replies: null }} />
       </Wrapper>,
     );
@@ -299,11 +299,11 @@ describe("CommentCard affordances & UI wiring", () => {
     expect(screen.getByText("Author")).toBeInTheDocument();
   });
 
-  it("does not render Author badge when discussionOwner does not match", async () => {
+  it("does not render Author badge when discussionOwnerId does not match", async () => {
     const adapter = createFakeAdapter();
 
     render(
-      <Wrapper adapter={adapter} discussionOwner={{ provider: "github", id: "someone-else" }}>
+      <Wrapper adapter={adapter} discussionOwnerId="someone-else">
         <CommentCard node={{ kind: "comment", view: rootComment, replies: null }} />
       </Wrapper>,
     );
@@ -330,7 +330,7 @@ describe("CommentCard affordances & UI wiring", () => {
     };
 
     render(
-      <Wrapper adapter={adapter} discussionOwner={{ provider: "github", id: "root-author" }}>
+      <Wrapper adapter={adapter} discussionOwnerId="root-author">
         <CommentCard node={{ kind: "comment", view: guestComment, replies: null }} />
       </Wrapper>,
     );
@@ -347,10 +347,8 @@ describe("CommentCard affordances & UI wiring", () => {
         author: {
           type: "authenticated",
           displayName: "GitLab User",
-          identity: {
-            provider: "gitlab",
-            id: "gl-user",
-          },
+          id: "gl-user",
+          signIn: { provider: "gitlab", handle: "gl-user" },
         },
         body: {
           source: { value: "From gitlab", mimeType: "text/markdown" },
@@ -422,9 +420,10 @@ describe("CommentCard affordances & UI wiring", () => {
         author: {
           type: "authenticated",
           displayName: "Mona Lisa",
-          identity: {
+          id: "octocat",
+          signIn: {
             provider: "github",
-            id: "octocat",
+            handle: "octocat",
             profileUrl: "https://github.com/octocat",
           },
         },
@@ -464,7 +463,8 @@ describe("CommentCard affordances & UI wiring", () => {
             ? {
                 type: "authenticated",
                 displayName: "Ada",
-                identity: { provider: "github", id: "ada" },
+                id: "ada",
+                signIn: { provider: "github", handle: "ada" },
                 avatarUrl,
               }
             : { type: "guest", displayName: "Ada" },
@@ -491,7 +491,8 @@ describe("CommentCard affordances & UI wiring", () => {
       author: {
         type: "authenticated",
         displayName,
-        identity: { provider: "github", id: "ada" },
+        id: "ada",
+        signIn: { provider: "github", handle: "ada" },
         avatarUrl,
       },
     },
@@ -674,9 +675,10 @@ describe("CommentCard affordances & UI wiring", () => {
         author: {
           type: "authenticated",
           displayName: "Mona Lisa",
-          identity: {
+          id: "account-7",
+          signIn: {
             provider: "github",
-            id: "octocat",
+            handle: "octocat",
             profileUrl: "https://github.com/octocat",
           },
         },
@@ -689,7 +691,7 @@ describe("CommentCard affordances & UI wiring", () => {
     render(
       <Wrapper
         adapter={createFakeAdapter()}
-        discussionOwner={{ provider: "github", id: "octocat" }}
+        discussionOwnerId="account-7"
         config={{ identityProviders: namedGithub, ...config }}
       >
         <CommentCard node={{ kind: "comment", view: comment, replies: null }} />
@@ -705,6 +707,11 @@ describe("CommentCard affordances & UI wiring", () => {
     expect(screen.queryByRole("img", { name: "GitHub" }) !== null).toBe(shown.provider);
     expect(screen.queryByRole("link", { name: /octocat/ }) !== null).toBe(shown.handle);
     expect(screen.queryByText("Author") !== null).toBe(shown.author);
+    expect(screen.queryByText("account-7")).toBeNull();
+    // Hiding the mark leaves the tooltip naming the service the handle belongs to.
+    if (shown.handle) {
+      expect(screen.getByRole("link")).toHaveAttribute("title", "octocat on GitHub");
+    }
   });
 
   it.each([
@@ -727,7 +734,8 @@ describe("CommentCard affordances & UI wiring", () => {
                 author: {
                   type: "authenticated",
                   displayName: "Mona Lisa",
-                  identity: { provider: "github", id: "octocat" },
+                  id: "octocat",
+                  signIn: { provider: "github", handle: "octocat" },
                 },
                 body: { source: { value: "Hi", mimeType: "text/markdown" } },
                 timestamps: { createdAt: "2026-01-01T00:00:00.000Z" },
@@ -746,6 +754,51 @@ describe("CommentCard affordances & UI wiring", () => {
     expect(screen.getByText("octocat").className.includes("handleText")).toBe(!leadsHandle);
   });
 
+  const accountView = (signIn?: AuthorSignIn): CommentView => ({
+    ...rootComment,
+    comment: {
+      ...rootComment.comment,
+      author: { type: "authenticated", id: "account-7", displayName: "Ada", signIn },
+    },
+  });
+
+  it.each([
+    ["no sign-in details", undefined, null],
+    ["a provider and no handle", { provider: "email" }, "email"],
+    [
+      "a profile URL and no handle",
+      { provider: "email", profileUrl: "https://example.com/ada" },
+      "email",
+    ],
+  ])("shows no account id, handle or link for %s", (_name, signIn, mark) => {
+    render(
+      <Wrapper adapter={createFakeAdapter()} discussionOwnerId="account-7">
+        <CommentCard node={{ kind: "comment", view: accountView(signIn), replies: null }} />
+      </Wrapper>,
+    );
+
+    expect(screen.queryByRole("img")?.getAttribute("aria-label") ?? null).toBe(mark);
+    expect(screen.queryByText("account-7")).toBeNull();
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.getByText("Author")).toBeInTheDocument();
+  });
+
+  it("matches the discussion owner by account id, not by handle", () => {
+    render(
+      <Wrapper adapter={createFakeAdapter()} discussionOwnerId="ada">
+        <CommentCard
+          node={{
+            kind: "comment",
+            view: accountView({ provider: "github", handle: "ada" }),
+            replies: null,
+          }}
+        />
+      </Wrapper>,
+    );
+
+    expect(screen.queryByText("Author")).toBeNull();
+  });
+
   function drawMark(provider: string, identityProviders: ThreadSpoolConfig["identityProviders"]) {
     render(
       <Wrapper adapter={createFakeAdapter()} config={{ identityProviders }}>
@@ -760,7 +813,8 @@ describe("CommentCard affordances & UI wiring", () => {
                 author: {
                   type: "authenticated",
                   displayName: "Morgan",
-                  identity: { provider, id: "morgan.dev" },
+                  id: "morgan.dev",
+                  signIn: { provider, handle: "morgan.dev" },
                 },
                 body: { source: { value: "Hi", mimeType: "text/markdown" } },
                 timestamps: { createdAt: "2026-01-01T00:00:00.000Z" },

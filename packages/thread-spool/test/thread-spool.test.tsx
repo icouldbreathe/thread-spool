@@ -15,7 +15,7 @@ vi.setConfig({ testTimeout: 15000 });
 function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
   return {
     getViewerCommentPolicy: vi.fn().mockResolvedValue({
-      identity: null,
+      viewerId: null,
       canModerate: false,
       editWindowSeconds: 900,
     }),
@@ -197,7 +197,7 @@ it("displays a failed delete beside its comment", async () => {
   const adapter = createFakeAdapter({
     getViewerCommentPolicy: vi
       .fn()
-      .mockResolvedValue({ identity: null, canModerate: true, editWindowSeconds: 300 }),
+      .mockResolvedValue({ viewerId: null, canModerate: true, editWindowSeconds: 300 }),
     delete: vi.fn().mockRejectedValue(new ThreadSpoolError("forbidden")),
   });
   render(
@@ -342,7 +342,7 @@ describe("bounded interaction fixes", () => {
         }),
         getViewerCommentPolicy: vi
           .fn()
-          .mockResolvedValue({ identity: null, canModerate: true, editWindowSeconds: 3600 }),
+          .mockResolvedValue({ viewerId: null, canModerate: true, editWindowSeconds: 3600 }),
         delete: vi.fn().mockImplementation(async () => {
           deleted = true;
         }),
@@ -506,7 +506,7 @@ it("passes form help to the composer, reply and edit forms", async () => {
     <ThreadSpool
       adapter={createFakeAdapter({
         getViewerCommentPolicy: vi.fn().mockResolvedValue({
-          identity: null,
+          viewerId: null,
           canModerate: true,
           editWindowSeconds: 900,
         }),

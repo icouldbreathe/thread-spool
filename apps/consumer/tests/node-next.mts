@@ -47,7 +47,7 @@ export const adapter: ThreadSpoolAdapter = {
   getRootComments: async (_params: RootCommentsParams) => page,
   getReplies: async (_params: RepliesParams) => replies,
   getViewerCommentPolicy: async () => ({
-    identity: null,
+    viewerId: null,
     canModerate: false,
     editWindowSeconds: 300,
   }),

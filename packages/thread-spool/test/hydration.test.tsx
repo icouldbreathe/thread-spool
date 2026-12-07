@@ -23,7 +23,7 @@ it.each(["self-contained", "surrounding"])(
       getRootComments: vi.fn().mockReturnValue(page),
       getViewerCommentPolicy: vi
         .fn()
-        .mockResolvedValue({ identity: null, canModerate: false, editWindowSeconds: 300 }),
+        .mockResolvedValue({ viewerId: null, canModerate: false, editWindowSeconds: 300 }),
       getReplies: vi.fn().mockResolvedValue({ items: [commentNode(replyOne)], continuation: null }),
       create: vi.fn(),
       update: vi.fn(),

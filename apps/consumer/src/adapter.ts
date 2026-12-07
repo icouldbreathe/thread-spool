@@ -21,8 +21,9 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
   let nextId = 1;
   const author = {
     type: "authenticated",
+    id: "alice",
     displayName: "Alice",
-    identity: { provider: "github", id: "alice" },
+    signIn: { provider: "github", handle: "alice" },
   } as const;
 
   function node(id: string, parentId: string | null, text: string, count = 0): CommentNode {
@@ -143,9 +144,9 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
   }
   const adapter: ThreadSpoolAdapter = {
     getViewerCommentPolicy(signal) {
-      const identity = viewer === "alice" ? author.identity : null;
+      const viewerId = viewer === "alice" ? author.id : null;
       return run("getViewerCommentPolicy", signal, () => ({
-        identity,
+        viewerId,
         canModerate: true,
         editWindowSeconds: 3600,
       }));

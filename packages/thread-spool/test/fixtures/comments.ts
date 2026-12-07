@@ -6,9 +6,10 @@ export const rootCommentEntity: Comment = {
   author: {
     type: "authenticated",
     displayName: "Root Author",
-    identity: {
+    id: "root-author",
+    signIn: {
       provider: "github",
-      id: "root-author",
+      handle: "root-author",
       profileUrl: "https://github.com/root-author",
     },
     avatarUrl: "https://example.com/root.png",

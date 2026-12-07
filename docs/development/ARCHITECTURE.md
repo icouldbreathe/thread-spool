@@ -191,10 +191,10 @@ See [integration](reference/integration.md) for adapter and session behavior.
 
 ## Backend authority
 
-[ADR-0003](decisions/0003-viewer-policy-and-authority.md#decision) reserves
+[ADR-0022](decisions/0022-viewer-policy-authority-and-account-matching.md#decision) reserves
 identity validation, ownership, moderation, edit windows, thread rules,
 anonymous submissions and rate limits to the backend. Client checks only
-control UI affordances. [ADR-0002](decisions/0002-comment-domain-and-content.md#decision)
+control UI affordances. [ADR-0021](decisions/0021-comment-domain-content-and-author-accounts.md#content-and-transport)
 reserves rendered-content sanitization to the backend. The
 [comment-model reference](reference/comment-model.md) describes content and policy.
 

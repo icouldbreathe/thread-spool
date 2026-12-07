@@ -11,8 +11,8 @@ afterEach(() => {
 
 describe("comment affordances", () => {
   const policy = {
-    identity:
-      rootCommentEntity.author.type === "authenticated" ? rootCommentEntity.author.identity : null,
+    viewerId:
+      rootCommentEntity.author.type === "authenticated" ? rootCommentEntity.author.id : null,
     canModerate: false,
     editWindowSeconds: 3600,
   };
@@ -31,7 +31,7 @@ describe("comment affordances", () => {
     const { result } = renderHook(() =>
       useCommentAffordances(rootCommentEntity, {
         ...policy,
-        identity: null,
+        viewerId: null,
         canModerate: true,
         editWindowSeconds: 60 * 60 * 24 * 365,
       }),

@@ -7,17 +7,19 @@ type Authenticated = Extract<CommentAuthor, { type: "authenticated" }>;
 export const picture = (seed: string, backgroundColor: string) =>
   `https://api.dicebear.com/9.x/lorelei/svg?seed=${seed}&backgroundColor=${backgroundColor}`;
 
+/** The id doubles as the provider handle, except that an email sign-in has none. */
 export function signedIn(
   provider: string,
   id: string,
   displayName: string,
-  extras: { profileUrl?: string; avatarUrl?: string } = {},
+  extras: { handle?: string; profileUrl?: string; avatarUrl?: string } = {},
 ): Authenticated {
-  const { profileUrl, avatarUrl } = extras;
+  const { handle = provider === "email" ? undefined : id, profileUrl, avatarUrl } = extras;
   return {
     type: "authenticated",
+    id,
     displayName,
-    identity: { provider, id, ...(profileUrl ? { profileUrl } : {}) },
+    signIn: { provider, ...(handle ? { handle } : {}), ...(profileUrl ? { profileUrl } : {}) },
     ...(avatarUrl ? { avatarUrl } : {}),
   };
 }

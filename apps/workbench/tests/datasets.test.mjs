@@ -91,7 +91,7 @@ test("the realistic dataset pages and has the shape the stories rely on", async 
   );
   for (const provider of ["github", "gitlab", "google", "email"])
     assert(
-      comments.some((comment) => comment.author.identity?.provider === provider),
+      comments.some((comment) => comment.author.signIn?.provider === provider),
       provider,
     );
   assert(comments.some((comment) => comment.author.type === "guest"));
@@ -102,7 +102,7 @@ test("the realistic dataset pages and has the shape the stories rely on", async 
     ),
   );
   assert(
-    comments.filter((c) => c.parentId !== null && c.author.identity?.id === "alice").length >= 3,
+    comments.filter((c) => c.parentId !== null && c.author.id === "alice").length >= 3,
     "the discussion author replies",
   );
   const squirrels = nodes.find((node) => idOf(node) === "realistic-squirrels");
@@ -150,7 +150,7 @@ test("the edge cases cover their structure and text", async (t) => {
   assert(now - Date.parse(dates("time-years-old").createdAt) > 3 * 365 * 86_400_000);
   assert(dates("time-edited").updatedAt > dates("time-edited").createdAt);
   assert.equal(
-    byId.get("edge-name-unlabelled-provider").view.comment.author.identity.provider,
+    byId.get("edge-name-unlabelled-provider").view.comment.author.signIn.provider,
     "example-sso",
   );
 });

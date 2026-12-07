@@ -187,7 +187,7 @@ export interface ThreadSpoolProviderProps {
 
 interface DiscussionPresentationProps {
   discussionId: string;
-  discussionOwner?: DiscussionOwner;
+  discussionOwnerId?: string;
   classNames?: ThreadSpoolClassNames;
   components?: ThreadSpoolComponents;
 }
@@ -419,18 +419,22 @@ reads "Page 3" at every width. An empty discussion draws no navigation.
 headers show beside the display name: the sign-in provider mark, the handle, and
 the discussion owner's "Author" mark. The provider mark is the provider's logo,
 or a check in a disc where there is none, and carries the provider's name. By
-default, `providerBadgePlacement: "handle"`, it stands before the handle in place
-of its `@`; without the mark the handle reads `@handle`. With `"name"` it follows
-the display name and the handle keeps its `@`. Without the handle the mark follows
-the display name either way. They change presentation only, but a
-`providerBadgePlacement` that is neither value makes the provider throw. The
-handle links to the author's `identity.profileUrl` where there is one, and the
-mark leading it is part of that link; the library derives none. Hiding the handle
-removes the link too, and authors who share a display name may no longer be
-distinguishable.
+default, `providerBadgePlacement: "name"`, it follows the display name and the
+handle reads `@handle`. With `"handle"` it stands before the handle in place of
+its `@`. Without the handle the mark follows the display name either way. They
+change presentation only, but a `providerBadgePlacement` that is neither value
+makes the provider throw.
+
+The handle is the author's `signIn.handle`; an author without one shows none. It
+links to `signIn.profileUrl` where there is one, and a mark leading it is part of
+that link; the library derives neither value. Its tooltip names the handle and
+the provider, also with `showProviderBadge: false`, because the provider says
+whose handle it is. Hiding the handle removes the link too, and authors who share
+a display name may no longer be distinguishable. [Authors and
+accounts](comment-model.md#authors-and-accounts) says what a backend sends.
 
 `identityProviders` describes sign-in providers, keyed by an author's
-`identity.provider`. The library knows none. Each entry gives the `label` that is
+`signIn.provider`. The library knows none. Each entry gives the `label` that is
 the provider's name to readers, and may give a logo as an image URL, `iconUrl`.
 An unlisted provider, `github` included, is named by its id as it stands, and shows
 the check in a disc, as does an entry without a logo.
@@ -612,9 +616,9 @@ The adapter uses `thread_spool_roots`, `thread_spool_replies` and
 `thread_spool_policy` RPCs for reads, and the authenticated `comments-write`
 Edge Function for canonical writes. The backend validates permissions and
 sanitizes Markdown before storing rendered HTML; browser roles cannot bypass
-that write path. Stable authenticated identity is provider `supabase` plus
-Supabase user UUID. The initial backend disables guest posting and removes
-entire subtrees on deletion.
+that write path. The adapter expects the Supabase user UUID as the author's `id`
+and the policy's `viewerId`, and `github` or `email` as `signIn.provider`. The
+initial backend disables guest posting and removes entire subtrees on deletion.
 
 The example owns its adapter, Auth wiring and opt-in live checks; it is not a
 published package and requires the companion backend contract above. The

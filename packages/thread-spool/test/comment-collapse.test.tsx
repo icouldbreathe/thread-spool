@@ -148,7 +148,7 @@ describe("CommentCard collapsing", () => {
   const adapter: ThreadSpoolAdapter = {
     getViewerCommentPolicy: vi
       .fn()
-      .mockResolvedValue({ identity: null, canModerate: false, editWindowSeconds: 3600 }),
+      .mockResolvedValue({ viewerId: null, canModerate: false, editWindowSeconds: 3600 }),
     getRootComments: vi.fn(),
     getReplies: vi.fn(),
     create: vi.fn(),

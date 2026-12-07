@@ -3,6 +3,7 @@ export type {
   CommentAuthor,
   GuestAuthor,
   AuthenticatedAuthor,
+  AuthorSignIn,
   CommentBody,
   CommentBodyRepresentation,
   CommentMimeType,
@@ -10,7 +11,7 @@ export type {
 } from "../models/comment";
 export type { CommentView } from "../models/comment";
 export type { CommentSortBy } from "../adapter";
-export type { CommentAffordances, DiscussionOwner } from "../policy";
+export type { CommentAffordances } from "../policy";
 export type {
   CommentCreateDraft,
   CommentUpdateDraft,
@@ -40,5 +41,4 @@ export type {
 
 export type { CommentNode, ReplySlice, RootCommentPage } from "../models/commentTree";
 
-export type { CommentAuthorIdentity, ViewerIdentity } from "../models/identity";
 export type { ViewerCommentPolicy } from "../models/viewerPolicy";

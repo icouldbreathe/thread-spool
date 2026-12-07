@@ -1,6 +1,5 @@
 import { memo } from "react";
 import type { Comment } from "@/core/models/comment";
-import type { DiscussionOwner } from "@/core/policy";
 import type { ProviderBadgePlacement, ThreadSpoolConfig } from "@/core/config";
 import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
 import IconVerified from "@/react/ui/primitives/icons/IconVerified";
@@ -15,8 +14,8 @@ const AVATAR_SIZE = 32;
 export interface CommentHeaderProps {
   /** The comment whose author is shown. */
   comment: Comment;
-  /** The discussion's owner. A comment by this account is marked "Author". */
-  discussionOwner?: DiscussionOwner;
+  /** The discussion owner's account id. A comment by this account is marked "Author". */
+  discussionOwnerId?: string;
   /** Put on the author's name, for the card and its actions to refer to. */
   nameId?: string;
   /** A picture for a signed-in author whose own is missing or fails to load. */
@@ -37,7 +36,7 @@ export interface CommentHeaderProps {
 
 export const CommentHeader = memo(function CommentHeader({
   comment,
-  discussionOwner,
+  discussionOwnerId,
   nameId,
   defaultAuthenticatedAvatarUrl,
   defaultGuestAvatarUrl,
@@ -48,20 +47,15 @@ export const CommentHeader = memo(function CommentHeader({
   showAuthorBadge = true,
 }: CommentHeaderProps) {
   const authAuthor = comment.author.type === "authenticated" ? comment.author : null;
-  const profileUrl = authAuthor?.identity.profileUrl;
+  const signIn = authAuthor?.signIn;
+  const profileUrl = signIn?.profileUrl;
 
-  const isDiscussionAuthor =
-    authAuthor != null &&
-    Boolean(
-      discussionOwner &&
-        authAuthor.identity.provider === discussionOwner.provider &&
-        authAuthor.identity.id === discussionOwner.id,
-    );
+  const isDiscussionAuthor = authAuthor != null && authAuthor.id === discussionOwnerId;
 
-  const handleAuthor = showHandle ? authAuthor : null;
+  const handle = showHandle ? signIn?.handle : undefined;
   const markAuthor = showAuthorBadge && isDiscussionAuthor;
 
-  const provider = authAuthor?.identity.provider;
+  const provider = signIn?.provider;
   // Own entries only: a provider may be named like something every object has.
   const listed =
     provider && Object.hasOwn(identityProviders, provider)
@@ -89,20 +83,19 @@ export const CommentHeader = memo(function CommentHeader({
     );
   const providerMark = renderProviderMark(true);
 
-  const markFollowsName =
-    Boolean(providerMark) && (providerBadgePlacement === "name" || !handleAuthor);
+  const markFollowsName = Boolean(providerMark) && (providerBadgePlacement === "name" || !handle);
   const markLeadsHandle = Boolean(providerMark) && !markFollowsName;
 
   // Isolated and left to right, so right-to-left text around it cannot move the "@".
-  const handleText = authAuthor && (
+  const handleText = handle && (
     <>
       {markLeadsHandle && renderProviderMark(false)}
       <span className={markLeadsHandle ? undefined : styles.handleText} dir="ltr">
-        {authAuthor.identity.id}
+        {handle}
       </span>
     </>
   );
-  const handleTitle = authAuthor ? `${authAuthor.identity.id} on ${providerName}` : undefined;
+  const handleTitle = handle ? `${handle} on ${providerName}` : undefined;
   const name = (
     <span id={nameId} className={styles.author}>
       {comment.author.displayName}
@@ -130,9 +123,9 @@ export const CommentHeader = memo(function CommentHeader({
         ) : (
           name
         )}
-        {(handleAuthor || markAuthor) && (
+        {(handle || markAuthor) && (
           <span className={styles.byline}>
-            {handleAuthor &&
+            {handle &&
               // One item, mark included, so a long handle wraps without leaving it behind.
               (profileUrl ? (
                 <a

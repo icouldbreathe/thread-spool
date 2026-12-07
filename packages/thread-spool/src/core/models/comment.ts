@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { count, text, timestamp } from "./fields";
-import { commentAuthorIdentitySchema } from "./identity";
 
 export const guestAuthorSchema = z.object({
   type: z.literal("guest"),
@@ -9,11 +8,21 @@ export const guestAuthorSchema = z.object({
 });
 export type GuestAuthor = z.output<typeof guestAuthorSchema>;
 
+/** How the author signed in. Shown to readers, never used to match accounts. */
+export const authorSignInSchema = z.object({
+  provider: text,
+  handle: text.optional(),
+  profileUrl: text.optional(),
+});
+export type AuthorSignIn = z.output<typeof authorSignInSchema>;
+
 export const authenticatedAuthorSchema = z.object({
   type: z.literal("authenticated"),
+  /** The backend's stable, public id for the account. */
+  id: text,
   displayName: text,
-  identity: commentAuthorIdentitySchema,
   avatarUrl: text.optional(),
+  signIn: authorSignInSchema.optional(),
 });
 export type AuthenticatedAuthor = z.output<typeof authenticatedAuthorSchema>;
 

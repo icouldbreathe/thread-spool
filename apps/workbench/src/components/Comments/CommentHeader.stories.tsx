@@ -18,7 +18,7 @@ const meta = preview.meta({
   },
   argTypes: {
     comment: { control: false },
-    discussionOwner: { control: false },
+    discussionOwnerId: { control: false },
     defaultAuthenticatedAvatarUrl: { control: "text" },
     defaultGuestAvatarUrl: { control: "text" },
     showProviderBadge: { control: "boolean" },
@@ -35,7 +35,7 @@ export const Default = meta.story();
 export const DiscussionAuthor = meta.story({
   name: "Discussion author",
   args: {
-    discussionOwner: { provider: "github", id: "alice" },
+    discussionOwnerId: "alice",
   },
 });
 
@@ -52,7 +52,7 @@ export const OtherProvider = meta.story({
   },
 });
 
-const owner = { provider: "github", id: "alice" };
+const ownerId = "alice";
 
 /** Edge case: the handle is what tells apart two people who share a display name. */
 export const HandleMatchingName = meta.story({
@@ -62,8 +62,9 @@ export const HandleMatchingName = meta.story({
       ...baseComment,
       author: {
         type: "authenticated",
+        id: "account-octocat",
         displayName: "octocat",
-        identity: { provider: "github", id: "octocat" },
+        signIn: { provider: "github", handle: "octocat" },
       },
     },
   },
@@ -100,8 +101,9 @@ export const PopularProviderIcons = meta.story({
               ...baseComment,
               author: {
                 type: "authenticated",
+                id: "morgan.dev",
                 displayName: label,
-                identity: { provider, id: "morgan.dev" },
+                signIn: { provider, handle: "morgan.dev" },
               },
             }}
           />
@@ -114,20 +116,20 @@ export const PopularProviderIcons = meta.story({
 /** The mark in place of the handle's "@", before the handle. */
 export const ProviderBeforeHandle = meta.story({
   name: "Provider before handle",
-  args: { discussionOwner: owner, providerBadgePlacement: "handle" },
+  args: { discussionOwnerId: ownerId, providerBadgePlacement: "handle" },
 });
 
 /** With no handle before it, the Author mark drops its dot. */
 export const WithoutHandle = meta.story({
   name: "Without handle",
-  args: { discussionOwner: owner, showHandle: false },
+  args: { discussionOwnerId: ownerId, showHandle: false },
 });
 
 /** A lone name centres on the avatar. */
 export const NameOnly = meta.story({
   name: "Name only",
   args: {
-    discussionOwner: owner,
+    discussionOwnerId: ownerId,
     showProviderBadge: false,
     showHandle: false,
     showAuthorBadge: false,
@@ -138,7 +140,7 @@ export const NameOnly = meta.story({
 export const NarrowColumn = meta.story({
   name: "Narrow column",
   args: {
-    discussionOwner: owner,
+    discussionOwnerId: ownerId,
     comment: { ...baseComment, author: { ...aliceAuthor, displayName: longName } },
   },
   render: (args) => (

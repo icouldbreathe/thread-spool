@@ -1,5 +1,4 @@
 import { ThreadSpoolProvider, type ThreadSpoolProviderProps } from "./ThreadSpoolProvider";
-import type { DiscussionOwner } from "@/core/policy";
 import { PresentationProvider } from "./ui/context/PresentationContext";
 import { Discussion } from "./ui/discussion/Discussion";
 import type { ThreadSpoolClassNames, ThreadSpoolComponents } from "./ui/types";
@@ -11,7 +10,7 @@ interface DiscussionPresentationProps {
    * `discussionId` in strategic refactor 4 alongside the v2 model.
    */
   discussionId: string;
-  discussionOwner?: DiscussionOwner;
+  discussionOwnerId?: string;
   classNames?: ThreadSpoolClassNames;
   components?: ThreadSpoolComponents;
 }
@@ -30,7 +29,8 @@ export type ThreadSpoolProps = DiscussionPresentationProps &
  * See docs/development/reference/integration.md and docs/development/ARCHITECTURE.md.
  */
 export default function ThreadSpool(props: ThreadSpoolProps) {
-  const { discussionId, discussionOwner, adapter, session, config, classNames, components } = props;
+  const { discussionId, discussionOwnerId, adapter, session, config, classNames, components } =
+    props;
 
   if (!adapter && (session !== undefined || config !== undefined)) {
     throw new Error(
@@ -43,7 +43,7 @@ export default function ThreadSpool(props: ThreadSpoolProps) {
       <Discussion
         key={discussionId}
         discussionId={discussionId}
-        discussionOwner={discussionOwner}
+        discussionOwnerId={discussionOwnerId}
       />
     </PresentationProvider>
   );

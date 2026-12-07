@@ -7,8 +7,8 @@ type: reference
 
 This reference describes comment values, viewer policy, pagination and mutation behavior.
 [Integration](integration.md) covers transport and provider inputs. The governing
-choices are [ADR-0002](../decisions/0002-comment-domain-and-content.md),
-[ADR-0003](../decisions/0003-viewer-policy-and-authority.md) and
+choices are [ADR-0021](../decisions/0021-comment-domain-content-and-author-accounts.md),
+[ADR-0022](../decisions/0022-viewer-policy-authority-and-account-matching.md) and
 [ADR-0013](../decisions/0013-comment-collections-and-mutation-consistency.md).
 
 ## Key source modules
@@ -17,11 +17,12 @@ choices are [ADR-0002](../decisions/0002-comment-domain-and-content.md),
 - [Models](../../../packages/thread-spool/src/core/models/): authoritative schemas and inferred canonical data types.
 - [Draft models](../../../packages/thread-spool/src/core/models/commentDraft.ts): creation/update input schemas and inferred types.
 - [Adapter contracts](../../../packages/thread-spool/src/core/adapter.ts): operation parameters and ordering.
-- [Policy calculations](../../../packages/thread-spool/src/core/policy.ts): affordances and host discussion-author identity.
-- [Public exports](../../../packages/thread-spool/src/index.ts): root type exports. Helper shapes shown below are structural definitions, not extra root exports; `CommentAuthorIdentity`, `CommentBodyRepresentation`, `CommentMimeType`, `CommentDraftAuthor` and `CommentAffordances` are internal types.
+- [Policy calculations](../../../packages/thread-spool/src/core/policy.ts): edit and delete affordances.
+- [Public exports](../../../packages/thread-spool/src/index.ts): root type exports. Helper shapes shown below are structural definitions, not extra root exports; `AuthorSignIn`, `CommentBodyRepresentation`, `CommentMimeType`, `CommentDraftAuthor` and `CommentAffordances` are internal types.
 - [Policy calculation](../../../packages/thread-spool/src/core/policy.ts): internal `getCommentAffordances`.
 - [Expiry hook](../../../packages/thread-spool/src/react/client/hooks/useCommentAffordances.ts): owner timer.
-- [Comment card](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx): identity comparison and display handles.
+- [Comment card](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx): affordances and discussion context for the header.
+- [Comment header](../../../packages/thread-spool/src/react/ui/comments/card/CommentHeader.tsx): discussion-owner matching, provider mark and handle.
 - [Content renderer](../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx): sanitized HTML or literal source.
 - [Cache definitions](../../../packages/thread-spool/src/react/client/queries.ts): shared query keys, root/policy query options and comment freshness.
 - [Root queries](../../../packages/thread-spool/src/react/client/hooks/useRootComments.ts), [reply collections](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts), [policy query](../../../packages/thread-spool/src/react/client/hooks/useViewerCommentPolicy.ts), [create](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts) and [edit/delete](../../../packages/thread-spool/src/react/client/hooks/useCommentMutations.ts): collection caching and mutation refresh.
@@ -33,20 +34,20 @@ choices are [ADR-0002](../decisions/0002-comment-domain-and-content.md),
   input. They never masquerade as persisted comments.
 - `CommentView` is a `Comment` plus public, viewer-independent discussion
   facts only. It is safe to cache and share across viewers.
-- Viewer identity, moderation capability and the edit window are cached by
+- The viewer's account id, moderation capability and the edit window are cached by
   session key as `ViewerCommentPolicy`, separately from comments. Changing
   session keys selects policy for that key; comment query keys are viewer-independent.
 - Per-comment edit and delete affordances are computed client-side from the
-  policy, public author identity, and timestamps. The API re-validates every
+  policy, the author's account id, and timestamps. The API re-validates every
   mutation; client affordances only determine which controls are shown.
 - There is no moderator or supporter author-role concept. The only author
-  distinction the UI renders is discussion author, determined by stable
-  identity against a host-supplied `DiscussionOwner`.
+  distinction the UI renders is discussion author, determined by comparing the
+  author's account id with a host-supplied `discussionOwnerId`.
 - Ordinary read nodes contain canonical `CommentView` values. A tombstone is the
   structural placeholder left by a deleted comment. It carries identity, reply
   counts and reply availability, without content, author or timestamps.
   Transport models remain adapter-owned.
-- Providers and MIME types use extensible string types so a host or server can
+- Sign-in providers and MIME types use extensible string types so a host or server can
   introduce new values without a package release.
 - `CommentBody.rendered` is optional. Backends that only store plain text omit
   it; the UI displays `source.value` as plain text. When present, the backend
@@ -74,14 +75,15 @@ export type CommentAuthor =
     }
   | {
       type: "authenticated";
+      id: string;
       displayName: string;
       avatarUrl?: string;
-      identity: CommentAuthorIdentity;
+      signIn?: AuthorSignIn;
     };
 
-export interface CommentAuthorIdentity {
+export interface AuthorSignIn {
   provider: string;
-  id: string;
+  handle?: string;
   profileUrl?: string;
 }
 
@@ -121,12 +123,38 @@ every `value`. The default content then shows a note that the comment has no
 visible content, and not the source: a host that rendered a body to nothing chose
 not to show it. The backend remains responsible for sanitizing rendered HTML.
 
-`CommentAuthorIdentity.id` is a stable public identity key. Identity
-comparisons use the `(provider, id)` pair exclusively; they never compare a
-display name, handle, or profile URL. `profileUrl` is display data and may be
-omitted for an authenticated identity without preventing ownership or
-discussion-author matching. `type` distinguishes guests from authenticated
-authors even when no public profile link exists.
+## Authors and accounts
+
+`type` distinguishes guests from signed-in authors. A signed-in author has two
+unrelated things: the account, used for matching, and the sign-in, shown to
+readers.
+
+The author's `id` names the account in the backend that serves the adapter.
+Ownership and discussion-owner matching compare it and nothing else: never a
+display name, handle, provider or profile URL. A backend sends an `id` that:
+
+- is unique among its accounts on its own. A backend that draws accounts from
+  several user systems has to qualify them itself;
+- stays the same when the account links another sign-in provider or is renamed;
+- is safe to publish, since it is part of public comment data: never an email
+  address. It is not displayed, so it can be opaque, such as a UUID.
+
+`signIn` is display data and can be left out entirely, which draws no provider
+mark and no handle.
+
+- `provider` is the sign-in provider, such as `github` or `email`, not the backend
+  that offers it. For an account with several linked providers, send the one used
+  to post that comment, store it with the comment and do not rewrite it later.
+- `handle` is the public name of the account at that provider. Leave it out where
+  there is none. An email sign-in has no handle, and the address must not be used
+  as one.
+- `profileUrl` is the public profile of that account. The header links it from the
+  handle, so a profile URL without a handle is not linked.
+
+The backend takes these values from the verified session and the provider's
+account records, not from the client request or from data the user can edit.
+Stored values are a snapshot: a handle or profile URL can go stale when the
+account is renamed at the provider.
 
 ## Draft model
 
@@ -162,7 +190,7 @@ comments it returns (see [avatars](integration.md#avatars)).
 `parentId` (required to place the comment in the thread) and `author`
 (required for guest submissions, where the server cannot derive a display
 name from the session). For authenticated submissions, `author.type` is
-`"authenticated"` and the server derives identity from the verified session.
+`"authenticated"` and the server derives the author from the verified session.
 
 `CommentUpdateDraft` is the input for editing an existing comment. It
 contains only the revised body: the server derives ownership from the
@@ -172,8 +200,8 @@ session and the comment ID supplied by the adapter, making `parentId` and
 Guest email is not part of either draft type: it is sensitive contact or
 authentication input, not comment body or public author data. It belongs
 to host authentication/form state or an adapter-specific submission request.
-The backend derives authenticated author identity from the verified session
-and does not trust author identity supplied by a client request.
+The backend derives the signed-in author from the verified session and does not
+trust author details supplied by a client request.
 
 There is no `CommentDraft` alias; create and update use the separate types above.
 
@@ -197,8 +225,8 @@ comment use `Comment` directly rather than fabricating a reply count.
 
 ```ts
 export interface ViewerCommentPolicy {
-  /** Null when the viewer is unauthenticated. */
-  identity: { provider: string; id: string } | null;
+  /** The viewer's account id, as on their comments; null when unauthenticated. */
+  viewerId: string | null;
 
   /** Server-provided global moderation capability. */
   canModerate: boolean;
@@ -223,11 +251,7 @@ function getCommentAffordances(
     return { canEdit: false, canDelete: false };
   }
 
-  const isOwn =
-    policy.identity != null &&
-    comment.author.type === "authenticated" &&
-    comment.author.identity.provider === policy.identity.provider &&
-    comment.author.identity.id === policy.identity.id;
+  const isOwn = comment.author.type === "authenticated" && comment.author.id === policy.viewerId;
 
   const withinEditWindow =
     (now.getTime() - Date.parse(comment.timestamps.createdAt)) / 1000 <= policy.editWindowSeconds;
@@ -264,45 +288,29 @@ Moderators need no expiry timer. This uses a browser timer; scheduling for
 unusually long windows is not guaranteed.
 
 A missing viewer policy yields no affordances (`canEdit` and `canDelete` are
-false) while policy loads; a policy parameter is optional by design. The
-comment card derives its display handle from `CommentAuthorIdentity.id`, so
-a provider whose stable identity is a public login can use that login as the
-readable handle. Other providers retain their stable backend ID.
+false) while policy loads; a policy parameter is optional by design.
 
 ## Host integration: discussion owner
-
-```ts
-export interface DiscussionOwner {
-  provider: string;
-  id: string;
-}
-```
 
 ```tsx
 <ThreadSpool
   discussionId={...}
-  discussionOwner={{ provider: "github", id: "icouldbreathe" }}
+  discussionOwnerId="3f9a1c2e-5b7d-4e10-9c44-0a1b2c3d4e5f"
 />
 ```
 
 The discussion owner is the author of the host resource the discussion belongs
-to, such as an article. The host supplies that identity at mount. This identifies
-authorship and does not grant moderation permissions.
-`discussionId` and `discussionOwner` are deliberately not named
-`postId` and `postAuthorIdentity`: discussions may belong to pages, projects,
-or another URL-scoped resource. The identity is optional; when omitted, no
-discussion-author badge is rendered.
+to, such as an article. The host supplies that person's account `id` at mount, as
+the backend puts it on their comments; a provider handle does not match. This
+identifies authorship and does not grant moderation permissions. `discussionId`
+and `discussionOwnerId` are deliberately not named after posts: discussions may
+belong to pages, projects, or another URL-scoped resource. The id is optional;
+when omitted, no discussion-author badge is rendered.
 
 ```ts
-// Internal comment-card helper; not exported from the package API.
-function isDiscussionAuthor(comment: Comment, discussionOwner?: DiscussionOwner): boolean {
-  return (
-    discussionOwner != null &&
-    comment.author.type === "authenticated" &&
-    comment.author.identity.provider === discussionOwner.provider &&
-    comment.author.identity.id === discussionOwner.id
-  );
-}
+// How the comment header decides; not exported from the package API.
+const isDiscussionAuthor =
+  comment.author.type === "authenticated" && comment.author.id === discussionOwnerId;
 ```
 
 A discussion author is not necessarily a moderator, and a moderator is not

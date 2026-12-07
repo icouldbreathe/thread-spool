@@ -1,10 +1,9 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext } from "react";
-import type { DiscussionOwner } from "@/core/policy";
 
 export interface DiscussionContextValue {
   discussionId: string;
-  discussionOwner?: DiscussionOwner;
+  discussionOwnerId?: string;
 }
 
 const DiscussionContext = createContext<DiscussionContextValue | undefined>(undefined);

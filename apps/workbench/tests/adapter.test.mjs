@@ -62,9 +62,7 @@ test("zero and small datasets never create missing parents", async (t) => {
   });
   const page = await adapter.getRootComments({ ...list, limit: 24 });
   assert(
-    page.items.every(
-      (node) => node.kind === "comment" && node.view.comment.author.identity?.id === "alice",
-    ),
+    page.items.every((node) => node.kind === "comment" && node.view.comment.author.id === "alice"),
   );
   assert.deepEqual(await adapter.getReplies({ ...replies, parentId: "fixture-reply-1" }), {
     items: [],
@@ -90,14 +88,14 @@ test("viewer and root totals can change without discarding writes", async (t) =>
   await runtime.adapter.create({ discussionId: "fixture", draft });
   runtime.configure({ viewer: "guest", includeRootTotal: false });
   const guest = await runtime.adapter.getViewerCommentPolicy();
-  assert.equal(guest.identity, null);
+  assert.equal(guest.viewerId, null);
   assert.equal(guest.canModerate, false);
   const roots = await runtime.adapter.getRootComments(list);
   assert.equal(roots.totalRootCount, undefined);
   assert.equal(roots.items[0].view.comment.body.source.value, "<script>text</script>");
   runtime.configure({ viewer: "alice" });
   const alice = await runtime.adapter.getViewerCommentPolicy();
-  assert.equal(alice.identity.id, "alice");
+  assert.equal(alice.viewerId, "alice");
   assert.equal(alice.canModerate, true);
 });
 
