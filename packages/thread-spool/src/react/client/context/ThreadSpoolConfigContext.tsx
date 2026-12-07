@@ -48,8 +48,8 @@ export function ThreadSpoolConfigProvider({
     if (!isFormHelp(values.formHelp)) {
       throw new Error("Invalid ThreadSpool configuration: formHelp");
     }
-    if (values.profilePrefix !== "icon" && values.profilePrefix !== "at") {
-      throw new Error("Invalid ThreadSpool configuration: profilePrefix");
+    if (!["all", "first", "none"].includes(values.profiles)) {
+      throw new Error("Invalid ThreadSpool configuration: profiles");
     }
     if (!isIdentityProviders(values.identityProviders)) {
       throw new Error("Invalid ThreadSpool configuration: identityProviders");

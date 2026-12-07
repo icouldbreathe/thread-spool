@@ -399,7 +399,10 @@ describe("CommentCard affordances & UI wiring", () => {
       };
 
       const { container } = render(
-        <Wrapper adapter={createFakeAdapter()} config={{ showSignedInMark: false }}>
+        <Wrapper
+          adapter={createFakeAdapter()}
+          config={{ showSignedInMark: false, profiles: "none" }}
+        >
           <CommentCard node={{ kind: "comment", view, replies: null }} />
         </Wrapper>,
       );
@@ -630,7 +633,6 @@ describe("CommentCard affordances & UI wiring", () => {
     expect(icon.firstElementChild).toHaveAttribute("aria-hidden", "true");
     expect(icon.firstElementChild).toHaveStyle({ maskImage: 'url("/icons/gitlab.svg")' });
     expect(icon.nextElementSibling?.textContent).toBe("mona.l");
-    expect(screen.getByText("mona.l").className).not.toContain("handleText");
     expect(image).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
@@ -639,32 +641,32 @@ describe("CommentCard affordances & UI wiring", () => {
     ["an unlisted provider", "acme", {}, "acme"],
     ["a provider named like an object member", "constructor", {}, "constructor"],
     [
-      "a provider without a logo",
+      "a provider listed without a logo",
       "gitlab",
       { identityProviders: { gitlab: { label: "GitLab" } } },
       "GitLab",
     ],
-    [
-      "a host that asks for it",
-      "gitlab",
-      { identityProviders: withLogos, profilePrefix: "at" as const },
-      "GitLab",
-    ],
-  ])("leads the profile of %s with an @", (_name, provider, config, label) => {
+  ])("leads the profile of %s with a globe", (_name, provider, config, label) => {
     renderAccount({ profiles: [{ provider, handle: "morgan.dev" }] }, { config });
 
-    expect(screen.queryByRole("img", { name: label })).toBeNull();
-    expect(screen.getByText("morgan.dev").className).toContain("handleText");
-    expect(screen.getByText("morgan.dev").parentElement).toHaveAttribute(
-      "title",
-      `morgan.dev on ${label}`,
-    );
+    const icon = screen.getByRole("img", { name: label });
+    expect(icon.querySelector("svg")).not.toBeNull();
+    expect(icon.nextElementSibling?.textContent).toBe("morgan.dev");
+    expect(icon.parentElement).toHaveAttribute("title", `morgan.dev on ${label}`);
+  });
+
+  it("shows only the first profile when asked", () => {
+    renderAccount({ profiles: [gitlab, github] }, { config: { profiles: "first" } });
+
+    expect(screen.getByText("mona.l")).toBeInTheDocument();
+    expect(screen.queryByText("octocat")).toBeNull();
+    expect(screen.queryByTitle("Automatic nickname")).toBeNull();
   });
 
   it.each([
     ["an account without profiles", {}, {}],
     ["an empty profile list", { profiles: [] }, {}],
-    ["hidden profiles", { profiles: [github] }, { showProfiles: false }],
+    ["hidden profiles", { profiles: [github] }, { profiles: "none" as const }],
   ])("gives %s a generated tag", (_name, author, config) => {
     renderAccount(author, { config });
 

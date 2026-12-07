@@ -239,12 +239,11 @@ export const discussionMeta = {
       description: "An image URL to use in place of the check in a disc.",
       table: { category: "Presentation" },
     },
-    showProfiles: toggle("Profiles", "Presentation"),
-    profilePrefix: {
-      name: "Profile prefix",
+    profiles: {
+      name: "Profiles",
       control: "inline-radio",
-      options: ["icon", "at"],
-      description: 'Each provider logo, or "@". A provider without a logo gets "@".',
+      options: ["all", "first", "none"],
+      description: "Every profile an author has, the first the backend sends, or none.",
       table: { category: "Presentation" },
     },
     identityProviders: {

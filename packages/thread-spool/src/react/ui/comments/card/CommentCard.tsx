@@ -127,8 +127,7 @@ function CommentCardContent({
   const {
     showSignedInMark,
     signedInMarkUrl,
-    showProfiles,
-    profilePrefix,
+    profiles,
     identityProviders,
     showGeneratedTag,
     showAuthorBadge,
@@ -220,8 +219,7 @@ function CommentCardContent({
         defaultGuestAvatarUrl={defaultGuestAvatarUrl}
         showSignedInMark={showSignedInMark}
         signedInMarkUrl={signedInMarkUrl}
-        showProfiles={showProfiles}
-        profilePrefix={profilePrefix}
+        profiles={profiles}
         identityProviders={identityProviders}
         showGeneratedTag={showGeneratedTag}
         showAuthorBadge={showAuthorBadge}

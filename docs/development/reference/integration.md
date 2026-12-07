@@ -304,8 +304,7 @@ export interface ThreadSpoolConfig {
   /** Comment header details; see "Comment headers" below. */
   showSignedInMark?: boolean;
   signedInMarkUrl?: string | null;
-  showProfiles?: boolean;
-  profilePrefix?: "icon" | "at";
+  profiles?: "all" | "first" | "none";
   identityProviders?: Readonly<Record<string, IdentityProviderDetails>>;
   showGeneratedTag?: boolean;
   showAuthorBadge?: boolean;
@@ -418,25 +417,26 @@ reads "Page 3" at every width. An empty discussion draws no navigation.
 ### Comment headers
 
 Every signed-in author's name is followed by a mark named "Signed in", whatever
-they signed in with. Below the name are all of their profiles, or, where none
-shows, a tag; then "Author" for the discussion owner. Guests have only a name.
+they signed in with. Below the name are their profiles, or, where none shows, a
+tag; then "Author" for the discussion owner. Guests have only a name.
 [Authors and accounts](comment-model.md#authors-and-accounts) says what a backend
 sends and what each part tells a reader.
 
 - `showSignedInMark: false` hides the mark. `signedInMarkUrl` draws your image in
   its place.
-- `showProfiles: false` hides profiles, so every account shows a tag instead.
-- `profilePrefix` leads each profile with the provider's logo (`"icon"`) or with
-  `@` (`"at"`). A provider without a logo gets `@`. Another value makes the
-  provider throw.
+- `profiles` shows every profile (`"all"`), only the first the backend sends
+  (`"first"`), or none (`"none"`), so every account shows a tag instead. Another
+  value makes the provider throw.
 - `showGeneratedTag: false` stops the library making tags such as `#cozy-otter`
   from the account id. A `tag` the backend sends still shows. Without any tag,
   namesakes without a profile can only be told apart by their pictures.
 - `showAuthorBadge: false` hides "Author".
 
-A profile links to its `url` when it has one, and its tooltip names the handle and
-the provider. With `@`, that tooltip and the link are all that separate the same
-handle at two providers.
+Each profile is led by its provider's logo, or by a globe where you give none. It
+links to its `url` when it has one, and its tooltip names the handle and the
+provider. Providers without logos look alike, so give each one a logo when authors
+can hold several: otherwise that tooltip and the link are all that separate the
+same handle at two of them.
 
 The generated tag takes two words from fixed English lists, the same for one
 account everywhere. It is not unique, and it changes only in a breaking release.
@@ -491,9 +491,8 @@ throws.
 | `allowAnonymous`                | `false` (guest submission requires explicit opt-in)         |
 | `showSignedInMark`              | `true`                                                      |
 | `signedInMarkUrl`               | `null` (a check in a disc)                                  |
-| `showProfiles`                  | `true`                                                      |
-| `profilePrefix`                 | `"icon"`                                                    |
-| `identityProviders`             | `{}` (providers named by id, their profiles led by `@`)     |
+| `profiles`                      | `"all"`                                                     |
+| `identityProviders`             | `{}` (providers named by id, their profiles led by a globe) |
 | `showGeneratedTag`              | `true`                                                      |
 | `showAuthorBadge`               | `true`                                                      |
 | `collapseLongComments`          | `true`                                                      |

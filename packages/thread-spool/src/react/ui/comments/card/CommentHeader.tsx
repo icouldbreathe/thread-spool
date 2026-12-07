@@ -1,7 +1,8 @@
 import { memo } from "react";
 import type { AuthorProfile, Comment } from "@/core/models/comment";
-import type { ProfilePrefix, ThreadSpoolConfig } from "@/core/config";
+import type { ShownProfiles, ThreadSpoolConfig } from "@/core/config";
 import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
+import IconGlobe from "@/react/ui/primitives/icons/IconGlobe";
 import IconVerified from "@/react/ui/primitives/icons/IconVerified";
 import { joinClasses } from "../../utils/classNames";
 import { PersonAvatar } from "../../primitives/PersonAvatar";
@@ -27,10 +28,8 @@ export interface CommentHeaderProps {
   showSignedInMark?: boolean;
   /** An image URL for that mark, in place of the library's check in a disc. */
   signedInMarkUrl?: string | null;
-  /** Whether to show the author's profiles. Defaults to true. */
-  showProfiles?: boolean;
-  /** What leads each profile: its provider's logo, or "@". Defaults to "icon". */
-  profilePrefix?: ProfilePrefix;
+  /** Which of the author's profiles to show. Defaults to "all". */
+  profiles?: ShownProfiles;
   /** The label and logo of each provider, keyed by id. Defaults to none. */
   identityProviders?: ThreadSpoolConfig["identityProviders"];
   /** Whether to make a nickname for an account with no profile or tag to show. Defaults to true. */
@@ -47,8 +46,7 @@ export const CommentHeader = memo(function CommentHeader({
   defaultGuestAvatarUrl,
   showSignedInMark = true,
   signedInMarkUrl,
-  showProfiles = true,
-  profilePrefix = THREAD_SPOOL_DEFAULTS.profilePrefix,
+  profiles = THREAD_SPOOL_DEFAULTS.profiles,
   identityProviders = THREAD_SPOOL_DEFAULTS.identityProviders,
   showGeneratedTag = true,
   showAuthorBadge = true,
@@ -57,9 +55,11 @@ export const CommentHeader = memo(function CommentHeader({
 
   const markAuthor = showAuthorBadge && authAuthor != null && authAuthor.id === discussionOwnerId;
 
-  const profiles = (showProfiles && authAuthor?.profiles) || [];
+  const sentProfiles = authAuthor?.profiles ?? [];
+  const shownProfiles =
+    profiles === "all" ? sentProfiles : sentProfiles.slice(0, profiles === "first" ? 1 : 0);
   // Where no profile shows, a tag tells accounts apart: the backend's, else a made one.
-  const tagged = authAuthor && profiles.length === 0 ? authAuthor : null;
+  const tagged = authAuthor && shownProfiles.length === 0 ? authAuthor : null;
   const sentTag = tagged?.tag;
   const madeTag = tagged && !sentTag && showGeneratedTag ? generatedTag(tagged.id) : undefined;
 
@@ -84,19 +84,19 @@ export const CommentHeader = memo(function CommentHeader({
       ? identityProviders[provider]
       : undefined;
     const providerName = listed?.label ?? provider;
-    const iconUrl = profilePrefix === "icon" ? listed?.iconUrl : undefined;
+    const iconUrl = listed?.iconUrl;
     // One item, icon included, so a long handle wraps without leaving it behind.
     const content = (
       <>
-        {iconUrl && (
-          <span className={styles.profileIcon} role="img" aria-label={providerName}>
+        <span className={styles.profileIcon} role="img" aria-label={providerName}>
+          {iconUrl ? (
             <HostIcon url={iconUrl} />
-          </span>
-        )}
-        {/* Isolated and left to right, so right-to-left text around it cannot move the "@". */}
-        <span className={iconUrl ? undefined : styles.handleText} dir="ltr">
-          {handle}
+          ) : (
+            <IconGlobe className={styles.glyph} aria-hidden="true" />
+          )}
         </span>
+        {/* Isolated and left to right, so right-to-left text cannot reorder it. */}
+        <span dir="ltr">{handle}</span>
       </>
     );
     const title = `${handle} on ${providerName}`;
@@ -140,9 +140,9 @@ export const CommentHeader = memo(function CommentHeader({
         ) : (
           name
         )}
-        {(profiles.length > 0 || sentTag || madeTag || markAuthor) && (
+        {(shownProfiles.length > 0 || sentTag || madeTag || markAuthor) && (
           <span className={styles.byline}>
-            {profiles.map(renderProfile)}
+            {shownProfiles.map(renderProfile)}
             {sentTag && (
               <span className={styles.tag} dir="auto">
                 {sentTag}

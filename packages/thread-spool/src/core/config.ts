@@ -45,13 +45,13 @@ export interface IdentityProviderDetails {
   /**
    * An image URL for the provider's logo. Only its shape is drawn, in grey, so supply
    * one on a transparent ground; one from another origin needs CORS headers. Without
-   * a logo, the profile is led by "@". A logo that fails to load leaves its space empty.
+   * a logo, a globe stands in. A logo that fails to load leaves its space empty.
    */
   iconUrl?: string;
 }
 
-/** What leads each profile in a comment header. */
-export type ProfilePrefix = "icon" | "at";
+/** Which of an author's profiles a comment header shows. */
+export type ShownProfiles = "all" | "first" | "none";
 
 export interface ThreadSpoolConfig {
   /** Whether an unauthenticated visitor may submit with a display name. Defaults to false. */
@@ -67,16 +67,14 @@ export interface ThreadSpoolConfig {
    * the default, leaves the library's check in a disc.
    */
   signedInMarkUrl?: string | null;
-  /** Whether comment headers show the author's profiles. Defaults to true. */
-  showProfiles?: boolean;
   /**
-   * "icon" leads each profile with its provider's logo, and "at" with "@". A provider
-   * without a logo gets "@" either way. Defaults to "icon".
+   * Which of an author's profiles comment headers show: all of them, the first the
+   * backend sends, or none. Defaults to "all".
    */
-  profilePrefix?: ProfilePrefix;
+  profiles?: ShownProfiles;
   /**
    * Providers keyed by id, as in a profile's `provider`. The library knows none: an
-   * unlisted provider is named by its id and led by "@".
+   * unlisted provider is named by its id and led by a globe.
    */
   identityProviders?: Readonly<Record<string, IdentityProviderDetails>>;
   /**

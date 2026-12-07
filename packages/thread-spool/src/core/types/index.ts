@@ -27,7 +27,7 @@ export type {
   FormHelpFormatting,
   FormHelpInformation,
   IdentityProviderDetails,
-  ProfilePrefix,
+  ShownProfiles,
 } from "../config";
 export type { ThreadSpoolViewer, ThreadSpoolSession } from "../session";
 export type {

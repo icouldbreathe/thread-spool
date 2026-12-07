@@ -11,8 +11,7 @@ const meta = preview.meta({
   args: {
     comment: baseComment,
     showSignedInMark: true,
-    showProfiles: true,
-    profilePrefix: "icon",
+    profiles: "all",
     showGeneratedTag: true,
     showAuthorBadge: true,
     identityProviders: popularProviders,
@@ -24,8 +23,7 @@ const meta = preview.meta({
     defaultGuestAvatarUrl: { control: "text" },
     showSignedInMark: { control: "boolean" },
     signedInMarkUrl: { control: "text" },
-    showProfiles: { control: "boolean" },
-    profilePrefix: { control: "inline-radio", options: ["icon", "at"] },
+    profiles: { control: "inline-radio", options: ["all", "first", "none"] },
     showGeneratedTag: { control: "boolean" },
     showAuthorBadge: { control: "boolean" },
   },
@@ -116,10 +114,10 @@ export const PopularProviderIcons = meta.story({
   ),
 });
 
-/** "@" in place of the provider's logo. */
-export const AtPrefix = meta.story({
-  name: "At prefix",
-  args: { discussionOwnerId: ownerId, profilePrefix: "at" },
+/** A provider the host gives no logo takes a globe. */
+export const NoProviderLogo = meta.story({
+  name: "No provider logo",
+  args: { discussionOwnerId: ownerId, identityProviders: {} },
 });
 
 const accountWithoutProfiles = {
@@ -166,7 +164,7 @@ export const NameOnly = meta.story({
   args: {
     discussionOwnerId: ownerId,
     showSignedInMark: false,
-    showProfiles: false,
+    profiles: "none",
     showGeneratedTag: false,
     showAuthorBadge: false,
   },

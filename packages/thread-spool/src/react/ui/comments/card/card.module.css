@@ -209,7 +209,7 @@
       font-weight: 600;
     }
 
-    /* The provider's icon, where there is one, and the handle, on one baseline. */
+    /* The provider's icon and the handle, on one baseline. */
     .profile,
     .tag {
       min-inline-size: 0;
@@ -232,10 +232,6 @@
     a.profile:hover {
       color: inherit;
       text-decoration: underline;
-    }
-
-    .handleText::before {
-      content: "@";
     }
 
     .content {
