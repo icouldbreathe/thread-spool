@@ -7,11 +7,13 @@ export const rootCommentEntity: Comment = {
     type: "authenticated",
     displayName: "Root Author",
     id: "root-author",
-    signIn: {
-      provider: "github",
-      handle: "root-author",
-      profileUrl: "https://github.com/root-author",
-    },
+    profiles: [
+      {
+        provider: "github",
+        handle: "root-author",
+        url: "https://github.com/root-author",
+      },
+    ],
     avatarUrl: "https://example.com/root.png",
   },
   body: {

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { count, text, timestamp } from "./fields";
+import { count, readonlyArray, text, timestamp } from "./fields";
 
 export const guestAuthorSchema = z.object({
   type: z.literal("guest"),
@@ -8,13 +8,14 @@ export const guestAuthorSchema = z.object({
 });
 export type GuestAuthor = z.output<typeof guestAuthorSchema>;
 
-/** How the author signed in. Shown to readers, never used to match accounts. */
-export const authorSignInSchema = z.object({
+/** A public account the author holds with a provider. Never used to match accounts. */
+export const authorProfileSchema = z.object({
   provider: text,
-  handle: text.optional(),
-  profileUrl: text.optional(),
+  /** The public name there, never an email address. */
+  handle: text,
+  url: text.optional(),
 });
-export type AuthorSignIn = z.output<typeof authorSignInSchema>;
+export type AuthorProfile = z.output<typeof authorProfileSchema>;
 
 export const authenticatedAuthorSchema = z.object({
   type: z.literal("authenticated"),
@@ -22,7 +23,9 @@ export const authenticatedAuthorSchema = z.object({
   id: text,
   displayName: text,
   avatarUrl: text.optional(),
-  signIn: authorSignInSchema.optional(),
+  profiles: readonlyArray(authorProfileSchema).optional(),
+  /** Text the backend chooses to tell this account apart from others. */
+  tag: text.optional(),
 });
 export type AuthenticatedAuthor = z.output<typeof authenticatedAuthorSchema>;
 

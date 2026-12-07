@@ -14,8 +14,8 @@
          intrinsic size is what a shrink-to-fit host is offered instead of none. */
       container: thread-spool-card / inline-size;
       contain-intrinsic-inline-size: 26rem;
-      /* The dots between header and footnote items: quieter than the text they
-         separate, which they only divide. */
+      /* The dots between footnote items: quieter than the text they separate,
+         which they only divide. */
       --_thread-spool-dot: color-mix(
         in srgb,
         var(--thread-spool-secondary) 70%,
@@ -74,8 +74,8 @@
       min-inline-size: 0;
     }
 
-    /* Name above, then the handle and Author mark: the name is the identity, the
-       handle only tells apart people who share one. */
+    /* Name above, then the profiles or tag and the Author mark: the name is the
+       identity, the line below only tells apart people who share one. */
     .identity {
       grid-column: 2;
       display: grid;
@@ -87,7 +87,7 @@
     }
 
     /* A lone name centres on the avatar, which would leave room under it and set
-       its text further off than under a handle. The header ends with the name
+       its text further off than under a byline. The header ends with the name
        instead, and the avatar reaches past it into the empty gutter. The room is
        what one line of the name, at its line height, leaves under it. */
     .header:has(> .identity > :only-child) {
@@ -110,6 +110,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
+      column-gap: var(--_thread-spool-space-sm);
       min-inline-size: 0;
       font-size: var(--_thread-spool-type-meta);
       line-height: 1.2;
@@ -127,8 +128,7 @@
       place-items: center;
     }
 
-    /* A name with its mark, where there is no handle to carry it. Set as text, so
-       the mark follows the last word of a name that wraps, standing on the name's
+    /* A name with its signed-in mark. Set as text, so the mark follows the last word of a name that wraps, standing on the name's
        baseline at the height of its capitals. */
     .nameLine {
       min-inline-size: 0;
@@ -140,34 +140,35 @@
     /* A square mark as tall as the capitals, which stand about as high as an "l", on
        the baseline with the letters beside it. The font's own measure of that
        height, so it follows the text in whatever font the host sets. */
-    .providerMark {
-      --_thread-spool-provider-size: 1cap;
+    .signedInMark,
+    .profileIcon {
+      --_thread-spool-mark-size: 1cap;
       display: block;
       flex: none;
-      inline-size: var(--_thread-spool-provider-size);
-      block-size: var(--_thread-spool-provider-size);
+      inline-size: var(--_thread-spool-mark-size);
+      block-size: var(--_thread-spool-mark-size);
     }
 
     /* After a name it is set in the text, on its baseline. */
-    .nameLine > .providerMark {
+    .signedInMark {
       display: inline-block;
       vertical-align: baseline;
       margin-inline-start: var(--_thread-spool-space-xs);
     }
 
-    .providerGlyph {
+    .glyph {
       display: block;
-      inline-size: var(--_thread-spool-provider-size);
-      block-size: var(--_thread-spool-provider-size);
+      inline-size: var(--_thread-spool-mark-size);
+      block-size: var(--_thread-spool-mark-size);
       /* Placed at a fraction of a pixel, a drawing that fills its box would lose an
          edge to the box's own clip. */
       overflow: visible;
       color: var(--thread-spool-secondary);
     }
 
-    /* A host's logo fills the box the check in a disc would. The pixel of room
+    /* A host's image fills the box the check in a disc would. The pixel of room
        around it keeps the block's snapped edges off the shape. */
-    .providerGlyph.providerLogo {
+    .glyph.hostIcon {
       box-sizing: content-box;
       padding: 1px;
       margin: -1px;
@@ -202,40 +203,33 @@
       overflow-wrap: anywhere;
     }
 
-    /* Plain accent text, after a dot when a handle precedes it: the role is a quiet
-       note on the person, not a second badge. The dot is decoration and takes no
-       part in the text. */
+    /* Plain accent text: the role is a quiet note on the person, not a second badge. */
     .authorBadge {
       color: var(--thread-spool-accent);
       font-weight: 600;
     }
 
-    .handle + .authorBadge::before {
-      content: "·";
-      content: "·" / "";
-      margin-inline: var(--_thread-spool-space-xs);
-      color: var(--_thread-spool-dot);
-      font-weight: 400;
-    }
-
-    /* The provider mark, where it leads, and the handle after it, on one baseline. */
-    .handle {
-      display: flex;
-      align-items: baseline;
-      gap: var(--_thread-spool-space-xs);
+    /* The provider's icon, where there is one, and the handle, on one baseline. */
+    .profile,
+    .tag {
       min-inline-size: 0;
       color: var(--thread-spool-secondary);
-      font-size: var(--_thread-spool-type-meta);
-      text-decoration: none;
       overflow-wrap: anywhere;
     }
 
-    /* The mark takes the handle's colour, hover included, as one item with it. */
-    .handle .providerGlyph {
+    .profile {
+      display: flex;
+      align-items: baseline;
+      gap: var(--_thread-spool-space-xs);
+      text-decoration: none;
+    }
+
+    /* The icon takes the handle's colour, hover included, as one item with it. */
+    .profile .glyph {
       color: inherit;
     }
 
-    a.handle:hover {
+    a.profile:hover {
       color: inherit;
       text-decoration: underline;
     }
@@ -360,7 +354,7 @@
       color: var(--thread-spool-foreground);
     }
 
-    /* A dot between footnote items, as in the header. The buttons' own padding is
+    /* A dot between footnote items. The buttons' own padding is
        the gap after it; the time, which has none, gets the same before. */
     .meta > :first-child {
       margin-inline-end: var(--_thread-spool-space-xs);
@@ -552,7 +546,7 @@
       }
 
       /* A logo is its background, which would otherwise be painted away. */
-      .providerGlyph.providerLogo {
+      .glyph.hostIcon {
         forced-color-adjust: none;
         background-color: CanvasText;
       }

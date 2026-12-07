@@ -7,9 +7,14 @@ const priya = signedIn("github", "priyar", "Priya Raman", {
   profileUrl: "https://github.com/priyar",
   avatarUrl: picture("Priya", "b6e3f4"),
 });
-const hollis = signedIn("github", "hollis-q", "Hollis Quinn", {
-  profileUrl: "https://github.com/hollis-q",
-});
+// Two profiles on one account.
+const hollis = {
+  ...signedIn("github", "hollis-q", "Hollis Quinn"),
+  profiles: [
+    { provider: "github", handle: "hollis-q", url: "https://github.com/hollis-q" },
+    { provider: "gitlab", handle: "hollis.quinn", url: "https://gitlab.com/hollis.quinn" },
+  ],
+};
 const tomasz = signedIn("gitlab", "tomek-b", "Tomasz Brandt", {
   profileUrl: "https://gitlab.com/tomek-b",
 });

@@ -10,9 +10,10 @@ const meta = preview.meta({
   tags: ["autodocs"],
   args: {
     comment: baseComment,
-    showProviderBadge: true,
-    providerBadgePlacement: "name",
-    showHandle: true,
+    showSignedInMark: true,
+    showProfiles: true,
+    profilePrefix: "icon",
+    showGeneratedTag: true,
     showAuthorBadge: true,
     identityProviders: popularProviders,
   },
@@ -21,9 +22,11 @@ const meta = preview.meta({
     discussionOwnerId: { control: false },
     defaultAuthenticatedAvatarUrl: { control: "text" },
     defaultGuestAvatarUrl: { control: "text" },
-    showProviderBadge: { control: "boolean" },
-    providerBadgePlacement: { control: "inline-radio", options: ["handle", "name"] },
-    showHandle: { control: "boolean" },
+    showSignedInMark: { control: "boolean" },
+    signedInMarkUrl: { control: "text" },
+    showProfiles: { control: "boolean" },
+    profilePrefix: { control: "inline-radio", options: ["icon", "at"] },
+    showGeneratedTag: { control: "boolean" },
     showAuthorBadge: { control: "boolean" },
   },
   parameters: { layout: "centered" },
@@ -64,7 +67,7 @@ export const HandleMatchingName = meta.story({
         type: "authenticated",
         id: "account-octocat",
         displayName: "octocat",
-        signIn: { provider: "github", handle: "octocat" },
+        profiles: [{ provider: "github", handle: "octocat" }],
       },
     },
   },
@@ -103,7 +106,7 @@ export const PopularProviderIcons = meta.story({
                 type: "authenticated",
                 id: "morgan.dev",
                 displayName: label,
-                signIn: { provider, handle: "morgan.dev" },
+                profiles: [{ provider, handle: "morgan.dev" }],
               },
             }}
           />
@@ -113,16 +116,48 @@ export const PopularProviderIcons = meta.story({
   ),
 });
 
-/** The mark in place of the handle's "@", before the handle. */
-export const ProviderBeforeHandle = meta.story({
-  name: "Provider before handle",
-  args: { discussionOwnerId: ownerId, providerBadgePlacement: "handle" },
+/** "@" in place of the provider's logo. */
+export const AtPrefix = meta.story({
+  name: "At prefix",
+  args: { discussionOwnerId: ownerId, profilePrefix: "at" },
 });
 
-/** With no handle before it, the Author mark drops its dot. */
-export const WithoutHandle = meta.story({
-  name: "Without handle",
-  args: { discussionOwnerId: ownerId, showHandle: false },
+const accountWithoutProfiles = {
+  type: "authenticated",
+  id: "account-without-profiles",
+  displayName: "Sam Okafor",
+} as const;
+
+export const SeveralProfiles = meta.story({
+  name: "Several profiles",
+  args: {
+    comment: {
+      ...baseComment,
+      author: {
+        ...aliceAuthor,
+        profiles: [
+          { provider: "github", handle: "alice", url: "https://github.com/alice" },
+          { provider: "gitlab", handle: "alice.m", url: "https://gitlab.com/alice.m" },
+        ],
+      },
+    },
+  },
+});
+
+/** An account with no profile gets two words made from its id. */
+export const GeneratedTag = meta.story({
+  name: "Generated tag",
+  args: {
+    discussionOwnerId: accountWithoutProfiles.id,
+    comment: { ...baseComment, author: accountWithoutProfiles },
+  },
+});
+
+export const BackendTag = meta.story({
+  name: "Backend tag",
+  args: {
+    comment: { ...baseComment, author: { ...accountWithoutProfiles, tag: "Member since 2019" } },
+  },
 });
 
 /** A lone name centres on the avatar. */
@@ -130,8 +165,9 @@ export const NameOnly = meta.story({
   name: "Name only",
   args: {
     discussionOwnerId: ownerId,
-    showProviderBadge: false,
-    showHandle: false,
+    showSignedInMark: false,
+    showProfiles: false,
+    showGeneratedTag: false,
     showAuthorBadge: false,
   },
 });

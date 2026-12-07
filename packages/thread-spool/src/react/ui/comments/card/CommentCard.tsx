@@ -125,10 +125,12 @@ function CommentCardContent({
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const { discussionOwnerId } = useDiscussion();
   const {
-    showProviderBadge,
-    providerBadgePlacement,
+    showSignedInMark,
+    signedInMarkUrl,
+    showProfiles,
+    profilePrefix,
     identityProviders,
-    showHandle,
+    showGeneratedTag,
     showAuthorBadge,
     collapseLongComments,
     collapsedCommentLines,
@@ -216,10 +218,12 @@ function CommentCardContent({
         nameId={nameId}
         defaultAuthenticatedAvatarUrl={defaultAuthenticatedAvatarUrl}
         defaultGuestAvatarUrl={defaultGuestAvatarUrl}
-        showProviderBadge={showProviderBadge}
-        providerBadgePlacement={providerBadgePlacement}
+        showSignedInMark={showSignedInMark}
+        signedInMarkUrl={signedInMarkUrl}
+        showProfiles={showProfiles}
+        profilePrefix={profilePrefix}
         identityProviders={identityProviders}
-        showHandle={showHandle}
+        showGeneratedTag={showGeneratedTag}
         showAuthorBadge={showAuthorBadge}
       />
 

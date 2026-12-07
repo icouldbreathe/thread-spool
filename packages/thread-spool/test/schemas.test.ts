@@ -96,15 +96,20 @@ it("validates nested trees without a fixed decoding-depth policy", () => {
   expect(commentNodeSchema.safeParse(nested(-1)).success).toBe(false);
 });
 
-it("accepts an author without sign-in details but not sign-in details without a provider", () => {
+it("accepts an account with or without profiles and a tag, but no incomplete profile", () => {
   const withAuthor = (author: object) =>
     commentViewSchema.safeParse({
       ...rootComment,
       comment: { ...rootComment.comment, author },
     }).success;
   const account = { type: "authenticated", id: "account-7", displayName: "Ada" };
+  const profile = { provider: "github", handle: "ada" };
 
   expect(withAuthor(account)).toBe(true);
-  expect(withAuthor({ ...account, signIn: { handle: "ada" } })).toBe(false);
+  expect(withAuthor({ ...account, profiles: [] })).toBe(true);
+  expect(withAuthor({ ...account, profiles: [profile], tag: "since 2019" })).toBe(true);
+  expect(withAuthor({ ...account, profiles: [{ handle: "ada" }] })).toBe(false);
+  expect(withAuthor({ ...account, profiles: [{ provider: "email" }] })).toBe(false);
+  expect(withAuthor({ ...account, tag: "" })).toBe(false);
   expect(withAuthor({ ...account, id: undefined })).toBe(false);
 });

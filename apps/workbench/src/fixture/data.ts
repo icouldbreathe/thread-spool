@@ -13,7 +13,7 @@ export const alice: Extract<CommentAuthor, { type: "authenticated" }> = {
   type: "authenticated",
   id: "alice",
   displayName: "Alice Marlowe",
-  signIn: { provider: "github", handle: "alice", profileUrl: "https://github.com/alice" },
+  profiles: [{ provider: "github", handle: "alice", url: "https://github.com/alice" }],
   avatarUrl: fixtureAvatar,
 };
 
@@ -26,7 +26,7 @@ export const gitlabAuthor: CommentAuthor = {
   type: "authenticated",
   id: "morgan.dev",
   displayName: "morgan deVries",
-  signIn: { provider: "gitlab", handle: "morgan.dev", profileUrl: "https://gitlab.com/morgan.dev" },
+  profiles: [{ provider: "gitlab", handle: "morgan.dev", url: "https://gitlab.com/morgan.dev" }],
 };
 
 export const longUrl = `https://example.com/${"a-long-unbroken-path-".repeat(12)}`;

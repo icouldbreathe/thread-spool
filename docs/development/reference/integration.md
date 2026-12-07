@@ -301,13 +301,13 @@ export interface IdentityProviderDetails {
 
 export interface ThreadSpoolConfig {
   allowAnonymous?: boolean;
-  /** Comment header details; each defaults to true. */
-  showProviderBadge?: boolean;
-  /** "handle" (default) or "name": see below. */
-  providerBadgePlacement?: "handle" | "name";
-  /** Sign-in providers by id; see below. */
+  /** Comment header details; see "Comment headers" below. */
+  showSignedInMark?: boolean;
+  signedInMarkUrl?: string | null;
+  showProfiles?: boolean;
+  profilePrefix?: "icon" | "at";
   identityProviders?: Readonly<Record<string, IdentityProviderDetails>>;
-  showHandle?: boolean;
+  showGeneratedTag?: boolean;
   showAuthorBadge?: boolean;
   /** Cut a tall comment short behind "Show more"; see below. Defaults to true. */
   collapseLongComments?: boolean;
@@ -415,38 +415,59 @@ page, a next page when the total is unknown, or a reader already past page one.
 Where numbered pages do not fit, it reads "3 of 12"; with an unknown total it
 reads "Page 3" at every width. An empty discussion draws no navigation.
 
-`showProviderBadge`, `showHandle` and `showAuthorBadge` control what comment
-headers show beside the display name: the sign-in provider mark, the handle, and
-the discussion owner's "Author" mark. The provider mark is the provider's logo,
-or a check in a disc where there is none, and carries the provider's name. By
-default, `providerBadgePlacement: "name"`, it follows the display name and the
-handle reads `@handle`. With `"handle"` it stands before the handle in place of
-its `@`. Without the handle the mark follows the display name either way. They
-change presentation only, but a `providerBadgePlacement` that is neither value
-makes the provider throw.
+### Comment headers
 
-The handle is the author's `signIn.handle`; an author without one shows none. It
-links to `signIn.profileUrl` where there is one, and a mark leading it is part of
-that link; the library derives neither value. Its tooltip names the handle and
-the provider, also with `showProviderBadge: false`, because the provider says
-whose handle it is. Hiding the handle removes the link too, and authors who share
-a display name may no longer be distinguishable. [Authors and
-accounts](comment-model.md#authors-and-accounts) says what a backend sends.
+Every signed-in author's name is followed by a mark named "Signed in", whatever
+they signed in with. Below the name are all of their profiles, or, where none
+shows, a tag; then "Author" for the discussion owner. Guests have only a name.
+[Authors and accounts](comment-model.md#authors-and-accounts) says what a backend
+sends and what each part tells a reader.
 
-`identityProviders` describes sign-in providers, keyed by an author's
-`signIn.provider`. The library knows none. Each entry gives the `label` that is
-the provider's name to readers, and may give a logo as an image URL, `iconUrl`.
-An unlisted provider, `github` included, is named by its id as it stands, and shows
-the check in a disc, as does an entry without a logo.
+- `showSignedInMark: false` hides the mark. `signedInMarkUrl` draws your image in
+  its place.
+- `showProfiles: false` hides profiles, so every account shows a tag instead.
+- `profilePrefix` leads each profile with the provider's logo (`"icon"`) or with
+  `@` (`"at"`). A provider without a logo gets `@`. Another value makes the
+  provider throw.
+- `showGeneratedTag: false` stops the library making tags such as `#cozy-otter`
+  from the account id. A `tag` the backend sends still shows. Without any tag,
+  namesakes without a profile can only be told apart by their pictures.
+- `showAuthorBadge: false` hides "Author".
+
+A profile links to its `url` when it has one, and its tooltip names the handle and
+the provider. With `@`, that tooltip and the link are all that separate the same
+handle at two providers.
+
+The generated tag takes two words from fixed English lists, the same for one
+account everywhere. It is not unique, and it changes only in a breaking release.
+For other words or another language, send `tag` or turn it off.
+
+`identityProviders` describes providers, keyed by a profile's `provider`. The
+library knows none. Each entry gives the `label` that is the provider's name to
+readers, and may give a logo as an image URL, `iconUrl`. An unlisted provider,
+`github` included, is named by its id as it stands.
 
 ```tsx
 const config = {
   identityProviders: {
     github: { label: "GitHub", iconUrl: "/icons/github.svg" },
-    email: { label: "Email" },
   },
 };
 ```
+
+Each label and logo URL given in `identityProviders` must be non-empty, or the
+provider throws. A logo, and a `signedInMarkUrl` image, is a mask, which reports no
+failure: a URL that cannot load, or a cross-origin one without CORS headers, leaves
+its space empty, so check the URLs you set. Only the shape is drawn, in the grey of
+the other marks, so use a single-colour image on a transparent ground. It is fitted
+inside a square and set at the square's foot, which is the baseline of the text
+beside it, as tall as a capital (about 8.5px beside a profile's 12px text, 10px
+beside the name's 14px). A square image that fills its box suits best: a wider one
+is as wide as the square and stays small. Crop the image to its drawing, since empty
+space inside it counts as part of the image and lifts the mark. A content security
+policy has to allow the image's source.
+
+### Long comments
 
 `collapseLongComments` and `collapsedCommentLines` cut a tall comment short. The
 height decides, not the character count: a few characters can render tall, as a
@@ -463,25 +484,17 @@ scripts have the whole text, because nothing is cut before measuring.
 `collapsedCommentLines` must be a whole number of at least 1, or the provider
 throws.
 
-Each label and URL given must be non-empty, or the provider throws. A logo is a
-mask, which reports no failure: a URL that cannot load, or a cross-origin one
-without CORS headers, leaves its space empty. Only its shape is drawn, in the grey of the other marks, so use a
-single-colour image on a transparent ground. It is fitted inside a square and set at
-the square's foot, which is the baseline of the handle or name beside it, as tall as
-a capital (about 8.5px at the handle's 12px size, 10px at the name's 14px). A
-square image that fills its box suits best: a wider one is as wide as the square
-and stays small. Crop the image to its drawing, since empty space inside it counts
-as part of the image and lifts the mark. An image from another origin must allow it
-with CORS headers. One that cannot load gives way to the check. A content security
-policy has to allow the image's source.
+### Defaults
 
 | Field                           | Default                                                     |
 | ------------------------------- | ----------------------------------------------------------- |
 | `allowAnonymous`                | `false` (guest submission requires explicit opt-in)         |
-| `showProviderBadge`             | `true`                                                      |
-| `providerBadgePlacement`        | `"name"`                                                    |
-| `identityProviders`             | `{}` (providers named by id, marked with a check in a disc) |
-| `showHandle`                    | `true`                                                      |
+| `showSignedInMark`              | `true`                                                      |
+| `signedInMarkUrl`               | `null` (a check in a disc)                                  |
+| `showProfiles`                  | `true`                                                      |
+| `profilePrefix`                 | `"icon"`                                                    |
+| `identityProviders`             | `{}` (providers named by id, their profiles led by `@`)     |
+| `showGeneratedTag`              | `true`                                                      |
 | `showAuthorBadge`               | `true`                                                      |
 | `collapseLongComments`          | `true`                                                      |
 | `collapsedCommentLines`         | `14`                                                        |

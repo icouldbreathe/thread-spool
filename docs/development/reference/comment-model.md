@@ -18,11 +18,12 @@ choices are [ADR-0021](../decisions/0021-comment-domain-content-and-author-accou
 - [Draft models](../../../packages/thread-spool/src/core/models/commentDraft.ts): creation/update input schemas and inferred types.
 - [Adapter contracts](../../../packages/thread-spool/src/core/adapter.ts): operation parameters and ordering.
 - [Policy calculations](../../../packages/thread-spool/src/core/policy.ts): edit and delete affordances.
-- [Public exports](../../../packages/thread-spool/src/index.ts): root type exports. Helper shapes shown below are structural definitions, not extra root exports; `AuthorSignIn`, `CommentBodyRepresentation`, `CommentMimeType`, `CommentDraftAuthor` and `CommentAffordances` are internal types.
+- [Public exports](../../../packages/thread-spool/src/index.ts): root type exports. Helper shapes shown below are structural definitions, not extra root exports; `AuthorProfile`, `CommentBodyRepresentation`, `CommentMimeType`, `CommentDraftAuthor` and `CommentAffordances` are internal types.
 - [Policy calculation](../../../packages/thread-spool/src/core/policy.ts): internal `getCommentAffordances`.
 - [Expiry hook](../../../packages/thread-spool/src/react/client/hooks/useCommentAffordances.ts): owner timer.
 - [Comment card](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx): affordances and discussion context for the header.
-- [Comment header](../../../packages/thread-spool/src/react/ui/comments/card/CommentHeader.tsx): discussion-owner matching, provider mark and handle.
+- [Comment header](../../../packages/thread-spool/src/react/ui/comments/card/CommentHeader.tsx): discussion-owner matching, signed-in mark, profiles and tag.
+- [Generated tag](../../../packages/thread-spool/src/react/ui/comments/card/generatedTag.ts): word lists and how an account id picks from them.
 - [Content renderer](../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx): sanitized HTML or literal source.
 - [Cache definitions](../../../packages/thread-spool/src/react/client/queries.ts): shared query keys, root/policy query options and comment freshness.
 - [Root queries](../../../packages/thread-spool/src/react/client/hooks/useRootComments.ts), [reply collections](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts), [policy query](../../../packages/thread-spool/src/react/client/hooks/useViewerCommentPolicy.ts), [create](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts) and [edit/delete](../../../packages/thread-spool/src/react/client/hooks/useCommentMutations.ts): collection caching and mutation refresh.
@@ -47,7 +48,7 @@ choices are [ADR-0021](../decisions/0021-comment-domain-content-and-author-accou
   structural placeholder left by a deleted comment. It carries identity, reply
   counts and reply availability, without content, author or timestamps.
   Transport models remain adapter-owned.
-- Sign-in providers and MIME types use extensible string types so a host or server can
+- Providers and MIME types use extensible string types so a host or server can
   introduce new values without a package release.
 - `CommentBody.rendered` is optional. Backends that only store plain text omit
   it; the UI displays `source.value` as plain text. When present, the backend
@@ -78,13 +79,14 @@ export type CommentAuthor =
       id: string;
       displayName: string;
       avatarUrl?: string;
-      signIn?: AuthorSignIn;
+      profiles?: readonly AuthorProfile[];
+      tag?: string;
     };
 
-export interface AuthorSignIn {
+export interface AuthorProfile {
   provider: string;
-  handle?: string;
-  profileUrl?: string;
+  handle: string;
+  url?: string;
 }
 
 export interface CommentBody {
@@ -125,9 +127,8 @@ not to show it. The backend remains responsible for sanitizing rendered HTML.
 
 ## Authors and accounts
 
-`type` distinguishes guests from signed-in authors. A signed-in author has two
-unrelated things: the account, used for matching, and the sign-in, shown to
-readers.
+`type` distinguishes guests from signed-in authors. A signed-in author has an
+account, used for matching, and details shown to readers.
 
 The author's `id` names the account in the backend that serves the adapter.
 Ownership and discussion-owner matching compare it and nothing else: never a
@@ -139,22 +140,38 @@ display name, handle, provider or profile URL. A backend sends an `id` that:
 - is safe to publish, since it is part of public comment data: never an email
   address. It is not displayed, so it can be opaque, such as a UUID.
 
-`signIn` is display data and can be left out entirely, which draws no provider
-mark and no handle.
+`profiles` lists the public accounts the author holds with providers, in the order
+to show them. How the author signed in has no field and does not matter: send the
+same profiles on every comment.
 
-- `provider` is the sign-in provider, such as `github` or `email`, not the backend
-  that offers it. For an account with several linked providers, send the one used
-  to post that comment, store it with the comment and do not rewrite it later.
-- `handle` is the public name of the account at that provider. Leave it out where
-  there is none. An email sign-in has no handle, and the address must not be used
-  as one.
-- `profileUrl` is the public profile of that account. The header links it from the
-  handle, so a profile URL without a handle is not linked.
+- `provider` names the provider, such as `github`, not the backend that serves the
+  adapter.
+- `handle` is the public name there. A sign-in without one, such as an email
+  address, gives no profile, and the address must not be used as a handle.
+- `url` is the public profile, if there is one. The header links the handle to it.
 
-The backend takes these values from the verified session and the provider's
-account records, not from the client request or from data the user can edit.
-Stored values are a snapshot: a handle or profile URL can go stale when the
-account is renamed at the provider.
+`tag` is optional text that tells this account apart from others, shown as sent
+where no profile shows. Leave it out and the library makes one.
+
+The backend takes profiles from the provider's account records, not from the
+client request or from data the user can edit. It sends the account's current
+display name, picture, profiles and tag with every one of its comments, earlier
+ones included, so keep them with the account instead of copying them onto each
+comment. Comments a browser already holds keep the old values until they are
+fetched again. A profile linked today therefore appears on old comments too: tell
+authors that linked usernames are public, or send only the profiles they chose.
+
+### What readers can tell from a header
+
+| Shown                  | What it tells a reader                                           |
+| ---------------------- | ---------------------------------------------------------------- |
+| Display name, picture  | What the person chose. Anyone can copy them.                     |
+| Signed-in mark         | They signed in. Nobody checked who they are.                     |
+| Profile                | The account is connected to that account at that provider.       |
+| Tag, such as `#cozy-otter` | Helps tell accounts apart. Two can share one; it proves nothing. |
+
+Guests have a display name and picture only. [Header
+settings](integration.md#comment-headers) change what is shown.
 
 ## Draft model
 

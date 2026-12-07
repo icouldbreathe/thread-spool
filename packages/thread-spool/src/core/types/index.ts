@@ -3,7 +3,7 @@ export type {
   CommentAuthor,
   GuestAuthor,
   AuthenticatedAuthor,
-  AuthorSignIn,
+  AuthorProfile,
   CommentBody,
   CommentBodyRepresentation,
   CommentMimeType,
@@ -27,7 +27,7 @@ export type {
   FormHelpFormatting,
   FormHelpInformation,
   IdentityProviderDetails,
-  ProviderBadgePlacement,
+  ProfilePrefix,
 } from "../config";
 export type { ThreadSpoolViewer, ThreadSpoolSession } from "../session";
 export type {

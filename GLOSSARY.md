@@ -13,5 +13,11 @@ The author of the host resource a discussion belongs to. This role does not impl
 **Account**:
 A backend's record of one signed-in person, named on their comments by a stable public id.
 
-**Sign-in provider**:
-What an account signed in with, such as GitHub or email; also called an identity provider. The backend that offers it is not one.
+**Provider**:
+A service a person holds an account with, such as GitHub; also called an identity provider. The backend that serves the comments is not one.
+
+**Profile**:
+A public account an author holds with a provider, shown on their comments however they signed in.
+
+**Tag**:
+Short text under an author's name that tells accounts apart where no profile shows. It is not proof of identity.

@@ -5,14 +5,12 @@ import { ThreadSpoolProvider } from "@/react/ThreadSpoolProvider";
 import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
 import { DiscussionInteractionProvider } from "@/react/ui/discussion/DiscussionInteractionContext";
 import type {
-  AuthorSignIn,
+  AuthenticatedAuthor,
   CommentView,
   ThreadSpoolAdapter,
   ThreadSpoolConfig,
 } from "@/core/types";
 import { rootComment } from "./fixtures/comments";
-
-const namedGithub = { github: { label: "GitHub" } };
 
 function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
   return {
@@ -338,36 +336,6 @@ describe("CommentCard affordances & UI wiring", () => {
     expect(screen.queryByText("Author")).not.toBeInTheDocument();
   });
 
-  it("shows the provider and handle for authenticated users not from github", async () => {
-    const adapter = createFakeAdapter();
-    const gitlabComment: CommentView = {
-      comment: {
-        id: "gitlab-1",
-        parentId: null,
-        author: {
-          type: "authenticated",
-          displayName: "GitLab User",
-          id: "gl-user",
-          signIn: { provider: "gitlab", handle: "gl-user" },
-        },
-        body: {
-          source: { value: "From gitlab", mimeType: "text/markdown" },
-        },
-        timestamps: { createdAt: "2026-01-01T00:00:00.000Z" },
-      },
-      directReplyCount: 0,
-    };
-
-    render(
-      <Wrapper adapter={adapter} config={{ identityProviders: { gitlab: { label: "GitLab" } } }}>
-        <CommentCard node={{ kind: "comment", view: gitlabComment, replies: null }} />
-      </Wrapper>,
-    );
-
-    expect(screen.getByRole("img", { name: "GitLab" })).toBeInTheDocument();
-    expect(screen.getByText("gl-user")).toBeInTheDocument();
-  });
-
   it("is an article named by its author, whose name describes the actions", () => {
     render(
       <Wrapper adapter={createFakeAdapter()}>
@@ -411,47 +379,6 @@ describe("CommentCard affordances & UI wiring", () => {
     expect(screen.getByRole("article", { name: "Deleted comment" })).toBeInTheDocument();
   });
 
-  it("labels the provider beside the handle and links the handle to the profile", async () => {
-    const adapter = createFakeAdapter();
-    const comment: CommentView = {
-      comment: {
-        id: "gh-1",
-        parentId: null,
-        author: {
-          type: "authenticated",
-          displayName: "Mona Lisa",
-          id: "octocat",
-          signIn: {
-            provider: "github",
-            handle: "octocat",
-            profileUrl: "https://github.com/octocat",
-          },
-        },
-        body: { source: { value: "From github", mimeType: "text/markdown" } },
-        timestamps: { createdAt: "2026-01-01T00:00:00.000Z" },
-      },
-      directReplyCount: 0,
-    };
-
-    render(
-      <Wrapper
-        adapter={adapter}
-        config={{ identityProviders: namedGithub, providerBadgePlacement: "handle" }}
-      >
-        <CommentCard node={{ kind: "comment", view: comment, replies: null }} />
-      </Wrapper>,
-    );
-
-    // The mark is part of the link, ahead of the handle, so the link names both. The
-    // stylesheet is not loaded here, so nothing yet sets the two words apart.
-    const link = screen.getByRole("link", { name: /^GitHub\s*octocat$/ });
-    expect(link).toHaveAttribute("href", "https://github.com/octocat");
-    expect(link).toHaveAttribute("title", "octocat on GitHub");
-    expect(link.firstElementChild).toBe(screen.getByRole("img", { name: "GitHub" }));
-    expect(screen.getByRole("img", { name: "GitHub" })).not.toHaveAttribute("title");
-    expect(document.querySelector(".thread-spool-avatar [aria-label='GitHub']")).toBeNull();
-  });
-
   it.each([undefined, "https://example.com/avatar.png"])(
     "leaves the default avatar (image %s) to the name beside it",
     (avatarUrl) => {
@@ -464,7 +391,7 @@ describe("CommentCard affordances & UI wiring", () => {
                 type: "authenticated",
                 displayName: "Ada",
                 id: "ada",
-                signIn: { provider: "github", handle: "ada" },
+                profiles: [{ provider: "github", handle: "ada" }],
                 avatarUrl,
               }
             : { type: "guest", displayName: "Ada" },
@@ -472,7 +399,7 @@ describe("CommentCard affordances & UI wiring", () => {
       };
 
       const { container } = render(
-        <Wrapper adapter={createFakeAdapter()} config={{ showProviderBadge: false }}>
+        <Wrapper adapter={createFakeAdapter()} config={{ showSignedInMark: false }}>
           <CommentCard node={{ kind: "comment", view, replies: null }} />
         </Wrapper>,
       );
@@ -492,7 +419,7 @@ describe("CommentCard affordances & UI wiring", () => {
         type: "authenticated",
         displayName,
         id: "ada",
-        signIn: { provider: "github", handle: "ada" },
+        profiles: [{ provider: "github", handle: "ada" }],
         avatarUrl,
       },
     },
@@ -620,7 +547,155 @@ describe("CommentCard affordances & UI wiring", () => {
     expect(avatarIn(container).querySelector("svg")).not.toBeNull();
   });
 
-  it("keeps the handle left to right whatever surrounds it", () => {
+  const github = { provider: "github", handle: "octocat", url: "https://github.com/octocat" };
+  const gitlab = { provider: "gitlab", handle: "mona.l" };
+  const withLogos = {
+    github: { label: "GitHub", iconUrl: "/icons/github.svg" },
+    gitlab: { label: "GitLab", iconUrl: "/icons/gitlab.svg" },
+  };
+
+  function renderAccount(
+    author: Partial<AuthenticatedAuthor> = {},
+    { config, discussionOwnerId }: Pick<WrapperProps, "config" | "discussionOwnerId"> = {},
+  ) {
+    const view: CommentView = {
+      ...rootComment,
+      comment: {
+        ...rootComment.comment,
+        author: { type: "authenticated", id: "account-7", displayName: "Ada", ...author },
+      },
+    };
+    return render(
+      <Wrapper adapter={createFakeAdapter()} config={config} discussionOwnerId={discussionOwnerId}>
+        <CommentCard node={{ kind: "comment", view, replies: null }} />
+      </Wrapper>,
+    );
+  }
+
+  it.each([
+    ["no profiles", {}],
+    ["profiles", { profiles: [github, gitlab] }],
+  ])("marks an account with %s as signed in, after its name", (_name, author) => {
+    renderAccount(author);
+
+    const mark = screen.getByRole("img", { name: "Signed in" });
+    expect(mark).toHaveAttribute("title", "Signed in");
+    expect(mark.querySelector("svg")).not.toBeNull();
+    expect(screen.getByText("Ada").nextElementSibling).toBe(mark);
+    expect(screen.getByRole("article")).toHaveAccessibleName("Ada");
+  });
+
+  it("draws the host's own signed-in mark as a mask", () => {
+    renderAccount({}, { config: { signedInMarkUrl: "/icons/member.svg" } });
+
+    const mark = screen.getByRole("img", { name: "Signed in" });
+    expect(mark.querySelector("svg")).toBeNull();
+    expect(mark.firstElementChild).toHaveStyle({ maskImage: 'url("/icons/member.svg")' });
+  });
+
+  it("hides the signed-in mark when asked", () => {
+    renderAccount({ profiles: [github] }, { config: { showSignedInMark: false } });
+
+    expect(screen.queryByRole("img", { name: "Signed in" })).toBeNull();
+    expect(screen.getByText("octocat")).toBeInTheDocument();
+  });
+
+  it("shows every profile in the order sent, linking those with a URL", () => {
+    const { container } = renderAccount(
+      { profiles: [gitlab, github] },
+      { config: { identityProviders: withLogos } },
+    );
+
+    expect(container.textContent).toMatch(/mona\.l.*octocat/);
+    // The stylesheet is not loaded here, so nothing yet sets the two words apart.
+    const link = screen.getByRole("link", { name: /^GitHub\s*octocat$/ });
+    expect(link).toHaveAttribute("href", "https://github.com/octocat");
+    expect(link).toHaveAttribute("title", "octocat on GitHub");
+    expect(screen.getByText("mona.l").closest("a")).toBeNull();
+    expect(screen.queryByText(/^#/)).toBeNull();
+  });
+
+  it("leads a profile with the provider's logo, as a mask that asks for nothing else", () => {
+    const image = vi.fn();
+    vi.stubGlobal("Image", image);
+    renderAccount({ profiles: [gitlab] }, { config: { identityProviders: withLogos } });
+
+    const icon = screen.getByRole("img", { name: "GitLab" });
+    expect(icon).not.toHaveAttribute("title");
+    expect(icon.firstElementChild).toHaveAttribute("aria-hidden", "true");
+    expect(icon.firstElementChild).toHaveStyle({ maskImage: 'url("/icons/gitlab.svg")' });
+    expect(icon.nextElementSibling?.textContent).toBe("mona.l");
+    expect(screen.getByText("mona.l").className).not.toContain("handleText");
+    expect(image).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it.each([
+    ["an unlisted provider", "acme", {}, "acme"],
+    ["a provider named like an object member", "constructor", {}, "constructor"],
+    [
+      "a provider without a logo",
+      "gitlab",
+      { identityProviders: { gitlab: { label: "GitLab" } } },
+      "GitLab",
+    ],
+    [
+      "a host that asks for it",
+      "gitlab",
+      { identityProviders: withLogos, profilePrefix: "at" as const },
+      "GitLab",
+    ],
+  ])("leads the profile of %s with an @", (_name, provider, config, label) => {
+    renderAccount({ profiles: [{ provider, handle: "morgan.dev" }] }, { config });
+
+    expect(screen.queryByRole("img", { name: label })).toBeNull();
+    expect(screen.getByText("morgan.dev").className).toContain("handleText");
+    expect(screen.getByText("morgan.dev").parentElement).toHaveAttribute(
+      "title",
+      `morgan.dev on ${label}`,
+    );
+  });
+
+  it.each([
+    ["an account without profiles", {}, {}],
+    ["an empty profile list", { profiles: [] }, {}],
+    ["hidden profiles", { profiles: [github] }, { showProfiles: false }],
+  ])("gives %s a generated tag", (_name, author, config) => {
+    renderAccount(author, { config });
+
+    const tag = screen.getByTitle("Automatic nickname");
+    expect(tag.textContent).toMatch(/^#[a-z]{3,5}-[a-z]{3,5}$/);
+    expect(tag).toHaveAttribute("dir", "ltr");
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.queryByText("octocat")).toBeNull();
+    expect(screen.queryByText("account-7")).toBeNull();
+  });
+
+  it.each([true, false])(
+    "shows the backend's tag as sent, whether or not tags are generated (%s)",
+    (showGeneratedTag) => {
+      renderAccount({ tag: "Member since 2019" }, { config: { showGeneratedTag } });
+
+      expect(screen.getByText("Member since 2019")).toBeInTheDocument();
+      expect(screen.queryByTitle("Automatic nickname")).toBeNull();
+    },
+  );
+
+  it("shows a profile rather than the backend's tag", () => {
+    renderAccount({ profiles: [github], tag: "Member since 2019" });
+
+    expect(screen.getByText("octocat")).toBeInTheDocument();
+    expect(screen.queryByText("Member since 2019")).toBeNull();
+  });
+
+  it("shows no tag when the host turns the generated one off", () => {
+    renderAccount({}, { config: { showGeneratedTag: false }, discussionOwnerId: "account-7" });
+
+    expect(screen.queryByTitle("Automatic nickname")).toBeNull();
+    expect(screen.getByText("Author")).toBeInTheDocument();
+  });
+
+  it("keeps a handle left to right whatever surrounds it", () => {
     render(
       <div dir="rtl">
         <Wrapper adapter={createFakeAdapter()}>
@@ -632,220 +707,41 @@ describe("CommentCard affordances & UI wiring", () => {
     expect(screen.getByText("root-author")).toHaveAttribute("dir", "ltr");
   });
 
-  it("leaves a handle without a profile URL unlinked", () => {
-    render(card(signedInView("Ada"), createFakeAdapter()));
-
-    expect(screen.getByText("ada")).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "ada" })).not.toBeInTheDocument();
-  });
-
-  it("shows no provider or handle for guests", async () => {
-    const adapter = createFakeAdapter();
-    const guest: CommentView = {
-      comment: {
-        id: "guest-2",
-        parentId: null,
-        author: { type: "guest", displayName: "Visitor" },
-        body: { source: { value: "Guest msg", mimeType: "text/markdown" } },
-        timestamps: { createdAt: "2026-01-01T00:00:00.000Z" },
-      },
-      directReplyCount: 0,
-    };
-
+  it("shows a guest no mark, profile or tag", () => {
     render(
-      <Wrapper adapter={adapter}>
-        <CommentCard node={{ kind: "comment", view: guest, replies: null }} />
-      </Wrapper>,
-    );
-
-    expect(screen.queryByRole("img")).not.toBeInTheDocument();
-    expect(screen.queryByText("anonymous")).not.toBeInTheDocument();
-  });
-
-  it.each([
-    [{}, { provider: true, handle: true, author: true }],
-    [{ showProviderBadge: false }, { provider: false, handle: true, author: true }],
-    [{ showHandle: false }, { provider: true, handle: false, author: true }],
-    [{ showAuthorBadge: false }, { provider: true, handle: true, author: false }],
-  ])("shows the header details that %o leaves on", (config, shown) => {
-    const comment: CommentView = {
-      comment: {
-        id: "owner-1",
-        parentId: null,
-        author: {
-          type: "authenticated",
-          displayName: "Mona Lisa",
-          id: "account-7",
-          signIn: {
-            provider: "github",
-            handle: "octocat",
-            profileUrl: "https://github.com/octocat",
-          },
-        },
-        body: { source: { value: "By the owner", mimeType: "text/markdown" } },
-        timestamps: { createdAt: "2026-01-01T00:00:00.000Z" },
-      },
-      directReplyCount: 0,
-    };
-
-    render(
-      <Wrapper
-        adapter={createFakeAdapter()}
-        discussionOwnerId="account-7"
-        config={{ identityProviders: namedGithub, ...config }}
-      >
-        <CommentCard node={{ kind: "comment", view: comment, replies: null }} />
-      </Wrapper>,
-    );
-
-    const name = screen.getByText("Mona Lisa");
-    // With no handle to lead, the mark follows the name without joining it.
-    if (shown.provider && !shown.handle) {
-      expect(name.nextElementSibling).toBe(screen.getByRole("img", { name: "GitHub" }));
-    }
-    expect(screen.getByRole("article")).toHaveAccessibleName("Mona Lisa");
-    expect(screen.queryByRole("img", { name: "GitHub" }) !== null).toBe(shown.provider);
-    expect(screen.queryByRole("link", { name: /octocat/ }) !== null).toBe(shown.handle);
-    expect(screen.queryByText("Author") !== null).toBe(shown.author);
-    expect(screen.queryByText("account-7")).toBeNull();
-    // Hiding the mark leaves the tooltip naming the service the handle belongs to.
-    if (shown.handle) {
-      expect(screen.getByRole("link")).toHaveAttribute("title", "octocat on GitHub");
-    }
-  });
-
-  it.each([
-    ["handle", true],
-    ["name", false],
-  ] as const)("places the provider mark by the %s", (providerBadgePlacement, leadsHandle) => {
-    render(
-      <Wrapper
-        adapter={createFakeAdapter()}
-        config={{ identityProviders: namedGithub, providerBadgePlacement }}
-      >
+      <Wrapper adapter={createFakeAdapter()}>
         <CommentCard
           node={{
             kind: "comment",
             replies: null,
             view: {
+              ...rootComment,
               comment: {
-                id: "placement-1",
-                parentId: null,
-                author: {
-                  type: "authenticated",
-                  displayName: "Mona Lisa",
-                  id: "octocat",
-                  signIn: { provider: "github", handle: "octocat" },
-                },
-                body: { source: { value: "Hi", mimeType: "text/markdown" } },
-                timestamps: { createdAt: "2026-01-01T00:00:00.000Z" },
+                ...rootComment.comment,
+                author: { type: "guest", displayName: "Visitor" },
               },
-              directReplyCount: 0,
             },
           }}
         />
       </Wrapper>,
     );
 
-    const mark = screen.getByRole("img", { name: "GitHub" });
-    // Leading the handle, the mark stands in for its "@"; after the name, the "@" stays.
-    expect(screen.getByText("Mona Lisa").nextElementSibling === mark).toBe(!leadsHandle);
-    expect(mark.nextElementSibling?.textContent).toBe(leadsHandle ? "octocat" : undefined);
-    expect(screen.getByText("octocat").className.includes("handleText")).toBe(!leadsHandle);
-  });
-
-  const accountView = (signIn?: AuthorSignIn): CommentView => ({
-    ...rootComment,
-    comment: {
-      ...rootComment.comment,
-      author: { type: "authenticated", id: "account-7", displayName: "Ada", signIn },
-    },
-  });
-
-  it.each([
-    ["no sign-in details", undefined, null],
-    ["a provider and no handle", { provider: "email" }, "email"],
-    [
-      "a profile URL and no handle",
-      { provider: "email", profileUrl: "https://example.com/ada" },
-      "email",
-    ],
-  ])("shows no account id, handle or link for %s", (_name, signIn, mark) => {
-    render(
-      <Wrapper adapter={createFakeAdapter()} discussionOwnerId="account-7">
-        <CommentCard node={{ kind: "comment", view: accountView(signIn), replies: null }} />
-      </Wrapper>,
-    );
-
-    expect(screen.queryByRole("img")?.getAttribute("aria-label") ?? null).toBe(mark);
-    expect(screen.queryByText("account-7")).toBeNull();
+    expect(screen.queryByRole("img")).toBeNull();
+    expect(screen.queryByTitle("Automatic nickname")).toBeNull();
     expect(screen.queryByRole("link")).toBeNull();
-    expect(screen.getByText("Author")).toBeInTheDocument();
   });
 
-  it("matches the discussion owner by account id, not by handle", () => {
-    render(
-      <Wrapper adapter={createFakeAdapter()} discussionOwnerId="ada">
-        <CommentCard
-          node={{
-            kind: "comment",
-            view: accountView({ provider: "github", handle: "ada" }),
-            replies: null,
-          }}
-        />
-      </Wrapper>,
-    );
-
+  it("marks the discussion owner by account id, not by handle", () => {
+    renderAccount({ profiles: [github] }, { discussionOwnerId: "octocat" });
     expect(screen.queryByText("Author")).toBeNull();
   });
 
-  function drawMark(provider: string, identityProviders: ThreadSpoolConfig["identityProviders"]) {
-    render(
-      <Wrapper adapter={createFakeAdapter()} config={{ identityProviders }}>
-        <CommentCard
-          node={{
-            kind: "comment",
-            replies: null,
-            view: {
-              comment: {
-                id: "logo-1",
-                parentId: null,
-                author: {
-                  type: "authenticated",
-                  displayName: "Morgan",
-                  id: "morgan.dev",
-                  signIn: { provider, handle: "morgan.dev" },
-                },
-                body: { source: { value: "Hi", mimeType: "text/markdown" } },
-                timestamps: { createdAt: "2026-01-01T00:00:00.000Z" },
-              },
-              directReplyCount: 0,
-            },
-          }}
-        />
-      </Wrapper>,
+  it.each([true, false])("shows the Author mark as the host asks (%s)", (showAuthorBadge) => {
+    renderAccount(
+      { profiles: [github] },
+      { config: { showAuthorBadge }, discussionOwnerId: "account-7" },
     );
-    return screen.getByRole("article").querySelector('[role="img"]')!;
-  }
 
-  const gitlabWithLogo = (iconUrl: string) => ({ gitlab: { label: "GitLab", iconUrl } });
-
-  it("draws the host's logo for a provider it names, as a mask that asks for nothing else", () => {
-    const image = vi.fn();
-    vi.stubGlobal("Image", image);
-    const mark = drawMark("gitlab", gitlabWithLogo("/icons/gitlab.svg"));
-    expect(mark).toHaveAccessibleName("GitLab");
-    expect(mark.querySelector("svg")).toBeNull();
-    expect(mark.firstElementChild).toHaveAttribute("aria-hidden", "true");
-    expect(mark.firstElementChild).toHaveStyle({ maskImage: 'url("/icons/gitlab.svg")' });
-    expect(image).not.toHaveBeenCalled();
-    vi.unstubAllGlobals();
-  });
-
-  it.each(["acme", "constructor"])("marks %s, which has no logo, with the library's", (name) => {
-    const mark = drawMark(name, gitlabWithLogo("/icons/gitlab.svg"));
-    // Unlisted, so named by its id.
-    expect(mark).toHaveAccessibleName(name);
-    expect(mark.querySelector("svg")).not.toBeNull();
+    expect(screen.queryByText("Author") !== null).toBe(showAuthorBadge);
   });
 });

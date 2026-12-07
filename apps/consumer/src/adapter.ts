@@ -23,7 +23,7 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
     type: "authenticated",
     id: "alice",
     displayName: "Alice",
-    signIn: { provider: "github", handle: "alice" },
+    profiles: [{ provider: "github", handle: "alice" }],
   } as const;
 
   function node(id: string, parentId: string | null, text: string, count = 0): CommentNode {

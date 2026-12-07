@@ -270,7 +270,7 @@ A comment's text stands further from its header than from its footer, which
 belongs to it. The room over the text is padding that comes with the class on the
 `.thread-spool-prose` element, so a host rule that sets its padding replaces it. A
 header with only a name ends where the name does, so the text follows it as
-closely as it follows a handle; the avatar reaches a little further down, into the
+closely as it follows a profile or tag; the avatar reaches a little further down, into the
 empty gutter.
 
 ### Narrow containers
