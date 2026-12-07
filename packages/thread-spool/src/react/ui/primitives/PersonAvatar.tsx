@@ -4,8 +4,10 @@ import IconPerson from "./icons/IconPerson";
 import styles from "./primitives.module.css";
 
 interface Props {
-  /** The signed-in person's display name. A guest has none. */
+  /** The signed-in person's display name, for the initial. A guest has none. */
   name?: string;
+  /** Their account id, which picks the shade. Without one the shade is the plain accent. */
+  accountId?: string;
   src?: string;
   /** The host's picture for a person whose own is missing or fails. */
   defaultSrc?: string | null;
@@ -17,10 +19,18 @@ interface Props {
 /**
  * An avatar, for comment authors and the viewer alike: the person's picture, else
  * the host's default one, else the library's own, which is a signed-in person's
- * initial in a shade picked by their name, or the guest mark. It fills the box its
- * owner gives it.
+ * initial in a shade picked by their account id, or the guest mark. It fills the box
+ * its owner gives it.
  */
-export function PersonAvatar({ name, src, defaultSrc, size, className, loading }: Props) {
+export function PersonAvatar({
+  name,
+  accountId,
+  src,
+  defaultSrc,
+  size,
+  className,
+  loading,
+}: Props) {
   const [failed, setFailed] = useState<readonly string[]>([]);
   const picture = [src, defaultSrc].find((url): url is string =>
     Boolean(url && !failed.includes(url)),
@@ -57,16 +67,16 @@ export function PersonAvatar({ name, src, defaultSrc, size, className, loading }
     <span
       className={joinClasses(styles.avatar, className, styles.avatarFallback)}
       aria-hidden="true"
-      data-shade={name === undefined ? undefined : shadeOf(name)}
+      data-shade={accountId === undefined ? undefined : shadeOf(accountId)}
     >
       {initial ? <span>{initial}</span> : <IconPerson />}
     </span>
   );
 }
 
-/** The same name takes the same shade wherever it appears; the stylesheet has six. */
-function shadeOf(name: string): number {
-  const sum = Array.from(name.trim()).reduce(
+/** The same account takes the same shade wherever it appears; the stylesheet has six. */
+function shadeOf(accountId: string): number {
+  const sum = Array.from(accountId).reduce(
     (total, character) => total + (character.codePointAt(0) ?? 0),
     0,
   );

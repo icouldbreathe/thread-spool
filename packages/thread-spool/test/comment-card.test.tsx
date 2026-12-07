@@ -445,17 +445,22 @@ describe("CommentCard affordances & UI wiring", () => {
   });
 
   it.each([
-    ["Priya Raman", "0"],
-    ["Ada Lovelace", "1"],
-    [" Ada Lovelace ", "1"],
-    ["Lena Fischer", "2"],
-    ["Jonas Wirth", "3"],
-    ["Morgan deVries", "4"],
-    ["Zoe Martin", "5"],
-  ])("takes the shade of %j from the name", (displayName, shade) => {
-    const { container } = render(card(signedInView(displayName), createFakeAdapter()));
+    ["f", "0"],
+    ["a", "1"],
+    ["b", "2"],
+    ["c", "3"],
+    ["d", "4"],
+    ["e", "5"],
+  ])("takes the shade of account %j from its id", (id, shade) => {
+    const { container } = renderAccount({ id });
 
     expect(avatarIn(container)).toHaveAttribute("data-shade", shade);
+  });
+
+  it.each(["Ada Lovelace", "Ada King"])("keeps the shade of an account named %s", (displayName) => {
+    const { container } = renderAccount({ id: "b", displayName });
+
+    expect(avatarIn(container)).toHaveAttribute("data-shade", "2");
   });
 
   it("shows a guest the guest mark rather than an initial", () => {

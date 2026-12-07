@@ -129,7 +129,9 @@ elbows. There is no feed-wide drawing module and no measurement dependency.
 Loading is independent of card/thread components and their CSS.
 
 [Composer](../../packages/thread-spool/src/react/ui/forms/Composer.tsx)
-places the session row and the root comment form, and holds no form logic.
+places the session row and the root comment form, and holds no form logic. For
+the viewer's avatar shade, it passes the session row their account id from the
+viewer policy.
 [SessionControls](../../packages/thread-spool/src/react/ui/session/SessionControls.tsx)
 reads session state for identity and host sign-in/out callbacks, including the
 replaceable sign-in prompt. The colocated [useCreateForm](../../packages/thread-spool/src/react/ui/forms/create/useCreateForm.ts)

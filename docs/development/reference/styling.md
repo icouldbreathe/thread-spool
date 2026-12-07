@@ -234,12 +234,14 @@ and two default URLs (see [integration](integration.md#avatars)); the
 
 Without a working picture, a signed-in person gets the first character of their
 display name and a guest gets a person's silhouette. Both sit on a soft tint, a
-little stronger on a dark page. A signed-in person's display name picks one of
-six shades: the accent, or its hue turned by 22, 44 or 66 degrees at the same
-lightness. The same name takes the same shade everywhere, and a new name may
-change it. Guests take the plain accent, as does everyone in a browser without
-relative colour. The composer's session strip draws a signed-in viewer the same
-way, at a smaller size, and no avatar for a guest. A deleted comment keeps an
+little stronger on a dark page. A signed-in person's account `id` picks one of six
+shades: the accent, or its hue turned by 22, 44 or 66 degrees at the same
+lightness. The same account takes the same shade everywhere, whatever its name,
+and different accounts can share one. Guests take the plain accent, as does
+everyone in a browser without relative colour. The composer's session strip draws a
+signed-in viewer the same way, at a smaller size, with the id from the viewer
+policy, and no avatar for a guest. Until the policy arrives, or if it fails, the
+viewer's initial is on the plain accent. A deleted comment keeps an
 empty tile with a dashed outline. An empty discussion shows a small face on the
 plain accent tint where the first avatar will sit.
 

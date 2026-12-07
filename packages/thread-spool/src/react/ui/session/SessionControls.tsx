@@ -5,8 +5,11 @@ import { DefaultSignInPrompt } from "./DefaultSignInPrompt";
 import styles from "./session.module.css";
 
 export function SessionControls({
+  viewerId,
   defaultAvatarUrl,
 }: {
+  /** The viewer's account id, once known, so their avatar matches their comments'. */
+  viewerId?: string;
   /** A picture for a signed-in viewer whose own is missing or fails to load. */
   defaultAvatarUrl?: string | null;
 }) {
@@ -24,6 +27,7 @@ export function SessionControls({
         <span className={styles.viewerAvatar}>
           <PersonAvatar
             name={viewer.displayName}
+            accountId={viewerId}
             src={viewer.avatarUrl}
             defaultSrc={defaultAvatarUrl}
             size={20}

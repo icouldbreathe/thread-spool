@@ -123,6 +123,7 @@ export const CommentHeader = memo(function CommentHeader({
       <span className={joinClasses(styles.avatarSlot, "thread-spool-avatar")}>
         <PersonAvatar
           name={authAuthor?.displayName}
+          accountId={authAuthor?.id}
           src={comment.author.avatarUrl}
           defaultSrc={authAuthor ? defaultAuthenticatedAvatarUrl : defaultGuestAvatarUrl}
           size={AVATAR_SIZE}
