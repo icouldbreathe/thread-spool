@@ -103,8 +103,9 @@ them.
 - Every authenticated author has one signed-in mark, named "Signed in", whatever
   they signed in with. It says that they signed in, not that anyone checked who
   they are.
-- Below the name are all of the author's profiles, in the order sent. Each has its
-  provider's icon or an `@`, and links to its `url` when there is one.
+- Below the name are the author's profiles, in the order sent. Each is led by its
+  provider's icon, or by a globe where the host supplies none, and links to its
+  `url` when there is one.
 - Where no profile is shown, there is a tag instead: the backend's `tag`, otherwise
   one the library generates.
 - Guests have no mark, profile or tag.
@@ -123,9 +124,7 @@ Hosts may:
 
 - hide the signed-in mark, or give their own icon for it (`showSignedInMark`,
   `signedInMarkUrl`);
-- hide profiles (`showProfiles`);
-- lead each profile with the provider's icon, the default, or with `@`
-  (`profilePrefix`). A provider without an icon gets `@`;
+- show every profile, the default, only the first, or none (`profiles`);
 - turn off the generated tag (`showGeneratedTag`). A tag the backend sends still
   shows;
 - name each provider and supply its icon, keyed by `provider`
@@ -170,7 +169,9 @@ account was created with is consistent, but hides profiles linked later. A tag o
 random characters is shorter and needs no language, but reads as technical. Unique
 usernames tell people apart reliably, but every backend would have to manage them.
 Logos shipped with the library would save hosts a step, at the cost of upkeep and
-other companies' brand rules.
+other companies' brand rules. An `@` before a handle is familiar, but several in a
+row read oddly, and the same handle twice reads as a mistake. Naming each provider
+in words tells them apart, but makes a long, busy line.
 
 A profile that an account links appears on its earlier comments too. Authors may
 not expect that, so a host should tell them, and a backend that wants consent sends
@@ -178,7 +179,7 @@ only the profiles an author chose. A backend has to keep these values with the
 account, or update its comments. Comments a browser already holds keep the old
 values until they are fetched again.
 
-Where profiles lead with `@` or have no icon, the same handle at two providers
+Providers without an icon all get the globe, so the same handle at two of them
 looks alike; only the link and the profile's description differ. Two accounts can
 generate the same tag. A host that needs other words or another language sends
 `tag` or turns the generated one off.
