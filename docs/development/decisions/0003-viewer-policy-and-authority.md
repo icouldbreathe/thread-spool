@@ -2,16 +2,21 @@
 title: Session-scoped viewer policy and backend authority
 type: decision
 id: ADR-0003
-status: approved
+status: superseded
 date: "2026-10-24"
 supersedes:
   - ADR-0001
-superseded_by: null
+superseded_by:
+  - ADR-0022
 ---
 
 # Decision 0003: Session-scoped viewer policy and backend authority
 
 ## Status and scope
+
+Superseded on 2026-12-07 by
+[ADR-0022](0022-viewer-policy-authority-and-account-matching.md).
+The original decision and rationale below are preserved as history.
 
 Approved on 2026-10-24. This
 replaces [ADR-0001](0001-comment-model-v2.md)'s policy and authorization
