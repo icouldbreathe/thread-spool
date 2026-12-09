@@ -295,9 +295,9 @@ that key, so selecting session policy does not itself refetch comments.
 Affordances are optimistic UI only. Mutation endpoints independently
 re-validate ownership, edit window, moderation status, and thread state. A
 stale client computation can show a control that the server rejects, but
-cannot authorize a mutation. Reply is not gated by this check; a locked or
-otherwise unavailable thread is handled by cache invalidation and the
-mutation endpoint's rejection.
+cannot authorize a mutation. Reply is not gated by this check; an unavailable
+thread is handled by cache invalidation and the mutation endpoint's rejection.
+A discussion the host marks as [locked](#locked-discussions) offers no Reply.
 
 The client hook schedules a rerender one millisecond after owner expiry,
 including when mounted at the exact expiry boundary. This preserves the core
@@ -307,6 +307,25 @@ unusually long windows is not guaranteed.
 
 A missing viewer policy yields no affordances (`canEdit` and `canDelete` are
 false) while policy loads; a policy parameter is optional by design.
+
+## Locked discussions
+
+```tsx
+<ThreadSpool discussionId={article.id} locked={article.commentsClosed} />
+```
+
+A locked discussion takes no new comments or replies. The comment form is shut
+and reads "This discussion is locked", no Reply is offered, and an empty
+discussion does not invite a first comment. A reply form already open, and text
+already written, are kept and shut. Changing the prop applies at once.
+
+Locking changes nothing else: comments are read as before, and editing and
+deleting still follow the viewer's policy, as does signing in and out. A host
+that lets moderators post anyway passes `locked={false}` to them.
+
+The prop only decides what the interface offers. The backend must refuse the
+writes itself, and keeping its own record of the lock in step with the host's is
+the host's job. The adapter is not told about the prop.
 
 ## Host integration: discussion owner
 

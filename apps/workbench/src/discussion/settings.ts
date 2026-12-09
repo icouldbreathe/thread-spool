@@ -206,6 +206,8 @@ export type WorkbenchArgs = Required<Omit<ThreadSpoolConfig, "formHelp">> &
     theme: "light" | "dark";
     width: "fluid" | "320" | "390" | "640" | "768";
     customClasses: boolean;
+    /** The discussion takes no new comments. */
+    locked: boolean;
     /** Requests stay pending. */
     holdRequests: boolean;
     /** A host component throws while rendering. */
@@ -265,6 +267,7 @@ export const defaultWorkbenchArgs: WorkbenchArgs = {
   commentsStaleTimeMs: 30000,
   policyCacheTimeMs: 300000,
   initialFailure: "none",
+  locked: false,
   holdRequests: false,
   crashOnRender: false,
 };

@@ -16,14 +16,15 @@ import styles from "./Discussion.module.css";
 interface DiscussionProps {
   discussionId: string;
   discussionOwnerId?: string;
+  locked?: boolean;
 }
 
-export function Discussion({ discussionId, discussionOwnerId }: DiscussionProps) {
+export function Discussion({ discussionId, discussionOwnerId, locked }: DiscussionProps) {
   const { classNames } = usePresentation();
   const onReset = useDiscussionReset(discussionId);
   const identity = useMemo(
-    () => ({ discussionId, discussionOwnerId }),
-    [discussionId, discussionOwnerId],
+    () => ({ discussionId, discussionOwnerId, locked }),
+    [discussionId, discussionOwnerId, locked],
   );
   const { sortOptions } = useThreadSpoolConfig();
   const [selectedSort, setSortBy] = useState<CommentSortBy | null>(null);

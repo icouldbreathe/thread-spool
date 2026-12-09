@@ -123,7 +123,7 @@ function CommentCardContent({
   canReply = true,
 }: Pick<Props, "canReply" | "isHighlighted"> & { comment: Comment; nameId: string }) {
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const { discussionOwnerId } = useDiscussion();
+  const { discussionOwnerId, locked } = useDiscussion();
   const {
     showSignedInMark,
     signedInMarkUrl,
@@ -138,8 +138,9 @@ function CommentCardContent({
     allowAnonymous,
   } = useThreadSpoolConfig();
   const { viewer } = useThreadSpoolSession();
-  // A reader who can neither sign in as themselves nor post as a guest has no reply to write.
-  const mayReply = canReply && (viewer !== null || allowAnonymous);
+  // A locked discussion takes no replies, and a reader who can neither sign in as themselves
+  // nor post as a guest has none to write.
+  const mayReply = canReply && !locked && (viewer !== null || allowAnonymous);
   /**
    * Each card owns its inline reply/edit/delete selection. A card can therefore hold a draft
    * while another one opens or closes its own; within a card, an open form takes the footer's

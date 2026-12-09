@@ -12,6 +12,7 @@ import { getErrorMessage } from "../feedback/errorMessages";
 import controls from "../primitives/primitives.module.css";
 import styles from "./comments.module.css";
 import { useDiscussionInteractions } from "../discussion/DiscussionInteractionContext";
+import { useDiscussion } from "../../client/context/DiscussionContext";
 
 /** Enough to read as a list; a smaller page draws only what it can hold. */
 const SKELETON_ROWS = 3;
@@ -27,6 +28,7 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
   const listRef = useRef<HTMLUListElement | null>(null);
   const { commentsPerPage, sortOptions } = useThreadSpoolConfig();
   const { announcement } = useDiscussionInteractions();
+  const { locked } = useDiscussion();
   const { data, isFetching, isPlaceholderData, isError, error, refetch } = useRootComments(
     sortBy,
     page,
@@ -149,7 +151,7 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
         {pending ? "Updating comments" : announcement}
       </p>
       {emptyDiscussion ? (
-        <EmptyFeed variant="discussion" />
+        <EmptyFeed variant="discussion" locked={locked} />
       ) : data.items.length === 0 ? (
         <EmptyFeed variant="page" />
       ) : (

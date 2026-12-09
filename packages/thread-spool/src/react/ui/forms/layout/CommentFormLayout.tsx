@@ -69,13 +69,18 @@ export interface CommentFormLayoutProps {
   className?: string;
 }
 
+/** A lock that was there before any writing, so the empty writing line itself names it. */
+function namedInPlaceholder(lock: FormLock): boolean {
+  return lock === "guests-off" || lock === "discussion-locked";
+}
+
 /**
- * Why a locked form is shut, for the bar. An empty form guests cannot use says it in its
- * placeholder, but the placeholder is gone once there is text, so the bar says it then.
+ * Why a locked form is shut, for the bar. Where the placeholder says it, the placeholder is
+ * gone once there is text, so the bar says it then.
  */
 function lockNotice(lock: FormLock | undefined, body: string): string | null {
   if (!lock) return null;
-  return lock !== "guests-off" || body.trim() ? lockMessage(lock) : null;
+  return !namedInPlaceholder(lock) || body.trim() ? lockMessage(lock) : null;
 }
 
 /**
@@ -214,7 +219,7 @@ export function CommentFormLayout({
         ref={textareaRef}
         label={bodyLabel}
         labelVisible={bodyLabelVisible}
-        placeholder={lock === "guests-off" ? lockMessage(lock) : bodyPlaceholder}
+        placeholder={lock && namedInPlaceholder(lock) ? lockMessage(lock) : bodyPlaceholder}
         value={body}
         onValueChange={onBodyChange}
         disabled={loading || lock !== undefined}

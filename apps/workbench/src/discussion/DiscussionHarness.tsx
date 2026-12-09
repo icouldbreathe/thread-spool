@@ -185,6 +185,7 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
         <ThreadSpool
           discussionId={props.instanceId + "-fixture"}
           discussionOwnerId="alice"
+          locked={props.locked}
           classNames={classNames}
           components={components}
         />
