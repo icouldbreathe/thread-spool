@@ -10,7 +10,7 @@ const view = {
   comment: {
     id,
     parentId: null,
-    author: { type: "authenticated", id, displayName: "Owner", signIn: { provider: "email" } },
+    author: { type: "authenticated", id, displayName: "Owner" },
     body: {
       source: { value: "Text", mimeType: "text/plain" },
       rendered: { value: "<p>Text</p>", mimeType: "text/html" },

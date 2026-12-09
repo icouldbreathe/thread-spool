@@ -27,10 +27,8 @@ Authors and the viewer policy follow the
 [identity contract](../../docs/development/reference/comment-model.md#authors-and-accounts):
 
 - An author's `id` and the policy's `viewerId` are the Auth user UUID.
-- `signIn.provider` is `github` or `email`, according to the sign-in used to post
-  the comment.
-- A GitHub author has the GitHub login as `signIn.handle` and the profile as
-  `signIn.profileUrl`. An email author has neither.
+- The companion backend sends no profiles yet, so every author shows a tag in
+  place of a GitHub login.
 
 ## Run
 
@@ -51,8 +49,8 @@ the companion backend's deployment procedure.
 
 The app creates one client/adapter for its lifetime and passes viewer and opaque
 session-generation changes to `ThreadSpoolProvider`. Access tokens are not cache
-keys. It names the two sign-in providers through `identityProviders`. The GitHub
-logo loads from the jsDelivr CDN.
+keys. It names GitHub through `identityProviders`, ready for GitHub profiles. The
+GitHub logo loads from the jsDelivr CDN.
 
 ## Source
 

@@ -629,8 +629,8 @@ The adapter uses `thread_spool_roots`, `thread_spool_replies` and
 Edge Function for canonical writes. The backend validates permissions and
 sanitizes Markdown before storing rendered HTML; browser roles cannot bypass
 that write path. The adapter expects the Supabase user UUID as the author's `id`
-and the policy's `viewerId`, and `github` or `email` as `signIn.provider`. The
-initial backend disables guest posting and removes entire subtrees on deletion.
+and the policy's `viewerId`. The backend sends no profiles yet, so authors show a
+tag. It disables guest posting and removes entire subtrees on deletion.
 
 The example owns its adapter, Auth wiring and opt-in live checks; it is not a
 published package and requires the companion backend contract above. The

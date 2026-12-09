@@ -6,13 +6,12 @@ import { client } from "./client.ts";
 
 const adapter = client ? createSupabaseThreadSpoolAdapter({ client }) : null;
 
-// The sign-in providers this app offers, as the backend names them on authors.
+// The providers whose profiles authors can have. Email gives none.
 const identityProviders = {
   github: {
     label: "GitHub",
     iconUrl: "https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/github.svg",
   },
-  email: { label: "Email" },
 };
 
 export default function App() {
