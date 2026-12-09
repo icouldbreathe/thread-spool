@@ -261,7 +261,9 @@ it("retains the discussion when viewer policy fails under internal boundary defa
 
 describe("bounded interaction fixes", () => {
   it("closes a posted inline reply on the write's own tick", async () => {
-    const adapter = createFakeAdapter({ create: vi.fn().mockResolvedValue(replyOne) });
+    const adapter = createFakeAdapter({
+      create: vi.fn().mockResolvedValue({ id: replyOne.comment.id }),
+    });
     render(
       <ThreadSpool
         adapter={adapter}
@@ -422,7 +424,9 @@ it.each([
 });
 
 it("successful inline reply preserves unfinished main input", async () => {
-  const adapter = createFakeAdapter({ create: vi.fn().mockResolvedValue(replyOne) });
+  const adapter = createFakeAdapter({
+    create: vi.fn().mockResolvedValue({ id: replyOne.comment.id }),
+  });
   render(
     <ThreadSpool
       adapter={adapter}

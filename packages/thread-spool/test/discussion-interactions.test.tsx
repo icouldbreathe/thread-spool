@@ -102,7 +102,7 @@ it("keeps each comment's inline draft when another comment opens or closes a for
 });
 
 it("keeps B's newer reply when A's submitted reply completes", async () => {
-  const creation = deferred<CommentView>();
+  const creation = deferred<{ id: string }>();
   const adapter = lifecycleAdapter({
     getRootComments: async () => rootResult([first, second]),
     create: vi.fn(() => creation.promise),
@@ -137,7 +137,7 @@ it("keeps B's newer reply when A's submitted reply completes", async () => {
     const input = within(secondForm).getByRole("textbox", { name: "Reply" });
     fireEvent.change(input, { target: { value: "Keep B's draft" } });
     await act(async () => {
-      creation.resolve(replyOne);
+      creation.resolve({ id: replyOne.comment.id });
       await vi.advanceTimersByTimeAsync(1500);
     });
     expect(card("Comment B").getByRole("form", { name: "Reply form" })).toBe(secondForm);
@@ -154,7 +154,6 @@ it("reopens a just-saved edit with the saved text and keeps it open", async () =
     getRootComments: async () => rootResult([current]),
     update: vi.fn(async ({ draft }) => {
       current = { ...current, comment: { ...current.comment, body: draft.body } };
-      return current;
     }),
   });
   render(<ThreadSpool adapter={adapter} discussionId="discussion" />);
@@ -307,11 +306,11 @@ it.each([
 it.each(["reply", "edit", "delete"] as const)(
   "keeps a pending %s open, with no way to another form",
   async (kind) => {
-    const pending = deferred<CommentView>();
+    const pending = deferred<void>();
     const adapter = lifecycleAdapter({
       // The card stays, to model a refresh that has not reflected a deletion yet.
       getRootComments: async () => rootResult([first]),
-      create: vi.fn(() => pending.promise),
+      create: vi.fn(() => pending.promise.then(() => ({ id: replyOne.comment.id }))),
       update: vi.fn(() => pending.promise),
       delete: vi.fn(() => pending.promise.then(() => undefined)),
     });
@@ -344,7 +343,7 @@ it.each(["reply", "edit", "delete"] as const)(
     expect(firstCard.getByRole("form")).toBe(form);
     for (const button of firstCard.getAllByRole("button")) expect(form).toContainElement(button);
 
-    await act(async () => pending.resolve(replyOne));
+    await act(async () => pending.resolve());
     await waitFor(() => expect(firstCard.queryByRole("form")).toBeNull());
     expect(firstCard.getByRole("button", { name: action })).toBeEnabled();
   },
@@ -379,7 +378,6 @@ it("returns focus to the trigger after a successful edit", async () => {
     getRootComments: async () => rootResult([current]),
     update: vi.fn(async ({ draft }) => {
       current = { ...current, comment: { ...current.comment, body: draft.body } };
-      return current;
     }),
   });
   render(<ThreadSpool adapter={adapter} discussionId="discussion" />);

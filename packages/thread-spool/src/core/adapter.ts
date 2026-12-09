@@ -1,4 +1,3 @@
-import type { CommentView } from "./models/comment";
 import type { CommentCreateDraft, CommentUpdateDraft } from "./models/commentDraft";
 import type { RootCommentPage, ReplySlice } from "./models/commentTree";
 import type { ViewerCommentPolicy } from "./models/viewerPolicy";
@@ -28,6 +27,14 @@ export interface CreateCommentParams {
   signal?: AbortSignal;
 }
 
+/**
+ * What a write confirms. The discussion refetches its collections afterwards, so
+ * the adapter need not build a full comment view for the new comment.
+ */
+export interface CreatedComment {
+  id: string;
+}
+
 export interface UpdateCommentParams {
   commentId: string;
   draft: CommentUpdateDraft;
@@ -42,8 +49,8 @@ export interface DeleteCommentParams {
 export interface ThreadSpoolAdapter {
   getRootComments(params: RootCommentsParams): Promise<RootCommentPage>;
   getReplies(params: RepliesParams): Promise<ReplySlice>;
-  create(params: CreateCommentParams): Promise<CommentView>;
-  update(params: UpdateCommentParams): Promise<CommentView>;
+  create(params: CreateCommentParams): Promise<CreatedComment>;
+  update(params: UpdateCommentParams): Promise<void>;
   delete(params: DeleteCommentParams): Promise<void>;
   getViewerCommentPolicy(signal?: AbortSignal): Promise<ViewerCommentPolicy>;
 }

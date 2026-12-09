@@ -49,10 +49,13 @@ export function createSupabaseThreadSpoolAdapter({
       );
     },
     async create({ discussionId, draft, signal }) {
-      return commentViewSchema.parse(await write("create", { discussionId, draft }, signal));
+      const created = commentViewSchema.parse(
+        await write("create", { discussionId, draft }, signal),
+      );
+      return { id: created.comment.id };
     },
     async update({ commentId, draft, signal }) {
-      return commentViewSchema.parse(await write("update", { commentId, draft }, signal));
+      commentViewSchema.parse(await write("update", { commentId, draft }, signal));
     },
     async delete({ commentId, signal }) {
       if ((await write("delete", { commentId }, signal)) !== null)

@@ -42,8 +42,8 @@ function ReplyTestProvider({
 afterEach(() => vi.useRealTimers());
 
 function deferredReply() {
-  let resolve: (comment: typeof replyOne) => void = () => {};
-  const promise = new Promise<typeof replyOne>((settle) => {
+  let resolve: (created: { id: string }) => void = () => {};
+  const promise = new Promise<{ id: string }>((settle) => {
     resolve = settle;
   });
   return { promise, resolve };
@@ -54,7 +54,7 @@ it("closes the reply as soon as the write lands", async () => {
     getRootComments: vi.fn(),
     getReplies: vi.fn(),
     getViewerCommentPolicy: vi.fn(),
-    create: vi.fn().mockResolvedValue(replyOne),
+    create: vi.fn().mockResolvedValue({ id: replyOne.comment.id }),
     update: vi.fn(),
     delete: vi.fn(),
   };
@@ -82,7 +82,7 @@ it("completes a reply written while Activity hides the form", async () => {
     getRootComments: vi.fn(),
     getReplies: vi.fn(),
     getViewerCommentPolicy: vi.fn(),
-    create: vi.fn().mockResolvedValue(replyOne),
+    create: vi.fn().mockResolvedValue({ id: replyOne.comment.id }),
     update: vi.fn(),
     delete: vi.fn(),
   };
@@ -136,7 +136,7 @@ it("closes through the callback the parent last rendered", async () => {
   });
   rerender(view(latest));
   await act(async () => {
-    pending.resolve(replyOne);
+    pending.resolve({ id: replyOne.comment.id });
     await pending.promise;
   });
   expect(initial).not.toHaveBeenCalled();

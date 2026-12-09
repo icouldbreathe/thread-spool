@@ -62,7 +62,9 @@ function createWrapper(adapter: ThreadSpoolAdapter, initialDiscussionId = "post-
 describe("comment mutations", () => {
   it("posts a root comment and invalidates every root page for the post", async () => {
     const consoleLog = vi.spyOn(console, "log").mockImplementation(() => {});
-    const adapter = createFakeAdapter({ create: vi.fn().mockResolvedValue(rootComment) });
+    const adapter = createFakeAdapter({
+      create: vi.fn().mockResolvedValue({ id: rootComment.comment.id }),
+    });
     const { queryClient, Wrapper } = createWrapper(adapter);
     const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries");
     queryClient.setQueryData(
@@ -169,7 +171,9 @@ describe("comment mutations", () => {
   it.each([null, "root-1"])(
     "submits with parent %s without accessing saved input",
     async (parentId) => {
-      const adapter = createFakeAdapter({ create: vi.fn().mockResolvedValue(rootComment) });
+      const adapter = createFakeAdapter({
+        create: vi.fn().mockResolvedValue({ id: rootComment.comment.id }),
+      });
       const { queryClient, Wrapper } = createWrapper(adapter);
       const commentsKey = threadSpoolKeys.rootPage({
         discussionId: "post-1",
@@ -376,7 +380,7 @@ describe("operation invocation scope", () => {
   it.each(
     ["root", "reply", "edit", "delete"].flatMap((kind) => ["A", "B"].map((id) => ({ kind, id }))),
   )("retains original IDs and callbacks for $kind after rerender to $id", async ({ kind, id }) => {
-    const pending = deferred<typeof rootComment>();
+    const pending = deferred<{ id: string }>();
     const adapter = createFakeAdapter({
       create: vi.fn().mockReturnValue(pending.promise),
       update: vi.fn().mockReturnValue(pending.promise),
@@ -430,7 +434,7 @@ describe("operation invocation scope", () => {
     setDiscussionId(id);
     rerender({ id, onSuccess: newSuccess });
     await act(async () => {
-      pending.resolve(rootComment);
+      pending.resolve({ id: rootComment.comment.id });
     });
     await waitFor(() =>
       expect(
@@ -473,15 +477,15 @@ describe.each(["root", "reply", "edit", "delete"])("original mutation ownership:
   it.each([false, true])(
     "uses the original adapter, client and callback after keyed remount (offline=%s)",
     async (offline) => {
-      const pending = deferred<typeof rootComment>();
+      const pending = deferred<{ id: string }>();
       const original = createFakeAdapter({
         create: vi.fn().mockReturnValue(pending.promise),
         update: vi.fn().mockReturnValue(pending.promise),
         delete: vi.fn().mockImplementation(() => pending.promise.then(() => undefined)),
       });
       const replacement = createFakeAdapter({
-        create: vi.fn().mockResolvedValue(rootComment),
-        update: vi.fn().mockResolvedValue(rootComment),
+        create: vi.fn().mockResolvedValue({ id: rootComment.comment.id }),
+        update: vi.fn().mockResolvedValue(undefined),
         delete: vi.fn().mockResolvedValue(undefined),
       });
       const oldClient = new QueryClient();
@@ -558,7 +562,7 @@ describe.each(["root", "reply", "edit", "delete"])("original mutation ownership:
         // The original provider has left. Resume its paused work explicitly, as an
         // online host/client would; this also tests the mutation's first attempt.
         await act(async () => {
-          pending.resolve(rootComment);
+          pending.resolve({ id: rootComment.comment.id });
           await oldClient.resumePausedMutations();
         });
         await waitFor(() => expect(oldSuccess).toHaveBeenCalledOnce());
@@ -581,7 +585,7 @@ describe.each(["root", "reply", "edit", "delete"])("original mutation ownership:
         expect(newClient.getQueryState(replies)?.isInvalidated).toBe(false);
       } finally {
         onlineManager.setOnline(true);
-        pending.resolve(rootComment);
+        pending.resolve({ id: rootComment.comment.id });
         await oldClient.resumePausedMutations();
         unmount();
         oldClient.clear();
@@ -594,7 +598,7 @@ describe.each(["root", "reply", "edit", "delete"])("original mutation ownership:
 it("completes a persisted write once its original refresh has landed", async () => {
   const refresh = deferred<RootCommentPage>();
   const adapter = createFakeAdapter({
-    create: vi.fn().mockResolvedValue(rootComment),
+    create: vi.fn().mockResolvedValue({ id: rootComment.comment.id }),
     getRootComments: vi.fn().mockReturnValue(refresh.promise),
   });
   const { queryClient, Wrapper } = createWrapper(adapter, "A");
@@ -656,7 +660,7 @@ it("completes a persisted write once its original refresh has landed", async () 
 it("completes a persisted write even when its refresh fails", async () => {
   const refresh = deferred<RootCommentPage>();
   const adapter = createFakeAdapter({
-    create: vi.fn().mockResolvedValue(rootComment),
+    create: vi.fn().mockResolvedValue({ id: rootComment.comment.id }),
     getRootComments: vi.fn().mockReturnValue(refresh.promise),
   });
   const { queryClient, Wrapper } = createWrapper(adapter, "A");

@@ -3,10 +3,9 @@ import { useMutation } from "@tanstack/react-query";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
 import { invalidateDiscussionComments } from "../queries";
 import type { CommentUpdateDraft } from "@/core/models/commentDraft";
-import type { CommentView } from "@/core/models/comment";
 
 interface CommentMutationCallbacks {
-  onSuccess?: (updatedComment?: CommentView) => void;
+  onSuccess?: () => void;
   onError?: (error: unknown) => void;
 }
 
@@ -30,15 +29,15 @@ export function useCommentMutations({
 }: UseCommentMutationsOptions) {
   const discussionId = useDiscussionId();
   const adapter = useThreadSpoolAdapter();
-  const editMutation = useMutation<CommentView, unknown, EditSubmission>({
+  const editMutation = useMutation<void, unknown, EditSubmission>({
     retry: false,
     throwOnError: false,
     mutationFn: (submission) =>
       adapter.update({ commentId: submission.commentId, draft: submission.draft }),
     // As with a new comment, the edit completes once the discussion shows it.
-    onSuccess: async (data, submission, _result, { client }) => {
+    onSuccess: async (_data, submission, _result, { client }) => {
       await invalidateDiscussionComments(client, submission.discussionId);
-      submission.onSuccess?.(data);
+      submission.onSuccess?.();
     },
     onError: (error, submission) => {
       console.error("Failed to edit comment:", error);

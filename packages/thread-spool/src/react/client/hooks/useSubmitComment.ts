@@ -3,10 +3,10 @@ import { invalidateDiscussionComments } from "../queries";
 import { useMutation } from "@tanstack/react-query";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
 import type { CommentCreateDraft } from "@/core/models/commentDraft";
-import type { CommentView } from "@/core/models/comment";
+import type { CreatedComment } from "@/core/adapter";
 
 interface SubmitCommentCallbacks {
-  onSuccess?: (comment: CommentView) => void;
+  onSuccess?: (created: CreatedComment) => void;
   onError?: (error: unknown) => void;
 }
 
@@ -18,7 +18,7 @@ interface CreateSubmission extends SubmitCommentCallbacks {
 export function useSubmitComment() {
   const discussionId = useDiscussionId();
   const adapter = useThreadSpoolAdapter();
-  const mutation = useMutation<CommentView, unknown, CreateSubmission>({
+  const mutation = useMutation<CreatedComment, unknown, CreateSubmission>({
     retry: false,
     throwOnError: false,
     mutationFn: (submission) =>

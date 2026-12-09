@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { Activity } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ThreadSpool, ThreadSpoolProvider } from "@/index";
-import type { RootCommentPage, CommentView, ThreadSpoolAdapter } from "@/core/types";
+import type { RootCommentPage, ThreadSpoolAdapter } from "@/core/types";
 import { deferred, lifecycleAdapter } from "./helpers/lifecycle";
 import { rootComment, replyOne } from "./fixtures/comments";
 
@@ -39,10 +39,10 @@ async function start(ui: ReturnType<typeof within>, kind: Kind) {
 }
 
 function pendingBackend() {
-  const pending = deferred<CommentView>();
+  const pending = deferred<void>();
   const adapter = lifecycleAdapter(
     {
-      create: vi.fn().mockReturnValue(pending.promise),
+      create: vi.fn(() => pending.promise.then(() => ({ id: replyOne.comment.id }))),
       update: vi.fn().mockReturnValue(pending.promise),
       delete: vi.fn().mockImplementation(() => pending.promise.then(() => undefined)),
     },
@@ -100,7 +100,7 @@ describe.each(kinds)("deferred %s ownership", (kind) => {
         .mocked(adapter.getRootComments)
         .mock.calls.filter(([input]) => input.discussionId === "B").length;
       await act(async () => {
-        pending.resolve(kind === "reply" ? replyOne : rootComment);
+        pending.resolve();
       });
       await waitFor(() =>
         expect(
@@ -171,7 +171,7 @@ it.each(["root", "reply", "edit"] as const)(
     await waitFor(() => expect(writeMethod(adapter, kind)).toHaveBeenCalledOnce());
     rerender(view("hidden"));
     await act(async () => {
-      pending.resolve(kind === "reply" ? replyOne : rootComment);
+      pending.resolve();
     });
     rerender(view("visible"));
     if (kind === "root") {
@@ -255,7 +255,7 @@ it("keeps UI effects obsolete when replacement happens during invalidation", asy
   await waitFor(() => expect(adapter.create).toHaveBeenCalledOnce());
   refreshing = true;
   await act(async () => {
-    pending.resolve(rootComment);
+    pending.resolve();
   });
   await waitFor(() =>
     expect(
@@ -297,7 +297,7 @@ it("preserves provider-remount isolation for a completed write", async () => {
     target: { value: "New backend input" },
   });
   await act(async () => {
-    pending.resolve(rootComment);
+    pending.resolve();
   });
   expect(replacement.getRootComments).toHaveBeenCalledOnce();
   expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue("New backend input");
@@ -313,7 +313,7 @@ it("closes an edit on the write's own tick, whatever rerenders follow", async ()
   await start(within(container.querySelector("section")!), "edit");
   await waitFor(() => expect(adapter.update).toHaveBeenCalledOnce());
   await act(async () => {
-    pending.resolve(rootComment);
+    pending.resolve();
   });
   expect(screen.queryByRole("form", { name: "Edit form" })).toBeNull();
   rerender(view("rerendered"));
@@ -444,7 +444,7 @@ it.each(["root", "reply", "edit"] as const)(
     fireEvent.submit(form);
     expect(write).toHaveBeenCalledOnce();
     await act(async () => {
-      pending.resolve(rootComment);
+      pending.resolve();
     });
     // Completed: the reply and edit forms are gone, and the composer has nothing
     // left to submit, so a second write cannot start from the same draft.
