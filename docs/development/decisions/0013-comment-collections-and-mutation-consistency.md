@@ -2,14 +2,19 @@
 title: Comment collections and mutation consistency
 type: decision
 id: ADR-0013
-status: approved
+status: superseded
 date: "2026-11-03"
 supersedes:
   - ADR-0004
-superseded_by: null
+superseded_by:
+  - ADR-0024
 ---
 
 # Decision 0013: Comment collections and mutation consistency
+
+Superseded on 2026-12-09 by
+[ADR-0024](0024-comment-collections-mutation-consistency-and-write-results.md).
+The original decision and rationale below are preserved as history.
 
 Approved on 2026-11-03. Supersedes
 [ADR-0004](0004-pagination-replies-and-mutations.md).

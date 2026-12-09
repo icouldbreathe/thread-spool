@@ -9,7 +9,7 @@ This reference describes comment values, viewer policy, pagination and mutation 
 [Integration](integration.md) covers transport and provider inputs. The governing
 choices are [ADR-0021](../decisions/0021-comment-domain-content-and-author-accounts.md),
 [ADR-0022](../decisions/0022-viewer-policy-authority-and-account-matching.md) and
-[ADR-0013](../decisions/0013-comment-collections-and-mutation-consistency.md).
+[ADR-0024](../decisions/0024-comment-collections-mutation-consistency-and-write-results.md).
 
 ## Key source modules
 
