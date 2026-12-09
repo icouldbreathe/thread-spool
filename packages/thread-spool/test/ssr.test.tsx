@@ -39,7 +39,7 @@ const ROOT_PAGE: RootCommentPage = {
 };
 
 const ANONYMOUS_POLICY: ViewerCommentPolicy = {
-  identity: null,
+  viewerId: null,
   canModerate: false,
   editWindowSeconds: 300,
 };

@@ -2,10 +2,11 @@ import type { ThreadSpoolConfig } from "./config";
 
 export const THREAD_SPOOL_DEFAULTS = {
   allowAnonymous: false,
-  showProviderBadge: true,
-  providerBadgePlacement: "name",
+  showSignedInMark: true,
+  signedInMarkUrl: null,
+  profiles: "all",
   identityProviders: {},
-  showHandle: true,
+  showGeneratedTag: true,
   showAuthorBadge: true,
   collapseLongComments: true,
   collapsedCommentLines: 14,

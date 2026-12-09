@@ -17,8 +17,8 @@ it("composes canonical model schemas without changing data or freezing collectio
   expect(Object.isFrozen(page.items)).toBe(false);
   expect(Object.isFrozen(page.items[0].replies?.items)).toBe(false);
   expect(
-    viewerCommentPolicySchema.parse({ identity: null, canModerate: false, editWindowSeconds: 0 }),
-  ).toEqual({ identity: null, canModerate: false, editWindowSeconds: 0 });
+    viewerCommentPolicySchema.parse({ viewerId: null, canModerate: false, editWindowSeconds: 0 }),
+  ).toEqual({ viewerId: null, canModerate: false, editWindowSeconds: 0 });
 });
 
 it("preserves inferred readonly collections and recursive discriminated shapes", () => {

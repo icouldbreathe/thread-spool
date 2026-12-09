@@ -6,11 +6,6 @@ export interface CommentAffordances {
   canDelete: boolean;
 }
 
-export interface DiscussionOwner {
-  provider: string;
-  id: string;
-}
-
 export function getCommentAffordances(
   comment: Comment,
   policy: ViewerCommentPolicy | undefined,
@@ -20,12 +15,7 @@ export function getCommentAffordances(
     return { canEdit: false, canDelete: false };
   }
 
-  let isAuthor = false;
-  if (comment.author.type === "authenticated" && policy.identity) {
-    isAuthor =
-      comment.author.identity.provider === policy.identity.provider &&
-      comment.author.identity.id === policy.identity.id;
-  }
+  const isAuthor = comment.author.type === "authenticated" && comment.author.id === policy.viewerId;
 
   let withinEditWindow = false;
   if (isAuthor) {

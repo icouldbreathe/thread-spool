@@ -2,16 +2,21 @@
 title: Comment domain and content representation
 type: decision
 id: ADR-0002
-status: approved
+status: superseded
 date: "2026-10-24"
 supersedes:
   - ADR-0001
-superseded_by: null
+superseded_by:
+  - ADR-0021
 ---
 
 # Decision 0002: Comment domain and content representation
 
 ## Status and scope
+
+Superseded on 2026-12-07 by
+[ADR-0021](0021-comment-domain-content-and-author-accounts.md).
+The original decision and rationale below are preserved as history.
 
 Approved on 2026-10-24. This replaces [ADR-0001](0001-comment-model-v2.md)'s
 decisions on persisted comments, composition input, public author identity and

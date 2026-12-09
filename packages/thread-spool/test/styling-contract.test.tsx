@@ -18,7 +18,7 @@ import { rootComment, replyOne } from "./fixtures/comments";
 function fakeAdapter(): ThreadSpoolAdapter {
   return {
     getViewerCommentPolicy: vi.fn().mockResolvedValue({
-      identity: { provider: "github", id: "root-author" },
+      viewerId: "root-author",
       canModerate: true,
       editWindowSeconds: 60 * 60 * 24 * 365,
     }),

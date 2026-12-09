@@ -10,20 +10,21 @@ const meta = preview.meta({
   tags: ["autodocs"],
   args: {
     comment: baseComment,
-    showProviderBadge: true,
-    providerBadgePlacement: "name",
-    showHandle: true,
+    showSignedInMark: true,
+    profiles: "all",
+    showGeneratedTag: true,
     showAuthorBadge: true,
     identityProviders: popularProviders,
   },
   argTypes: {
     comment: { control: false },
-    discussionOwner: { control: false },
+    discussionOwnerId: { control: false },
     defaultAuthenticatedAvatarUrl: { control: "text" },
     defaultGuestAvatarUrl: { control: "text" },
-    showProviderBadge: { control: "boolean" },
-    providerBadgePlacement: { control: "inline-radio", options: ["handle", "name"] },
-    showHandle: { control: "boolean" },
+    showSignedInMark: { control: "boolean" },
+    signedInMarkUrl: { control: "text" },
+    profiles: { control: "inline-radio", options: ["all", "first", "none"] },
+    showGeneratedTag: { control: "boolean" },
     showAuthorBadge: { control: "boolean" },
   },
   parameters: { layout: "centered" },
@@ -35,7 +36,7 @@ export const Default = meta.story();
 export const DiscussionAuthor = meta.story({
   name: "Discussion author",
   args: {
-    discussionOwner: { provider: "github", id: "alice" },
+    discussionOwnerId: "alice",
   },
 });
 
@@ -52,7 +53,7 @@ export const OtherProvider = meta.story({
   },
 });
 
-const owner = { provider: "github", id: "alice" };
+const ownerId = "alice";
 
 /** Edge case: the handle is what tells apart two people who share a display name. */
 export const HandleMatchingName = meta.story({
@@ -62,8 +63,9 @@ export const HandleMatchingName = meta.story({
       ...baseComment,
       author: {
         type: "authenticated",
+        id: "account-octocat",
         displayName: "octocat",
-        identity: { provider: "github", id: "octocat" },
+        profiles: [{ provider: "github", handle: "octocat" }],
       },
     },
   },
@@ -100,8 +102,9 @@ export const PopularProviderIcons = meta.story({
               ...baseComment,
               author: {
                 type: "authenticated",
+                id: "morgan.dev",
                 displayName: label,
-                identity: { provider, id: "morgan.dev" },
+                profiles: [{ provider, handle: "morgan.dev" }],
               },
             }}
           />
@@ -111,25 +114,58 @@ export const PopularProviderIcons = meta.story({
   ),
 });
 
-/** The mark in place of the handle's "@", before the handle. */
-export const ProviderBeforeHandle = meta.story({
-  name: "Provider before handle",
-  args: { discussionOwner: owner, providerBadgePlacement: "handle" },
+/** A provider the host gives no logo takes a globe. */
+export const NoProviderLogo = meta.story({
+  name: "No provider logo",
+  args: { discussionOwnerId: ownerId, identityProviders: {} },
 });
 
-/** With no handle before it, the Author mark drops its dot. */
-export const WithoutHandle = meta.story({
-  name: "Without handle",
-  args: { discussionOwner: owner, showHandle: false },
+const accountWithoutProfiles = {
+  type: "authenticated",
+  id: "account-without-profiles",
+  displayName: "Sam Okafor",
+} as const;
+
+export const SeveralProfiles = meta.story({
+  name: "Several profiles",
+  args: {
+    comment: {
+      ...baseComment,
+      author: {
+        ...aliceAuthor,
+        profiles: [
+          { provider: "github", handle: "alice", url: "https://github.com/alice" },
+          { provider: "gitlab", handle: "alice.m", url: "https://gitlab.com/alice.m" },
+        ],
+      },
+    },
+  },
+});
+
+/** An account with no profile gets two words made from its id. */
+export const GeneratedTag = meta.story({
+  name: "Generated tag",
+  args: {
+    discussionOwnerId: accountWithoutProfiles.id,
+    comment: { ...baseComment, author: accountWithoutProfiles },
+  },
+});
+
+export const BackendTag = meta.story({
+  name: "Backend tag",
+  args: {
+    comment: { ...baseComment, author: { ...accountWithoutProfiles, tag: "Member since 2019" } },
+  },
 });
 
 /** A lone name centres on the avatar. */
 export const NameOnly = meta.story({
   name: "Name only",
   args: {
-    discussionOwner: owner,
-    showProviderBadge: false,
-    showHandle: false,
+    discussionOwnerId: ownerId,
+    showSignedInMark: false,
+    profiles: "none",
+    showGeneratedTag: false,
     showAuthorBadge: false,
   },
 });
@@ -138,7 +174,7 @@ export const NameOnly = meta.story({
 export const NarrowColumn = meta.story({
   name: "Narrow column",
   args: {
-    discussionOwner: owner,
+    discussionOwnerId: ownerId,
     comment: { ...baseComment, author: { ...aliceAuthor, displayName: longName } },
   },
   render: (args) => (

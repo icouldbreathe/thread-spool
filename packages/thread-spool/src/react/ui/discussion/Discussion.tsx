@@ -2,7 +2,6 @@ import { useState, useCallback, useMemo } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import type { Comment, CommentView } from "@/core/models/comment";
 import type { CommentSortBy } from "@/core/adapter";
-import type { DiscussionOwner } from "@/core/policy";
 import { DiscussionProvider } from "../../client/context/DiscussionContext";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolConfigContext";
 import { DiscussionInteractionProvider } from "./DiscussionInteractionContext";
@@ -17,15 +16,15 @@ import styles from "./Discussion.module.css";
 
 interface DiscussionProps {
   discussionId: string;
-  discussionOwner?: DiscussionOwner;
+  discussionOwnerId?: string;
 }
 
-export function Discussion({ discussionId, discussionOwner }: DiscussionProps) {
+export function Discussion({ discussionId, discussionOwnerId }: DiscussionProps) {
   const { classNames } = usePresentation();
   const onReset = useDiscussionReset(discussionId);
   const identity = useMemo(
-    () => ({ discussionId, discussionOwner }),
-    [discussionId, discussionOwner],
+    () => ({ discussionId, discussionOwnerId }),
+    [discussionId, discussionOwnerId],
   );
   const { sortOptions } = useThreadSpoolConfig();
   const [selectedSort, setSortBy] = useState<CommentSortBy | null>(null);

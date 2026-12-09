@@ -48,8 +48,8 @@ export function ThreadSpoolConfigProvider({
     if (!isFormHelp(values.formHelp)) {
       throw new Error("Invalid ThreadSpool configuration: formHelp");
     }
-    if (values.providerBadgePlacement !== "handle" && values.providerBadgePlacement !== "name") {
-      throw new Error("Invalid ThreadSpool configuration: providerBadgePlacement");
+    if (!["all", "first", "none"].includes(values.profiles)) {
+      throw new Error("Invalid ThreadSpool configuration: profiles");
     }
     if (!isIdentityProviders(values.identityProviders)) {
       throw new Error("Invalid ThreadSpool configuration: identityProviders");

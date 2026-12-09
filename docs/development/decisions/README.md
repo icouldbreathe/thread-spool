@@ -28,3 +28,6 @@ and [schema.md](../../schema.md) for lifecycle/metadata rules.
 | [ADR-0018](0018-theme-tokens-and-default-colour-schemes.md) | Theme tokens and default colour schemes |
 | [ADR-0019](0019-inline-forms-footer-actions-and-dismissal.md) | Inline forms, footer actions and dismissal |
 | [ADR-0020](0020-theme-tokens-colour-schemes-and-author-avatars.md) | Theme tokens, default colour schemes and author avatars |
+| [ADR-0021](0021-comment-domain-content-and-author-accounts.md) | Comment domain, content representation and author accounts |
+| [ADR-0022](0022-viewer-policy-authority-and-account-matching.md) | Session-scoped viewer policy, backend authority and account matching |
+| [ADR-0023](0023-theme-tokens-colour-schemes-and-avatar-shades.md) | Theme tokens, default colour schemes and avatar shades |

@@ -184,7 +184,7 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
         {tokenCss && <style>{tokenCss}</style>}
         <ThreadSpool
           discussionId={props.instanceId + "-fixture"}
-          discussionOwner={{ provider: "github", id: "alice" }}
+          discussionOwnerId="alice"
           classNames={classNames}
           components={components}
         />

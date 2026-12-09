@@ -2,6 +2,7 @@ import preview from "#.storybook/preview";
 import type { ComponentType } from "react";
 import IconArrowLeft from "@/react/ui/primitives/icons/IconArrowLeft";
 import IconArrowRight from "@/react/ui/primitives/icons/IconArrowRight";
+import IconGlobe from "@/react/ui/primitives/icons/IconGlobe";
 import IconHelp from "@/react/ui/primitives/icons/IconHelp";
 import type { IconProps } from "@/react/ui/primitives/icons/IconProps";
 import IconPerson from "@/react/ui/primitives/icons/IconPerson";
@@ -17,6 +18,7 @@ const onTile = "color-mix(in srgb, var(--thread-spool-accent) 78%, var(--thread-
 const icons: { name: string; Icon: ComponentType<IconProps>; size: number; color: string }[] = [
   { name: "IconArrowLeft", Icon: IconArrowLeft, size: 14, color: secondary },
   { name: "IconArrowRight", Icon: IconArrowRight, size: 14, color: secondary },
+  { name: "IconGlobe", Icon: IconGlobe, size: 9, color: secondary },
   {
     name: "IconHelp",
     Icon: IconHelp,

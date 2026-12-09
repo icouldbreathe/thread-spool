@@ -232,12 +232,18 @@ export const discussionMeta = {
       description: "Host column width. The browser viewport stays Storybook's.",
       table: { category: "Presentation" },
     },
-    showProviderBadge: toggle("Provider badges", "Presentation"),
-    providerBadgePlacement: {
-      name: "Provider badge placement",
+    showSignedInMark: toggle("Signed-in mark", "Presentation"),
+    signedInMarkUrl: {
+      name: "Signed-in mark image",
+      control: "text",
+      description: "An image URL to use in place of the check in a disc.",
+      table: { category: "Presentation" },
+    },
+    profiles: {
+      name: "Profiles",
       control: "inline-radio",
-      options: ["handle", "name"],
-      description: 'Before the handle in place of its "@", or after the display name.',
+      options: ["all", "first", "none"],
+      description: "Every profile an author has, the first the backend sends, or none.",
       table: { category: "Presentation" },
     },
     identityProviders: {
@@ -246,7 +252,7 @@ export const discussionMeta = {
       description: 'A label and optional iconUrl, keyed by provider id such as "gitlab".',
       table: { category: "Presentation" },
     },
-    showHandle: toggle("Handles", "Presentation"),
+    showGeneratedTag: toggle("Generated tags", "Presentation"),
     showAuthorBadge: toggle("Author badge", "Presentation"),
     collapseLongComments: toggle(
       "Collapse long comments",

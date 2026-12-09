@@ -129,7 +129,9 @@ elbows. There is no feed-wide drawing module and no measurement dependency.
 Loading is independent of card/thread components and their CSS.
 
 [Composer](../../packages/thread-spool/src/react/ui/forms/Composer.tsx)
-places the session row and the root comment form, and holds no form logic.
+places the session row and the root comment form, and holds no form logic. For
+the viewer's avatar shade, it passes the session row their account id from the
+viewer policy.
 [SessionControls](../../packages/thread-spool/src/react/ui/session/SessionControls.tsx)
 reads session state for identity and host sign-in/out callbacks, including the
 replaceable sign-in prompt. The colocated [useCreateForm](../../packages/thread-spool/src/react/ui/forms/create/useCreateForm.ts)
@@ -178,7 +180,7 @@ primitives provide transitions, loading indicators, the boxed button, the defaul
 avatar and visually hidden text. Shared styles hold layers, theme and baseline. See the
 [styling guide](guides/styling-guide.md) for authoring and the
 [styling reference](reference/styling.md) for supported customization under
-[ADR-0020](decisions/0020-theme-tokens-colour-schemes-and-author-avatars.md).
+[ADR-0023](decisions/0023-theme-tokens-colour-schemes-and-avatar-shades.md).
 
 ## Host boundary
 
@@ -191,10 +193,10 @@ See [integration](reference/integration.md) for adapter and session behavior.
 
 ## Backend authority
 
-[ADR-0003](decisions/0003-viewer-policy-and-authority.md#decision) reserves
+[ADR-0022](decisions/0022-viewer-policy-authority-and-account-matching.md#decision) reserves
 identity validation, ownership, moderation, edit windows, thread rules,
 anonymous submissions and rate limits to the backend. Client checks only
-control UI affordances. [ADR-0002](decisions/0002-comment-domain-and-content.md#decision)
+control UI affordances. [ADR-0021](decisions/0021-comment-domain-content-and-author-accounts.md#content-and-transport)
 reserves rendered-content sanitization to the backend. The
 [comment-model reference](reference/comment-model.md) describes content and policy.
 

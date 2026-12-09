@@ -44,7 +44,7 @@ export function lifecycleAdapter(
     }),
     getViewerCommentPolicy: vi
       .fn()
-      .mockResolvedValue({ identity: null, canModerate: true, editWindowSeconds: 300 }),
+      .mockResolvedValue({ viewerId: null, canModerate: true, editWindowSeconds: 300 }),
     create: vi.fn().mockResolvedValue(rootComment),
     update: vi.fn().mockResolvedValue(rootComment),
     delete: vi.fn().mockResolvedValue(undefined),

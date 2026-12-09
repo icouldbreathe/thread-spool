@@ -21,7 +21,6 @@ export type {
   CommentCreateDraft,
   CommentUpdateDraft,
   ViewerCommentPolicy,
-  DiscussionOwner,
   ThreadSpoolAdapter,
   RootCommentsParams,
   RepliesParams,
@@ -35,7 +34,7 @@ export type {
   FormHelpFormatting,
   FormHelpInformation,
   IdentityProviderDetails,
-  ProviderBadgePlacement,
+  ShownProfiles,
   ThreadSpoolViewer,
   ThreadSpoolSession,
 } from "./core/types";

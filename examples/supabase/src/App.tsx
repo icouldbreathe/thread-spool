@@ -6,6 +6,14 @@ import { client } from "./client.ts";
 
 const adapter = client ? createSupabaseThreadSpoolAdapter({ client }) : null;
 
+// The providers whose profiles authors can have. Email gives none.
+const identityProviders = {
+  github: {
+    label: "GitHub",
+    iconUrl: "https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/github.svg",
+  },
+};
+
 export default function App() {
   const [auth, setAuth] = useState<{ session: Session | null; generation: number } | null>(null);
   const [email, setEmail] = useState("");
@@ -137,7 +145,7 @@ export default function App() {
           onSignIn: () => emailRef.current?.focus(),
           onSignOut: logout,
         }}
-        config={{ allowAnonymous: false }}
+        config={{ allowAnonymous: false, identityProviders }}
       >
         <ThreadSpool discussionId="supabase-demo" />
       </ThreadSpoolProvider>

@@ -123,12 +123,13 @@ function CommentCardContent({
   canReply = true,
 }: Pick<Props, "canReply" | "isHighlighted"> & { comment: Comment; nameId: string }) {
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const { discussionOwner } = useDiscussion();
+  const { discussionOwnerId } = useDiscussion();
   const {
-    showProviderBadge,
-    providerBadgePlacement,
+    showSignedInMark,
+    signedInMarkUrl,
+    profiles,
     identityProviders,
-    showHandle,
+    showGeneratedTag,
     showAuthorBadge,
     collapseLongComments,
     collapsedCommentLines,
@@ -212,14 +213,15 @@ function CommentCardContent({
     <>
       <CommentHeader
         comment={comment}
-        discussionOwner={discussionOwner}
+        discussionOwnerId={discussionOwnerId}
         nameId={nameId}
         defaultAuthenticatedAvatarUrl={defaultAuthenticatedAvatarUrl}
         defaultGuestAvatarUrl={defaultGuestAvatarUrl}
-        showProviderBadge={showProviderBadge}
-        providerBadgePlacement={providerBadgePlacement}
+        showSignedInMark={showSignedInMark}
+        signedInMarkUrl={signedInMarkUrl}
+        profiles={profiles}
         identityProviders={identityProviders}
-        showHandle={showHandle}
+        showGeneratedTag={showGeneratedTag}
         showAuthorBadge={showAuthorBadge}
       />
 

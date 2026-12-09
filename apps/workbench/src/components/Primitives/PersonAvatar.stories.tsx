@@ -16,9 +16,10 @@ function AvatarBox(props: ComponentProps<typeof PersonAvatar>) {
 const meta = preview.meta({
   component: PersonAvatar,
   tags: ["autodocs"],
-  args: { name: "Alice Marlowe", size: 32 },
+  args: { name: "Alice Marlowe", accountId: "alice", size: 32 },
   argTypes: {
     name: { control: "text" },
+    accountId: { control: "text" },
     src: { control: "text" },
     defaultSrc: { control: "text" },
     size: { control: { type: "number", min: 8, step: 4 } },
@@ -42,27 +43,28 @@ export const FailedPicture = meta.story({
   args: { src: "data:image/png;base64," },
 });
 
-/** One name for each shade a signed-in avatar can take, then a guest. */
+/** One account for each shade a signed-in avatar can take, then a guest. */
 export const Shades = meta.story({
   render: (args) => {
-    const names = [
-      "Priya Raman",
-      "Ada Lovelace",
-      "Lena Fischer",
-      "Jonas Wirth",
-      "Morgan deVries",
-      "Zoe Martin",
-    ];
+    // The account id picks the shade, not the name.
+    const accounts = [
+      ["f", "Priya Raman"],
+      ["a", "Ada Lovelace"],
+      ["b", "Lena Fischer"],
+      ["c", "Jonas Wirth"],
+      ["d", "Morgan deVries"],
+      ["e", "Zoe Martin"],
+    ] as const;
     return (
       <div style={{ display: "grid", gap: "1rem" }}>
-        {names.map((name) => (
-          <div key={name} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-            <AvatarBox {...args} name={name} />
+        {accounts.map(([accountId, name]) => (
+          <div key={accountId} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+            <AvatarBox {...args} accountId={accountId} name={name} />
             {name}
           </div>
         ))}
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-          <AvatarBox {...args} name={undefined} />
+          <AvatarBox {...args} accountId={undefined} name={undefined} />
           Guest
         </div>
       </div>

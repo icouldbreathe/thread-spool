@@ -23,6 +23,13 @@ are translated by the transport. The backend owns authorization, Markdown
 rendering/sanitization and deletion semantics. The current backend disables guest
 writes and removes entire subtrees when deleting a comment.
 
+Authors and the viewer policy follow the
+[identity contract](../../docs/development/reference/comment-model.md#authors-and-accounts):
+
+- An author's `id` and the policy's `viewerId` are the Auth user UUID.
+- The companion backend sends no profiles yet, so every author shows a tag in
+  place of a GitHub login.
+
 ## Run
 
 From the repository root:
@@ -42,7 +49,8 @@ the companion backend's deployment procedure.
 
 The app creates one client/adapter for its lifetime and passes viewer and opaque
 session-generation changes to `ThreadSpoolProvider`. Access tokens are not cache
-keys. Discussion author identities use provider `supabase` and the Auth user UUID.
+keys. It names GitHub through `identityProviders`, ready for GitHub profiles. The
+GitHub logo loads from the jsDelivr CDN.
 
 ## Source
 

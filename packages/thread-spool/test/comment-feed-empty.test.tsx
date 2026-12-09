@@ -11,7 +11,7 @@ function draw(getRootComments: ThreadSpoolAdapter["getRootComments"]) {
       adapter={{
         getViewerCommentPolicy: vi
           .fn()
-          .mockResolvedValue({ identity: null, canModerate: false, editWindowSeconds: 900 }),
+          .mockResolvedValue({ viewerId: null, canModerate: false, editWindowSeconds: 900 }),
         getRootComments,
         getReplies: vi.fn().mockResolvedValue({ items: [], continuation: null }),
         create: vi.fn(),

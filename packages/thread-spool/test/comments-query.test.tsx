@@ -78,7 +78,7 @@ it("keeps result-changing preview sizes in distinct root entries", async () => {
 });
 
 it("selects session policy separately and reuses a fresh anonymous entry", async () => {
-  const guest = { identity: null, canModerate: false, editWindowSeconds: 300 };
+  const guest = { viewerId: null, canModerate: false, editWindowSeconds: 300 };
   const signedIn = { ...guest, canModerate: true };
   const adapter = lifecycleAdapter({
     getViewerCommentPolicy: vi.fn().mockResolvedValueOnce(guest).mockResolvedValueOnce(signedIn),

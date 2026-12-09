@@ -25,7 +25,7 @@ function adapter(text: string, canModerate = false): ThreadSpoolAdapter {
     ),
     getViewerCommentPolicy: vi
       .fn()
-      .mockResolvedValue({ identity: null, canModerate, editWindowSeconds: 300 }),
+      .mockResolvedValue({ viewerId: null, canModerate, editWindowSeconds: 300 }),
     getReplies: vi.fn().mockResolvedValue({ items: [], continuation: null }),
     create: vi.fn(),
     update: vi.fn(),
@@ -73,7 +73,7 @@ describe("provider cache lifetime", () => {
   it("shares policy under one provider and changes sessions without rereading comments", async () => {
     const backend = adapter("Shared content");
     const policy = vi.mocked(backend.getViewerCommentPolicy);
-    const guest = { identity: null, canModerate: false, editWindowSeconds: 300 };
+    const guest = { viewerId: null, canModerate: false, editWindowSeconds: 300 };
     policy.mockResolvedValueOnce(guest).mockResolvedValueOnce({ ...guest, canModerate: true });
     const view = (sessionKey: string | null) => (
       <ThreadSpoolProvider adapter={backend} session={{ sessionKey, viewer: null }}>

@@ -26,12 +26,12 @@ it("decodes canonical views, tombstone nodes and viewer policies while stripping
   });
   expect(
     viewerCommentPolicySchema.parse({
-      identity: null,
+      viewerId: null,
       canModerate: false,
       editWindowSeconds: 900,
       extra: true,
     }),
-  ).toEqual({ identity: null, canModerate: false, editWindowSeconds: 900 });
+  ).toEqual({ viewerId: null, canModerate: false, editWindowSeconds: 900 });
 });
 
 it("rejects malformed counts, page numbers, timestamps, identities and incomplete nodes", () => {
@@ -53,7 +53,7 @@ it("rejects malformed counts, page numbers, timestamps, identities and incomplet
   ).toBe(false);
   expect(
     viewerCommentPolicySchema.safeParse({
-      identity: { provider: "test" },
+      viewerId: "",
       canModerate: false,
       editWindowSeconds: 900,
     }).success,
@@ -94,4 +94,22 @@ it("validates nested trees without a fixed decoding-depth policy", () => {
   const valid = nested(0);
   expect(commentNodeSchema.parse(valid)).toEqual(valid);
   expect(commentNodeSchema.safeParse(nested(-1)).success).toBe(false);
+});
+
+it("accepts an account with or without profiles and a tag, but no incomplete profile", () => {
+  const withAuthor = (author: object) =>
+    commentViewSchema.safeParse({
+      ...rootComment,
+      comment: { ...rootComment.comment, author },
+    }).success;
+  const account = { type: "authenticated", id: "account-7", displayName: "Ada" };
+  const profile = { provider: "github", handle: "ada" };
+
+  expect(withAuthor(account)).toBe(true);
+  expect(withAuthor({ ...account, profiles: [] })).toBe(true);
+  expect(withAuthor({ ...account, profiles: [profile], tag: "since 2019" })).toBe(true);
+  expect(withAuthor({ ...account, profiles: [{ handle: "ada" }] })).toBe(false);
+  expect(withAuthor({ ...account, profiles: [{ provider: "email" }] })).toBe(false);
+  expect(withAuthor({ ...account, tag: "" })).toBe(false);
+  expect(withAuthor({ ...account, id: undefined })).toBe(false);
 });

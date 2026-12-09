@@ -1,6 +1,6 @@
 import { ThreadSpool } from "@/index";
 import { lifecycleAdapter } from "./helpers/lifecycle";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { expect, it, vi } from "vitest";
@@ -111,13 +111,52 @@ it("shows a viewer without a picture their initial", () => {
   expect(container.querySelector("img")).toBeNull();
 });
 
-it("gives the viewer the same shade a comment under that name takes", () => {
+it.each([
+  ["b", "2"],
+  [undefined, null],
+])("shades the viewer by the account id %j", (viewerId, shade) => {
   render(
     <SessionProvider session={{ sessionKey: "lena", viewer: { displayName: "Lena Fischer" } }}>
-      <SessionControls />
+      <SessionControls viewerId={viewerId} />
     </SessionProvider>,
   );
-  expect(screen.getByText("L").parentElement).toHaveAttribute("data-shade", "2");
+  // Without an id the avatar keeps the plain accent.
+  expect(screen.getByText("L").parentElement!.getAttribute("data-shade")).toBe(shade);
+});
+
+it("takes the composer's viewer id from the policy, once it arrives", async () => {
+  const adapter = lifecycleAdapter(
+    {
+      getViewerCommentPolicy: vi
+        .fn()
+        .mockResolvedValue({ viewerId: "c", canModerate: false, editWindowSeconds: 60 }),
+    },
+    0,
+  );
+  render(
+    <ThreadSpool
+      adapter={adapter}
+      discussionId="viewer-shade"
+      session={{ sessionKey: "lena", viewer: { displayName: "Lena Fischer" } }}
+    />,
+  );
+  const avatar = screen.getByText("L").parentElement!;
+  expect(avatar).not.toHaveAttribute("data-shade");
+  await waitFor(() => expect(avatar).toHaveAttribute("data-shade", "3"));
+});
+
+it("asks for no policy on behalf of a signed-out visitor's composer", async () => {
+  const getViewerCommentPolicy = vi.fn();
+  render(
+    <ThreadSpool
+      adapter={lifecycleAdapter({ getViewerCommentPolicy }, 0)}
+      discussionId="signed-out"
+      session={{ sessionKey: null, viewer: null }}
+      config={{ allowAnonymous: true }}
+    />,
+  );
+  await act(async () => {});
+  expect(getViewerCommentPolicy).not.toHaveBeenCalled();
 });
 
 it("falls back to the initial when the viewer's picture fails", () => {

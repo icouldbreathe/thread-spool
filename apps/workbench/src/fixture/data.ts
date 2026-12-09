@@ -11,8 +11,9 @@ export const fixtureAvatar =
 /** The discussion owner, github alice. Every dataset and the viewer's session use her. */
 export const alice: Extract<CommentAuthor, { type: "authenticated" }> = {
   type: "authenticated",
+  id: "alice",
   displayName: "Alice Marlowe",
-  identity: { provider: "github", id: "alice", profileUrl: "https://github.com/alice" },
+  profiles: [{ provider: "github", handle: "alice", url: "https://github.com/alice" }],
   avatarUrl: fixtureAvatar,
 };
 
@@ -23,8 +24,9 @@ export const guest: CommentAuthor = {
 
 export const gitlabAuthor: CommentAuthor = {
   type: "authenticated",
+  id: "morgan.dev",
   displayName: "morgan deVries",
-  identity: { provider: "gitlab", id: "morgan.dev", profileUrl: "https://gitlab.com/morgan.dev" },
+  profiles: [{ provider: "gitlab", handle: "morgan.dev", url: "https://gitlab.com/morgan.dev" }],
 };
 
 export const longUrl = `https://example.com/${"a-long-unbroken-path-".repeat(12)}`;

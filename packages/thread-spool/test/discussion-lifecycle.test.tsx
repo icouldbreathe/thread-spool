@@ -14,7 +14,7 @@ function setup(mode: (typeof modes)[number], replies = 0) {
   const adapter = lifecycleAdapter({}, replies);
   const view = (
     id: string,
-    extra: Partial<Pick<ThreadSpoolProps, "classNames" | "components" | "discussionOwner">> = {},
+    extra: Partial<Pick<ThreadSpoolProps, "classNames" | "components" | "discussionOwnerId">> = {},
   ) =>
     mode === "self-contained" ? (
       <ThreadSpool

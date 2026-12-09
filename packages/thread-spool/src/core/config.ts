@@ -38,44 +38,50 @@ export interface FormHelp {
   formatting?: FormHelpFormatting;
 }
 
-/** How comment headers present a sign-in provider. */
+/** How comment headers present the provider of an author's profile. */
 export interface IdentityProviderDetails {
   /** The provider's name as readers see and hear it. */
   label: string;
   /**
    * An image URL for the provider's logo. Only its shape is drawn, in grey, so supply
    * one on a transparent ground; one from another origin needs CORS headers. Without
-   * a logo, or if it fails to load, a check in a disc stands in.
+   * a logo, a globe stands in. A logo that fails to load leaves its space empty.
    */
   iconUrl?: string;
 }
 
-/** Where a comment header puts the provider's mark. */
-export type ProviderBadgePlacement = "handle" | "name";
+/** Which of an author's profiles a comment header shows. */
+export type ShownProfiles = "all" | "first" | "none";
 
 export interface ThreadSpoolConfig {
   /** Whether an unauthenticated visitor may submit with a display name. Defaults to false. */
   allowAnonymous?: boolean;
 
-  /** Whether comment headers mark the author's sign-in provider. Defaults to true. */
-  showProviderBadge?: boolean;
   /**
-   * Where the provider's mark stands: "handle" puts it before the handle in place of
-   * its "@", and "name" puts it after the display name, leaving the handle its "@".
-   * Without a handle the mark follows the name either way. Defaults to "name".
+   * Whether comment headers mark every signed-in author "Signed in". It says that they
+   * signed in, not that anyone checked who they are. Defaults to true.
    */
-  providerBadgePlacement?: ProviderBadgePlacement;
+  showSignedInMark?: boolean;
   /**
-   * Sign-in providers keyed by id, as in an author's `identity.provider`. The library
-   * knows none: an unlisted provider is named by its id and marked with a check in a
-   * disc.
+   * An image URL to draw as the signed-in mark, drawn as a provider's logo is. Null,
+   * the default, leaves the library's check in a disc.
+   */
+  signedInMarkUrl?: string | null;
+  /**
+   * Which of an author's profiles comment headers show: all of them, the first the
+   * backend sends, or none. Defaults to "all".
+   */
+  profiles?: ShownProfiles;
+  /**
+   * Providers keyed by id, as in a profile's `provider`. The library knows none: an
+   * unlisted provider is named by its id and led by a globe.
    */
   identityProviders?: Readonly<Record<string, IdentityProviderDetails>>;
   /**
-   * Whether comment headers show the author's handle, which links to their profile
-   * when there is one. Defaults to true.
+   * Whether a signed-in author with no profile on show, and no `tag` from the backend,
+   * gets a nickname made from their account id, such as "#cozy-otter". Defaults to true.
    */
-  showHandle?: boolean;
+  showGeneratedTag?: boolean;
   /** Whether comments by the discussion owner are marked "Author". Defaults to true. */
   showAuthorBadge?: boolean;
 

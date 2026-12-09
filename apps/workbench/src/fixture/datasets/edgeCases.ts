@@ -6,8 +6,8 @@ import { guestNamed, owner as alice, signedIn } from "./people.ts";
 const casey = signedIn("github", "casey-r", "Casey Rivers", {
   profileUrl: "https://github.com/casey-r",
 });
-const jordanOnGithub = signedIn("github", "jordan-lee", "Jordan Lee");
-const jordanOnGitlab = signedIn("gitlab", "jordan-lee", "Jordan Lee");
+const jordanOnGithub = signedIn("github", "jordan-github", "Jordan Lee", { handle: "jordan-lee" });
+const jordanOnGitlab = signedIn("gitlab", "jordan-gitlab", "Jordan Lee", { handle: "jordan-lee" });
 const unlabelled = signedIn("example-sso", "dana-o", "Dana Okoye");
 const plain = guestNamed("Pat Guest");
 const reader = signedIn("email", "reader-1", "Reader One");

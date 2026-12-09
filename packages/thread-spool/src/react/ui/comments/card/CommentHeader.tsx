@@ -1,12 +1,13 @@
 import { memo } from "react";
-import type { Comment } from "@/core/models/comment";
-import type { DiscussionOwner } from "@/core/policy";
-import type { ProviderBadgePlacement, ThreadSpoolConfig } from "@/core/config";
+import type { AuthorProfile, Comment } from "@/core/models/comment";
+import type { ShownProfiles, ThreadSpoolConfig } from "@/core/config";
 import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
+import IconGlobe from "@/react/ui/primitives/icons/IconGlobe";
 import IconVerified from "@/react/ui/primitives/icons/IconVerified";
 import { joinClasses } from "../../utils/classNames";
 import { PersonAvatar } from "../../primitives/PersonAvatar";
-import { ProviderLogo } from "./ProviderLogo";
+import { HostIcon } from "./HostIcon";
+import { generatedTag } from "./generatedTag";
 import styles from "./card.module.css";
 
 /** The picture's intrinsic size; the slot owns the box. */
@@ -15,105 +16,114 @@ const AVATAR_SIZE = 32;
 export interface CommentHeaderProps {
   /** The comment whose author is shown. */
   comment: Comment;
-  /** The discussion's owner. A comment by this account is marked "Author". */
-  discussionOwner?: DiscussionOwner;
+  /** The discussion owner's account id. A comment by this account is marked "Author". */
+  discussionOwnerId?: string;
   /** Put on the author's name, for the card and its actions to refer to. */
   nameId?: string;
   /** A picture for a signed-in author whose own is missing or fails to load. */
   defaultAuthenticatedAvatarUrl?: string | null;
   /** A picture for a guest author whose own is missing or fails to load. */
   defaultGuestAvatarUrl?: string | null;
-  /** Whether to mark the sign-in provider the author used. Defaults to true. */
-  showProviderBadge?: boolean;
-  /** Where the provider mark stands: before the handle, or after the name. Defaults to "name". */
-  providerBadgePlacement?: ProviderBadgePlacement;
-  /** The label and logo of each sign-in provider, keyed by id. Defaults to none. */
+  /** Whether to mark a signed-in author "Signed in". Defaults to true. */
+  showSignedInMark?: boolean;
+  /** An image URL for that mark, in place of the library's check in a disc. */
+  signedInMarkUrl?: string | null;
+  /** Which of the author's profiles to show. Defaults to "all". */
+  profiles?: ShownProfiles;
+  /** The label and logo of each provider, keyed by id. Defaults to none. */
   identityProviders?: ThreadSpoolConfig["identityProviders"];
-  /** Whether to show the author's handle, which links to their profile when there is one. Defaults to true. */
-  showHandle?: boolean;
+  /** Whether to make a nickname for an account with no profile or tag to show. Defaults to true. */
+  showGeneratedTag?: boolean;
   /** Whether to mark the discussion owner's comments "Author". Defaults to true. */
   showAuthorBadge?: boolean;
 }
 
 export const CommentHeader = memo(function CommentHeader({
   comment,
-  discussionOwner,
+  discussionOwnerId,
   nameId,
   defaultAuthenticatedAvatarUrl,
   defaultGuestAvatarUrl,
-  showProviderBadge = true,
-  providerBadgePlacement = THREAD_SPOOL_DEFAULTS.providerBadgePlacement,
+  showSignedInMark = true,
+  signedInMarkUrl,
+  profiles = THREAD_SPOOL_DEFAULTS.profiles,
   identityProviders = THREAD_SPOOL_DEFAULTS.identityProviders,
-  showHandle = true,
+  showGeneratedTag = true,
   showAuthorBadge = true,
 }: CommentHeaderProps) {
   const authAuthor = comment.author.type === "authenticated" ? comment.author : null;
-  const profileUrl = authAuthor?.identity.profileUrl;
 
-  const isDiscussionAuthor =
-    authAuthor != null &&
-    Boolean(
-      discussionOwner &&
-        authAuthor.identity.provider === discussionOwner.provider &&
-        authAuthor.identity.id === discussionOwner.id,
-    );
+  const markAuthor = showAuthorBadge && authAuthor != null && authAuthor.id === discussionOwnerId;
 
-  const handleAuthor = showHandle ? authAuthor : null;
-  const markAuthor = showAuthorBadge && isDiscussionAuthor;
+  const sentProfiles = authAuthor?.profiles ?? [];
+  const shownProfiles =
+    profiles === "all" ? sentProfiles : sentProfiles.slice(0, profiles === "first" ? 1 : 0);
+  // Where no profile shows, a tag tells accounts apart: the backend's, else a made one.
+  const tagged = authAuthor && shownProfiles.length === 0 ? authAuthor : null;
+  const sentTag = tagged?.tag;
+  const madeTag = tagged && !sentTag && showGeneratedTag ? generatedTag(tagged.id) : undefined;
 
-  const provider = authAuthor?.identity.provider;
-  // Own entries only: a provider may be named like something every object has.
-  const listed =
-    provider && Object.hasOwn(identityProviders, provider)
-      ? identityProviders[provider]
-      : undefined;
-  const providerName = listed?.label ?? provider;
-  const logoUrl = listed?.iconUrl;
-  // Stands for a provider the host gives no logo, or one whose logo fails to load.
-  const verifiedGlyph = <IconVerified className={styles.providerGlyph} aria-hidden="true" />;
-
-  // Names the provider the account signed in with. It follows the name when asked to
-  // or where there is no handle; otherwise it leads the handle, in the place of the "@".
-  // Inside the handle's link it has no tooltip of its own: the handle's names both.
-  const renderProviderMark = (tooltip: boolean) =>
-    showProviderBadge &&
-    provider && (
-      <span
-        className={styles.providerMark}
-        role="img"
-        aria-label={providerName}
-        title={tooltip ? providerName : undefined}
-      >
-        {logoUrl ? <ProviderLogo url={logoUrl} /> : verifiedGlyph}
-      </span>
-    );
-  const providerMark = renderProviderMark(true);
-
-  const markFollowsName =
-    Boolean(providerMark) && (providerBadgePlacement === "name" || !handleAuthor);
-  const markLeadsHandle = Boolean(providerMark) && !markFollowsName;
-
-  // Isolated and left to right, so right-to-left text around it cannot move the "@".
-  const handleText = authAuthor && (
-    <>
-      {markLeadsHandle && renderProviderMark(false)}
-      <span className={markLeadsHandle ? undefined : styles.handleText} dir="ltr">
-        {authAuthor.identity.id}
-      </span>
-    </>
+  const signedInMark = authAuthor && showSignedInMark && (
+    <span className={styles.signedInMark} role="img" aria-label="Signed in" title="Signed in">
+      {signedInMarkUrl ? (
+        <HostIcon url={signedInMarkUrl} />
+      ) : (
+        <IconVerified className={styles.glyph} aria-hidden="true" />
+      )}
+    </span>
   );
-  const handleTitle = authAuthor ? `${authAuthor.identity.id} on ${providerName}` : undefined;
   const name = (
     <span id={nameId} className={styles.author}>
       {comment.author.displayName}
     </span>
   );
 
+  const renderProfile = ({ provider, handle, url }: AuthorProfile, index: number) => {
+    // Own entries only: a provider may be named like something every object has.
+    const listed = Object.hasOwn(identityProviders, provider)
+      ? identityProviders[provider]
+      : undefined;
+    const providerName = listed?.label ?? provider;
+    const iconUrl = listed?.iconUrl;
+    // One item, icon included, so a long handle wraps without leaving it behind.
+    const content = (
+      <>
+        <span className={styles.profileIcon} role="img" aria-label={providerName}>
+          {iconUrl ? (
+            <HostIcon url={iconUrl} />
+          ) : (
+            <IconGlobe className={styles.glyph} aria-hidden="true" />
+          )}
+        </span>
+        {/* Isolated and left to right, so right-to-left text cannot reorder it. */}
+        <span dir="ltr">{handle}</span>
+      </>
+    );
+    const title = `${handle} on ${providerName}`;
+    return url ? (
+      <a
+        key={index}
+        className={styles.profile}
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={title}
+      >
+        {content}
+      </a>
+    ) : (
+      <span key={index} className={styles.profile} title={title}>
+        {content}
+      </span>
+    );
+  };
+
   return (
     <div className={styles.header}>
       <span className={joinClasses(styles.avatarSlot, "thread-spool-avatar")}>
         <PersonAvatar
           name={authAuthor?.displayName}
+          accountId={authAuthor?.id}
           src={comment.author.avatarUrl}
           defaultSrc={authAuthor ? defaultAuthenticatedAvatarUrl : defaultGuestAvatarUrl}
           size={AVATAR_SIZE}
@@ -122,33 +132,27 @@ export const CommentHeader = memo(function CommentHeader({
         />
       </span>
       <div className={styles.identity}>
-        {markFollowsName ? (
+        {signedInMark ? (
           <span className={styles.nameLine}>
             {name}
-            {providerMark}
+            {signedInMark}
           </span>
         ) : (
           name
         )}
-        {(handleAuthor || markAuthor) && (
+        {(shownProfiles.length > 0 || sentTag || madeTag || markAuthor) && (
           <span className={styles.byline}>
-            {handleAuthor &&
-              // One item, mark included, so a long handle wraps without leaving it behind.
-              (profileUrl ? (
-                <a
-                  className={styles.handle}
-                  href={profileUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={handleTitle}
-                >
-                  {handleText}
-                </a>
-              ) : (
-                <span className={styles.handle} title={handleTitle}>
-                  {handleText}
-                </span>
-              ))}
+            {shownProfiles.map(renderProfile)}
+            {sentTag && (
+              <span className={styles.tag} dir="auto">
+                {sentTag}
+              </span>
+            )}
+            {madeTag && (
+              <span className={styles.tag} dir="ltr" title="Automatic nickname">
+                {madeTag}
+              </span>
+            )}
             {markAuthor && (
               <span className={styles.authorBadge} title="Discussion author">
                 Author

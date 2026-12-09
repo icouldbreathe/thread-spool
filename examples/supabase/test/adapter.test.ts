@@ -10,7 +10,7 @@ const view = {
   comment: {
     id,
     parentId: null,
-    author: { type: "authenticated", displayName: "Owner", identity: { provider: "supabase", id } },
+    author: { type: "authenticated", id, displayName: "Owner" },
     body: {
       source: { value: "Text", mimeType: "text/plain" },
       rendered: { value: "<p>Text</p>", mimeType: "text/html" },
@@ -74,7 +74,7 @@ test("root and reply reads use scoped RPC inputs and return validated contract v
 
 test("writes preserve canonical inputs/results and viewer policy uses the same identity", async () => {
   const policy = {
-    identity: { provider: "supabase", id },
+    viewerId: id,
     canModerate: false,
     editWindowSeconds: 900,
   };
@@ -260,7 +260,7 @@ test("policy requested before a session switch belongs to the original session",
           created_at: "2026-01-01T00:00:00Z",
         })
       : json({
-          identity: { provider: "supabase", id: actor },
+          viewerId: actor,
           canModerate: false,
           editWindowSeconds: 900,
         });
@@ -276,7 +276,7 @@ test("policy requested before a session switch belongs to the original session",
 
   const [policy] = await Promise.all([reading, switching]);
 
-  assert.equal(policy.identity?.id, id);
+  assert.equal(policy.viewerId, id);
 });
 
 test("preserves cancellation while an Edge error body is still streaming", async () => {

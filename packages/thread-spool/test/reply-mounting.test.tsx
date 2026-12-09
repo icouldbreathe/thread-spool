@@ -12,7 +12,7 @@ function setup(node: CommentNode) {
     getRootComments: vi.fn(async () => page),
     getReplies: vi.fn(async () => ({ items: [commentNode(replyOne)], continuation: null })),
     getViewerCommentPolicy: vi.fn(async () => ({
-      identity: null,
+      viewerId: null,
       canModerate: false,
       editWindowSeconds: 0,
     })),
