@@ -14,7 +14,7 @@ records the host boundary.
 
 - [Adapter types](../../../packages/thread-spool/src/core/adapter.ts): `ThreadSpoolAdapter` and input types.
 - [Operation-error normalizer](../../../packages/thread-spool/src/transport/httpErrors.ts): shared status defaults and diagnostic cause preservation.
-- [Response schemas](../../../packages/thread-spool/src/schema.ts): optional runtime validation of canonical results.
+- [Response schemas](../../../packages/thread-spool/src/schema.ts) and [adapter wrapper](../../../packages/thread-spool/src/core/validateAdapter.ts): optional runtime validation of canonical results.
 - [Provider](../../../packages/thread-spool/src/react/ThreadSpoolProvider.tsx), [query provider](../../../packages/thread-spool/src/react/client/context/QueryProvider.tsx) and [ThreadSpool](../../../packages/thread-spool/src/react/ThreadSpool.tsx): props and provider selection.
 - [Configuration context](../../../packages/thread-spool/src/react/client/context/ThreadSpoolConfigContext.tsx), [config](../../../packages/thread-spool/src/core/config.ts), [defaults](../../../packages/thread-spool/src/core/defaults.ts) and [viewer](../../../packages/thread-spool/src/core/session.ts): config and session UI.
 - [Session context](../../../packages/thread-spool/src/react/client/context/SessionContext.tsx) and [policy query](../../../packages/thread-spool/src/react/client/hooks/useViewerCommentPolicy.ts): session-key scoping.
@@ -92,6 +92,22 @@ import { rootCommentPageSchema } from "@icouldbreathe/thread-spool/schema";
 
 const page = rootCommentPageSchema.parse(await readBackendPage());
 ```
+
+`validateThreadSpoolAdapter` from the same entry applies those schemas to a whole
+adapter, so its methods need not call them:
+
+```ts
+import { validateThreadSpoolAdapter } from "@icouldbreathe/thread-spool/schema";
+
+const adapter = validateThreadSpoolAdapter(createBackendAdapter());
+```
+
+It validates the results of `getRootComments`, `getReplies` and
+`getViewerCommentPolicy`, removing unknown fields. A malformed result rejects
+with an ordinary `Error` whose `cause` is the schema error, so it is not retried
+and the discussion logs it with the read's failure. Writes pass through
+unchecked: failing a persisted write would report a saved comment as not posted.
+Wrap once and keep the result stable, like any adapter.
 
 ## Operation failures
 

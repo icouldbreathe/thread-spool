@@ -5,3 +5,4 @@ export {
   rootCommentPageSchema,
 } from "./core/models/commentTree";
 export { viewerCommentPolicySchema } from "./core/models/viewerPolicy";
+export { validateThreadSpoolAdapter } from "./core/validateAdapter";

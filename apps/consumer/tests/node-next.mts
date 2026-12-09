@@ -89,7 +89,11 @@ export const failure = new ThreadSpoolError(failureCode, failureOptions);
 new ThreadSpoolError("character-limit");
 
 import { isThreadSpoolErrorCode } from "@icouldbreathe/thread-spool";
-import { rootCommentPageSchema, replySliceSchema } from "@icouldbreathe/thread-spool/schema";
+import {
+  rootCommentPageSchema,
+  replySliceSchema,
+  validateThreadSpoolAdapter,
+} from "@icouldbreathe/thread-spool/schema";
 
 export const decodedRootPage: import("@icouldbreathe/thread-spool").RootCommentPage =
   rootCommentPageSchema.parse({ items: [], page: 1, hasNextPage: false });
@@ -98,6 +102,7 @@ export const decodedReplySlice: import("@icouldbreathe/thread-spool").ReplySlice
     items: [],
     continuation: null,
   });
+export const validatedAdapter: ThreadSpoolAdapter = validateThreadSpoolAdapter(adapter);
 export function decodeFailureKind(
   value: unknown,
 ): import("@icouldbreathe/thread-spool").ThreadSpoolErrorCode | undefined {
