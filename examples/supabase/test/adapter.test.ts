@@ -72,7 +72,7 @@ test("root and reply reads use scoped RPC inputs and return validated contract v
   });
 });
 
-test("writes preserve canonical inputs/results and viewer policy uses the same identity", async () => {
+test("writes preserve canonical inputs and viewer policy uses the same identity", async () => {
   const policy = {
     viewerId: id,
     canModerate: false,
@@ -93,8 +93,8 @@ test("writes preserve canonical inputs/results and viewer policy uses the same i
     body: { source: { value: "Text", mimeType: "text/plain" } },
   };
 
-  assert.deepEqual(await adapter.create({ discussionId: "A", draft }), view);
-  assert.deepEqual(await adapter.update({ commentId: id, draft: { body: draft.body } }), view);
+  assert.deepEqual(await adapter.create({ discussionId: "A", draft }), { id: view.comment.id });
+  await adapter.update({ commentId: id, draft: { body: draft.body } });
   await adapter.delete({ commentId: id });
   assert.deepEqual(await adapter.getViewerCommentPolicy(), policy);
 

@@ -1,6 +1,5 @@
 import { useState, useCallback, useMemo } from "react";
 import { ErrorBoundary } from "react-error-boundary";
-import type { Comment, CommentView } from "@/core/models/comment";
 import type { CommentSortBy } from "@/core/adapter";
 import { DiscussionProvider } from "../../client/context/DiscussionContext";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolConfigContext";
@@ -50,26 +49,16 @@ export function Discussion({ discussionId, discussionOwnerId }: DiscussionProps)
     : null;
 
   const onCommentCreated = useCallback(
-    (newComment?: CommentView | Comment) => {
-      if (newComment) {
-        const id = "comment" in newComment ? newComment.comment.id : newComment.id;
-        const parentId =
-          "comment" in newComment ? newComment.comment.parentId : newComment.parentId;
+    ({ id, parentId }: { id: string; parentId: string | null }) => {
+      // A comment already on screen will not report again, so its dwell
+      // restarts at once; any other waits until it renders.
+      setHighlight((current) => ({
+        id,
+        reply: Boolean(parentId),
+        shown: current?.id === id && current.shown,
+      }));
 
-        // A comment already on screen will not report again, so its dwell
-        // restarts at once; any other waits until it renders.
-        setHighlight((current) => ({
-          id,
-          reply: Boolean(parentId),
-          shown: current?.id === id && current.shown,
-        }));
-
-        if (!parentId) {
-          if (sortBy === "newest") {
-            setPage(1);
-          }
-        }
-      }
+      if (!parentId && sortBy === "newest") setPage(1);
     },
     [sortBy],
   );

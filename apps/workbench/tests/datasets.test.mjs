@@ -176,11 +176,14 @@ test("hand-written ids are scoped to the discussion and writes find them by id",
     other.nodes.find((node) => idOf(node) === "second:realistic-deleted-question").kind,
     "tombstone",
   );
-  const edited = await adapter.update({
+  await adapter.update({
     commentId: "second:realistic-thanks",
     draft: { body: { source: { value: "Edited", mimeType: "text/plain" } } },
   });
-  assert.equal(edited.comment.body.source.value, "Edited");
+  const edited = (await readAll(runtime, "second")).nodes.find(
+    (node) => idOf(node) === "second:realistic-thanks",
+  );
+  assert.equal(edited.view.comment.body.source.value, "Edited");
   await adapter.delete({ commentId: "second:realistic-thanks" });
   const after = await readAll(runtime, "second");
   assert(!after.nodes.some((node) => idOf(node) === "second:realistic-thanks"));

@@ -195,17 +195,16 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
         timestamps: { createdAt: new Date(now()).toISOString() },
       };
       comments.push(comment);
-      return view(discussionId, comment);
+      return { id: comment.id };
     },
     update({ commentId, draft }: UpdateCommentParams) {
-      const { discussionId, comment } = find(commentId);
+      const { comment } = find(commentId);
       if (deleted.has(commentId)) throw new ThreadSpoolError("not-found");
       comment.body = {
         source: structuredClone(draft.body.source),
         rendered: { value: `<p>${escapeHtml(draft.body.source.value)}</p>`, mimeType: "text/html" },
       };
       comment.timestamps.updatedAt = new Date(now()).toISOString();
-      return view(discussionId, comment);
     },
     delete({ commentId }: DeleteCommentParams) {
       const { discussionId } = find(commentId);

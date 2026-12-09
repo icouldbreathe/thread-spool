@@ -27,8 +27,8 @@ records the host boundary.
 export interface ThreadSpoolAdapter {
   getRootComments(params: RootCommentsParams): Promise<RootCommentPage>;
   getReplies(params: RepliesParams): Promise<ReplySlice>;
-  create(params: CreateCommentParams): Promise<CommentView>;
-  update(params: UpdateCommentParams): Promise<CommentView>;
+  create(params: CreateCommentParams): Promise<CreatedComment>;
+  update(params: UpdateCommentParams): Promise<void>;
   delete(params: DeleteCommentParams): Promise<void>;
   getViewerCommentPolicy(signal?: AbortSignal): Promise<ViewerCommentPolicy>;
 }
@@ -51,8 +51,12 @@ be rejected, rather than silently mapped to another order.
 
 Each logical read succeeds completely or rejects; required preview-call failures
 cannot become intentional empty results. Forward abort signals where supported.
-One logical read does not imply one transport/database operation. Writes retain
-their canonical inputs/results and backend authority.
+One logical read does not imply one transport/database operation. Writes take
+canonical drafts and keep backend authority. `create` resolves with
+`CreatedComment`, the new comment's `id`; `update` and `delete` resolve with
+nothing. The discussion reads the saved comment back through its collections, so
+an adapter need not build a comment view after a write. Resolve once the write
+is persisted, so a failed follow-up read is not reported as a failed write.
 
 ## Runtime response validation
 
@@ -534,8 +538,7 @@ Pictures are data the host supplies:
 
 - `author.avatarUrl` on a comment, for authenticated and guest authors. Supply it
   from the backend, or in the adapter on every method that returns comments:
-  `getRootComments`, `getReplies` (nested replies included), `create` and
-  `update`.
+  `getRootComments` and `getReplies` (nested replies included).
 - `session.viewer.avatarUrl` for the composer. The adapter does not feed it, so
   build it by the same rule as that person's comments.
 

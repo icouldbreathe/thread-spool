@@ -423,7 +423,8 @@ query data remains subject to normal cache retention.
 
 ## Mutations and refresh
 
-Create/update return canonical persisted views. A write succeeds once it is
+`create` returns the new comment's ID; `update` and `delete` return nothing, and
+the refreshed collections supply the saved comment. A write succeeds once it is
 persisted and then invalidates all comment collections of its discussion,
 separate from session policy. Enabled active reads refresh and inactive reads
 defer; the submitting form completes once that refresh settles. Read failure
