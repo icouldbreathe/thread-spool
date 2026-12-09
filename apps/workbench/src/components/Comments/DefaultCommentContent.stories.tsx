@@ -68,7 +68,7 @@ export const SourceMarkdown = meta.story({
   },
 });
 
-/** Edge case: literal markup. */
+/** Edge case: literal markup, and the writer's own line breaks. */
 export const SourcePlainText = meta.story({
   name: "Source plain text",
   args: {
@@ -76,7 +76,8 @@ export const SourcePlainText = meta.story({
       ...baseComment,
       body: {
         source: {
-          value: "Plain text with <angle brackets> and & symbols stays literal.",
+          value:
+            "Plain text with <angle brackets> and & symbols stays literal.\nA new line stays a new line.\n\nA blank line stays a gap.",
           mimeType: "text/plain",
         },
       },

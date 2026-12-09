@@ -17,6 +17,12 @@
       margin-block: 0.65em;
     }
 
+    /* Source shown as text, whose line breaks are the writer's. Rendered HTML
+       lays itself out, so the space between its tags stays collapsed. */
+    .source {
+      white-space: pre-wrap;
+    }
+
     /* The note for a body its host rendered to nothing. */
     .empty {
       color: var(--thread-spool-secondary);
