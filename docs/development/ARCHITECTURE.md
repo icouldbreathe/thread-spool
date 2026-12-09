@@ -229,7 +229,7 @@ rationale is in [ADR-0014](decisions/0014-host-integration-and-layering.md),
 
 ## Comment collection cutover
 
-[ADR-0013](decisions/0013-comment-collections-and-mutation-consistency.md) governs
+[ADR-0024](decisions/0024-comment-collections-mutation-consistency-and-write-results.md) governs
 bounded numbered roots with direct previews and explicit oldest-first parent
 reads. [Root queries](../../packages/thread-spool/src/react/client/hooks/useRootComments.ts)
 and [reply collections](../../packages/thread-spool/src/react/client/hooks/useReplies.ts)
