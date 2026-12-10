@@ -2,7 +2,7 @@
 title: Host-locked discussions
 type: decision
 id: ADR-0025
-status: proposed
+status: approved
 date: "2026-12-10"
 ---
 
@@ -10,7 +10,7 @@ date: "2026-12-10"
 
 ## Status and scope
 
-Proposed on 2026-12-10. Covers how the interface learns that a discussion takes
+Approved on 2026-12-10. Covers how the interface learns that a discussion takes
 no new comments, and what that stops.
 
 ## Context
