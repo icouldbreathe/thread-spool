@@ -208,6 +208,7 @@ export interface ThreadSpoolProviderProps {
 interface DiscussionPresentationProps {
   discussionId: string;
   discussionOwnerId?: string;
+  locked?: boolean;
   classNames?: ThreadSpoolClassNames;
   components?: ThreadSpoolComponents;
 }
@@ -224,6 +225,10 @@ modes. Their types belong to the UI layer and are exported by the package; they
 do not extend `ThreadSpoolConfig` or `ThreadSpoolProviderProps`. See the
 [styling reference](styling.md#theme-and-customization) for their ownership
 and forwarding requirements.
+
+`locked` says that a discussion takes no new comments, and is open when omitted.
+It is the host's to decide, per discussion, and works in both integration modes.
+See [locked discussions](comment-model.md#locked-discussions).
 
 Both integration modes accept the same optional session object. Omitting it supplies
 `{ sessionKey: null, viewer: null }`, with no auth callbacks. A supplied object must

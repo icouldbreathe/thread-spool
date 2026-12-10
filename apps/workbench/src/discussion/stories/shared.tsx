@@ -225,6 +225,7 @@ export const discussionMeta = {
       table: { category: "Viewer" },
     },
     allowAnonymous: toggle("Guest posting", "Viewer"),
+    locked: toggle("Locked discussion", "Viewer", "No new comments or replies."),
     width: {
       name: "Discussion width",
       control: "select",

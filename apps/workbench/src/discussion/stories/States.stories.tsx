@@ -21,6 +21,18 @@ export const Empty = meta.story({
   },
 });
 
+/** A locked discussion shuts the comment form and offers no Reply. */
+export const Locked = meta.story({
+  args: { locked: true },
+  play: async ({ canvas }) => {
+    const input = await canvas.findByRole("textbox", { name: "Comment text" });
+    await expect(input).toBeDisabled();
+    await expect(input).toHaveAttribute("placeholder", "This discussion is locked");
+    await expect((await canvas.findAllByRole("button", { name: "Delete" }))[0]).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Reply" })).toBeNull();
+  },
+});
+
 /** Requests stay pending, and Reset data does not end the wait. */
 export const PersistentLoading = meta.story({
   name: "Persistent loading",

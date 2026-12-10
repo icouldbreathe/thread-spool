@@ -4,6 +4,7 @@ import { createContext, useContext } from "react";
 export interface DiscussionContextValue {
   discussionId: string;
   discussionOwnerId?: string;
+  locked?: boolean;
 }
 
 const DiscussionContext = createContext<DiscussionContextValue | undefined>(undefined);

@@ -6,6 +6,8 @@ import { useDiscussionInteractions } from "../../discussion/DiscussionInteractio
 import { useThreadSpoolSession } from "../../../client/context/SessionContext";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
 import { getErrorMessage } from "../../feedback/errorMessages";
+import { useDiscussion } from "../../../client/context/DiscussionContext";
+import type { FormLock } from "../layout/formLock";
 
 export interface UseCreateFormOptions {
   /** The comment being replied to. Without it the comment is a root comment. */
@@ -18,8 +20,8 @@ export interface UseCreateFormOptions {
  * The create-comment logic that the root comment form and the reply form share: the
  * draft, its validation and submission, and the feedback. It returns the props
  * of a props-only form view; the form adds its own labels, buttons and layout.
- * Whether a name field is needed and whether guests may post are decided here,
- * so every form reads them the same way.
+ * Whether a name field is needed, and whether the discussion and the reader allow
+ * posting, are decided here, so every form reads them the same way.
  */
 export function useCreateForm({ parentId, onSuccess }: UseCreateFormOptions = {}) {
   const { onCommentCreated } = useDiscussionInteractions();
@@ -29,6 +31,11 @@ export function useCreateForm({ parentId, onSuccess }: UseCreateFormOptions = {}
 
   const commentInputState = useCommentInput();
   const { viewer } = useThreadSpoolSession();
+  const { locked } = useDiscussion();
+  // A locked discussion shuts the form for everyone, so it is the reason shown first.
+  let lock: FormLock | undefined;
+  if (locked) lock = "discussion-locked";
+  else if (!viewer && !allowAnonymous) lock = "guests-off";
   const submitMutation = useSubmitComment();
   const { submitComment, loading } = submitMutation;
 
@@ -44,7 +51,7 @@ export function useCreateForm({ parentId, onSuccess }: UseCreateFormOptions = {}
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (loading || !validateAll()) return;
+    if (loading || locked || !validateAll()) return;
 
     const draft: CommentCreateDraft = {
       parentId: parentId ?? null,
@@ -78,7 +85,7 @@ export function useCreateForm({ parentId, onSuccess }: UseCreateFormOptions = {}
     input,
     displayName,
     showGuestName: !viewer,
-    lock: !viewer && !allowAnonymous ? ("guests-off" as const) : undefined,
+    lock,
     loading,
     errorMsg,
     maxCommentLength,

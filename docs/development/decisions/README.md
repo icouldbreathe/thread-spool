@@ -32,3 +32,4 @@ and [schema.md](../../schema.md) for lifecycle/metadata rules.
 | [ADR-0022](0022-viewer-policy-authority-and-account-matching.md) | Session-scoped viewer policy, backend authority and account matching |
 | [ADR-0023](0023-theme-tokens-colour-schemes-and-avatar-shades.md) | Theme tokens, default colour schemes and avatar shades |
 | [ADR-0024](0024-comment-collections-mutation-consistency-and-write-results.md) | Comment collections, mutation consistency and write results |
+| [ADR-0025](0025-host-locked-discussions.md) | Host-locked discussions |

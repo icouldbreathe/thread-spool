@@ -11,6 +11,11 @@ interface DiscussionPresentationProps {
    */
   discussionId: string;
   discussionOwnerId?: string;
+  /**
+   * Whether the discussion takes no new comments: the comment form is shut and no Reply is
+   * offered. Editing and deleting are unaffected. The backend must refuse the writes itself.
+   */
+  locked?: boolean;
   classNames?: ThreadSpoolClassNames;
   components?: ThreadSpoolComponents;
 }
@@ -29,8 +34,8 @@ export type ThreadSpoolProps = DiscussionPresentationProps &
  * See docs/development/reference/integration.md and docs/development/ARCHITECTURE.md.
  */
 export default function ThreadSpool(props: ThreadSpoolProps) {
-  const { discussionId, discussionOwnerId, adapter, session, config, classNames, components } =
-    props;
+  const { discussionId, discussionOwnerId, locked, adapter, session, config } = props;
+  const { classNames, components } = props;
 
   if (!adapter && (session !== undefined || config !== undefined)) {
     throw new Error(
@@ -44,6 +49,7 @@ export default function ThreadSpool(props: ThreadSpoolProps) {
         key={discussionId}
         discussionId={discussionId}
         discussionOwnerId={discussionOwnerId}
+        locked={locked}
       />
     </PresentationProvider>
   );

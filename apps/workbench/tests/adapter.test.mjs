@@ -14,8 +14,14 @@ const draft = {
   body: { source: { value: "<script>text</script>", mimeType: "text/plain" } },
 };
 const id = (node) => (node.kind === "comment" ? node.view.comment.id : node.id);
+// Moves on every read, so a write is always newer than the seed. The real clock can stamp both in
+// the same millisecond, and the seeded comment then stays first.
+function tickingClock() {
+  let time = Date.parse("2026-11-04T10:00:00Z");
+  return () => ++time;
+}
 function fixture(t, options = {}) {
-  const runtime = createFixtureRuntime({ delayMs: 0, ...options });
+  const runtime = createFixtureRuntime({ delayMs: 0, now: tickingClock(), ...options });
   t.after(() => runtime.dispose());
   return runtime;
 }
