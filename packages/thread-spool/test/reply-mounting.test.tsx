@@ -7,7 +7,7 @@ import { CachedDiscussion } from "./helpers/cache";
 import { commentNode, rootComment, replyOne } from "./fixtures/comments";
 
 function setup(node: CommentNode) {
-  let page: RootCommentPage = { items: [node], page: 1, hasNextPage: false };
+  let page: RootCommentPage = { items: [node], hasNextPage: false };
   const adapter: ThreadSpoolAdapter = {
     getRootComments: vi.fn(async () => page),
     getReplies: vi.fn(async () => ({ items: [commentNode(replyOne)], continuation: null })),

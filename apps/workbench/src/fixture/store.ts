@@ -166,7 +166,6 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
                   }),
             ),
           ),
-        page: input.page,
         ...(includeRootTotal ? { totalRootCount: roots.length } : {}),
         hasNextPage: input.page * input.limit < roots.length,
       };

@@ -36,12 +36,19 @@ export interface CreatedComment {
 }
 
 export interface UpdateCommentParams {
+  /**
+   * The discussion the comment is in, for a backend that stores comments by discussion. Like
+   * the comment ID it comes from the browser, so a server must check that the two match.
+   */
+  discussionId: string;
   commentId: string;
   draft: CommentUpdateDraft;
   signal?: AbortSignal;
 }
 
 export interface DeleteCommentParams {
+  /** As for an update. */
+  discussionId: string;
   commentId: string;
   signal?: AbortSignal;
 }

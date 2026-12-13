@@ -10,12 +10,12 @@ it("keeps unread, complete empty and tombstone values distinct in the public mod
     replies: null,
   };
   const empty: ReplySlice = { items: [], continuation: null };
-  const result: RootCommentPage = { items: [unread], page: 1, hasNextPage: false };
+  const result: RootCommentPage = { items: [unread], hasNextPage: false };
 
   // @ts-expect-error A tombstone is not a canonical comment view.
   const invalidView: CommentView = unread;
   // @ts-expect-error hasNextPage is mandatory.
-  const invalidPage: RootCommentPage = { items: [], page: 1 };
+  const invalidPage: RootCommentPage = { items: [] };
 
   // @ts-expect-error The former deleted discriminant has no compatibility alias.
   const invalidNode: CommentNode = { ...unread, kind: "deleted" };

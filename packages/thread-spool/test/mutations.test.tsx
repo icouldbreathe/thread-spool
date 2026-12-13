@@ -290,7 +290,7 @@ describe("comment mutations", () => {
       }),
     );
 
-    expect(adapter.delete).toHaveBeenCalledWith({ commentId: "reply-1" });
+    expect(adapter.delete).toHaveBeenCalledWith({ discussionId: "post-1", commentId: "reply-1" });
     expect(invalidateQueries).toHaveBeenCalledWith({
       queryKey: ["comments", "post-1"],
     });
@@ -575,10 +575,11 @@ describe.each(["root", "reply", "edit", "delete"])("original mutation ownership:
           expect(write).toHaveBeenCalledWith({ discussionId: "A", draft });
         else if (kind === "edit")
           expect(write).toHaveBeenCalledWith({
+            discussionId: "A",
             commentId: "original",
             draft: { body: draft.body },
           });
-        else expect(write).toHaveBeenCalledWith({ commentId: "original" });
+        else expect(write).toHaveBeenCalledWith({ discussionId: "A", commentId: "original" });
         expect(oldClient.getQueryState(roots)?.isInvalidated).toBe(true);
         expect(oldClient.getQueryState(replies)?.isInvalidated).toBe(true);
         expect(newClient.getQueryState(roots)?.isInvalidated).toBe(false);

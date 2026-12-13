@@ -161,7 +161,6 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
               ...item,
               replies: input.previewLimit > 0 ? slice(id(item), input.previewLimit) : null,
             })),
-          page: input.page,
           hasNextPage: input.page * input.limit < roots.length,
           ...(options.includeRootTotal === false ? {} : { totalRootCount: roots.length }),
         };

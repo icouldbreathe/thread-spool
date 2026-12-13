@@ -119,7 +119,7 @@ import { isThreadSpoolErrorCode } from "@icouldbreathe/thread-spool";
 import { rootCommentPageSchema, replySliceSchema } from "@icouldbreathe/thread-spool/schema";
 
 export const decodedRootPage: import("@icouldbreathe/thread-spool").RootCommentPage =
-  rootCommentPageSchema.parse({ items: [], page: 1, hasNextPage: false });
+  rootCommentPageSchema.parse({ items: [], hasNextPage: false });
 export const decodedReplySlice: import("@icouldbreathe/thread-spool").ReplySlice =
   replySliceSchema.parse({
     items: [],

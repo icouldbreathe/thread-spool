@@ -37,7 +37,6 @@ export const view: CommentView = {
 
 export const page: RootCommentPage = {
   items: [{ kind: "comment", view, replies: null }],
-  page: 1,
   hasNextPage: false,
 };
 
@@ -93,16 +92,25 @@ import {
   rootCommentPageSchema,
   replySliceSchema,
   validateThreadSpoolAdapter,
+  commentCreateDraftSchema,
+  commentUpdateDraftSchema,
+  getCommentAffordances,
+  type CommentAffordances,
 } from "@icouldbreathe/thread-spool/schema";
 
 export const decodedRootPage: import("@icouldbreathe/thread-spool").RootCommentPage =
-  rootCommentPageSchema.parse({ items: [], page: 1, hasNextPage: false });
+  rootCommentPageSchema.parse({ items: [], hasNextPage: false });
 export const decodedReplySlice: import("@icouldbreathe/thread-spool").ReplySlice =
   replySliceSchema.parse({
     items: [],
     continuation: null,
   });
 export const validatedAdapter: ThreadSpoolAdapter = validateThreadSpoolAdapter(adapter);
+export const decodedCreateDraft: import("@icouldbreathe/thread-spool").CommentCreateDraft =
+  commentCreateDraftSchema.parse(JSON.parse("{}"));
+export const decodedUpdateDraft: import("@icouldbreathe/thread-spool").CommentUpdateDraft =
+  commentUpdateDraftSchema.parse(JSON.parse("{}"));
+export const serverAffordances: CommentAffordances = getCommentAffordances(view.comment, undefined);
 export function decodeFailureKind(
   value: unknown,
 ): import("@icouldbreathe/thread-spool").ThreadSpoolErrorCode | undefined {

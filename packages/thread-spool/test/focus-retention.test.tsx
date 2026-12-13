@@ -291,7 +291,6 @@ function twoPages() {
   return lifecycleAdapter({
     getRootComments: vi.fn(async ({ page }: { page: number }) => ({
       items: (page === 1 ? [1, 2, 3, 4, 5, 6] : [7]).map(root),
-      page,
       totalRootCount: 7,
       hasNextPage: page === 1,
     })),

@@ -50,7 +50,6 @@ describe("feed with nothing to show", () => {
     draw(({ page }) =>
       Promise.resolve({
         items: page === 1 ? [commentNode(rootComment)] : [],
-        page,
         hasNextPage: page === 1,
       }),
     );

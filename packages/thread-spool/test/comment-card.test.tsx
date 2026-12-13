@@ -209,7 +209,10 @@ describe("CommentCard affordances & UI wiring", () => {
     fireEvent.click(confirm.getByRole("button", { name: "Delete" }));
 
     await waitFor(() => {
-      expect(adapter.delete).toHaveBeenCalledWith({ commentId: rootComment.comment.id });
+      expect(adapter.delete).toHaveBeenCalledWith({
+        discussionId: "demo-post",
+        commentId: rootComment.comment.id,
+      });
     });
   });
 

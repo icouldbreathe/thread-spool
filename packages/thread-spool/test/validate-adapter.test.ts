@@ -79,11 +79,15 @@ describe("validated adapter", () => {
     const draft = { parentId: null, author: { type: "authenticated" as const }, body };
 
     await expect(adapter.create({ discussionId: "post-1", draft })).resolves.toBeUndefined();
-    await adapter.update({ commentId: "root-1", draft: { body } });
-    await adapter.delete({ commentId: "root-1" });
+    await adapter.update({ discussionId: "post-1", commentId: "root-1", draft: { body } });
+    await adapter.delete({ discussionId: "post-1", commentId: "root-1" });
     expect(source.create).toHaveBeenCalledWith({ discussionId: "post-1", draft });
-    expect(source.update).toHaveBeenCalledWith({ commentId: "root-1", draft: { body } });
-    expect(source.delete).toHaveBeenCalledWith({ commentId: "root-1" });
+    expect(source.update).toHaveBeenCalledWith({
+      discussionId: "post-1",
+      commentId: "root-1",
+      draft: { body },
+    });
+    expect(source.delete).toHaveBeenCalledWith({ discussionId: "post-1", commentId: "root-1" });
   });
 
   it("keeps the methods of a class-based adapter bound to it", async () => {

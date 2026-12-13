@@ -258,9 +258,12 @@ export interface CommentAffordances {
   canDelete: boolean;
 }
 
-// Internal core helper; not a package root export.
+// Exported from the `./schema` entry, for server use.
 function getCommentAffordances(
-  comment: Comment,
+  comment: {
+    author: { type: "guest" } | { type: "authenticated"; id: string };
+    timestamps: { createdAt: string };
+  },
   policy: ViewerCommentPolicy | undefined,
   now: Date = new Date(),
 ): CommentAffordances {
@@ -372,7 +375,6 @@ interface ReplySlice {
 }
 interface RootCommentPage {
   items: readonly CommentNode[];
-  page: number;
   totalRootCount?: number;
   hasNextPage: boolean;
 }

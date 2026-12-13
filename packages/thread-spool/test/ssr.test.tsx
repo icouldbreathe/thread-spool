@@ -33,7 +33,6 @@ const ROOT_PARENT_ID = rootComment.comment.id;
 const PREVIEW = { items: [commentNode(replyOne), commentNode(replyTwo)], continuation: null };
 const ROOT_PAGE: RootCommentPage = {
   items: [commentNode(rootComment, PREVIEW)],
-  page: 1,
   totalRootCount: 1,
   hasNextPage: false,
 };

@@ -1,4 +1,3 @@
-import type { Comment } from "./models/comment";
 import type { ViewerCommentPolicy } from "./models/viewerPolicy";
 
 export interface CommentAffordances {
@@ -6,8 +5,18 @@ export interface CommentAffordances {
   canDelete: boolean;
 }
 
+/** What decides who may change a comment. Any `Comment` has it. */
+interface AffordanceSubject {
+  author: { type: "guest" } | { type: "authenticated"; id: string };
+  timestamps: { createdAt: string };
+}
+
+/**
+ * Which of edit and delete a viewer may be offered. The discussion uses it to show controls,
+ * and a server can use it to apply the same rule to the writes it receives.
+ */
 export function getCommentAffordances(
-  comment: Comment,
+  comment: AffordanceSubject,
   policy: ViewerCommentPolicy | undefined,
   now: Date = new Date(),
 ): CommentAffordances {

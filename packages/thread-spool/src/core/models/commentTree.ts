@@ -32,7 +32,6 @@ export type ReplySlice = z.output<typeof replySliceSchema>;
 
 export const rootCommentPageSchema = z.object({
   items: readonlyArray(commentNodeSchema),
-  page: count.positive(),
   hasNextPage: z.boolean(),
   totalRootCount: count.optional(),
 });

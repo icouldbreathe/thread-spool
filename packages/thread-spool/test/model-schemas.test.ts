@@ -11,7 +11,6 @@ it("composes canonical model schemas without changing data or freezing collectio
   expect(commentViewSchema.parse(rootComment)).toEqual(rootComment);
   const page = rootCommentPageSchema.parse({
     items: [{ kind: "comment", view: rootComment, replies: { items: [], continuation: null } }],
-    page: 1,
     hasNextPage: false,
   });
   expect(Object.isFrozen(page.items)).toBe(false);

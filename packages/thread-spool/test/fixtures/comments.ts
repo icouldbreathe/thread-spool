@@ -84,7 +84,6 @@ export function rootResult(
 ): RootCommentPage {
   return {
     items: views.map((view) => commentNode(view, preview)),
-    page,
     totalRootCount,
     hasNextPage: page * 10 < totalRootCount,
   };

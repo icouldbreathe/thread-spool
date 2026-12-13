@@ -34,6 +34,10 @@ export interface ThreadSpoolAdapter {
 }
 ```
 
+`UpdateCommentParams` and `DeleteCommentParams` contain discussion ID and comment
+ID, for a backend that stores comments by discussion. Both come from the browser,
+so a server checks that the comment belongs to that discussion.
+
 `RootCommentsParams` contains discussion ID, sort, one-based page, root limit,
 preview limit and optional abort signal. `RepliesParams` contains discussion
 ID, parent ID, limit, optional continuation and optional signal. Root results
@@ -108,6 +112,29 @@ with an ordinary `Error` whose `cause` is the schema error, so it is not retried
 and the discussion logs it with the read's failure. Writes pass through
 unchecked: failing a persisted write would report a saved comment as not posted.
 Wrap once and keep the result stable, like any adapter.
+
+## Server checks
+
+A backend with its own server can use the same entry on the writes it receives.
+`commentCreateDraftSchema` and `commentUpdateDraftSchema` decode the drafts and
+remove unknown fields. They check shape only: length limits, text that is only
+whitespace, accepted MIME types and whether guests may post stay the server's
+to decide.
+
+`getCommentAffordances(comment, policy, now?)` is the rule the discussion uses to
+show Edit and Delete. It reads the comment's author type and account ID and its
+creation time, so a server can apply it to what it has stored:
+
+```ts
+import { commentUpdateDraftSchema, getCommentAffordances } from "@icouldbreathe/thread-spool/schema";
+
+const draft = commentUpdateDraftSchema.parse(await readRequestBody());
+if (!getCommentAffordances(storedComment, policyForRequester).canEdit) {
+  return new Response(null, { status: 403 });
+}
+```
+
+Build the policy from the server's own session, never from the request.
 
 ## Operation failures
 

@@ -33,7 +33,11 @@ export function useCommentMutations({
     retry: false,
     throwOnError: false,
     mutationFn: (submission) =>
-      adapter.update({ commentId: submission.commentId, draft: submission.draft }),
+      adapter.update({
+        discussionId: submission.discussionId,
+        commentId: submission.commentId,
+        draft: submission.draft,
+      }),
     // As with a new comment, the edit completes once the discussion shows it.
     onSuccess: async (_data, submission, _result, { client }) => {
       await invalidateDiscussionComments(client, submission.discussionId);
@@ -47,7 +51,11 @@ export function useCommentMutations({
   const deleteMutation = useMutation<void, unknown, DeleteSubmission>({
     retry: false,
     throwOnError: false,
-    mutationFn: (submission) => adapter.delete({ commentId: submission.commentId }),
+    mutationFn: (submission) =>
+      adapter.delete({
+        discussionId: submission.discussionId,
+        commentId: submission.commentId,
+      }),
     onSuccess: async (_data, submission, _result, { client }) => {
       await invalidateDiscussionComments(client, submission.discussionId);
       submission.onSuccess?.();

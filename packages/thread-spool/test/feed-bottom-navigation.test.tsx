@@ -12,7 +12,6 @@ function draw() {
       adapter={lifecycleAdapter({
         getRootComments: vi.fn().mockResolvedValue({
           items: [commentNode(rootComment)],
-          page: 1,
           hasNextPage: false,
         }),
       })}

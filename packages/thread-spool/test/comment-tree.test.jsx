@@ -51,7 +51,6 @@ function setup(config = {}, options = {}) {
       const ordered = sortBy === "oldest" ? [...items].reverse() : items;
       return {
         items: ordered.slice((page - 1) * limit, page * limit),
-        page,
         ...(options.includeRootTotal === false ? {} : { totalRootCount: items.length }),
         hasNextPage: page * limit < items.length,
       };
@@ -339,7 +338,6 @@ it("drops an old known total and corrects a known empty page only from authorita
   expect(screen.queryByRole("button", { name: "3" })).toBeNull();
   adapter.getRootComments = async (params) => ({
     items: [],
-    page: params.page,
     totalRootCount: 0,
     hasNextPage: false,
   });

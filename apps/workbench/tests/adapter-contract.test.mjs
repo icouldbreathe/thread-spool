@@ -104,7 +104,7 @@ test("supports unknown totals, empty completion, detached snapshots, tombstones 
     { items: [], continuation: null },
   );
   const empty = await fixture(t, { seed: { rootCount: 0 } }).adapter.getRootComments(params);
-  assert.deepEqual(empty, { items: [], page: 1, totalRootCount: 0, hasNextPage: false });
+  assert.deepEqual(empty, { items: [], totalRootCount: 0, hasNextPage: false });
 });
 
 test("forwards cancellable fixture reads", async (t) => {

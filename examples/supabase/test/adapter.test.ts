@@ -22,7 +22,7 @@ const view = {
 
 const node = { kind: "comment", view, replies: null };
 
-const root = { items: [node], page: 1, totalRootCount: 1, hasNextPage: false };
+const root = { items: [node], totalRootCount: 1, hasNextPage: false };
 
 function setup(respond: (url: string, init: RequestInit) => Response | Promise<Response>) {
   const seen: { url: string; init: RequestInit }[] = [];
@@ -94,8 +94,8 @@ test("writes preserve canonical inputs and viewer policy uses the same identity"
   };
 
   assert.deepEqual(await adapter.create({ discussionId: "A", draft }), { id: view.comment.id });
-  await adapter.update({ commentId: id, draft: { body: draft.body } });
-  await adapter.delete({ commentId: id });
+  await adapter.update({ discussionId: "A", commentId: id, draft: { body: draft.body } });
+  await adapter.delete({ discussionId: "A", commentId: id });
   assert.deepEqual(await adapter.getViewerCommentPolicy(), policy);
 
   assert.deepEqual(JSON.parse(String(seen[0].init.body)), {
@@ -138,7 +138,7 @@ test("Edge HTTP errors carry operation kinds and writes are attempted once", asy
   );
 
   await assert.rejects(
-    adapter.delete({ commentId: id }),
+    adapter.delete({ discussionId: "A", commentId: id }),
     (e: unknown) => e instanceof ThreadSpoolError && e.code === "forbidden",
   );
 
@@ -147,7 +147,7 @@ test("Edge HTTP errors carry operation kinds and writes are attempted once", asy
   const failed = setup(() => json({ error: { kind: "unavailable", message: "Unavailable" } }, 503));
 
   await assert.rejects(
-    failed.adapter.delete({ commentId: id }),
+    failed.adapter.delete({ discussionId: "A", commentId: id }),
     (e: unknown) => e instanceof ThreadSpoolError && e.code === "unavailable",
   );
 
@@ -303,7 +303,7 @@ test("preserves cancellation while an Edge error body is still streaming", async
       ),
   );
 
-  const deleting = adapter.delete({ commentId: id, signal: controller.signal });
+  const deleting = adapter.delete({ discussionId: "A", commentId: id, signal: controller.signal });
 
   await started;
   await new Promise((resolve) => setTimeout(resolve, 0));
@@ -316,7 +316,7 @@ test("preserves cancellation while an Edge error body is still streaming", async
   const plain = setup(() => new Response("Denied", { status: 403 }));
 
   await assert.rejects(
-    plain.adapter.delete({ commentId: id }),
+    plain.adapter.delete({ discussionId: "A", commentId: id }),
     (error: unknown) => error instanceof ThreadSpoolError && error.code === "forbidden",
   );
 });
@@ -351,7 +351,6 @@ test("preserves response validation for counts, timestamps, author unions and op
     );
   }
   for (const invalid of [
-    { ...root, page: 0 },
     { ...root, totalRootCount: -1 },
     { ...root, hasNextPage: 1 },
   ]) {
@@ -456,7 +455,7 @@ test("Edge error mapping preserves the original SDK error and trusts only canoni
       ? { kind: "forbidden", message: "Safe denial" }
       : { message: "Private backend diagnostic" };
     const { adapter } = setup(() => json({ error: payload }, 403));
-    await assert.rejects(adapter.delete({ commentId: id }), (error: unknown) => {
+    await assert.rejects(adapter.delete({ discussionId: "A", commentId: id }), (error: unknown) => {
       if (!(error instanceof ThreadSpoolError)) return false;
       assert.equal(error.code, "forbidden");
       assert.equal(error.userMessage, canonical ? "Safe denial" : undefined);

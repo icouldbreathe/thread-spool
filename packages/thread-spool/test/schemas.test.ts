@@ -34,13 +34,9 @@ it("decodes canonical views, tombstone nodes and viewer policies while stripping
   ).toEqual({ viewerId: null, canModerate: false, editWindowSeconds: 900 });
 });
 
-it("rejects malformed counts, page numbers, timestamps, identities and incomplete nodes", () => {
-  expect(rootCommentPageSchema.safeParse({ items: [], page: 0, hasNextPage: false }).success).toBe(
-    false,
-  );
+it("rejects malformed counts, timestamps, identities and incomplete nodes", () => {
   expect(
-    rootCommentPageSchema.safeParse({ items: [], page: 1, hasNextPage: false, totalRootCount: -1 })
-      .success,
+    rootCommentPageSchema.safeParse({ items: [], hasNextPage: false, totalRootCount: -1 }).success,
   ).toBe(false);
   expect(commentViewSchema.safeParse({ ...rootComment, directReplyCount: 1.5 }).success).toBe(
     false,
@@ -69,9 +65,8 @@ it("rejects malformed counts, page numbers, timestamps, identities and incomplet
 });
 
 it("keeps optional root totals and short reply slices valid", () => {
-  expect(rootCommentPageSchema.parse({ items: [], page: 2, hasNextPage: false })).toEqual({
+  expect(rootCommentPageSchema.parse({ items: [], hasNextPage: false })).toEqual({
     items: [],
-    page: 2,
     hasNextPage: false,
   });
   expect(replySliceSchema.parse({ items: [], continuation: "next" })).toEqual({
