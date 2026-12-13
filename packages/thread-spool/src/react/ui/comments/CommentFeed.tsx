@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CommentSortBy } from "@/core/adapter";
+import { nodeId } from "@/core/models/commentTree";
 import { useRootComments } from "../../client/hooks/useRootComments";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolConfigContext";
 import ThreadNode from "./thread/ThreadNode";
@@ -157,12 +158,7 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
       ) : (
         <ul className={styles.list} ref={listRef} aria-busy={pending ? true : undefined}>
           {data.items.map((node) => (
-            <ThreadNode
-              key={node.kind === "comment" ? node.view.comment.id : node.id}
-              node={node}
-              depth={0}
-              active
-            />
+            <ThreadNode key={nodeId(node)} node={node} depth={0} active />
           ))}
         </ul>
       )}

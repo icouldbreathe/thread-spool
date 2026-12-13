@@ -1,6 +1,6 @@
 import type { ThreadSpoolAdapter } from "./adapter";
-import { replySliceSchema, rootCommentPageSchema } from "./models/commentTree";
-import { viewerCommentPolicySchema } from "./models/viewerPolicy";
+import { replySliceSchema, rootPageSchema } from "./models/commentTree";
+import { viewerSchema } from "./models/viewer";
 
 interface ResultSchema<Result> {
   safeParse(value: unknown): { success: true; data: Result } | { success: false; error: Error };
@@ -18,21 +18,16 @@ function check<Result>(schema: ResultSchema<Result>, method: string, value: unkn
  * them, with unknown fields removed.
  *
  * Writes pass through unchecked: a write is already persisted when it resolves,
- * so failing it there would report a saved comment as not posted.
+ * so failing it there would report a saved comment as not posted. The discussion
+ * reads the comment a write returns itself and ignores one that is malformed.
  */
 export function validateThreadSpoolAdapter(adapter: ThreadSpoolAdapter): ThreadSpoolAdapter {
   // Each method is called on the adapter, so one written as a class keeps `this`.
   return {
-    getRootComments: async (params) =>
-      check(rootCommentPageSchema, "getRootComments", await adapter.getRootComments(params)),
+    getRoots: async (params) => check(rootPageSchema, "getRoots", await adapter.getRoots(params)),
     getReplies: async (params) =>
       check(replySliceSchema, "getReplies", await adapter.getReplies(params)),
-    getViewerCommentPolicy: async (signal) =>
-      check(
-        viewerCommentPolicySchema,
-        "getViewerCommentPolicy",
-        await adapter.getViewerCommentPolicy(signal),
-      ),
+    getViewer: async (params) => check(viewerSchema, "getViewer", await adapter.getViewer(params)),
     create: (params) => adapter.create(params),
     update: (params) => adapter.update(params),
     delete: (params) => adapter.delete(params),

@@ -18,8 +18,9 @@ import EditForm from "../../forms/edit/EditForm";
 import ReplyForm from "../../forms/create/ReplyForm";
 import DeleteForm from "../../forms/delete/DeleteForm";
 import { useDiscussion } from "../../../client/context/DiscussionContext";
-import { useViewerCommentPolicy } from "../../../client/hooks/useViewerCommentPolicy";
+import { useViewer } from "../../../client/hooks/useViewer";
 import { useCommentMutations } from "../../../client/hooks/useCommentMutations";
+import { useDiscussionInteractions } from "../../discussion/DiscussionInteractionContext";
 import { usePresentation } from "../../context/PresentationContext";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
 import { useThreadSpoolSession } from "../../../client/context/SessionContext";
@@ -137,10 +138,12 @@ function CommentCardContent({
     defaultGuestAvatarUrl,
     allowAnonymous,
   } = useThreadSpoolConfig();
-  const { viewer } = useThreadSpoolSession();
-  // A locked discussion takes no replies, and a reader who can neither sign in as themselves
-  // nor post as a guest has none to write.
-  const mayReply = canReply && !locked && (viewer !== null || allowAnonymous);
+  const { user } = useThreadSpoolSession();
+  const { data: viewer } = useViewer();
+  const { canEdit, canDelete, canReply: viewerMayReply } = useCommentAffordances(comment, viewer);
+  // A locked discussion takes no replies, a reader who can neither sign in as themselves nor
+  // post as a guest has none to write, and the backend may not allow this viewer to reply.
+  const mayReply = canReply && !locked && (user !== null || allowAnonymous) && viewerMayReply;
   /**
    * Each card owns its inline reply/edit/delete selection. A card can therefore hold a draft
    * while another one opens or closes its own; within a card, an open form takes the footer's
@@ -183,9 +186,7 @@ function CommentCardContent({
       ?.focus({ preventScroll: true });
   });
 
-  const { data: policy } = useViewerCommentPolicy();
-  const { canEdit, canDelete } = useCommentAffordances(comment, policy);
-
+  const { onCommentDeleted } = useDiscussionInteractions();
   const { deleteComment, isDeleteLoading } = useCommentMutations({
     commentId: comment.id,
     parentId: comment.parentId || undefined,
@@ -197,6 +198,7 @@ function CommentCardContent({
         ),
       ),
     onSuccess: () => {
+      onCommentDeleted(comment.id);
       setDeleteError(null);
       closeForm();
     },
@@ -232,7 +234,7 @@ function CommentCardContent({
           <EditForm
             key={selectedForm.instanceId}
             comment={comment}
-            lock={lockFor(canEdit, viewer !== null)}
+            lock={lockFor(canEdit, user !== null)}
             onClose={() => closeAndRestoreFocus(selectedForm)}
           />
         ) : (
@@ -265,7 +267,7 @@ function CommentCardContent({
           <Fragment key={selectedForm.instanceId}>
             {selectedForm.type === "delete" && (
               <DeleteForm
-                lock={lockFor(canDelete, viewer !== null)}
+                lock={lockFor(canDelete, user !== null)}
                 loading={isDeleteLoading}
                 errorMsg={deleteError}
                 onConfirm={handleDelete}

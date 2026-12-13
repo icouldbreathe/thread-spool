@@ -2,7 +2,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 import type { ThreadSpoolSession } from "@/core/session";
 
-const anonymousSession: ThreadSpoolSession = { sessionKey: null, viewer: null };
+const anonymousSession: ThreadSpoolSession = { sessionKey: null, user: null };
 
 const SessionContext = createContext<ThreadSpoolSession | null>(null);
 

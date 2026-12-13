@@ -189,7 +189,7 @@ export const configKeys = [
   "inputMimeType",
   "formHelp",
   "commentsStaleTimeMs",
-  "policyCacheTimeMs",
+  "viewerCacheTimeMs",
 ] as const satisfies readonly (keyof ThreadSpoolConfig)[];
 
 export function pick<T, K extends keyof T>(source: T, keys: readonly K[]): Pick<T, K> {
@@ -265,7 +265,7 @@ export const defaultWorkbenchArgs: WorkbenchArgs = {
   formHelp: "off",
   delayMs: defaultDelayMs,
   commentsStaleTimeMs: 30000,
-  policyCacheTimeMs: 300000,
+  viewerCacheTimeMs: 300000,
   initialFailure: "none",
   locked: false,
   holdRequests: false,

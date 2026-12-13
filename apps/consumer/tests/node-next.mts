@@ -8,13 +8,14 @@ import {
   ThreadSpool,
   ThreadSpoolProvider,
   type CommentView,
-  type RootCommentPage,
+  type RootPage,
   type ReplySlice,
-  type RootCommentsParams,
+  type RootsParams,
   type RepliesParams,
   type CreateCommentParams,
   type UpdateCommentParams,
   type DeleteCommentParams,
+  type ViewerParams,
   type ThreadSpoolAdapter,
   type ThreadSpoolProviderProps,
   type ThreadSpoolProps,
@@ -28,38 +29,43 @@ export const view: CommentView = {
   comment: {
     id: "root",
     parentId: null,
-    author: { type: "guest", displayName: "Packed author" },
+    author: { kind: "guest", displayName: "Packed author" },
     body: { source: { value: "Packed content", mimeType: "text/plain" } },
     timestamps: { createdAt: "2026-10-23T00:00:00Z" },
   },
   directReplyCount: 0,
 };
 
-export const page: RootCommentPage = {
+export const page: RootPage = {
   items: [{ kind: "comment", view, replies: null }],
-  page: 1,
   hasNextPage: false,
 };
 
 export const replies: ReplySlice = { items: [], continuation: null };
 
 export const adapter: ThreadSpoolAdapter = {
-  getRootComments: async (_params: RootCommentsParams) => page,
+  getRoots: async (_params: RootsParams) => page,
   getReplies: async (_params: RepliesParams) => replies,
-  getViewerCommentPolicy: async () => ({
-    viewerId: null,
-    canModerate: false,
-    editWindowSeconds: 300,
+  getViewer: async (_params: ViewerParams) => ({
+    id: null,
+    permissions: {
+      canComment: true,
+      canReply: true,
+      canEditOwn: false,
+      canEditAny: false,
+      canDeleteOwn: false,
+      canDeleteAny: false,
+    },
   }),
-  create: async (_params: CreateCommentParams) => ({ id: view.comment.id }),
-  update: async (_params: UpdateCommentParams) => {},
+  create: async (_params: CreateCommentParams) => ({ comment: view.comment }),
+  update: async (_params: UpdateCommentParams) => ({ comment: view.comment }),
   delete: async (_params: DeleteCommentParams) => {},
 };
 
 export const props: ThreadSpoolProps = {
   adapter,
   discussionId: "packed",
-  session: { sessionKey: null, viewer: null },
+  session: { sessionKey: null, user: null },
   config: { allowAnonymous: true, commentsStaleTimeMs: 60_000 },
 };
 
@@ -69,7 +75,7 @@ export const provider: ThreadSpoolProviderProps = {
   config: props.config,
 };
 
-export const session: ThreadSpoolSession = { sessionKey: null, viewer: null };
+export const session: ThreadSpoolSession = { sessionKey: null, user: null };
 
 export const element = createElement(
   ThreadSpoolProvider,
@@ -90,19 +96,29 @@ new ThreadSpoolError("character-limit");
 
 import { isThreadSpoolErrorCode } from "@icouldbreathe/thread-spool";
 import {
-  rootCommentPageSchema,
+  rootPageSchema,
   replySliceSchema,
   validateThreadSpoolAdapter,
+  commentCreateDraftSchema,
+  commentUpdateDraftSchema,
+  getCommentAffordances,
+  type CommentAffordances,
 } from "@icouldbreathe/thread-spool/schema";
 
-export const decodedRootPage: import("@icouldbreathe/thread-spool").RootCommentPage =
-  rootCommentPageSchema.parse({ items: [], page: 1, hasNextPage: false });
+export const decodedRootPage: import("@icouldbreathe/thread-spool").RootPage = rootPageSchema.parse(
+  { items: [], hasNextPage: false },
+);
 export const decodedReplySlice: import("@icouldbreathe/thread-spool").ReplySlice =
   replySliceSchema.parse({
     items: [],
     continuation: null,
   });
 export const validatedAdapter: ThreadSpoolAdapter = validateThreadSpoolAdapter(adapter);
+export const decodedCreateDraft: import("@icouldbreathe/thread-spool").CommentCreateDraft =
+  commentCreateDraftSchema.parse(JSON.parse("{}"));
+export const decodedUpdateDraft: import("@icouldbreathe/thread-spool").CommentUpdateDraft =
+  commentUpdateDraftSchema.parse(JSON.parse("{}"));
+export const serverAffordances: CommentAffordances = getCommentAffordances(view.comment, undefined);
 export function decodeFailureKind(
   value: unknown,
 ): import("@icouldbreathe/thread-spool").ThreadSpoolErrorCode | undefined {

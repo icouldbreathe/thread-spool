@@ -64,13 +64,14 @@ export function ThreadSpoolConfigProvider({
   );
 }
 
-/** At least one order, each named, none offered twice. */
+/** At least one order, each named, none offered twice, and newest among them. */
 function isSortOptions(options: ResolvedThreadSpoolConfig["sortOptions"]): boolean {
   return (
     Array.isArray(options) &&
     options.length > 0 &&
     options.every((option) => Boolean(option?.value) && Boolean(option?.label)) &&
-    new Set(options.map((option) => option.value)).size === options.length
+    new Set(options.map((option) => option.value)).size === options.length &&
+    options.some((option) => option.value === "newest")
   );
 }
 

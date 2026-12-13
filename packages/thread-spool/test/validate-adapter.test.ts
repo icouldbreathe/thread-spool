@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { validateThreadSpoolAdapter } from "@/schema";
 import type { ThreadSpoolAdapter } from "@/core/types";
 import { rootResult, rootComment } from "./fixtures/comments";
+import { makeViewer } from "./helpers/viewer";
 
 const rootParams = {
   discussionId: "post-1",
@@ -12,19 +13,17 @@ const rootParams = {
   previewLimit: 3,
 };
 const replyParams = { discussionId: "post-1", parentId: "root-1", limit: 15 };
-const policy = { viewerId: null, canModerate: false, editWindowSeconds: 300 };
+const viewer = makeViewer({ windowSeconds: 300 });
 const page = rootResult([rootComment]);
 const slice = { items: [], continuation: null };
 
-function adapterWith(results: { page?: unknown; slice?: unknown; policy?: unknown } = {}) {
+function adapterWith(results: { page?: unknown; slice?: unknown; viewer?: unknown } = {}) {
   return {
-    getRootComments: vi.fn().mockResolvedValue("page" in results ? results.page : page),
+    getRoots: vi.fn().mockResolvedValue("page" in results ? results.page : page),
     getReplies: vi.fn().mockResolvedValue("slice" in results ? results.slice : slice),
-    getViewerCommentPolicy: vi
-      .fn()
-      .mockResolvedValue("policy" in results ? results.policy : policy),
-    create: vi.fn().mockResolvedValue({ id: "created" }),
-    update: vi.fn().mockResolvedValue(undefined),
+    getViewer: vi.fn().mockResolvedValue("viewer" in results ? results.viewer : viewer),
+    create: vi.fn().mockResolvedValue({ comment: rootComment.comment }),
+    update: vi.fn().mockResolvedValue({ comment: rootComment.comment }),
     delete: vi.fn().mockResolvedValue(undefined),
   } satisfies ThreadSpoolAdapter;
 }
@@ -35,27 +34,27 @@ describe("validated adapter", () => {
     const adapter = validateThreadSpoolAdapter(source);
     const { signal } = new AbortController();
 
-    await expect(adapter.getRootComments(rootParams)).resolves.toEqual(page);
+    await expect(adapter.getRoots(rootParams)).resolves.toEqual(page);
     await expect(adapter.getReplies(replyParams)).resolves.toEqual(slice);
-    await expect(adapter.getViewerCommentPolicy(signal)).resolves.toEqual(policy);
-    expect(source.getRootComments).toHaveBeenCalledWith(rootParams);
+    await expect(adapter.getViewer({ discussionId: "post-1", signal })).resolves.toEqual(viewer);
+    expect(source.getRoots).toHaveBeenCalledWith(rootParams);
     expect(source.getReplies).toHaveBeenCalledWith(replyParams);
-    expect(source.getViewerCommentPolicy).toHaveBeenCalledWith(signal);
+    expect(source.getViewer).toHaveBeenCalledWith({ discussionId: "post-1", signal });
   });
 
   it("removes unknown fields", async () => {
     const adapter = validateThreadSpoolAdapter(
-      adapterWith({ policy: { ...policy, secret: "row data" } }),
+      adapterWith({ viewer: { ...viewer, secret: "row data" } }),
     );
-    await expect(adapter.getViewerCommentPolicy()).resolves.toStrictEqual(policy);
+    await expect(adapter.getViewer({ discussionId: "post-1" })).resolves.toStrictEqual(viewer);
   });
 
   it.each([
-    ["getRootComments", (adapter: ThreadSpoolAdapter) => adapter.getRootComments(rootParams)],
+    ["getRoots", (adapter: ThreadSpoolAdapter) => adapter.getRoots(rootParams)],
     ["getReplies", (adapter: ThreadSpoolAdapter) => adapter.getReplies(replyParams)],
-    ["getViewerCommentPolicy", (adapter: ThreadSpoolAdapter) => adapter.getViewerCommentPolicy()],
+    ["getViewer", (adapter: ThreadSpoolAdapter) => adapter.getViewer({ discussionId: "post-1" })],
   ])("rejects a malformed %s result with an ordinary error", async (method, read) => {
-    const adapter = validateThreadSpoolAdapter(adapterWith({ page: {}, slice: {}, policy: {} }));
+    const adapter = validateThreadSpoolAdapter(adapterWith({ page: {}, slice: {}, viewer: {} }));
     const error: unknown = await read(adapter).catch((reason: unknown) => reason);
 
     expect(error).toBeInstanceOf(Error);
@@ -76,32 +75,36 @@ describe("validated adapter", () => {
     source.create.mockResolvedValue(undefined);
     const adapter = validateThreadSpoolAdapter(source);
     const body = { source: { value: "Text", mimeType: "text/plain" } };
-    const draft = { parentId: null, author: { type: "authenticated" as const }, body };
+    const draft = { parentId: null, body };
 
     await expect(adapter.create({ discussionId: "post-1", draft })).resolves.toBeUndefined();
-    await adapter.update({ commentId: "root-1", draft: { body } });
-    await adapter.delete({ commentId: "root-1" });
+    await adapter.update({ discussionId: "post-1", commentId: "root-1", draft: { body } });
+    await adapter.delete({ discussionId: "post-1", commentId: "root-1" });
     expect(source.create).toHaveBeenCalledWith({ discussionId: "post-1", draft });
-    expect(source.update).toHaveBeenCalledWith({ commentId: "root-1", draft: { body } });
-    expect(source.delete).toHaveBeenCalledWith({ commentId: "root-1" });
+    expect(source.update).toHaveBeenCalledWith({
+      discussionId: "post-1",
+      commentId: "root-1",
+      draft: { body },
+    });
+    expect(source.delete).toHaveBeenCalledWith({ discussionId: "post-1", commentId: "root-1" });
   });
 
   it("keeps the methods of a class-based adapter bound to it", async () => {
     class ClassAdapter {
-      policy = policy;
-      getViewerCommentPolicy() {
-        return Promise.resolve(this.policy);
+      viewer = viewer;
+      getViewer() {
+        return Promise.resolve(this.viewer);
       }
     }
     const source = Object.assign(new ClassAdapter(), {
-      getRootComments: vi.fn(),
+      getRoots: vi.fn(),
       getReplies: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
       delete: vi.fn(),
     });
-    await expect(validateThreadSpoolAdapter(source).getViewerCommentPolicy()).resolves.toEqual(
-      policy,
-    );
+    await expect(
+      validateThreadSpoolAdapter(source).getViewer({ discussionId: "post-1" }),
+    ).resolves.toEqual(viewer);
   });
 });

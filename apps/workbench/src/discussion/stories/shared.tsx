@@ -221,7 +221,7 @@ export const discussionMeta = {
     viewer: {
       name: "Viewer",
       control: "select",
-      options: ["alice", "guest"],
+      options: ["alice", "morgan", "guest"],
       table: { category: "Viewer" },
     },
     allowAnonymous: toggle("Guest posting", "Viewer"),
@@ -322,11 +322,11 @@ export const discussionMeta = {
       0,
       "How long comment data stays fresh before the next read refetches it.",
     ),
-    policyCacheTimeMs: numberControl(
-      "Policy freshness (ms)",
+    viewerCacheTimeMs: numberControl(
+      "Viewer freshness (ms)",
       "Timing",
       0,
-      "How long the viewer policy is cached.",
+      "How long what the viewer may do is cached.",
     ),
     initialFailure: {
       name: "Failure",

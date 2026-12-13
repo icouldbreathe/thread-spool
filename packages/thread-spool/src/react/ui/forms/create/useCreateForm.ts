@@ -7,6 +7,7 @@ import { useThreadSpoolSession } from "../../../client/context/SessionContext";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
 import { getErrorMessage } from "../../feedback/errorMessages";
 import { useDiscussion } from "../../../client/context/DiscussionContext";
+import { useViewer } from "../../../client/hooks/useViewer";
 import type { FormLock } from "../layout/formLock";
 
 export interface UseCreateFormOptions {
@@ -30,12 +31,19 @@ export function useCreateForm({ parentId, onSuccess }: UseCreateFormOptions = {}
     useThreadSpoolConfig();
 
   const commentInputState = useCommentInput();
-  const { viewer } = useThreadSpoolSession();
+  const { user } = useThreadSpoolSession();
   const { locked } = useDiscussion();
+  // Until the viewer arrives, or if it fails to, the form is offered: the backend refuses
+  // what the viewer may not do.
+  const { data: viewer } = useViewer();
+  const permitted = parentId
+    ? (viewer?.permissions.canReply ?? true)
+    : (viewer?.permissions.canComment ?? true);
   // A locked discussion shuts the form for everyone, so it is the reason shown first.
   let lock: FormLock | undefined;
   if (locked) lock = "discussion-locked";
-  else if (!viewer && !allowAnonymous) lock = "guests-off";
+  else if (!user && !allowAnonymous) lock = "guests-off";
+  else if (!permitted) lock = parentId ? "cannot-reply" : "cannot-comment";
   const submitMutation = useSubmitComment();
   const { submitComment, loading } = submitMutation;
 
@@ -51,11 +59,11 @@ export function useCreateForm({ parentId, onSuccess }: UseCreateFormOptions = {}
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (loading || locked || !validateAll()) return;
+    if (loading || lock !== undefined || !validateAll()) return;
 
     const draft: CommentCreateDraft = {
       parentId: parentId ?? null,
-      author: viewer ? { type: "authenticated" } : { type: "guest", displayName },
+      ...(user ? {} : { guestName: displayName }),
       body: {
         source: {
           value: input,
@@ -65,9 +73,9 @@ export function useCreateForm({ parentId, onSuccess }: UseCreateFormOptions = {}
     };
 
     submitComment(draft, {
-      onSuccess: ({ id }) => {
+      onSuccess: ({ id, comment }) => {
         setInput("");
-        onCommentCreated({ id, parentId: draft.parentId });
+        onCommentCreated({ id, comment, parentId: draft.parentId });
         closeOnSuccess.current?.();
       },
       onError: (error) => {
@@ -84,7 +92,7 @@ export function useCreateForm({ parentId, onSuccess }: UseCreateFormOptions = {}
   return {
     input,
     displayName,
-    showGuestName: !viewer,
+    showGuestName: !user,
     lock,
     loading,
     errorMsg,

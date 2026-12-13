@@ -62,7 +62,7 @@ these responsibilities and dependency constraints.
 | Layer | Owns | Must not import |
 | --- | --- | --- |
 | [src/core/](../../packages/thread-spool/src/core/) | Framework-neutral domain types, validation, defaults, policy and adapter/error contracts | React, DOM APIs or network transport logic |
-| [src/react/client/](../../packages/thread-spool/src/react/client/) | Adapter/session contexts, React Query hooks, root/reply collections, local reveal, mutations and policy refresh | UI components or host-specific integration |
+| [src/react/client/](../../packages/thread-spool/src/react/client/) | Adapter/session contexts, React Query hooks, root/reply collections, local reveal, mutations and viewer refresh | UI components or host-specific integration |
 | [src/react/ui/](../../packages/thread-spool/src/react/ui/) | Components, form state and workflows, layout, accessibility and styles | Backend APIs, transport details or React Query internals; consumes client hooks/contexts |
 | [src/transport/](../../packages/thread-spool/src/transport/) | Shared HTTP failure defaults and error normalization | React UI or host-specific backend protocols |
 
@@ -131,15 +131,16 @@ Loading is independent of card/thread components and their CSS.
 [Composer](../../packages/thread-spool/src/react/ui/forms/Composer.tsx)
 places the session row and the root comment form, and holds no form logic. For
 the viewer's avatar shade, it passes the session row their account id from the
-viewer policy.
+viewer.
 [SessionControls](../../packages/thread-spool/src/react/ui/session/SessionControls.tsx)
 reads session state for identity and host sign-in/out callbacks, including the
 replaceable sign-in prompt. The colocated [useCreateForm](../../packages/thread-spool/src/react/ui/forms/create/useCreateForm.ts)
 hook owns the create-comment logic the root comment form and the reply form share:
 draft, validation, submission and feedback. Given a parent comment and a close
 callback it serves the reply form; without them it serves the root comment form. It
-reads the viewer for guest fields and the author payload, and decides whether the
-name field shows and whether guests may post.
+reads the session user for guest fields and the author payload, and decides whether the
+name field shows, whether guests may post, and whether the discussion lock or the
+viewer's permissions shut the form.
 Each comment form follows one rule: a wired form pairs a hook with a props-only
 view named for the wired form plus `View`. The wired form calls the hook, reads the
 presentation and configuration it needs, and passes the result to the view. The views
@@ -193,17 +194,17 @@ See [integration](reference/integration.md) for adapter and session behavior.
 
 ## Backend authority
 
-[ADR-0022](decisions/0022-viewer-policy-authority-and-account-matching.md#decision) reserves
+[ADR-0027](decisions/0027-session-user-and-backend-viewer-permissions.md#decision) reserves
 identity validation, ownership, moderation, edit windows, thread rules,
 anonymous submissions and rate limits to the backend. Client checks only
 control UI affordances. [ADR-0021](decisions/0021-comment-domain-content-and-author-accounts.md#content-and-transport)
 reserves rendered-content sanitization to the backend. The
-[comment-model reference](reference/comment-model.md) describes content and policy.
+[comment-model reference](reference/comment-model.md) describes content and viewer permissions.
 
 ## State ownership
 
 Core values are framework-neutral. React Query holds server comments/replies,
-viewer policy, mutation lifecycle and discussion-wide invalidation. Each mounted provider owns
+the viewer, mutation lifecycle and discussion-wide invalidation. Each mounted provider owns
 one exact adapter instance and a stable internal client; sections within it
 share its cache. Separate providers are isolated, and backend scope changes require a keyed remount. Server rendering
 produces a skeleton and comments load in the browser. Local React state holds

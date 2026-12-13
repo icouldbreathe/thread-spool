@@ -17,7 +17,8 @@ project does not implement this contract:
 | Viewer identity and edit/moderation policy | `thread_spool_policy` RPC |
 | Create, update and delete | `comments-write` Edge Function |
 
-Responses must follow Thread Spool's canonical models. The write function returns
+Responses follow Thread Spool's models from before ADR-0027 and ADR-0028, which
+[backend.ts](src/backend.ts) translates to the current ones. The write function returns
 `{data: viewOrNull}` and failures use `{error:{kind,message}}`; RPC error codes
 are translated by the transport. The backend owns authorization, Markdown
 rendering/sanitization and deletion semantics. The current backend disables guest
@@ -26,7 +27,8 @@ writes and removes entire subtrees when deleting a comment.
 Authors and the viewer policy follow the
 [identity contract](../../docs/development/reference/comment-model.md#authors-and-accounts):
 
-- An author's `id` and the policy's `viewerId` are the Auth user UUID.
+- An author's `id` and the policy's `viewerId`, which becomes the viewer's `id`,
+  are the Auth user UUID.
 - The companion backend sends no profiles yet, so every author shows a tag in
   place of a GitHub login.
 
@@ -56,6 +58,7 @@ GitHub logo loads from the jsDelivr CDN.
 
 - [adapter.ts](src/adapter.ts) implements the library's public `ThreadSpoolAdapter`
   and validates results through `@icouldbreathe/thread-spool/schema`.
+- [backend.ts](src/backend.ts) translates the companion backend's older models.
 - [transport.ts](src/transport.ts) handles SDK requests, cancellation, backend
   error decoding and the shared `normalizeThreadSpoolError` helper.
 - [client.ts](src/client.ts) creates the configured browser client.

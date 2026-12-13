@@ -10,9 +10,8 @@ function draw() {
   render(
     <ThreadSpool
       adapter={lifecycleAdapter({
-        getRootComments: vi.fn().mockResolvedValue({
+        getRoots: vi.fn().mockResolvedValue({
           items: [commentNode(rootComment)],
-          page: 1,
           hasNextPage: false,
         }),
       })}

@@ -115,8 +115,10 @@ export interface ThreadSpoolConfig {
   maxDisplayNameLength?: number;
 
   /**
-   * The orders offered for top-level comments; the first is selected to begin with.
-   * Defaults to newest and oldest.
+   * The orders offered for top-level comments, in the order shown. It must contain
+   * `newest`, which is selected to begin with and which a new comment returns the
+   * reader to. Add `oldest` and any orders of your own beside it. Defaults to newest
+   * and oldest.
    */
   sortOptions?: readonly CommentSortOption[];
 
@@ -159,6 +161,6 @@ export interface ThreadSpoolConfig {
   /** How long comment and reply data stays fresh, in ms. Default is 30 seconds; does not enable polling. */
   commentsStaleTimeMs?: number;
 
-  /** How long (in ms) to cache the viewer policy before refetching. Default is 5 minutes. */
-  policyCacheTimeMs?: number;
+  /** How long (in ms) to cache what the viewer may do before refetching. Default is 5 minutes. */
+  viewerCacheTimeMs?: number;
 }

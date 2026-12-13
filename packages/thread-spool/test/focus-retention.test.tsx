@@ -118,7 +118,7 @@ function reply(n: number): CommentNode {
     comment: {
       ...replyOne.comment,
       id: `reply-${n}`,
-      author: { type: "guest", displayName: `Replier ${n}` },
+      author: { kind: "guest", displayName: `Replier ${n}` },
       body: { source: { value: `Reply ${n}`, mimeType: "text/plain" } },
     },
   });
@@ -127,7 +127,7 @@ function reply(n: number): CommentNode {
 /** One root with a previewed reply and two more to show, one at a time. */
 function pagedReplies(getReplies: ThreadSpoolAdapter["getReplies"]) {
   return lifecycleAdapter({
-    getRootComments: async () =>
+    getRoots: async () =>
       rootResult([{ ...rootComment, directReplyCount: 3 }], 1, 1, {
         items: [reply(1)],
         continuation: "1",
@@ -208,14 +208,14 @@ describe("focus on the feed's Try again", () => {
   /** A first read that fails, fails again once released, and then answers. */
   function failingTwice() {
     const second = deferred<void>();
-    const getRootComments = vi
-      .fn<ThreadSpoolAdapter["getRootComments"]>(async () => rootResult([rootComment], 1))
+    const getRoots = vi
+      .fn<ThreadSpoolAdapter["getRoots"]>(async () => rootResult([rootComment], 1))
       .mockRejectedValueOnce(new Error("Offline"))
       .mockImplementationOnce(async () => {
         await second.promise;
         throw new Error("Still offline");
       });
-    return { adapter: lifecycleAdapter({ getRootComments }), second };
+    return { adapter: lifecycleAdapter({ getRoots }), second };
   }
 
   async function pressRetry() {
@@ -259,12 +259,12 @@ describe("focus on the feed's Try again", () => {
   it("takes the new button when a picked page fails again, the old one standing in", async () => {
     const second = deferred<void>();
     let laterReads = 0;
-    const getRootComments = vi.fn<ThreadSpoolAdapter["getRootComments"]>(async ({ page }) => {
+    const getRoots = vi.fn<ThreadSpoolAdapter["getRoots"]>(async ({ page }) => {
       if (page === 1) return { ...rootResult([rootComment], 1, 2), hasNextPage: true };
       if (++laterReads > 1) await second.promise;
       throw new Error("Offline");
     });
-    draw(lifecycleAdapter({ getRootComments }), { commentsPerPage: 1 });
+    draw(lifecycleAdapter({ getRoots }), { commentsPerPage: 1 });
     fireEvent.click(await screen.findByRole("button", { name: "Next page" }));
     const retry = await pressRetry();
     // The first page shows again while the second is retried.
@@ -289,9 +289,8 @@ function twoPages() {
       },
     });
   return lifecycleAdapter({
-    getRootComments: vi.fn(async ({ page }: { page: number }) => ({
+    getRoots: vi.fn(async ({ page }: { page: number }) => ({
       items: (page === 1 ? [1, 2, 3, 4, 5, 6] : [7]).map(root),
-      page,
       totalRootCount: 7,
       hasNextPage: page === 1,
     })),
@@ -312,7 +311,7 @@ describe("focus on the pager", () => {
     expect(next).not.toHaveAttribute("disabled");
     expect(next).toHaveFocus();
     fireEvent.click(next);
-    expect(adapter.getRootComments).toHaveBeenCalledTimes(2);
+    expect(adapter.getRoots).toHaveBeenCalledTimes(2);
 
     // Picked from above, the short page draws no second navigation.
     fireEvent.click(within(top!).getByRole("button", { name: "Previous page" }));

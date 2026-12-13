@@ -2,7 +2,7 @@ import { rootResult } from "./fixtures/comments";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ThreadSpool, ThreadSpoolProvider, type ThreadSpoolProps } from "@/index";
-import type { RootCommentPage } from "@/core/types";
+import type { RootPage } from "@/core/types";
 import { deferred, lifecycleAdapter } from "./helpers/lifecycle";
 import { rootComment } from "./fixtures/comments";
 
@@ -26,7 +26,7 @@ function setup(mode: (typeof modes)[number], replies = 0) {
     ) : (
       <ThreadSpoolProvider
         adapter={adapter}
-        session={{ sessionKey: null, viewer: null }}
+        session={{ sessionKey: null, user: null }}
         config={{ allowAnonymous: true }}
       >
         <ThreadSpool discussionId={id} {...extra} />
@@ -76,7 +76,7 @@ describe.each(modes)("discussion lifecycle in %s mode", (mode) => {
         name: "Reply",
       }),
     ).toHaveValue("");
-    expect(adapter.getRootComments).toHaveBeenCalledTimes(2);
+    expect(adapter.getRoots).toHaveBeenCalledTimes(2);
   }, 15000);
 
   it("discards an edit on identity replacement", async () => {
@@ -133,7 +133,7 @@ it("preserves local input on session and presentation rerenders", async () => {
     <ThreadSpool
       adapter={adapter}
       discussionId="A"
-      session={{ sessionKey: changed ? "new-session" : null, viewer: null }}
+      session={{ sessionKey: changed ? "new-session" : null, user: null }}
       classNames={changed ? { root: "updated" } : {}}
     />
   );
@@ -144,7 +144,7 @@ it("preserves local input on session and presentation rerenders", async () => {
   expect(await screen.findByRole("textbox", { name: "Comment text" })).toHaveValue(
     "Keep this input",
   );
-  expect(adapter.getRootComments).toHaveBeenCalledTimes(1);
+  expect(adapter.getRoots).toHaveBeenCalledTimes(1);
 });
 
 it("starts fresh on a same-ID host remount while retaining provider data", async () => {
@@ -152,7 +152,7 @@ it("starts fresh on a same-ID host remount while retaining provider data", async
   const view = (key: string) => (
     <ThreadSpoolProvider
       adapter={adapter}
-      session={{ sessionKey: null, viewer: null }}
+      session={{ sessionKey: null, user: null }}
       config={{ allowAnonymous: true }}
     >
       <ThreadSpool key={key} discussionId="A" />
@@ -166,7 +166,7 @@ it("starts fresh on a same-ID host remount while retaining provider data", async
   rerender(view("second"));
   expect(await screen.findByRole("textbox", { name: "Comment text" })).toHaveValue("");
   expect(screen.getByText("A newest 1")).toBeInTheDocument();
-  expect(adapter.getRootComments).toHaveBeenCalledTimes(1);
+  expect(adapter.getRoots).toHaveBeenCalledTimes(1);
 });
 
 it("replaces a render-error boundary with the discussion and its presentation root", async () => {
@@ -193,10 +193,10 @@ it("replaces a render-error boundary with the discussion and its presentation ro
 });
 
 it("retains a shared pending root read when its originating section leaves", async () => {
-  const page = deferred<RootCommentPage>();
+  const page = deferred<RootPage>();
   let signal: AbortSignal | undefined;
   const adapter = lifecycleAdapter({
-    getRootComments: vi.fn().mockImplementation((input) => {
+    getRoots: vi.fn().mockImplementation((input) => {
       if (input.discussionId === "A") {
         signal = input.signal;
         return page.promise;
@@ -207,7 +207,7 @@ it("retains a shared pending root read when its originating section leaves", asy
   const view = (id: string, keep = true) => (
     <ThreadSpoolProvider
       adapter={adapter}
-      session={{ sessionKey: null, viewer: null }}
+      session={{ sessionKey: null, user: null }}
       config={{ allowAnonymous: true }}
     >
       <ThreadSpool key="moving" discussionId={id} />
@@ -222,15 +222,15 @@ it("retains a shared pending root read when its originating section leaves", asy
     page.resolve(rootResult([{ ...rootComment, directReplyCount: 0 }], 1));
   });
   expect(await screen.findByText("Root comment")).toBeInTheDocument();
-  expect(adapter.getRootComments).toHaveBeenCalledTimes(2);
+  expect(adapter.getRoots).toHaveBeenCalledTimes(2);
 });
 
 it("lets the final root observer cancel its read without reporting a failure", async () => {
   const report = vi.spyOn(console, "error").mockImplementation(() => {});
-  const pending = deferred<RootCommentPage>();
+  const pending = deferred<RootPage>();
   let signal: AbortSignal | undefined;
   const adapter = lifecycleAdapter({
-    getRootComments: vi.fn().mockImplementation((input) => {
+    getRoots: vi.fn().mockImplementation((input) => {
       signal = input.signal;
       return pending.promise;
     }),

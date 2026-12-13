@@ -1,3 +1,4 @@
+import { makeViewer } from "./helpers/viewer";
 import { commentNode } from "./fixtures/comments";
 import { rootResult } from "./fixtures/comments";
 import forms from "@/react/ui/forms/forms.module.css";
@@ -17,19 +18,19 @@ import { rootComment, replyOne } from "./fixtures/comments";
 
 function fakeAdapter(): ThreadSpoolAdapter {
   return {
-    getViewerCommentPolicy: vi.fn().mockResolvedValue({
-      viewerId: "root-author",
-      canModerate: true,
-      editWindowSeconds: 60 * 60 * 24 * 365,
-    }),
-    getRootComments: vi
+    getViewer: vi
+      .fn()
+      .mockResolvedValue(
+        makeViewer({ id: "root-author", moderator: true, windowSeconds: 60 * 60 * 24 * 365 }),
+      ),
+    getRoots: vi
       .fn()
       .mockResolvedValue(
         rootResult([rootComment], 1, 1, { items: [commentNode(replyOne)], continuation: null }),
       ),
     getReplies: vi.fn().mockResolvedValue({ items: [commentNode(replyOne)], continuation: null }),
-    create: vi.fn().mockResolvedValue({ id: rootComment.comment.id }),
-    update: vi.fn().mockResolvedValue(undefined),
+    create: vi.fn().mockResolvedValue({ comment: rootComment.comment }),
+    update: vi.fn().mockResolvedValue({ comment: rootComment.comment }),
     delete: vi.fn(),
   };
 }
@@ -88,7 +89,7 @@ describe("presentation customization through the public entry", () => {
     const { container } = render(
       <ThreadSpool
         adapter={fakeAdapter()}
-        session={{ sessionKey: null, viewer: null, onSignIn }}
+        session={{ sessionKey: null, user: null, onSignIn }}
         discussionId="one"
         config={{ allowAnonymous: true }}
         classNames={classes}
@@ -127,14 +128,14 @@ describe("presentation customization through the public entry", () => {
         <>
           <ThreadSpool
             adapter={adapter}
-            session={{ sessionKey: null, viewer: null }}
+            session={{ sessionKey: null, user: null }}
             discussionId="direct"
             config={{ allowAnonymous: true }}
             classNames={classes}
           />
           <ThreadSpoolProvider
             adapter={adapter}
-            session={{ sessionKey: null, viewer: null }}
+            session={{ sessionKey: null, user: null }}
             config={{ allowAnonymous: true }}
           >
             <ThreadSpool discussionId="external" classNames={classes} />
@@ -182,14 +183,14 @@ describe("presentation customization through the public entry", () => {
     const pending = new Promise<typeof page>((resolve) => {
       finish = resolve;
     });
-    const getRootComments = vi.fn().mockResolvedValueOnce(page).mockReturnValueOnce(pending);
-    adapter.getRootComments = getRootComments;
+    const getRoots = vi.fn().mockResolvedValueOnce(page).mockReturnValueOnce(pending);
+    adapter.getRoots = getRoots;
     render(<CachedDiscussion adapter={adapter} queryClient={queryClient} discussionId="refresh" />);
     await screen.findByText("Root comment");
     act(() => {
       void queryClient.refetchQueries({ queryKey: ["comments", "refresh"] });
     });
-    await waitFor(() => expect(getRootComments).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(getRoots).toHaveBeenCalledTimes(2));
     // The comments shown are already current, so a refetch of them is not a wait.
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
     expect(feedList()).not.toHaveAttribute("aria-busy");
@@ -210,7 +211,7 @@ describe("presentation customization through the public entry", () => {
       const pending = new Promise<typeof first>((resolve) => {
         finish = resolve;
       });
-      adapter.getRootComments = vi.fn().mockResolvedValueOnce(first).mockReturnValueOnce(pending);
+      adapter.getRoots = vi.fn().mockResolvedValueOnce(first).mockReturnValueOnce(pending);
       render(
         <CachedDiscussion adapter={adapter} queryClient={queryClient} discussionId="navigate" />,
       );
@@ -252,7 +253,7 @@ describe("presentation customization through the public entry", () => {
         <ThreadSpool
           adapter={fakeAdapter()}
           discussionId="default-one"
-          session={{ sessionKey: null, viewer: null, onSignIn: () => {} }}
+          session={{ sessionKey: null, user: null, onSignIn: () => {} }}
         />
         <ThreadSpool adapter={fakeAdapter()} discussionId="default-two" />
       </>,
@@ -261,7 +262,7 @@ describe("presentation customization through the public entry", () => {
     const roots = Array.from(container.querySelectorAll<HTMLElement>(".thread-spool-root"));
     expect(roots[0].querySelector("img[loading=lazy]")).toHaveAttribute(
       "src",
-      rootComment.comment.author.type === "authenticated"
+      rootComment.comment.author.kind === "authenticated"
         ? rootComment.comment.author.avatarUrl
         : "",
     );

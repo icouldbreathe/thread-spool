@@ -17,10 +17,10 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
   const nestedDepth = options.nestedDepth ?? 5;
   const children = new Map<string, CommentNode[]>();
   let viewer = options.viewer ?? "alice";
-  let failure: "create" | "getRootComments" | null = null;
+  let failure: "create" | "getRoots" | null = null;
   let nextId = 1;
   const author = {
-    type: "authenticated",
+    kind: "authenticated",
     id: "alice",
     displayName: "Alice",
     profiles: [{ provider: "github", handle: "alice" }],
@@ -74,14 +74,13 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
   if (roots[2] && replyCount > 0) {
     roots[2] = {
       kind: "tombstone",
-      id: "root-3",
-      parentId: null,
-      directReplyCount: 1,
+      view: { tombstone: { id: "root-3", parentId: null }, directReplyCount: 1 },
       replies: null,
     };
     children.set("root-3", [node("orphan", "root-3", "A surviving reply")]);
   }
-  const id = (item: CommentNode) => (item.kind === "comment" ? item.view.comment.id : item.id);
+  const id = (item: CommentNode) =>
+    item.kind === "comment" ? item.view.comment.id : item.view.tombstone.id;
   function slice(parentId: string, limit: number, continuation?: string) {
     const items = children.get(parentId) ?? [];
     const offset = Number(continuation ?? 0);
@@ -103,14 +102,14 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
     if (!items) throw new ThreadSpoolError("not-found");
     const index = items.findIndex((item) => id(item) === commentId);
     const item = items[index];
-    const parentId = item.kind === "comment" ? item.view.comment.parentId : item.parentId;
+    const parentId =
+      item.kind === "comment" ? item.view.comment.parentId : item.view.tombstone.parentId;
     items.splice(index, 1);
     if (parentId === null) return;
     const parent = [roots, ...children.values()].flat().find((item) => id(item) === parentId);
     if (!parent) throw new ThreadSpoolError("not-found");
-    const parentView = parent.kind === "comment" ? parent.view : parent;
-    parentView.directReplyCount--;
-    if (parent.kind === "tombstone" && parent.directReplyCount === 0) removeLeaf(parentId);
+    parent.view.directReplyCount--;
+    if (parent.kind === "tombstone" && parent.view.directReplyCount === 0) removeLeaf(parentId);
   }
   async function run<T>(
     operation: keyof ThreadSpoolAdapter,
@@ -143,16 +142,22 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
     return structuredClone(work());
   }
   const adapter: ThreadSpoolAdapter = {
-    getViewerCommentPolicy(signal) {
-      const viewerId = viewer === "alice" ? author.id : null;
-      return run("getViewerCommentPolicy", signal, () => ({
-        viewerId,
-        canModerate: true,
-        editWindowSeconds: 3600,
+    getViewer({ signal }) {
+      const signedIn = viewer === "alice";
+      return run("getViewer", signal, () => ({
+        id: signedIn ? author.id : null,
+        permissions: {
+          canComment: true,
+          canReply: true,
+          canEditOwn: signedIn,
+          canEditAny: false,
+          canDeleteOwn: signedIn,
+          canDeleteAny: false,
+        },
       }));
     },
-    getRootComments(input) {
-      return run("getRootComments", input.signal, () => {
+    getRoots(input) {
+      return run("getRoots", input.signal, () => {
         const ordered = input.sortBy === "oldest" ? [...roots].reverse() : roots;
         return {
           items: ordered
@@ -161,7 +166,6 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
               ...item,
               replies: input.previewLimit > 0 ? slice(id(item), input.previewLimit) : null,
             })),
-          page: input.page,
           hasNextPage: input.page * input.limit < roots.length,
           ...(options.includeRootTotal === false ? {} : { totalRootCount: roots.length }),
         };
@@ -180,8 +184,10 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
           input.draft.body.source.value,
         );
         if (item.kind !== "comment") throw new Error("Expected a comment");
-        item.view.comment.author =
-          input.draft.author.type === "guest" ? input.draft.author : author;
+        if (viewer === "alice") item.view.comment.author = author;
+        else if (input.draft.guestName)
+          item.view.comment.author = { kind: "guest", displayName: input.draft.guestName };
+        else throw new ThreadSpoolError("invalid-input");
         if (input.draft.parentId === null) roots.unshift(item);
         else {
           const parent = find(input.draft.parentId);
@@ -190,13 +196,14 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
           replies.push(item);
           children.set(input.draft.parentId, replies);
         }
-        return { id: item.view.comment.id };
+        return { comment: structuredClone(item.view.comment) };
       });
     },
     update(input) {
       return run("update", input.signal, () => {
         const view = find(input.commentId);
         view.comment.body = { source: input.draft.body.source };
+        return { comment: structuredClone(view.comment) };
       });
     },
     delete(input) {
@@ -208,9 +215,10 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
           if (view.directReplyCount > 0)
             items[index] = {
               kind: "tombstone",
-              id: input.commentId,
-              parentId: view.comment.parentId,
-              directReplyCount: view.directReplyCount,
+              view: {
+                tombstone: { id: input.commentId, parentId: view.comment.parentId },
+                directReplyCount: view.directReplyCount,
+              },
               replies: null,
             };
           else removeLeaf(input.commentId);
@@ -225,7 +233,7 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
     setViewer(next: "alice" | "guest") {
       viewer = next;
     },
-    failNext(operation: "create" | "getRootComments") {
+    failNext(operation: "create" | "getRoots") {
       failure = operation;
     },
   };

@@ -10,10 +10,10 @@ const list = { discussionId: "fixture", sortBy: "newest", page: 1, limit: 2, pre
 const replies = { discussionId: "fixture", parentId: "fixture-root-1", limit: 2 };
 const draft = {
   parentId: null,
-  author: { type: "guest", displayName: "Browser user" },
+  guestName: "Browser user",
   body: { source: { value: "<script>text</script>", mimeType: "text/plain" } },
 };
-const id = (node) => (node.kind === "comment" ? node.view.comment.id : node.id);
+const id = (node) => (node.kind === "comment" ? node.view.comment.id : node.view.tombstone.id);
 // Moves on every read, so a write is always newer than the seed. The real clock can stamp both in
 // the same millisecond, and the seeded comment then stays first.
 function tickingClock() {
@@ -26,50 +26,67 @@ function fixture(t, options = {}) {
   return runtime;
 }
 
+test("creates a guest comment from the draft's name, and refuses one with no name", async (t) => {
+  const runtime = fixture(t, { viewer: "guest" });
+  const { comment } = await runtime.adapter.create({ discussionId: "fixture", draft });
+  assert.deepEqual(comment.author, { kind: "guest", displayName: "Browser user" });
+  await assert.rejects(
+    runtime.adapter.create({ discussionId: "fixture", draft: { ...draft, guestName: undefined } }),
+    { code: "invalid-input" },
+  );
+  runtime.configure({ viewer: "morgan" });
+  const moderated = await runtime.adapter.create({ discussionId: "fixture", draft });
+  assert.equal(moderated.comment.author.id, "morgan");
+});
+
 test("writes escape HTML, detach snapshots, preserve tombstones and reset in a new runtime", async (t) => {
   const { adapter } = fixture(t, { now: () => Date.parse("2026-11-04T10:00:00Z") });
-  const roots = await adapter.getRootComments(list);
+  const roots = await adapter.getRoots(list);
   const created = await adapter.create({
     discussionId: "fixture",
     draft: { ...draft, parentId: "fixture-root-1" },
   });
-  assert.equal((await adapter.getRootComments(list)).items[0].view.directReplyCount, 46);
+  assert.equal(created.comment.parentId, "fixture-root-1");
+  assert.equal((await adapter.getRoots(list)).items[0].view.directReplyCount, 46);
   const readCreated = async () => {
     let continuation;
     do {
       const slice = await adapter.getReplies({ ...replies, continuation, limit: 50 });
-      const node = slice.items.find((item) => id(item) === created.id);
+      const node = slice.items.find((item) => id(item) === created.comment.id);
       if (node) return node.view.comment;
       continuation = slice.continuation;
     } while (continuation !== null);
     assert.fail("the created reply is not among its parent's replies");
   };
   const saved = await readCreated();
-  assert.equal(saved.author.displayName, "Browser user");
+  assert.deepEqual(created.comment, saved);
+  // The backend takes the author from the session; the signed-in viewer ignores the guest name.
+  assert.equal(saved.author.id, "alice");
   assert.match(saved.body.rendered.value, /&lt;script&gt;/);
-  await adapter.update({
-    commentId: created.id,
+  const result = await adapter.update({
+    commentId: created.comment.id,
     draft: { body: { source: { value: "Updated", mimeType: "text/plain" } } },
   });
   const updated = await readCreated();
+  assert.deepEqual(result.comment, updated);
   assert.equal(updated.body.source.value, "Updated");
   assert.equal(updated.timestamps.updatedAt, "2026-11-04T10:00:00.000Z");
   assert.equal(saved.body.source.value, "<script>text</script>");
   assert.equal(roots.items[0].view.directReplyCount, 45);
-  await adapter.delete({ commentId: created.id });
+  await adapter.delete({ commentId: created.comment.id });
   await adapter.delete({ commentId: "fixture-root-1" });
-  assert.equal((await adapter.getRootComments(list)).items[0].kind, "tombstone");
+  assert.equal((await adapter.getRoots(list)).items[0].kind, "tombstone");
   await assert.rejects(
     adapter.create({ discussionId: "fixture", draft: { ...draft, parentId: "fixture-root-1" } }),
     { code: "invalid-input" },
   );
-  assert.equal(id((await fixture(t).adapter.getRootComments(list)).items[0]), "fixture-root-1");
+  assert.equal(id((await fixture(t).adapter.getRoots(list)).items[0]), "fixture-root-1");
 });
 
 test("zero and small datasets never create missing parents", async (t) => {
   for (const rootCount of [0, 1, 2]) {
     const { adapter } = fixture(t, { seed: { rootCount, replyCount: 0, nestedDepth: 5 } });
-    const page = await adapter.getRootComments({ ...list, limit: 10 });
+    const page = await adapter.getRoots({ ...list, limit: 10 });
     assert.equal(page.items.length, rootCount);
     assert.equal(page.hasNextPage, false);
     assert(page.items.every((node) => node.kind === "comment" && node.view.directReplyCount === 0));
@@ -78,7 +95,7 @@ test("zero and small datasets never create missing parents", async (t) => {
   const { adapter } = fixture(t, {
     seed: { nestedDepth: 0, mixedAuthors: false, deletedParent: false },
   });
-  const page = await adapter.getRootComments({ ...list, limit: 24 });
+  const page = await adapter.getRoots({ ...list, limit: 24 });
   assert(
     page.items.every((node) => node.kind === "comment" && node.view.comment.author.id === "alice"),
   );
@@ -91,7 +108,7 @@ test("zero and small datasets never create missing parents", async (t) => {
 test("the first root is the prose sample unless the seed asks for a plain one", async (t) => {
   const body = async (seed) => {
     const { adapter } = fixture(t, { seed });
-    const page = await adapter.getRootComments(list);
+    const page = await adapter.getRoots(list);
     return page.items[0].view.comment.body.rendered.value;
   };
   assert.match(await body({}), /<ul>/);
@@ -105,45 +122,54 @@ test("viewer and root totals can change without discarding writes", async (t) =>
   const runtime = fixture(t);
   await runtime.adapter.create({ discussionId: "fixture", draft });
   runtime.configure({ viewer: "guest", includeRootTotal: false });
-  const guest = await runtime.adapter.getViewerCommentPolicy();
-  assert.equal(guest.viewerId, null);
-  assert.equal(guest.canModerate, false);
-  const roots = await runtime.adapter.getRootComments(list);
+  const guest = await runtime.adapter.getViewer({ discussionId: "fixture" });
+  assert.equal(guest.id, null);
+  assert.equal(guest.permissions.canEditAny, false);
+  assert.equal(guest.permissions.canReply, true);
+  const roots = await runtime.adapter.getRoots(list);
   assert.equal(roots.totalRootCount, undefined);
   assert.equal(roots.items[0].view.comment.body.source.value, "<script>text</script>");
   runtime.configure({ viewer: "alice" });
-  const alice = await runtime.adapter.getViewerCommentPolicy();
-  assert.equal(alice.viewerId, "alice");
-  assert.equal(alice.canModerate, true);
+  const alice = await runtime.adapter.getViewer({ discussionId: "fixture" });
+  assert.equal(alice.id, "alice");
+  assert.equal(alice.permissions.canEditOwn, true);
+  assert.equal(alice.permissions.canDeleteOwn, true);
+  assert.equal(alice.permissions.canEditAny, false);
+  assert.equal(alice.permissions.canDeleteAny, false);
+  runtime.configure({ viewer: "morgan" });
+  const morgan = await runtime.adapter.getViewer({ discussionId: "fixture" });
+  assert.equal(morgan.id, "morgan");
+  assert.equal(morgan.permissions.canEditAny, true);
+  assert.equal(morgan.permissions.canDeleteAny, true);
 });
 
 test("created IDs and writes have an unambiguous owner across discussions", async (t) => {
   const { adapter } = fixture(t);
   const a = await adapter.create({ discussionId: "A", draft });
   const b = await adapter.create({ discussionId: "B", draft });
-  assert.notEqual(a.id, b.id);
+  assert.notEqual(a.comment.id, b.comment.id);
   await adapter.update({
-    commentId: b.id,
+    commentId: b.comment.id,
     draft: { body: { source: { value: "Edited B", mimeType: "text/plain" } } },
   });
   assert.equal(
-    (await adapter.getRootComments({ ...list, discussionId: "A" })).items[0].view.comment.body
-      .source.value,
+    (await adapter.getRoots({ ...list, discussionId: "A" })).items[0].view.comment.body.source
+      .value,
     "<script>text</script>",
   );
   assert.equal(
-    (await adapter.getRootComments({ ...list, discussionId: "B" })).items[0].view.comment.body
-      .source.value,
+    (await adapter.getRoots({ ...list, discussionId: "B" })).items[0].view.comment.body.source
+      .value,
     "Edited B",
   );
-  await adapter.delete({ commentId: b.id });
-  assert.equal((await adapter.getRootComments({ ...list, discussionId: "A" })).totalRootCount, 25);
-  assert.equal((await adapter.getRootComments({ ...list, discussionId: "B" })).totalRootCount, 24);
+  await adapter.delete({ commentId: b.comment.id });
+  assert.equal((await adapter.getRoots({ ...list, discussionId: "A" })).totalRootCount, 25);
+  assert.equal((await adapter.getRoots({ ...list, discussionId: "B" })).totalRootCount, 24);
 });
 
 test("an initial failure targets a single invocation", async (t) => {
   const runtime = fixture(t, { initialFailure: { target: "create", kind: "default" } });
-  await runtime.adapter.getRootComments(list);
+  await runtime.adapter.getRoots(list);
   await assert.rejects(
     runtime.adapter.create({ discussionId: "fixture", draft }),
     (error) => error.code === "invalid-input" && error.userMessage === undefined,
@@ -169,12 +195,12 @@ test("invocation order captures latency and takes the failure before concurrent 
   const events = [];
   const runtime = fixture(t, {
     delayMs: 20,
-    initialFailure: { target: "getRootComments", kind: "default" },
+    initialFailure: { target: "getRoots", kind: "default" },
     onEvent: (event) => events.push(event),
   });
-  const first = runtime.adapter.getRootComments(list);
+  const first = runtime.adapter.getRoots(list);
   runtime.configure({ delayMs: 0 });
-  const second = runtime.adapter.getRootComments(list);
+  const second = runtime.adapter.getRoots(list);
   const firstResult = assert.rejects(first, /Fixture read failed/);
   assert.equal((await second).items.length, 2);
   assert.equal(
@@ -208,13 +234,13 @@ test("cancellation preserves its reason, hands the failure back and commits no w
   controller.abort(reason);
   await assert.rejects(pending, (error) => error === reason);
   runtime.configure({ delayMs: 0 });
-  assert.equal((await runtime.adapter.getRootComments(list)).totalRootCount, 24);
+  assert.equal((await runtime.adapter.getRoots(list)).totalRootCount, 24);
   // The cancelled request handed the failure back: the next write fails, then one succeeds.
   await assert.rejects(runtime.adapter.create({ discussionId: "fixture", draft }), {
     code: "invalid-input",
   });
-  assert.equal((await runtime.adapter.getRootComments(list)).totalRootCount, 24);
-  assert.ok((await runtime.adapter.create({ discussionId: "fixture", draft })).id);
+  assert.equal((await runtime.adapter.getRoots(list)).totalRootCount, 24);
+  assert.ok((await runtime.adapter.create({ discussionId: "fixture", draft })).comment.id);
   await assert.rejects(
     runtime.adapter.create({ discussionId: "fixture", draft, signal: controller.signal }),
     (error) => error === reason,
@@ -225,7 +251,7 @@ test("cancellation preserves its reason, hands the failure back and commits no w
 test("request events are detached clones of each call", async (t) => {
   const events = [];
   const runtime = fixture(t, { onEvent: (event) => events.push(event) });
-  await runtime.adapter.getRootComments(list);
+  await runtime.adapter.getRoots(list);
   assert.deepEqual(
     events.map((event) => event.type),
     ["start", "success"],
@@ -244,32 +270,32 @@ test("disposing isolates pending work and disconnects observation", async (t) =>
   runtime.dispose();
   await assert.rejects(pending, { name: "AbortError" });
   assert.equal(events.length, 1);
-  await assert.rejects(runtime.adapter.getRootComments(list), { name: "AbortError" });
-  assert.equal((await fixture(t).adapter.getRootComments(list)).totalRootCount, 24);
+  await assert.rejects(runtime.adapter.getRoots(list), { name: "AbortError" });
+  assert.equal((await fixture(t).adapter.getRoots(list)).totalRootCount, 24);
 });
 
 test("disposing an unused runtime rejects later calls", async (t) => {
   const runtime = fixture(t);
   runtime.dispose();
-  await assert.rejects(runtime.adapter.getRootComments(list), { name: "AbortError" });
+  await assert.rejects(runtime.adapter.getRoots(list), { name: "AbortError" });
 });
 
 test("observer failures cannot change operation outcomes", async (t) => {
   const runtime = fixture(t, {
-    initialFailure: { target: "getRootComments", kind: "unavailable" },
+    initialFailure: { target: "getRoots", kind: "unavailable" },
     onEvent() {
       throw new Error("Broken observer");
     },
   });
   const created = await runtime.adapter.create({ discussionId: "fixture", draft });
-  assert.ok(created.id);
-  await assert.rejects(runtime.adapter.getRootComments(list), { code: "unavailable" });
+  assert.ok(created.comment.id);
+  await assert.rejects(runtime.adapter.getRoots(list), { code: "unavailable" });
 });
 
 test("deleted-parent samples only tombstone the third root when it exists", async (t) => {
   for (const rootCount of [0, 1, 2, 3]) {
     const { adapter } = fixture(t, { seed: { rootCount, replyCount: 1, nestedDepth: 3 } });
-    const page = await adapter.getRootComments({ ...list, limit: 24 });
+    const page = await adapter.getRoots({ ...list, limit: 24 });
     assert.deepEqual(
       page.items.map((node) => node.kind),
       rootCount === 3 ? ["comment", "comment", "tombstone"] : Array(rootCount).fill("comment"),
@@ -359,7 +385,7 @@ test("write delay applies to writes only and defaults to the shared delay", asyn
     writeDelayMs: 60_000,
     onEvent: (event) => events.push(`${event.type}:${event.request.operation}`),
   });
-  await runtime.adapter.getRootComments(list);
+  await runtime.adapter.getRoots(list);
   const controller = new AbortController();
   const write = runtime.adapter.create({
     discussionId: "fixture",
@@ -368,26 +394,26 @@ test("write delay applies to writes only and defaults to the shared delay", asyn
   });
   const cancelled = assert.rejects(write, { name: "AbortError" });
   await new Promise((resolve) => setTimeout(resolve, 20));
-  assert.deepEqual(events, ["start:getRootComments", "success:getRootComments", "start:create"]);
+  assert.deepEqual(events, ["start:getRoots", "success:getRoots", "start:create"]);
   controller.abort();
   await cancelled;
 
   runtime.configure({ delayMs: 60_000, writeDelayMs: 0 });
   await runtime.adapter.create({ discussionId: "fixture", draft });
   const readController = new AbortController();
-  const read = runtime.adapter.getRootComments({ ...list, signal: readController.signal });
+  const read = runtime.adapter.getRoots({ ...list, signal: readController.signal });
   const readCancelled = assert.rejects(read, { name: "AbortError" });
   await new Promise((resolve) => setTimeout(resolve, 20));
-  assert.equal(events.at(-1), "start:getRootComments");
+  assert.equal(events.at(-1), "start:getRoots");
   readController.abort();
   await readCancelled;
 });
 
-for (const target of ["getRootComments", "getViewerCommentPolicy"]) {
+for (const target of ["getRoots", "getViewer"]) {
   const call = (runtime, signal) =>
-    target === "getRootComments"
-      ? runtime.adapter.getRootComments({ ...list, signal })
-      : runtime.adapter.getViewerCommentPolicy(signal);
+    target === "getRoots"
+      ? runtime.adapter.getRoots({ ...list, signal })
+      : runtime.adapter.getViewer({ discussionId: "fixture", signal });
 
   test(`initial ${target} failure fails the first unaborted call only`, async (t) => {
     const runtime = fixture(t, { initialFailure: { target, kind: "unavailable" } });
@@ -416,7 +442,7 @@ test("armFailure arms while running, replaces and disarms, and fails one request
   runtime.armFailure({ target: "create", kind: "rate-limited" });
   assert.deepEqual(runtime.getStatus().armed, { target: "create", kind: "rate-limited" });
   runtime.armFailure({ target: "create", kind: "forbidden" });
-  await runtime.adapter.getRootComments(list);
+  await runtime.adapter.getRoots(list);
   assert.notEqual(runtime.getStatus().armed, null);
   await assert.rejects(runtime.adapter.create({ discussionId: "fixture", draft }), {
     code: "forbidden",
@@ -457,7 +483,7 @@ test("holding keeps new requests pending and releasing starts their delay", asyn
   const runtime = fixture(t);
   runtime.setHold(true);
   assert.equal(runtime.getStatus().holding, true);
-  const read = runtime.adapter.getRootComments(list);
+  const read = runtime.adapter.getRoots(list);
   let settled = false;
   read.then(() => (settled = true));
   await new Promise((resolve) => setTimeout(resolve, 15));
@@ -471,7 +497,7 @@ test("holding keeps new requests pending and releasing starts their delay", asyn
     { pending: 0, held: 0, holding: false, armed: null },
   );
   // Requests made after the release run at once.
-  await runtime.adapter.getRootComments(list);
+  await runtime.adapter.getRoots(list);
 });
 
 test("a held request that is aborted leaves the held count", async (t) => {
@@ -499,8 +525,8 @@ test("status listeners hear each change once and can unsubscribe", async (t) => 
   runtime.armFailure(null);
   assert.equal(seen.length, 0);
   assert.equal(runtime.getStatus(), before);
-  runtime.armFailure({ target: "getRootComments", kind: "default" });
-  await assert.rejects(runtime.adapter.getRootComments(list));
+  runtime.armFailure({ target: "getRoots", kind: "default" });
+  await assert.rejects(runtime.adapter.getRoots(list));
   assert.deepEqual(
     seen.map((status) => [status.pending, status.armed !== null]),
     [

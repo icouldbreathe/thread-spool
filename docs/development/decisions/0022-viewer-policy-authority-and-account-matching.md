@@ -2,14 +2,19 @@
 title: Session-scoped viewer policy, backend authority and account matching
 type: decision
 id: ADR-0022
-status: approved
+status: superseded
 date: "2026-12-07"
 supersedes:
   - ADR-0003
-superseded_by: null
+superseded_by:
+  - ADR-0027
 ---
 
 # Decision 0022: Session-scoped viewer policy, backend authority and account matching
+
+Superseded on 2026-12-12 by
+[ADR-0027](0027-session-user-and-backend-viewer-permissions.md).
+The original decision and rationale below are preserved as history.
 
 ## Status and scope
 

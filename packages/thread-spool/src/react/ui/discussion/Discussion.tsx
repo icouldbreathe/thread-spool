@@ -1,9 +1,17 @@
 import { useState, useCallback, useMemo } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import type { CommentSortBy } from "@/core/adapter";
+import type { Comment } from "@/core/models/comment";
 import { DiscussionProvider } from "../../client/context/DiscussionContext";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolConfigContext";
 import { DiscussionInteractionProvider } from "./DiscussionInteractionContext";
+import {
+  addPostedReply,
+  noPostedReplies,
+  removePostedReply,
+  updatePostedReply,
+  type PostedReplies,
+} from "./postedReplies";
 import { useDiscussionReset } from "../../client/hooks/useDiscussionReset";
 import { Composer } from "../forms/Composer";
 import CommentFeed from "../comments/CommentFeed";
@@ -28,10 +36,10 @@ export function Discussion({ discussionId, discussionOwnerId, locked }: Discussi
   );
   const { sortOptions } = useThreadSpoolConfig();
   const [selectedSort, setSortBy] = useState<CommentSortBy | null>(null);
-  // The first option until the reader picks one, and again if theirs is withdrawn.
+  // Newest until the reader picks one, and again if theirs is withdrawn.
   const sortBy = sortOptions.some((option) => option.value === selectedSort)
     ? (selectedSort as CommentSortBy)
-    : sortOptions[0].value;
+    : "newest";
   const [page, setPage] = useState(1);
   // A new comment is highlighted from the moment it exists. Its card's animation
   // runs only once it is on screen, so a slow refresh or a page change cannot use
@@ -43,6 +51,9 @@ export function Discussion({ discussionId, discussionOwnerId, locked }: Discussi
     shown: boolean;
   } | null>(null);
   const highlightedCommentId = highlight?.id ?? null;
+  // Replies posted here, kept until the replies shown include them. A refetch alone
+  // does not bring a reply into view when its parent shows only some of its replies.
+  const [postedReplies, setPostedReplies] = useState<PostedReplies>(noPostedReplies);
   const announcement = highlight?.shown
     ? highlight.reply
       ? "Reply posted"
@@ -50,19 +61,56 @@ export function Discussion({ discussionId, discussionOwnerId, locked }: Discussi
     : null;
 
   const onCommentCreated = useCallback(
-    ({ id, parentId }: { id: string; parentId: string | null }) => {
-      // A comment already on screen will not report again, so its dwell
-      // restarts at once; any other waits until it renders.
-      setHighlight((current) => ({
-        id,
-        reply: Boolean(parentId),
-        shown: current?.id === id && current.shown,
-      }));
+    ({
+      id,
+      comment,
+      parentId,
+    }: {
+      id: string | null;
+      comment: Comment | null;
+      parentId: string | null;
+    }) => {
+      // Without a comment to show, the refetch alone brings the reply in. A comment
+      // that does not answer the one posted to is an adapter error, and keeping it
+      // could nest a comment under itself.
+      if (parentId !== null && comment !== null) {
+        if (comment.parentId === parentId && comment.id !== parentId) {
+          setPostedReplies((current) => addPostedReply(current, parentId, comment));
+        } else {
+          console.warn(
+            "ThreadSpool: the adapter's create returned a comment that does not answer the comment it was posted to; the discussion will show it once it refetches.",
+          );
+        }
+      }
 
-      if (!parentId && sortBy === "newest") setPage(1);
+      // A comment already on screen will not report again, so its dwell
+      // restarts at once; any other waits until it renders. Without an ID there
+      // is nothing to highlight.
+      if (id !== null) {
+        setHighlight((current) => ({
+          id,
+          reply: Boolean(parentId),
+          shown: current?.id === id && current.shown,
+        }));
+      }
+
+      // A new root belongs at the top of newest. Showing it there takes the reader
+      // from whatever sort and page they were on, so it is where they look.
+      if (!parentId) {
+        setSortBy("newest");
+        setPage(1);
+      }
     },
-    [sortBy],
+    [],
   );
+
+  const onCommentUpdated = useCallback((comment: Comment) => {
+    setPostedReplies((current) => updatePostedReply(current, comment));
+  }, []);
+
+  const onCommentDeleted = useCallback((id: string) => {
+    setPostedReplies((current) => removePostedReply(current, id));
+  }, []);
 
   const onHighlightShown = useCallback((id: string) => {
     setHighlight((current) =>
@@ -81,11 +129,23 @@ export function Discussion({ discussionId, discussionOwnerId, locked }: Discussi
     () => ({
       highlightedCommentId,
       announcement,
+      postedReplies,
       onCommentCreated,
+      onCommentUpdated,
+      onCommentDeleted,
       onHighlightShown,
       onHighlightEnd,
     }),
-    [highlightedCommentId, announcement, onCommentCreated, onHighlightShown, onHighlightEnd],
+    [
+      highlightedCommentId,
+      announcement,
+      postedReplies,
+      onCommentCreated,
+      onCommentUpdated,
+      onCommentDeleted,
+      onHighlightShown,
+      onHighlightEnd,
+    ],
   );
 
   return (

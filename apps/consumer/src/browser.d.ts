@@ -3,7 +3,7 @@
 declare global {
   interface Window {
     consumerVerification: {
-      failNext(instance: string, operation: "create" | "getRootComments"): void;
+      failNext(instance: string, operation: "create" | "getRoots"): void;
     };
   }
 }

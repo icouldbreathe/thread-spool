@@ -15,7 +15,7 @@ for appearance, layout and reduced motion. Related decisions are
 
 ## Key source modules
 
-- [Cache definitions](../../../packages/thread-spool/src/react/client/queries.ts): internal query keys and root/policy options.
+- [Cache definitions](../../../packages/thread-spool/src/react/client/queries.ts): internal query keys and root/viewer options.
 - [Provider](../../../packages/thread-spool/src/react/ThreadSpoolProvider.tsx), [root queries](../../../packages/thread-spool/src/react/client/hooks/useRootComments.ts), [reply collections](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts) and [public SSR tests](../../../apps/consumer/tests/package-ssr.mjs): skeleton SSR in both provider modes.
 - [Discussion assembly](../../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx), [form layout](../../../packages/thread-spool/src/react/ui/forms/layout/CommentFormLayout.tsx), [root comment view](../../../packages/thread-spool/src/react/ui/forms/create/RootCommentFormView.tsx), [reply view](../../../packages/thread-spool/src/react/ui/forms/create/ReplyFormView.tsx), [edit view](../../../packages/thread-spool/src/react/ui/forms/edit/EditFormView.tsx): `useId` and accessibility wiring.
 - [Presentation context](../../../packages/thread-spool/src/react/ui/context/PresentationContext.tsx): overrides.
@@ -55,7 +55,7 @@ import "@icouldbreathe/thread-spool/style.css";
 ```
 
 Both [provider modes](integration.md#provider-modes) render a loading skeleton
-on the server without invoking the adapter. Comments and viewer policy load
+on the server without invoking the adapter. Comments and the viewer load
 through the adapter in the browser; direct previews arrive with roots and
 parent reads follow explicit interest. The library owns its cache throughout subsequent mutations,
 refresh and error recovery.
@@ -102,7 +102,7 @@ Comment/reply requests explicitly keep failures in local feedback; mutation
 failures keep input intact and display beside their form/action. UI resolves safe
 overrides or standard error-code messages, with generic contextual text for unknowns.
 Root/reply terminal-error effects and mutation callbacks log original diagnostics.
-The provider's internal query cache reports each terminal viewer-policy request
+The provider's internal query cache reports each terminal viewer request
 failure once, after retries, regardless of observer count. New observers do not
 report cached failures again; a subsequent failed request produces a new diagnostic.
 Independent providers report their own requests. Message selection and rendering
@@ -139,7 +139,7 @@ The internal `Discussion` component handles actual render exceptions with generi
 the original exception and delegates reset to the client hook
 `useDiscussionReset(discussionId)`. The reset hook consumes session and query
 context independently of the discussion identity and interaction providers. Reset directly refetches comments/replies for the discussion
-and viewer policy for the session. Fallback content has unmounted the observers;
+and the viewer for the session and discussion. Fallback content has unmounted the observers;
 observer-dependent invalidation alone would not start the needed fetch.
 
 ## Discussion identity
@@ -189,7 +189,7 @@ Refresh replays the loaded prefix sequentially using fresh continuations.
 Joining an existing refresh does not prove a requested next slice was appended;
 reveal rechecks coverage. Local cancellation does not broadly clear or cancel
 provider data. Comment invalidation spans the original discussion and leaves
-session policy and other discussions alone.
+the viewer and other discussions alone.
 
 ## Pending operations and local effects
 

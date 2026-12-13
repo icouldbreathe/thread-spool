@@ -40,7 +40,7 @@ function hookWrapper(adapter: ThreadSpoolAdapter, client: QueryClient) {
     <CacheTestProvider
       adapter={adapter}
       queryClient={client}
-      session={{ sessionKey: null, viewer: null }}
+      session={{ sessionKey: null, user: null }}
     >
       <DiscussionProvider value={discussion("A")}>{children}</DiscussionProvider>
     </CacheTestProvider>
@@ -54,7 +54,7 @@ function pair(adapter: ThreadSpoolAdapter, id = "A") {
   return (
     <ThreadSpoolProvider
       adapter={adapter}
-      session={{ sessionKey: null, viewer: null }}
+      session={{ sessionKey: null, user: null }}
       config={{ allowAnonymous: true }}
     >
       <ThreadSpool key="moving" discussionId={id} />
@@ -141,7 +141,7 @@ it("reopens an expired Activity collection from its start without reconstructing
     <CacheTestProvider
       adapter={adapter}
       queryClient={client}
-      session={{ sessionKey: null, viewer: null }}
+      session={{ sessionKey: null, user: null }}
       config={{ allowAnonymous: true, replyFetchSize: 1 }}
     >
       <DiscussionProvider value={discussion("A")}>

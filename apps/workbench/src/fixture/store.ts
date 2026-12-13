@@ -5,12 +5,12 @@ import type {
   CommentView,
   ReplySlice,
   RepliesParams,
-  RootCommentsParams,
+  RootsParams,
   CreateCommentParams,
   UpdateCommentParams,
   DeleteCommentParams,
 } from "@icouldbreathe/thread-spool";
-import { alice, buildComments, scopedId } from "./data.ts";
+import { buildComments, scopedId } from "./data.ts";
 import { buildTree } from "./datasets/build.ts";
 import { edgeCaseThreads } from "./datasets/edgeCases.ts";
 import { realisticThreads } from "./datasets/realistic.ts";
@@ -26,9 +26,6 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
   const discussions = new Map<string, Comment[]>();
   const deleted = new Set<string>();
   let nextId = 1;
-
-  // What the viewer posts as: the discussion owner.
-  const viewerAuthor = alice;
 
   function build(discussionId: string): Comment[] {
     if (seed.dataset === "generated") {
@@ -86,9 +83,10 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
     return deleted.has(comment.id)
       ? {
           kind: "tombstone",
-          id: comment.id,
-          parentId: comment.parentId,
-          directReplyCount: result.directReplyCount,
+          view: {
+            tombstone: { id: comment.id, parentId: comment.parentId },
+            directReplyCount: result.directReplyCount,
+          },
           replies,
         }
       : { kind: "comment", view: result, replies };
@@ -141,7 +139,7 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
 
   return {
     getReplies,
-    getRootComments(input: RootCommentsParams, includeRootTotal: boolean) {
+    getRoots(input: RootsParams, includeRootTotal: boolean) {
       if (!["newest", "oldest", "most-replies"].includes(input.sortBy))
         throw new ThreadSpoolError("invalid-input");
       const roots = ordered(input.discussionId, null, input.sortBy === "oldest");
@@ -166,12 +164,11 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
                   }),
             ),
           ),
-        page: input.page,
         ...(includeRootTotal ? { totalRootCount: roots.length } : {}),
         hasNextPage: input.page * input.limit < roots.length,
       };
     },
-    create({ discussionId, draft }: CreateCommentParams) {
+    create({ discussionId, draft }: CreateCommentParams, author: Comment["author"]) {
       const comments = data(discussionId);
       if (
         draft.parentId !== null &&
@@ -181,10 +178,7 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
       const comment: Comment = {
         id: `${encodeURIComponent(discussionId)}:fixture-created-${nextId++}`,
         parentId: draft.parentId,
-        author:
-          draft.author.type === "guest"
-            ? { type: "guest", displayName: draft.author.displayName }
-            : viewerAuthor,
+        author,
         body: {
           source: structuredClone(draft.body.source),
           rendered: {
@@ -195,7 +189,7 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
         timestamps: { createdAt: new Date(now()).toISOString() },
       };
       comments.push(comment);
-      return { id: comment.id };
+      return { comment: structuredClone(comment) };
     },
     update({ commentId, draft }: UpdateCommentParams) {
       const { comment } = find(commentId);
@@ -205,6 +199,7 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
         rendered: { value: `<p>${escapeHtml(draft.body.source.value)}</p>`, mimeType: "text/html" },
       };
       comment.timestamps.updatedAt = new Date(now()).toISOString();
+      return { comment: structuredClone(comment) };
     },
     delete({ commentId }: DeleteCommentParams) {
       const { discussionId } = find(commentId);

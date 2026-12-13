@@ -1,7 +1,7 @@
 import type { CommentAuthor } from "@icouldbreathe/thread-spool";
 import { alice } from "../data.ts";
 
-type Authenticated = Extract<CommentAuthor, { type: "authenticated" }>;
+type Authenticated = Extract<CommentAuthor, { kind: "authenticated" }>;
 
 /** An example drawing from DiceBear, as `fixtureAvatar` is. */
 export const picture = (seed: string, backgroundColor: string) =>
@@ -17,7 +17,7 @@ export function signedIn(
   const unnamed = provider === "email" || provider === "google";
   const { handle = unnamed ? undefined : id, profileUrl: url, avatarUrl } = extras;
   return {
-    type: "authenticated",
+    kind: "authenticated",
     id,
     displayName,
     ...(handle ? { profiles: [{ provider, handle, ...(url ? { url } : {}) }] } : {}),
@@ -26,7 +26,7 @@ export function signedIn(
 }
 
 export const guestNamed = (displayName: string, avatarUrl?: string): CommentAuthor => ({
-  type: "guest",
+  kind: "guest",
   displayName,
   ...(avatarUrl ? { avatarUrl } : {}),
 });

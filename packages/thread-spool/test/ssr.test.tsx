@@ -5,13 +5,15 @@
 // undefined by construction. Any module-evaluation or render-time access to
 // a browser global throws and fails the suite.
 //
+import { makeViewer } from "./helpers/viewer";
+import { noPostedReplies } from "@/react/ui/discussion/postedReplies";
 import { describe, expect, it, vi } from "vitest";
 import { renderToString } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { CacheTestProvider } from "./helpers/cache";
 import { ThreadSpool, ThreadSpoolProvider } from "@/index";
-import type { RootCommentPage, ThreadSpoolAdapter, ViewerCommentPolicy } from "@/core/types";
+import type { RootPage, ThreadSpoolAdapter, Viewer } from "@/core/types";
 import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
 import { Composer } from "@/react/ui/forms/Composer";
 import CommentFeed from "@/react/ui/comments/CommentFeed";
@@ -31,18 +33,13 @@ const SESSION_KEY = "ssr-session";
 const ROOT_PARENT_ID = rootComment.comment.id;
 
 const PREVIEW = { items: [commentNode(replyOne), commentNode(replyTwo)], continuation: null };
-const ROOT_PAGE: RootCommentPage = {
+const ROOT_PAGE: RootPage = {
   items: [commentNode(rootComment, PREVIEW)],
-  page: 1,
   totalRootCount: 1,
   hasNextPage: false,
 };
 
-const ANONYMOUS_POLICY: ViewerCommentPolicy = {
-  viewerId: null,
-  canModerate: false,
-  editWindowSeconds: 300,
-};
+const ANONYMOUS_VIEWER: Viewer = makeViewer({ windowSeconds: 300 });
 
 function seedThreadSpoolCache(queryClient: QueryClient): void {
   queryClient.setQueryData(
@@ -55,7 +52,7 @@ function seedThreadSpoolCache(queryClient: QueryClient): void {
     }),
     ROOT_PAGE,
   );
-  queryClient.setQueryData(threadSpoolKeys.viewerPolicy(SESSION_KEY), ANONYMOUS_POLICY);
+  queryClient.setQueryData(threadSpoolKeys.viewer(SESSION_KEY, DISCUSSION_ID), ANONYMOUS_VIEWER);
   queryClient.setQueryData(
     threadSpoolKeys.replyPages(DISCUSSION_ID, ROOT_PARENT_ID, THREAD_SPOOL_DEFAULTS.replyFetchSize),
     { pages: [PREVIEW], pageParams: [undefined] },
@@ -75,8 +72,8 @@ function createUnreachableAdapter(): ThreadSpoolAdapter {
   };
 
   return {
-    getViewerCommentPolicy: vi.fn(unreachable("getViewerCommentPolicy")),
-    getRootComments: vi.fn(unreachable("getRootComments")),
+    getViewer: vi.fn(unreachable("getViewer")),
+    getRoots: vi.fn(unreachable("getRoots")),
     getReplies: vi.fn(unreachable("getReplies")),
     create: vi.fn(unreachable("create")),
     update: vi.fn(unreachable("update")),
@@ -90,6 +87,9 @@ function createDiscussionInteractionValue(): DiscussionInteractionContextValue {
     onHighlightShown: () => {},
     onHighlightEnd: () => {},
     highlightedCommentId: null,
+    postedReplies: noPostedReplies,
+    onCommentUpdated: () => {},
+    onCommentDeleted: () => {},
   };
 }
 
@@ -97,7 +97,7 @@ function renderSubtree(ui: ReactNode, queryClient?: QueryClient): string {
   return renderToString(
     <CacheTestProvider
       adapter={createUnreachableAdapter()}
-      session={{ sessionKey: SESSION_KEY, viewer: null }}
+      session={{ sessionKey: SESSION_KEY, user: null }}
       queryClient={queryClient ?? new QueryClient()}
     >
       <DiscussionProvider value={{ discussionId: DISCUSSION_ID }}>
@@ -126,7 +126,7 @@ describe("SSR (node environment)", () => {
         seedThreadSpoolCache(hostClient);
         const props = {
           adapter,
-          session: { sessionKey: SESSION_KEY, viewer: null },
+          session: { sessionKey: SESSION_KEY, user: null },
           discussionId: DISCUSSION_ID,
         };
 

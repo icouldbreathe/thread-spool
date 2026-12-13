@@ -16,9 +16,10 @@ function CardExample({ deleted, highlighted }: Args) {
             deleted
               ? {
                   kind: "tombstone",
-                  id: view.comment.id,
-                  parentId: view.comment.parentId,
-                  directReplyCount: 0,
+                  view: {
+                    tombstone: { id: view.comment.id, parentId: view.comment.parentId },
+                    directReplyCount: 0,
+                  },
                   replies: null,
                 }
               : { kind: "comment", view, replies: null }

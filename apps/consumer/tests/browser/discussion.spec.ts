@@ -1,7 +1,7 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { consumerUrl } from "./consumer.js";
 
-async function armFailure(instance: Locator, operation: "create" | "getRootComments") {
+async function armFailure(instance: Locator, operation: "create" | "getRoots") {
   await instance.evaluate((element, operation) => {
     window.consumerVerification.failNext(element.getAttribute("data-fixture")!, operation);
   }, operation);
@@ -209,10 +209,10 @@ test("public package supports replies, themes, narrow prose and mutation recover
   await expect(replySubmit).toBeEnabled();
   await replySubmit.click();
   await expect(replyForm).toHaveCount(0);
-  // A canonical refresh may place the new reply inside the bounded preview.
-  await expect(day.locator('li[data-depth="0"]').first().locator('li[data-depth="1"]')).toHaveCount(
-    3,
-  );
+  // The posted reply shows after the three already shown, until they include it (ADR-0026).
+  const shownReplies = day.locator('li[data-depth="0"]').first().locator('li[data-depth="1"]');
+  await expect(shownReplies).toHaveCount(4);
+  await expect(shownReplies.last()).toContainText("Browser reply through public adapter");
 
   await armFailure(day, "create");
   const form = day.getByRole("form", { name: "Comment form", exact: true });
@@ -241,7 +241,7 @@ test("failed reads recover through retry", async ({ page }) => {
     day.getByText("Reply 1: open and collapsed branches align with avatars.", { exact: true }),
   ).toBeVisible();
 
-  await armFailure(day, "getRootComments");
+  await armFailure(day, "getRoots");
   // Navigate to an uncached root page through the public UI.
   await day.getByRole("button", { name: "2", exact: true }).first().click();
   await expect(day.getByText("We couldn’t load comments. Please try again.")).toBeVisible();

@@ -83,7 +83,7 @@ export const avatarConfig: ThreadSpoolConfig = {
 };
 
 export const picturedGuest: import("@icouldbreathe/thread-spool").CommentAuthor = {
-  type: "guest",
+  kind: "guest",
   displayName: "Visitor",
   avatarUrl: "/visitor.svg",
 };
@@ -116,10 +116,11 @@ export type RemovedCommentPage = import("@icouldbreathe/thread-spool").CommentPa
 export type RemovedList = import("@icouldbreathe/thread-spool").ThreadSpoolAdapter["list"];
 
 import { isThreadSpoolErrorCode } from "@icouldbreathe/thread-spool";
-import { rootCommentPageSchema, replySliceSchema } from "@icouldbreathe/thread-spool/schema";
+import { rootPageSchema, replySliceSchema } from "@icouldbreathe/thread-spool/schema";
 
-export const decodedRootPage: import("@icouldbreathe/thread-spool").RootCommentPage =
-  rootCommentPageSchema.parse({ items: [], page: 1, hasNextPage: false });
+export const decodedRootPage: import("@icouldbreathe/thread-spool").RootPage = rootPageSchema.parse(
+  { items: [], hasNextPage: false },
+);
 export const decodedReplySlice: import("@icouldbreathe/thread-spool").ReplySlice =
   replySliceSchema.parse({
     items: [],
@@ -155,16 +156,14 @@ normalizeThreadSpoolError(null, { type: "forbidden" });
 
 export const tombstone: CommentNode = {
   kind: "tombstone",
-  id: "removed",
-  parentId: null,
-  directReplyCount: 1,
+  view: { tombstone: { id: "removed", parentId: null }, directReplyCount: 1 },
   replies: null,
 };
 // @ts-expect-error The former deleted discriminant has no compatibility alias.
 export const removedDeletedVariant: CommentNode = { ...tombstone, kind: "deleted" };
 
 export function inspectReadonlyModelCollections(
-  page: import("@icouldbreathe/thread-spool").RootCommentPage,
+  page: import("@icouldbreathe/thread-spool").RootPage,
   slice: import("@icouldbreathe/thread-spool").ReplySlice,
 ) {
   // @ts-expect-error Inferred root collections retain readonly items.
@@ -177,7 +176,7 @@ export function inspectReadonlyModelCollections(
   void slice.items[0].missingField;
 }
 
-export const anonymousSession: ThreadSpoolSession = { sessionKey: null, viewer: null };
+export const anonymousSession: ThreadSpoolSession = { sessionKey: null, user: null };
 
 export function selfContainedSession(adapter: ThreadSpoolAdapter): ThreadSpoolProps {
   return { discussionId: "session-contract", adapter, session: anonymousSession };
@@ -205,7 +204,7 @@ export const misplacedConfig: ThreadSpoolProps = {
 export const incompleteSession: ThreadSpoolSession = { sessionKey: null };
 
 // @ts-expect-error A supplied session must include its policy-cache scope.
-export const unscopedSession: ThreadSpoolSession = { viewer: null };
+export const unscopedSession: ThreadSpoolSession = { user: null };
 
 type FlatSessionFields = "sessionKey" | "viewer" | "onSignIn" | "onSignOut";
 type AssertNever<Value extends never> = Value;

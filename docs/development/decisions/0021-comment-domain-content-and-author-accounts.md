@@ -2,14 +2,19 @@
 title: Comment domain, content representation and author accounts
 type: decision
 id: ADR-0021
-status: approved
+status: superseded
 date: "2026-12-07"
 supersedes:
   - ADR-0002
-superseded_by: null
+superseded_by:
+  - ADR-0028
 ---
 
 # Decision 0021: Comment domain, content representation and author accounts
+
+Superseded on 2026-12-12 by
+[ADR-0028](0028-one-discriminator-key-guest-name-and-tombstone-entity.md).
+The original decision and rationale below are preserved as history.
 
 ## Status and scope
 

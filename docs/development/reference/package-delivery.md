@@ -68,8 +68,8 @@ workbench output and published library source. The consumer uses built public
 exports; only the development workbench resolves private library source.
 
 Zod is an ordinary dependency used by the optional schema entry and externalized
-from its ESM output. The default UI entry does not import the schema implementation
-or Zod. Installing the package still installs Zod; importing the UI does not load
+from its ESM output. The entry also exports the edit and delete rule, for server
+use. The default UI entry does not import the schema implementation or Zod. Installing the package still installs Zod; importing the UI does not load
 it. Schemas are framework-neutral and share the existing public result types.
 
 The private [Supabase example](../../../examples/supabase/README.md) owns its SDK

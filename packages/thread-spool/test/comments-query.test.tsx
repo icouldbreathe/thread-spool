@@ -6,11 +6,12 @@ import { CacheTestProvider } from "./helpers/cache";
 import { ThreadSpoolProvider } from "@/react/ThreadSpoolProvider";
 import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
 import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
-import { useViewerCommentPolicy } from "@/react/client/hooks/useViewerCommentPolicy";
+import { useViewer } from "@/react/client/hooks/useViewer";
+import { makeViewer } from "./helpers/viewer";
 import { useRootComments } from "@/react/client/hooks/useRootComments";
 import { useReplies } from "@/react/client/hooks/useReplies";
 import { rootCommentsOptions, repliesOptions, threadSpoolKeys } from "@/react/client/queries";
-import type { ThreadSpoolAdapter, ThreadSpoolConfig, RootCommentPage } from "@/core/types";
+import type { ThreadSpoolAdapter, ThreadSpoolConfig, RootPage } from "@/core/types";
 import { ThreadSpoolError, type ThreadSpoolErrorCode } from "@/core/errors";
 import { commentNode, rootResult, rootComment, replyOne } from "./fixtures/comments";
 import { lifecycleAdapter } from "./helpers/lifecycle";
@@ -27,7 +28,7 @@ function wrapper(
   return ({ children }: { children: ReactNode }) => (
     <CacheTestProvider
       adapter={adapter}
-      session={{ sessionKey: null, viewer: null }}
+      session={{ sessionKey: null, user: null }}
       queryClient={client}
       config={config}
     >
@@ -40,7 +41,7 @@ it.each(["newest", "oldest", "supported-custom"])(
   "forwards deliberate root sort %s with configured limits and section identity",
   async (sort) => {
     const adapter = lifecycleAdapter({
-      getRootComments: vi.fn().mockResolvedValue(rootResult([rootComment], 2, 24)),
+      getRoots: vi.fn().mockResolvedValue(rootResult([rootComment], 2, 24)),
     });
     const { result } = renderHook(() => useRootComments(sort, 2), {
       wrapper: wrapper(adapter, undefined, {
@@ -52,7 +53,7 @@ it.each(["newest", "oldest", "supported-custom"])(
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    expect(adapter.getRootComments).toHaveBeenCalledWith(
+    expect(adapter.getRoots).toHaveBeenCalledWith(
       expect.objectContaining({
         discussionId: "post-1",
         sortBy: sort,
@@ -73,28 +74,24 @@ it("keeps result-changing preview sizes in distinct root entries", async () => {
   await client.fetchQuery(rootCommentsOptions(adapter, base, 30000));
   await client.fetchQuery(rootCommentsOptions(adapter, { ...base, previewLimit: 0 }, 30000));
 
-  expect(adapter.getRootComments).toHaveBeenCalledTimes(2);
+  expect(adapter.getRoots).toHaveBeenCalledTimes(2);
   client.clear();
 });
 
-it("selects session policy separately and reuses a fresh anonymous entry", async () => {
-  const guest = { viewerId: null, canModerate: false, editWindowSeconds: 300 };
-  const signedIn = { ...guest, canModerate: true };
+it("selects the viewer by session and discussion and reuses a fresh anonymous entry", async () => {
+  const guest = makeViewer({ windowSeconds: 300 });
+  const signedIn = makeViewer({ moderator: true, windowSeconds: 300 });
   const adapter = lifecycleAdapter({
-    getViewerCommentPolicy: vi.fn().mockResolvedValueOnce(guest).mockResolvedValueOnce(signedIn),
+    getViewer: vi.fn().mockResolvedValueOnce(guest).mockResolvedValueOnce(signedIn),
   });
   let sessionKey: string | null = null;
   const client = new QueryClient();
   const Wrapper = ({ children }: { children: ReactNode }) => (
-    <CacheTestProvider
-      adapter={adapter}
-      session={{ sessionKey, viewer: null }}
-      queryClient={client}
-    >
-      {children}
+    <CacheTestProvider adapter={adapter} session={{ sessionKey, user: null }} queryClient={client}>
+      <DiscussionProvider value={{ discussionId: "A" }}>{children}</DiscussionProvider>
     </CacheTestProvider>
   );
-  const { result, rerender } = renderHook(() => useViewerCommentPolicy(), { wrapper: Wrapper });
+  const { result, rerender } = renderHook(() => useViewer(), { wrapper: Wrapper });
 
   await waitFor(() => expect(result.current.data).toEqual(guest));
   sessionKey = "signed-in";
@@ -104,8 +101,8 @@ it("selects session policy separately and reuses a fresh anonymous entry", async
   rerender();
   await waitFor(() => expect(result.current.data).toEqual(guest));
 
-  expect(adapter.getViewerCommentPolicy).toHaveBeenCalledTimes(2);
-  expect(adapter.getRootComments).not.toHaveBeenCalled();
+  expect(adapter.getViewer).toHaveBeenCalledTimes(2);
+  expect(adapter.getRoots).not.toHaveBeenCalled();
   client.clear();
 });
 
@@ -121,16 +118,16 @@ describe("read failures", () => {
     async (kind) => {
       const failure = kind === "unknown" ? new Error("private detail") : new ThreadSpoolError(kind);
       const report = vi.spyOn(console, "error").mockImplementation(() => {});
-      const adapter = lifecycleAdapter({ getRootComments: vi.fn().mockRejectedValue(failure) });
+      const adapter = lifecycleAdapter({ getRoots: vi.fn().mockRejectedValue(failure) });
       const { result } = renderHook(() => useRootComments("newest", 1), {
         wrapper: ({ children }) => (
-          <ThreadSpoolProvider adapter={adapter} session={{ sessionKey: null, viewer: null }}>
+          <ThreadSpoolProvider adapter={adapter} session={{ sessionKey: null, user: null }}>
             <DiscussionProvider value={discussion}>{children}</DiscussionProvider>
           </ThreadSpoolProvider>
         ),
       });
       await waitFor(() => expect(result.current.isError).toBe(true), { timeout: 5000 });
-      expect(adapter.getRootComments).toHaveBeenCalledTimes(kind === "unavailable" ? 3 : 1);
+      expect(adapter.getRoots).toHaveBeenCalledTimes(kind === "unavailable" ? 3 : 1);
       expect(report).toHaveBeenCalledWith("Failed to load comments:", failure);
     },
     10000,
@@ -140,7 +137,7 @@ describe("read failures", () => {
     const failure = new DOMException("independent abort", "AbortError");
     const report = vi.spyOn(console, "error").mockImplementation(() => {});
     const adapter = lifecycleAdapter({
-      getRootComments: vi.fn().mockRejectedValue(failure),
+      getRoots: vi.fn().mockRejectedValue(failure),
       getReplies: vi.fn().mockRejectedValue(failure),
     });
     const client = new QueryClient({
@@ -169,8 +166,8 @@ describe("read failures", () => {
   it("lets TanStack cancel its consumed signal without reporting a failure", async () => {
     const report = vi.spyOn(console, "error").mockImplementation(() => {});
     const adapter = lifecycleAdapter({
-      getRootComments: ({ signal }) =>
-        new Promise<RootCommentPage>((_resolve, reject) => {
+      getRoots: ({ signal }) =>
+        new Promise<RootPage>((_resolve, reject) => {
           if (!signal) throw new Error("Missing signal");
           signal.addEventListener("abort", () => reject(signal.reason), { once: true });
         }),
@@ -187,21 +184,21 @@ describe("read failures", () => {
     client.clear();
   });
 
-  it("keeps policy failures local with their original diagnostics", async () => {
-    const failure = new Error("private policy");
+  it("keeps viewer failures local with their original diagnostics", async () => {
+    const failure = new Error("private viewer");
     const report = vi.spyOn(console, "error").mockImplementation(() => {});
     const adapter = lifecycleAdapter({
-      getViewerCommentPolicy: vi.fn().mockRejectedValue(failure),
+      getViewer: vi.fn().mockRejectedValue(failure),
     });
-    const { result } = renderHook(() => useViewerCommentPolicy(), {
+    const { result } = renderHook(() => useViewer(), {
       wrapper: ({ children }) => (
-        <ThreadSpoolProvider adapter={adapter} session={{ sessionKey: null, viewer: null }}>
-          {children}
+        <ThreadSpoolProvider adapter={adapter} session={{ sessionKey: null, user: null }}>
+          <DiscussionProvider value={{ discussionId: "A" }}>{children}</DiscussionProvider>
         </ThreadSpoolProvider>
       ),
     });
     await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(report).toHaveBeenCalledWith("Failed to load viewer policy:", failure);
+    expect(report).toHaveBeenCalledWith("Failed to load viewer:", failure);
   });
 });
 
@@ -215,7 +212,7 @@ it.each([
   const slice = { items: [commentNode(replyOne)], continuation: null };
 
   const adapter = lifecycleAdapter({
-    getRootComments: vi.fn().mockResolvedValue(page),
+    getRoots: vi.fn().mockResolvedValue(page),
     getReplies: vi.fn().mockResolvedValue(slice),
   });
   const client = new QueryClient({
@@ -253,7 +250,7 @@ it.each([
     expect(result.current.roots.isFetching).toBe(false);
     expect(result.current.replies.isFetching).toBe(false);
   });
-  expect(adapter.getRootComments).toHaveBeenCalledTimes(refetch ? 1 : 0);
+  expect(adapter.getRoots).toHaveBeenCalledTimes(refetch ? 1 : 0);
   expect(adapter.getReplies).toHaveBeenCalledTimes(refetch ? 1 : 0);
   client.clear();
 });

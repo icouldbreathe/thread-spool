@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { commentViewSchema } from "./comment";
+import { commentViewSchema, tombstoneViewSchema } from "./comment";
 import { count, text, readonlyArray, type ReadonlyArraySchema } from "./fields";
 
 export const commentNodeSchema = z.discriminatedUnion("kind", [
@@ -12,15 +12,18 @@ export const commentNodeSchema = z.discriminatedUnion("kind", [
   }),
   z.object({
     kind: z.literal("tombstone"),
-    id: text,
-    parentId: text.nullable(),
-    directReplyCount: count,
+    view: tombstoneViewSchema,
     get replies(): z.ZodNullable<typeof replySliceSchema> {
       return replySliceSchema.nullable();
     },
   }),
 ]);
 export type CommentNode = z.output<typeof commentNodeSchema>;
+
+/** The id of a node's comment or tombstone, which sit under different keys. */
+export function nodeId(node: CommentNode): string {
+  return node.kind === "comment" ? node.view.comment.id : node.view.tombstone.id;
+}
 
 export const replySliceSchema = z.object({
   get items(): ReadonlyArraySchema<typeof commentNodeSchema> {
@@ -30,10 +33,9 @@ export const replySliceSchema = z.object({
 });
 export type ReplySlice = z.output<typeof replySliceSchema>;
 
-export const rootCommentPageSchema = z.object({
+export const rootPageSchema = z.object({
   items: readonlyArray(commentNodeSchema),
-  page: count.positive(),
   hasNextPage: z.boolean(),
   totalRootCount: count.optional(),
 });
-export type RootCommentPage = z.output<typeof rootCommentPageSchema>;
+export type RootPage = z.output<typeof rootPageSchema>;

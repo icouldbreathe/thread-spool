@@ -71,7 +71,7 @@ function bodyOf(spec: BodySpec): Comment["body"] {
     : { source: sourceBody, rendered: { value: html, mimeType: "text/html" } };
 }
 
-const removed: CommentAuthor = { type: "guest", displayName: "Removed" };
+const removed: CommentAuthor = { kind: "guest", displayName: "Removed" };
 
 /**
  * Turns a map of root threads into comments. A root's id is `<prefix>-<key>`; a reply's is its

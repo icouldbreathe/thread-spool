@@ -51,7 +51,7 @@ export const CommentHeader = memo(function CommentHeader({
   showGeneratedTag = true,
   showAuthorBadge = true,
 }: CommentHeaderProps) {
-  const authAuthor = comment.author.type === "authenticated" ? comment.author : null;
+  const authAuthor = comment.author.kind === "authenticated" ? comment.author : null;
 
   const markAuthor = showAuthorBadge && authAuthor != null && authAuthor.id === discussionOwnerId;
 

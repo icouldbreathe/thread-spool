@@ -9,16 +9,10 @@ export type {
   CommentMimeType,
   CommentTimestamps,
 } from "../models/comment";
-export type { CommentView } from "../models/comment";
+export type { CommentView, Tombstone, TombstoneView } from "../models/comment";
 export type { CommentSortBy } from "../adapter";
 export type { CommentAffordances } from "../policy";
-export type {
-  CommentCreateDraft,
-  CommentUpdateDraft,
-  CommentDraftAuthor,
-  GuestDraftAuthor,
-  AuthenticatedDraftAuthor,
-} from "../models/commentDraft";
+export type { CommentCreateDraft, CommentUpdateDraft } from "../models/commentDraft";
 export type {
   ThreadSpoolConfig,
   CommentSortOption,
@@ -29,17 +23,19 @@ export type {
   IdentityProviderDetails,
   ShownProfiles,
 } from "../config";
-export type { ThreadSpoolViewer, ThreadSpoolSession } from "../session";
+export type { ThreadSpoolUser, ThreadSpoolSession } from "../session";
 export type {
   ThreadSpoolAdapter,
-  RootCommentsParams,
+  RootsParams,
   RepliesParams,
   CreateCommentParams,
   CreatedComment,
+  UpdatedComment,
   UpdateCommentParams,
   DeleteCommentParams,
+  ViewerParams,
 } from "../adapter";
 
-export type { CommentNode, ReplySlice, RootCommentPage } from "../models/commentTree";
+export type { CommentNode, ReplySlice, RootPage } from "../models/commentTree";
 
-export type { ViewerCommentPolicy } from "../models/viewerPolicy";
+export type { Viewer } from "../models/viewer";

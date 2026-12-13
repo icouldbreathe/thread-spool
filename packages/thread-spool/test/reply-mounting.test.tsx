@@ -1,21 +1,18 @@
+import { makeViewer } from "./helpers/viewer";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient } from "@tanstack/react-query";
 import { expect, it, vi } from "vitest";
-import type { CommentNode, RootCommentPage, ThreadSpoolAdapter } from "@/core/types";
+import type { CommentNode, RootPage, ThreadSpoolAdapter } from "@/core/types";
 import { invalidateDiscussionComments, threadSpoolKeys } from "@/react/client/queries";
 import { CachedDiscussion } from "./helpers/cache";
 import { commentNode, rootComment, replyOne } from "./fixtures/comments";
 
 function setup(node: CommentNode) {
-  let page: RootCommentPage = { items: [node], page: 1, hasNextPage: false };
+  let page: RootPage = { items: [node], hasNextPage: false };
   const adapter: ThreadSpoolAdapter = {
-    getRootComments: vi.fn(async () => page),
+    getRoots: vi.fn(async () => page),
     getReplies: vi.fn(async () => ({ items: [commentNode(replyOne)], continuation: null })),
-    getViewerCommentPolicy: vi.fn(async () => ({
-      viewerId: null,
-      canModerate: false,
-      editWindowSeconds: 0,
-    })),
+    getViewer: vi.fn(async () => makeViewer({ windowSeconds: 0 })),
     create: vi.fn(),
     update: vi.fn(),
     delete: vi.fn(),
@@ -38,7 +35,11 @@ it.each(["comment", "tombstone"] as const)(
     const node: CommentNode =
       kind === "comment"
         ? commentNode({ ...rootComment, directReplyCount: 0 })
-        : { kind: "tombstone", id: "root-1", parentId: null, directReplyCount: 0, replies: null };
+        : {
+            kind: "tombstone",
+            view: { tombstone: { id: "root-1", parentId: null }, directReplyCount: 0 },
+            replies: null,
+          };
     const { client, adapter } = setup(node);
     await screen.findByText(kind === "comment" ? "Root comment" : "Deleted comment");
     expect(

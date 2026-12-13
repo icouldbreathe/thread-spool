@@ -62,7 +62,7 @@ export const HandleMatchingName = meta.story({
     comment: {
       ...baseComment,
       author: {
-        type: "authenticated",
+        kind: "authenticated",
         id: "account-octocat",
         displayName: "octocat",
         profiles: [{ provider: "github", handle: "octocat" }],
@@ -101,7 +101,7 @@ export const PopularProviderIcons = meta.story({
             comment={{
               ...baseComment,
               author: {
-                type: "authenticated",
+                kind: "authenticated",
                 id: "morgan.dev",
                 displayName: label,
                 profiles: [{ provider, handle: "morgan.dev" }],
@@ -121,7 +121,7 @@ export const NoProviderLogo = meta.story({
 });
 
 const accountWithoutProfiles = {
-  type: "authenticated",
+  kind: "authenticated",
   id: "account-without-profiles",
   displayName: "Sam Okafor",
 } as const;

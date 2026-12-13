@@ -29,12 +29,13 @@ const unreachable = (method) => () => {
 };
 
 const adapter = Object.fromEntries(
-  ["getRootComments", "getReplies", "getViewerCommentPolicy", "create", "update", "delete"].map(
-    (method) => [method, unreachable(method)],
-  ),
+  ["getRoots", "getReplies", "getViewer", "create", "update", "delete"].map((method) => [
+    method,
+    unreachable(method),
+  ]),
 );
 
-const props = { adapter, discussionId: "packed-ssr", session: { sessionKey: null, viewer: null } };
+const props = { adapter, discussionId: "packed-ssr", session: { sessionKey: null, user: null } };
 
 const direct = renderToString(createElement(ThreadSpool, props));
 

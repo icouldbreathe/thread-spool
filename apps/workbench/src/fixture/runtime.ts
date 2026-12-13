@@ -1,8 +1,11 @@
+import { ThreadSpoolError } from "@icouldbreathe/thread-spool";
 import type { ThreadSpoolAdapter, ThreadSpoolErrorCode } from "@icouldbreathe/thread-spool";
+import { fixtureAuthor } from "./data.ts";
 import { createFixtureRequests } from "./requests.ts";
 import { createFixtureStore } from "./store.ts";
 
-export type FixtureViewer = "alice" | "guest";
+/** Alice is signed in and may change her own comments; Morgan moderates; a guest is signed out. */
+export type FixtureViewer = "alice" | "morgan" | "guest";
 /** The data a fixture starts with: hand-written discussions, or counts the seed generates. */
 export type FixtureDataset = "realistic" | "edgeCases" | "generated";
 export interface FixtureSeed {
@@ -118,25 +121,38 @@ export function createFixtureRuntime(options: FixtureOptions = {}): FixtureRunti
   });
   const store = createFixtureStore(seed, options.now ?? Date.now);
   const adapter: ThreadSpoolAdapter = {
-    getViewerCommentPolicy(signal) {
+    getViewer(input) {
       const viewer = settings.viewer;
-      return requests.run("getViewerCommentPolicy", {}, signal, () => ({
-        viewerId: viewer === "alice" ? "alice" : null,
-        canModerate: viewer === "alice",
-        editWindowSeconds: 3600,
+      const signedIn = viewer !== "guest";
+      const moderator = viewer === "morgan";
+      return requests.run("getViewer", { ...input }, input.signal, () => ({
+        id: signedIn ? viewer : null,
+        permissions: {
+          canComment: true,
+          canReply: true,
+          canEditOwn: signedIn,
+          canEditAny: moderator,
+          canDeleteOwn: signedIn,
+          canDeleteAny: moderator,
+        },
+        limits: { editOwnWithinSeconds: 3600, deleteOwnWithinSeconds: 3600 },
       }));
     },
-    getRootComments(input) {
+    getRoots(input) {
       const includeRootTotal = settings.includeRootTotal;
-      return requests.run("getRootComments", { ...input }, input.signal, () =>
-        store.getRootComments(input, includeRootTotal),
+      return requests.run("getRoots", { ...input }, input.signal, () =>
+        store.getRoots(input, includeRootTotal),
       );
     },
     getReplies(input) {
       return requests.run("getReplies", { ...input }, input.signal, () => store.getReplies(input));
     },
     create(input) {
-      return requests.run("create", { ...input }, input.signal, () => store.create(input));
+      return requests.run("create", { ...input }, input.signal, () => {
+        const author = fixtureAuthor(settings.viewer, input.draft.guestName);
+        if (!author) throw new ThreadSpoolError("invalid-input");
+        return store.create(input, author);
+      });
     },
     update(input) {
       return requests.run("update", { ...input }, input.signal, () => store.update(input));

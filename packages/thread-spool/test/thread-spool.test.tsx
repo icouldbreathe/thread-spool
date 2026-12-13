@@ -1,3 +1,4 @@
+import { makeViewer } from "./helpers/viewer";
 import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
 import { commentNode, rootResult } from "./fixtures/comments";
 import { QueryClient } from "@tanstack/react-query";
@@ -14,12 +15,8 @@ vi.setConfig({ testTimeout: 15000 });
 
 function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
   return {
-    getViewerCommentPolicy: vi.fn().mockResolvedValue({
-      viewerId: null,
-      canModerate: false,
-      editWindowSeconds: 900,
-    }),
-    getRootComments: vi.fn().mockResolvedValue(rootResult([rootComment], 1)),
+    getViewer: vi.fn().mockResolvedValue(makeViewer({ windowSeconds: 900 })),
+    getRoots: vi.fn().mockResolvedValue(rootResult([rootComment], 1)),
     getReplies: vi.fn().mockResolvedValue({ items: [], continuation: null }),
     create: vi.fn(),
     update: vi.fn(),
@@ -35,7 +32,7 @@ describe("ThreadSpool component", () => {
     render(
       <ThreadSpool
         adapter={adapter}
-        session={{ sessionKey: "test-session", viewer: null }}
+        session={{ sessionKey: "test-session", user: null }}
         discussionId="test-discussion"
       />,
     );
@@ -44,8 +41,8 @@ describe("ThreadSpool component", () => {
     expect(screen.getByRole("region", { name: "Comments" })).toBeInTheDocument();
 
     await waitFor(() => {
-      expect(adapter.getViewerCommentPolicy).toHaveBeenCalled();
-      expect(adapter.getRootComments).toHaveBeenCalledWith(
+      expect(adapter.getViewer).toHaveBeenCalled();
+      expect(adapter.getRoots).toHaveBeenCalledWith(
         expect.objectContaining({
           discussionId: "test-discussion",
           page: 1,
@@ -58,7 +55,7 @@ describe("ThreadSpool component", () => {
     await waitFor(() => {
       expect(screen.getByText("Root comment")).toBeInTheDocument();
     });
-    expect(adapter.getRootComments).toHaveBeenCalledTimes(1);
+    expect(adapter.getRoots).toHaveBeenCalledTimes(1);
   });
 
   it("renders when wrapped in an external ThreadSpoolProvider", async () => {
@@ -67,7 +64,7 @@ describe("ThreadSpool component", () => {
     render(
       <ThreadSpoolProvider
         adapter={adapter}
-        session={{ sessionKey: "test-session", viewer: null }}
+        session={{ sessionKey: "test-session", user: null }}
         config={{ allowAnonymous: true }}
       >
         <ThreadSpool discussionId="test-discussion" />
@@ -77,8 +74,8 @@ describe("ThreadSpool component", () => {
     expect(screen.getByRole("region", { name: "Comments" })).toBeInTheDocument();
 
     await waitFor(() => {
-      expect(adapter.getViewerCommentPolicy).toHaveBeenCalled();
-      expect(adapter.getRootComments).toHaveBeenCalledWith(
+      expect(adapter.getViewer).toHaveBeenCalled();
+      expect(adapter.getRoots).toHaveBeenCalledWith(
         expect.objectContaining({
           discussionId: "test-discussion",
           page: 1,
@@ -89,12 +86,12 @@ describe("ThreadSpool component", () => {
 
   it("refetches the affected query families on error-boundary retry", async () => {
     let broken = true;
-    const getRootComments = vi.fn().mockResolvedValue(rootResult([rootComment], 1));
+    const getRoots = vi.fn().mockResolvedValue(rootResult([rootComment], 1));
     function Content() {
       if (broken) throw new Error("private render detail");
       return <p>Recovered render</p>;
     }
-    const adapter = createFakeAdapter({ getRootComments });
+    const adapter = createFakeAdapter({ getRoots });
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
@@ -103,7 +100,7 @@ describe("ThreadSpool component", () => {
     render(
       <CachedDiscussion
         adapter={adapter}
-        session={{ sessionKey: "test-session", viewer: null }}
+        session={{ sessionKey: "test-session", user: null }}
         discussionId="test-discussion"
         queryClient={queryClient}
         components={{ CommentContent: Content }}
@@ -123,7 +120,7 @@ describe("ThreadSpool component", () => {
       queryKey: ["comments", "test-discussion"],
     });
     expect(refetchQueries).toHaveBeenCalledWith({
-      queryKey: ["viewerPolicy", "test-session"],
+      queryKey: ["viewer", "test-session", "test-discussion"],
     });
 
     // A single click recovers transient failures: the refetch starts on
@@ -131,12 +128,12 @@ describe("ThreadSpool component", () => {
     await waitFor(() => {
       expect(screen.getByText("Recovered render")).toBeInTheDocument();
     });
-    expect(getRootComments).toHaveBeenCalledTimes(2);
+    expect(getRoots).toHaveBeenCalledTimes(2);
   });
 
   it("keeps request failures local even with internal throwOnError enabled", async () => {
-    const getRootComments = vi.fn().mockRejectedValue(new ThreadSpoolError("unavailable"));
-    const adapter = createFakeAdapter({ getRootComments });
+    const getRoots = vi.fn().mockRejectedValue(new ThreadSpoolError("unavailable"));
+    const adapter = createFakeAdapter({ getRoots });
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false, throwOnError: true } },
     });
@@ -144,7 +141,7 @@ describe("ThreadSpool component", () => {
     render(
       <CachedDiscussion
         adapter={adapter}
-        session={{ sessionKey: "test-session", viewer: null }}
+        session={{ sessionKey: "test-session", user: null }}
         discussionId="test-discussion"
         queryClient={queryClient}
       />,
@@ -159,7 +156,7 @@ describe("ThreadSpool component", () => {
     });
 
     expect(screen.queryByText("We couldn’t display the discussion. Please try again.")).toBeNull();
-    await waitFor(() => expect(getRootComments).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(getRoots).toHaveBeenCalledTimes(2));
     expect(screen.queryByText("Root comment")).toBeNull();
   });
 });
@@ -175,7 +172,7 @@ it.each([
     render(
       <ThreadSpool
         adapter={adapter}
-        session={{ sessionKey: null, viewer: null }}
+        session={{ sessionKey: null, user: null }}
         discussionId="post-1"
         config={{ allowAnonymous: true }}
       />,
@@ -195,15 +192,13 @@ it.each([
 
 it("displays a failed delete beside its comment", async () => {
   const adapter = createFakeAdapter({
-    getViewerCommentPolicy: vi
-      .fn()
-      .mockResolvedValue({ viewerId: null, canModerate: true, editWindowSeconds: 300 }),
+    getViewer: vi.fn().mockResolvedValue(makeViewer({ moderator: true, windowSeconds: 300 })),
     delete: vi.fn().mockRejectedValue(new ThreadSpoolError("forbidden")),
   });
   render(
     <ThreadSpool
       adapter={adapter}
-      session={{ sessionKey: null, viewer: null }}
+      session={{ sessionKey: null, user: null }}
       discussionId="post-1"
     />,
   );
@@ -220,24 +215,24 @@ it("displays a failed delete beside its comment", async () => {
 it.each([null, "private failure", new DOMException("cancelled", "AbortError")])(
   "handles nonstandard read rejection without leaking it: %s",
   async (error) => {
-    const adapter = createFakeAdapter({ getRootComments: vi.fn().mockRejectedValue(error) });
+    const adapter = createFakeAdapter({ getRoots: vi.fn().mockRejectedValue(error) });
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
       <CachedDiscussion
         adapter={adapter}
-        session={{ sessionKey: null, viewer: null }}
+        session={{ sessionKey: null, user: null }}
         discussionId="post-1"
         queryClient={queryClient}
       />,
     );
-    await waitFor(() => expect(adapter.getRootComments).toHaveBeenCalled());
+    await waitFor(() => expect(adapter.getRoots).toHaveBeenCalled());
     await screen.findByText("We couldn’t load comments. Please try again.");
   },
 );
 
-it("retains the discussion when viewer policy fails under internal boundary defaults", async () => {
+it("retains the discussion when the viewer fails under internal boundary defaults", async () => {
   const adapter = createFakeAdapter({
-    getViewerCommentPolicy: vi.fn().mockRejectedValue(new Error("policy failure")),
+    getViewer: vi.fn().mockRejectedValue(new Error("viewer failure")),
   });
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, throwOnError: true } },
@@ -245,13 +240,13 @@ it("retains the discussion when viewer policy fails under internal boundary defa
   render(
     <CachedDiscussion
       adapter={adapter}
-      session={{ sessionKey: null, viewer: null }}
+      session={{ sessionKey: null, user: null }}
       discussionId="post-1"
       queryClient={queryClient}
     />,
   );
   await screen.findByText("Root comment");
-  await waitFor(() => expect(adapter.getViewerCommentPolicy).toHaveBeenCalled());
+  await waitFor(() => expect(adapter.getViewer).toHaveBeenCalled());
   expect(screen.queryByText("We couldn’t display the discussion. Please try again.")).toBeNull();
   expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
@@ -262,13 +257,13 @@ it("retains the discussion when viewer policy fails under internal boundary defa
 describe("bounded interaction fixes", () => {
   it("closes a posted inline reply on the write's own tick", async () => {
     const adapter = createFakeAdapter({
-      create: vi.fn().mockResolvedValue({ id: replyOne.comment.id }),
+      create: vi.fn().mockResolvedValue({ comment: replyOne.comment }),
     });
     render(
       <ThreadSpool
         adapter={adapter}
         discussionId="post-1"
-        session={{ sessionKey: null, viewer: null }}
+        session={{ sessionKey: null, user: null }}
         config={{ allowAnonymous: true }}
       />,
     );
@@ -289,7 +284,7 @@ describe("bounded interaction fixes", () => {
 
   it("provides a focusable toggle for expanded and collapsed replies", async () => {
     const adapter = createFakeAdapter({
-      getRootComments: vi
+      getRoots: vi
         .fn()
         .mockResolvedValue(
           rootResult([rootComment], 1, 1, { items: [commentNode(replyOne)], continuation: null }),
@@ -299,7 +294,7 @@ describe("bounded interaction fixes", () => {
       <ThreadSpool
         adapter={adapter}
         discussionId="post-1"
-        session={{ sessionKey: null, viewer: null }}
+        session={{ sessionKey: null, user: null }}
       />,
     );
     await screen.findByText("First reply");
@@ -336,15 +331,13 @@ describe("bounded interaction fixes", () => {
         },
       };
       const adapter = createFakeAdapter({
-        getRootComments: vi.fn().mockImplementation(({ page }) => {
+        getRoots: vi.fn().mockImplementation(({ page }) => {
           const total = (deleted ? 1 : lastPage) * THREAD_SPOOL_DEFAULTS.commentsPerPage;
           if (page === 1)
             return Promise.resolve(rootResult([{ ...rootComment, directReplyCount: 0 }], 1, total));
           return Promise.resolve(rootResult(deleted ? [] : [last], 1, total));
         }),
-        getViewerCommentPolicy: vi
-          .fn()
-          .mockResolvedValue({ viewerId: null, canModerate: true, editWindowSeconds: 3600 }),
+        getViewer: vi.fn().mockResolvedValue(makeViewer({ moderator: true, windowSeconds: 3600 })),
         delete: vi.fn().mockImplementation(async () => {
           deleted = true;
         }),
@@ -353,7 +346,7 @@ describe("bounded interaction fixes", () => {
         <ThreadSpool
           adapter={adapter}
           discussionId="post-1"
-          session={{ sessionKey: null, viewer: null }}
+          session={{ sessionKey: null, user: null }}
         />,
       );
       await screen.findByText("Root comment");
@@ -392,7 +385,7 @@ it.each([
       <ThreadSpool
         adapter={adapter}
         discussionId="post-1"
-        session={{ sessionKey: null, viewer: null }}
+        session={{ sessionKey: null, user: null }}
       />,
     );
     const input = await screen.findByRole("textbox", { name: "Comment text" });
@@ -405,7 +398,7 @@ it.each([
       <ThreadSpool
         adapter={adapter}
         discussionId="post-1"
-        session={{ sessionKey: "signed-in", viewer: { displayName: "Signed In" } }}
+        session={{ sessionKey: "signed-in", user: { displayName: "Signed In" } }}
       />,
     );
     expect(await screen.findByRole("textbox", { name: "Comment text" })).toHaveValue(
@@ -425,13 +418,13 @@ it.each([
 
 it("successful inline reply preserves unfinished main input", async () => {
   const adapter = createFakeAdapter({
-    create: vi.fn().mockResolvedValue({ id: replyOne.comment.id }),
+    create: vi.fn().mockResolvedValue({ comment: replyOne.comment }),
   });
   render(
     <ThreadSpool
       adapter={adapter}
       discussionId="post-1"
-      session={{ sessionKey: null, viewer: null }}
+      session={{ sessionKey: null, user: null }}
       config={{ allowAnonymous: true }}
     />,
   );
@@ -457,12 +450,12 @@ it("successful inline reply preserves unfinished main input", async () => {
   expect(main.getByRole("textbox", { name: "Name" })).toHaveValue("Main guest");
 });
 
-it("starts on the first sort option and reads in the order the reader picks", async () => {
+it("starts on newest whatever its place in the list and reads in the order the reader picks", async () => {
   const adapter = createFakeAdapter();
   render(
     <ThreadSpool
       adapter={adapter}
-      session={{ sessionKey: null, viewer: null }}
+      session={{ sessionKey: null, user: null }}
       discussionId="sorted"
       config={{
         sortOptions: [
@@ -474,19 +467,16 @@ it("starts on the first sort option and reads in the order the reader picks", as
     />,
   );
   const menu = await screen.findByRole("combobox", { name: "Sort comments" });
-  expect(adapter.getRootComments).toHaveBeenLastCalledWith(
-    expect.objectContaining({ sortBy: "top" }),
-  );
-  fireEvent.change(menu, { target: { value: "oldest" } });
+  expect(adapter.getRoots).toHaveBeenLastCalledWith(expect.objectContaining({ sortBy: "newest" }));
+  fireEvent.change(menu, { target: { value: "top" } });
   await waitFor(() =>
-    expect(adapter.getRootComments).toHaveBeenLastCalledWith(
-      expect.objectContaining({ sortBy: "oldest" }),
-    ),
+    expect(adapter.getRoots).toHaveBeenLastCalledWith(expect.objectContaining({ sortBy: "top" })),
   );
 });
 
 it.each([
   ["no options", []],
+  ["no newest", [{ value: "oldest", label: "Oldest" }]],
   ["a missing label", [{ value: "newest", label: "" }]],
   [
     "a repeated value",
@@ -509,13 +499,9 @@ it("passes form help to the composer, reply and edit forms", async () => {
   render(
     <ThreadSpool
       adapter={createFakeAdapter({
-        getViewerCommentPolicy: vi.fn().mockResolvedValue({
-          viewerId: null,
-          canModerate: true,
-          editWindowSeconds: 900,
-        }),
+        getViewer: vi.fn().mockResolvedValue(makeViewer({ moderator: true, windowSeconds: 900 })),
       })}
-      session={{ sessionKey: null, viewer: null }}
+      session={{ sessionKey: null, user: null }}
       discussionId="form-help"
       config={{
         allowAnonymous: true,

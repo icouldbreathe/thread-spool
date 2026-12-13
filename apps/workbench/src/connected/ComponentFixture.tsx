@@ -1,5 +1,5 @@
 import { getErrorMessage } from "@/react/ui/feedback/errorMessages";
-import { alice } from "../fixture/data";
+import { fixtureUser } from "../fixture/data";
 import { defaultWorkbenchArgs } from "../discussion/settings";
 import { useFixtureLifetime } from "../fixture/useFixtureLifetime";
 import { useLiveFixture } from "../fixture/liveFixtures";
@@ -11,6 +11,7 @@ import {
 } from "@icouldbreathe/thread-spool";
 import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
 import { DiscussionInteractionProvider } from "@/react/ui/discussion/DiscussionInteractionContext";
+import { noPostedReplies } from "@/react/ui/discussion/postedReplies";
 import { useRootComments } from "@/react/client/hooks/useRootComments";
 import type { CommentNode } from "@/core/models/commentTree";
 import {
@@ -18,6 +19,7 @@ import {
   smallFixtureDataset,
   type FixtureFailure,
   type FixtureSeed,
+  type FixtureViewer,
 } from "../fixture/runtime";
 
 /** The `ThreadSpoolConfig` settings that shape a thread. */
@@ -35,7 +37,7 @@ type ThreadConfig = Pick<
 interface Props {
   /** Receives the first root's view, and its node, which carries the reply preview. */
   children: (comment: CommentView, node: CommentNode) => ReactNode;
-  viewer?: "alice" | "guest";
+  viewer?: FixtureViewer;
   allowAnonymous?: boolean;
   formHelp?: ThreadSpoolConfig["formHelp"];
   failure?: FixtureFailure;
@@ -77,10 +79,7 @@ export function ComponentFixture({
       adapter={runtime.adapter}
       session={{
         sessionKey: viewer,
-        viewer:
-          viewer === "alice"
-            ? { displayName: alice.displayName, avatarUrl: alice.avatarUrl }
-            : null,
+        user: fixtureUser(viewer),
         onSignIn: () => {},
       }}
       config={{ allowAnonymous, formHelp, identityProviders, ...threadConfig }}
@@ -92,6 +91,9 @@ export function ComponentFixture({
             onHighlightShown: () => {},
             onHighlightEnd: () => {},
             highlightedCommentId: null,
+            postedReplies: noPostedReplies,
+            onCommentUpdated: () => {},
+            onCommentDeleted: () => {},
           }}
         >
           <FixtureComment>{children}</FixtureComment>

@@ -30,19 +30,19 @@ async function readAll({ adapter }, discussionId = "fixture") {
       const slice = await adapter.getReplies({ discussionId, parentId, continuation, limit: 7 });
       for (const node of slice.items) {
         nodes.push(node);
-        await replies(node.kind === "comment" ? node.view.comment.id : node.id);
+        await replies(node.kind === "comment" ? node.view.comment.id : node.view.tombstone.id);
       }
       continuation = slice.continuation ?? undefined;
     } while (continuation);
   }
-  const roots = await adapter.getRootComments({ discussionId, ...page });
+  const roots = await adapter.getRoots({ discussionId, ...page });
   for (const node of roots.items) {
     nodes.push(node);
-    await replies(node.kind === "comment" ? node.view.comment.id : node.id);
+    await replies(node.kind === "comment" ? node.view.comment.id : node.view.tombstone.id);
   }
   return { nodes, roots };
 }
-const idOf = (node) => (node.kind === "comment" ? node.view.comment.id : node.id);
+const idOf = (node) => (node.kind === "comment" ? node.view.comment.id : node.view.tombstone.id);
 
 for (const dataset of ["realistic", "edgeCases"]) {
   test(`${dataset} comments form valid trees with tombstones`, async (t) => {
@@ -53,10 +53,11 @@ for (const dataset of ["realistic", "edgeCases"]) {
     const created = new Map();
     for (const node of nodes) {
       if (node.kind === "comment") created.set(node.view.comment.id, node.view.comment);
-      else assert(node.directReplyCount > 0, "only a comment with replies is a tombstone");
+      else assert(node.view.directReplyCount > 0, "only a comment with replies is a tombstone");
     }
     for (const node of nodes) {
-      const parentId = node.kind === "comment" ? node.view.comment.parentId : node.parentId;
+      const parentId =
+        node.kind === "comment" ? node.view.comment.parentId : node.view.tombstone.parentId;
       if (parentId === null) continue;
       assert(ids.includes(parentId), `${idOf(node)} has a parent`);
     }
@@ -78,13 +79,13 @@ for (const dataset of ["realistic", "edgeCases"]) {
 
 test("the realistic dataset pages and has the shape the stories rely on", async (t) => {
   const runtime = fixture(t, "realistic");
-  const first = await runtime.adapter.getRootComments({ ...page, limit: 2, previewLimit: 3 });
+  const first = await runtime.adapter.getRoots({ ...page, limit: 2, previewLimit: 3 });
   assert(first.totalRootCount >= 8 && first.totalRootCount <= 12);
   assert.equal(first.items.length, 2);
   assert.equal(first.hasNextPage, true);
   const { nodes } = await readAll(runtime);
   const comments = nodes.filter((node) => node.kind === "comment").map((node) => node.view.comment);
-  assert(nodes.some((node) => node.kind === "tombstone" && node.parentId === null));
+  assert(nodes.some((node) => node.kind === "tombstone" && node.view.tombstone.parentId === null));
   assert(
     comments.some((comment) => comment.timestamps.updatedAt),
     "an edited comment",
@@ -99,14 +100,14 @@ test("the realistic dataset pages and has the shape the stories rely on", async 
     "an account with two profiles",
   );
   assert(
-    comments.some((comment) => comment.author.type === "authenticated" && !comment.author.profiles),
+    comments.some((comment) => comment.author.kind === "authenticated" && !comment.author.profiles),
     "an account with no profile",
   );
-  assert(comments.some((comment) => comment.author.type === "guest"));
+  assert(comments.some((comment) => comment.author.kind === "guest"));
   assert(comments.some((comment) => comment.author.avatarUrl));
   assert(
     comments.some(
-      (comment) => comment.author.type === "authenticated" && !comment.author.avatarUrl,
+      (comment) => comment.author.kind === "authenticated" && !comment.author.avatarUrl,
     ),
   );
   assert(
@@ -135,9 +136,9 @@ test("the edge cases cover their structure and text", async (t) => {
   assert.equal(body("text-source-only").rendered, undefined);
   assert.deepEqual(body("text-empty-rendered").rendered, { value: "", mimeType: "text/html" });
   assert.equal(byId.get("edge-deleted-root").kind, "tombstone");
-  assert.equal(byId.get("edge-deleted-root").directReplyCount, 2);
+  assert.equal(byId.get("edge-deleted-root").view.directReplyCount, 2);
   assert.equal(byId.get("edge-deleted-reply-1").kind, "tombstone");
-  assert.equal(byId.get("edge-deleted-reply-1").directReplyCount, 1);
+  assert.equal(byId.get("edge-deleted-reply-1").view.directReplyCount, 1);
   let deepest = "edge-deep-nesting";
   for (let level = 1; level <= deepLevels; level++) {
     deepest += "-1";
@@ -200,7 +201,7 @@ test("hand-written ids are scoped to the discussion and writes find them by id",
       discussionId: "fixture",
       draft: {
         parentId: "realistic-deleted-question",
-        author: { type: "guest", displayName: "Guest" },
+        guestName: "Guest",
         body: { source: { value: "No", mimeType: "text/plain" } },
       },
     }),
@@ -215,7 +216,7 @@ test("a thread seed keeps one realistic thread and the dataset must exist", asyn
     ["realistic-first-visitor", "realistic-first-visitor-1", "realistic-first-visitor-2"].sort(),
   );
   await assert.rejects(
-    fixture(t, "realistic", { thread: "missing" }).adapter.getRootComments({
+    fixture(t, "realistic", { thread: "missing" }).adapter.getRoots({
       discussionId: "fixture",
       ...page,
     }),

@@ -74,14 +74,14 @@ describe("the feed's first load", () => {
     render(
       <ThreadSpool
         adapter={{
-          getViewerCommentPolicy: vi.fn(never),
-          getRootComments: vi.fn(never),
+          getViewer: vi.fn(never),
+          getRoots: vi.fn(never),
           getReplies: vi.fn(never),
           create: vi.fn(),
           update: vi.fn(),
           delete: vi.fn(),
         }}
-        session={{ sessionKey: null, viewer: null }}
+        session={{ sessionKey: null, user: null }}
         discussionId="loading"
         config={config}
       />,

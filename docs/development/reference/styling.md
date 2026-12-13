@@ -239,8 +239,8 @@ shades: the accent, or its hue turned by 22, 44 or 66 degrees at the same
 lightness. The same account takes the same shade everywhere, whatever its name,
 and different accounts can share one. Guests take the plain accent, as does
 everyone in a browser without relative colour. The composer's session strip draws a
-signed-in viewer the same way, at a smaller size, with the id from the viewer
-policy, and no avatar for a guest. Until the policy arrives, or if it fails, the
+signed-in viewer the same way, at a smaller size, with the id from the
+viewer, and no avatar for a guest. Until the viewer arrives, or if it fails, the
 viewer's initial is on the plain accent. A deleted comment keeps an
 empty tile with a dashed outline. An empty discussion shows a small face on the
 plain accent tint where the first avatar will sit.

@@ -8,7 +8,12 @@ import { describe, expect, it, vi } from "vitest";
 import { CacheTestProvider } from "./helpers/cache";
 import { useCommentMutations } from "@/react/client/hooks/useCommentMutations";
 import { useSubmitComment } from "@/react/client/hooks/useSubmitComment";
-import type { CommentCreateDraft, RootCommentPage, ThreadSpoolAdapter } from "@/core/types";
+import type {
+  CommentCreateDraft,
+  CreatedComment,
+  RootPage,
+  ThreadSpoolAdapter,
+} from "@/core/types";
 import { rootComment } from "./fixtures/comments";
 import { deferred } from "./helpers/lifecycle";
 
@@ -20,8 +25,8 @@ function discussionValue(discussionId: string) {
 
 function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
   return {
-    getViewerCommentPolicy: vi.fn(),
-    getRootComments: vi.fn(),
+    getViewer: vi.fn(),
+    getRoots: vi.fn(),
     getReplies: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
@@ -48,7 +53,7 @@ function createWrapper(adapter: ThreadSpoolAdapter, initialDiscussionId = "post-
       return (
         <CacheTestProvider
           adapter={adapter}
-          session={{ sessionKey: null, viewer: null }}
+          session={{ sessionKey: null, user: null }}
           config={{ allowAnonymous: true }}
           queryClient={queryClient}
         >
@@ -63,7 +68,7 @@ describe("comment mutations", () => {
   it("posts a root comment and invalidates every root page for the post", async () => {
     const consoleLog = vi.spyOn(console, "log").mockImplementation(() => {});
     const adapter = createFakeAdapter({
-      create: vi.fn().mockResolvedValue({ id: rootComment.comment.id }),
+      create: vi.fn().mockResolvedValue({ comment: rootComment.comment }),
     });
     const { queryClient, Wrapper } = createWrapper(adapter);
     const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries");
@@ -107,7 +112,7 @@ describe("comment mutations", () => {
 
     const draft: CommentCreateDraft = {
       parentId: null,
-      author: { type: "guest", displayName: "Guest" },
+      guestName: "Guest",
       body: {
         source: {
           value: "New root comment",
@@ -172,7 +177,7 @@ describe("comment mutations", () => {
     "submits with parent %s without accessing saved input",
     async (parentId) => {
       const adapter = createFakeAdapter({
-        create: vi.fn().mockResolvedValue({ id: rootComment.comment.id }),
+        create: vi.fn().mockResolvedValue({ comment: rootComment.comment }),
       });
       const { queryClient, Wrapper } = createWrapper(adapter);
       const commentsKey = threadSpoolKeys.rootPage({
@@ -206,7 +211,7 @@ describe("comment mutations", () => {
         const { result, unmount } = renderHook(() => useSubmitComment(), { wrapper: Wrapper });
         const draft: CommentCreateDraft = {
           parentId,
-          author: { type: "guest", displayName: "Guest" },
+          guestName: "Guest",
           body: { source: { value: "New comment", mimeType: "text/markdown" } },
         };
         act(() => {
@@ -290,7 +295,7 @@ describe("comment mutations", () => {
       }),
     );
 
-    expect(adapter.delete).toHaveBeenCalledWith({ commentId: "reply-1" });
+    expect(adapter.delete).toHaveBeenCalledWith({ discussionId: "post-1", commentId: "reply-1" });
     expect(invalidateQueries).toHaveBeenCalledWith({
       queryKey: ["comments", "post-1"],
     });
@@ -362,7 +367,7 @@ it.each([
     await expect(
       result.current.create.submitCommentAsync({
         parentId: null,
-        author: { type: "guest", displayName: "Guest" },
+        guestName: "Guest",
         body,
       }),
     ).rejects.toBe(error);
@@ -380,7 +385,7 @@ describe("operation invocation scope", () => {
   it.each(
     ["root", "reply", "edit", "delete"].flatMap((kind) => ["A", "B"].map((id) => ({ kind, id }))),
   )("retains original IDs and callbacks for $kind after rerender to $id", async ({ kind, id }) => {
-    const pending = deferred<{ id: string }>();
+    const pending = deferred<CreatedComment>();
     const adapter = createFakeAdapter({
       create: vi.fn().mockReturnValue(pending.promise),
       update: vi.fn().mockReturnValue(pending.promise),
@@ -415,7 +420,7 @@ describe("operation invocation scope", () => {
     );
     const draft: CommentCreateDraft = {
       parentId: kind === "reply" ? "root-1" : null,
-      author: { type: "guest", displayName: "Guest" },
+      guestName: "Guest",
       body: { source: { value: "Original input", mimeType: "text/plain" } },
     };
     act(() => {
@@ -434,7 +439,7 @@ describe("operation invocation scope", () => {
     setDiscussionId(id);
     rerender({ id, onSuccess: newSuccess });
     await act(async () => {
-      pending.resolve({ id: rootComment.comment.id });
+      pending.resolve({ comment: rootComment.comment });
     });
     await waitFor(() =>
       expect(
@@ -477,15 +482,15 @@ describe.each(["root", "reply", "edit", "delete"])("original mutation ownership:
   it.each([false, true])(
     "uses the original adapter, client and callback after keyed remount (offline=%s)",
     async (offline) => {
-      const pending = deferred<{ id: string }>();
+      const pending = deferred<CreatedComment>();
       const original = createFakeAdapter({
         create: vi.fn().mockReturnValue(pending.promise),
         update: vi.fn().mockReturnValue(pending.promise),
         delete: vi.fn().mockImplementation(() => pending.promise.then(() => undefined)),
       });
       const replacement = createFakeAdapter({
-        create: vi.fn().mockResolvedValue({ id: rootComment.comment.id }),
-        update: vi.fn().mockResolvedValue(undefined),
+        create: vi.fn().mockResolvedValue({ comment: rootComment.comment }),
+        update: vi.fn().mockResolvedValue({ comment: rootComment.comment }),
         delete: vi.fn().mockResolvedValue(undefined),
       });
       const oldClient = new QueryClient();
@@ -508,7 +513,7 @@ describe.each(["root", "reply", "edit", "delete"])("original mutation ownership:
           key={replaced ? "new" : "old"}
           adapter={replaced ? replacement : original}
           queryClient={replaced ? newClient : oldClient}
-          session={{ sessionKey: null, viewer: null }}
+          session={{ sessionKey: null, user: null }}
         >
           <DiscussionProvider value={discussionValue("A")}>{children}</DiscussionProvider>
         </CacheTestProvider>
@@ -534,7 +539,7 @@ describe.each(["root", "reply", "edit", "delete"])("original mutation ownership:
 
       const draft: CommentCreateDraft = {
         parentId: kind === "reply" ? "root-1" : null,
-        author: { type: "guest", displayName: "Guest" },
+        guestName: "Guest",
         body: { source: { value: "original draft", mimeType: "text/plain" } },
       };
       try {
@@ -562,7 +567,7 @@ describe.each(["root", "reply", "edit", "delete"])("original mutation ownership:
         // The original provider has left. Resume its paused work explicitly, as an
         // online host/client would; this also tests the mutation's first attempt.
         await act(async () => {
-          pending.resolve({ id: rootComment.comment.id });
+          pending.resolve({ comment: rootComment.comment });
           await oldClient.resumePausedMutations();
         });
         await waitFor(() => expect(oldSuccess).toHaveBeenCalledOnce());
@@ -575,17 +580,18 @@ describe.each(["root", "reply", "edit", "delete"])("original mutation ownership:
           expect(write).toHaveBeenCalledWith({ discussionId: "A", draft });
         else if (kind === "edit")
           expect(write).toHaveBeenCalledWith({
+            discussionId: "A",
             commentId: "original",
             draft: { body: draft.body },
           });
-        else expect(write).toHaveBeenCalledWith({ commentId: "original" });
+        else expect(write).toHaveBeenCalledWith({ discussionId: "A", commentId: "original" });
         expect(oldClient.getQueryState(roots)?.isInvalidated).toBe(true);
         expect(oldClient.getQueryState(replies)?.isInvalidated).toBe(true);
         expect(newClient.getQueryState(roots)?.isInvalidated).toBe(false);
         expect(newClient.getQueryState(replies)?.isInvalidated).toBe(false);
       } finally {
         onlineManager.setOnline(true);
-        pending.resolve({ id: rootComment.comment.id });
+        pending.resolve({ comment: rootComment.comment });
         await oldClient.resumePausedMutations();
         unmount();
         oldClient.clear();
@@ -596,10 +602,10 @@ describe.each(["root", "reply", "edit", "delete"])("original mutation ownership:
 });
 
 it("completes a persisted write once its original refresh has landed", async () => {
-  const refresh = deferred<RootCommentPage>();
+  const refresh = deferred<RootPage>();
   const adapter = createFakeAdapter({
-    create: vi.fn().mockResolvedValue({ id: rootComment.comment.id }),
-    getRootComments: vi.fn().mockReturnValue(refresh.promise),
+    create: vi.fn().mockResolvedValue({ comment: rootComment.comment }),
+    getRoots: vi.fn().mockReturnValue(refresh.promise),
   });
   const { queryClient, Wrapper } = createWrapper(adapter, "A");
   const key = threadSpoolKeys.rootPage({
@@ -616,7 +622,7 @@ it("completes a persisted write once its original refresh has landed", async () 
       useQuery({
         queryKey: key,
         queryFn: () =>
-          adapter.getRootComments({
+          adapter.getRoots({
             discussionId: "A",
             sortBy: "newest",
             page: 1,
@@ -634,13 +640,13 @@ it("completes a persisted write once its original refresh has landed", async () 
       result.current.submitComment(
         {
           parentId: null,
-          author: { type: "guest", displayName: "Guest" },
+          guestName: "Guest",
           body: { source: { value: "draft", mimeType: "text/plain" } },
         },
         { onSuccess },
       );
     });
-    await waitFor(() => expect(adapter.getRootComments).toHaveBeenCalledOnce());
+    await waitFor(() => expect(adapter.getRoots).toHaveBeenCalledOnce());
     // Persisted, but the discussion does not show it yet: the submission stays
     // pending so the form never completes into a silent gap.
     expect(result.current.loading).toBe(true);
@@ -658,10 +664,10 @@ it("completes a persisted write once its original refresh has landed", async () 
 });
 
 it("completes a persisted write even when its refresh fails", async () => {
-  const refresh = deferred<RootCommentPage>();
+  const refresh = deferred<RootPage>();
   const adapter = createFakeAdapter({
-    create: vi.fn().mockResolvedValue({ id: rootComment.comment.id }),
-    getRootComments: vi.fn().mockReturnValue(refresh.promise),
+    create: vi.fn().mockResolvedValue({ comment: rootComment.comment }),
+    getRoots: vi.fn().mockReturnValue(refresh.promise),
   });
   const { queryClient, Wrapper } = createWrapper(adapter, "A");
   const key = threadSpoolKeys.rootPage({
@@ -679,7 +685,7 @@ it("completes a persisted write even when its refresh fails", async () => {
       useQuery({
         queryKey: key,
         queryFn: () =>
-          adapter.getRootComments({
+          adapter.getRoots({
             discussionId: "A",
             sortBy: "newest",
             page: 1,
@@ -697,13 +703,13 @@ it("completes a persisted write even when its refresh fails", async () => {
       result.current.submitComment(
         {
           parentId: null,
-          author: { type: "guest", displayName: "Guest" },
+          guestName: "Guest",
           body: { source: { value: "draft", mimeType: "text/plain" } },
         },
         { onSuccess, onError },
       );
     });
-    await waitFor(() => expect(adapter.getRootComments).toHaveBeenCalledOnce());
+    await waitFor(() => expect(adapter.getRoots).toHaveBeenCalledOnce());
     // Persisted, but the discussion does not show it yet: the submission stays
     // pending so the form never completes into a silent gap.
     expect(result.current.loading).toBe(true);

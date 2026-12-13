@@ -1,3 +1,4 @@
+import { makeViewer } from "./helpers/viewer";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ThreadSpool } from "@/index";
@@ -5,20 +6,18 @@ import type { ThreadSpoolAdapter } from "@/core/types";
 import primitives from "@/react/ui/primitives/primitives.module.css";
 import { commentNode, rootComment, rootResult } from "./fixtures/comments";
 
-function draw(getRootComments: ThreadSpoolAdapter["getRootComments"]) {
+function draw(getRoots: ThreadSpoolAdapter["getRoots"]) {
   render(
     <ThreadSpool
       adapter={{
-        getViewerCommentPolicy: vi
-          .fn()
-          .mockResolvedValue({ viewerId: null, canModerate: false, editWindowSeconds: 900 }),
-        getRootComments,
+        getViewer: vi.fn().mockResolvedValue(makeViewer({ windowSeconds: 900 })),
+        getRoots,
         getReplies: vi.fn().mockResolvedValue({ items: [], continuation: null }),
         create: vi.fn(),
         update: vi.fn(),
         delete: vi.fn(),
       }}
-      session={{ sessionKey: null, viewer: null }}
+      session={{ sessionKey: null, user: null }}
       discussionId="empty"
     />,
   );
@@ -50,7 +49,6 @@ describe("feed with nothing to show", () => {
     draw(({ page }) =>
       Promise.resolve({
         items: page === 1 ? [commentNode(rootComment)] : [],
-        page,
         hasNextPage: page === 1,
       }),
     );

@@ -34,7 +34,7 @@ function Host({
     <SessionProvider
       session={{
         sessionKey: signedIn ? "alice" : null,
-        viewer: signedIn ? { displayName: "Alice Marlowe" } : null,
+        user: signedIn ? { displayName: "Alice Marlowe" } : null,
         onSignIn: args.actionsAvailable
           ? () => {
               signIn();

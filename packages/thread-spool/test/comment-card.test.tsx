@@ -1,3 +1,5 @@
+import { makeViewer } from "./helpers/viewer";
+import { noPostedReplies } from "@/react/ui/discussion/postedReplies";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import CommentCard from "@/react/ui/comments/card/CommentCard";
@@ -14,12 +16,8 @@ import { rootComment } from "./fixtures/comments";
 
 function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
   return {
-    getViewerCommentPolicy: vi.fn().mockResolvedValue({
-      viewerId: null,
-      canModerate: false,
-      editWindowSeconds: 3600,
-    }),
-    getRootComments: vi.fn(),
+    getViewer: vi.fn().mockResolvedValue(makeViewer({ windowSeconds: 3600 })),
+    getRoots: vi.fn(),
     getReplies: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
@@ -39,7 +37,7 @@ function Wrapper({ adapter, discussionOwnerId, config, children }: WrapperProps)
   return (
     <ThreadSpoolProvider
       adapter={adapter}
-      session={{ sessionKey: "test-session", viewer: null }}
+      session={{ sessionKey: "test-session", user: null }}
       config={{
         allowAnonymous: true,
         maxCommentLength: 1000,
@@ -59,6 +57,9 @@ function Wrapper({ adapter, discussionOwnerId, config, children }: WrapperProps)
             onHighlightShown: vi.fn(),
             onHighlightEnd: vi.fn(),
             highlightedCommentId: null,
+            postedReplies: noPostedReplies,
+            onCommentUpdated: vi.fn(),
+            onCommentDeleted: vi.fn(),
           }}
         >
           {children}
@@ -85,13 +86,9 @@ describe("CommentCard affordances & UI wiring", () => {
     expect(container.querySelector("time")).toHaveAttribute("datetime", "2026-07-04T10:30:00.000Z");
   });
 
-  it("renders Edit and Delete buttons when viewer has canModerate policy", async () => {
+  it("renders Edit and Delete buttons when the viewer may edit and delete any comment", async () => {
     const adapter = createFakeAdapter({
-      getViewerCommentPolicy: vi.fn().mockResolvedValue({
-        viewerId: null,
-        canModerate: true,
-        editWindowSeconds: 3600,
-      }),
+      getViewer: vi.fn().mockResolvedValue(makeViewer({ moderator: true, windowSeconds: 3600 })),
     });
 
     render(
@@ -117,11 +114,7 @@ describe("CommentCard affordances & UI wiring", () => {
     };
 
     const adapter = createFakeAdapter({
-      getViewerCommentPolicy: vi.fn().mockResolvedValue({
-        viewerId: "root-author",
-        canModerate: false,
-        editWindowSeconds: 3600,
-      }),
+      getViewer: vi.fn().mockResolvedValue(makeViewer({ id: "root-author", windowSeconds: 3600 })),
     });
 
     render(
@@ -146,11 +139,7 @@ describe("CommentCard affordances & UI wiring", () => {
     };
 
     const adapter = createFakeAdapter({
-      getViewerCommentPolicy: vi.fn().mockResolvedValue({
-        viewerId: "root-author",
-        canModerate: false,
-        editWindowSeconds: 3600,
-      }),
+      getViewer: vi.fn().mockResolvedValue(makeViewer({ id: "root-author", windowSeconds: 3600 })),
     });
 
     render(
@@ -165,11 +154,7 @@ describe("CommentCard affordances & UI wiring", () => {
 
   it("does not render Edit or Delete buttons for unauthorized viewer", async () => {
     const adapter = createFakeAdapter({
-      getViewerCommentPolicy: vi.fn().mockResolvedValue({
-        viewerId: "other-user",
-        canModerate: false,
-        editWindowSeconds: 3600,
-      }),
+      getViewer: vi.fn().mockResolvedValue(makeViewer({ id: "other-user", windowSeconds: 3600 })),
     });
 
     render(
@@ -178,7 +163,7 @@ describe("CommentCard affordances & UI wiring", () => {
       </Wrapper>,
     );
 
-    await waitFor(() => expect(adapter.getViewerCommentPolicy).toHaveBeenCalled());
+    await waitFor(() => expect(adapter.getViewer).toHaveBeenCalled());
 
     expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
@@ -186,11 +171,7 @@ describe("CommentCard affordances & UI wiring", () => {
 
   it("invokes adapter delete once the deletion is confirmed", async () => {
     const adapter = createFakeAdapter({
-      getViewerCommentPolicy: vi.fn().mockResolvedValue({
-        viewerId: null,
-        canModerate: true,
-        editWindowSeconds: 3600,
-      }),
+      getViewer: vi.fn().mockResolvedValue(makeViewer({ moderator: true, windowSeconds: 3600 })),
       delete: vi.fn().mockResolvedValue(undefined),
     });
 
@@ -209,7 +190,10 @@ describe("CommentCard affordances & UI wiring", () => {
     fireEvent.click(confirm.getByRole("button", { name: "Delete" }));
 
     await waitFor(() => {
-      expect(adapter.delete).toHaveBeenCalledWith({ commentId: rootComment.comment.id });
+      expect(adapter.delete).toHaveBeenCalledWith({
+        discussionId: "demo-post",
+        commentId: rootComment.comment.id,
+      });
     });
   });
 
@@ -217,11 +201,7 @@ describe("CommentCard affordances & UI wiring", () => {
     "leaves the comment alone and returns focus after %s",
     async (way) => {
       const adapter = createFakeAdapter({
-        getViewerCommentPolicy: vi.fn().mockResolvedValue({
-          viewerId: null,
-          canModerate: true,
-          editWindowSeconds: 3600,
-        }),
+        getViewer: vi.fn().mockResolvedValue(makeViewer({ moderator: true, windowSeconds: 3600 })),
       });
 
       render(
@@ -250,11 +230,7 @@ describe("CommentCard affordances & UI wiring", () => {
   it("shows a failed deletion in the confirmation and drops it on Cancel", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const adapter = createFakeAdapter({
-      getViewerCommentPolicy: vi.fn().mockResolvedValue({
-        viewerId: null,
-        canModerate: true,
-        editWindowSeconds: 3600,
-      }),
+      getViewer: vi.fn().mockResolvedValue(makeViewer({ moderator: true, windowSeconds: 3600 })),
       delete: vi.fn().mockRejectedValue(new Error("private detail")),
     });
 
@@ -316,7 +292,7 @@ describe("CommentCard affordances & UI wiring", () => {
         id: "guest-1",
         parentId: null,
         author: {
-          type: "guest",
+          kind: "guest",
           displayName: "root-author",
         },
         body: {
@@ -367,9 +343,7 @@ describe("CommentCard affordances & UI wiring", () => {
         <CommentCard
           node={{
             kind: "tombstone",
-            id: "gone",
-            parentId: null,
-            directReplyCount: 0,
+            view: { tombstone: { id: "gone", parentId: null }, directReplyCount: 0 },
             replies: null,
           }}
         />
@@ -388,13 +362,13 @@ describe("CommentCard affordances & UI wiring", () => {
           ...rootComment.comment,
           author: avatarUrl
             ? {
-                type: "authenticated",
+                kind: "authenticated",
                 displayName: "Ada",
                 id: "ada",
                 profiles: [{ provider: "github", handle: "ada" }],
                 avatarUrl,
               }
-            : { type: "guest", displayName: "Ada" },
+            : { kind: "guest", displayName: "Ada" },
         },
       };
 
@@ -419,7 +393,7 @@ describe("CommentCard affordances & UI wiring", () => {
     comment: {
       ...rootComment.comment,
       author: {
-        type: "authenticated",
+        kind: "authenticated",
         displayName,
         id: "ada",
         profiles: [{ provider: "github", handle: "ada" }],
@@ -469,7 +443,7 @@ describe("CommentCard affordances & UI wiring", () => {
   it("shows a guest the guest mark rather than an initial", () => {
     const view: CommentView = {
       ...rootComment,
-      comment: { ...rootComment.comment, author: { type: "guest", displayName: "Ada" } },
+      comment: { ...rootComment.comment, author: { kind: "guest", displayName: "Ada" } },
     };
 
     const { container } = render(card(view, createFakeAdapter()));
@@ -500,7 +474,7 @@ describe("CommentCard affordances & UI wiring", () => {
     ...rootComment,
     comment: {
       ...rootComment.comment,
-      author: { type: "guest", displayName: "Ada", avatarUrl },
+      author: { kind: "guest", displayName: "Ada", avatarUrl },
     },
   });
   const own = "https://example.com/own.png";
@@ -570,7 +544,7 @@ describe("CommentCard affordances & UI wiring", () => {
       ...rootComment,
       comment: {
         ...rootComment.comment,
-        author: { type: "authenticated", id: "account-7", displayName: "Ada", ...author },
+        author: { kind: "authenticated", id: "account-7", displayName: "Ada", ...author },
       },
     };
     return render(
@@ -725,7 +699,7 @@ describe("CommentCard affordances & UI wiring", () => {
               ...rootComment,
               comment: {
                 ...rootComment.comment,
-                author: { type: "guest", displayName: "Visitor" },
+                author: { kind: "guest", displayName: "Visitor" },
               },
             },
           }}

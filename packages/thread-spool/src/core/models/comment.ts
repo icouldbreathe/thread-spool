@@ -2,7 +2,7 @@ import { z } from "zod";
 import { count, readonlyArray, text, timestamp } from "./fields";
 
 export const guestAuthorSchema = z.object({
-  type: z.literal("guest"),
+  kind: z.literal("guest"),
   displayName: text,
   avatarUrl: text.optional(),
 });
@@ -18,7 +18,7 @@ export const authorProfileSchema = z.object({
 export type AuthorProfile = z.output<typeof authorProfileSchema>;
 
 export const authenticatedAuthorSchema = z.object({
-  type: z.literal("authenticated"),
+  kind: z.literal("authenticated"),
   /** The backend's stable, public id for the account. */
   id: text,
   displayName: text,
@@ -29,7 +29,7 @@ export const authenticatedAuthorSchema = z.object({
 });
 export type AuthenticatedAuthor = z.output<typeof authenticatedAuthorSchema>;
 
-export const commentAuthorSchema = z.discriminatedUnion("type", [
+export const commentAuthorSchema = z.discriminatedUnion("kind", [
   guestAuthorSchema,
   authenticatedAuthorSchema,
 ]);
@@ -60,9 +60,11 @@ export const commentTimestampsSchema = z.object({
 });
 export type CommentTimestamps = z.output<typeof commentTimestampsSchema>;
 
+// Where a comment sits in the thread. A tombstone keeps this much of the comment it replaces.
+const identity = { id: text, parentId: text.nullable() };
+
 export const commentSchema = z.object({
-  id: text,
-  parentId: text.nullable(),
+  ...identity,
   author: commentAuthorSchema,
   body: commentBodySchema,
   timestamps: commentTimestampsSchema,
@@ -71,3 +73,13 @@ export type Comment = z.output<typeof commentSchema>;
 
 export const commentViewSchema = z.object({ comment: commentSchema, directReplyCount: count });
 export type CommentView = z.output<typeof commentViewSchema>;
+
+/** What is left of a removed comment that still has replies: where it sat, and nothing else. */
+export const tombstoneSchema = z.object({ ...identity });
+export type Tombstone = z.output<typeof tombstoneSchema>;
+
+export const tombstoneViewSchema = z.object({
+  tombstone: tombstoneSchema,
+  directReplyCount: count,
+});
+export type TombstoneView = z.output<typeof tombstoneViewSchema>;

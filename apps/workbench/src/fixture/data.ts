@@ -1,5 +1,5 @@
 import type { Comment, CommentAuthor } from "@icouldbreathe/thread-spool";
-import type { FixtureSeed } from "./runtime.ts";
+import type { FixtureSeed, FixtureViewer } from "./runtime.ts";
 
 /**
  * An example drawing from DiceBear (dicebear.com), so that it cannot be mistaken for
@@ -8,22 +8,51 @@ import type { FixtureSeed } from "./runtime.ts";
 export const fixtureAvatar =
   "https://api.dicebear.com/9.x/lorelei/svg?seed=Alice&backgroundColor=ffd5dc";
 
-/** The discussion owner, github alice. Every dataset and the viewer's session use her. */
-export const alice: Extract<CommentAuthor, { type: "authenticated" }> = {
-  type: "authenticated",
+/** The discussion owner, github alice, a signed-in viewer without moderation rights. Every dataset names her. */
+export const alice: Extract<CommentAuthor, { kind: "authenticated" }> = {
+  kind: "authenticated",
   id: "alice",
   displayName: "Alice Marlowe",
   profiles: [{ provider: "github", handle: "alice", url: "https://github.com/alice" }],
   avatarUrl: fixtureAvatar,
 };
 
+/**
+ * The moderator, github morgan: a signed-in viewer who may edit and delete any comment.
+ * She has written no comment in any dataset.
+ */
+export const morgan: Extract<CommentAuthor, { kind: "authenticated" }> = {
+  kind: "authenticated",
+  id: "morgan",
+  displayName: "Morgan Ellis",
+  profiles: [{ provider: "github", handle: "morgan", url: "https://github.com/morgan" }],
+  avatarUrl: "https://api.dicebear.com/9.x/lorelei/svg?seed=Morgan&backgroundColor=c0aede",
+};
+
+/**
+ * Who a viewer's comment is by: the backend takes it from the session, so a signed-in viewer
+ * posts as themselves and a guest as the name the draft gives. Null when a guest gave none.
+ */
+export function fixtureAuthor(viewer: FixtureViewer, guestName: string | undefined) {
+  if (viewer === "alice") return alice;
+  if (viewer === "morgan") return morgan;
+  return guestName ? ({ kind: "guest", displayName: guestName } as const) : null;
+}
+
+/** The host's session user for a fixture viewer: who is signed in, or no one for a guest. */
+export function fixtureUser(viewer: FixtureViewer) {
+  if (viewer === "guest") return null;
+  const person = viewer === "morgan" ? morgan : alice;
+  return { displayName: person.displayName, avatarUrl: person.avatarUrl };
+}
+
 export const guest: CommentAuthor = {
-  type: "guest",
+  kind: "guest",
   displayName: "Guest WithAnUnbrokenNameThatMustWrapInsideANarrowDiscussionColumn",
 };
 
 export const gitlabAuthor: CommentAuthor = {
-  type: "authenticated",
+  kind: "authenticated",
   id: "morgan.dev",
   displayName: "morgan deVries",
   profiles: [{ provider: "gitlab", handle: "morgan.dev", url: "https://gitlab.com/morgan.dev" }],

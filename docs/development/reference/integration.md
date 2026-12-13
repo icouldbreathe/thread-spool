@@ -16,8 +16,8 @@ records the host boundary.
 - [Operation-error normalizer](../../../packages/thread-spool/src/transport/httpErrors.ts): shared status defaults and diagnostic cause preservation.
 - [Response schemas](../../../packages/thread-spool/src/schema.ts) and [adapter wrapper](../../../packages/thread-spool/src/core/validateAdapter.ts): optional runtime validation of canonical results.
 - [Provider](../../../packages/thread-spool/src/react/ThreadSpoolProvider.tsx), [query provider](../../../packages/thread-spool/src/react/client/context/QueryProvider.tsx) and [ThreadSpool](../../../packages/thread-spool/src/react/ThreadSpool.tsx): props and provider selection.
-- [Configuration context](../../../packages/thread-spool/src/react/client/context/ThreadSpoolConfigContext.tsx), [config](../../../packages/thread-spool/src/core/config.ts), [defaults](../../../packages/thread-spool/src/core/defaults.ts) and [viewer](../../../packages/thread-spool/src/core/session.ts): config and session UI.
-- [Session context](../../../packages/thread-spool/src/react/client/context/SessionContext.tsx) and [policy query](../../../packages/thread-spool/src/react/client/hooks/useViewerCommentPolicy.ts): session-key scoping.
+- [Configuration context](../../../packages/thread-spool/src/react/client/context/ThreadSpoolConfigContext.tsx), [config](../../../packages/thread-spool/src/core/config.ts), [defaults](../../../packages/thread-spool/src/core/defaults.ts) and [session](../../../packages/thread-spool/src/core/session.ts): config and session UI.
+- [Session context](../../../packages/thread-spool/src/react/client/context/SessionContext.tsx) and [viewer query](../../../packages/thread-spool/src/react/client/hooks/useViewer.ts): session-key scoping.
 - [Composer](../../../packages/thread-spool/src/react/ui/forms/Composer.tsx), [auth controls](../../../packages/thread-spool/src/react/ui/session/SessionControls.tsx), [root comment form](../../../packages/thread-spool/src/react/ui/forms/create/RootCommentForm.tsx), [root comment view](../../../packages/thread-spool/src/react/ui/forms/create/RootCommentFormView.tsx), [reply view](../../../packages/thread-spool/src/react/ui/forms/create/ReplyFormView.tsx), [form hook](../../../packages/thread-spool/src/react/ui/forms/create/useCreateForm.ts) and [input hook](../../../packages/thread-spool/src/react/ui/forms/layout/useCommentInput.ts): authentication UI and validation.
 - [Errors](../../../packages/thread-spool/src/core/errors.ts) and [exports](../../../packages/thread-spool/src/index.ts): public failure contract and export surface.
 
@@ -25,16 +25,29 @@ records the host boundary.
 
 ```ts
 export interface ThreadSpoolAdapter {
-  getRootComments(params: RootCommentsParams): Promise<RootCommentPage>;
+  getRoots(params: RootsParams): Promise<RootPage>;
   getReplies(params: RepliesParams): Promise<ReplySlice>;
   create(params: CreateCommentParams): Promise<CreatedComment>;
-  update(params: UpdateCommentParams): Promise<void>;
+  update(params: UpdateCommentParams): Promise<UpdatedComment>;
   delete(params: DeleteCommentParams): Promise<void>;
-  getViewerCommentPolicy(signal?: AbortSignal): Promise<ViewerCommentPolicy>;
+  getViewer(params: ViewerParams): Promise<Viewer>;
 }
 ```
 
-`RootCommentsParams` contains discussion ID, sort, one-based page, root limit,
+`getViewer` takes the discussion ID and an abort signal, and answers who the viewer
+is to the comment backend and what they may do in that discussion: an account `id`
+(`null` when signed out), `permissions` to comment, reply, and edit or delete their
+own or any comment, and optional `limits` in seconds on the own permissions. The
+discussion ID is there because a person may moderate one discussion and not another.
+The adapter is host code, so a host whose session token already carries the answer
+can resolve it without a network request. See
+[viewer permissions](comment-model.md#viewer-permissions-and-affordances).
+
+`UpdateCommentParams` and `DeleteCommentParams` contain discussion ID and comment
+ID, for a backend that stores comments by discussion. Both come from the browser,
+so a server checks that the comment belongs to that discussion.
+
+`RootsParams` contains discussion ID, sort, one-based page, root limit,
 preview limit and optional abort signal. `RepliesParams` contains discussion
 ID, parent ID, limit, optional continuation and optional signal. Root results
 contain optional `totalRootCount` and required `hasNextPage`; no `totalPages`
@@ -53,17 +66,23 @@ Each logical read succeeds completely or rejects; required preview-call failures
 cannot become intentional empty results. Forward abort signals where supported.
 One logical read does not imply one transport/database operation. Writes take
 canonical drafts and keep backend authority. `create` resolves with
-`CreatedComment`, the new comment's `id`; `update` and `delete` resolve with
-nothing. The discussion reads the saved comment back through its collections, so
-an adapter need not build a comment view after a write. Resolve once the write
-is persisted, so a failed follow-up read is not reported as a failed write.
+`CreatedComment` and `update` with `UpdatedComment`; each is `{ comment }`, the
+comment as the write saved it, built from the write's own response. It is a
+`Comment`, not a `CommentView`, so no reply count or follow-up read is needed.
+`delete` resolves with nothing. The comment is a stand-in for what the reader just
+did: the discussion shows it only until its collections include the comment, and
+what they return wins. A result without a valid `comment` does not fail the write;
+the library logs a warning and shows the comment once the discussion refetches.
+Resolve once the write is persisted, so a failed follow-up read is not reported
+as a failed write. A comment held for approval is not modeled: the contract has no
+way to say a saved comment is not yet visible to readers.
 
 ## Runtime response validation
 
 Canonical data models are defined by schemas in `core/models/`; model types are
 inferred using `z.output`. Optional schema fields permit omission or explicit
 `undefined`, reflected in inferred types even with `exactOptionalPropertyTypes`.
-Creation/update drafts and their author variants are also schema-defined models.
+Creation/update drafts and the author variants are also schema-defined models.
 Adapter interfaces, operation parameter objects and configuration remain
 handwritten contracts in named core modules. Internal
 consumers use type-only model imports. The type export index aggregates both
@@ -71,7 +90,7 @@ groups without loading the schema implementation into the UI runtime.
 
 Adapters can import optional result validators from
 `@icouldbreathe/thread-spool/schema`: `commentViewSchema`, `commentNodeSchema`,
-`replySliceSchema`, `rootCommentPageSchema` and `viewerCommentPolicySchema`.
+`replySliceSchema`, `rootPageSchema` and `viewerSchema`.
 Calling `.parse(unknownResponse)` returns the corresponding public type or throws
 on malformed data; `.safeParse(...)` exposes a validation result instead.
 
@@ -88,9 +107,9 @@ the schemas do not enforce that response budget. `maxReplyDepth`
 controls presentation independently of response validation.
 
 ```ts
-import { rootCommentPageSchema } from "@icouldbreathe/thread-spool/schema";
+import { rootPageSchema } from "@icouldbreathe/thread-spool/schema";
 
-const page = rootCommentPageSchema.parse(await readBackendPage());
+const page = rootPageSchema.parse(await readBackendPage());
 ```
 
 `validateThreadSpoolAdapter` from the same entry applies those schemas to a whole
@@ -102,12 +121,35 @@ import { validateThreadSpoolAdapter } from "@icouldbreathe/thread-spool/schema";
 const adapter = validateThreadSpoolAdapter(createBackendAdapter());
 ```
 
-It validates the results of `getRootComments`, `getReplies` and
-`getViewerCommentPolicy`, removing unknown fields. A malformed result rejects
+It validates the results of `getRoots`, `getReplies` and
+`getViewer`, removing unknown fields. A malformed result rejects
 with an ordinary `Error` whose `cause` is the schema error, so it is not retried
 and the discussion logs it with the read's failure. Writes pass through
 unchecked: failing a persisted write would report a saved comment as not posted.
 Wrap once and keep the result stable, like any adapter.
+
+## Server checks
+
+A backend with its own server can use the same entry on the writes it receives.
+`commentCreateDraftSchema` and `commentUpdateDraftSchema` decode the drafts and
+remove unknown fields. They check shape only: length limits, text that is only
+whitespace, accepted MIME types and whether guests may post stay the server's
+to decide.
+
+`getCommentAffordances(comment, viewer, now?)` is the rule the discussion uses to
+show Edit, Delete and Reply. It reads the comment's author type and account ID and its
+creation time, so a server can apply it to what it has stored:
+
+```ts
+import { commentUpdateDraftSchema, getCommentAffordances } from "@icouldbreathe/thread-spool/schema";
+
+const draft = commentUpdateDraftSchema.parse(await readRequestBody());
+if (!getCommentAffordances(storedComment, viewerForRequester).canEdit) {
+  return new Response(null, { status: 403 });
+}
+```
+
+Build the viewer from the server's own session, never from the request.
 
 ## Operation failures
 
@@ -182,10 +224,11 @@ The internal query client retries only `unavailable` reads, at most
 twice. Create/edit/delete explicitly disable automatic retry;
 a failed write may already have reached the server. Request failures stay local
 to lists, replies, forms or actions.
-Policy-query failures also stay local. Each provider's internal query cache logs
-the original diagnostic once per terminal policy-request failure, after retries;
+Viewer-query failures also stay local. Each provider's internal query cache logs
+the original diagnostic once per terminal viewer-request failure, after retries;
 mounting another observer does not report a cached failure again. They add no
-banner and retain the existing missing/cached-policy affordance behavior.
+banner. The comment form and Reply stay offered, and Edit and Delete stay hidden,
+as while the viewer loads.
 Authentication/session recovery remains host-owned.
 
 ## Provider and section props
@@ -193,7 +236,7 @@ Authentication/session recovery remains host-owned.
 ```ts
 export interface ThreadSpoolSession {
   sessionKey: string | null;
-  viewer: ThreadSpoolViewer | null;
+  user: ThreadSpoolUser | null;
   onSignIn?: () => void | Promise<void>;
   onSignOut?: () => void | Promise<void>;
 }
@@ -231,7 +274,7 @@ It is the host's to decide, per discussion, and works in both integration modes.
 See [locked discussions](comment-model.md#locked-discussions).
 
 Both integration modes accept the same optional session object. Omitting it supplies
-`{ sessionKey: null, viewer: null }`, with no auth callbacks. A supplied object must
+`{ sessionKey: null, user: null }`, with no auth callbacks. A supplied object must
 include both fields. Replace the object when its values change; session updates do
 not remount the provider or discard local form input. Session context observes object
 identity: reuse the object while its values are unchanged (for example, with host-side
@@ -244,10 +287,10 @@ passing them directly to `ThreadSpool` is rejected by the public props type and
 throws a diagnostic for untyped callers rather than silently ignoring them.
 
 The host changes `session.sessionKey` on sign-in, sign-out, refresh or capability changes.
-It selects the session's policy query rather than invalidating every policy entry;
-a still-fresh cached key can be reused. Use a new key when fresh policy is required.
+It selects the session's viewer query rather than invalidating every viewer entry;
+a still-fresh cached key can be reused. Use a new key when a fresh viewer is required.
 Comment query keys remain viewer-independent. See
-[policy caching](comment-model.md#viewer-policy-and-affordances) for freshness behavior.
+[viewer caching](comment-model.md#viewer-permissions-and-affordances) for freshness behavior.
 
 `onSignIn` is a generic UI callback. OAuth, OTP, redirects, session types, and
 tokens remain host or adapter concerns.
@@ -283,10 +326,10 @@ The package exports context helpers for host components rendered beneath a
 | `useThreadSpoolSession()` | Returns the current `ThreadSpoolSession`.                     |
 
 `ThreadSpoolSession` is defined in [core/session.ts](../../../packages/thread-spool/src/core/session.ts) and contains `sessionKey: string | null`,
-`viewer: ThreadSpoolViewer | null`, and optional `onSignIn`/`onSignOut` callbacks
+`user: ThreadSpoolUser | null`, and optional `onSignIn`/`onSignOut` callbacks
 returning `void` or `Promise<void>`. These hooks throw when their required context
 is absent. They expose configuration, adapter and session values, without
-exposing the internal query client or viewer-policy query.
+exposing the internal query client or viewer query.
 
 `ThreadSpoolAdapterProvider` is also exported as a lower-level composition
 primitive with required `adapter: ThreadSpoolAdapter` and `children: ReactNode`
@@ -304,15 +347,16 @@ states:
 
 | State                   | UI behavior                                                                                                                                                                                                 |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Authenticated           | Show user identity, allow posting/editing according to backend policy, offer host-provided sign-out action.                                                                                                 |
+| Authenticated           | Show user identity, allow posting and editing according to the viewer's permissions, offer host-provided sign-out action.                                                                                                 |
 | Anonymous allowed       | Show name input and allow posting without an auth action.                                                                                                                                                   |
 | Authentication required | The writing line and name field are disabled and the writing line reads "Sign in to post"; guest validation rejects submission with a sign-in message; a supplied `onSignIn` adds a generic sign-in button. |
 
-`session.viewer` controls displayed sign-in state; session policy controls edit/delete
-affordances. OAuth and OTP remain host implementation details.
+`session.user` controls displayed sign-in state, and is who the host's identity
+provider says is signed in; the adapter's viewer controls what is offered: the comment
+form, Reply, Edit and Delete. OAuth and OTP remain host implementation details.
 
-See [viewer policy](comment-model.md#viewer-policy-and-affordances) for backend
-authority and edit/delete affordances.
+See [viewer permissions](comment-model.md#viewer-permissions-and-affordances) for
+backend authority and the affordances.
 
 ## Configuration
 
@@ -362,8 +406,8 @@ export interface ThreadSpoolConfig {
   maxDisplayNameLength?: number;
   /** Freshness of comment/reply data in ms; defaults to 30 seconds. Does not enable polling. */
   commentsStaleTimeMs?: number;
-  /** How long (in ms) to cache the viewer policy before refetching. Default is 5 minutes. */
-  policyCacheTimeMs?: number;
+  /** How long (in ms) to cache what the viewer may do before refetching. Default is 5 minutes. */
+  viewerCacheTimeMs?: number;
 }
 ```
 
@@ -426,10 +470,11 @@ provider throws. The help is a
 [native popover](rendering.md#form-feedback-and-submission): a browser without
 popovers shows neither it nor the button.
 `sortOptions` lists the orders a reader can pick. Each `value` reaches the
-adapter's `getRootComments` as `sortBy`, so the host adapter must implement
-every value it offers; `label` is what the reader sees. The first option is
-selected to begin with. A posted root comment returns the reader to page one
-only under the value `"newest"`. The list must be non-empty with distinct values
+adapter's `getRoots` as `sortBy`, so the host adapter must implement
+every value it offers; `label` is what the reader sees. The list must contain
+`"newest"`, which is selected to begin with, whatever its place in the list; an
+`"oldest"` option is optional. A posted root comment returns the reader to
+`"newest"`, page one, so it shows at the top. The list must have distinct values
 and non-empty labels, or the provider throws. Readers pick from a native select
 behind a sort button, which shows the current label beside its icon, cutting a
 long one short. One option draws no sort control.
@@ -536,7 +581,7 @@ throws.
 | `inputMimeType`                 | `"text/markdown"`                                           |
 | `formHelp`                      | `null` (no help button)                                     |
 | `commentsStaleTimeMs`           | `30000` milliseconds                                        |
-| `policyCacheTimeMs`             | `300000` milliseconds                                       |
+| `viewerCacheTimeMs`             | `300000` milliseconds                                       |
 
 Root/fetch/reveal sizes are positive integers. Preview size and indentation
 are nonnegative integers; structural depth is null or a nonnegative integer.
@@ -548,8 +593,8 @@ within the internal cache. Setting it to `0` makes data immediately stale;
 this setting does not start polling or schedule an automatic refresh when time
 expires. Existing mount, invalidation and manual-refetch behavior still applies.
 
-`policyCacheTimeMs` supplies the policy query's stale time. Moderation and edit
-windows come from [viewer policy](comment-model.md#viewer-policy-and-affordances),
+`viewerCacheTimeMs` supplies the viewer query's stale time. Moderation and edit
+windows come from the [viewer](comment-model.md#viewer-permissions-and-affordances),
 not `adminUsernames` or `editWindowMinutes` configuration.
 [Rendering](rendering.md#unfinished-input) describes in-memory unfinished input.
 
@@ -559,12 +604,12 @@ Pictures are data the host supplies:
 
 - `author.avatarUrl` on a comment, for authenticated and guest authors. Supply it
   from the backend, or in the adapter on every method that returns comments:
-  `getRootComments` and `getReplies` (nested replies included).
-- `session.viewer.avatarUrl` for the composer. The adapter does not feed it, so
+  `getRoots` and `getReplies` (nested replies included).
+- `session.user.avatarUrl` for the composer. The adapter does not feed it, so
   build it by the same rule as that person's comments.
 
 An avatar shows the person's own picture, otherwise the configured default for
-their kind (`defaultAuthenticatedAvatarUrl` also covers the viewer;
+their kind (`defaultAuthenticatedAvatarUrl` also covers the signed-in user;
 `defaultGuestAvatarUrl` covers guest authors), otherwise the library's own, which
 the [styling reference](styling.md#avatars) describes. A picture that fails to
 load counts as missing. Each default is one URL shared by everyone it covers. The
@@ -617,7 +662,7 @@ React `key` (or key the self-contained section). This starts with fresh UI and c
 ```
 
 Session changes keep the provider and viewer-independent comments, selecting
-policy through `sessionKey` as described above. A backend scope is distinct from
+the viewer through `sessionKey` as described above. A backend scope is distinct from
 a session key. Changing `discussionId` keys a fresh local presentation subtree
 below the provider; forms, actions and reply reveal intent reset while the
 provider's cache survives. Returning to a prior ID starts fresh local work.

@@ -89,7 +89,7 @@ export default function App() {
       </main>
     );
 
-  const viewer = auth.session
+  const user = auth.session
     ? {
         displayName:
           typeof auth.session.user.user_metadata.full_name === "string"
@@ -101,7 +101,7 @@ export default function App() {
   return (
     <main className="example-shell">
       <h1>Live discussion</h1>
-      {!viewer && (
+      {!user && (
         <form
           className="example-controls"
           onSubmit={(event) => void login(event)}
@@ -141,7 +141,7 @@ export default function App() {
         adapter={adapter}
         session={{
           sessionKey: auth.session ? `${auth.session.user.id}:${auth.generation}` : null,
-          viewer,
+          user,
           onSignIn: () => emailRef.current?.focus(),
           onSignOut: logout,
         }}
