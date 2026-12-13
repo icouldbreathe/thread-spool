@@ -23,8 +23,8 @@ function adapterWith(results: { page?: unknown; slice?: unknown; policy?: unknow
     getViewerCommentPolicy: vi
       .fn()
       .mockResolvedValue("policy" in results ? results.policy : policy),
-    create: vi.fn().mockResolvedValue({ id: "created" }),
-    update: vi.fn().mockResolvedValue(undefined),
+    create: vi.fn().mockResolvedValue({ comment: rootComment.comment }),
+    update: vi.fn().mockResolvedValue({ comment: rootComment.comment }),
     delete: vi.fn().mockResolvedValue(undefined),
   } satisfies ThreadSpoolAdapter;
 }

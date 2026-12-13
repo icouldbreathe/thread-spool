@@ -20,6 +20,7 @@ import DeleteForm from "../../forms/delete/DeleteForm";
 import { useDiscussion } from "../../../client/context/DiscussionContext";
 import { useViewerCommentPolicy } from "../../../client/hooks/useViewerCommentPolicy";
 import { useCommentMutations } from "../../../client/hooks/useCommentMutations";
+import { useDiscussionInteractions } from "../../discussion/DiscussionInteractionContext";
 import { usePresentation } from "../../context/PresentationContext";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
 import { useThreadSpoolSession } from "../../../client/context/SessionContext";
@@ -186,6 +187,7 @@ function CommentCardContent({
   const { data: policy } = useViewerCommentPolicy();
   const { canEdit, canDelete } = useCommentAffordances(comment, policy);
 
+  const { onCommentDeleted } = useDiscussionInteractions();
   const { deleteComment, isDeleteLoading } = useCommentMutations({
     commentId: comment.id,
     parentId: comment.parentId || undefined,
@@ -197,6 +199,7 @@ function CommentCardContent({
         ),
       ),
     onSuccess: () => {
+      onCommentDeleted(comment.id);
       setDeleteError(null);
       closeForm();
     },

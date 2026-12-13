@@ -26,6 +26,7 @@ export type {
   RepliesParams,
   CreateCommentParams,
   CreatedComment,
+  UpdatedComment,
   UpdateCommentParams,
   DeleteCommentParams,
   ThreadSpoolConfig,

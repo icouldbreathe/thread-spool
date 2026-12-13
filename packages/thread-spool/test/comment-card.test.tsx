@@ -1,3 +1,4 @@
+import { noPostedReplies } from "@/react/ui/discussion/postedReplies";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import CommentCard from "@/react/ui/comments/card/CommentCard";
@@ -59,6 +60,9 @@ function Wrapper({ adapter, discussionOwnerId, config, children }: WrapperProps)
             onHighlightShown: vi.fn(),
             onHighlightEnd: vi.fn(),
             highlightedCommentId: null,
+            postedReplies: noPostedReplies,
+            onCommentUpdated: vi.fn(),
+            onCommentDeleted: vi.fn(),
           }}
         >
           {children}

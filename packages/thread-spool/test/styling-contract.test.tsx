@@ -28,8 +28,8 @@ function fakeAdapter(): ThreadSpoolAdapter {
         rootResult([rootComment], 1, 1, { items: [commentNode(replyOne)], continuation: null }),
       ),
     getReplies: vi.fn().mockResolvedValue({ items: [commentNode(replyOne)], continuation: null }),
-    create: vi.fn().mockResolvedValue({ id: rootComment.comment.id }),
-    update: vi.fn().mockResolvedValue(undefined),
+    create: vi.fn().mockResolvedValue({ comment: rootComment.comment }),
+    update: vi.fn().mockResolvedValue({ comment: rootComment.comment }),
     delete: vi.fn(),
   };
 }

@@ -1,7 +1,15 @@
+import type { Comment } from "./models/comment";
 import type { CommentCreateDraft, CommentUpdateDraft } from "./models/commentDraft";
 import type { RootCommentPage, ReplySlice } from "./models/commentTree";
 import type { ViewerCommentPolicy } from "./models/viewerPolicy";
 
+/**
+ * The order of top-level comments. Every adapter supports `newest`, latest first,
+ * and `oldest`, which is exactly its reverse, ties included. Ties are broken
+ * deterministically, so a comment keeps its place between reads. The library never
+ * sorts comments itself: the backend alone decides the order. Any other value is
+ * the host's own, which its adapter implements or rejects.
+ */
 export type CommentSortBy = "newest" | "oldest" | (string & {});
 
 export interface RootCommentsParams {
@@ -28,11 +36,21 @@ export interface CreateCommentParams {
 }
 
 /**
- * What a write confirms. The discussion refetches its collections afterwards, so
- * the adapter need not build a full comment view for the new comment.
+ * What a create returns: the comment as saved. Build it from the write's own
+ * response, such as an insert that returns the row, and not from a second read
+ * that can fail after the comment is saved. A new comment has no replies, so no
+ * reply count is returned.
+ *
+ * The discussion refetches its collections afterwards and the refetched comment
+ * replaces this one. This one only fills the gap until then.
  */
 export interface CreatedComment {
-  id: string;
+  comment: Comment;
+}
+
+/** What an update returns: the comment as saved, built as for {@link CreatedComment}. */
+export interface UpdatedComment {
+  comment: Comment;
 }
 
 export interface UpdateCommentParams {
@@ -57,7 +75,7 @@ export interface ThreadSpoolAdapter {
   getRootComments(params: RootCommentsParams): Promise<RootCommentPage>;
   getReplies(params: RepliesParams): Promise<ReplySlice>;
   create(params: CreateCommentParams): Promise<CreatedComment>;
-  update(params: UpdateCommentParams): Promise<void>;
+  update(params: UpdateCommentParams): Promise<UpdatedComment>;
   delete(params: DeleteCommentParams): Promise<void>;
   getViewerCommentPolicy(signal?: AbortSignal): Promise<ViewerCommentPolicy>;
 }

@@ -262,7 +262,7 @@ it("retains the discussion when viewer policy fails under internal boundary defa
 describe("bounded interaction fixes", () => {
   it("closes a posted inline reply on the write's own tick", async () => {
     const adapter = createFakeAdapter({
-      create: vi.fn().mockResolvedValue({ id: replyOne.comment.id }),
+      create: vi.fn().mockResolvedValue({ comment: replyOne.comment }),
     });
     render(
       <ThreadSpool
@@ -425,7 +425,7 @@ it.each([
 
 it("successful inline reply preserves unfinished main input", async () => {
   const adapter = createFakeAdapter({
-    create: vi.fn().mockResolvedValue({ id: replyOne.comment.id }),
+    create: vi.fn().mockResolvedValue({ comment: replyOne.comment }),
   });
   render(
     <ThreadSpool
@@ -457,7 +457,7 @@ it("successful inline reply preserves unfinished main input", async () => {
   expect(main.getByRole("textbox", { name: "Name" })).toHaveValue("Main guest");
 });
 
-it("starts on the first sort option and reads in the order the reader picks", async () => {
+it("starts on newest whatever its place in the list and reads in the order the reader picks", async () => {
   const adapter = createFakeAdapter();
   render(
     <ThreadSpool
@@ -475,18 +475,19 @@ it("starts on the first sort option and reads in the order the reader picks", as
   );
   const menu = await screen.findByRole("combobox", { name: "Sort comments" });
   expect(adapter.getRootComments).toHaveBeenLastCalledWith(
-    expect.objectContaining({ sortBy: "top" }),
+    expect.objectContaining({ sortBy: "newest" }),
   );
-  fireEvent.change(menu, { target: { value: "oldest" } });
+  fireEvent.change(menu, { target: { value: "top" } });
   await waitFor(() =>
     expect(adapter.getRootComments).toHaveBeenLastCalledWith(
-      expect.objectContaining({ sortBy: "oldest" }),
+      expect.objectContaining({ sortBy: "top" }),
     ),
   );
 });
 
 it.each([
   ["no options", []],
+  ["no newest", [{ value: "oldest", label: "Oldest" }]],
   ["a missing label", [{ value: "newest", label: "" }]],
   [
     "a repeated value",

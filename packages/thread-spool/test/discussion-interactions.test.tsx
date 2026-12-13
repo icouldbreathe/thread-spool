@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ThreadSpool } from "@/index";
-import type { CommentView } from "@/core/types";
+import type { CommentView, CreatedComment } from "@/core/types";
 import { rootComment, rootResult, replyOne } from "./fixtures/comments";
 import { deferred, lifecycleAdapter } from "./helpers/lifecycle";
 
@@ -102,7 +102,7 @@ it("keeps each comment's inline draft when another comment opens or closes a for
 });
 
 it("keeps B's newer reply when A's submitted reply completes", async () => {
-  const creation = deferred<{ id: string }>();
+  const creation = deferred<CreatedComment>();
   const adapter = lifecycleAdapter({
     getRootComments: async () => rootResult([first, second]),
     create: vi.fn(() => creation.promise),
@@ -137,7 +137,7 @@ it("keeps B's newer reply when A's submitted reply completes", async () => {
     const input = within(secondForm).getByRole("textbox", { name: "Reply" });
     fireEvent.change(input, { target: { value: "Keep B's draft" } });
     await act(async () => {
-      creation.resolve({ id: replyOne.comment.id });
+      creation.resolve({ comment: replyOne.comment });
       await vi.advanceTimersByTimeAsync(1500);
     });
     expect(card("Comment B").getByRole("form", { name: "Reply form" })).toBe(secondForm);
@@ -154,6 +154,7 @@ it("reopens a just-saved edit with the saved text and keeps it open", async () =
     getRootComments: async () => rootResult([current]),
     update: vi.fn(async ({ draft }) => {
       current = { ...current, comment: { ...current.comment, body: draft.body } };
+      return { comment: current.comment };
     }),
   });
   render(<ThreadSpool adapter={adapter} discussionId="discussion" />);
@@ -310,8 +311,8 @@ it.each(["reply", "edit", "delete"] as const)(
     const adapter = lifecycleAdapter({
       // The card stays, to model a refresh that has not reflected a deletion yet.
       getRootComments: async () => rootResult([first]),
-      create: vi.fn(() => pending.promise.then(() => ({ id: replyOne.comment.id }))),
-      update: vi.fn(() => pending.promise),
+      create: vi.fn(() => pending.promise.then(() => ({ comment: replyOne.comment }))),
+      update: vi.fn(() => pending.promise.then(() => ({ comment: first.comment }))),
       delete: vi.fn(() => pending.promise.then(() => undefined)),
     });
     render(
@@ -378,6 +379,7 @@ it("returns focus to the trigger after a successful edit", async () => {
     getRootComments: async () => rootResult([current]),
     update: vi.fn(async ({ draft }) => {
       current = { ...current, comment: { ...current.comment, body: draft.body } };
+      return { comment: current.comment };
     }),
   });
   render(<ThreadSpool adapter={adapter} discussionId="discussion" />);

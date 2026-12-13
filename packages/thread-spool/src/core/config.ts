@@ -115,8 +115,10 @@ export interface ThreadSpoolConfig {
   maxDisplayNameLength?: number;
 
   /**
-   * The orders offered for top-level comments; the first is selected to begin with.
-   * Defaults to newest and oldest.
+   * The orders offered for top-level comments, in the order shown. It must contain
+   * `newest`, which is selected to begin with and which a new comment returns the
+   * reader to. Add `oldest` and any orders of your own beside it. Defaults to newest
+   * and oldest.
    */
   sortOptions?: readonly CommentSortOption[];
 

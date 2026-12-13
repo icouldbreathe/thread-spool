@@ -42,8 +42,8 @@ function pendingBackend() {
   const pending = deferred<void>();
   const adapter = lifecycleAdapter(
     {
-      create: vi.fn(() => pending.promise.then(() => ({ id: replyOne.comment.id }))),
-      update: vi.fn().mockReturnValue(pending.promise),
+      create: vi.fn(() => pending.promise.then(() => ({ comment: replyOne.comment }))),
+      update: vi.fn(() => pending.promise.then(() => ({ comment: replyOne.comment }))),
       delete: vi.fn().mockImplementation(() => pending.promise.then(() => undefined)),
     },
     0,

@@ -297,10 +297,10 @@ it("provides a local retry after a failed expansion while preserving the preview
 });
 
 it.each([false, true])(
-  "preserves oldest root page after posting with omitted count=%s",
+  "returns to newest, page one after posting from oldest with omitted count=%s",
   async (omitRootCount) => {
     const options = { includeRootTotal: !omitRootCount };
-    const { container } = setup({ commentsPerPage: 2 }, options);
+    const { container, adapter } = setup({ commentsPerPage: 2 }, options);
     await waitFor(() => expect(roots(container)).toHaveLength(2));
     fireEvent.change(screen.getByRole("combobox", { name: "Sort comments" }), {
       target: { value: "oldest" },
@@ -317,9 +317,20 @@ it.each([false, true])(
     await waitFor(() =>
       expect(main.getByRole("textbox", { name: "Comment text" })).toHaveValue(""),
     );
-    expect(screen.getByRole("combobox", { name: "Sort comments" })).toHaveValue("oldest");
-    if (omitRootCount) expect(writtenPages("Page 2")).toHaveLength(1);
-    else expect(screen.getByRole("button", { name: "2" })).toHaveAttribute("aria-current", "page");
+    // The new comment is the newest, so the reader is taken to where it is.
+    expect(screen.getByRole("combobox", { name: "Sort comments" })).toHaveValue("newest");
+    await waitFor(() =>
+      expect(adapter.getRootComments).toHaveBeenLastCalledWith(
+        expect.objectContaining({ sortBy: "newest", page: 1 }),
+      ),
+    );
+    await waitFor(() => expect(roots(container)[0]).not.toHaveTextContent("Root 6"));
+    if (omitRootCount) expect(writtenPages("Page 1")).toHaveLength(1);
+    else expect(screen.getByRole("button", { name: "1" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("button", { name: "Previous page" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
   },
 );
 

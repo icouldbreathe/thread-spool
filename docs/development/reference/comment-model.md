@@ -391,8 +391,10 @@ unread. With this shape, defaults bound an initial result to ten roots and three
 previews per root (at most forty nodes). Recursive schemas and rendering also
 accept supplied nested collections; they do not enforce preview depth or that
 initial node budget. Adapters remain responsible for bounded previews.
-Roots default to newest first and also support oldest first. Adapters must
-provide deterministic ties and deliberately support any additional sort modes.
+Roots default to newest first. Every adapter must support `newest` and `oldest`;
+`oldest` is the exact reverse of `newest`, ties included, and both are
+deterministic. Adapters deliberately support any additional sort modes. The
+library never sorts: order is the adapter's.
 Root pages replace one another. With a known count, navigation calculates
 `Math.ceil(totalRootCount / commentsPerPage)` and corrects an out-of-range page,
 retaining page one for a known empty discussion. The count includes retained
@@ -444,20 +446,35 @@ query data remains subject to normal cache retention.
 
 ## Mutations and refresh
 
-`create` returns the new comment's ID; `update` and `delete` return nothing, and
-the refreshed collections supply the saved comment. A write succeeds once it is
-persisted and then invalidates all comment collections of its discussion,
+`create` and `update` return the saved `Comment` as `{ comment }`; `delete`
+returns nothing. The returned comment is a stand-in, never a source of truth:
+the refreshed collections win wherever they include it. A write succeeds once it
+is persisted and then invalidates all comment collections of its discussion,
 separate from session policy. Enabled active reads refresh and inactive reads
 defer; the submitting form completes once that refresh settles. Read failure
 after persistence is reported with content, not as a failed write. There are no
 optimistic rows or automatic write retries.
 Operations retain their original adapter/client/discussion/parent and callbacks.
 
-Root creation selects page one for newest sorting and preserves the selected
-page for all other supported sorts, whether or not a total is available.
-Posting confirmation does not depend on the new comment being visible. Replies
-also confirm success without traversing the oldest-first collection to locate
-the new reply. Highlighting applies only when the created comment is rendered.
+A new root comment selects `newest` and page one, whatever order and page the
+reader was on, whether or not a total is available. The refetch of that page
+shows it, so roots are not pinned or kept locally. Replies leave sort and page
+alone.
+
+A new reply is kept in the discussion, by parent, because a refetch does not bring
+it into view when its parent shows only some of its replies. It shows after the
+parent's visible replies and after the "Load more replies" row, until the replies
+shown include its ID; the row then stands for the replies between. The row hides
+when the kept reply is the only one not yet shown, and the toggle's reply count
+includes it. An edit replaces the kept comment with the one the update returned;
+a delete removes it. It is kept only once persistence is confirmed, so it is not
+an optimistic row, and it lasts as long as the mounted discussion. Highlighting
+and the "Reply posted" announcement apply when the comment is rendered.
+
+A comment held for approval is a known limitation: the library shows a saved
+comment as if readers could see it. A pinned root at the top of page one under
+`newest` is the path if held comments are added. See
+[ADR-0026](../decisions/0026-comment-write-results-and-new-comment-placement.md).
 
 Error-boundary recovery directly refetches the discussion's comment/reply queries
 and the current session's viewer policy, including eligible inactive queries

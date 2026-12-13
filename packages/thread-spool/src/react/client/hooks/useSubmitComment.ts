@@ -3,10 +3,10 @@ import { invalidateDiscussionComments } from "../queries";
 import { useMutation } from "@tanstack/react-query";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
 import type { CommentCreateDraft } from "@/core/models/commentDraft";
-import type { CreatedComment } from "@/core/adapter";
+import { readSavedComment, type SavedComment } from "@/core/savedComment";
 
 interface SubmitCommentCallbacks {
-  onSuccess?: (created: CreatedComment) => void;
+  onSuccess?: (created: SavedComment) => void;
   onError?: (error: unknown) => void;
 }
 
@@ -18,11 +18,14 @@ interface CreateSubmission extends SubmitCommentCallbacks {
 export function useSubmitComment() {
   const discussionId = useDiscussionId();
   const adapter = useThreadSpoolAdapter();
-  const mutation = useMutation<CreatedComment, unknown, CreateSubmission>({
+  const mutation = useMutation<SavedComment, unknown, CreateSubmission>({
     retry: false,
     throwOnError: false,
-    mutationFn: (submission) =>
-      adapter.create({ discussionId: submission.discussionId, draft: submission.draft }),
+    mutationFn: async (submission) =>
+      readSavedComment(
+        "create",
+        await adapter.create({ discussionId: submission.discussionId, draft: submission.draft }),
+      ),
     // The write is persisted here. The submission stays pending until the active
     // collections have refreshed, so the form completes once the new comment is
     // in the discussion rather than leaving a silent gap. A failed refresh does

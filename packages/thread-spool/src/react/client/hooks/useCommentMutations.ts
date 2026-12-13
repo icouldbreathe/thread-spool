@@ -2,7 +2,9 @@ import { useDiscussionId } from "../context/DiscussionContext";
 import { useMutation } from "@tanstack/react-query";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
 import { invalidateDiscussionComments } from "../queries";
+import type { Comment } from "@/core/models/comment";
 import type { CommentUpdateDraft } from "@/core/models/commentDraft";
+import { readSavedComment, type SavedComment } from "@/core/savedComment";
 
 interface CommentMutationCallbacks {
   onSuccess?: () => void;
@@ -12,6 +14,8 @@ interface CommentMutationCallbacks {
 export interface UseCommentMutationsOptions extends CommentMutationCallbacks {
   commentId: string;
   parentId?: string;
+  /** Called with the comment an edit returned, before `onSuccess`. Not called when none was. */
+  onEdited?: (comment: Comment) => void;
 }
 
 interface EditSubmission extends UseCommentMutationsOptions {
@@ -26,21 +30,26 @@ export function useCommentMutations({
   parentId,
   onSuccess,
   onError,
+  onEdited,
 }: UseCommentMutationsOptions) {
   const discussionId = useDiscussionId();
   const adapter = useThreadSpoolAdapter();
-  const editMutation = useMutation<void, unknown, EditSubmission>({
+  const editMutation = useMutation<SavedComment, unknown, EditSubmission>({
     retry: false,
     throwOnError: false,
-    mutationFn: (submission) =>
-      adapter.update({
-        discussionId: submission.discussionId,
-        commentId: submission.commentId,
-        draft: submission.draft,
-      }),
+    mutationFn: async (submission) =>
+      readSavedComment(
+        "update",
+        await adapter.update({
+          discussionId: submission.discussionId,
+          commentId: submission.commentId,
+          draft: submission.draft,
+        }),
+      ),
     // As with a new comment, the edit completes once the discussion shows it.
-    onSuccess: async (_data, submission, _result, { client }) => {
+    onSuccess: async (saved, submission, _result, { client }) => {
       await invalidateDiscussionComments(client, submission.discussionId);
+      if (saved.comment) submission.onEdited?.(saved.comment);
       submission.onSuccess?.();
     },
     onError: (error, submission) => {
@@ -70,7 +79,7 @@ export function useCommentMutations({
     return { commentId, discussionId, parentId, onSuccess, onError };
   }
   function editSubmission(draft: CommentUpdateDraft): EditSubmission {
-    return { commentId, discussionId, parentId, draft, onSuccess, onError };
+    return { commentId, discussionId, parentId, draft, onSuccess, onError, onEdited };
   }
   return {
     loading: editMutation.isPending || deleteMutation.isPending,

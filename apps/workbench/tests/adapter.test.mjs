@@ -33,30 +33,33 @@ test("writes escape HTML, detach snapshots, preserve tombstones and reset in a n
     discussionId: "fixture",
     draft: { ...draft, parentId: "fixture-root-1" },
   });
+  assert.equal(created.comment.parentId, "fixture-root-1");
   assert.equal((await adapter.getRootComments(list)).items[0].view.directReplyCount, 46);
   const readCreated = async () => {
     let continuation;
     do {
       const slice = await adapter.getReplies({ ...replies, continuation, limit: 50 });
-      const node = slice.items.find((item) => id(item) === created.id);
+      const node = slice.items.find((item) => id(item) === created.comment.id);
       if (node) return node.view.comment;
       continuation = slice.continuation;
     } while (continuation !== null);
     assert.fail("the created reply is not among its parent's replies");
   };
   const saved = await readCreated();
+  assert.deepEqual(created.comment, saved);
   assert.equal(saved.author.displayName, "Browser user");
   assert.match(saved.body.rendered.value, /&lt;script&gt;/);
-  await adapter.update({
-    commentId: created.id,
+  const result = await adapter.update({
+    commentId: created.comment.id,
     draft: { body: { source: { value: "Updated", mimeType: "text/plain" } } },
   });
   const updated = await readCreated();
+  assert.deepEqual(result.comment, updated);
   assert.equal(updated.body.source.value, "Updated");
   assert.equal(updated.timestamps.updatedAt, "2026-11-04T10:00:00.000Z");
   assert.equal(saved.body.source.value, "<script>text</script>");
   assert.equal(roots.items[0].view.directReplyCount, 45);
-  await adapter.delete({ commentId: created.id });
+  await adapter.delete({ commentId: created.comment.id });
   await adapter.delete({ commentId: "fixture-root-1" });
   assert.equal((await adapter.getRootComments(list)).items[0].kind, "tombstone");
   await assert.rejects(
@@ -121,9 +124,9 @@ test("created IDs and writes have an unambiguous owner across discussions", asyn
   const { adapter } = fixture(t);
   const a = await adapter.create({ discussionId: "A", draft });
   const b = await adapter.create({ discussionId: "B", draft });
-  assert.notEqual(a.id, b.id);
+  assert.notEqual(a.comment.id, b.comment.id);
   await adapter.update({
-    commentId: b.id,
+    commentId: b.comment.id,
     draft: { body: { source: { value: "Edited B", mimeType: "text/plain" } } },
   });
   assert.equal(
@@ -136,7 +139,7 @@ test("created IDs and writes have an unambiguous owner across discussions", asyn
       .source.value,
     "Edited B",
   );
-  await adapter.delete({ commentId: b.id });
+  await adapter.delete({ commentId: b.comment.id });
   assert.equal((await adapter.getRootComments({ ...list, discussionId: "A" })).totalRootCount, 25);
   assert.equal((await adapter.getRootComments({ ...list, discussionId: "B" })).totalRootCount, 24);
 });
@@ -214,7 +217,7 @@ test("cancellation preserves its reason, hands the failure back and commits no w
     code: "invalid-input",
   });
   assert.equal((await runtime.adapter.getRootComments(list)).totalRootCount, 24);
-  assert.ok((await runtime.adapter.create({ discussionId: "fixture", draft })).id);
+  assert.ok((await runtime.adapter.create({ discussionId: "fixture", draft })).comment.id);
   await assert.rejects(
     runtime.adapter.create({ discussionId: "fixture", draft, signal: controller.signal }),
     (error) => error === reason,
@@ -262,7 +265,7 @@ test("observer failures cannot change operation outcomes", async (t) => {
     },
   });
   const created = await runtime.adapter.create({ discussionId: "fixture", draft });
-  assert.ok(created.id);
+  assert.ok(created.comment.id);
   await assert.rejects(runtime.adapter.getRootComments(list), { code: "unavailable" });
 });
 

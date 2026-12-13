@@ -11,6 +11,7 @@ import {
 } from "@icouldbreathe/thread-spool";
 import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
 import { DiscussionInteractionProvider } from "@/react/ui/discussion/DiscussionInteractionContext";
+import { noPostedReplies } from "@/react/ui/discussion/postedReplies";
 import { useRootComments } from "@/react/client/hooks/useRootComments";
 import type { CommentNode } from "@/core/models/commentTree";
 import {
@@ -92,6 +93,9 @@ export function ComponentFixture({
             onHighlightShown: () => {},
             onHighlightEnd: () => {},
             highlightedCommentId: null,
+            postedReplies: noPostedReplies,
+            onCommentUpdated: () => {},
+            onCommentDeleted: () => {},
           }}
         >
           <FixtureComment>{children}</FixtureComment>

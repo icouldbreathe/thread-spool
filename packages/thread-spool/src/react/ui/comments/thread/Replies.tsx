@@ -2,6 +2,7 @@ import { useCallback, useId, useLayoutEffect, useRef, type RefObject } from "rea
 import type { CommentNode, ReplySlice } from "@/core/models/commentTree";
 import { useReplies } from "../../../client/hooks/useReplies";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
+import { useDiscussionInteractions } from "../../discussion/DiscussionInteractionContext";
 import { getErrorMessage } from "../../feedback/errorMessages";
 import ThreadNode from "./ThreadNode";
 import type { LineDraw } from "./LineRow";
@@ -42,12 +43,33 @@ export default function Replies({
 }: Props) {
   const bodyId = useId();
   const { maxIndentationDepth } = useThreadSpoolConfig();
-  const { items, hasMore, isFetching, hasError, error, reveal, retry } = useReplies({
+  const {
+    items,
+    hasMore: moreToLoad,
+    isFetching,
+    hasError,
+    error,
+    reveal,
+    retry,
+  } = useReplies({
     parentId,
     preview,
     directReplyCount,
     active: active && expanded,
   });
+  const { postedReplies } = useDiscussionInteractions();
+  // Replies posted here that the replies shown do not include yet. They follow the
+  // load-more row, where the button already says that others come between.
+  const posted = postedReplies.get(parentId);
+  const shown = new Set(items.map(idOf));
+  const kept = posted ? posted.filter((node) => !shown.has(idOf(node))) : [];
+  // A kept reply's own count never updates, and a parent's lags until the refresh
+  // settles, so the label counts at least the replies on screen.
+  const replyCount = Math.max(directReplyCount, items.length + kept.length);
+  // The count includes a posted reply once the refresh has settled, so when no reply
+  // beyond those shown and kept is left to load, the button would only repeat them.
+  const hasMore =
+    moreToLoad && (kept.length === 0 || directReplyCount - items.length - kept.length > 0);
 
   const listRef = useRef<HTMLUListElement>(null);
   const controlRef = useRef<HTMLButtonElement | null>(null);
@@ -83,7 +105,7 @@ export default function Replies({
   const toggle = useCallback(() => setExpanded(!expanded), [expanded, setExpanded]);
   // With nothing loaded there is nothing to hide, so the line loads instead.
   const lineAction =
-    items.length > 0
+    items.length + kept.length > 0
       ? toggle
       : hasError
         ? () => void retry()
@@ -97,16 +119,17 @@ export default function Replies({
   });
 
   const indented = depth < maxIndentationDepth;
-  if (!items.length && !hasMore && !hasError) return null;
+  if (!items.length && !kept.length && !hasMore && !hasError) return null;
 
   // The toggle is intermediate while expanded, and the endpoint while collapsed.
   const closesWithLoadMore = hasMore || hasError;
-  const rowDraw = (last: boolean): LineDraw | null =>
-    indented ? (last && !closesWithLoadMore ? "elbow" : "stem elbow") : null;
+  // Kept replies follow the load-more row, so only the last of them ends the drawing.
+  const rowDraw = (last: boolean, closes: boolean): LineDraw | null =>
+    indented ? (last && !closes ? "elbow" : "stem elbow") : null;
 
   return (
     <div className={styles.replies} data-thread-lines={indented ? "true" : undefined}>
-      {items.length > 0 && (
+      {items.length + kept.length > 0 && (
         <ReplyControlRow
           control="toggle"
           draw={indented ? (expanded ? "stem" : "elbow") : null}
@@ -119,8 +142,7 @@ export default function Replies({
             aria-controls={bodyId}
             onClick={toggle}
           >
-            {expanded ? "Hide" : "View"} {directReplyCount}{" "}
-            {directReplyCount === 1 ? "reply" : "replies"}
+            {expanded ? "Hide" : "View"} {replyCount} {replyCount === 1 ? "reply" : "replies"}
           </button>
         </ReplyControlRow>
       )}
@@ -132,14 +154,14 @@ export default function Replies({
               node={node}
               depth={depth + 1}
               active={active && expanded}
-              draw={rowDraw(index === items.length - 1)}
+              draw={rowDraw(index === items.length - 1, closesWithLoadMore || kept.length > 0)}
               parentLineAction={lineActionRef}
             />
           ))}
         </ul>
         {closesWithLoadMore && (
           <ReplyLoadMore
-            draw={indented ? "elbow" : null}
+            draw={indented ? (kept.length > 0 ? "stem elbow" : "elbow") : null}
             lineAction={lineActionRef}
             hasMore={hasMore}
             loading={isFetching}
@@ -152,6 +174,20 @@ export default function Replies({
             onRetry={() => void retry()}
             controlRef={watchControl}
           />
+        )}
+        {kept.length > 0 && (
+          <ul className={styles.postedList}>
+            {kept.map((node, index) => (
+              <ThreadNode
+                key={idOf(node)}
+                node={node}
+                depth={depth + 1}
+                active={active && expanded}
+                draw={rowDraw(index === kept.length - 1, false)}
+                parentLineAction={lineActionRef}
+              />
+            ))}
+          </ul>
         )}
       </div>
     </div>

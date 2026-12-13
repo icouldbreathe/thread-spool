@@ -28,7 +28,7 @@ export interface ThreadSpoolAdapter {
   getRootComments(params: RootCommentsParams): Promise<RootCommentPage>;
   getReplies(params: RepliesParams): Promise<ReplySlice>;
   create(params: CreateCommentParams): Promise<CreatedComment>;
-  update(params: UpdateCommentParams): Promise<void>;
+  update(params: UpdateCommentParams): Promise<UpdatedComment>;
   delete(params: DeleteCommentParams): Promise<void>;
   getViewerCommentPolicy(signal?: AbortSignal): Promise<ViewerCommentPolicy>;
 }
@@ -57,10 +57,16 @@ Each logical read succeeds completely or rejects; required preview-call failures
 cannot become intentional empty results. Forward abort signals where supported.
 One logical read does not imply one transport/database operation. Writes take
 canonical drafts and keep backend authority. `create` resolves with
-`CreatedComment`, the new comment's `id`; `update` and `delete` resolve with
-nothing. The discussion reads the saved comment back through its collections, so
-an adapter need not build a comment view after a write. Resolve once the write
-is persisted, so a failed follow-up read is not reported as a failed write.
+`CreatedComment` and `update` with `UpdatedComment`; each is `{ comment }`, the
+comment as the write saved it, built from the write's own response. It is a
+`Comment`, not a `CommentView`, so no reply count or follow-up read is needed.
+`delete` resolves with nothing. The comment is a stand-in for what the reader just
+did: the discussion shows it only until its collections include the comment, and
+what they return wins. A result without a valid `comment` does not fail the write;
+the library logs a warning and shows the comment once the discussion refetches.
+Resolve once the write is persisted, so a failed follow-up read is not reported
+as a failed write. A comment held for approval is not modeled: the contract has no
+way to say a saved comment is not yet visible to readers.
 
 ## Runtime response validation
 
@@ -454,9 +460,10 @@ provider throws. The help is a
 popovers shows neither it nor the button.
 `sortOptions` lists the orders a reader can pick. Each `value` reaches the
 adapter's `getRootComments` as `sortBy`, so the host adapter must implement
-every value it offers; `label` is what the reader sees. The first option is
-selected to begin with. A posted root comment returns the reader to page one
-only under the value `"newest"`. The list must be non-empty with distinct values
+every value it offers; `label` is what the reader sees. The list must contain
+`"newest"`, which is selected to begin with, whatever its place in the list; an
+`"oldest"` option is optional. A posted root comment returns the reader to
+`"newest"`, page one, so it shows at the top. The list must have distinct values
 and non-empty labels, or the provider throws. Readers pick from a native select
 behind a sort button, which shows the current label beside its icon, cutting a
 long one short. One option draws no sort control.

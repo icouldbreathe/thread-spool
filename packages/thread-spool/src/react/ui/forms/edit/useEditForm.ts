@@ -5,6 +5,7 @@ import { useCommentInput } from "../layout/useCommentInput";
 import { useCommentMutations } from "../../../client/hooks/useCommentMutations";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
 import { getErrorMessage } from "../../feedback/errorMessages";
+import { useDiscussionInteractions } from "../../discussion/DiscussionInteractionContext";
 
 /**
  * The edit-comment logic: the input, starting from the comment's own text, the
@@ -21,6 +22,7 @@ export function useEditForm(comment: Comment, onClose: () => void) {
     closeForm.current = onClose;
   }, [onClose]);
 
+  const { onCommentUpdated } = useDiscussionInteractions();
   const { maxCommentLength, inputMimeType } = useThreadSpoolConfig();
   const { input, setInput, errorMsg, setErrorMsg, validateContent } = useCommentInput({
     initialDisplayName: comment.author.displayName,
@@ -30,6 +32,7 @@ export function useEditForm(comment: Comment, onClose: () => void) {
   const { loading, editComment } = useCommentMutations({
     commentId: comment.id,
     parentId: comment.parentId || undefined,
+    onEdited: onCommentUpdated,
     onSuccess: () => {
       closeForm.current();
     },

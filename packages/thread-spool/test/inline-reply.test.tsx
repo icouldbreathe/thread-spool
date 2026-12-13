@@ -1,3 +1,4 @@
+import { noPostedReplies } from "@/react/ui/discussion/postedReplies";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Activity, type ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
@@ -5,7 +6,7 @@ import { ThreadSpoolProvider } from "@/react/ThreadSpoolProvider";
 import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
 import { DiscussionInteractionProvider } from "@/react/ui/discussion/DiscussionInteractionContext";
 import ReplyForm from "@/react/ui/forms/create/ReplyForm";
-import type { ThreadSpoolAdapter, ThreadSpoolSession } from "@/core/types";
+import type { CreatedComment, ThreadSpoolAdapter, ThreadSpoolSession } from "@/core/types";
 import { replyOne } from "./fixtures/comments";
 
 function ReplyTestProvider({
@@ -30,6 +31,9 @@ function ReplyTestProvider({
             onHighlightShown: vi.fn(),
             onHighlightEnd: vi.fn(),
             highlightedCommentId: null,
+            postedReplies: noPostedReplies,
+            onCommentUpdated: vi.fn(),
+            onCommentDeleted: vi.fn(),
           }}
         >
           {children}
@@ -42,8 +46,8 @@ function ReplyTestProvider({
 afterEach(() => vi.useRealTimers());
 
 function deferredReply() {
-  let resolve: (created: { id: string }) => void = () => {};
-  const promise = new Promise<{ id: string }>((settle) => {
+  let resolve: (created: CreatedComment) => void = () => {};
+  const promise = new Promise<CreatedComment>((settle) => {
     resolve = settle;
   });
   return { promise, resolve };
@@ -54,7 +58,7 @@ it("closes the reply as soon as the write lands", async () => {
     getRootComments: vi.fn(),
     getReplies: vi.fn(),
     getViewerCommentPolicy: vi.fn(),
-    create: vi.fn().mockResolvedValue({ id: replyOne.comment.id }),
+    create: vi.fn().mockResolvedValue({ comment: replyOne.comment }),
     update: vi.fn(),
     delete: vi.fn(),
   };
@@ -82,7 +86,7 @@ it("completes a reply written while Activity hides the form", async () => {
     getRootComments: vi.fn(),
     getReplies: vi.fn(),
     getViewerCommentPolicy: vi.fn(),
-    create: vi.fn().mockResolvedValue({ id: replyOne.comment.id }),
+    create: vi.fn().mockResolvedValue({ comment: replyOne.comment }),
     update: vi.fn(),
     delete: vi.fn(),
   };
@@ -136,7 +140,7 @@ it("closes through the callback the parent last rendered", async () => {
   });
   rerender(view(latest));
   await act(async () => {
-    pending.resolve({ id: replyOne.comment.id });
+    pending.resolve({ comment: replyOne.comment });
     await pending.promise;
   });
   expect(initial).not.toHaveBeenCalled();

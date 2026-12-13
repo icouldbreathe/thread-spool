@@ -50,8 +50,8 @@ export const adapter: ThreadSpoolAdapter = {
     canModerate: false,
     editWindowSeconds: 300,
   }),
-  create: async (_params: CreateCommentParams) => ({ id: view.comment.id }),
-  update: async (_params: UpdateCommentParams) => {},
+  create: async (_params: CreateCommentParams) => ({ comment: view.comment }),
+  update: async (_params: UpdateCommentParams) => ({ comment: view.comment }),
   delete: async (_params: DeleteCommentParams) => {},
 };
 

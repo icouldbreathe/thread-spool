@@ -18,7 +18,8 @@ function check<Result>(schema: ResultSchema<Result>, method: string, value: unkn
  * them, with unknown fields removed.
  *
  * Writes pass through unchecked: a write is already persisted when it resolves,
- * so failing it there would report a saved comment as not posted.
+ * so failing it there would report a saved comment as not posted. The discussion
+ * reads the comment a write returns itself and ignores one that is malformed.
  */
 export function validateThreadSpoolAdapter(adapter: ThreadSpoolAdapter): ThreadSpoolAdapter {
   // Each method is called on the adapter, so one written as a class keeps `this`.

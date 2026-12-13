@@ -5,6 +5,7 @@
 // undefined by construction. Any module-evaluation or render-time access to
 // a browser global throws and fails the suite.
 //
+import { noPostedReplies } from "@/react/ui/discussion/postedReplies";
 import { describe, expect, it, vi } from "vitest";
 import { renderToString } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -89,6 +90,9 @@ function createDiscussionInteractionValue(): DiscussionInteractionContextValue {
     onHighlightShown: () => {},
     onHighlightEnd: () => {},
     highlightedCommentId: null,
+    postedReplies: noPostedReplies,
+    onCommentUpdated: () => {},
+    onCommentDeleted: () => {},
   };
 }
 

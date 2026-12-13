@@ -20,7 +20,8 @@ interface Props {
 }
 
 function ThreadNode({ node, depth, active, draw = null, parentLineAction }: Props) {
-  const { highlightedCommentId, onHighlightShown, onHighlightEnd } = useDiscussionInteractions();
+  const { highlightedCommentId, onHighlightShown, onHighlightEnd, postedReplies } =
+    useDiscussionInteractions();
   const { maxReplyDepth } = useThreadSpoolConfig();
   const { classNames } = usePresentation();
   const [expanded, setExpanded] = useState(true);
@@ -30,7 +31,10 @@ function ThreadNode({ node, depth, active, draw = null, parentLineAction }: Prop
   const count = node.kind === "comment" ? node.view.directReplyCount : node.directReplyCount;
   const canDescend = maxReplyDepth === null || depth < maxReplyDepth;
   const hasReplies =
-    count > 0 || (node.replies?.items.length ?? 0) > 0 || node.replies?.continuation != null;
+    count > 0 ||
+    (node.replies?.items.length ?? 0) > 0 ||
+    node.replies?.continuation != null ||
+    postedReplies.has(id);
   const isHighlighted = highlightedCommentId === id;
   useEffect(() => {
     if (isHighlighted) onHighlightShown(id);

@@ -194,7 +194,7 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
         timestamps: { createdAt: new Date(now()).toISOString() },
       };
       comments.push(comment);
-      return { id: comment.id };
+      return { comment: structuredClone(comment) };
     },
     update({ commentId, draft }: UpdateCommentParams) {
       const { comment } = find(commentId);
@@ -204,6 +204,7 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
         rendered: { value: `<p>${escapeHtml(draft.body.source.value)}</p>`, mimeType: "text/html" },
       };
       comment.timestamps.updatedAt = new Date(now()).toISOString();
+      return { comment: structuredClone(comment) };
     },
     delete({ commentId }: DeleteCommentParams) {
       const { discussionId } = find(commentId);

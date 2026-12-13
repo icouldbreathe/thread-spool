@@ -45,8 +45,14 @@ export function lifecycleAdapter(
     getViewerCommentPolicy: vi
       .fn()
       .mockResolvedValue({ viewerId: null, canModerate: true, editWindowSeconds: 300 }),
-    create: vi.fn().mockResolvedValue({ id: rootComment.comment.id }),
-    update: vi.fn().mockResolvedValue(undefined),
+    // Comments already in the lists, so a new one can be found on screen.
+    create: vi.fn(async ({ draft }) => ({
+      comment:
+        draft.parentId === null
+          ? rootComment.comment
+          : { ...replyOne.comment, parentId: draft.parentId },
+    })),
+    update: vi.fn().mockResolvedValue({ comment: rootComment.comment }),
     delete: vi.fn().mockResolvedValue(undefined),
     ...overrides,
   };

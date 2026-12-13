@@ -90,6 +90,11 @@
       grid-row: 2;
     }
 
+    /* Replies the viewer posted that are not among those shown follow the load-more row. */
+    .repliesBody > .postedList {
+      grid-row: 3;
+    }
+
     /* `display: grid` would otherwise beat the user agent's `[hidden]` rule. */
     .repliesBody[hidden] {
       display: none;

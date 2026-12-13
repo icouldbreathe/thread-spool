@@ -1,3 +1,4 @@
+import { noPostedReplies } from "@/react/ui/discussion/postedReplies";
 import { useState } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -170,6 +171,9 @@ describe("CommentCard collapsing", () => {
               onHighlightShown: vi.fn(),
               onHighlightEnd: vi.fn(),
               highlightedCommentId: null,
+              postedReplies: noPostedReplies,
+              onCommentUpdated: vi.fn(),
+              onCommentDeleted: vi.fn(),
             }}
           >
             <CommentCard

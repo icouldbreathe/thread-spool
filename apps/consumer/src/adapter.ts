@@ -189,13 +189,14 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
           replies.push(item);
           children.set(input.draft.parentId, replies);
         }
-        return { id: item.view.comment.id };
+        return { comment: structuredClone(item.view.comment) };
       });
     },
     update(input) {
       return run("update", input.signal, () => {
         const view = find(input.commentId);
         view.comment.body = { source: input.draft.body.source };
+        return { comment: structuredClone(view.comment) };
       });
     },
     delete(input) {
