@@ -4,9 +4,7 @@ import type { CommentNode, CommentView, ReplySlice, RootCommentPage } from "@/co
 it("keeps unread, complete empty and tombstone values distinct in the public model", () => {
   const unread: CommentNode = {
     kind: "tombstone",
-    id: "gone",
-    parentId: null,
-    directReplyCount: 1,
+    view: { tombstone: { id: "gone", parentId: null }, directReplyCount: 1 },
     replies: null,
   };
   const empty: ReplySlice = { items: [], continuation: null };

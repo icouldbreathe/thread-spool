@@ -8,12 +8,12 @@ export interface CommentAffordances {
 
 /** What decides who may change a comment. Any `Comment` has it. */
 interface AffordanceSubject {
-  author: { type: "guest" } | { type: "authenticated"; id: string };
+  author: { kind: "guest" } | { kind: "authenticated"; id: string };
   timestamps: { createdAt: string };
 }
 
 function isAuthor(comment: AffordanceSubject, viewer: Viewer): boolean {
-  return comment.author.type === "authenticated" && comment.author.id === viewer.id;
+  return comment.author.kind === "authenticated" && comment.author.id === viewer.id;
 }
 
 function ageSeconds(comment: AffordanceSubject, now: Date): number {

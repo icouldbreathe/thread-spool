@@ -2,27 +2,16 @@ import { z } from "zod";
 import { commentBodyRepresentationSchema } from "./comment";
 import { text } from "./fields";
 
-export const guestDraftAuthorSchema = z.object({ type: z.literal("guest"), displayName: text });
-export type GuestDraftAuthor = z.output<typeof guestDraftAuthorSchema>;
-
-export const authenticatedDraftAuthorSchema = z.object({ type: z.literal("authenticated") });
-export type AuthenticatedDraftAuthor = z.output<typeof authenticatedDraftAuthorSchema>;
-
-export const commentDraftAuthorSchema = z.discriminatedUnion("type", [
-  guestDraftAuthorSchema,
-  authenticatedDraftAuthorSchema,
-]);
-export type CommentDraftAuthor = z.output<typeof commentDraftAuthorSchema>;
-
 /**
- * Unpersisted input for creating a new comment. Carries placement (parentId)
- * and authorship because both are required at creation time: the server needs
- * parentId to place the comment in the thread, and a guest submission requires
- * a display name that the server cannot derive from the session.
+ * Unpersisted input for creating a new comment. Carries placement (parentId), because the
+ * server needs it to place the comment in the thread, and the name for a guest comment, which
+ * the server cannot derive from a session that does not exist. The server takes the author from
+ * its session and ignores `guestName` when there is one.
  */
 export const commentCreateDraftSchema = z.object({
   parentId: text.nullable(),
-  author: commentDraftAuthorSchema,
+  /** The name for a guest comment. Used only when nobody is signed in. */
+  guestName: text.optional(),
   body: z.object({ source: commentBodyRepresentationSchema }),
 });
 export type CommentCreateDraft = z.output<typeof commentCreateDraftSchema>;

@@ -11,7 +11,7 @@ afterEach(() => {
 });
 
 const authorId =
-  rootCommentEntity.author.type === "authenticated" ? rootCommentEntity.author.id : null;
+  rootCommentEntity.author.kind === "authenticated" ? rootCommentEntity.author.id : null;
 const createdAt = Date.parse(rootCommentEntity.timestamps.createdAt);
 const both = { canEdit: true, canDelete: true, canReply: true };
 const neither = { canEdit: false, canDelete: false, canReply: true };
@@ -85,7 +85,7 @@ describe("comment affordances", () => {
 
   it("does not match an anonymous viewer or a guest comment to an author", () => {
     expect(getCommentAffordances(rootCommentEntity, makeViewer())).toEqual(neither);
-    const guestComment = { ...rootCommentEntity, author: { type: "guest" as const } };
+    const guestComment = { ...rootCommentEntity, author: { kind: "guest" as const } };
     expect(getCommentAffordances(guestComment, makeViewer({ id: authorId }))).toEqual(neither);
   });
 

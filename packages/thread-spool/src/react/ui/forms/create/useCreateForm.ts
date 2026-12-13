@@ -63,7 +63,7 @@ export function useCreateForm({ parentId, onSuccess }: UseCreateFormOptions = {}
 
     const draft: CommentCreateDraft = {
       parentId: parentId ?? null,
-      author: user ? { type: "authenticated" } : { type: "guest", displayName },
+      ...(user ? {} : { guestName: displayName }),
       body: {
         source: {
           value: input,

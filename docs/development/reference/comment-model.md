@@ -18,7 +18,7 @@ choices are [ADR-0021](../decisions/0021-comment-domain-content-and-author-accou
 - [Draft models](../../../packages/thread-spool/src/core/models/commentDraft.ts): creation/update input schemas and inferred types.
 - [Adapter contracts](../../../packages/thread-spool/src/core/adapter.ts): operation parameters and ordering.
 - [Policy calculations](../../../packages/thread-spool/src/core/policy.ts): edit, delete and reply affordances.
-- [Public exports](../../../packages/thread-spool/src/index.ts): root type exports. Helper shapes shown below are structural definitions, not extra root exports; `AuthorProfile`, `CommentBodyRepresentation`, `CommentMimeType`, `CommentDraftAuthor` and `CommentAffordances` are internal types.
+- [Public exports](../../../packages/thread-spool/src/index.ts): root type exports. Helper shapes shown below are structural definitions, not extra root exports; `AuthorProfile`, `CommentBodyRepresentation`, `CommentMimeType` and `CommentAffordances` are internal types.
 - [Policy calculation](../../../packages/thread-spool/src/core/policy.ts): internal `getCommentAffordances`.
 - [Expiry hook](../../../packages/thread-spool/src/react/client/hooks/useCommentAffordances.ts): owner timer.
 - [Comment card](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx): affordances and discussion context for the header.
@@ -35,6 +35,9 @@ choices are [ADR-0021](../decisions/0021-comment-domain-content-and-author-accou
   input. They never masquerade as persisted comments.
 - `CommentView` is a `Comment` plus public, viewer-independent discussion
   facts only. It is safe to cache and share across viewers.
+- `Tombstone` is what is left of a removed comment that still has replies: its
+  place in the thread, and nothing else. `TombstoneView` adds the same reply count
+  a `CommentView` has.
 - The viewer's account id, permissions and time limits are cached by session key and
   discussion as `Viewer`, separately from comments. Changing session keys selects
   the viewer for that key; comment query keys are viewer-independent.
@@ -44,10 +47,10 @@ choices are [ADR-0021](../decisions/0021-comment-domain-content-and-author-accou
 - There is no moderator or supporter author-role concept. The only author
   distinction the UI renders is discussion author, determined by comparing the
   author's account id with a host-supplied `discussionOwnerId`.
-- Ordinary read nodes contain canonical `CommentView` values. A tombstone is the
-  structural placeholder left by a deleted comment. It carries identity, reply
-  counts and reply availability, without content, author or timestamps.
-  Transport models remain adapter-owned.
+- Ordinary read nodes contain canonical `CommentView` values. A tombstone node
+  contains a `TombstoneView`: the structural placeholder left by a deleted
+  comment. It carries identity, reply counts and reply availability, without
+  content, author or timestamps. Transport models remain adapter-owned.
 - Providers and MIME types use extensible string types so a host or server can
   introduce new values without a package release.
 - `CommentBody.rendered` is optional. Backends that only store plain text omit
@@ -70,12 +73,12 @@ export interface Comment {
 
 export type CommentAuthor =
   | {
-      type: "guest";
+      kind: "guest";
       displayName: string;
       avatarUrl?: string;
     }
   | {
-      type: "authenticated";
+      kind: "authenticated";
       id: string;
       displayName: string;
       avatarUrl?: string;
@@ -179,7 +182,8 @@ settings](integration.md#comment-headers) change what is shown.
 ```ts
 export interface CommentCreateDraft {
   parentId: string | null;
-  author: CommentDraftAuthor;
+  /** The name for a guest comment. Used only when nobody is signed in. */
+  guestName?: string;
   body: {
     source: CommentBodyRepresentation;
   };
@@ -190,30 +194,24 @@ export interface CommentUpdateDraft {
     source: CommentBodyRepresentation;
   };
 }
-
-export type CommentDraftAuthor =
-  | {
-      type: "authenticated";
-    }
-  | {
-      type: "guest";
-      displayName: string;
-    };
 ```
 
-Neither draft author carries a picture: the host supplies `avatarUrl` on the
-comments it returns (see [avatars](integration.md#avatars)).
+A draft names no author and carries no picture: the backend takes the author from
+the verified session, and the host supplies `avatarUrl` on the comments it returns
+(see [avatars](integration.md#avatars)).
 
 `CommentCreateDraft` is the input for creating a new comment. It carries
-`parentId` (required to place the comment in the thread) and `author`
-(required for guest submissions, where the server cannot derive a display
-name from the session). For authenticated submissions, `author.type` is
-`"authenticated"` and the server derives the author from the verified session.
+`parentId`, which places the comment in the thread, and `guestName`, which the form
+sends only when nobody is signed in and the host allows guests. With a session the
+backend ignores `guestName`. Without one it accepts a guest comment named
+`guestName` when guests are allowed and the name is valid, and refuses the write
+otherwise. The host's `maxDisplayNameLength` limits the name, and the backend
+enforces it too.
 
 `CommentUpdateDraft` is the input for editing an existing comment. It
-contains only the revised body: the server derives ownership from the
-session and the comment ID supplied by the adapter, making `parentId` and
-`author` redundant and therefore absent from the update payload.
+contains only the revised body: the server derives ownership from the session and
+the comment ID supplied by the adapter, so `parentId` and a guest name are absent
+from the update payload.
 
 Guest email is not part of either draft type: it is sensitive contact or
 authentication input, not comment body or public author data. It belongs
@@ -238,6 +236,27 @@ export interface CommentView {
 loading and remains server-authoritative. `CommentView` holds no
 session-specific or role data. Consumers that require only a persisted
 comment use `Comment` directly rather than fabricating a reply count.
+
+A removed comment with replies is a `Tombstone` in a `TombstoneView`, the same
+shape with less in it:
+
+```ts
+export interface Tombstone {
+  id: string;
+  parentId: string | null;
+}
+
+export interface TombstoneView {
+  tombstone: Tombstone;
+
+  /** Server-authoritative count of direct child comments. */
+  directReplyCount: number;
+}
+```
+
+`Comment` and `Tombstone` are separate types that both carry `id` and `parentId`;
+the schemas define those two fields once. The reply count is read the same way
+from either view.
 
 ## Viewer permissions and affordances
 
@@ -269,7 +288,7 @@ export interface CommentAffordances {
 // Exported from the `./schema` entry, for server use.
 function getCommentAffordances(
   comment: {
-    author: { type: "guest" } | { type: "authenticated"; id: string };
+    author: { kind: "guest" } | { kind: "authenticated"; id: string };
     timestamps: { createdAt: string };
   },
   viewer: Viewer | undefined,
@@ -280,7 +299,7 @@ function getCommentAffordances(
     return { canEdit: false, canDelete: false, canReply: true };
   }
 
-  const isOwn = comment.author.type === "authenticated" && comment.author.id === viewer.id;
+  const isOwn = comment.author.kind === "authenticated" && comment.author.id === viewer.id;
   const age = (now.getTime() - Date.parse(comment.timestamps.createdAt)) / 1000;
   const within = (limit?: number) => limit === undefined || age <= limit;
 
@@ -388,7 +407,7 @@ when omitted, no discussion-author badge is rendered.
 ```ts
 // How the comment header decides; not exported from the package API.
 const isDiscussionAuthor =
-  comment.author.type === "authenticated" && comment.author.id === discussionOwnerId;
+  comment.author.kind === "authenticated" && comment.author.id === discussionOwnerId;
 ```
 
 A discussion author is not necessarily a moderator, and a moderator is not
@@ -400,13 +419,7 @@ author badges; hosts that need them compute them from their own data.
 ```ts
 type CommentNode =
   | { kind: "comment"; view: CommentView; replies: ReplySlice | null }
-  | {
-      kind: "tombstone";
-      id: string;
-      parentId: string | null;
-      directReplyCount: number;
-      replies: ReplySlice | null;
-    };
+  | { kind: "tombstone"; view: TombstoneView; replies: ReplySlice | null };
 interface ReplySlice {
   items: readonly CommentNode[];
   continuation: string | null;
@@ -417,6 +430,10 @@ interface RootCommentPage {
   hasNextPage: boolean;
 }
 ```
+
+Both kinds of node are a `kind`, a `view` and `replies`, so
+`node.view.directReplyCount` needs no narrowing. The id is in the entity,
+`view.comment.id` or `view.tombstone.id`.
 
 `replies: null` is unread, while a slice with no items and a null continuation
 is fetched and complete. Counts describe direct replies; after a read,

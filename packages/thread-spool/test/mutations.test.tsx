@@ -112,7 +112,7 @@ describe("comment mutations", () => {
 
     const draft: CommentCreateDraft = {
       parentId: null,
-      author: { type: "guest", displayName: "Guest" },
+      guestName: "Guest",
       body: {
         source: {
           value: "New root comment",
@@ -211,7 +211,7 @@ describe("comment mutations", () => {
         const { result, unmount } = renderHook(() => useSubmitComment(), { wrapper: Wrapper });
         const draft: CommentCreateDraft = {
           parentId,
-          author: { type: "guest", displayName: "Guest" },
+          guestName: "Guest",
           body: { source: { value: "New comment", mimeType: "text/markdown" } },
         };
         act(() => {
@@ -367,7 +367,7 @@ it.each([
     await expect(
       result.current.create.submitCommentAsync({
         parentId: null,
-        author: { type: "guest", displayName: "Guest" },
+        guestName: "Guest",
         body,
       }),
     ).rejects.toBe(error);
@@ -420,7 +420,7 @@ describe("operation invocation scope", () => {
     );
     const draft: CommentCreateDraft = {
       parentId: kind === "reply" ? "root-1" : null,
-      author: { type: "guest", displayName: "Guest" },
+      guestName: "Guest",
       body: { source: { value: "Original input", mimeType: "text/plain" } },
     };
     act(() => {
@@ -539,7 +539,7 @@ describe.each(["root", "reply", "edit", "delete"])("original mutation ownership:
 
       const draft: CommentCreateDraft = {
         parentId: kind === "reply" ? "root-1" : null,
-        author: { type: "guest", displayName: "Guest" },
+        guestName: "Guest",
         body: { source: { value: "original draft", mimeType: "text/plain" } },
       };
       try {
@@ -640,7 +640,7 @@ it("completes a persisted write once its original refresh has landed", async () 
       result.current.submitComment(
         {
           parentId: null,
-          author: { type: "guest", displayName: "Guest" },
+          guestName: "Guest",
           body: { source: { value: "draft", mimeType: "text/plain" } },
         },
         { onSuccess },
@@ -703,7 +703,7 @@ it("completes a persisted write even when its refresh fails", async () => {
       result.current.submitComment(
         {
           parentId: null,
-          author: { type: "guest", displayName: "Guest" },
+          guestName: "Guest",
           body: { source: { value: "draft", mimeType: "text/plain" } },
         },
         { onSuccess, onError },

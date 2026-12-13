@@ -35,3 +35,4 @@ and [schema.md](../../schema.md) for lifecycle/metadata rules.
 | [ADR-0025](0025-host-locked-discussions.md) | Host-locked discussions |
 | [ADR-0026](0026-comment-write-results-and-new-comment-placement.md) | Comment collections, write results and new-comment placement |
 | [ADR-0027](0027-session-user-and-backend-viewer-permissions.md) | Session user, backend viewer and viewer permissions |
+| [ADR-0028](0028-one-discriminator-key-guest-name-and-tombstone-entity.md) | One discriminator key, a guest name on create and a tombstone entity |

@@ -9,8 +9,8 @@ export const fixtureAvatar =
   "https://api.dicebear.com/9.x/lorelei/svg?seed=Alice&backgroundColor=ffd5dc";
 
 /** The discussion owner, github alice, a signed-in viewer without moderation rights. Every dataset names her. */
-export const alice: Extract<CommentAuthor, { type: "authenticated" }> = {
-  type: "authenticated",
+export const alice: Extract<CommentAuthor, { kind: "authenticated" }> = {
+  kind: "authenticated",
   id: "alice",
   displayName: "Alice Marlowe",
   profiles: [{ provider: "github", handle: "alice", url: "https://github.com/alice" }],
@@ -21,13 +21,23 @@ export const alice: Extract<CommentAuthor, { type: "authenticated" }> = {
  * The moderator, github morgan: a signed-in viewer who may edit and delete any comment.
  * She has written no comment in any dataset.
  */
-export const morgan: Extract<CommentAuthor, { type: "authenticated" }> = {
-  type: "authenticated",
+export const morgan: Extract<CommentAuthor, { kind: "authenticated" }> = {
+  kind: "authenticated",
   id: "morgan",
   displayName: "Morgan Ellis",
   profiles: [{ provider: "github", handle: "morgan", url: "https://github.com/morgan" }],
   avatarUrl: "https://api.dicebear.com/9.x/lorelei/svg?seed=Morgan&backgroundColor=c0aede",
 };
+
+/**
+ * Who a viewer's comment is by: the backend takes it from the session, so a signed-in viewer
+ * posts as themselves and a guest as the name the draft gives. Null when a guest gave none.
+ */
+export function fixtureAuthor(viewer: FixtureViewer, guestName: string | undefined) {
+  if (viewer === "alice") return alice;
+  if (viewer === "morgan") return morgan;
+  return guestName ? ({ kind: "guest", displayName: guestName } as const) : null;
+}
 
 /** The host's session user for a fixture viewer: who is signed in, or no one for a guest. */
 export function fixtureUser(viewer: FixtureViewer) {
@@ -37,12 +47,12 @@ export function fixtureUser(viewer: FixtureViewer) {
 }
 
 export const guest: CommentAuthor = {
-  type: "guest",
+  kind: "guest",
   displayName: "Guest WithAnUnbrokenNameThatMustWrapInsideANarrowDiscussionColumn",
 };
 
 export const gitlabAuthor: CommentAuthor = {
-  type: "authenticated",
+  kind: "authenticated",
   id: "morgan.dev",
   displayName: "morgan deVries",
   profiles: [{ provider: "gitlab", handle: "morgan.dev", url: "https://gitlab.com/morgan.dev" }],

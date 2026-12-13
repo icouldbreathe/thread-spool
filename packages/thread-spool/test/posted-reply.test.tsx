@@ -18,7 +18,7 @@ function stored(id: string, parentId: string | null, text: string): Comment {
   return {
     id,
     parentId,
-    author: { type: "guest", displayName: "Someone" },
+    author: { kind: "guest", displayName: "Someone" },
     body: body(text),
     timestamps: { createdAt: new Date(Date.UTC(2026, 0, 1, 0, clock)).toISOString() },
   };
@@ -66,8 +66,8 @@ function backend(seed: Comment[], signedIn = false) {
         id: `new-${next++}`,
         parentId: draft.parentId,
         author: signedIn
-          ? { type: "authenticated", id: "me", displayName: "Me" }
-          : { type: "guest", displayName: "Guest" },
+          ? { kind: "authenticated", id: "me", displayName: "Me" }
+          : { kind: "guest", displayName: "Guest" },
         body: structuredClone(draft.body),
         timestamps: { createdAt: new Date().toISOString() },
       };

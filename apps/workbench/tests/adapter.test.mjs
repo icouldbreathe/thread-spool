@@ -10,10 +10,10 @@ const list = { discussionId: "fixture", sortBy: "newest", page: 1, limit: 2, pre
 const replies = { discussionId: "fixture", parentId: "fixture-root-1", limit: 2 };
 const draft = {
   parentId: null,
-  author: { type: "guest", displayName: "Browser user" },
+  guestName: "Browser user",
   body: { source: { value: "<script>text</script>", mimeType: "text/plain" } },
 };
-const id = (node) => (node.kind === "comment" ? node.view.comment.id : node.id);
+const id = (node) => (node.kind === "comment" ? node.view.comment.id : node.view.tombstone.id);
 // Moves on every read, so a write is always newer than the seed. The real clock can stamp both in
 // the same millisecond, and the seeded comment then stays first.
 function tickingClock() {
@@ -25,6 +25,19 @@ function fixture(t, options = {}) {
   t.after(() => runtime.dispose());
   return runtime;
 }
+
+test("creates a guest comment from the draft's name, and refuses one with no name", async (t) => {
+  const runtime = fixture(t, { viewer: "guest" });
+  const { comment } = await runtime.adapter.create({ discussionId: "fixture", draft });
+  assert.deepEqual(comment.author, { kind: "guest", displayName: "Browser user" });
+  await assert.rejects(
+    runtime.adapter.create({ discussionId: "fixture", draft: { ...draft, guestName: undefined } }),
+    { code: "invalid-input" },
+  );
+  runtime.configure({ viewer: "morgan" });
+  const moderated = await runtime.adapter.create({ discussionId: "fixture", draft });
+  assert.equal(moderated.comment.author.id, "morgan");
+});
 
 test("writes escape HTML, detach snapshots, preserve tombstones and reset in a new runtime", async (t) => {
   const { adapter } = fixture(t, { now: () => Date.parse("2026-11-04T10:00:00Z") });
@@ -47,7 +60,8 @@ test("writes escape HTML, detach snapshots, preserve tombstones and reset in a n
   };
   const saved = await readCreated();
   assert.deepEqual(created.comment, saved);
-  assert.equal(saved.author.displayName, "Browser user");
+  // The backend takes the author from the session; the signed-in viewer ignores the guest name.
+  assert.equal(saved.author.id, "alice");
   assert.match(saved.body.rendered.value, /&lt;script&gt;/);
   const result = await adapter.update({
     commentId: created.comment.id,

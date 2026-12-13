@@ -262,7 +262,7 @@ describe("presentation customization through the public entry", () => {
     const roots = Array.from(container.querySelectorAll<HTMLElement>(".thread-spool-root"));
     expect(roots[0].querySelector("img[loading=lazy]")).toHaveAttribute(
       "src",
-      rootComment.comment.author.type === "authenticated"
+      rootComment.comment.author.kind === "authenticated"
         ? rootComment.comment.author.avatarUrl
         : "",
     );

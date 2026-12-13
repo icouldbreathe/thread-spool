@@ -118,7 +118,7 @@ function reply(n: number): CommentNode {
     comment: {
       ...replyOne.comment,
       id: `reply-${n}`,
-      author: { type: "guest", displayName: `Replier ${n}` },
+      author: { kind: "guest", displayName: `Replier ${n}` },
       body: { source: { value: `Reply ${n}`, mimeType: "text/plain" } },
     },
   });

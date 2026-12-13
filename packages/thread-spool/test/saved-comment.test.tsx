@@ -13,7 +13,7 @@ import { CacheTestProvider } from "./helpers/cache";
 const saved = rootComment.comment;
 const draft: CommentCreateDraft = {
   parentId: null,
-  author: { type: "guest", displayName: "Guest" },
+  guestName: "Guest",
   body: { source: { value: "New comment", mimeType: "text/markdown" } },
 };
 

@@ -7,7 +7,7 @@ import { createFixtureRuntime } from "../src/fixture/runtime.ts";
 // lives in adapter.test.mjs.
 
 const params = { discussionId: "fixture", sortBy: "newest", page: 1, limit: 10, previewLimit: 3 };
-const id = (node) => (node.kind === "comment" ? node.view.comment.id : node.id);
+const id = (node) => (node.kind === "comment" ? node.view.comment.id : node.view.tombstone.id);
 function fixture(t, options = {}) {
   const runtime = createFixtureRuntime({ delayMs: 0, ...options });
   t.after(() => runtime.dispose());
@@ -90,7 +90,7 @@ test("supports unknown totals, empty completion, detached snapshots, tombstones 
       discussionId: "fixture",
       draft: {
         parentId: "fixture-root-1",
-        author: { type: "guest", displayName: "A" },
+        guestName: "A",
         body: { source: { value: "no", mimeType: "text/plain" } },
       },
     }),

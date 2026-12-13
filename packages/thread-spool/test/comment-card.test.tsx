@@ -292,7 +292,7 @@ describe("CommentCard affordances & UI wiring", () => {
         id: "guest-1",
         parentId: null,
         author: {
-          type: "guest",
+          kind: "guest",
           displayName: "root-author",
         },
         body: {
@@ -343,9 +343,7 @@ describe("CommentCard affordances & UI wiring", () => {
         <CommentCard
           node={{
             kind: "tombstone",
-            id: "gone",
-            parentId: null,
-            directReplyCount: 0,
+            view: { tombstone: { id: "gone", parentId: null }, directReplyCount: 0 },
             replies: null,
           }}
         />
@@ -364,13 +362,13 @@ describe("CommentCard affordances & UI wiring", () => {
           ...rootComment.comment,
           author: avatarUrl
             ? {
-                type: "authenticated",
+                kind: "authenticated",
                 displayName: "Ada",
                 id: "ada",
                 profiles: [{ provider: "github", handle: "ada" }],
                 avatarUrl,
               }
-            : { type: "guest", displayName: "Ada" },
+            : { kind: "guest", displayName: "Ada" },
         },
       };
 
@@ -395,7 +393,7 @@ describe("CommentCard affordances & UI wiring", () => {
     comment: {
       ...rootComment.comment,
       author: {
-        type: "authenticated",
+        kind: "authenticated",
         displayName,
         id: "ada",
         profiles: [{ provider: "github", handle: "ada" }],
@@ -445,7 +443,7 @@ describe("CommentCard affordances & UI wiring", () => {
   it("shows a guest the guest mark rather than an initial", () => {
     const view: CommentView = {
       ...rootComment,
-      comment: { ...rootComment.comment, author: { type: "guest", displayName: "Ada" } },
+      comment: { ...rootComment.comment, author: { kind: "guest", displayName: "Ada" } },
     };
 
     const { container } = render(card(view, createFakeAdapter()));
@@ -476,7 +474,7 @@ describe("CommentCard affordances & UI wiring", () => {
     ...rootComment,
     comment: {
       ...rootComment.comment,
-      author: { type: "guest", displayName: "Ada", avatarUrl },
+      author: { kind: "guest", displayName: "Ada", avatarUrl },
     },
   });
   const own = "https://example.com/own.png";
@@ -546,7 +544,7 @@ describe("CommentCard affordances & UI wiring", () => {
       ...rootComment,
       comment: {
         ...rootComment.comment,
-        author: { type: "authenticated", id: "account-7", displayName: "Ada", ...author },
+        author: { kind: "authenticated", id: "account-7", displayName: "Ada", ...author },
       },
     };
     return render(
@@ -701,7 +699,7 @@ describe("CommentCard affordances & UI wiring", () => {
               ...rootComment,
               comment: {
                 ...rootComment.comment,
-                author: { type: "guest", displayName: "Visitor" },
+                author: { kind: "guest", displayName: "Visitor" },
               },
             },
           }}

@@ -75,7 +75,7 @@ describe("validated adapter", () => {
     source.create.mockResolvedValue(undefined);
     const adapter = validateThreadSpoolAdapter(source);
     const body = { source: { value: "Text", mimeType: "text/plain" } };
-    const draft = { parentId: null, author: { type: "authenticated" as const }, body };
+    const draft = { parentId: null, body };
 
     await expect(adapter.create({ discussionId: "post-1", draft })).resolves.toBeUndefined();
     await adapter.update({ discussionId: "post-1", commentId: "root-1", draft: { body } });

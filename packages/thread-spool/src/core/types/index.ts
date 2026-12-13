@@ -9,16 +9,10 @@ export type {
   CommentMimeType,
   CommentTimestamps,
 } from "../models/comment";
-export type { CommentView } from "../models/comment";
+export type { CommentView, Tombstone, TombstoneView } from "../models/comment";
 export type { CommentSortBy } from "../adapter";
 export type { CommentAffordances } from "../policy";
-export type {
-  CommentCreateDraft,
-  CommentUpdateDraft,
-  CommentDraftAuthor,
-  GuestDraftAuthor,
-  AuthenticatedDraftAuthor,
-} from "../models/commentDraft";
+export type { CommentCreateDraft, CommentUpdateDraft } from "../models/commentDraft";
 export type {
   ThreadSpoolConfig,
   CommentSortOption,

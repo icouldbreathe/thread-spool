@@ -39,9 +39,7 @@ function setup(config = {}, options = {}) {
     node("root-2", null, "Root 2"),
     {
       kind: "tombstone",
-      id: "root-3",
-      parentId: null,
-      directReplyCount: 1,
+      view: { tombstone: { id: "root-3", parentId: null }, directReplyCount: 1 },
       replies: { items: [orphan], continuation: null },
     },
     ...[4, 5, 6].map((n) => node(`root-${n}`, null, `Root ${n}`)),

@@ -83,7 +83,7 @@ export const avatarConfig: ThreadSpoolConfig = {
 };
 
 export const picturedGuest: import("@icouldbreathe/thread-spool").CommentAuthor = {
-  type: "guest",
+  kind: "guest",
   displayName: "Visitor",
   avatarUrl: "/visitor.svg",
 };
@@ -155,9 +155,7 @@ normalizeThreadSpoolError(null, { type: "forbidden" });
 
 export const tombstone: CommentNode = {
   kind: "tombstone",
-  id: "removed",
-  parentId: null,
-  directReplyCount: 1,
+  view: { tombstone: { id: "removed", parentId: null }, directReplyCount: 1 },
   replies: null,
 };
 // @ts-expect-error The former deleted discriminant has no compatibility alias.

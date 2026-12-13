@@ -82,7 +82,7 @@ way to say a saved comment is not yet visible to readers.
 Canonical data models are defined by schemas in `core/models/`; model types are
 inferred using `z.output`. Optional schema fields permit omission or explicit
 `undefined`, reflected in inferred types even with `exactOptionalPropertyTypes`.
-Creation/update drafts and their author variants are also schema-defined models.
+Creation/update drafts and the author variants are also schema-defined models.
 Adapter interfaces, operation parameter objects and configuration remain
 handwritten contracts in named core modules. Internal
 consumers use type-only model imports. The type export index aggregates both

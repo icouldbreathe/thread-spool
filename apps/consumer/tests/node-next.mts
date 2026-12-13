@@ -29,7 +29,7 @@ export const view: CommentView = {
   comment: {
     id: "root",
     parentId: null,
-    author: { type: "guest", displayName: "Packed author" },
+    author: { kind: "guest", displayName: "Packed author" },
     body: { source: { value: "Packed content", mimeType: "text/plain" } },
     timestamps: { createdAt: "2026-10-23T00:00:00Z" },
   },

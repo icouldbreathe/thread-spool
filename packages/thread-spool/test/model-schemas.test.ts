@@ -32,7 +32,10 @@ it("preserves inferred readonly collections and recursive discriminated shapes",
     import("@/core/models/comment").CommentView
   >();
   expectTypeOf<keyof Extract<Node, { kind: "tombstone" }>>().toEqualTypeOf<
-    "kind" | "id" | "parentId" | "directReplyCount" | "replies"
+    "kind" | "view" | "replies"
+  >();
+  expectTypeOf<Extract<Node, { kind: "tombstone" }>["view"]>().toEqualTypeOf<
+    import("@/core/models/comment").TombstoneView
   >();
 });
 
@@ -48,35 +51,23 @@ it("exposes the existing optional-field behavior in inferred output types", () =
   );
 });
 
-it("keeps a guest author's picture on a comment, and none a guest submits", () => {
-  const author = { type: "guest", displayName: "Visitor", avatarUrl: "https://example.com/a.png" };
+it("keeps a guest author's picture on a comment", () => {
+  const author = { kind: "guest", displayName: "Visitor", avatarUrl: "https://example.com/a.png" };
   expect(commentSchema.parse({ ...rootComment.comment, author }).author).toEqual(author);
-  const source = { value: "A reply", mimeType: "text/markdown" };
-  expect(
-    commentCreateDraftSchema.parse({ parentId: null, author, body: { source } }).author,
-  ).toEqual({ type: "guest", displayName: "Visitor" });
 });
 
-it("validates draft authorship and source bodies without requiring persisted fields", () => {
+it("validates draft names and source bodies without requiring persisted fields", () => {
   const source = { value: "A reply", mimeType: "text/markdown" };
-  for (const author of [{ type: "guest", displayName: "Visitor" }, { type: "authenticated" }]) {
-    const draft = { parentId: "parent", author, body: { source } };
+  for (const named of [{ guestName: "Visitor" }, {}]) {
+    const draft = { parentId: "parent", ...named, body: { source } };
     expect(commentCreateDraftSchema.parse(draft)).toEqual(draft);
   }
+  expect(
+    commentCreateDraftSchema.parse({ parentId: null, author: { kind: "guest" }, body: { source } }),
+  ).toEqual({ parentId: null, body: { source } });
   expect(commentUpdateDraftSchema.parse({ body: { source } })).toEqual({ body: { source } });
   expect(
-    commentCreateDraftSchema.safeParse({
-      parentId: null,
-      author: { type: "guest" },
-      body: { source },
-    }).success,
-  ).toBe(false);
-  expect(
-    commentCreateDraftSchema.safeParse({
-      parentId: null,
-      author: { type: "unknown" },
-      body: { source },
-    }).success,
+    commentCreateDraftSchema.safeParse({ parentId: null, guestName: "", body: { source } }).success,
   ).toBe(false);
   expect(
     commentUpdateDraftSchema.safeParse({ body: { source: { value: "A reply" } } }).success,

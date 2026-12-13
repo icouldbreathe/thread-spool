@@ -16,7 +16,7 @@ test("verification data persists writes and failures remain local to one consume
     discussionId: input.discussionId,
     draft: {
       parentId: null,
-      author: { type: "guest", displayName: "Guest" },
+      guestName: "Guest",
       body: { source: { value: "Saved", mimeType: "text/plain" } },
     },
   };
@@ -53,5 +53,7 @@ test("deleting verification replies updates counts and removes empty tombstones"
   await adapter.delete({ commentId: "orphan" });
   const after = await adapter.getRootComments({ ...input, limit: 24 });
   assert.equal(after.totalRootCount, 23);
-  assert(!after.items.some((item) => item.kind === "tombstone" && item.id === "root-3"));
+  assert(
+    !after.items.some((item) => item.kind === "tombstone" && item.view.tombstone.id === "root-3"),
+  );
 });

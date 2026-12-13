@@ -1,4 +1,6 @@
+import { ThreadSpoolError } from "@icouldbreathe/thread-spool";
 import type { ThreadSpoolAdapter, ThreadSpoolErrorCode } from "@icouldbreathe/thread-spool";
+import { fixtureAuthor } from "./data.ts";
 import { createFixtureRequests } from "./requests.ts";
 import { createFixtureStore } from "./store.ts";
 
@@ -146,7 +148,11 @@ export function createFixtureRuntime(options: FixtureOptions = {}): FixtureRunti
       return requests.run("getReplies", { ...input }, input.signal, () => store.getReplies(input));
     },
     create(input) {
-      return requests.run("create", { ...input }, input.signal, () => store.create(input));
+      return requests.run("create", { ...input }, input.signal, () => {
+        const author = fixtureAuthor(settings.viewer, input.draft.guestName);
+        if (!author) throw new ThreadSpoolError("invalid-input");
+        return store.create(input, author);
+      });
     },
     update(input) {
       return requests.run("update", { ...input }, input.signal, () => store.update(input));

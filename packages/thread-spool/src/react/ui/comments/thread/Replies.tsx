@@ -1,5 +1,5 @@
 import { useCallback, useId, useLayoutEffect, useRef, type RefObject } from "react";
-import type { CommentNode, ReplySlice } from "@/core/models/commentTree";
+import { nodeId, type ReplySlice } from "@/core/models/commentTree";
 import { useReplies } from "../../../client/hooks/useReplies";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
 import { useDiscussionInteractions } from "../../discussion/DiscussionInteractionContext";
@@ -21,8 +21,6 @@ interface Props {
   /** Where this list publishes its action, for the card above it. */
   lineActionRef?: RefObject<(() => void) | null>;
 }
-
-const idOf = (node: CommentNode) => (node.kind === "comment" ? node.view.comment.id : node.id);
 
 /** Focuses an element that is not otherwise focusable, until focus leaves it. */
 function focusOnce(element: HTMLElement) {
@@ -61,8 +59,8 @@ export default function Replies({
   // Replies posted here that the replies shown do not include yet. They follow the
   // load-more row, where the button already says that others come between.
   const posted = postedReplies.get(parentId);
-  const shown = new Set(items.map(idOf));
-  const kept = posted ? posted.filter((node) => !shown.has(idOf(node))) : [];
+  const shown = new Set(items.map(nodeId));
+  const kept = posted ? posted.filter((node) => !shown.has(nodeId(node))) : [];
   // A kept reply's own count never updates, and a parent's lags until the refresh
   // settles, so the label counts at least the replies on screen.
   const replyCount = Math.max(directReplyCount, items.length + kept.length);
@@ -150,7 +148,7 @@ export default function Replies({
         <ul ref={listRef}>
           {items.map((node, index) => (
             <ThreadNode
-              key={idOf(node)}
+              key={nodeId(node)}
               node={node}
               depth={depth + 1}
               active={active && expanded}
@@ -179,7 +177,7 @@ export default function Replies({
           <ul className={styles.postedList}>
             {kept.map((node, index) => (
               <ThreadNode
-                key={idOf(node)}
+                key={nodeId(node)}
                 node={node}
                 depth={depth + 1}
                 active={active && expanded}

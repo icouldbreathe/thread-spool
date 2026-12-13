@@ -1,4 +1,9 @@
-export { commentSchema, commentViewSchema } from "./core/models/comment";
+export {
+  commentSchema,
+  commentViewSchema,
+  tombstoneSchema,
+  tombstoneViewSchema,
+} from "./core/models/comment";
 export {
   commentNodeSchema,
   replySliceSchema,

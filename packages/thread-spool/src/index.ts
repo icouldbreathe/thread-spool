@@ -17,6 +17,8 @@ export type {
   CommentBody,
   CommentTimestamps,
   CommentView,
+  Tombstone,
+  TombstoneView,
   CommentSortBy,
   CommentCreateDraft,
   CommentUpdateDraft,

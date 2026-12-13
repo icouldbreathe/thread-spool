@@ -35,7 +35,11 @@ it.each(["comment", "tombstone"] as const)(
     const node: CommentNode =
       kind === "comment"
         ? commentNode({ ...rootComment, directReplyCount: 0 })
-        : { kind: "tombstone", id: "root-1", parentId: null, directReplyCount: 0, replies: null };
+        : {
+            kind: "tombstone",
+            view: { tombstone: { id: "root-1", parentId: null }, directReplyCount: 0 },
+            replies: null,
+          };
     const { client, adapter } = setup(node);
     await screen.findByText(kind === "comment" ? "Root comment" : "Deleted comment");
     expect(

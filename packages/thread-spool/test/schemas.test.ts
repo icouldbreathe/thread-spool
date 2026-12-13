@@ -6,6 +6,8 @@ import {
   commentNodeSchema,
   replySliceSchema,
   rootCommentPageSchema,
+  tombstoneSchema,
+  tombstoneViewSchema,
   viewerSchema,
 } from "@/schema";
 import { rootComment } from "./fixtures/comments";
@@ -14,13 +16,21 @@ it("decodes canonical views, tombstone nodes and viewers while stripping extra f
   expect(commentViewSchema.parse({ ...rootComment, extra: true })).toEqual(rootComment);
   const marker = {
     kind: "tombstone",
-    id: "removed",
-    parentId: null,
-    directReplyCount: 0,
+    view: { tombstone: { id: "removed", parentId: null }, directReplyCount: 0 },
     replies: null,
   };
   expect(commentNodeSchema.parse({ ...marker, extra: true })).toEqual(marker);
   expect(commentNodeSchema.safeParse({ ...marker, kind: "deleted" }).success).toBe(false);
+  // The tombstone's identity used to sit on the node itself.
+  expect(
+    commentNodeSchema.safeParse({
+      kind: "tombstone",
+      id: "removed",
+      parentId: null,
+      directReplyCount: 0,
+      replies: null,
+    }).success,
+  ).toBe(false);
   expect(replySliceSchema.parse({ items: [], continuation: null })).toEqual({
     items: [],
     continuation: null,
@@ -60,11 +70,20 @@ it("rejects malformed counts, timestamps, identities and incomplete nodes", () =
   expect(
     commentNodeSchema.safeParse({
       kind: "tombstone",
-      id: "removed",
-      parentId: null,
-      directReplyCount: 0,
+      view: { tombstone: { id: "removed", parentId: null }, directReplyCount: 0 },
     }).success,
   ).toBe(false);
+});
+
+it("decodes a tombstone to its identity alone, whatever else a server sends", () => {
+  expect(tombstoneSchema.parse({ ...rootComment.comment })).toEqual({
+    id: rootComment.comment.id,
+    parentId: rootComment.comment.parentId,
+  });
+  expect(
+    tombstoneViewSchema.parse({ tombstone: { id: "gone", parentId: "p" }, directReplyCount: 2 }),
+  ).toEqual({ tombstone: { id: "gone", parentId: "p" }, directReplyCount: 2 });
+  expect(tombstoneSchema.safeParse({ id: "gone" }).success).toBe(false);
 });
 
 it("keeps optional root totals and short reply slices valid", () => {
@@ -100,7 +119,7 @@ it("accepts an account with or without profiles and a tag, but no incomplete pro
       ...rootComment,
       comment: { ...rootComment.comment, author },
     }).success;
-  const account = { type: "authenticated", id: "account-7", displayName: "Ada" };
+  const account = { kind: "authenticated", id: "account-7", displayName: "Ada" };
   const profile = { provider: "github", handle: "ada" };
 
   expect(withAuthor(account)).toBe(true);

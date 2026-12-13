@@ -4,7 +4,7 @@ export const rootCommentEntity: Comment = {
   id: "root-1",
   parentId: null,
   author: {
-    type: "authenticated",
+    kind: "authenticated",
     displayName: "Root Author",
     id: "root-author",
     profiles: [
@@ -34,7 +34,7 @@ export const replyOneEntity: Comment = {
   id: "reply-1",
   parentId: "root-1",
   author: {
-    type: "guest",
+    kind: "guest",
     displayName: "Reply One",
   },
   body: {
@@ -55,7 +55,7 @@ export const replyTwoEntity: Comment = {
   id: "reply-2",
   parentId: "root-1",
   author: {
-    type: "guest",
+    kind: "guest",
     displayName: "Reply Two",
   },
   body: {

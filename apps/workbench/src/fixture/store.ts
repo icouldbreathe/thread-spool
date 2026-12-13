@@ -10,7 +10,7 @@ import type {
   UpdateCommentParams,
   DeleteCommentParams,
 } from "@icouldbreathe/thread-spool";
-import { alice, buildComments, scopedId } from "./data.ts";
+import { buildComments, scopedId } from "./data.ts";
 import { buildTree } from "./datasets/build.ts";
 import { edgeCaseThreads } from "./datasets/edgeCases.ts";
 import { realisticThreads } from "./datasets/realistic.ts";
@@ -26,9 +26,6 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
   const discussions = new Map<string, Comment[]>();
   const deleted = new Set<string>();
   let nextId = 1;
-
-  // What the viewer posts as: the discussion owner.
-  const viewerAuthor = alice;
 
   function build(discussionId: string): Comment[] {
     if (seed.dataset === "generated") {
@@ -86,9 +83,10 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
     return deleted.has(comment.id)
       ? {
           kind: "tombstone",
-          id: comment.id,
-          parentId: comment.parentId,
-          directReplyCount: result.directReplyCount,
+          view: {
+            tombstone: { id: comment.id, parentId: comment.parentId },
+            directReplyCount: result.directReplyCount,
+          },
           replies,
         }
       : { kind: "comment", view: result, replies };
@@ -170,7 +168,7 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
         hasNextPage: input.page * input.limit < roots.length,
       };
     },
-    create({ discussionId, draft }: CreateCommentParams) {
+    create({ discussionId, draft }: CreateCommentParams, author: Comment["author"]) {
       const comments = data(discussionId);
       if (
         draft.parentId !== null &&
@@ -180,10 +178,7 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
       const comment: Comment = {
         id: `${encodeURIComponent(discussionId)}:fixture-created-${nextId++}`,
         parentId: draft.parentId,
-        author:
-          draft.author.type === "guest"
-            ? { type: "guest", displayName: draft.author.displayName }
-            : viewerAuthor,
+        author,
         body: {
           source: structuredClone(draft.body.source),
           rendered: {

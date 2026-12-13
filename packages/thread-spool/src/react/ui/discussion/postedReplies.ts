@@ -1,5 +1,5 @@
 import type { Comment } from "@/core/models/comment";
-import type { CommentNode } from "@/core/models/commentTree";
+import { nodeId, type CommentNode } from "@/core/models/commentTree";
 
 /**
  * The replies this discussion has just posted, by the ID of the comment each
@@ -15,10 +15,6 @@ function nodeFor(comment: Comment): CommentNode {
   return { kind: "comment", view: { comment, directReplyCount: 0 }, replies: null };
 }
 
-function idOf(node: CommentNode): string {
-  return node.kind === "comment" ? node.view.comment.id : node.id;
-}
-
 /** Keeps a reply under its parent. One already kept stays where it is. */
 export function addPostedReply(
   posted: PostedReplies,
@@ -26,7 +22,7 @@ export function addPostedReply(
   comment: Comment,
 ): PostedReplies {
   const kept = posted.get(parentId) ?? [];
-  if (kept.some((node) => idOf(node) === comment.id)) return posted;
+  if (kept.some((node) => nodeId(node) === comment.id)) return posted;
   return new Map(posted).set(parentId, [...kept, nodeFor(comment)]);
 }
 
@@ -53,7 +49,7 @@ export function removePostedReply(posted: PostedReplies, id: string): PostedRepl
   const next = new Map<string, readonly CommentNode[]>();
   for (const [parentId, kept] of posted) {
     if (parentId === id) continue;
-    const remaining = kept.filter((node) => idOf(node) !== id);
+    const remaining = kept.filter((node) => nodeId(node) !== id);
     if (remaining.length !== kept.length) changed = true;
     if (remaining.length > 0) next.set(parentId, remaining);
   }
