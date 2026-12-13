@@ -24,6 +24,14 @@ const node = { kind: "comment", view, replies: null };
 
 const root = { items: [node], totalRootCount: 1, hasNextPage: false };
 
+// The backend sends authors with `type`; the adapter returns them with `kind`.
+const current = {
+  ...view,
+  comment: { ...view.comment, author: { kind: "authenticated", id, displayName: "Owner" } },
+};
+const currentNode = { kind: "comment", view: current, replies: null };
+const currentRoot = { ...root, items: [currentNode] };
+
 function setup(respond: (url: string, init: RequestInit) => Response | Promise<Response>) {
   const seen: { url: string; init: RequestInit }[] = [];
 
@@ -50,19 +58,19 @@ test("root and reply reads use scoped RPC inputs and return validated contract v
   );
 
   assert.deepEqual(
-    await adapter.getRootComments({
+    await adapter.getRoots({
       discussionId: "A",
       sortBy: "newest",
       page: 1,
       limit: 10,
       previewLimit: 3,
     }),
-    root,
+    currentRoot,
   );
 
   assert.deepEqual(
     await adapter.getReplies({ discussionId: "A", parentId: id, limit: 7, continuation: "cursor" }),
-    { items: [node], continuation: "opaque" },
+    { items: [currentNode], continuation: "opaque" },
   );
   assert.deepEqual(JSON.parse(String(seen[1].init.body)), {
     p_discussion_id: "A",
@@ -72,7 +80,7 @@ test("root and reply reads use scoped RPC inputs and return validated contract v
   });
 });
 
-test("writes preserve canonical inputs and viewer policy uses the same identity", async () => {
+test("writes send the backend's draft and the viewer uses the same identity", async () => {
   const policy = {
     viewerId: id,
     canModerate: false,
@@ -89,18 +97,39 @@ test("writes preserve canonical inputs and viewer policy uses the same identity"
 
   const draft = {
     parentId: null,
-    author: { type: "authenticated" as const },
     body: { source: { value: "Text", mimeType: "text/plain" } },
   };
 
-  assert.deepEqual(await adapter.create({ discussionId: "A", draft }), { id: view.comment.id });
-  await adapter.update({ discussionId: "A", commentId: id, draft: { body: draft.body } });
+  assert.deepEqual(await adapter.create({ discussionId: "A", draft }), {
+    comment: current.comment,
+  });
+  assert.deepEqual(
+    await adapter.update({ discussionId: "A", commentId: id, draft: { body: draft.body } }),
+    { comment: current.comment },
+  );
   await adapter.delete({ discussionId: "A", commentId: id });
-  assert.deepEqual(await adapter.getViewerCommentPolicy(), policy);
+  assert.deepEqual(await adapter.getViewer({ discussionId: "A" }), {
+    id,
+    permissions: {
+      canComment: true,
+      canReply: true,
+      canEditOwn: true,
+      canEditAny: false,
+      canDeleteOwn: true,
+      canDeleteAny: false,
+    },
+    limits: { editOwnWithinSeconds: 900, deleteOwnWithinSeconds: 900 },
+  });
 
   assert.deepEqual(JSON.parse(String(seen[0].init.body)), {
     operation: "create",
-    input: { discussionId: "A", draft },
+    input: { discussionId: "A", draft: { ...draft, author: { type: "authenticated" } } },
+  });
+
+  await adapter.create({ discussionId: "A", draft: { ...draft, guestName: "Guest" } });
+  assert.deepEqual(JSON.parse(String(seen[4].init.body)).input.draft.author, {
+    type: "guest",
+    displayName: "Guest",
   });
 });
 
@@ -119,7 +148,7 @@ test("normalizes unusable cursors and server errors without hidden retries", asy
   const failed = setup(() => json({ message: "temporary" }, 503));
 
   await assert.rejects(
-    failed.adapter.getRootComments({
+    failed.adapter.getRoots({
       discussionId: "A",
       sortBy: "newest",
       page: 1,
@@ -160,7 +189,7 @@ test("rejects malformed backend data instead of treating it as an empty collecti
   );
 
   await assert.rejects(
-    adapter.getRootComments({
+    adapter.getRoots({
       discussionId: "A",
       sortBy: "newest",
       page: 1,
@@ -228,7 +257,6 @@ test("a write started before a session switch keeps its original bearer", async 
     discussionId: "A",
     draft: {
       parentId: null,
-      author: { type: "authenticated" },
       body: { source: { value: "Text", mimeType: "text/plain" } },
     },
   });
@@ -268,7 +296,7 @@ test("policy requested before a session switch belongs to the original session",
 
   await client.auth.setSession({ access_token: token(id), refresh_token: "first-refresh" });
 
-  const reading = adapter.getViewerCommentPolicy();
+  const reading = adapter.getViewer({ discussionId: "A" });
   const switching = client.auth.setSession({
     access_token: token(other),
     refresh_token: "other-refresh",
@@ -276,7 +304,7 @@ test("policy requested before a session switch belongs to the original session",
 
   const [policy] = await Promise.all([reading, switching]);
 
-  assert.equal(policy.viewerId, id);
+  assert.equal(policy.id, id);
 });
 
 test("preserves cancellation while an Edge error body is still streaming", async () => {
@@ -341,7 +369,7 @@ test("preserves response validation for counts, timestamps, author unions and op
   for (const invalid of invalidViews) {
     const { adapter } = setup(() => json({ ...root, items: [{ ...node, view: invalid }] }));
     await assert.rejects(
-      adapter.getRootComments({
+      adapter.getRoots({
         discussionId: "A",
         sortBy: "newest",
         page: 1,
@@ -356,7 +384,7 @@ test("preserves response validation for counts, timestamps, author unions and op
   ]) {
     const { adapter } = setup(() => json(invalid));
     await assert.rejects(
-      adapter.getRootComments({
+      adapter.getRoots({
         discussionId: "A",
         sortBy: "newest",
         page: 1,
@@ -384,46 +412,62 @@ test("preserves response validation for counts, timestamps, author unions and op
   const { adapter } = setup(() =>
     json({ ...root, items: [{ ...deleted, extra: "strip this" }], extra: "strip this" }),
   );
+  const tombstone = {
+    kind: "tombstone",
+    view: { tombstone: { id, parentId: null }, directReplyCount: 1 },
+    replies: {
+      items: [
+        {
+          ...currentNode,
+          view: {
+            ...guest,
+            comment: { ...guest.comment, author: { kind: "guest", displayName: "Guest" } },
+          },
+        },
+      ],
+      continuation: null,
+    },
+  };
   assert.deepEqual(
-    await adapter.getRootComments({
+    await adapter.getRoots({
       discussionId: "A",
       sortBy: "newest",
       page: 1,
       limit: 10,
       previewLimit: 3,
     }),
-    { ...root, items: [deleted] },
+    { ...root, items: [tombstone] },
   );
 });
 
 test("accepts nested replies beyond the former arbitrary decoding limit", async () => {
-  function nested(depth: number): unknown {
-    let branch: unknown = node;
+  function nested(depth: number, leaf: object = node): unknown {
+    let branch: unknown = leaf;
     for (let level = 0; level < depth; level++)
-      branch = { ...node, replies: { items: [branch], continuation: null } };
+      branch = { ...leaf, replies: { items: [branch], continuation: null } };
     return { ...root, items: [branch] };
   }
   const allowed = setup(() => json(nested(32)));
   assert.deepEqual(
-    await allowed.adapter.getRootComments({
+    await allowed.adapter.getRoots({
       discussionId: "A",
       sortBy: "newest",
       page: 1,
       limit: 10,
       previewLimit: 3,
     }),
-    nested(32),
+    nested(32, currentNode),
   );
   const deeper = setup(() => json(nested(33)));
   assert.deepEqual(
-    await deeper.adapter.getRootComments({
+    await deeper.adapter.getRoots({
       discussionId: "A",
       sortBy: "newest",
       page: 1,
       limit: 10,
       previewLimit: 3,
     }),
-    nested(33),
+    nested(33, currentNode),
   );
 });
 

@@ -33,7 +33,6 @@ const discussionId = `  __adapter_smoke_${crypto.randomUUID()} 🧵  `;
 
 const draft = (value, parentId = null) => ({
   parentId,
-  author: { type: "authenticated" },
   body: { source: { value, mimeType: "text/markdown" } },
 });
 
@@ -56,7 +55,7 @@ try {
 
   await adapter.create({ discussionId, draft: draft("Nested", replies[0].comment.id) });
 
-  const page = await adapter.getRootComments({
+  const page = await adapter.getRoots({
     discussionId,
     sortBy: "newest",
     page: 1,
@@ -96,6 +95,7 @@ try {
   );
 
   const edited = await adapter.update({
+    discussionId,
     commentId: root.comment.id,
     draft: { body: { source: { value: "Updated", mimeType: "text/plain" } } },
   });
@@ -105,6 +105,7 @@ try {
 
   await assert.rejects(
     other.update({
+      discussionId,
       commentId: root.comment.id,
       draft: { body: { source: { value: "Hijack", mimeType: "text/plain" } } },
     }),
@@ -118,15 +119,15 @@ try {
 
   assert.equal(raw.error?.code, "42501");
 
-  const viewer = await adapter.getViewerCommentPolicy();
+  const viewer = await adapter.getViewer({ discussionId });
 
-  assert.equal(viewer.viewerId, process.env.SMOKE_USER_0_ID);
-  assert.equal(viewer.canModerate, false);
+  assert.equal(viewer.id, process.env.SMOKE_USER_0_ID);
+  assert.equal(viewer.permissions.canEditAny, false);
 
-  await adapter.delete({ commentId: root.comment.id });
+  await adapter.delete({ discussionId, commentId: root.comment.id });
   root = null;
 
-  const empty = await adapter.getRootComments({
+  const empty = await adapter.getRoots({
     discussionId,
     sortBy: "oldest",
     page: 1,
@@ -141,7 +142,7 @@ try {
     "Actual SDK/Auth/Edge/SQL smoke passed: canonical sanitization, 18 replies + nesting, cursor scope/size changes, ownership, direct-write denial, policy and subtree removal.",
   );
 } finally {
-  if (root) await adapter.delete({ commentId: root.comment.id });
+  if (root) await adapter.delete({ discussionId, commentId: root.comment.id });
 
   for (const client of clients) await client.auth.signOut();
 }
