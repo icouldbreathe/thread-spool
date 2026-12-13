@@ -6,7 +6,7 @@ import { SessionProvider } from "@/react/client/context/SessionContext";
 import { threadSpoolKeys } from "@/react/client/queries";
 import { useDiscussionReset } from "@/react/client/hooks/useDiscussionReset";
 
-it("recovers an explicit discussion and current policy without a discussion interaction provider", async () => {
+it("recovers an explicit discussion and its current viewer without a discussion interaction provider", async () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const rootKey = (discussionId: string) =>
     threadSpoolKeys.rootPage({
@@ -20,8 +20,9 @@ it("recovers an explicit discussion and current policy without a discussion inte
     roots: rootKey("A"),
     replies: threadSpoolKeys.replyPages("A", "parent", 15),
     otherRoots: rootKey("B"),
-    policy: threadSpoolKeys.viewerPolicy("current-session"),
-    otherPolicy: threadSpoolKeys.viewerPolicy("other-session"),
+    viewer: threadSpoolKeys.viewer("current-session", "A"),
+    otherSession: threadSpoolKeys.viewer("other-session", "A"),
+    otherDiscussion: threadSpoolKeys.viewer("current-session", "B"),
   };
   try {
     for (const queryKey of Object.values(keys)) {
@@ -30,7 +31,7 @@ it("recovers an explicit discussion and current policy without a discussion inte
     }
     const { result } = renderHook(() => useDiscussionReset("A"), {
       wrapper: ({ children }: { children: ReactNode }) => (
-        <SessionProvider session={{ sessionKey: "current-session", viewer: null }}>
+        <SessionProvider session={{ sessionKey: "current-session", user: null }}>
           <QueryClientProvider client={client}>{children}</QueryClientProvider>
         </SessionProvider>
       ),
@@ -39,10 +40,11 @@ it("recovers an explicit discussion and current policy without a discussion inte
     await waitFor(() => {
       expect(client.getQueryData(keys.roots)).toBe(2);
       expect(client.getQueryData(keys.replies)).toBe(2);
-      expect(client.getQueryData(keys.policy)).toBe(2);
+      expect(client.getQueryData(keys.viewer)).toBe(2);
     });
     expect(client.getQueryData(keys.otherRoots)).toBe(1);
-    expect(client.getQueryData(keys.otherPolicy)).toBe(1);
+    expect(client.getQueryData(keys.otherSession)).toBe(1);
+    expect(client.getQueryData(keys.otherDiscussion)).toBe(1);
   } finally {
     client.clear();
   }

@@ -13,7 +13,8 @@ export const threadSpoolKeys = {
     ["comments", discussionId, "roots", sortBy, page, limit, previewLimit] as const,
   replyPages: (discussionId: string, parentId: string, limit: number) =>
     ["comments", discussionId, "replies", parentId, limit] as const,
-  viewerPolicy: (sessionKey: string | null) => ["viewerPolicy", sessionKey] as const,
+  viewer: (sessionKey: string | null, discussionId: string) =>
+    ["viewer", sessionKey, discussionId] as const,
 };
 
 export function invalidateDiscussionComments(
@@ -52,14 +53,15 @@ export function repliesOptions(
   });
 }
 
-export function viewerPolicyOptions(
+export function viewerOptions(
   adapter: ThreadSpoolAdapter,
   sessionKey: string | null,
+  discussionId: string,
   staleTime: number,
 ) {
   return queryOptions({
-    queryKey: threadSpoolKeys.viewerPolicy(sessionKey),
-    queryFn: ({ signal }) => adapter.getViewerCommentPolicy(signal),
+    queryKey: threadSpoolKeys.viewer(sessionKey, discussionId),
+    queryFn: ({ signal }) => adapter.getViewer({ discussionId, signal }),
     staleTime,
   });
 }

@@ -1,3 +1,4 @@
+import { makeViewer } from "./helpers/viewer";
 import { noPostedReplies } from "@/react/ui/discussion/postedReplies";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -15,11 +16,7 @@ import { rootComment } from "./fixtures/comments";
 
 function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
   return {
-    getViewerCommentPolicy: vi.fn().mockResolvedValue({
-      viewerId: null,
-      canModerate: false,
-      editWindowSeconds: 3600,
-    }),
+    getViewer: vi.fn().mockResolvedValue(makeViewer({ windowSeconds: 3600 })),
     getRootComments: vi.fn(),
     getReplies: vi.fn(),
     create: vi.fn(),
@@ -40,7 +37,7 @@ function Wrapper({ adapter, discussionOwnerId, config, children }: WrapperProps)
   return (
     <ThreadSpoolProvider
       adapter={adapter}
-      session={{ sessionKey: "test-session", viewer: null }}
+      session={{ sessionKey: "test-session", user: null }}
       config={{
         allowAnonymous: true,
         maxCommentLength: 1000,
@@ -89,13 +86,9 @@ describe("CommentCard affordances & UI wiring", () => {
     expect(container.querySelector("time")).toHaveAttribute("datetime", "2026-07-04T10:30:00.000Z");
   });
 
-  it("renders Edit and Delete buttons when viewer has canModerate policy", async () => {
+  it("renders Edit and Delete buttons when the viewer may edit and delete any comment", async () => {
     const adapter = createFakeAdapter({
-      getViewerCommentPolicy: vi.fn().mockResolvedValue({
-        viewerId: null,
-        canModerate: true,
-        editWindowSeconds: 3600,
-      }),
+      getViewer: vi.fn().mockResolvedValue(makeViewer({ moderator: true, windowSeconds: 3600 })),
     });
 
     render(
@@ -121,11 +114,7 @@ describe("CommentCard affordances & UI wiring", () => {
     };
 
     const adapter = createFakeAdapter({
-      getViewerCommentPolicy: vi.fn().mockResolvedValue({
-        viewerId: "root-author",
-        canModerate: false,
-        editWindowSeconds: 3600,
-      }),
+      getViewer: vi.fn().mockResolvedValue(makeViewer({ id: "root-author", windowSeconds: 3600 })),
     });
 
     render(
@@ -150,11 +139,7 @@ describe("CommentCard affordances & UI wiring", () => {
     };
 
     const adapter = createFakeAdapter({
-      getViewerCommentPolicy: vi.fn().mockResolvedValue({
-        viewerId: "root-author",
-        canModerate: false,
-        editWindowSeconds: 3600,
-      }),
+      getViewer: vi.fn().mockResolvedValue(makeViewer({ id: "root-author", windowSeconds: 3600 })),
     });
 
     render(
@@ -169,11 +154,7 @@ describe("CommentCard affordances & UI wiring", () => {
 
   it("does not render Edit or Delete buttons for unauthorized viewer", async () => {
     const adapter = createFakeAdapter({
-      getViewerCommentPolicy: vi.fn().mockResolvedValue({
-        viewerId: "other-user",
-        canModerate: false,
-        editWindowSeconds: 3600,
-      }),
+      getViewer: vi.fn().mockResolvedValue(makeViewer({ id: "other-user", windowSeconds: 3600 })),
     });
 
     render(
@@ -182,7 +163,7 @@ describe("CommentCard affordances & UI wiring", () => {
       </Wrapper>,
     );
 
-    await waitFor(() => expect(adapter.getViewerCommentPolicy).toHaveBeenCalled());
+    await waitFor(() => expect(adapter.getViewer).toHaveBeenCalled());
 
     expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
@@ -190,11 +171,7 @@ describe("CommentCard affordances & UI wiring", () => {
 
   it("invokes adapter delete once the deletion is confirmed", async () => {
     const adapter = createFakeAdapter({
-      getViewerCommentPolicy: vi.fn().mockResolvedValue({
-        viewerId: null,
-        canModerate: true,
-        editWindowSeconds: 3600,
-      }),
+      getViewer: vi.fn().mockResolvedValue(makeViewer({ moderator: true, windowSeconds: 3600 })),
       delete: vi.fn().mockResolvedValue(undefined),
     });
 
@@ -224,11 +201,7 @@ describe("CommentCard affordances & UI wiring", () => {
     "leaves the comment alone and returns focus after %s",
     async (way) => {
       const adapter = createFakeAdapter({
-        getViewerCommentPolicy: vi.fn().mockResolvedValue({
-          viewerId: null,
-          canModerate: true,
-          editWindowSeconds: 3600,
-        }),
+        getViewer: vi.fn().mockResolvedValue(makeViewer({ moderator: true, windowSeconds: 3600 })),
       });
 
       render(
@@ -257,11 +230,7 @@ describe("CommentCard affordances & UI wiring", () => {
   it("shows a failed deletion in the confirmation and drops it on Cancel", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const adapter = createFakeAdapter({
-      getViewerCommentPolicy: vi.fn().mockResolvedValue({
-        viewerId: null,
-        canModerate: true,
-        editWindowSeconds: 3600,
-      }),
+      getViewer: vi.fn().mockResolvedValue(makeViewer({ moderator: true, windowSeconds: 3600 })),
       delete: vi.fn().mockRejectedValue(new Error("private detail")),
     });
 

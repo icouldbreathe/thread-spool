@@ -1,3 +1,4 @@
+import { makeViewer } from "./helpers/viewer";
 import { commentNode } from "./fixtures/comments";
 import { rootResult } from "./fixtures/comments";
 import { act, waitFor } from "@testing-library/react";
@@ -21,9 +22,7 @@ it.each(["self-contained", "surrounding"])(
     });
     const adapter: ThreadSpoolAdapter = {
       getRootComments: vi.fn().mockReturnValue(page),
-      getViewerCommentPolicy: vi
-        .fn()
-        .mockResolvedValue({ viewerId: null, canModerate: false, editWindowSeconds: 300 }),
+      getViewer: vi.fn().mockResolvedValue(makeViewer({ windowSeconds: 300 })),
       getReplies: vi.fn().mockResolvedValue({ items: [commentNode(replyOne)], continuation: null }),
       create: vi.fn(),
       update: vi.fn(),
@@ -32,7 +31,7 @@ it.each(["self-contained", "surrounding"])(
     const props = {
       adapter,
       discussionId: "hydration",
-      session: { sessionKey: null, viewer: null },
+      session: { sessionKey: null, user: null },
       config: { allowAnonymous: true },
     };
     const element =
@@ -48,7 +47,7 @@ it.each(["self-contained", "surrounding"])(
     container.innerHTML = renderToString(element);
     expect(container.textContent).toContain("Loading comments");
     expect(adapter.getRootComments).not.toHaveBeenCalled();
-    expect(adapter.getViewerCommentPolicy).not.toHaveBeenCalled();
+    expect(adapter.getViewer).not.toHaveBeenCalled();
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     const onRecoverableError = vi.fn();
     let root: Root | undefined;

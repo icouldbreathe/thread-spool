@@ -20,7 +20,7 @@ export type {
   CommentSortBy,
   CommentCreateDraft,
   CommentUpdateDraft,
-  ViewerCommentPolicy,
+  Viewer,
   ThreadSpoolAdapter,
   RootCommentsParams,
   RepliesParams,
@@ -29,6 +29,7 @@ export type {
   UpdatedComment,
   UpdateCommentParams,
   DeleteCommentParams,
+  ViewerParams,
   ThreadSpoolConfig,
   CommentSortOption,
   FormHelp,
@@ -37,7 +38,7 @@ export type {
   FormHelpInformation,
   IdentityProviderDetails,
   ShownProfiles,
-  ThreadSpoolViewer,
+  ThreadSpoolUser,
   ThreadSpoolSession,
 } from "./core/types";
 

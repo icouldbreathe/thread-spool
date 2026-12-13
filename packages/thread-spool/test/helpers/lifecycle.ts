@@ -1,3 +1,4 @@
+import { makeViewer } from "./viewer";
 import { vi } from "vitest";
 import type { ThreadSpoolAdapter } from "@/core/types";
 import { rootComment, replyOne, replyTwo, commentNode, rootResult } from "../fixtures/comments";
@@ -42,9 +43,7 @@ export function lifecycleAdapter(
       items: [commentNode(replyOne), commentNode(replyTwo)],
       continuation: null,
     }),
-    getViewerCommentPolicy: vi
-      .fn()
-      .mockResolvedValue({ viewerId: null, canModerate: true, editWindowSeconds: 300 }),
+    getViewer: vi.fn().mockResolvedValue(makeViewer({ moderator: true, windowSeconds: 300 })),
     // Comments already in the lists, so a new one can be found on screen.
     create: vi.fn(async ({ draft }) => ({
       comment:

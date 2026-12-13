@@ -177,7 +177,7 @@ export function inspectReadonlyModelCollections(
   void slice.items[0].missingField;
 }
 
-export const anonymousSession: ThreadSpoolSession = { sessionKey: null, viewer: null };
+export const anonymousSession: ThreadSpoolSession = { sessionKey: null, user: null };
 
 export function selfContainedSession(adapter: ThreadSpoolAdapter): ThreadSpoolProps {
   return { discussionId: "session-contract", adapter, session: anonymousSession };
@@ -205,7 +205,7 @@ export const misplacedConfig: ThreadSpoolProps = {
 export const incompleteSession: ThreadSpoolSession = { sessionKey: null };
 
 // @ts-expect-error A supplied session must include its policy-cache scope.
-export const unscopedSession: ThreadSpoolSession = { viewer: null };
+export const unscopedSession: ThreadSpoolSession = { user: null };
 
 type FlatSessionFields = "sessionKey" | "viewer" | "onSignIn" | "onSignOut";
 type AssertNever<Value extends never> = Value;

@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { makeViewer } from "./helpers/viewer";
 import { expect, it } from "vitest";
 import {
   commentCreateDraftSchema,
@@ -30,9 +31,9 @@ it("applies the edit rule to the author's id and the creation time alone", () =>
     author: { type: "authenticated" as const, id: "ada" },
     timestamps: { createdAt: "2026-01-01T00:00:00Z" },
   };
-  const policy = { viewerId: "ada", canModerate: false, editWindowSeconds: 60 };
-  const at = (time: string) => getCommentAffordances(comment, policy, new Date(time));
+  const viewer = makeViewer({ id: "ada", windowSeconds: 60 });
+  const at = (time: string) => getCommentAffordances(comment, viewer, new Date(time));
 
-  expect(at("2026-01-01T00:01:00Z")).toEqual({ canEdit: true, canDelete: true });
-  expect(at("2026-01-01T00:01:01Z")).toEqual({ canEdit: false, canDelete: false });
+  expect(at("2026-01-01T00:01:00Z")).toEqual({ canEdit: true, canDelete: true, canReply: true });
+  expect(at("2026-01-01T00:01:01Z")).toEqual({ canEdit: false, canDelete: false, canReply: true });
 });

@@ -4,7 +4,7 @@ export {
   replySliceSchema,
   rootCommentPageSchema,
 } from "./core/models/commentTree";
-export { viewerCommentPolicySchema } from "./core/models/viewerPolicy";
+export { viewerSchema } from "./core/models/viewer";
 export { validateThreadSpoolAdapter } from "./core/validateAdapter";
 export { commentCreateDraftSchema, commentUpdateDraftSchema } from "./core/models/commentDraft";
 export { getCommentAffordances } from "./core/policy";

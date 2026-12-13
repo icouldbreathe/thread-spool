@@ -1,3 +1,4 @@
+import { makeViewer } from "./helpers/viewer";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ThreadSpool } from "@/index";
@@ -9,16 +10,14 @@ function draw(getRootComments: ThreadSpoolAdapter["getRootComments"]) {
   render(
     <ThreadSpool
       adapter={{
-        getViewerCommentPolicy: vi
-          .fn()
-          .mockResolvedValue({ viewerId: null, canModerate: false, editWindowSeconds: 900 }),
+        getViewer: vi.fn().mockResolvedValue(makeViewer({ windowSeconds: 900 })),
         getRootComments,
         getReplies: vi.fn().mockResolvedValue({ items: [], continuation: null }),
         create: vi.fn(),
         update: vi.fn(),
         delete: vi.fn(),
       }}
-      session={{ sessionKey: null, viewer: null }}
+      session={{ sessionKey: null, user: null }}
       discussionId="empty"
     />,
   );

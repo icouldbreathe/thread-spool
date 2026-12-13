@@ -16,11 +16,11 @@ export function SessionControls({
   /** The discussion takes no new comments, so a signed-in viewer is not said to be commenting. */
   locked?: boolean;
 }) {
-  const { viewer, onSignIn, onSignOut } = useThreadSpoolSession();
+  const { user, onSignIn, onSignOut } = useThreadSpoolSession();
   const { components } = usePresentation();
   const SignInPrompt = components.SignInPrompt ?? DefaultSignInPrompt;
 
-  if (!viewer) {
+  if (!user) {
     return onSignIn ? <SignInPrompt onSignIn={onSignIn} className={styles.signIn} /> : null;
   }
 
@@ -29,16 +29,16 @@ export function SessionControls({
       <div className={styles.viewerIdentity}>
         <span className={styles.viewerAvatar}>
           <PersonAvatar
-            name={viewer.displayName}
+            name={user.displayName}
             accountId={viewerId}
-            src={viewer.avatarUrl}
+            src={user.avatarUrl}
             defaultSrc={defaultAvatarUrl}
             size={20}
           />
         </span>
         <span>
           <span className={styles.prefix}>{locked ? "Signed in as " : "Commenting as "}</span>
-          <b>{viewer.displayName}</b>
+          <b>{user.displayName}</b>
         </span>
       </div>
       {onSignOut && (

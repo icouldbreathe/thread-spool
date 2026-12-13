@@ -143,12 +143,18 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
     return structuredClone(work());
   }
   const adapter: ThreadSpoolAdapter = {
-    getViewerCommentPolicy(signal) {
-      const viewerId = viewer === "alice" ? author.id : null;
-      return run("getViewerCommentPolicy", signal, () => ({
-        viewerId,
-        canModerate: true,
-        editWindowSeconds: 3600,
+    getViewer({ signal }) {
+      const signedIn = viewer === "alice";
+      return run("getViewer", signal, () => ({
+        id: signedIn ? author.id : null,
+        permissions: {
+          canComment: true,
+          canReply: true,
+          canEditOwn: signedIn,
+          canEditAny: false,
+          canDeleteOwn: signedIn,
+          canDeleteAny: false,
+        },
       }));
     },
     getRootComments(input) {

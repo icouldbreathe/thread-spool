@@ -8,8 +8,8 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
       new QueryClient({
         queryCache: new QueryCache({
           onError: (error, query) => {
-            if (query.queryKey[0] === "viewerPolicy") {
-              console.error("Failed to load viewer policy:", error);
+            if (query.queryKey[0] === "viewer") {
+              console.error("Failed to load viewer:", error);
             }
           },
         }),

@@ -5,10 +5,10 @@ type: reference
 
 # Comment model and behavior
 
-This reference describes comment values, viewer policy, pagination and mutation behavior.
+This reference describes comment values, viewer permissions, pagination and mutation behavior.
 [Integration](integration.md) covers transport and provider inputs. The governing
 choices are [ADR-0021](../decisions/0021-comment-domain-content-and-author-accounts.md),
-[ADR-0022](../decisions/0022-viewer-policy-authority-and-account-matching.md) and
+[ADR-0027](../decisions/0027-session-user-and-backend-viewer-permissions.md) and
 [ADR-0024](../decisions/0024-comment-collections-mutation-consistency-and-write-results.md).
 
 ## Key source modules
@@ -17,7 +17,7 @@ choices are [ADR-0021](../decisions/0021-comment-domain-content-and-author-accou
 - [Models](../../../packages/thread-spool/src/core/models/): authoritative schemas and inferred canonical data types.
 - [Draft models](../../../packages/thread-spool/src/core/models/commentDraft.ts): creation/update input schemas and inferred types.
 - [Adapter contracts](../../../packages/thread-spool/src/core/adapter.ts): operation parameters and ordering.
-- [Policy calculations](../../../packages/thread-spool/src/core/policy.ts): edit and delete affordances.
+- [Policy calculations](../../../packages/thread-spool/src/core/policy.ts): edit, delete and reply affordances.
 - [Public exports](../../../packages/thread-spool/src/index.ts): root type exports. Helper shapes shown below are structural definitions, not extra root exports; `AuthorProfile`, `CommentBodyRepresentation`, `CommentMimeType`, `CommentDraftAuthor` and `CommentAffordances` are internal types.
 - [Policy calculation](../../../packages/thread-spool/src/core/policy.ts): internal `getCommentAffordances`.
 - [Expiry hook](../../../packages/thread-spool/src/react/client/hooks/useCommentAffordances.ts): owner timer.
@@ -25,8 +25,8 @@ choices are [ADR-0021](../decisions/0021-comment-domain-content-and-author-accou
 - [Comment header](../../../packages/thread-spool/src/react/ui/comments/card/CommentHeader.tsx): discussion-owner matching, signed-in mark, profiles and tag.
 - [Generated tag](../../../packages/thread-spool/src/react/ui/comments/card/generatedTag.ts): word lists and how an account id picks from them.
 - [Content renderer](../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx): sanitized HTML or literal source.
-- [Cache definitions](../../../packages/thread-spool/src/react/client/queries.ts): shared query keys, root/policy query options and comment freshness.
-- [Root queries](../../../packages/thread-spool/src/react/client/hooks/useRootComments.ts), [reply collections](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts), [policy query](../../../packages/thread-spool/src/react/client/hooks/useViewerCommentPolicy.ts), [create](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts) and [edit/delete](../../../packages/thread-spool/src/react/client/hooks/useCommentMutations.ts): collection caching and mutation refresh.
+- [Cache definitions](../../../packages/thread-spool/src/react/client/queries.ts): shared query keys, root/viewer query options and comment freshness.
+- [Root queries](../../../packages/thread-spool/src/react/client/hooks/useRootComments.ts), [reply collections](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts), [viewer query](../../../packages/thread-spool/src/react/client/hooks/useViewer.ts), [create](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts) and [edit/delete](../../../packages/thread-spool/src/react/client/hooks/useCommentMutations.ts): collection caching and mutation refresh.
 
 ## Design boundaries
 
@@ -35,11 +35,11 @@ choices are [ADR-0021](../decisions/0021-comment-domain-content-and-author-accou
   input. They never masquerade as persisted comments.
 - `CommentView` is a `Comment` plus public, viewer-independent discussion
   facts only. It is safe to cache and share across viewers.
-- The viewer's account id, moderation capability and the edit window are cached by
-  session key as `ViewerCommentPolicy`, separately from comments. Changing
-  session keys selects policy for that key; comment query keys are viewer-independent.
-- Per-comment edit and delete affordances are computed client-side from the
-  policy, the author's account id, and timestamps. The API re-validates every
+- The viewer's account id, permissions and time limits are cached by session key and
+  discussion as `Viewer`, separately from comments. Changing session keys selects
+  the viewer for that key; comment query keys are viewer-independent.
+- Per-comment edit, delete and reply affordances are computed client-side from the
+  viewer, the author's account id, and timestamps. The API re-validates every
   mutation; client affordances only determine which controls are shown.
 - There is no moderator or supporter author-role concept. The only author
   distinction the UI renders is discussion author, determined by comparing the
@@ -239,23 +239,31 @@ loading and remains server-authoritative. `CommentView` holds no
 session-specific or role data. Consumers that require only a persisted
 comment use `Comment` directly rather than fabricating a reply count.
 
-## Viewer policy and affordances
+## Viewer permissions and affordances
 
 ```ts
-export interface ViewerCommentPolicy {
-  /** The viewer's account id, as on their comments; null when unauthenticated. */
-  viewerId: string | null;
-
-  /** Server-provided global moderation capability. */
-  canModerate: boolean;
-
-  /** Duration after creation in which an owner may edit or delete. */
-  editWindowSeconds: number;
+export interface Viewer {
+  /** The account id the backend puts on this person's comments; null when not signed in. */
+  id: string | null;
+  permissions: {
+    canComment: boolean; // start a root comment
+    canReply: boolean;
+    canEditOwn: boolean;
+    canEditAny: boolean;
+    canDeleteOwn: boolean;
+    canDeleteAny: boolean;
+  };
+  /** Time limits on the own permissions, in seconds after posting. Omitted means no limit. */
+  limits?: {
+    editOwnWithinSeconds?: number;
+    deleteOwnWithinSeconds?: number;
+  };
 }
 
 export interface CommentAffordances {
   canEdit: boolean;
   canDelete: boolean;
+  canReply: boolean;
 }
 
 // Exported from the `./schema` entry, for server use.
@@ -264,52 +272,82 @@ function getCommentAffordances(
     author: { type: "guest" } | { type: "authenticated"; id: string };
     timestamps: { createdAt: string };
   },
-  policy: ViewerCommentPolicy | undefined,
+  viewer: Viewer | undefined,
   now: Date = new Date(),
 ): CommentAffordances {
-  if (policy == null) {
-    // Policy is loading or unavailable: no affordances yet.
-    return { canEdit: false, canDelete: false };
+  if (viewer == null) {
+    // Viewer is loading or unavailable: reply is offered, edit and delete are not yet.
+    return { canEdit: false, canDelete: false, canReply: true };
   }
 
-  const isOwn = comment.author.type === "authenticated" && comment.author.id === policy.viewerId;
-
-  const withinEditWindow =
-    (now.getTime() - Date.parse(comment.timestamps.createdAt)) / 1000 <= policy.editWindowSeconds;
+  const isOwn = comment.author.type === "authenticated" && comment.author.id === viewer.id;
+  const age = (now.getTime() - Date.parse(comment.timestamps.createdAt)) / 1000;
+  const within = (limit?: number) => limit === undefined || age <= limit;
 
   return {
-    canEdit: policy.canModerate || (isOwn && withinEditWindow),
-    canDelete: policy.canModerate || (isOwn && withinEditWindow),
+    canEdit:
+      viewer.permissions.canEditAny ||
+      (isOwn && viewer.permissions.canEditOwn && within(viewer.limits?.editOwnWithinSeconds)),
+    canDelete:
+      viewer.permissions.canDeleteAny ||
+      (isOwn && viewer.permissions.canDeleteOwn && within(viewer.limits?.deleteOwnWithinSeconds)),
+    canReply: viewer.permissions.canReply,
   };
 }
 ```
 
-`ViewerCommentPolicy` uses the query key `["viewerPolicy", sessionKey]` and
-`policyCacheTimeMs` as its stale time (default five minutes). Changing the key
-selects another policy cache entry; it does not explicitly invalidate the old
-entry. Returning to a still-fresh key can reuse its cached policy. A stale entry
+The `Viewer` is the comment backend's answer, from the adapter's `getViewer`. It is
+separate from `session.user`, which is who the host's identity provider says is
+signed in and drives only the displayed sign-in state. The backend's `id` is what
+compares with comment authors' ids; it can differ from the provider's. A limit is
+ignored while its own permission is false.
+
+The viewer uses the query key `["viewer", sessionKey, discussionId]` and
+`viewerCacheTimeMs` as its stale time (default five minutes). Changing the key
+selects another viewer cache entry; it does not explicitly invalidate the old
+entry. Returning to a still-fresh key can reuse its cached viewer. A stale entry
 can refetch within the same session under the internal client's query lifecycle.
-The internal client disables refetch on window focus.
+The internal client disables refetch on window focus. Each discussion on a page
+reads its own viewer, anonymous visitors included.
 
 The host must change `sessionKey` when authentication or capabilities change,
-using a new key when fresh policy is required. Comment queries do not include
-that key, so selecting session policy does not itself refetch comments.
+using a new key when a fresh viewer is required. Comment queries do not include
+that key, so selecting the session's viewer does not itself refetch comments.
 
 Affordances are optimistic UI only. Mutation endpoints independently
-re-validate ownership, edit window, moderation status, and thread state. A
+re-validate ownership, limits, moderation status, and thread state. A
 stale client computation can show a control that the server rejects, but
-cannot authorize a mutation. Reply is not gated by this check; an unavailable
-thread is handled by cache invalidation and the mutation endpoint's rejection.
-A discussion the host marks as [locked](#locked-discussions) offers no Reply.
+cannot authorize a mutation.
 
-The client hook schedules a rerender one millisecond after owner expiry,
-including when mounted at the exact expiry boundary. This preserves the core
-policy's inclusive deadline and removes controls once that deadline has passed.
-Moderators need no expiry timer. This uses a browser timer; scheduling for
-unusually long windows is not guaranteed.
+What the interface offers follows the viewer:
 
-A missing viewer policy yields no affordances (`canEdit` and `canDelete` are
-false) while policy loads; a policy parameter is optional by design.
+- **Edit and Delete** follow `canEdit` and `canDelete`. They are hidden while the
+  viewer loads or when it failed to load.
+- **Reply** follows `permissions.canReply`. A viewer who may not reply is offered no
+  Reply, and a reply form already open shuts with "You can’t reply in this
+  discussion", keeping its text.
+- **The comment form** follows `permissions.canComment`. A viewer who may not comment
+  gets the form shut with "You can’t comment in this discussion", and the session
+  line says they are signed in rather than commenting.
+- **While the viewer loads, or if it fails**, the comment form and Reply are offered:
+  they would otherwise wait on a second request, and the backend refuses what the
+  viewer may not do.
+
+A discussion the host marks as [locked](#locked-discussions) offers neither,
+whatever the viewer's permissions say.
+
+The client hook schedules a rerender one millisecond after the earliest own limit
+that still allows the viewer, including when mounted at the exact expiry boundary.
+This preserves the core rule's inclusive deadline and removes each control once its
+deadline has passed. A control the viewer holds through `canEditAny` or
+`canDeleteAny` needs no expiry timer. This uses a browser timer; scheduling for
+unusually long limits is not guaranteed. Limits compare the server's timestamp with
+the browser's clock, so a skewed clock can show or hide a control wrongly; the
+backend decides.
+
+A comment's own state, such as a locked thread or one held for approval, is a
+separate matter from the viewer's permissions and is not modeled. See
+[ADR-0027](../decisions/0027-session-user-and-backend-viewer-permissions.md).
 
 ## Locked discussions
 
@@ -323,7 +361,7 @@ discussion does not invite a first comment. A reply form already open, and text
 already written, are kept and shut. Changing the prop applies at once.
 
 Locking changes nothing else: comments are read as before, and editing and
-deleting still follow the viewer's policy, as does signing in and out. A host
+deleting still follow the viewer's permissions, as does signing in and out. A host
 that lets moderators post anyway passes `locked={false}` to them.
 
 The prop only decides what the interface offers. The backend must refuse the
@@ -450,7 +488,7 @@ query data remains subject to normal cache retention.
 returns nothing. The returned comment is a stand-in, never a source of truth:
 the refreshed collections win wherever they include it. A write succeeds once it
 is persisted and then invalidates all comment collections of its discussion,
-separate from session policy. Enabled active reads refresh and inactive reads
+separate from the session's viewer. Enabled active reads refresh and inactive reads
 defer; the submitting form completes once that refresh settles. Read failure
 after persistence is reported with content, not as a failed write. There are no
 optimistic rows or automatic write retries.
@@ -477,7 +515,7 @@ comment as if readers could see it. A pinned root at the top of page one under
 [ADR-0026](../decisions/0026-comment-write-results-and-new-comment-placement.md).
 
 Error-boundary recovery directly refetches the discussion's comment/reply queries
-and the current session's viewer policy, including eligible inactive queries
+and the current session's viewer for the discussion, including eligible inactive queries
 whose content observers are unmounted. Mutation success uses invalidation instead.
 See [render recovery](rendering.md#error-recovery). A known unusable
 continuation gets at most one automatic parent restart/resume per reveal action;

@@ -25,7 +25,7 @@ describe("provider read/depth configuration", () => {
       render(
         <ThreadSpoolProvider
           adapter={lifecycleAdapter()}
-          session={{ sessionKey: null, viewer: null }}
+          session={{ sessionKey: null, user: null }}
           config={{ allowAnonymous: true, [key]: value }}
         />,
       ),
@@ -39,7 +39,7 @@ describe("provider read/depth configuration", () => {
         render(
           <ThreadSpoolProvider
             adapter={lifecycleAdapter()}
-            session={{ sessionKey: null, viewer: null }}
+            session={{ sessionKey: null, user: null }}
             config={{
               allowAnonymous: true,
               replyPreviewSize: 0,
@@ -73,7 +73,7 @@ describe("provider read/depth configuration", () => {
       render(
         <ThreadSpoolProvider
           adapter={lifecycleAdapter()}
-          session={{ sessionKey: null, viewer: null }}
+          session={{ sessionKey: null, user: null }}
           config={{ formHelp }}
         />,
       ),
@@ -92,7 +92,7 @@ describe("provider read/depth configuration", () => {
       render(
         <ThreadSpoolProvider
           adapter={lifecycleAdapter()}
-          session={{ sessionKey: null, viewer: null }}
+          session={{ sessionKey: null, user: null }}
           config={{ formHelp }}
         />,
       ),
@@ -115,7 +115,7 @@ describe("provider read/depth configuration", () => {
       render(
         <ThreadSpoolProvider
           adapter={lifecycleAdapter()}
-          session={{ sessionKey: "test", viewer: null }}
+          session={{ sessionKey: "test", user: null }}
           config={{ identityProviders }}
         >
           <div />
@@ -130,7 +130,7 @@ describe("provider read/depth configuration", () => {
       render(
         <ThreadSpoolProvider
           adapter={lifecycleAdapter()}
-          session={{ sessionKey: "test", viewer: null }}
+          session={{ sessionKey: "test", user: null }}
           config={{ profiles }}
         >
           <div />
@@ -147,7 +147,7 @@ describe("provider read/depth configuration", () => {
         render(
           <ThreadSpoolProvider
             adapter={lifecycleAdapter()}
-            session={{ sessionKey: "test", viewer: null }}
+            session={{ sessionKey: "test", user: null }}
             config={{ collapsedCommentLines }}
           >
             <div />

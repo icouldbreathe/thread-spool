@@ -60,7 +60,7 @@ function Discussion({ instanceId }: { instanceId: "default" | "night" }) {
         adapter={backend.adapter}
         session={{
           sessionKey: viewer,
-          viewer: viewer === "alice" ? { displayName: "Alice" } : null,
+          user: viewer === "alice" ? { displayName: "Alice" } : null,
           onSignIn: () => changeViewer("alice"),
           onSignOut: () => changeViewer("guest"),
         }}

@@ -23,7 +23,7 @@ React and React DOM are peers (`>=19.2`). React Query is an internal runtime
 dependency; hosts do not create or supply its client. Each mounted provider owns
 one stable cache, shared by the sections beneath it. Separate providers have
 separate caches. To change backend or tenant, remount the provider with a new
-React `key`; session changes retain comments and select session-scoped policy.
+React `key`; session changes retain comments and select the session's viewer.
 
 ## Basic Usage
 
@@ -87,8 +87,8 @@ for example palettes to copy.
 The library is safe to import and render during SSR.
 
 The server renders a loading skeleton without calling the adapter. Comments
-and viewer policy load in the browser after hydration. Supply matching discussion,
-session/viewer, configuration and presentation inputs for the server and initial
+and the viewer load in the browser after hydration. Supply matching discussion,
+session, configuration and presentation inputs for the server and initial
 browser render. Both self-contained and surrounding-provider modes follow this
 behavior.
 

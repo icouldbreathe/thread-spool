@@ -1,23 +1,25 @@
 import { useThreadSpoolSession } from "../../client/context/SessionContext";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolConfigContext";
-import { useViewerCommentPolicy } from "../../client/hooks/useViewerCommentPolicy";
+import { useViewer } from "../../client/hooks/useViewer";
 import { SessionControls } from "../session/SessionControls";
 import { RootCommentForm } from "./create/RootCommentForm";
 import { useDiscussion } from "../../client/context/DiscussionContext";
 import styles from "./forms.module.css";
 
 export function Composer() {
-  const { viewer, onSignIn } = useThreadSpoolSession();
+  const { user, onSignIn } = useThreadSpoolSession();
   const { locked } = useDiscussion();
   const { allowAnonymous, defaultAuthenticatedAvatarUrl } = useThreadSpoolConfig();
-  const showSession = Boolean(viewer || onSignIn);
-  const { data: policy } = useViewerCommentPolicy({ enabled: viewer !== null });
+  const showSession = Boolean(user || onSignIn);
+  const { data: viewer } = useViewer();
+  // The viewer may not comment here, so nobody is said to be commenting.
+  const shut = locked || viewer?.permissions.canComment === false;
   return (
     <div className={styles.region}>
       <div className={styles.composerShell}>
         {showSession && (
           <div className={styles.session}>
-            {!viewer && allowAnonymous && !locked && (
+            {!user && allowAnonymous && !shut && (
               <span className={styles.sessionGuest}>
                 <span>
                   <span className={styles.sessionPrefix}>Commenting as a </span>
@@ -26,10 +28,9 @@ export function Composer() {
               </span>
             )}
             <SessionControls
-              // A disabled query still returns what the cards fetched.
-              viewerId={(viewer && policy?.viewerId) || undefined}
+              viewerId={(user && viewer?.id) || undefined}
               defaultAvatarUrl={defaultAuthenticatedAvatarUrl}
-              locked={locked}
+              locked={shut}
             />
           </div>
         )}

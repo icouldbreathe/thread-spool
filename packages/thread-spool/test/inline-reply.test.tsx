@@ -11,7 +11,7 @@ import { replyOne } from "./fixtures/comments";
 
 function ReplyTestProvider({
   adapter,
-  session = { sessionKey: null, viewer: null },
+  session = { sessionKey: null, user: null },
   children,
 }: {
   adapter: ThreadSpoolAdapter;
@@ -57,7 +57,7 @@ it("closes the reply as soon as the write lands", async () => {
   const adapter: ThreadSpoolAdapter = {
     getRootComments: vi.fn(),
     getReplies: vi.fn(),
-    getViewerCommentPolicy: vi.fn(),
+    getViewer: vi.fn(),
     create: vi.fn().mockResolvedValue({ comment: replyOne.comment }),
     update: vi.fn(),
     delete: vi.fn(),
@@ -85,7 +85,7 @@ it("completes a reply written while Activity hides the form", async () => {
   const adapter: ThreadSpoolAdapter = {
     getRootComments: vi.fn(),
     getReplies: vi.fn(),
-    getViewerCommentPolicy: vi.fn(),
+    getViewer: vi.fn(),
     create: vi.fn().mockResolvedValue({ comment: replyOne.comment }),
     update: vi.fn(),
     delete: vi.fn(),
@@ -118,7 +118,7 @@ it("closes through the callback the parent last rendered", async () => {
   const adapter: ThreadSpoolAdapter = {
     getRootComments: vi.fn(),
     getReplies: vi.fn(),
-    getViewerCommentPolicy: vi.fn(),
+    getViewer: vi.fn(),
     create: vi.fn().mockReturnValue(pending.promise),
     update: vi.fn(),
     delete: vi.fn(),
@@ -151,7 +151,7 @@ it("describes a missing guest name with the reply validation status", async () =
   const adapter: ThreadSpoolAdapter = {
     getRootComments: vi.fn(),
     getReplies: vi.fn(),
-    getViewerCommentPolicy: vi.fn(),
+    getViewer: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
     delete: vi.fn(),
@@ -184,7 +184,7 @@ it.each([
   const adapter: ThreadSpoolAdapter = {
     getRootComments: vi.fn(),
     getReplies: vi.fn(),
-    getViewerCommentPolicy: vi.fn(),
+    getViewer: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
     delete: vi.fn(),
@@ -207,7 +207,7 @@ it("closes on Escape once sign-in has hidden a typed guest name", () => {
   const adapter: ThreadSpoolAdapter = {
     getRootComments: vi.fn(),
     getReplies: vi.fn(),
-    getViewerCommentPolicy: vi.fn(),
+    getViewer: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
     delete: vi.fn(),
@@ -220,7 +220,7 @@ it("closes on Escape once sign-in has hidden a typed guest name", () => {
   );
   const { rerender } = render(view());
   fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: "Guest" } });
-  rerender(view({ sessionKey: "alice", viewer: { displayName: "Alice" } }));
+  rerender(view({ sessionKey: "alice", user: { displayName: "Alice" } }));
   expect(screen.queryByRole("textbox", { name: "Name" })).toBeNull();
   fireEvent.keyDown(screen.getByRole("textbox", { name: "Reply" }), { key: "Escape" });
   expect(onCancel).toHaveBeenCalledOnce();

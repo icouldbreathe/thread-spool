@@ -1,15 +1,16 @@
 // @vitest-environment node
+import { makeViewer } from "./helpers/viewer";
 import { expect, it } from "vitest";
 import {
   commentViewSchema,
   commentNodeSchema,
   replySliceSchema,
   rootCommentPageSchema,
-  viewerCommentPolicySchema,
+  viewerSchema,
 } from "@/schema";
 import { rootComment } from "./fixtures/comments";
 
-it("decodes canonical views, tombstone nodes and viewer policies while stripping extra fields", () => {
+it("decodes canonical views, tombstone nodes and viewers while stripping extra fields", () => {
   expect(commentViewSchema.parse({ ...rootComment, extra: true })).toEqual(rootComment);
   const marker = {
     kind: "tombstone",
@@ -24,14 +25,12 @@ it("decodes canonical views, tombstone nodes and viewer policies while stripping
     items: [],
     continuation: null,
   });
-  expect(
-    viewerCommentPolicySchema.parse({
-      viewerId: null,
-      canModerate: false,
-      editWindowSeconds: 900,
-      extra: true,
-    }),
-  ).toEqual({ viewerId: null, canModerate: false, editWindowSeconds: 900 });
+  const viewer = makeViewer({ windowSeconds: 900 });
+  expect(viewerSchema.parse({ ...viewer, extra: true })).toEqual(viewer);
+  expect(viewerSchema.parse({ ...viewer, limits: undefined })).toEqual({
+    ...viewer,
+    limits: undefined,
+  });
 });
 
 it("rejects malformed counts, timestamps, identities and incomplete nodes", () => {
@@ -47,13 +46,17 @@ it("rejects malformed counts, timestamps, identities and incomplete nodes", () =
       comment: { ...rootComment.comment, timestamps: { createdAt: "invalid" } },
     }).success,
   ).toBe(false);
+  const viewer = makeViewer({ windowSeconds: 900 });
+  expect(viewerSchema.safeParse({ ...viewer, id: "" }).success).toBe(false);
   expect(
-    viewerCommentPolicySchema.safeParse({
-      viewerId: "",
-      canModerate: false,
-      editWindowSeconds: 900,
+    viewerSchema.safeParse({
+      ...viewer,
+      permissions: { ...viewer.permissions, canReply: undefined },
     }).success,
   ).toBe(false);
+  expect(viewerSchema.safeParse({ ...viewer, limits: { editOwnWithinSeconds: -1 } }).success).toBe(
+    false,
+  );
   expect(
     commentNodeSchema.safeParse({
       kind: "tombstone",

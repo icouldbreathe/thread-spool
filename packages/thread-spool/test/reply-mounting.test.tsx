@@ -1,3 +1,4 @@
+import { makeViewer } from "./helpers/viewer";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient } from "@tanstack/react-query";
 import { expect, it, vi } from "vitest";
@@ -11,11 +12,7 @@ function setup(node: CommentNode) {
   const adapter: ThreadSpoolAdapter = {
     getRootComments: vi.fn(async () => page),
     getReplies: vi.fn(async () => ({ items: [commentNode(replyOne)], continuation: null })),
-    getViewerCommentPolicy: vi.fn(async () => ({
-      viewerId: null,
-      canModerate: false,
-      editWindowSeconds: 0,
-    })),
+    getViewer: vi.fn(async () => makeViewer({ windowSeconds: 0 })),
     create: vi.fn(),
     update: vi.fn(),
     delete: vi.fn(),

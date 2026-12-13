@@ -18,7 +18,7 @@ it.each(["self-contained", "surrounding"])(
           <ThreadSpool discussionId="session-object" />
         </ThreadSpoolProvider>
       );
-    const guest: ThreadSpoolSession = { sessionKey: null, viewer: null, onSignIn, onSignOut };
+    const guest: ThreadSpoolSession = { sessionKey: null, user: null, onSignIn, onSignOut };
     const { rerender } = render(view(guest));
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(onSignIn).toHaveBeenCalledOnce();
@@ -26,11 +26,11 @@ it.each(["self-contained", "surrounding"])(
     const input = screen.getByRole("textbox", { name: "Comment text" });
     fireEvent.change(input, { target: { value: "Keep this through session updates" } });
 
-    rerender(view({ ...guest, sessionKey: "alice:2", viewer: { displayName: "Alice" } }));
+    rerender(view({ ...guest, sessionKey: "alice:2", user: { displayName: "Alice" } }));
     expect(screen.getByText("Alice", { exact: true })).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
     expect(onSignOut).toHaveBeenCalledOnce();
-    await waitFor(() => expect(adapter.getViewerCommentPolicy).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(adapter.getViewer).toHaveBeenCalledTimes(2));
     rerender(view(guest));
     expect(screen.getByRole("button", { name: "Sign in" })).toBeVisible();
     expect(screen.getByRole("textbox", { name: "Comment text" })).toBe(input);
@@ -46,7 +46,7 @@ it.each(["session", "config"])(
     const view =
       option === "session" ? (
         // @ts-expect-error Session integration belongs to the surrounding provider.
-        <ThreadSpool discussionId="invalid" session={{ sessionKey: null, viewer: null }} />
+        <ThreadSpool discussionId="invalid" session={{ sessionKey: null, user: null }} />
       ) : (
         // @ts-expect-error Configuration belongs to the surrounding provider.
         <ThreadSpool discussionId="invalid" config={{ allowAnonymous: true }} />

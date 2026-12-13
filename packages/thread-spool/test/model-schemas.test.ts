@@ -1,9 +1,10 @@
 // @vitest-environment node
+import { makeViewer } from "./helpers/viewer";
 import { expect, expectTypeOf, it } from "vitest";
 import { commentSchema, commentViewSchema } from "@/core/models/comment";
 import { commentCreateDraftSchema, commentUpdateDraftSchema } from "@/core/models/commentDraft";
 import { rootCommentPageSchema } from "@/core/models/commentTree";
-import { viewerCommentPolicySchema } from "@/core/models/viewerPolicy";
+import { viewerSchema } from "@/core/models/viewer";
 import { rootComment } from "./fixtures/comments";
 
 it("composes canonical model schemas without changing data or freezing collections", () => {
@@ -15,9 +16,9 @@ it("composes canonical model schemas without changing data or freezing collectio
   });
   expect(Object.isFrozen(page.items)).toBe(false);
   expect(Object.isFrozen(page.items[0].replies?.items)).toBe(false);
-  expect(
-    viewerCommentPolicySchema.parse({ viewerId: null, canModerate: false, editWindowSeconds: 0 }),
-  ).toEqual({ viewerId: null, canModerate: false, editWindowSeconds: 0 });
+  expect(viewerSchema.parse(makeViewer({ windowSeconds: 0 }))).toEqual(
+    makeViewer({ windowSeconds: 0 }),
+  );
 });
 
 it("preserves inferred readonly collections and recursive discriminated shapes", () => {

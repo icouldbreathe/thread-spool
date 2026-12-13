@@ -35,7 +35,7 @@ async function setup(config = {}) {
   const wrapper = ({ children }) => (
     <ThreadSpoolProvider
       adapter={adapter}
-      session={{ sessionKey: null, viewer: null }}
+      session={{ sessionKey: null, user: null }}
       config={{ allowAnonymous: true, ...config }}
     >
       <QueryClientProvider client={client}>

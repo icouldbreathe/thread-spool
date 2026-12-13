@@ -1,3 +1,4 @@
+import { makeViewer } from "./helpers/viewer";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ThreadSpool } from "@/index";
@@ -34,11 +35,9 @@ function backend(seed: Comment[], signedIn = false) {
     replies,
   });
   const adapter: ThreadSpoolAdapter = {
-    getViewerCommentPolicy: vi.fn().mockResolvedValue({
-      viewerId: signedIn ? "me" : null,
-      canModerate: false,
-      editWindowSeconds: 300,
-    }),
+    getViewer: vi
+      .fn()
+      .mockResolvedValue(makeViewer({ id: signedIn ? "me" : null, windowSeconds: 300 })),
     getRootComments: vi.fn(async ({ previewLimit }) => ({
       items: comments
         .filter((comment) => comment.parentId === null)
@@ -104,8 +103,8 @@ function show(adapter: ThreadSpoolAdapter, signedIn = false) {
       config={{ allowAnonymous: true }}
       session={
         signedIn
-          ? { sessionKey: "me", viewer: { displayName: "Me" } }
-          : { sessionKey: null, viewer: null }
+          ? { sessionKey: "me", user: { displayName: "Me" } }
+          : { sessionKey: null, user: null }
       }
     />,
   );

@@ -161,6 +161,6 @@ export interface ThreadSpoolConfig {
   /** How long comment and reply data stays fresh, in ms. Default is 30 seconds; does not enable polling. */
   commentsStaleTimeMs?: number;
 
-  /** How long (in ms) to cache the viewer policy before refetching. Default is 5 minutes. */
-  policyCacheTimeMs?: number;
+  /** How long (in ms) to cache what the viewer may do before refetching. Default is 5 minutes. */
+  viewerCacheTimeMs?: number;
 }

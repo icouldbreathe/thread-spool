@@ -6,7 +6,8 @@ import { CacheTestProvider } from "./helpers/cache";
 import { ThreadSpoolProvider } from "@/react/ThreadSpoolProvider";
 import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
 import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
-import { useViewerCommentPolicy } from "@/react/client/hooks/useViewerCommentPolicy";
+import { useViewer } from "@/react/client/hooks/useViewer";
+import { makeViewer } from "./helpers/viewer";
 import { useRootComments } from "@/react/client/hooks/useRootComments";
 import { useReplies } from "@/react/client/hooks/useReplies";
 import { rootCommentsOptions, repliesOptions, threadSpoolKeys } from "@/react/client/queries";
@@ -27,7 +28,7 @@ function wrapper(
   return ({ children }: { children: ReactNode }) => (
     <CacheTestProvider
       adapter={adapter}
-      session={{ sessionKey: null, viewer: null }}
+      session={{ sessionKey: null, user: null }}
       queryClient={client}
       config={config}
     >
@@ -77,24 +78,20 @@ it("keeps result-changing preview sizes in distinct root entries", async () => {
   client.clear();
 });
 
-it("selects session policy separately and reuses a fresh anonymous entry", async () => {
-  const guest = { viewerId: null, canModerate: false, editWindowSeconds: 300 };
-  const signedIn = { ...guest, canModerate: true };
+it("selects the viewer by session and discussion and reuses a fresh anonymous entry", async () => {
+  const guest = makeViewer({ windowSeconds: 300 });
+  const signedIn = makeViewer({ moderator: true, windowSeconds: 300 });
   const adapter = lifecycleAdapter({
-    getViewerCommentPolicy: vi.fn().mockResolvedValueOnce(guest).mockResolvedValueOnce(signedIn),
+    getViewer: vi.fn().mockResolvedValueOnce(guest).mockResolvedValueOnce(signedIn),
   });
   let sessionKey: string | null = null;
   const client = new QueryClient();
   const Wrapper = ({ children }: { children: ReactNode }) => (
-    <CacheTestProvider
-      adapter={adapter}
-      session={{ sessionKey, viewer: null }}
-      queryClient={client}
-    >
-      {children}
+    <CacheTestProvider adapter={adapter} session={{ sessionKey, user: null }} queryClient={client}>
+      <DiscussionProvider value={{ discussionId: "A" }}>{children}</DiscussionProvider>
     </CacheTestProvider>
   );
-  const { result, rerender } = renderHook(() => useViewerCommentPolicy(), { wrapper: Wrapper });
+  const { result, rerender } = renderHook(() => useViewer(), { wrapper: Wrapper });
 
   await waitFor(() => expect(result.current.data).toEqual(guest));
   sessionKey = "signed-in";
@@ -104,7 +101,7 @@ it("selects session policy separately and reuses a fresh anonymous entry", async
   rerender();
   await waitFor(() => expect(result.current.data).toEqual(guest));
 
-  expect(adapter.getViewerCommentPolicy).toHaveBeenCalledTimes(2);
+  expect(adapter.getViewer).toHaveBeenCalledTimes(2);
   expect(adapter.getRootComments).not.toHaveBeenCalled();
   client.clear();
 });
@@ -124,7 +121,7 @@ describe("read failures", () => {
       const adapter = lifecycleAdapter({ getRootComments: vi.fn().mockRejectedValue(failure) });
       const { result } = renderHook(() => useRootComments("newest", 1), {
         wrapper: ({ children }) => (
-          <ThreadSpoolProvider adapter={adapter} session={{ sessionKey: null, viewer: null }}>
+          <ThreadSpoolProvider adapter={adapter} session={{ sessionKey: null, user: null }}>
             <DiscussionProvider value={discussion}>{children}</DiscussionProvider>
           </ThreadSpoolProvider>
         ),
@@ -187,21 +184,21 @@ describe("read failures", () => {
     client.clear();
   });
 
-  it("keeps policy failures local with their original diagnostics", async () => {
-    const failure = new Error("private policy");
+  it("keeps viewer failures local with their original diagnostics", async () => {
+    const failure = new Error("private viewer");
     const report = vi.spyOn(console, "error").mockImplementation(() => {});
     const adapter = lifecycleAdapter({
-      getViewerCommentPolicy: vi.fn().mockRejectedValue(failure),
+      getViewer: vi.fn().mockRejectedValue(failure),
     });
-    const { result } = renderHook(() => useViewerCommentPolicy(), {
+    const { result } = renderHook(() => useViewer(), {
       wrapper: ({ children }) => (
-        <ThreadSpoolProvider adapter={adapter} session={{ sessionKey: null, viewer: null }}>
-          {children}
+        <ThreadSpoolProvider adapter={adapter} session={{ sessionKey: null, user: null }}>
+          <DiscussionProvider value={{ discussionId: "A" }}>{children}</DiscussionProvider>
         </ThreadSpoolProvider>
       ),
     });
     await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(report).toHaveBeenCalledWith("Failed to load viewer policy:", failure);
+    expect(report).toHaveBeenCalledWith("Failed to load viewer:", failure);
   });
 });
 

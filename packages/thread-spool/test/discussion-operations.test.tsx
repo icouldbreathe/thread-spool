@@ -67,7 +67,7 @@ describe.each(kinds)("deferred %s ownership", (kind) => {
       const view = (id: string, key = "original") => (
         <ThreadSpoolProvider
           adapter={adapter}
-          session={{ sessionKey: null, viewer: null }}
+          session={{ sessionKey: null, user: null }}
           config={{ allowAnonymous: true }}
         >
           <ThreadSpool key={key} discussionId={id} />
@@ -158,7 +158,7 @@ it.each(["root", "reply", "edit"] as const)(
     const view = (mode: "visible" | "hidden") => (
       <ThreadSpoolProvider
         adapter={adapter}
-        session={{ sessionKey: null, viewer: null }}
+        session={{ sessionKey: null, user: null }}
         config={{ allowAnonymous: true }}
       >
         <Activity mode={mode}>
@@ -195,7 +195,7 @@ it.each(["root", "reply", "edit"] as const)(
     const view = (mode: "visible" | "hidden") => (
       <ThreadSpoolProvider
         adapter={adapter}
-        session={{ sessionKey: null, viewer: null }}
+        session={{ sessionKey: null, user: null }}
         config={{ allowAnonymous: true }}
       >
         <Activity mode={mode}>
@@ -243,7 +243,7 @@ it("keeps UI effects obsolete when replacement happens during invalidation", asy
   const view = (id: string) => (
     <ThreadSpoolProvider
       adapter={adapter}
-      session={{ sessionKey: null, viewer: null }}
+      session={{ sessionKey: null, user: null }}
       config={{ allowAnonymous: true }}
     >
       <ThreadSpool key="moving" discussionId={id} />
@@ -282,7 +282,7 @@ it("preserves provider-remount isolation for a completed write", async () => {
     <ThreadSpoolProvider
       key={key}
       adapter={adapter}
-      session={{ sessionKey: null, viewer: null }}
+      session={{ sessionKey: null, user: null }}
       config={{ allowAnonymous: true }}
     >
       <ThreadSpool discussionId="A" />

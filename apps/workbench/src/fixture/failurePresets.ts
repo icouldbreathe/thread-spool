@@ -39,9 +39,9 @@ export const failurePresets = {
     failure: { target: "update", kind: "not-found" },
   },
   deleting: { label: "Deleting", failure: { target: "delete", kind: "unavailable" } },
-  viewerPolicy: {
-    label: "Viewer policy",
-    failure: { target: "getViewerCommentPolicy", kind: "forbidden" },
+  viewer: {
+    label: "Viewer",
+    failure: { target: "getViewer", kind: "forbidden" },
   },
 } as const satisfies Record<string, { label: string; failure: FixtureFailure | undefined }>;
 export type FailureKey = keyof typeof failurePresets;

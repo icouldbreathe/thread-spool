@@ -71,7 +71,7 @@ export interface CommentFormLayoutProps {
 
 /** A lock that was there before any writing, so the empty writing line itself names it. */
 function namedInPlaceholder(lock: FormLock): boolean {
-  return lock === "guests-off" || lock === "discussion-locked";
+  return lock === "guests-off" || lock === "discussion-locked" || lock === "cannot-comment";
 }
 
 /**

@@ -1,3 +1,4 @@
+import { makeViewer } from "./helpers/viewer";
 import { ThreadSpool } from "@/index";
 import { lifecycleAdapter } from "./helpers/lifecycle";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -17,7 +18,7 @@ it("invokes host sign-in and sign-out callbacks as the shared session changes", 
     <SessionProvider
       session={{
         sessionKey: signedIn ? "alice" : null,
-        viewer: signedIn ? { displayName: "Alice" } : null,
+        user: signedIn ? { displayName: "Alice" } : null,
         onSignIn,
         onSignOut,
       }}
@@ -47,7 +48,7 @@ it("keeps the host sign-in prompt replacement and omits unavailable auth actions
   }
   const onSignIn = vi.fn();
   const { rerender } = render(
-    <SessionProvider session={{ sessionKey: null, viewer: null, onSignIn }}>
+    <SessionProvider session={{ sessionKey: null, user: null, onSignIn }}>
       <PresentationProvider components={{ SignInPrompt: Prompt }}>
         <SessionControls />
       </PresentationProvider>
@@ -56,7 +57,7 @@ it("keeps the host sign-in prompt replacement and omits unavailable auth actions
   fireEvent.click(screen.getByRole("button", { name: "Host login" }));
   expect(onSignIn).toHaveBeenCalledOnce();
   rerender(
-    <SessionProvider session={{ sessionKey: null, viewer: null }}>
+    <SessionProvider session={{ sessionKey: null, user: null }}>
       <SessionControls />
     </SessionProvider>,
   );
@@ -71,7 +72,7 @@ it("preserves unfinished form input when the host signs in and out", () => {
       discussionId="auth-draft"
       session={{
         sessionKey: signedIn ? "alice" : null,
-        viewer: signedIn ? { displayName: "Alice" } : null,
+        user: signedIn ? { displayName: "Alice" } : null,
         onSignIn: vi.fn(),
         onSignOut: vi.fn(),
       }}
@@ -99,7 +100,7 @@ it("preserves unfinished form input when the host signs in and out", () => {
 
 const viewerControls = (avatarUrl?: string) => (
   <SessionProvider
-    session={{ sessionKey: "ada", viewer: { displayName: "ada lovelace", avatarUrl } }}
+    session={{ sessionKey: "ada", user: { displayName: "ada lovelace", avatarUrl } }}
   >
     <SessionControls />
   </SessionProvider>
@@ -116,7 +117,7 @@ it.each([
   [undefined, null],
 ])("shades the viewer by the account id %j", (viewerId, shade) => {
   render(
-    <SessionProvider session={{ sessionKey: "lena", viewer: { displayName: "Lena Fischer" } }}>
+    <SessionProvider session={{ sessionKey: "lena", user: { displayName: "Lena Fischer" } }}>
       <SessionControls viewerId={viewerId} />
     </SessionProvider>,
   );
@@ -124,12 +125,10 @@ it.each([
   expect(screen.getByText("L").parentElement!.getAttribute("data-shade")).toBe(shade);
 });
 
-it("takes the composer's viewer id from the policy, once it arrives", async () => {
+it("takes the composer's viewer id from the viewer, once it arrives", async () => {
   const adapter = lifecycleAdapter(
     {
-      getViewerCommentPolicy: vi
-        .fn()
-        .mockResolvedValue({ viewerId: "c", canModerate: false, editWindowSeconds: 60 }),
+      getViewer: vi.fn().mockResolvedValue(makeViewer({ id: "c", windowSeconds: 60 })),
     },
     0,
   );
@@ -137,26 +136,12 @@ it("takes the composer's viewer id from the policy, once it arrives", async () =
     <ThreadSpool
       adapter={adapter}
       discussionId="viewer-shade"
-      session={{ sessionKey: "lena", viewer: { displayName: "Lena Fischer" } }}
+      session={{ sessionKey: "lena", user: { displayName: "Lena Fischer" } }}
     />,
   );
   const avatar = screen.getByText("L").parentElement!;
   expect(avatar).not.toHaveAttribute("data-shade");
   await waitFor(() => expect(avatar).toHaveAttribute("data-shade", "3"));
-});
-
-it("asks for no policy on behalf of a signed-out visitor's composer", async () => {
-  const getViewerCommentPolicy = vi.fn();
-  render(
-    <ThreadSpool
-      adapter={lifecycleAdapter({ getViewerCommentPolicy }, 0)}
-      discussionId="signed-out"
-      session={{ sessionKey: null, viewer: null }}
-      config={{ allowAnonymous: true }}
-    />,
-  );
-  await act(async () => {});
-  expect(getViewerCommentPolicy).not.toHaveBeenCalled();
 });
 
 it("falls back to the initial when the viewer's picture fails", () => {
@@ -187,11 +172,11 @@ it("asks again for a server-rendered picture that failed before hydration", asyn
   source.mockRestore();
 });
 
-const composer = (viewer: { displayName: string } | null) => (
+const composer = (user: { displayName: string } | null) => (
   <ThreadSpool
     adapter={lifecycleAdapter({}, 0)}
     discussionId="composer-avatars"
-    session={{ sessionKey: viewer ? "ada" : null, viewer, onSignIn: vi.fn() }}
+    session={{ sessionKey: user ? "ada" : null, user, onSignIn: vi.fn() }}
     config={{
       allowAnonymous: true,
       defaultAuthenticatedAvatarUrl: "https://example.com/member.png",

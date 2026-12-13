@@ -26,7 +26,7 @@ function setup(mode: (typeof modes)[number], replies = 0) {
     ) : (
       <ThreadSpoolProvider
         adapter={adapter}
-        session={{ sessionKey: null, viewer: null }}
+        session={{ sessionKey: null, user: null }}
         config={{ allowAnonymous: true }}
       >
         <ThreadSpool discussionId={id} {...extra} />
@@ -133,7 +133,7 @@ it("preserves local input on session and presentation rerenders", async () => {
     <ThreadSpool
       adapter={adapter}
       discussionId="A"
-      session={{ sessionKey: changed ? "new-session" : null, viewer: null }}
+      session={{ sessionKey: changed ? "new-session" : null, user: null }}
       classNames={changed ? { root: "updated" } : {}}
     />
   );
@@ -152,7 +152,7 @@ it("starts fresh on a same-ID host remount while retaining provider data", async
   const view = (key: string) => (
     <ThreadSpoolProvider
       adapter={adapter}
-      session={{ sessionKey: null, viewer: null }}
+      session={{ sessionKey: null, user: null }}
       config={{ allowAnonymous: true }}
     >
       <ThreadSpool key={key} discussionId="A" />
@@ -207,7 +207,7 @@ it("retains a shared pending root read when its originating section leaves", asy
   const view = (id: string, keep = true) => (
     <ThreadSpoolProvider
       adapter={adapter}
-      session={{ sessionKey: null, viewer: null }}
+      session={{ sessionKey: null, user: null }}
       config={{ allowAnonymous: true }}
     >
       <ThreadSpool key="moving" discussionId={id} />

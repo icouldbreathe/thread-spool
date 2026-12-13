@@ -40,7 +40,7 @@ it("says a signed-in viewer is signed in rather than commenting", async () => {
   const signedIn = (locked: boolean) => (
     <ThreadSpool
       adapter={adapter}
-      session={{ sessionKey: "ada", viewer: { displayName: "Ada" } }}
+      session={{ sessionKey: "ada", user: { displayName: "Ada" } }}
       discussionId="discussion"
       locked={locked}
     />
@@ -59,7 +59,7 @@ it("offers a guest sign-in without saying they are commenting", () => {
   const signedOut = (locked: boolean) => (
     <ThreadSpool
       adapter={adapter}
-      session={{ sessionKey: null, viewer: null, onSignIn: vi.fn() }}
+      session={{ sessionKey: null, user: null, onSignIn: vi.fn() }}
       discussionId="discussion"
       config={{ allowAnonymous: true }}
       locked={locked}

@@ -29,7 +29,7 @@ export type {
   IdentityProviderDetails,
   ShownProfiles,
 } from "../config";
-export type { ThreadSpoolViewer, ThreadSpoolSession } from "../session";
+export type { ThreadSpoolUser, ThreadSpoolSession } from "../session";
 export type {
   ThreadSpoolAdapter,
   RootCommentsParams,
@@ -39,8 +39,9 @@ export type {
   UpdatedComment,
   UpdateCommentParams,
   DeleteCommentParams,
+  ViewerParams,
 } from "../adapter";
 
 export type { CommentNode, ReplySlice, RootCommentPage } from "../models/commentTree";
 
-export type { ViewerCommentPolicy } from "../models/viewerPolicy";
+export type { Viewer } from "../models/viewer";

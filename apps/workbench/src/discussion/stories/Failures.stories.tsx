@@ -19,7 +19,7 @@ const meta = preview.type<DiscussionTypes>().meta({
     docs: {
       description: {
         component:
-          "A failed request. Loading comments and Viewer policy stop at the failure, so you can inspect the state and retry by hand. Reload the story to restore its setup. Each retry flow fails once and recovers: the play function brings up the error, checks that what the reader had is kept, such as a draft or the replies already shown, then retries and checks that the error clears.",
+          "A failed request. Loading comments and Viewer stop at the failure, so you can inspect the state and retry by hand. Reload the story to restore its setup. Each retry flow fails once and recovers: the play function brings up the error, checks that what the reader had is kept, such as a draft or the replies already shown, then retries and checks that the error clears.",
       },
     },
   },
@@ -36,15 +36,15 @@ export const LoadingComments = meta.story({
 });
 
 /**
- * Reading the viewer policy fails. The failure is reported once, however many cards there
+ * Reading the viewer fails. The failure is reported once, however many cards there
  * are, and the cards show no Edit or Delete.
  */
-export const ViewerPolicy = meta.story({
-  name: "Viewer policy",
+export const Viewer = meta.story({
+  name: "Viewer",
   args: {
     rootCount: 3,
     commentsPerPage: 3,
-    initialFailure: "viewerPolicy",
+    initialFailure: "viewer",
   },
   // The failure is reported while the story renders, before its play function starts, so the
   // spy has to be in place by then. Storybook restores it after the story.
@@ -54,7 +54,7 @@ export const ViewerPolicy = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     const reported = () =>
       consoleError.mock.calls.filter(([message]) =>
-        String(message).startsWith("Failed to load viewer policy:"),
+        String(message).startsWith("Failed to load viewer:"),
       );
     const cards = () => canvasElement.querySelectorAll(".thread-spool-comment");
     const noOwnerActions = async () => {

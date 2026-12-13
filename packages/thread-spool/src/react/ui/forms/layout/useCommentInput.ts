@@ -12,7 +12,7 @@ export function useCommentInput({
   initialInput = "",
   initialDisplayName = "",
 }: UseCommentInputOptions = {}) {
-  const { viewer } = useThreadSpoolSession();
+  const { user } = useThreadSpoolSession();
   const { allowAnonymous, maxCommentLength, maxDisplayNameLength } = useThreadSpoolConfig();
 
   const [input, setInput] = useState(initialInput);
@@ -31,10 +31,10 @@ export function useCommentInput({
   function validateAll(): boolean {
     const message =
       validateCommentContent(input, maxCommentLength) ??
-      (!viewer && allowAnonymous
+      (!user && allowAnonymous
         ? validateDisplayName(displayName, maxDisplayNameLength)
         : undefined) ??
-      (!viewer && !allowAnonymous ? "You must sign in to post a comment" : undefined);
+      (!user && !allowAnonymous ? "You must sign in to post a comment" : undefined);
     setErrorMsg(message ?? null);
     return !message;
   }

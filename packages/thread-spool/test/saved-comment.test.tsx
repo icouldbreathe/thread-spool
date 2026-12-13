@@ -21,7 +21,7 @@ afterEach(() => vi.restoreAllMocks());
 
 function wrapperFor(overrides: Partial<ThreadSpoolAdapter>) {
   const adapter: ThreadSpoolAdapter = {
-    getViewerCommentPolicy: vi.fn(),
+    getViewer: vi.fn(),
     getRootComments: vi.fn(),
     getReplies: vi.fn(),
     create: vi.fn(),
@@ -36,7 +36,7 @@ function wrapperFor(overrides: Partial<ThreadSpoolAdapter>) {
     return (
       <CacheTestProvider
         adapter={adapter}
-        session={{ sessionKey: null, viewer: null }}
+        session={{ sessionKey: null, user: null }}
         config={{ allowAnonymous: true }}
         queryClient={queryClient}
       >

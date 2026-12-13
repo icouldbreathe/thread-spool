@@ -1,3 +1,4 @@
+import { makeViewer } from "./helpers/viewer";
 import { commentNode } from "./fixtures/comments";
 import { rootResult } from "./fixtures/comments";
 import forms from "@/react/ui/forms/forms.module.css";
@@ -17,11 +18,11 @@ import { rootComment, replyOne } from "./fixtures/comments";
 
 function fakeAdapter(): ThreadSpoolAdapter {
   return {
-    getViewerCommentPolicy: vi.fn().mockResolvedValue({
-      viewerId: "root-author",
-      canModerate: true,
-      editWindowSeconds: 60 * 60 * 24 * 365,
-    }),
+    getViewer: vi
+      .fn()
+      .mockResolvedValue(
+        makeViewer({ id: "root-author", moderator: true, windowSeconds: 60 * 60 * 24 * 365 }),
+      ),
     getRootComments: vi
       .fn()
       .mockResolvedValue(
@@ -88,7 +89,7 @@ describe("presentation customization through the public entry", () => {
     const { container } = render(
       <ThreadSpool
         adapter={fakeAdapter()}
-        session={{ sessionKey: null, viewer: null, onSignIn }}
+        session={{ sessionKey: null, user: null, onSignIn }}
         discussionId="one"
         config={{ allowAnonymous: true }}
         classNames={classes}
@@ -127,14 +128,14 @@ describe("presentation customization through the public entry", () => {
         <>
           <ThreadSpool
             adapter={adapter}
-            session={{ sessionKey: null, viewer: null }}
+            session={{ sessionKey: null, user: null }}
             discussionId="direct"
             config={{ allowAnonymous: true }}
             classNames={classes}
           />
           <ThreadSpoolProvider
             adapter={adapter}
-            session={{ sessionKey: null, viewer: null }}
+            session={{ sessionKey: null, user: null }}
             config={{ allowAnonymous: true }}
           >
             <ThreadSpool discussionId="external" classNames={classes} />
@@ -252,7 +253,7 @@ describe("presentation customization through the public entry", () => {
         <ThreadSpool
           adapter={fakeAdapter()}
           discussionId="default-one"
-          session={{ sessionKey: null, viewer: null, onSignIn: () => {} }}
+          session={{ sessionKey: null, user: null, onSignIn: () => {} }}
         />
         <ThreadSpool adapter={fakeAdapter()} discussionId="default-two" />
       </>,

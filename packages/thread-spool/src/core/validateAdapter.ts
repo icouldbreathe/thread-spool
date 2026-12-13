@@ -1,6 +1,6 @@
 import type { ThreadSpoolAdapter } from "./adapter";
 import { replySliceSchema, rootCommentPageSchema } from "./models/commentTree";
-import { viewerCommentPolicySchema } from "./models/viewerPolicy";
+import { viewerSchema } from "./models/viewer";
 
 interface ResultSchema<Result> {
   safeParse(value: unknown): { success: true; data: Result } | { success: false; error: Error };
@@ -28,12 +28,7 @@ export function validateThreadSpoolAdapter(adapter: ThreadSpoolAdapter): ThreadS
       check(rootCommentPageSchema, "getRootComments", await adapter.getRootComments(params)),
     getReplies: async (params) =>
       check(replySliceSchema, "getReplies", await adapter.getReplies(params)),
-    getViewerCommentPolicy: async (signal) =>
-      check(
-        viewerCommentPolicySchema,
-        "getViewerCommentPolicy",
-        await adapter.getViewerCommentPolicy(signal),
-      ),
+    getViewer: async (params) => check(viewerSchema, "getViewer", await adapter.getViewer(params)),
     create: (params) => adapter.create(params),
     update: (params) => adapter.update(params),
     delete: (params) => adapter.delete(params),

@@ -1,7 +1,7 @@
 import type { Comment } from "./models/comment";
 import type { CommentCreateDraft, CommentUpdateDraft } from "./models/commentDraft";
 import type { RootCommentPage, ReplySlice } from "./models/commentTree";
-import type { ViewerCommentPolicy } from "./models/viewerPolicy";
+import type { Viewer } from "./models/viewer";
 
 /**
  * The order of top-level comments. Every adapter supports `newest`, latest first,
@@ -71,11 +71,17 @@ export interface DeleteCommentParams {
   signal?: AbortSignal;
 }
 
+export interface ViewerParams {
+  /** The discussion the permissions are for: a person may moderate one and not another. */
+  discussionId: string;
+  signal?: AbortSignal;
+}
+
 export interface ThreadSpoolAdapter {
   getRootComments(params: RootCommentsParams): Promise<RootCommentPage>;
   getReplies(params: RepliesParams): Promise<ReplySlice>;
   create(params: CreateCommentParams): Promise<CreatedComment>;
   update(params: UpdateCommentParams): Promise<UpdatedComment>;
   delete(params: DeleteCommentParams): Promise<void>;
-  getViewerCommentPolicy(signal?: AbortSignal): Promise<ViewerCommentPolicy>;
+  getViewer(params: ViewerParams): Promise<Viewer>;
 }

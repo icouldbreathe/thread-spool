@@ -5,14 +5,24 @@
  *
  * - `discussion-locked`: the discussion takes no new comments.
  * - `guests-off`: signed out where guests cannot post, so the form was never usable.
+ * - `cannot-comment`: the viewer may not start a comment here, so the form was never usable.
+ * - `cannot-reply`: the viewer may not reply here, such as when it changed while a reply was open.
  * - `signed-out`: the reader signed out while the form was open.
  * - `not-permitted`: the reader may no longer do this, such as an edit past its window.
  */
-export type FormLock = "discussion-locked" | "guests-off" | "signed-out" | "not-permitted";
+export type FormLock =
+  | "discussion-locked"
+  | "guests-off"
+  | "cannot-comment"
+  | "cannot-reply"
+  | "signed-out"
+  | "not-permitted";
 
 const messages: Record<FormLock, string> = {
   "discussion-locked": "This discussion is locked",
   "guests-off": "Sign in to post",
+  "cannot-comment": "You can’t comment in this discussion",
+  "cannot-reply": "You can’t reply in this discussion",
   "signed-out": "You’re signed out. Sign in to continue, or cancel.",
   "not-permitted": "You can no longer change this comment. Cancel to close the form.",
 };

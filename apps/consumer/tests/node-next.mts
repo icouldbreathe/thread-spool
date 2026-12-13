@@ -15,6 +15,7 @@ import {
   type CreateCommentParams,
   type UpdateCommentParams,
   type DeleteCommentParams,
+  type ViewerParams,
   type ThreadSpoolAdapter,
   type ThreadSpoolProviderProps,
   type ThreadSpoolProps,
@@ -45,10 +46,16 @@ export const replies: ReplySlice = { items: [], continuation: null };
 export const adapter: ThreadSpoolAdapter = {
   getRootComments: async (_params: RootCommentsParams) => page,
   getReplies: async (_params: RepliesParams) => replies,
-  getViewerCommentPolicy: async () => ({
-    viewerId: null,
-    canModerate: false,
-    editWindowSeconds: 300,
+  getViewer: async (_params: ViewerParams) => ({
+    id: null,
+    permissions: {
+      canComment: true,
+      canReply: true,
+      canEditOwn: false,
+      canEditAny: false,
+      canDeleteOwn: false,
+      canDeleteAny: false,
+    },
   }),
   create: async (_params: CreateCommentParams) => ({ comment: view.comment }),
   update: async (_params: UpdateCommentParams) => ({ comment: view.comment }),
@@ -58,7 +65,7 @@ export const adapter: ThreadSpoolAdapter = {
 export const props: ThreadSpoolProps = {
   adapter,
   discussionId: "packed",
-  session: { sessionKey: null, viewer: null },
+  session: { sessionKey: null, user: null },
   config: { allowAnonymous: true, commentsStaleTimeMs: 60_000 },
 };
 
@@ -68,7 +75,7 @@ export const provider: ThreadSpoolProviderProps = {
   config: props.config,
 };
 
-export const session: ThreadSpoolSession = { sessionKey: null, viewer: null };
+export const session: ThreadSpoolSession = { sessionKey: null, user: null };
 
 export const element = createElement(
   ThreadSpoolProvider,

@@ -18,7 +18,7 @@ export function useDiscussionReset(discussionId: string) {
         queryKey: threadSpoolKeys.comments(discussionId),
       }),
       queryClient.refetchQueries({
-        queryKey: threadSpoolKeys.viewerPolicy(sessionKey),
+        queryKey: threadSpoolKeys.viewer(sessionKey, discussionId),
       }),
     ]);
   };

@@ -25,7 +25,7 @@ function discussionValue(discussionId: string) {
 
 function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
   return {
-    getViewerCommentPolicy: vi.fn(),
+    getViewer: vi.fn(),
     getRootComments: vi.fn(),
     getReplies: vi.fn(),
     create: vi.fn(),
@@ -53,7 +53,7 @@ function createWrapper(adapter: ThreadSpoolAdapter, initialDiscussionId = "post-
       return (
         <CacheTestProvider
           adapter={adapter}
-          session={{ sessionKey: null, viewer: null }}
+          session={{ sessionKey: null, user: null }}
           config={{ allowAnonymous: true }}
           queryClient={queryClient}
         >
@@ -513,7 +513,7 @@ describe.each(["root", "reply", "edit", "delete"])("original mutation ownership:
           key={replaced ? "new" : "old"}
           adapter={replaced ? replacement : original}
           queryClient={replaced ? newClient : oldClient}
-          session={{ sessionKey: null, viewer: null }}
+          session={{ sessionKey: null, user: null }}
         >
           <DiscussionProvider value={discussionValue("A")}>{children}</DiscussionProvider>
         </CacheTestProvider>

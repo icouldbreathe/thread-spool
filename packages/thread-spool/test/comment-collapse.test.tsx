@@ -1,3 +1,4 @@
+import { makeViewer } from "./helpers/viewer";
 import { noPostedReplies } from "@/react/ui/discussion/postedReplies";
 import { useState } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
@@ -147,9 +148,7 @@ describe("CollapsibleBody", () => {
 
 describe("CommentCard collapsing", () => {
   const adapter: ThreadSpoolAdapter = {
-    getViewerCommentPolicy: vi
-      .fn()
-      .mockResolvedValue({ viewerId: null, canModerate: false, editWindowSeconds: 3600 }),
+    getViewer: vi.fn().mockResolvedValue(makeViewer({ windowSeconds: 3600 })),
     getRootComments: vi.fn(),
     getReplies: vi.fn(),
     create: vi.fn(),
@@ -161,7 +160,7 @@ describe("CommentCard collapsing", () => {
     return (
       <ThreadSpoolProvider
         adapter={adapter}
-        session={{ sessionKey: "test-session", viewer: null }}
+        session={{ sessionKey: "test-session", user: null }}
         config={config}
       >
         <DiscussionProvider value={{ discussionId: "demo-post" }}>

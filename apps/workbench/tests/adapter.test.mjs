@@ -108,16 +108,25 @@ test("viewer and root totals can change without discarding writes", async (t) =>
   const runtime = fixture(t);
   await runtime.adapter.create({ discussionId: "fixture", draft });
   runtime.configure({ viewer: "guest", includeRootTotal: false });
-  const guest = await runtime.adapter.getViewerCommentPolicy();
-  assert.equal(guest.viewerId, null);
-  assert.equal(guest.canModerate, false);
+  const guest = await runtime.adapter.getViewer({ discussionId: "fixture" });
+  assert.equal(guest.id, null);
+  assert.equal(guest.permissions.canEditAny, false);
+  assert.equal(guest.permissions.canReply, true);
   const roots = await runtime.adapter.getRootComments(list);
   assert.equal(roots.totalRootCount, undefined);
   assert.equal(roots.items[0].view.comment.body.source.value, "<script>text</script>");
   runtime.configure({ viewer: "alice" });
-  const alice = await runtime.adapter.getViewerCommentPolicy();
-  assert.equal(alice.viewerId, "alice");
-  assert.equal(alice.canModerate, true);
+  const alice = await runtime.adapter.getViewer({ discussionId: "fixture" });
+  assert.equal(alice.id, "alice");
+  assert.equal(alice.permissions.canEditOwn, true);
+  assert.equal(alice.permissions.canDeleteOwn, true);
+  assert.equal(alice.permissions.canEditAny, false);
+  assert.equal(alice.permissions.canDeleteAny, false);
+  runtime.configure({ viewer: "morgan" });
+  const morgan = await runtime.adapter.getViewer({ discussionId: "fixture" });
+  assert.equal(morgan.id, "morgan");
+  assert.equal(morgan.permissions.canEditAny, true);
+  assert.equal(morgan.permissions.canDeleteAny, true);
 });
 
 test("created IDs and writes have an unambiguous owner across discussions", async (t) => {
@@ -386,11 +395,11 @@ test("write delay applies to writes only and defaults to the shared delay", asyn
   await readCancelled;
 });
 
-for (const target of ["getRootComments", "getViewerCommentPolicy"]) {
+for (const target of ["getRootComments", "getViewer"]) {
   const call = (runtime, signal) =>
     target === "getRootComments"
       ? runtime.adapter.getRootComments({ ...list, signal })
-      : runtime.adapter.getViewerCommentPolicy(signal);
+      : runtime.adapter.getViewer({ discussionId: "fixture", signal });
 
   test(`initial ${target} failure fails the first unaborted call only`, async (t) => {
     const runtime = fixture(t, { initialFailure: { target, kind: "unavailable" } });

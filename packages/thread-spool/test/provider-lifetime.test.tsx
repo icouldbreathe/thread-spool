@@ -5,8 +5,9 @@ import { fireEvent, render, screen, within, waitFor } from "@testing-library/rea
 import { describe, expect, it, vi } from "vitest";
 import { ThreadSpool, ThreadSpoolProvider, type ThreadSpoolAdapter } from "@/index";
 import { rootComment } from "./fixtures/comments";
+import { makeViewer } from "./helpers/viewer";
 
-function adapter(text: string, canModerate = false): ThreadSpoolAdapter {
+function adapter(text: string, moderator = false): ThreadSpoolAdapter {
   return {
     getRootComments: vi.fn().mockResolvedValue(
       rootResult(
@@ -23,9 +24,7 @@ function adapter(text: string, canModerate = false): ThreadSpoolAdapter {
         1,
       ),
     ),
-    getViewerCommentPolicy: vi
-      .fn()
-      .mockResolvedValue({ viewerId: null, canModerate, editWindowSeconds: 300 }),
+    getViewer: vi.fn().mockResolvedValue(makeViewer({ moderator, windowSeconds: 300 })),
     getReplies: vi.fn().mockResolvedValue({ items: [], continuation: null }),
     create: vi.fn(),
     update: vi.fn(),
@@ -53,7 +52,7 @@ describe("provider cache lifetime", () => {
         <ThreadSpool adapter={adapter("Backend A", true)} discussionId="same" />
         <ThreadSpoolProvider
           adapter={adapter("Backend B")}
-          session={{ sessionKey: null, viewer: null }}
+          session={{ sessionKey: null, user: null }}
         >
           <ThreadSpool discussionId="same" />
         </ThreadSpoolProvider>
@@ -70,27 +69,30 @@ describe("provider cache lifetime", () => {
     hostClient.clear();
   });
 
-  it("shares policy under one provider and changes sessions without rereading comments", async () => {
+  it("reads the viewer once per discussion and session without rereading comments", async () => {
     const backend = adapter("Shared content");
-    const policy = vi.mocked(backend.getViewerCommentPolicy);
-    const guest = { viewerId: null, canModerate: false, editWindowSeconds: 300 };
-    policy.mockResolvedValueOnce(guest).mockResolvedValueOnce({ ...guest, canModerate: true });
+    const viewer = vi.mocked(backend.getViewer);
+    let moderator = false;
+    viewer.mockImplementation(async () => makeViewer({ moderator, windowSeconds: 300 }));
     const view = (sessionKey: string | null) => (
-      <ThreadSpoolProvider adapter={backend} session={{ sessionKey, viewer: null }}>
+      <ThreadSpoolProvider adapter={backend} session={{ sessionKey, user: null }}>
         <ThreadSpool discussionId="one" />
         <ThreadSpool discussionId="two" />
       </ThreadSpoolProvider>
     );
     const { rerender } = render(view(null));
     await waitFor(() => expect(screen.getAllByText("Shared content")).toHaveLength(2));
-    expect(policy).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(viewer).toHaveBeenCalledTimes(2));
+    expect(viewer).toHaveBeenCalledWith(expect.objectContaining({ discussionId: "one" }));
+    expect(viewer).toHaveBeenCalledWith(expect.objectContaining({ discussionId: "two" }));
+    moderator = true;
     rerender(view("signed-in"));
     await waitFor(() => expect(screen.getAllByRole("button", { name: "Edit" })).toHaveLength(2));
-    expect(policy).toHaveBeenCalledTimes(2);
+    expect(viewer).toHaveBeenCalledTimes(4);
     expect(backend.getRootComments).toHaveBeenCalledTimes(2);
     rerender(view(null));
     await waitFor(() => expect(screen.queryAllByRole("button", { name: "Edit" })).toHaveLength(0));
-    expect(policy).toHaveBeenCalledTimes(2);
+    expect(viewer).toHaveBeenCalledTimes(4);
     expect(backend.getRootComments).toHaveBeenCalledTimes(2);
   }, 15000);
 
@@ -105,7 +107,7 @@ describe("provider cache lifetime", () => {
             key={key}
             adapter={backend}
             discussionId="same"
-            session={{ sessionKey: changed ? "signed-in" : null, viewer: null }}
+            session={{ sessionKey: changed ? "signed-in" : null, user: null }}
             config={{ allowAnonymous: true, maxCommentLength: changed ? 1000 : 5000 }}
             classNames={{ root: changed ? "updated" : "initial" }}
           />
@@ -113,7 +115,7 @@ describe("provider cache lifetime", () => {
           <ThreadSpoolProvider
             key={key}
             adapter={backend}
-            session={{ sessionKey: changed ? "signed-in" : null, viewer: null }}
+            session={{ sessionKey: changed ? "signed-in" : null, user: null }}
             config={{ allowAnonymous: true, maxCommentLength: changed ? 1000 : 5000 }}
           >
             <ThreadSpool
@@ -135,7 +137,7 @@ describe("provider cache lifetime", () => {
       await screen.findByText("Backend B");
       expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue("");
       expect(screen.queryByText("Backend A")).toBeNull();
-      expect(replacement.getViewerCommentPolicy).toHaveBeenCalledTimes(1);
+      expect(replacement.getViewer).toHaveBeenCalledTimes(1);
       expect(replacement.getRootComments).toHaveBeenCalledTimes(1);
     },
   );
@@ -152,7 +154,7 @@ describe("provider cache lifetime", () => {
           {mode === "self-contained" ? (
             <ThreadSpool adapter={backend} discussionId="same" />
           ) : (
-            <ThreadSpoolProvider adapter={backend} session={{ sessionKey: null, viewer: null }}>
+            <ThreadSpoolProvider adapter={backend} session={{ sessionKey: null, user: null }}>
               <ThreadSpool discussionId="same" />
             </ThreadSpoolProvider>
           )}
