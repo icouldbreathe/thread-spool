@@ -112,7 +112,7 @@ it("keeps written text when the discussion locks, and opens again when it unlock
 
 it("invites no first comment to an empty locked discussion", async () => {
   const adapter = lifecycleAdapter({
-    getRootComments: vi.fn().mockResolvedValue(rootResult([])),
+    getRoots: vi.fn().mockResolvedValue(rootResult([])),
   });
   render(discussion(adapter, true));
 

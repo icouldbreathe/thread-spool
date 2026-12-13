@@ -138,10 +138,10 @@ export function createFixtureRuntime(options: FixtureOptions = {}): FixtureRunti
         limits: { editOwnWithinSeconds: 3600, deleteOwnWithinSeconds: 3600 },
       }));
     },
-    getRootComments(input) {
+    getRoots(input) {
       const includeRootTotal = settings.includeRootTotal;
-      return requests.run("getRootComments", { ...input }, input.signal, () =>
-        store.getRootComments(input, includeRootTotal),
+      return requests.run("getRoots", { ...input }, input.signal, () =>
+        store.getRoots(input, includeRootTotal),
       );
     },
     getReplies(input) {

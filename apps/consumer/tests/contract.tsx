@@ -116,10 +116,11 @@ export type RemovedCommentPage = import("@icouldbreathe/thread-spool").CommentPa
 export type RemovedList = import("@icouldbreathe/thread-spool").ThreadSpoolAdapter["list"];
 
 import { isThreadSpoolErrorCode } from "@icouldbreathe/thread-spool";
-import { rootCommentPageSchema, replySliceSchema } from "@icouldbreathe/thread-spool/schema";
+import { rootPageSchema, replySliceSchema } from "@icouldbreathe/thread-spool/schema";
 
-export const decodedRootPage: import("@icouldbreathe/thread-spool").RootCommentPage =
-  rootCommentPageSchema.parse({ items: [], hasNextPage: false });
+export const decodedRootPage: import("@icouldbreathe/thread-spool").RootPage = rootPageSchema.parse(
+  { items: [], hasNextPage: false },
+);
 export const decodedReplySlice: import("@icouldbreathe/thread-spool").ReplySlice =
   replySliceSchema.parse({
     items: [],
@@ -162,7 +163,7 @@ export const tombstone: CommentNode = {
 export const removedDeletedVariant: CommentNode = { ...tombstone, kind: "deleted" };
 
 export function inspectReadonlyModelCollections(
-  page: import("@icouldbreathe/thread-spool").RootCommentPage,
+  page: import("@icouldbreathe/thread-spool").RootPage,
   slice: import("@icouldbreathe/thread-spool").ReplySlice,
 ) {
   // @ts-expect-error Inferred root collections retain readonly items.

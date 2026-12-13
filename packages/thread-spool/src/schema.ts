@@ -4,11 +4,7 @@ export {
   tombstoneSchema,
   tombstoneViewSchema,
 } from "./core/models/comment";
-export {
-  commentNodeSchema,
-  replySliceSchema,
-  rootCommentPageSchema,
-} from "./core/models/commentTree";
+export { commentNodeSchema, replySliceSchema, rootPageSchema } from "./core/models/commentTree";
 export { viewerSchema } from "./core/models/viewer";
 export { validateThreadSpoolAdapter } from "./core/validateAdapter";
 export { commentCreateDraftSchema, commentUpdateDraftSchema } from "./core/models/commentDraft";

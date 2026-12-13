@@ -55,7 +55,7 @@ function deferredReply() {
 
 it("closes the reply as soon as the write lands", async () => {
   const adapter: ThreadSpoolAdapter = {
-    getRootComments: vi.fn(),
+    getRoots: vi.fn(),
     getReplies: vi.fn(),
     getViewer: vi.fn(),
     create: vi.fn().mockResolvedValue({ comment: replyOne.comment }),
@@ -83,7 +83,7 @@ it("closes the reply as soon as the write lands", async () => {
 
 it("completes a reply written while Activity hides the form", async () => {
   const adapter: ThreadSpoolAdapter = {
-    getRootComments: vi.fn(),
+    getRoots: vi.fn(),
     getReplies: vi.fn(),
     getViewer: vi.fn(),
     create: vi.fn().mockResolvedValue({ comment: replyOne.comment }),
@@ -116,7 +116,7 @@ it("completes a reply written while Activity hides the form", async () => {
 it("closes through the callback the parent last rendered", async () => {
   const pending = deferredReply();
   const adapter: ThreadSpoolAdapter = {
-    getRootComments: vi.fn(),
+    getRoots: vi.fn(),
     getReplies: vi.fn(),
     getViewer: vi.fn(),
     create: vi.fn().mockReturnValue(pending.promise),
@@ -149,7 +149,7 @@ it("closes through the callback the parent last rendered", async () => {
 
 it("describes a missing guest name with the reply validation status", async () => {
   const adapter: ThreadSpoolAdapter = {
-    getRootComments: vi.fn(),
+    getRoots: vi.fn(),
     getReplies: vi.fn(),
     getViewer: vi.fn(),
     create: vi.fn(),
@@ -182,7 +182,7 @@ it.each([
   { body: "", name: "Guest", closes: false },
 ])("closes on Escape only with nothing written: %o", ({ body, name, closes }) => {
   const adapter: ThreadSpoolAdapter = {
-    getRootComments: vi.fn(),
+    getRoots: vi.fn(),
     getReplies: vi.fn(),
     getViewer: vi.fn(),
     create: vi.fn(),
@@ -205,7 +205,7 @@ it.each([
 
 it("closes on Escape once sign-in has hidden a typed guest name", () => {
   const adapter: ThreadSpoolAdapter = {
-    getRootComments: vi.fn(),
+    getRoots: vi.fn(),
     getReplies: vi.fn(),
     getViewer: vi.fn(),
     create: vi.fn(),

@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import type { CommentNode, CommentView, ReplySlice, RootCommentPage } from "@/core/types";
+import type { CommentNode, CommentView, ReplySlice, RootPage } from "@/core/types";
 
 it("keeps unread, complete empty and tombstone values distinct in the public model", () => {
   const unread: CommentNode = {
@@ -8,12 +8,12 @@ it("keeps unread, complete empty and tombstone values distinct in the public mod
     replies: null,
   };
   const empty: ReplySlice = { items: [], continuation: null };
-  const result: RootCommentPage = { items: [unread], hasNextPage: false };
+  const result: RootPage = { items: [unread], hasNextPage: false };
 
   // @ts-expect-error A tombstone is not a canonical comment view.
   const invalidView: CommentView = unread;
   // @ts-expect-error hasNextPage is mandatory.
-  const invalidPage: RootCommentPage = { items: [] };
+  const invalidPage: RootPage = { items: [] };
 
   // @ts-expect-error The former deleted discriminant has no compatibility alias.
   const invalidNode: CommentNode = { ...unread, kind: "deleted" };

@@ -45,7 +45,7 @@ function setup(config = {}, options = {}) {
     ...[4, 5, 6].map((n) => node(`root-${n}`, null, `Root ${n}`)),
   ];
   const adapter = lifecycleAdapter({
-    getRootComments: vi.fn(async ({ sortBy, page, limit }) => {
+    getRoots: vi.fn(async ({ sortBy, page, limit }) => {
       const ordered = sortBy === "oldest" ? [...items].reverse() : items;
       return {
         items: ordered.slice((page - 1) * limit, page * limit),
@@ -115,7 +115,7 @@ it("keeps the same unfinished reply form through short-prefix handoff and refres
   await waitFor(() => expect(parent.querySelectorAll('li[data-depth="1"]')).toHaveLength(4));
   expect(screen.getByRole("textbox", { name: "Reply" })).toBe(input);
 
-  adapter.getRootComments.mockRejectedValueOnce(new Error("Root refresh failed"));
+  adapter.getRoots.mockRejectedValueOnce(new Error("Root refresh failed"));
   await act(() => invalidateDiscussionComments(client, "fixture"));
   expect(input).toHaveValue("keep this input");
   expect(input).toBeInTheDocument();
@@ -137,8 +137,8 @@ it.each([
     fireEvent.change(input, { target: { value: "Unfinished inline input" } });
 
     const recovery = deferred();
-    const readRoots = adapter.getRootComments.getMockImplementation();
-    adapter.getRootComments
+    const readRoots = adapter.getRoots.getMockImplementation();
+    adapter.getRoots
       .mockRejectedValueOnce(new Error("Root refresh failed"))
       .mockImplementationOnce(async (params) => {
         await recovery.promise;
@@ -227,8 +227,8 @@ it("handles absent totals and an empty later page without inventing a last-page 
   expect(writtenPages("Page 1")).not.toHaveLength(0);
   fireEvent.click(screen.getAllByRole("button", { name: "Next page" })[0]);
   await waitFor(() => expect(roots(container)[0]).toHaveTextContent("Root 5"));
-  const get = adapter.getRootComments;
-  adapter.getRootComments = async (params) => ({
+  const get = adapter.getRoots;
+  adapter.getRoots = async (params) => ({
     ...(await get(params)),
     items: [],
     hasNextPage: false,
@@ -258,9 +258,9 @@ it("keeps roots at depth zero without reply controls and reports structural mism
 it("keeps a persisted submission pending until the discussion refresh lands", async () => {
   const { adapter, container } = setup();
   await waitFor(() => expect(roots(container)).toHaveLength(4));
-  const get = adapter.getRootComments;
+  const get = adapter.getRoots;
   let release;
-  adapter.getRootComments = (params) =>
+  adapter.getRoots = (params) =>
     new Promise((resolve) => {
       release = () => get(params).then(resolve);
     });
@@ -318,7 +318,7 @@ it.each([false, true])(
     // The new comment is the newest, so the reader is taken to where it is.
     expect(screen.getByRole("combobox", { name: "Sort comments" })).toHaveValue("newest");
     await waitFor(() =>
-      expect(adapter.getRootComments).toHaveBeenLastCalledWith(
+      expect(adapter.getRoots).toHaveBeenLastCalledWith(
         expect.objectContaining({ sortBy: "newest", page: 1 }),
       ),
     );
@@ -337,15 +337,15 @@ it("drops an old known total and corrects a known empty page only from authorita
   await waitFor(() => expect(roots(container)).toHaveLength(2));
   fireEvent.click(screen.getByRole("button", { name: "Next page" }));
   await waitFor(() => expect(roots(container)[0]).toHaveTextContent("Deleted comment"));
-  const get = adapter.getRootComments.getMockImplementation();
-  adapter.getRootComments.mockImplementation(async (input) => {
+  const get = adapter.getRoots.getMockImplementation();
+  adapter.getRoots.mockImplementation(async (input) => {
     const { totalRootCount, ...page } = await get(input);
     return page;
   });
   await act(() => invalidateDiscussionComments(client, "fixture"));
   await waitFor(() => expect(writtenPages("Page 2")).toHaveLength(1));
   expect(screen.queryByRole("button", { name: "3" })).toBeNull();
-  adapter.getRootComments = async (params) => ({
+  adapter.getRoots = async (params) => ({
     items: [],
     totalRootCount: 0,
     hasNextPage: false,
@@ -379,8 +379,8 @@ it("reflects confirmed branch removal even while preserving other loaded cards",
   const { container, client, adapter } = setup({ commentsPerPage: 2 });
   await waitFor(() => expect(roots(container)).toHaveLength(2));
   const survivor = roots(container)[1];
-  const get = adapter.getRootComments;
-  adapter.getRootComments = async (params) => {
+  const get = adapter.getRoots;
+  adapter.getRoots = async (params) => {
     const result = await get(params);
     return {
       ...result,

@@ -17,7 +17,7 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
   const nestedDepth = options.nestedDepth ?? 5;
   const children = new Map<string, CommentNode[]>();
   let viewer = options.viewer ?? "alice";
-  let failure: "create" | "getRootComments" | null = null;
+  let failure: "create" | "getRoots" | null = null;
   let nextId = 1;
   const author = {
     kind: "authenticated",
@@ -156,8 +156,8 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
         },
       }));
     },
-    getRootComments(input) {
-      return run("getRootComments", input.signal, () => {
+    getRoots(input) {
+      return run("getRoots", input.signal, () => {
         const ordered = input.sortBy === "oldest" ? [...roots].reverse() : roots;
         return {
           items: ordered
@@ -233,7 +233,7 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
     setViewer(next: "alice" | "guest") {
       viewer = next;
     },
-    failNext(operation: "create" | "getRootComments") {
+    failNext(operation: "create" | "getRoots") {
       failure = operation;
     },
   };

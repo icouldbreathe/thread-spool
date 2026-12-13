@@ -3,14 +3,14 @@ import { makeViewer } from "./helpers/viewer";
 import { expect, expectTypeOf, it } from "vitest";
 import { commentSchema, commentViewSchema } from "@/core/models/comment";
 import { commentCreateDraftSchema, commentUpdateDraftSchema } from "@/core/models/commentDraft";
-import { rootCommentPageSchema } from "@/core/models/commentTree";
+import { rootPageSchema } from "@/core/models/commentTree";
 import { viewerSchema } from "@/core/models/viewer";
 import { rootComment } from "./fixtures/comments";
 
 it("composes canonical model schemas without changing data or freezing collections", () => {
   expect(commentSchema.parse(rootComment.comment)).toEqual(rootComment.comment);
   expect(commentViewSchema.parse(rootComment)).toEqual(rootComment);
-  const page = rootCommentPageSchema.parse({
+  const page = rootPageSchema.parse({
     items: [{ kind: "comment", view: rootComment, replies: { items: [], continuation: null } }],
     hasNextPage: false,
   });
@@ -24,7 +24,7 @@ it("composes canonical model schemas without changing data or freezing collectio
 it("preserves inferred readonly collections and recursive discriminated shapes", () => {
   type Node = import("@/core/models/commentTree").CommentNode;
   type Slice = import("@/core/models/commentTree").ReplySlice;
-  type Page = import("@/core/models/commentTree").RootCommentPage;
+  type Page = import("@/core/models/commentTree").RootPage;
   expectTypeOf<Slice["items"]>().toEqualTypeOf<readonly Node[]>();
   expectTypeOf<Page["items"]>().toEqualTypeOf<readonly Node[]>();
   expectTypeOf<Node["replies"]>().toEqualTypeOf<Slice | null>();

@@ -6,12 +6,12 @@ import type { ThreadSpoolAdapter } from "@/core/types";
 import primitives from "@/react/ui/primitives/primitives.module.css";
 import { commentNode, rootComment, rootResult } from "./fixtures/comments";
 
-function draw(getRootComments: ThreadSpoolAdapter["getRootComments"]) {
+function draw(getRoots: ThreadSpoolAdapter["getRoots"]) {
   render(
     <ThreadSpool
       adapter={{
         getViewer: vi.fn().mockResolvedValue(makeViewer({ windowSeconds: 900 })),
-        getRootComments,
+        getRoots,
         getReplies: vi.fn().mockResolvedValue({ items: [], continuation: null }),
         create: vi.fn(),
         update: vi.fn(),

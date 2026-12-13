@@ -34,7 +34,7 @@ it.each([false, true])(
     const deletion = deferred<void>();
     let deleted = false;
     const adapter = lifecycleAdapter({
-      getRootComments: async () => rootResult(deleted ? [second] : [first, second]),
+      getRoots: async () => rootResult(deleted ? [second] : [first, second]),
       delete: async () => {
         await deletion.promise;
         deleted = true;
@@ -72,7 +72,7 @@ it.each([false, true])(
 );
 
 it("keeps each comment's inline draft when another comment opens or closes a form", async () => {
-  const adapter = lifecycleAdapter({ getRootComments: async () => rootResult([first, second]) });
+  const adapter = lifecycleAdapter({ getRoots: async () => rootResult([first, second]) });
   render(
     <ThreadSpool adapter={adapter} discussionId="discussion" config={{ allowAnonymous: true }} />,
   );
@@ -104,7 +104,7 @@ it("keeps each comment's inline draft when another comment opens or closes a for
 it("keeps B's newer reply when A's submitted reply completes", async () => {
   const creation = deferred<CreatedComment>();
   const adapter = lifecycleAdapter({
-    getRootComments: async () => rootResult([first, second]),
+    getRoots: async () => rootResult([first, second]),
     create: vi.fn(() => creation.promise),
   });
   render(
@@ -151,7 +151,7 @@ it("keeps B's newer reply when A's submitted reply completes", async () => {
 it("reopens a just-saved edit with the saved text and keeps it open", async () => {
   let current = first;
   const adapter = lifecycleAdapter({
-    getRootComments: async () => rootResult([current]),
+    getRoots: async () => rootResult([current]),
     update: vi.fn(async ({ draft }) => {
       current = { ...current, comment: { ...current.comment, body: draft.body } };
       return { comment: current.comment };
@@ -189,7 +189,7 @@ type InlineKind = "edit" | "reply";
 it.each<InlineKind>(["edit", "reply"])(
   "starts a fresh %s draft when cancelled and reopened",
   async (kind) => {
-    const adapter = lifecycleAdapter({ getRootComments: async () => rootResult([first]) });
+    const adapter = lifecycleAdapter({ getRoots: async () => rootResult([first]) });
     render(
       <ThreadSpool adapter={adapter} discussionId="discussion" config={{ allowAnonymous: true }} />,
     );
@@ -218,7 +218,7 @@ it.each<InlineKind>(["edit", "reply"])(
 it.each(["Reply", "Edit", "Delete"])(
   "offers only the timestamp in the footer while the %s form is open",
   async (action) => {
-    const adapter = lifecycleAdapter({ getRootComments: async () => rootResult([first, second]) });
+    const adapter = lifecycleAdapter({ getRoots: async () => rootResult([first, second]) });
     render(
       <ThreadSpool adapter={adapter} discussionId="discussion" config={{ allowAnonymous: true }} />,
     );
@@ -243,7 +243,7 @@ it.each(["Reply", "Edit", "Delete"])(
 it.each(["reply", "delete"] as const)(
   "places the %s form after the comment's footer",
   async (kind) => {
-    const adapter = lifecycleAdapter({ getRootComments: async () => rootResult([first]) });
+    const adapter = lifecycleAdapter({ getRoots: async () => rootResult([first]) });
     const { container } = render(
       <ThreadSpool adapter={adapter} discussionId="discussion" config={{ allowAnonymous: true }} />,
     );
@@ -258,7 +258,7 @@ it.each(["reply", "delete"] as const)(
 );
 
 it("edits in place, with the form where the text was and the footer below it", async () => {
-  const adapter = lifecycleAdapter({ getRootComments: async () => rootResult([first]) });
+  const adapter = lifecycleAdapter({ getRoots: async () => rootResult([first]) });
   const { container } = render(
     <ThreadSpool adapter={adapter} discussionId="discussion" config={{ allowAnonymous: true }} />,
   );
@@ -282,7 +282,7 @@ it.each([
 ])(
   "keeps a written $action through Escape and closes an untouched one",
   async ({ action, unchanged, written }) => {
-    const adapter = lifecycleAdapter({ getRootComments: async () => rootResult([first]) });
+    const adapter = lifecycleAdapter({ getRoots: async () => rootResult([first]) });
     render(
       <ThreadSpool adapter={adapter} discussionId="discussion" config={{ allowAnonymous: true }} />,
     );
@@ -310,7 +310,7 @@ it.each(["reply", "edit", "delete"] as const)(
     const pending = deferred<void>();
     const adapter = lifecycleAdapter({
       // The card stays, to model a refresh that has not reflected a deletion yet.
-      getRootComments: async () => rootResult([first]),
+      getRoots: async () => rootResult([first]),
       create: vi.fn(() => pending.promise.then(() => ({ comment: replyOne.comment }))),
       update: vi.fn(() => pending.promise.then(() => ({ comment: first.comment }))),
       delete: vi.fn(() => pending.promise.then(() => undefined)),
@@ -351,7 +351,7 @@ it.each(["reply", "edit", "delete"] as const)(
 );
 
 it("returns focus to the trigger when an inline form closes", async () => {
-  const adapter = lifecycleAdapter({ getRootComments: async () => rootResult([first]) });
+  const adapter = lifecycleAdapter({ getRoots: async () => rootResult([first]) });
   render(
     <ThreadSpool adapter={adapter} discussionId="discussion" config={{ allowAnonymous: true }} />,
   );
@@ -376,7 +376,7 @@ it("returns focus to the trigger when an inline form closes", async () => {
 it("returns focus to the trigger after a successful edit", async () => {
   let current = first;
   const adapter = lifecycleAdapter({
-    getRootComments: async () => rootResult([current]),
+    getRoots: async () => rootResult([current]),
     update: vi.fn(async ({ draft }) => {
       current = { ...current, comment: { ...current.comment, body: draft.body } };
       return { comment: current.comment };
@@ -398,7 +398,7 @@ it("returns focus to the trigger after a successful edit", async () => {
 });
 
 it("does not rerender another comment's content when a local form opens or closes", async () => {
-  const adapter = lifecycleAdapter({ getRootComments: async () => rootResult([first, second]) });
+  const adapter = lifecycleAdapter({ getRoots: async () => rootResult([first, second]) });
   const rendered: string[] = [];
   function Content({ comment }: { comment: CommentView["comment"] }) {
     rendered.push(comment.id);

@@ -16,7 +16,7 @@ function fixture(t, options = {}) {
 
 test("bounds roots/previews, counts only roots and keeps every preview child's collection unread", async (t) => {
   const { adapter } = fixture(t);
-  const roots = await adapter.getRootComments(params);
+  const roots = await adapter.getRoots(params);
   assert.equal(roots.totalRootCount, 24);
   assert.equal(roots.hasNextPage, true);
   assert.equal(roots.items.length, 10);
@@ -27,11 +27,11 @@ test("bounds roots/previews, counts only roots and keeps every preview child's c
     assert(root.replies.items.length <= 3);
     assert(root.replies.items.every((node) => node.replies === null));
   }
-  const zero = await adapter.getRootComments({ ...params, previewLimit: 0 });
+  const zero = await adapter.getRoots({ ...params, previewLimit: 0 });
   assert(zero.items.every((node) => node.replies === null));
-  const oldest = await adapter.getRootComments({ ...params, sortBy: "oldest" });
+  const oldest = await adapter.getRoots({ ...params, sortBy: "oldest" });
   assert.equal(id(oldest.items[0]), "fixture-root-24");
-  await assert.rejects(adapter.getRootComments({ ...params, sortBy: "unsupported" }));
+  await assert.rejects(adapter.getRoots({ ...params, sortBy: "unsupported" }));
 });
 
 test("reaches every reply with opaque repeated scoped tokens and changing logical limits", async (t) => {
@@ -73,7 +73,7 @@ test("reaches every reply with opaque repeated scoped tokens and changing logica
 
 test("supports unknown totals, empty completion, detached snapshots, tombstones and isolated discussions", async (t) => {
   const { adapter } = fixture(t, { includeRootTotal: false });
-  const roots = await adapter.getRootComments(params);
+  const roots = await adapter.getRoots(params);
   assert.equal(roots.totalRootCount, undefined);
   assert.equal(roots.hasNextPage, true);
   await adapter.update({
@@ -84,7 +84,7 @@ test("supports unknown totals, empty completion, detached snapshots, tombstones 
   assert.equal(first.kind, "comment");
   assert.notEqual(first.view.comment.body.source.value, "changed");
   await adapter.delete({ commentId: "fixture-root-1" });
-  assert.equal((await adapter.getRootComments(params)).items[0].kind, "tombstone");
+  assert.equal((await adapter.getRoots(params)).items[0].kind, "tombstone");
   await assert.rejects(
     adapter.create({
       discussionId: "fixture",
@@ -96,14 +96,14 @@ test("supports unknown totals, empty completion, detached snapshots, tombstones 
     }),
   );
   assert.equal(
-    (await adapter.getRootComments({ ...params, discussionId: "other" })).items[0].kind,
+    (await adapter.getRoots({ ...params, discussionId: "other" })).items[0].kind,
     "comment",
   );
   assert.deepEqual(
     await adapter.getReplies({ discussionId: "fixture", parentId: "absent", limit: 15 }),
     { items: [], continuation: null },
   );
-  const empty = await fixture(t, { seed: { rootCount: 0 } }).adapter.getRootComments(params);
+  const empty = await fixture(t, { seed: { rootCount: 0 } }).adapter.getRoots(params);
   assert.deepEqual(empty, { items: [], totalRootCount: 0, hasNextPage: false });
 });
 
@@ -111,7 +111,7 @@ test("forwards cancellable fixture reads", async (t) => {
   const runtime = fixture(t);
   runtime.configure({ delayMs: 100 });
   const controller = new AbortController();
-  const read = runtime.adapter.getRootComments({ ...params, signal: controller.signal });
+  const read = runtime.adapter.getRoots({ ...params, signal: controller.signal });
   controller.abort();
   await assert.rejects(read, { name: "AbortError" });
 });

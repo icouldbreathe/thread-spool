@@ -1,6 +1,6 @@
 import type { Comment } from "./models/comment";
 import type { CommentCreateDraft, CommentUpdateDraft } from "./models/commentDraft";
-import type { RootCommentPage, ReplySlice } from "./models/commentTree";
+import type { RootPage, ReplySlice } from "./models/commentTree";
 import type { Viewer } from "./models/viewer";
 
 /**
@@ -12,7 +12,7 @@ import type { Viewer } from "./models/viewer";
  */
 export type CommentSortBy = "newest" | "oldest" | (string & {});
 
-export interface RootCommentsParams {
+export interface RootsParams {
   discussionId: string;
   sortBy: CommentSortBy;
   page: number;
@@ -78,7 +78,7 @@ export interface ViewerParams {
 }
 
 export interface ThreadSpoolAdapter {
-  getRootComments(params: RootCommentsParams): Promise<RootCommentPage>;
+  getRoots(params: RootsParams): Promise<RootPage>;
   getReplies(params: RepliesParams): Promise<ReplySlice>;
   create(params: CreateCommentParams): Promise<CreatedComment>;
   update(params: UpdateCommentParams): Promise<UpdatedComment>;

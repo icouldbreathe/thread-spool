@@ -1,15 +1,9 @@
 import { infiniteQueryOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
-import type { ThreadSpoolAdapter, RootCommentsParams } from "@/core/adapter";
+import type { ThreadSpoolAdapter, RootsParams } from "@/core/adapter";
 
 export const threadSpoolKeys = {
   comments: (discussionId: string) => ["comments", discussionId] as const,
-  rootPage: ({
-    discussionId,
-    sortBy,
-    page,
-    limit,
-    previewLimit,
-  }: Omit<RootCommentsParams, "signal">) =>
+  rootPage: ({ discussionId, sortBy, page, limit, previewLimit }: Omit<RootsParams, "signal">) =>
     ["comments", discussionId, "roots", sortBy, page, limit, previewLimit] as const,
   replyPages: (discussionId: string, parentId: string, limit: number) =>
     ["comments", discussionId, "replies", parentId, limit] as const,
@@ -26,12 +20,12 @@ export function invalidateDiscussionComments(
 
 export function rootCommentsOptions(
   adapter: ThreadSpoolAdapter,
-  params: Omit<RootCommentsParams, "signal">,
+  params: Omit<RootsParams, "signal">,
   staleTime: number,
 ) {
   return queryOptions({
     queryKey: threadSpoolKeys.rootPage(params),
-    queryFn: ({ signal }) => adapter.getRootComments({ ...params, signal }),
+    queryFn: ({ signal }) => adapter.getRoots({ ...params, signal }),
     staleTime,
   });
 }

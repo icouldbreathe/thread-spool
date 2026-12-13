@@ -35,7 +35,7 @@ it.each(["self-contained", "surrounding"])(
     expect(screen.getByRole("button", { name: "Sign in" })).toBeVisible();
     expect(screen.getByRole("textbox", { name: "Comment text" })).toBe(input);
     expect(input).toHaveValue("Keep this through session updates");
-    expect(adapter.getRootComments).toHaveBeenCalledTimes(1);
+    expect(adapter.getRoots).toHaveBeenCalledTimes(1);
   },
 );
 

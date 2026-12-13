@@ -23,7 +23,7 @@ function fakeAdapter(): ThreadSpoolAdapter {
       .mockResolvedValue(
         makeViewer({ id: "root-author", moderator: true, windowSeconds: 60 * 60 * 24 * 365 }),
       ),
-    getRootComments: vi
+    getRoots: vi
       .fn()
       .mockResolvedValue(
         rootResult([rootComment], 1, 1, { items: [commentNode(replyOne)], continuation: null }),
@@ -183,14 +183,14 @@ describe("presentation customization through the public entry", () => {
     const pending = new Promise<typeof page>((resolve) => {
       finish = resolve;
     });
-    const getRootComments = vi.fn().mockResolvedValueOnce(page).mockReturnValueOnce(pending);
-    adapter.getRootComments = getRootComments;
+    const getRoots = vi.fn().mockResolvedValueOnce(page).mockReturnValueOnce(pending);
+    adapter.getRoots = getRoots;
     render(<CachedDiscussion adapter={adapter} queryClient={queryClient} discussionId="refresh" />);
     await screen.findByText("Root comment");
     act(() => {
       void queryClient.refetchQueries({ queryKey: ["comments", "refresh"] });
     });
-    await waitFor(() => expect(getRootComments).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(getRoots).toHaveBeenCalledTimes(2));
     // The comments shown are already current, so a refetch of them is not a wait.
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
     expect(feedList()).not.toHaveAttribute("aria-busy");
@@ -211,7 +211,7 @@ describe("presentation customization through the public entry", () => {
       const pending = new Promise<typeof first>((resolve) => {
         finish = resolve;
       });
-      adapter.getRootComments = vi.fn().mockResolvedValueOnce(first).mockReturnValueOnce(pending);
+      adapter.getRoots = vi.fn().mockResolvedValueOnce(first).mockReturnValueOnce(pending);
       render(
         <CachedDiscussion adapter={adapter} queryClient={queryClient} discussionId="navigate" />,
       );

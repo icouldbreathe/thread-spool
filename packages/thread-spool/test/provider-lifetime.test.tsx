@@ -9,7 +9,7 @@ import { makeViewer } from "./helpers/viewer";
 
 function adapter(text: string, moderator = false): ThreadSpoolAdapter {
   return {
-    getRootComments: vi.fn().mockResolvedValue(
+    getRoots: vi.fn().mockResolvedValue(
       rootResult(
         [
           {
@@ -89,11 +89,11 @@ describe("provider cache lifetime", () => {
     rerender(view("signed-in"));
     await waitFor(() => expect(screen.getAllByRole("button", { name: "Edit" })).toHaveLength(2));
     expect(viewer).toHaveBeenCalledTimes(4);
-    expect(backend.getRootComments).toHaveBeenCalledTimes(2);
+    expect(backend.getRoots).toHaveBeenCalledTimes(2);
     rerender(view(null));
     await waitFor(() => expect(screen.queryAllByRole("button", { name: "Edit" })).toHaveLength(0));
     expect(viewer).toHaveBeenCalledTimes(4);
-    expect(backend.getRootComments).toHaveBeenCalledTimes(2);
+    expect(backend.getRoots).toHaveBeenCalledTimes(2);
   }, 15000);
 
   it.each(["self-contained", "surrounding"])(
@@ -132,13 +132,13 @@ describe("provider cache lifetime", () => {
       rerender(view(first, "a", true));
       expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue("Keep input");
       expect(screen.getByText("Backend A")).toBeInTheDocument();
-      expect(first.getRootComments).toHaveBeenCalledTimes(1);
+      expect(first.getRoots).toHaveBeenCalledTimes(1);
       rerender(view(replacement, "b"));
       await screen.findByText("Backend B");
       expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue("");
       expect(screen.queryByText("Backend A")).toBeNull();
       expect(replacement.getViewer).toHaveBeenCalledTimes(1);
-      expect(replacement.getRootComments).toHaveBeenCalledTimes(1);
+      expect(replacement.getRoots).toHaveBeenCalledTimes(1);
     },
   );
 
@@ -171,7 +171,7 @@ describe("provider cache lifetime", () => {
             expect.arrayContaining([expect.objectContaining({ message: diagnostic })]),
           );
         }
-        expect(first.getRootComments).toHaveBeenCalledTimes(1);
+        expect(first.getRoots).toHaveBeenCalledTimes(1);
       } finally {
         report.mockRestore();
       }

@@ -13,7 +13,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { CacheTestProvider } from "./helpers/cache";
 import { ThreadSpool, ThreadSpoolProvider } from "@/index";
-import type { RootCommentPage, ThreadSpoolAdapter, Viewer } from "@/core/types";
+import type { RootPage, ThreadSpoolAdapter, Viewer } from "@/core/types";
 import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
 import { Composer } from "@/react/ui/forms/Composer";
 import CommentFeed from "@/react/ui/comments/CommentFeed";
@@ -33,7 +33,7 @@ const SESSION_KEY = "ssr-session";
 const ROOT_PARENT_ID = rootComment.comment.id;
 
 const PREVIEW = { items: [commentNode(replyOne), commentNode(replyTwo)], continuation: null };
-const ROOT_PAGE: RootCommentPage = {
+const ROOT_PAGE: RootPage = {
   items: [commentNode(rootComment, PREVIEW)],
   totalRootCount: 1,
   hasNextPage: false,
@@ -73,7 +73,7 @@ function createUnreachableAdapter(): ThreadSpoolAdapter {
 
   return {
     getViewer: vi.fn(unreachable("getViewer")),
-    getRootComments: vi.fn(unreachable("getRootComments")),
+    getRoots: vi.fn(unreachable("getRoots")),
     getReplies: vi.fn(unreachable("getReplies")),
     create: vi.fn(unreachable("create")),
     update: vi.fn(unreachable("update")),

@@ -2,15 +2,15 @@ import { makeViewer } from "./helpers/viewer";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient } from "@tanstack/react-query";
 import { expect, it, vi } from "vitest";
-import type { CommentNode, RootCommentPage, ThreadSpoolAdapter } from "@/core/types";
+import type { CommentNode, RootPage, ThreadSpoolAdapter } from "@/core/types";
 import { invalidateDiscussionComments, threadSpoolKeys } from "@/react/client/queries";
 import { CachedDiscussion } from "./helpers/cache";
 import { commentNode, rootComment, replyOne } from "./fixtures/comments";
 
 function setup(node: CommentNode) {
-  let page: RootCommentPage = { items: [node], hasNextPage: false };
+  let page: RootPage = { items: [node], hasNextPage: false };
   const adapter: ThreadSpoolAdapter = {
-    getRootComments: vi.fn(async () => page),
+    getRoots: vi.fn(async () => page),
     getReplies: vi.fn(async () => ({ items: [commentNode(replyOne)], continuation: null })),
     getViewer: vi.fn(async () => makeViewer({ windowSeconds: 0 })),
     create: vi.fn(),

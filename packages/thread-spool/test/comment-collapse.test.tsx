@@ -149,7 +149,7 @@ describe("CollapsibleBody", () => {
 describe("CommentCard collapsing", () => {
   const adapter: ThreadSpoolAdapter = {
     getViewer: vi.fn().mockResolvedValue(makeViewer({ windowSeconds: 3600 })),
-    getRootComments: vi.fn(),
+    getRoots: vi.fn(),
     getReplies: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),

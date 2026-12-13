@@ -424,7 +424,7 @@ interface ReplySlice {
   items: readonly CommentNode[];
   continuation: string | null;
 }
-interface RootCommentPage {
+interface RootPage {
   items: readonly CommentNode[];
   totalRootCount?: number;
   hasNextPage: boolean;
@@ -440,7 +440,7 @@ is fetched and complete. Counts describe direct replies; after a read,
 continuations determine further pagination. Short or empty slices can still
 have a progressing continuation. Cached response values are treated immutably.
 
-The standard adapter shape for `getRootComments` is a numbered root page with
+The standard adapter shape for `getRoots` is a numbered root page with
 one direct-reply preview level; previewed replies have their own collections
 unread. With this shape, defaults bound an initial result to ten roots and three
 previews per root (at most forty nodes). Recursive schemas and rendering also

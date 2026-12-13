@@ -152,11 +152,11 @@ it("reports once per independent provider with multiple cards and keeps missing 
     { ...rootComment, directReplyCount: 0, comment: { ...rootComment.comment, id: "root-2" } },
   ]);
   const first = lifecycleAdapter({
-    getRootComments: vi.fn().mockResolvedValue(page),
+    getRoots: vi.fn().mockResolvedValue(page),
     getViewer: vi.fn().mockReturnValue(firstRequest.promise),
   });
   const second = lifecycleAdapter({
-    getRootComments: vi.fn().mockResolvedValue(page),
+    getRoots: vi.fn().mockResolvedValue(page),
     getViewer: vi.fn().mockReturnValue(secondRequest.promise),
   });
   render(

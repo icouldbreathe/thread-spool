@@ -18,7 +18,7 @@ export function lifecycleAdapter(
   rootReplyCount = 2,
 ): ThreadSpoolAdapter {
   return {
-    getRootComments: vi.fn().mockImplementation(async ({ discussionId, sortBy, page }) =>
+    getRoots: vi.fn().mockImplementation(async ({ discussionId, sortBy, page }) =>
       rootResult(
         [
           {

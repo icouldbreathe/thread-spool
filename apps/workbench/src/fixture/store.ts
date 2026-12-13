@@ -5,7 +5,7 @@ import type {
   CommentView,
   ReplySlice,
   RepliesParams,
-  RootCommentsParams,
+  RootsParams,
   CreateCommentParams,
   UpdateCommentParams,
   DeleteCommentParams,
@@ -139,7 +139,7 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
 
   return {
     getReplies,
-    getRootComments(input: RootCommentsParams, includeRootTotal: boolean) {
+    getRoots(input: RootsParams, includeRootTotal: boolean) {
       if (!["newest", "oldest", "most-replies"].includes(input.sortBy))
         throw new ThreadSpoolError("invalid-input");
       const roots = ordered(input.discussionId, null, input.sortBy === "oldest");

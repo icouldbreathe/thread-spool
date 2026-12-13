@@ -1,5 +1,5 @@
 import type { ThreadSpoolAdapter } from "./adapter";
-import { replySliceSchema, rootCommentPageSchema } from "./models/commentTree";
+import { replySliceSchema, rootPageSchema } from "./models/commentTree";
 import { viewerSchema } from "./models/viewer";
 
 interface ResultSchema<Result> {
@@ -24,8 +24,7 @@ function check<Result>(schema: ResultSchema<Result>, method: string, value: unkn
 export function validateThreadSpoolAdapter(adapter: ThreadSpoolAdapter): ThreadSpoolAdapter {
   // Each method is called on the adapter, so one written as a class keeps `this`.
   return {
-    getRootComments: async (params) =>
-      check(rootCommentPageSchema, "getRootComments", await adapter.getRootComments(params)),
+    getRoots: async (params) => check(rootPageSchema, "getRoots", await adapter.getRoots(params)),
     getReplies: async (params) =>
       check(replySliceSchema, "getReplies", await adapter.getReplies(params)),
     getViewer: async (params) => check(viewerSchema, "getViewer", await adapter.getViewer(params)),

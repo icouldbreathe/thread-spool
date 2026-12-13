@@ -8,9 +8,9 @@ import {
   ThreadSpool,
   ThreadSpoolProvider,
   type CommentView,
-  type RootCommentPage,
+  type RootPage,
   type ReplySlice,
-  type RootCommentsParams,
+  type RootsParams,
   type RepliesParams,
   type CreateCommentParams,
   type UpdateCommentParams,
@@ -36,7 +36,7 @@ export const view: CommentView = {
   directReplyCount: 0,
 };
 
-export const page: RootCommentPage = {
+export const page: RootPage = {
   items: [{ kind: "comment", view, replies: null }],
   hasNextPage: false,
 };
@@ -44,7 +44,7 @@ export const page: RootCommentPage = {
 export const replies: ReplySlice = { items: [], continuation: null };
 
 export const adapter: ThreadSpoolAdapter = {
-  getRootComments: async (_params: RootCommentsParams) => page,
+  getRoots: async (_params: RootsParams) => page,
   getReplies: async (_params: RepliesParams) => replies,
   getViewer: async (_params: ViewerParams) => ({
     id: null,
@@ -96,7 +96,7 @@ new ThreadSpoolError("character-limit");
 
 import { isThreadSpoolErrorCode } from "@icouldbreathe/thread-spool";
 import {
-  rootCommentPageSchema,
+  rootPageSchema,
   replySliceSchema,
   validateThreadSpoolAdapter,
   commentCreateDraftSchema,
@@ -105,8 +105,9 @@ import {
   type CommentAffordances,
 } from "@icouldbreathe/thread-spool/schema";
 
-export const decodedRootPage: import("@icouldbreathe/thread-spool").RootCommentPage =
-  rootCommentPageSchema.parse({ items: [], hasNextPage: false });
+export const decodedRootPage: import("@icouldbreathe/thread-spool").RootPage = rootPageSchema.parse(
+  { items: [], hasNextPage: false },
+);
 export const decodedReplySlice: import("@icouldbreathe/thread-spool").ReplySlice =
   replySliceSchema.parse({
     items: [],

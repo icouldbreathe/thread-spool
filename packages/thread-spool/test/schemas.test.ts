@@ -5,7 +5,7 @@ import {
   commentViewSchema,
   commentNodeSchema,
   replySliceSchema,
-  rootCommentPageSchema,
+  rootPageSchema,
   tombstoneSchema,
   tombstoneViewSchema,
   viewerSchema,
@@ -45,7 +45,7 @@ it("decodes canonical views, tombstone nodes and viewers while stripping extra f
 
 it("rejects malformed counts, timestamps, identities and incomplete nodes", () => {
   expect(
-    rootCommentPageSchema.safeParse({ items: [], hasNextPage: false, totalRootCount: -1 }).success,
+    rootPageSchema.safeParse({ items: [], hasNextPage: false, totalRootCount: -1 }).success,
   ).toBe(false);
   expect(commentViewSchema.safeParse({ ...rootComment, directReplyCount: 1.5 }).success).toBe(
     false,
@@ -87,7 +87,7 @@ it("decodes a tombstone to its identity alone, whatever else a server sends", ()
 });
 
 it("keeps optional root totals and short reply slices valid", () => {
-  expect(rootCommentPageSchema.parse({ items: [], hasNextPage: false })).toEqual({
+  expect(rootPageSchema.parse({ items: [], hasNextPage: false })).toEqual({
     items: [],
     hasNextPage: false,
   });

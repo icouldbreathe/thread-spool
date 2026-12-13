@@ -33,9 +33,9 @@ export const replySliceSchema = z.object({
 });
 export type ReplySlice = z.output<typeof replySliceSchema>;
 
-export const rootCommentPageSchema = z.object({
+export const rootPageSchema = z.object({
   items: readonlyArray(commentNodeSchema),
   hasNextPage: z.boolean(),
   totalRootCount: count.optional(),
 });
-export type RootCommentPage = z.output<typeof rootCommentPageSchema>;
+export type RootPage = z.output<typeof rootPageSchema>;

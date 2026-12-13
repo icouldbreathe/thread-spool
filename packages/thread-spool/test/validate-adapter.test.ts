@@ -19,7 +19,7 @@ const slice = { items: [], continuation: null };
 
 function adapterWith(results: { page?: unknown; slice?: unknown; viewer?: unknown } = {}) {
   return {
-    getRootComments: vi.fn().mockResolvedValue("page" in results ? results.page : page),
+    getRoots: vi.fn().mockResolvedValue("page" in results ? results.page : page),
     getReplies: vi.fn().mockResolvedValue("slice" in results ? results.slice : slice),
     getViewer: vi.fn().mockResolvedValue("viewer" in results ? results.viewer : viewer),
     create: vi.fn().mockResolvedValue({ comment: rootComment.comment }),
@@ -34,10 +34,10 @@ describe("validated adapter", () => {
     const adapter = validateThreadSpoolAdapter(source);
     const { signal } = new AbortController();
 
-    await expect(adapter.getRootComments(rootParams)).resolves.toEqual(page);
+    await expect(adapter.getRoots(rootParams)).resolves.toEqual(page);
     await expect(adapter.getReplies(replyParams)).resolves.toEqual(slice);
     await expect(adapter.getViewer({ discussionId: "post-1", signal })).resolves.toEqual(viewer);
-    expect(source.getRootComments).toHaveBeenCalledWith(rootParams);
+    expect(source.getRoots).toHaveBeenCalledWith(rootParams);
     expect(source.getReplies).toHaveBeenCalledWith(replyParams);
     expect(source.getViewer).toHaveBeenCalledWith({ discussionId: "post-1", signal });
   });
@@ -50,7 +50,7 @@ describe("validated adapter", () => {
   });
 
   it.each([
-    ["getRootComments", (adapter: ThreadSpoolAdapter) => adapter.getRootComments(rootParams)],
+    ["getRoots", (adapter: ThreadSpoolAdapter) => adapter.getRoots(rootParams)],
     ["getReplies", (adapter: ThreadSpoolAdapter) => adapter.getReplies(replyParams)],
     ["getViewer", (adapter: ThreadSpoolAdapter) => adapter.getViewer({ discussionId: "post-1" })],
   ])("rejects a malformed %s result with an ordinary error", async (method, read) => {
@@ -97,7 +97,7 @@ describe("validated adapter", () => {
       }
     }
     const source = Object.assign(new ClassAdapter(), {
-      getRootComments: vi.fn(),
+      getRoots: vi.fn(),
       getReplies: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),

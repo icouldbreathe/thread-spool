@@ -25,7 +25,7 @@ records the host boundary.
 
 ```ts
 export interface ThreadSpoolAdapter {
-  getRootComments(params: RootCommentsParams): Promise<RootCommentPage>;
+  getRoots(params: RootsParams): Promise<RootPage>;
   getReplies(params: RepliesParams): Promise<ReplySlice>;
   create(params: CreateCommentParams): Promise<CreatedComment>;
   update(params: UpdateCommentParams): Promise<UpdatedComment>;
@@ -47,7 +47,7 @@ can resolve it without a network request. See
 ID, for a backend that stores comments by discussion. Both come from the browser,
 so a server checks that the comment belongs to that discussion.
 
-`RootCommentsParams` contains discussion ID, sort, one-based page, root limit,
+`RootsParams` contains discussion ID, sort, one-based page, root limit,
 preview limit and optional abort signal. `RepliesParams` contains discussion
 ID, parent ID, limit, optional continuation and optional signal. Root results
 contain optional `totalRootCount` and required `hasNextPage`; no `totalPages`
@@ -90,7 +90,7 @@ groups without loading the schema implementation into the UI runtime.
 
 Adapters can import optional result validators from
 `@icouldbreathe/thread-spool/schema`: `commentViewSchema`, `commentNodeSchema`,
-`replySliceSchema`, `rootCommentPageSchema` and `viewerSchema`.
+`replySliceSchema`, `rootPageSchema` and `viewerSchema`.
 Calling `.parse(unknownResponse)` returns the corresponding public type or throws
 on malformed data; `.safeParse(...)` exposes a validation result instead.
 
@@ -107,9 +107,9 @@ the schemas do not enforce that response budget. `maxReplyDepth`
 controls presentation independently of response validation.
 
 ```ts
-import { rootCommentPageSchema } from "@icouldbreathe/thread-spool/schema";
+import { rootPageSchema } from "@icouldbreathe/thread-spool/schema";
 
-const page = rootCommentPageSchema.parse(await readBackendPage());
+const page = rootPageSchema.parse(await readBackendPage());
 ```
 
 `validateThreadSpoolAdapter` from the same entry applies those schemas to a whole
@@ -121,7 +121,7 @@ import { validateThreadSpoolAdapter } from "@icouldbreathe/thread-spool/schema";
 const adapter = validateThreadSpoolAdapter(createBackendAdapter());
 ```
 
-It validates the results of `getRootComments`, `getReplies` and
+It validates the results of `getRoots`, `getReplies` and
 `getViewer`, removing unknown fields. A malformed result rejects
 with an ordinary `Error` whose `cause` is the schema error, so it is not retried
 and the discussion logs it with the read's failure. Writes pass through
@@ -470,7 +470,7 @@ provider throws. The help is a
 [native popover](rendering.md#form-feedback-and-submission): a browser without
 popovers shows neither it nor the button.
 `sortOptions` lists the orders a reader can pick. Each `value` reaches the
-adapter's `getRootComments` as `sortBy`, so the host adapter must implement
+adapter's `getRoots` as `sortBy`, so the host adapter must implement
 every value it offers; `label` is what the reader sees. The list must contain
 `"newest"`, which is selected to begin with, whatever its place in the list; an
 `"oldest"` option is optional. A posted root comment returns the reader to
@@ -604,7 +604,7 @@ Pictures are data the host supplies:
 
 - `author.avatarUrl` on a comment, for authenticated and guest authors. Supply it
   from the backend, or in the adapter on every method that returns comments:
-  `getRootComments` and `getReplies` (nested replies included).
+  `getRoots` and `getReplies` (nested replies included).
 - `session.user.avatarUrl` for the composer. The adapter does not feed it, so
   build it by the same rule as that person's comments.
 

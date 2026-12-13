@@ -17,7 +17,7 @@ import { rootComment } from "./fixtures/comments";
 function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
   return {
     getViewer: vi.fn().mockResolvedValue(makeViewer({ windowSeconds: 3600 })),
-    getRootComments: vi.fn(),
+    getRoots: vi.fn(),
     getReplies: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),

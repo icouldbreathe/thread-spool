@@ -29,7 +29,7 @@ const unreachable = (method) => () => {
 };
 
 const adapter = Object.fromEntries(
-  ["getRootComments", "getReplies", "getViewer", "create", "update", "delete"].map((method) => [
+  ["getRoots", "getReplies", "getViewer", "create", "update", "delete"].map((method) => [
     method,
     unreachable(method),
   ]),

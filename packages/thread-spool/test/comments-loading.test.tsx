@@ -75,7 +75,7 @@ describe("the feed's first load", () => {
       <ThreadSpool
         adapter={{
           getViewer: vi.fn(never),
-          getRootComments: vi.fn(never),
+          getRoots: vi.fn(never),
           getReplies: vi.fn(never),
           create: vi.fn(),
           update: vi.fn(),

@@ -5,23 +5,18 @@ import { act, waitFor } from "@testing-library/react";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { expect, it, vi } from "vitest";
-import {
-  ThreadSpool,
-  ThreadSpoolProvider,
-  type RootCommentPage,
-  type ThreadSpoolAdapter,
-} from "@/index";
+import { ThreadSpool, ThreadSpoolProvider, type RootPage, type ThreadSpoolAdapter } from "@/index";
 import { rootComment, replyOne } from "./fixtures/comments";
 
 it.each(["self-contained", "surrounding"])(
   "hydrates the skeleton and loads browser content in %s mode",
   async (mode) => {
-    let resolvePage!: (page: RootCommentPage) => void;
-    const page = new Promise<RootCommentPage>((resolve) => {
+    let resolvePage!: (page: RootPage) => void;
+    const page = new Promise<RootPage>((resolve) => {
       resolvePage = resolve;
     });
     const adapter: ThreadSpoolAdapter = {
-      getRootComments: vi.fn().mockReturnValue(page),
+      getRoots: vi.fn().mockReturnValue(page),
       getViewer: vi.fn().mockResolvedValue(makeViewer({ windowSeconds: 300 })),
       getReplies: vi.fn().mockResolvedValue({ items: [commentNode(replyOne)], continuation: null }),
       create: vi.fn(),
@@ -46,7 +41,7 @@ it.each(["self-contained", "surrounding"])(
     document.body.appendChild(container);
     container.innerHTML = renderToString(element);
     expect(container.textContent).toContain("Loading comments");
-    expect(adapter.getRootComments).not.toHaveBeenCalled();
+    expect(adapter.getRoots).not.toHaveBeenCalled();
     expect(adapter.getViewer).not.toHaveBeenCalled();
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     const onRecoverableError = vi.fn();

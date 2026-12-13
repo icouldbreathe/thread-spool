@@ -11,7 +11,7 @@ import { useSubmitComment } from "@/react/client/hooks/useSubmitComment";
 import type {
   CommentCreateDraft,
   CreatedComment,
-  RootCommentPage,
+  RootPage,
   ThreadSpoolAdapter,
 } from "@/core/types";
 import { rootComment } from "./fixtures/comments";
@@ -26,7 +26,7 @@ function discussionValue(discussionId: string) {
 function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
   return {
     getViewer: vi.fn(),
-    getRootComments: vi.fn(),
+    getRoots: vi.fn(),
     getReplies: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
@@ -602,10 +602,10 @@ describe.each(["root", "reply", "edit", "delete"])("original mutation ownership:
 });
 
 it("completes a persisted write once its original refresh has landed", async () => {
-  const refresh = deferred<RootCommentPage>();
+  const refresh = deferred<RootPage>();
   const adapter = createFakeAdapter({
     create: vi.fn().mockResolvedValue({ comment: rootComment.comment }),
-    getRootComments: vi.fn().mockReturnValue(refresh.promise),
+    getRoots: vi.fn().mockReturnValue(refresh.promise),
   });
   const { queryClient, Wrapper } = createWrapper(adapter, "A");
   const key = threadSpoolKeys.rootPage({
@@ -622,7 +622,7 @@ it("completes a persisted write once its original refresh has landed", async () 
       useQuery({
         queryKey: key,
         queryFn: () =>
-          adapter.getRootComments({
+          adapter.getRoots({
             discussionId: "A",
             sortBy: "newest",
             page: 1,
@@ -646,7 +646,7 @@ it("completes a persisted write once its original refresh has landed", async () 
         { onSuccess },
       );
     });
-    await waitFor(() => expect(adapter.getRootComments).toHaveBeenCalledOnce());
+    await waitFor(() => expect(adapter.getRoots).toHaveBeenCalledOnce());
     // Persisted, but the discussion does not show it yet: the submission stays
     // pending so the form never completes into a silent gap.
     expect(result.current.loading).toBe(true);
@@ -664,10 +664,10 @@ it("completes a persisted write once its original refresh has landed", async () 
 });
 
 it("completes a persisted write even when its refresh fails", async () => {
-  const refresh = deferred<RootCommentPage>();
+  const refresh = deferred<RootPage>();
   const adapter = createFakeAdapter({
     create: vi.fn().mockResolvedValue({ comment: rootComment.comment }),
-    getRootComments: vi.fn().mockReturnValue(refresh.promise),
+    getRoots: vi.fn().mockReturnValue(refresh.promise),
   });
   const { queryClient, Wrapper } = createWrapper(adapter, "A");
   const key = threadSpoolKeys.rootPage({
@@ -685,7 +685,7 @@ it("completes a persisted write even when its refresh fails", async () => {
       useQuery({
         queryKey: key,
         queryFn: () =>
-          adapter.getRootComments({
+          adapter.getRoots({
             discussionId: "A",
             sortBy: "newest",
             page: 1,
@@ -709,7 +709,7 @@ it("completes a persisted write even when its refresh fails", async () => {
         { onSuccess, onError },
       );
     });
-    await waitFor(() => expect(adapter.getRootComments).toHaveBeenCalledOnce());
+    await waitFor(() => expect(adapter.getRoots).toHaveBeenCalledOnce());
     // Persisted, but the discussion does not show it yet: the submission stays
     // pending so the form never completes into a silent gap.
     expect(result.current.loading).toBe(true);

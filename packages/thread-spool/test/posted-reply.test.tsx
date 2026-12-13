@@ -38,7 +38,7 @@ function backend(seed: Comment[], signedIn = false) {
     getViewer: vi
       .fn()
       .mockResolvedValue(makeViewer({ id: signedIn ? "me" : null, windowSeconds: 300 })),
-    getRootComments: vi.fn(async ({ previewLimit }) => ({
+    getRoots: vi.fn(async ({ previewLimit }) => ({
       items: comments
         .filter((comment) => comment.parentId === null)
         .map((root) =>

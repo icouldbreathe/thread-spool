@@ -7,7 +7,7 @@ import type { ThreadSpoolAdapter, ThreadSpoolConfig, ThreadSpoolUser } from "@/c
 function createFakeAdapter(): ThreadSpoolAdapter {
   return {
     getViewer: vi.fn(),
-    getRootComments: vi.fn(),
+    getRoots: vi.fn(),
     getReplies: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),

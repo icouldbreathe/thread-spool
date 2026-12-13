@@ -22,7 +22,7 @@ afterEach(() => vi.restoreAllMocks());
 function wrapperFor(overrides: Partial<ThreadSpoolAdapter>) {
   const adapter: ThreadSpoolAdapter = {
     getViewer: vi.fn(),
-    getRootComments: vi.fn(),
+    getRoots: vi.fn(),
     getReplies: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),

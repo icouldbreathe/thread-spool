@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { Activity } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ThreadSpool, ThreadSpoolProvider } from "@/index";
-import type { RootCommentPage, ThreadSpoolAdapter } from "@/core/types";
+import type { RootPage, ThreadSpoolAdapter } from "@/core/types";
 import { deferred, lifecycleAdapter } from "./helpers/lifecycle";
 import { rootComment, replyOne } from "./fixtures/comments";
 
@@ -97,16 +97,15 @@ describe.each(kinds)("deferred %s ownership", (kind) => {
         target: { value: "Replacement reply" },
       });
       const readsBefore = vi
-        .mocked(adapter.getRootComments)
+        .mocked(adapter.getRoots)
         .mock.calls.filter(([input]) => input.discussionId === "B").length;
       await act(async () => {
         pending.resolve();
       });
       await waitFor(() =>
         expect(
-          vi
-            .mocked(adapter.getRootComments)
-            .mock.calls.filter(([input]) => input.discussionId === "A").length,
+          vi.mocked(adapter.getRoots).mock.calls.filter(([input]) => input.discussionId === "A")
+            .length,
         ).toBeGreaterThan(1),
       );
 
@@ -117,9 +116,7 @@ describe.each(kinds)("deferred %s ownership", (kind) => {
       expect(ui.getByRole("textbox", { name: "Comment text" })).toHaveValue("Replacement input");
       expect(section.querySelector('[data-highlighted="true"]')).toBeNull();
       expect(
-        vi
-          .mocked(adapter.getRootComments)
-          .mock.calls.filter(([input]) => input.discussionId === "B"),
+        vi.mocked(adapter.getRoots).mock.calls.filter(([input]) => input.discussionId === "B"),
       ).toHaveLength(readsBefore);
     },
     15000,
@@ -231,11 +228,11 @@ it.each(["root", "reply", "edit"] as const)(
 );
 
 it("keeps UI effects obsolete when replacement happens during invalidation", async () => {
-  const refresh = deferred<RootCommentPage>();
+  const refresh = deferred<RootPage>();
   const { adapter, pending } = pendingBackend();
-  const originalList = adapter.getRootComments;
+  const originalList = adapter.getRoots;
   let refreshing = false;
-  adapter.getRootComments = vi
+  adapter.getRoots = vi
     .fn()
     .mockImplementation((input) =>
       refreshing && input.discussionId === "A" ? refresh.promise : originalList(input),
@@ -259,7 +256,7 @@ it("keeps UI effects obsolete when replacement happens during invalidation", asy
   });
   await waitFor(() =>
     expect(
-      vi.mocked(adapter.getRootComments).mock.calls.filter(([input]) => input.discussionId === "A"),
+      vi.mocked(adapter.getRoots).mock.calls.filter(([input]) => input.discussionId === "A"),
     ).toHaveLength(2),
   );
   rerender(view("B"));
@@ -299,7 +296,7 @@ it("preserves provider-remount isolation for a completed write", async () => {
   await act(async () => {
     pending.resolve();
   });
-  expect(replacement.getRootComments).toHaveBeenCalledOnce();
+  expect(replacement.getRoots).toHaveBeenCalledOnce();
   expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue("New backend input");
   expect(screen.queryByText("Posted!")).toBeNull();
 });

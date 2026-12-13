@@ -8,7 +8,7 @@ export const failurePresets = {
   none: { label: "None", failure: undefined },
   loadingComments: {
     label: "Loading comments",
-    failure: { target: "getRootComments", kind: "default" },
+    failure: { target: "getRoots", kind: "default" },
   },
   loadingReplies: {
     label: "Loading replies",

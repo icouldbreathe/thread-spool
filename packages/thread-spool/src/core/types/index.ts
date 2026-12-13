@@ -26,7 +26,7 @@ export type {
 export type { ThreadSpoolUser, ThreadSpoolSession } from "../session";
 export type {
   ThreadSpoolAdapter,
-  RootCommentsParams,
+  RootsParams,
   RepliesParams,
   CreateCommentParams,
   CreatedComment,
@@ -36,6 +36,6 @@ export type {
   ViewerParams,
 } from "../adapter";
 
-export type { CommentNode, ReplySlice, RootCommentPage } from "../models/commentTree";
+export type { CommentNode, ReplySlice, RootPage } from "../models/commentTree";
 
 export type { Viewer } from "../models/viewer";
