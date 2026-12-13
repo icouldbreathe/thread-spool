@@ -209,10 +209,10 @@ test("public package supports replies, themes, narrow prose and mutation recover
   await expect(replySubmit).toBeEnabled();
   await replySubmit.click();
   await expect(replyForm).toHaveCount(0);
-  // A canonical refresh may place the new reply inside the bounded preview.
-  await expect(day.locator('li[data-depth="0"]').first().locator('li[data-depth="1"]')).toHaveCount(
-    3,
-  );
+  // The posted reply shows after the three already shown, until they include it (ADR-0026).
+  const shownReplies = day.locator('li[data-depth="0"]').first().locator('li[data-depth="1"]');
+  await expect(shownReplies).toHaveCount(4);
+  await expect(shownReplies.last()).toContainText("Browser reply through public adapter");
 
   await armFailure(day, "create");
   const form = day.getByRole("form", { name: "Comment form", exact: true });
