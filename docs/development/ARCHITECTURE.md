@@ -15,7 +15,7 @@ See the [development guide](../../DEVELOPMENT.md) for task routing and
 | --- | --- |
 | [Root manifest](../../package.json) | Private workspace orchestration |
 | [packages/thread-spool/](../../packages/thread-spool/) | The published library and source tests |
-| [examples/supabase/](../../examples/supabase/README.md) | Private runnable backend integration and its tests |
+| [examples/supabase/](../../examples/supabase/README.md) | Private runnable backend integration and its database test |
 | [apps/workbench/](../../apps/workbench/README.md) | Source-based Storybook component stories, discussion playground and fixture checks |
 | [apps/consumer/](../../apps/consumer/README.md) | Minimal public-export consumer owning type, SSR, browser and archive verification |
 
@@ -250,8 +250,8 @@ and the access rules that let guests read and post directly. The app uses only p
 generic Supabase adapter or a separately published package.
 
 The controlled consumer remains the deterministic proof and independent archive
-consumer. Example checks cover mocked SDK behavior, types and build; the database
-test is an explicit opt-in. The core/UI package has no
+consumer. Example checks cover lint, types and build; the database test is an
+explicit opt-in. The core/UI package has no
 Supabase dependency. Server rendering uses the
 [loading skeleton](reference/rendering.md#server-rendering-and-hydration), and
 comments load in the browser.

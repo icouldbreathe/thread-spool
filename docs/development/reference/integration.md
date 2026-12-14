@@ -700,7 +700,7 @@ the saved row, and an author is `{ kind: "guest", displayName }`.
 
 It stays small. Comments are plain text with no `body.rendered`, roots are numbered
 pages with an exact `totalRootCount` and no reply previews, and replies continue from
-the last one read by time and id. It has no sign-in, moderators or spam protection;
+the number already read. It has no sign-in, moderators or spam protection;
 the [user documentation](../../user/supabase-example-additions.md) lists what to add.
 
 The example owns its backend, adapter and opt-in database checks; it is

@@ -21,7 +21,7 @@ pnpm install --frozen-lockfile
 `packages/thread-spool/` owns the published library and its source tests.
 `apps/workbench/` owns source-based Storybook stories, its fixture and story checks.
 `apps/consumer/` owns built-package type, SSR, adapter and browser verification.
-`examples/supabase/` owns the private live backend integration and its tests. The private root coordinates standard tools;
+`examples/supabase/` owns the private live backend integration and its database test. The private root coordinates standard tools;
 there is no custom `scripts/` directory. Projects declare their own dependencies
 and share one pnpm lockfile.
 
@@ -31,7 +31,7 @@ and share one pnpm lockfile.
 | `pnpm dev:consumer` | Build/watch the library and run the verification consumer on port 5175 |
 | `pnpm dev:supabase` | Build/watch the library and run the private Supabase example on port 5174 |
 | `pnpm build` | Typecheck and build library ESM, declarations and CSS |
-| `pnpm test` | Run library tests and mocked Supabase example adapter tests |
+| `pnpm test` | Run library tests |
 | `pnpm format` | Format authored code, tests, styles and configuration with Prettier |
 | `pnpm format:check` | Report unformatted files without rewriting them |
 | `pnpm check` | Local static baseline: formatting plus library types and lint; no tests, app builds or browsers |
@@ -40,7 +40,7 @@ and share one pnpm lockfile.
 | `pnpm check:library` | All library unit tests, types and lint |
 | `pnpm check:workbench` | Build the library for native fixture tests, then workbench lint/types/tests and Storybook build |
 | `pnpm check:consumer` | Build the library, then consumer lint, public types, SSR, adapter tests and Vite build |
-| `pnpm check:example` | Build the library, then backend example types/tests/lint and Vite build; no live checks |
+| `pnpm check:example` | Build the library, then backend example lint, types and Vite build; no live checks |
 | `pnpm check:projects` | Build the shared library once, then run all project checks and app builds sequentially; no browsers |
 | `pnpm check:full` | Full workspace gate, including all project checks/builds, the workbench story tests and both app browser suites; used by CI |
 | `pnpm check:package` | Build and pack the library as `/tmp/thread-spool.tgz`, then run publint and attw's ESM-only profile |

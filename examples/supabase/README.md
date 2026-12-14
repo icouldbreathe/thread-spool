@@ -29,7 +29,8 @@ the discussion in a plain `<main>` in `App.tsx`.
 
 ## Run it
 
-You need Node 24 or later, pnpm and a Supabase project without these tables.
+You need Node 24 or later, pnpm and a Supabase project without these tables, either one
+on supabase.com or one on your own machine.
 
 ### 1. Create the table in your project
 
@@ -46,6 +47,16 @@ cd examples/supabase
 pnpm dlx supabase@3.0.0 login
 pnpm dlx supabase@3.0.0 link <project-ref>
 pnpm dlx supabase@3.0.0 db push --remote
+```
+
+**On your machine.** With a Docker-compatible container runtime running (Docker, Podman
+and others work; see Supabase's
+[local development guide](https://supabase.com/docs/guides/local-development)), start a
+local project from `examples/supabase`. It applies the migration itself and prints the
+local API URL and keys to use in the next step.
+
+```sh
+pnpm dlx supabase@3.0.0 start
 ```
 
 ### 2. Add your project's URL and key
@@ -78,16 +89,16 @@ From the repository root:
 pnpm check:example
 ```
 
-This builds the library, then runs strict types, lint, the adapter tests and a Vite
-build. It does not contact Supabase.
+This builds the library, then runs lint, strict types and a Vite build. It does not contact Supabase.
 
 [database.sql](test/database.sql) checks the database rules as a visitor, inside a
-transaction it rolls back. Run it from this directory against a local stack, which
-needs Docker:
+transaction it rolls back. It expects a database with the migration applied and no
+comments in it, so use a local project or a development one. With `psql` installed, pass
+the database's connection string; the one below is what a local project prints as
+`DB_URL`:
 
 ```sh
-pnpm dlx supabase@3.0.0 start
-pnpm dlx supabase@3.0.0 db query --file test/database.sql
+psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f test/database.sql
 ```
 
-Adding `--remote` runs it on the linked project instead; use a development one.
+It prints nothing when every check passes.

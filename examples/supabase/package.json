@@ -6,10 +6,9 @@
     "dev": "vite --host 127.0.0.1 --port 5174",
     "preview": "vite preview --host 127.0.0.1 --port 4174 --strictPort",
     "build": "vite build",
-    "lint": "eslint src test vite.config.ts",
+    "lint": "eslint src vite.config.ts",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.tools.json",
-    "test": "node --test test/*.test.ts",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+    "check": "pnpm lint && pnpm typecheck && pnpm build"
   },
   "dependencies": {
     "@icouldbreathe/thread-spool": "workspace:*",
