@@ -23,6 +23,10 @@ the access rules. [adapter.ts](src/adapter.ts) implements the library's
 `ThreadSpoolAdapter` over them, and [App.tsx](src/App.tsx) passes it to
 `ThreadSpoolProvider`.
 
+The page around the discussion (header, palette and theme switch, footer) lives in
+[src/shell/](src/shell/). It is only dressing: to drop it, delete that folder and wrap
+the discussion in a plain `<main>` in `App.tsx`.
+
 ## Run it
 
 You need Node 24 or later, pnpm and a Supabase project without these tables.
