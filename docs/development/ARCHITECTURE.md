@@ -244,15 +244,14 @@ transport helper, with concrete integrations owned by hosts/examples.
 ## Supabase example
 
 [examples/supabase](../../examples/supabase/README.md) is a private runnable app.
-It owns the concrete SDK adapter, response validation, cancellation and backend
-error translation, along with its client, Auth session and provider wiring.
-It uses only public library exports and requires the companion backend's RPCs
-and authenticated Markdown write Edge Function. It is not a generic Supabase
-adapter or a separately published package.
+It owns the concrete SDK adapter, cancellation and error translation, along with
+its client. Its whole backend is one migration under `supabase/`: a table, a view
+and the access rules that let guests read and post directly. The app uses only public library exports. It is not a
+generic Supabase adapter or a separately published package.
 
 The controlled consumer remains the deterministic proof and independent archive
-consumer. Example checks cover mocked SDK behavior, types and build; live browser
-and backend smoke tests are explicit opt-ins. The core/UI package has no Supabase
-dependency. Server rendering uses the
+consumer. Example checks cover mocked SDK behavior, types and build; the database
+test is an explicit opt-in. The core/UI package has no
+Supabase dependency. Server rendering uses the
 [loading skeleton](reference/rendering.md#server-rendering-and-hydration), and
 comments load in the browser.

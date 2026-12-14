@@ -689,19 +689,20 @@ example demonstrates one complete host integration.
 
 The private [Supabase example](../../../examples/supabase/README.md) supplies
 `createSupabaseThreadSpoolAdapter({ client })`, where client is the host's
-Supabase SDK client configured with a publishable key and Auth session.
-The core UI package has no Supabase dependency. Hosts retain ownership of
-login/logout, viewer presentation and sessionKey generations.
+Supabase SDK client configured with a publishable key.
+The core UI package has no Supabase dependency.
 
-The adapter uses `thread_spool_roots`, `thread_spool_replies` and
-`thread_spool_policy` RPCs for reads, and the authenticated `comments-write`
-Edge Function for canonical writes. The backend validates permissions and
-sanitizes Markdown before storing rendered HTML; browser roles cannot bypass
-that write path. The adapter expects the Supabase user UUID as the author's `id`
-and the policy's `viewerId`. The backend sends no profiles yet, so authors show a
-tag. It disables guest posting and removes entire subtrees on deletion.
+The adapter reads and writes the database directly. Visitors are guests, so the
+viewer has no `id` and may post and reply; nobody edits or deletes through the API,
+and the owner moderates in the Supabase dashboard. Access rules let anyone read and
+insert four columns, and the browser cannot set `id` or `created_at`. A write returns
+the saved row, and an author is `{ kind: "guest", displayName }`.
 
-The example owns its adapter, Auth wiring and opt-in live checks; it is not a
-published package and requires the companion backend contract above. The
-controlled consumer remains independent of Supabase. See the
+It stays small. Comments are plain text with no `body.rendered`, roots are numbered
+pages with an exact `totalRootCount` and no reply previews, and replies continue from
+the last one read by time and id. It has no sign-in, moderators or spam protection;
+the [user documentation](../../user/supabase-example-additions.md) lists what to add.
+
+The example owns its backend, adapter and opt-in database checks; it is
+not a published package. The controlled consumer remains independent of Supabase. See the
 [example setup and verification](../../../examples/supabase/README.md).
