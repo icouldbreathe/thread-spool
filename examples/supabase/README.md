@@ -34,8 +34,9 @@ pnpm dlx supabase@3.0.0 db push --remote
 cp .env.example .env.local
 ```
 
-Set the project URL and publishable key in the ignored `.env.local`, then, from the
-repository root:
+[.env.development](.env.development) holds the maintainer's project URL and publishable
+key. To use your own project, set yours in the ignored `.env.local`, which takes
+precedence. Then, from the repository root:
 
 ```sh
 pnpm dev:supabase

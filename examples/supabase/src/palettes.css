@@ -1,0 +1,114 @@
+/* Palettes from docs/user/palettes.md, each as a light and a dark side. The page script
+   sets data-palette and data-scheme on <html>. The default palette needs no rules.
+   The two opacities are the lowest that keep the quiet text at 4.5:1 or more. */
+
+:root[data-palette="catppuccin"][data-scheme="light"] {
+  --example-background: #eff1f5;
+  --example-foreground: #4c4f69;
+  --example-eyebrow-opacity: 0.85;
+  --example-lede-opacity: 0.85;
+}
+:root[data-palette="catppuccin"][data-scheme="light"] .thread-spool-root {
+  --thread-spool-background: #eff1f5;
+  --thread-spool-foreground: #4c4f69;
+  --thread-spool-accent: #7921dd;
+  --thread-spool-error: #d20f39;
+  --thread-spool-secondary: #575970;
+  --thread-spool-contrast: 2;
+}
+
+:root[data-palette="catppuccin"][data-scheme="dark"] {
+  --example-background: #1e1e2e;
+  --example-foreground: #cdd6f4;
+  --example-eyebrow-opacity: 0.6;
+  --example-lede-opacity: 0.75;
+}
+:root[data-palette="catppuccin"][data-scheme="dark"] .thread-spool-root {
+  --thread-spool-background: #1e1e2e;
+  --thread-spool-foreground: #cdd6f4;
+  --thread-spool-accent: #cba6f7;
+  --thread-spool-error: #f38ba8;
+}
+
+:root[data-palette="gruvbox"][data-scheme="light"] {
+  --example-background: #fbf1c7;
+  --example-foreground: #282828;
+  --example-eyebrow-opacity: 0.7;
+  --example-lede-opacity: 0.75;
+}
+:root[data-palette="gruvbox"][data-scheme="light"] .thread-spool-root {
+  --thread-spool-background: #fbf1c7;
+  --thread-spool-foreground: #282828;
+  --thread-spool-accent: #076678;
+  --thread-spool-error: #9d0006;
+  --thread-spool-contrast: 1.5;
+}
+
+:root[data-palette="gruvbox"][data-scheme="dark"] {
+  --example-background: #282828;
+  --example-foreground: #ebdbb2;
+  --example-eyebrow-opacity: 0.6;
+  --example-lede-opacity: 0.75;
+}
+:root[data-palette="gruvbox"][data-scheme="dark"] .thread-spool-root {
+  --thread-spool-background: #282828;
+  --thread-spool-foreground: #ebdbb2;
+  --thread-spool-accent: #84a699;
+  --thread-spool-error: #ff503b;
+  --thread-spool-secondary: #a99e84;
+}
+
+:root[data-palette="nord"][data-scheme="light"] {
+  --example-background: #eceff4;
+  --example-foreground: #2e3440;
+  --example-eyebrow-opacity: 0.75;
+  --example-lede-opacity: 0.75;
+}
+:root[data-palette="nord"][data-scheme="light"] .thread-spool-root {
+  --thread-spool-background: #eceff4;
+  --thread-spool-foreground: #2e3440;
+  --thread-spool-accent: #3f608a;
+  --thread-spool-error: #a94e58;
+  --thread-spool-secondary: #5a5e68;
+  --thread-spool-contrast: 1.5;
+}
+
+:root[data-palette="nord"][data-scheme="dark"] {
+  --example-background: #2e3440;
+  --example-foreground: #eceff4;
+  --example-eyebrow-opacity: 0.6;
+  --example-lede-opacity: 0.75;
+}
+:root[data-palette="nord"][data-scheme="dark"] .thread-spool-root {
+  --thread-spool-background: #2e3440;
+  --thread-spool-foreground: #eceff4;
+  --thread-spool-accent: #88c0d0;
+  --thread-spool-error: #e28189;
+  --thread-spool-secondary: #acb1b8;
+}
+
+/* Swatches for the palette menu: each palette's background and accent. */
+:root[data-scheme="light"] .example-swatch[data-swatch="catppuccin"] {
+  --swatch-background: #eff1f5;
+  --swatch-accent: #7921dd;
+}
+:root[data-scheme="dark"] .example-swatch[data-swatch="catppuccin"] {
+  --swatch-background: #1e1e2e;
+  --swatch-accent: #cba6f7;
+}
+:root[data-scheme="light"] .example-swatch[data-swatch="gruvbox"] {
+  --swatch-background: #fbf1c7;
+  --swatch-accent: #076678;
+}
+:root[data-scheme="dark"] .example-swatch[data-swatch="gruvbox"] {
+  --swatch-background: #282828;
+  --swatch-accent: #84a699;
+}
+:root[data-scheme="light"] .example-swatch[data-swatch="nord"] {
+  --swatch-background: #eceff4;
+  --swatch-accent: #3f608a;
+}
+:root[data-scheme="dark"] .example-swatch[data-swatch="nord"] {
+  --swatch-background: #2e3440;
+  --swatch-accent: #88c0d0;
+}
