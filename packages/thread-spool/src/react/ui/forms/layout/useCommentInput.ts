@@ -5,18 +5,20 @@ import { useThreadSpoolSession } from "../../../client/context/SessionContext";
 
 interface UseCommentInputOptions {
   initialInput?: string;
-  initialDisplayName?: string;
+  /** Shown until the reader types a name of their own, so it can arrive after the form opens. */
+  defaultDisplayName?: string;
 }
 
 export function useCommentInput({
   initialInput = "",
-  initialDisplayName = "",
+  defaultDisplayName = "",
 }: UseCommentInputOptions = {}) {
   const { user } = useThreadSpoolSession();
   const { allowAnonymous, maxCommentLength, maxDisplayNameLength } = useThreadSpoolConfig();
 
   const [input, setInput] = useState(initialInput);
-  const [displayName, setDisplayName] = useState(initialDisplayName);
+  const [typedDisplayName, setDisplayName] = useState<string | null>(null);
+  const displayName = typedDisplayName ?? defaultDisplayName;
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Validate only the comment content (useful for edit flows where display name

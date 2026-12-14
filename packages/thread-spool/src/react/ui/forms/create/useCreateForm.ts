@@ -25,12 +25,12 @@ export interface UseCreateFormOptions {
  * posting, are decided here, so every form reads them the same way.
  */
 export function useCreateForm({ parentId, onSuccess }: UseCreateFormOptions = {}) {
-  const { onCommentCreated } = useDiscussionInteractions();
+  const { onCommentCreated, guestName: rememberedName } = useDiscussionInteractions();
 
   const { allowAnonymous, inputMimeType, maxCommentLength, maxDisplayNameLength } =
     useThreadSpoolConfig();
 
-  const commentInputState = useCommentInput();
+  const commentInputState = useCommentInput({ defaultDisplayName: rememberedName });
   const { user } = useThreadSpoolSession();
   const { locked } = useDiscussion();
   // Until the viewer arrives, or if it fails to, the form is offered: the backend refuses
@@ -75,7 +75,12 @@ export function useCreateForm({ parentId, onSuccess }: UseCreateFormOptions = {}
     submitComment(draft, {
       onSuccess: ({ id, comment }) => {
         setInput("");
-        onCommentCreated({ id, comment, parentId: draft.parentId });
+        onCommentCreated({
+          id,
+          comment,
+          parentId: draft.parentId,
+          guestName: draft.guestName,
+        });
         closeOnSuccess.current?.();
       },
       onError: (error) => {

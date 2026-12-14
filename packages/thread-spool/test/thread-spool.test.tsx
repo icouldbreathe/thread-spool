@@ -450,6 +450,42 @@ it("successful inline reply preserves unfinished main input", async () => {
   expect(main.getByRole("textbox", { name: "Name" })).toHaveValue("Main guest");
 });
 
+it("fills the discussion's other forms with the name a guest posted under", async () => {
+  const adapter = createFakeAdapter({
+    create: vi.fn().mockResolvedValue({ comment: replyOne.comment }),
+  });
+  render(
+    <ThreadSpool
+      adapter={adapter}
+      discussionId="post-1"
+      session={{ sessionKey: null, user: null }}
+      config={{ allowAnonymous: true }}
+    />,
+  );
+  const main = within(await screen.findByRole("form", { name: "Comment form" }));
+  expect(main.getByRole("textbox", { name: "Name" })).toHaveValue("");
+
+  fireEvent.click(await screen.findByRole("button", { name: "Reply" }));
+  const reply = within(await screen.findByRole("form", { name: "Reply form" }));
+  fireEvent.change(reply.getByRole("textbox", { name: "Reply" }), {
+    target: { value: "A reply" },
+  });
+  fireEvent.change(reply.getByRole("textbox", { name: "Name" }), { target: { value: "Robin" } });
+  // Typing a name shares nothing until the comment is posted.
+  expect(main.getByRole("textbox", { name: "Name" })).toHaveValue("");
+  fireEvent.submit(screen.getByRole("form", { name: "Reply form" }));
+  await waitFor(() => expect(screen.queryByRole("form", { name: "Reply form" })).toBeNull());
+
+  // The form that was already open and the next reply form both have it.
+  expect(main.getByRole("textbox", { name: "Name" })).toHaveValue("Robin");
+  fireEvent.click(screen.getAllByRole("button", { name: "Reply" })[0]);
+  expect(
+    within(await screen.findByRole("form", { name: "Reply form" })).getByRole("textbox", {
+      name: "Name",
+    }),
+  ).toHaveValue("Robin");
+});
+
 it("starts on newest whatever its place in the list and reads in the order the reader picks", async () => {
   const adapter = createFakeAdapter();
   render(

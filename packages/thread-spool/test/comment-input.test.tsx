@@ -47,7 +47,7 @@ describe("useCommentInput", () => {
   ])("requires explicit guest opt-in with config $config", ({ config, allowed }) => {
     const adapter = createFakeAdapter();
     const { result } = renderHook(
-      () => useCommentInput({ initialInput: "Hello", initialDisplayName: "Guest" }),
+      () => useCommentInput({ initialInput: "Hello", defaultDisplayName: "Guest" }),
       {
         wrapper: ({ children }) => (
           <ThreadSpoolProvider
@@ -110,8 +110,29 @@ describe("useCommentInput", () => {
     });
   });
 
+  it("follows a changing default name until the reader types one", () => {
+    let defaultDisplayName: string | undefined;
+    const { result, rerender } = renderHook(() => useCommentInput({ defaultDisplayName }), {
+      wrapper: createWrapper(),
+    });
+    expect(result.current.displayName).toBe("");
+
+    defaultDisplayName = "Remembered";
+    rerender();
+    expect(result.current.displayName).toBe("Remembered");
+
+    act(() => result.current.setDisplayName("Typed"));
+    defaultDisplayName = "Another";
+    rerender();
+    expect(result.current.displayName).toBe("Typed");
+
+    // Clearing the field is the reader's choice too: it does not fall back.
+    act(() => result.current.setDisplayName(""));
+    expect(result.current.displayName).toBe("");
+  });
+
   it("keeps edited input through rerenders and uses initial values on a fresh mount", () => {
-    const options = { initialInput: "Original source", initialDisplayName: "Original author" };
+    const options = { initialInput: "Original source", defaultDisplayName: "Original author" };
     const wrapper = createWrapper();
     const { result, rerender, unmount } = renderHook(() => useCommentInput(options), { wrapper });
     expect(result.current.input).toBe("Original source");
@@ -139,7 +160,7 @@ describe("useCommentInput", () => {
     "validates configured content and guest-name limits: $input.length/$name.length",
     ({ input, name, valid }) => {
       const { result } = renderHook(
-        () => useCommentInput({ initialInput: input, initialDisplayName: name }),
+        () => useCommentInput({ initialInput: input, defaultDisplayName: name }),
         { wrapper: createWrapper() },
       );
 
