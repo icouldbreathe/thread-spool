@@ -233,7 +233,10 @@ uncancelled and are never automatically replayed.
 Main-comment, reply and edit forms keep unfinished input in local React state.
 Actual unmounting or browser reload discards unfinished changes. Edit forms start
 from the comment's source and author display name; fresh main/reply forms start
-empty. Guest names are local form input, not saved browser preferences.
+with empty text. Guest names are local form input, not saved browser preferences.
+Once a guest has posted, the discussion remembers that name and the main and reply
+forms show it until the guest types another; typing in one form changes no other.
+The remembered name lasts as long as the discussion is shown.
 
 There are no browser draft reads, writes or submission-time deletions, and no
 persistence configuration. Legacy saved entries are left untouched and ignored.

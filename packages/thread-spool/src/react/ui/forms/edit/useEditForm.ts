@@ -25,7 +25,7 @@ export function useEditForm(comment: Comment, onClose: () => void) {
   const { onCommentUpdated } = useDiscussionInteractions();
   const { maxCommentLength, inputMimeType } = useThreadSpoolConfig();
   const { input, setInput, errorMsg, setErrorMsg, validateContent } = useCommentInput({
-    initialDisplayName: comment.author.displayName,
+    defaultDisplayName: comment.author.displayName,
     initialInput: comment.body.source.value,
   });
 

@@ -13,7 +13,11 @@ export interface DiscussionInteractionContextValue {
     id: string | null;
     comment: Comment | null;
     parentId: string | null;
+    /** The name a guest posted under, to fill in the discussion's other forms. */
+    guestName?: string;
   }) => void;
+  /** The name a guest last posted under in this discussion. Forms start from it. */
+  guestName?: string;
   /** The replies posted in this discussion that the replies shown may not include yet. */
   postedReplies: PostedReplies;
   /** A comment has been edited. Its saved text replaces a kept reply's. */

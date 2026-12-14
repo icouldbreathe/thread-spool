@@ -54,6 +54,8 @@ export function Discussion({ discussionId, discussionOwnerId, locked }: Discussi
   // Replies posted here, kept until the replies shown include them. A refetch alone
   // does not bring a reply into view when its parent shows only some of its replies.
   const [postedReplies, setPostedReplies] = useState<PostedReplies>(noPostedReplies);
+  // The name a guest last posted under, so the discussion's other forms start from it.
+  const [guestName, setGuestName] = useState<string>();
   const announcement = highlight?.shown
     ? highlight.reply
       ? "Reply posted"
@@ -65,11 +67,15 @@ export function Discussion({ discussionId, discussionOwnerId, locked }: Discussi
       id,
       comment,
       parentId,
+      guestName: postedAs,
     }: {
       id: string | null;
       comment: Comment | null;
       parentId: string | null;
+      guestName?: string;
     }) => {
+      if (postedAs !== undefined) setGuestName(postedAs);
+
       // Without a comment to show, the refetch alone brings the reply in. A comment
       // that does not answer the one posted to is an adapter error, and keeping it
       // could nest a comment under itself.
@@ -130,6 +136,7 @@ export function Discussion({ discussionId, discussionOwnerId, locked }: Discussi
       highlightedCommentId,
       announcement,
       postedReplies,
+      guestName,
       onCommentCreated,
       onCommentUpdated,
       onCommentDeleted,
@@ -140,6 +147,7 @@ export function Discussion({ discussionId, discussionOwnerId, locked }: Discussi
       highlightedCommentId,
       announcement,
       postedReplies,
+      guestName,
       onCommentCreated,
       onCommentUpdated,
       onCommentDeleted,
