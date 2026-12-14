@@ -7,7 +7,7 @@ import {
 } from "@icouldbreathe/thread-spool";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-/** A row of `thread_spool_comments`, as a write asks it back. */
+/** The columns the adapter reads from `thread_spool_comments`. */
 export interface CommentRow {
   id: string;
   parent_id: string | null;
@@ -20,8 +20,6 @@ export interface CommentRow {
 export interface FeedRow extends CommentRow {
   reply_count: number;
 }
-
-const COMMENT_COLUMNS = "id, parent_id, guest_name, body, created_at";
 
 const toComment = (row: CommentRow): Comment => ({
   id: row.id,
@@ -39,27 +37,8 @@ const toNode = (row: FeedRow): CommentNode => ({
   replies: null,
 });
 
-// A continuation is the last reply read: its time and id, which together are unique.
-// It comes back from the browser, so only this exact shape ever reaches a filter.
-const CURSOR =
-  /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2}))\|([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
-
-function encodeContinuation(row: CommentRow): string {
-  return btoa(`${row.created_at}|${row.id}`).replaceAll("+", "-").replaceAll("/", "_");
-}
-
-function decodeContinuation(continuation: string): { createdAt: string; id: string } {
-  let text = "";
-  try {
-    text = atob(continuation.replaceAll("-", "+").replaceAll("_", "/"));
-  } catch {
-    // Not base64: rejected below.
-  }
-  const match = CURSOR.exec(text);
-  if (!match) throw new ThreadSpoolError("invalid-continuation");
-  return { createdAt: match[1], id: match[2] };
-}
-
+// What `run` needs from a supabase-js query, so this file does not depend on the
+// library's builder types.
 interface Query
   extends PromiseLike<{
     data: unknown;
@@ -71,7 +50,11 @@ interface Query
   abortSignal(signal: AbortSignal): unknown;
 }
 
-/** Runs one query: cancellable, not retried here, and failing as a Thread Spool error. */
+/**
+ * Every read and write goes through here, so they behave alike: the query can be
+ * cancelled, is sent once (supabase-js's own retry is switched off), and fails as a
+ * Thread Spool error.
+ */
 async function run<Row>(
   query: Query,
   signal?: AbortSignal,
@@ -95,7 +78,7 @@ export function createSupabaseThreadSpoolAdapter({
     async getRoots({ discussionId, sortBy, page, limit, signal }) {
       if (sortBy !== "newest" && sortBy !== "oldest") throw new ThreadSpoolError("invalid-input");
       const ascending = sortBy === "oldest";
-      const from = (page - 1) * limit;
+      const offset = (page - 1) * limit;
       const { rows, count } = await run<FeedRow>(
         client
           .from("thread_spool_feed")
@@ -104,36 +87,36 @@ export function createSupabaseThreadSpoolAdapter({
           .is("parent_id", null)
           .order("created_at", { ascending })
           .order("id", { ascending })
-          .range(from, from + limit - 1),
+          .range(offset, offset + limit - 1),
         signal,
       );
       return {
         items: rows.map(toNode),
-        hasNextPage: count !== null && from + rows.length < count,
+        hasNextPage: count !== null && offset + rows.length < count,
         ...(count !== null && { totalRootCount: count }),
       };
     },
 
     async getReplies({ discussionId, parentId, limit, continuation, signal }) {
-      let query = client
-        .from("thread_spool_feed")
-        .select()
-        .eq("discussion_id", discussionId)
-        .eq("parent_id", parentId)
-        .order("created_at")
-        .order("id")
-        // One row more than asked shows whether more replies follow.
-        .limit(limit + 1);
-      if (continuation !== undefined) {
-        const { createdAt, id } = decodeContinuation(continuation);
-        query = query.or(`created_at.gt.${createdAt},and(created_at.eq.${createdAt},id.gt.${id})`);
-      }
-      const { rows } = await run<FeedRow>(query, signal);
-      const items = rows.slice(0, limit);
-      const last = items.at(-1);
+      // The continuation is how many replies have been read, so the next read starts there.
+      // Replies are oldest first and cannot be removed through the API, so the ones
+      // already read stay where they are.
+      const offset = continuation === undefined ? 0 : Number(continuation);
+      const { rows } = await run<FeedRow>(
+        client
+          .from("thread_spool_feed")
+          .select()
+          .eq("discussion_id", discussionId)
+          .eq("parent_id", parentId)
+          .order("created_at")
+          .order("id")
+          // One row more than asked shows whether more replies follow.
+          .range(offset, offset + limit),
+        signal,
+      );
       return {
-        items: items.map(toNode),
-        continuation: rows.length > limit && last ? encodeContinuation(last) : null,
+        items: rows.slice(0, limit).map(toNode),
+        continuation: rows.length > limit ? String(offset + limit) : null,
       };
     },
 
@@ -150,7 +133,7 @@ export function createSupabaseThreadSpoolAdapter({
             guest_name: guestName,
             body: draft.body.source.value,
           })
-          .select(COMMENT_COLUMNS),
+          .select("id, parent_id, guest_name, body, created_at"),
         signal,
       );
       const [row] = rows;

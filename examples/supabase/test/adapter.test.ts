@@ -96,47 +96,22 @@ test("replies are read oldest first, one row extra shows whether more follow", a
   assert.equal(query.get("parent_id"), `eq.${id}`);
   assert.equal(query.get("order"), "created_at.asc,id.asc");
   assert.equal(query.get("limit"), "3");
-  assert.equal(query.get("or"), null);
-  assert(first.continuation);
+  assert.equal(query.get("offset"), "0");
+  assert.equal(first.continuation, "2");
 
   const end = setup(() => json([row]));
   assert.equal((await end.adapter.getReplies(request)).continuation, null);
 });
 
-test("a continuation resumes after the last reply read, by time and then id", async () => {
+test("a continuation resumes after the replies already read", async () => {
   const { adapter, seen } = setup(() => json([row, second, row]));
   const { continuation } = await adapter.getReplies(request);
   assert(continuation);
 
-  await adapter.getReplies({ ...request, continuation });
-  const at = second.created_at;
-  assert.equal(
-    seen[1].url.searchParams.get("or"),
-    `(created_at.gt.${at},and(created_at.eq.${at},id.gt.${second.id}))`,
-  );
-});
-
-test("a continuation that is not one of ours is refused before any request", async () => {
-  const encode = (text: string) => btoa(text).replaceAll("+", "-").replaceAll("/", "_");
-  const { adapter, seen } = setup(() => json([row]));
-  const bad = [
-    "2",
-    "not base64!",
-    encode("nonsense"),
-    encode(`2026-01-01T00:00:00+00:00|not-an-id`),
-    // Would add a condition to the filter if it were passed on.
-    encode(`2026-01-01T00:00:00+00:00)|${id}`),
-    encode(`2026-01-01T00:00:00+00:00,id.gt.${id}|${id}`),
-    encode(`2026-01-01T00:00:00+00:00|${id}),id.not.is.null`),
-    encode(`x,or(id.not.is.null)|${id}`),
-  ];
-  for (const continuation of bad) {
-    await assert.rejects(
-      adapter.getReplies({ ...request, continuation }),
-      code("invalid-continuation"),
-    );
-  }
-  assert.equal(seen.length, 0);
+  const next = await adapter.getReplies({ ...request, continuation });
+  assert.equal(seen[1].url.searchParams.get("offset"), "2");
+  assert.equal(seen[1].url.searchParams.get("limit"), "3");
+  assert.equal(next.continuation, "4");
 });
 
 test("a row becomes a guest comment with no replies loaded", async () => {

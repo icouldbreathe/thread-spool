@@ -33,21 +33,34 @@ You need Node 24 or later, pnpm and a Supabase project without these tables.
 
 ### 1. Create the table in your project
 
-Note your project's ref, the subdomain of its URL. From the repository root:
+Either way gives the same result.
+
+**In the dashboard.** Open your project's SQL Editor, paste the contents of
+[the migration](supabase/migrations/20261207095147_thread_spool.sql) and run it.
+
+**With the CLI.** Note your project's ref, the subdomain of its URL. From the repository
+root:
 
 ```sh
-pnpm install --frozen-lockfile
 cd examples/supabase
 pnpm dlx supabase@3.0.0 login
 pnpm dlx supabase@3.0.0 link <project-ref>
 pnpm dlx supabase@3.0.0 db push --remote
-cp .env.example .env.local
 ```
 
-Set your project URL and publishable key in the ignored `.env.local`. Use a publishable key in browser configuration;
-never put server-only credentials in `VITE_` variables.
+### 2. Add your project's URL and key
 
-### 2. Start the app
+From the repository root:
+
+```sh
+pnpm install --frozen-lockfile
+cp examples/supabase/.env.example examples/supabase/.env.local
+```
+
+Set your project URL and publishable key in the ignored `.env.local`. Use a publishable
+key in browser configuration; never put server-only credentials in `VITE_` variables.
+
+### 3. Start the app
 
 From the repository root:
 
@@ -78,7 +91,3 @@ pnpm dlx supabase@3.0.0 db query --file test/database.sql
 ```
 
 Adding `--remote` runs it on the linked project instead; use a development one.
-
-The example enables `skipLibCheck` to avoid an upstream Supabase Auth WebAuthn
-declaration conflict with TypeScript's DOM types. Application and tooling code remain
-strictly checked against dependency types.
