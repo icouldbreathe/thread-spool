@@ -1,5 +1,6 @@
 -- Checks what a visitor may and may not do. Everything is rolled back.
--- Run it as the database owner; it switches to the visitor roles itself.
+-- Run it as the database owner; it switches to the visitor roles itself. It only
+-- looks at its own discussions, A and B, so other comments in the database are fine.
 begin;
 
 -- Two discussions, a comment with a reply in one, and a comment in the other.
@@ -15,7 +16,8 @@ begin
     execute format('set local role %I', visitor);
 
     -- Reads, with the reply count.
-    assert (select count(*) from public.thread_spool_comments) = 3, visitor || ' reads comments';
+    assert (select count(*) from public.thread_spool_comments where discussion_id in ('A', 'B')) = 3,
+      visitor || ' reads comments';
     assert (select reply_count from public.thread_spool_feed where id = '00000000-0000-4000-8000-00000000000a') = 1,
       visitor || ' reads the feed with reply counts';
 
@@ -25,14 +27,15 @@ begin
     assert new_id is not null, visitor || ' gets the saved row back';
     insert into public.thread_spool_comments (discussion_id, parent_id, guest_name, body)
       values ('A', '00000000-0000-4000-8000-00000000000a', 'Dee', 'New reply');
-    assert (select count(*) from public.thread_spool_comments where guest_name = 'Dee') = 2,
+    assert (select count(*) from public.thread_spool_comments where discussion_id = 'A' and guest_name = 'Dee') = 2,
       visitor || ' posts';
     -- The defaults fill in the id and the time.
-    assert (select bool_and(id is not null and created_at <= now()) from public.thread_spool_comments),
+    assert (select bool_and(id is not null and created_at <= now()) from public.thread_spool_comments
+      where discussion_id in ('A', 'B')),
       visitor || ' gets an id and a time';
 
     reset role;
-    delete from public.thread_spool_comments where guest_name = 'Dee';
+    delete from public.thread_spool_comments where discussion_id = 'A' and guest_name = 'Dee';
   end loop;
 end $$;
 

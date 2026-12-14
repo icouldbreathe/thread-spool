@@ -92,13 +92,12 @@ pnpm check:example
 This builds the library, then runs lint, strict types and a Vite build. It does not contact Supabase.
 
 [database.sql](test/database.sql) checks the database rules as a visitor, inside a
-transaction it rolls back. It expects a database with the migration applied and no
-comments in it, so use a local project or a development one. With `psql` installed, pass
-the database's connection string; the one below is what a local project prints as
-`DB_URL`:
+transaction it rolls back. It expects a database with the migration applied and ignores
+comments outside its own discussions, A and B. With `psql` installed, pass the database's
+connection string; the one below is what a local project prints as `DB_URL`:
 
 ```sh
-psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f test/database.sql
+psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -q -v ON_ERROR_STOP=1 -f test/database.sql
 ```
 
 It prints nothing when every check passes.
