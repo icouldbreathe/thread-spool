@@ -1,0 +1,90 @@
+:root {
+  color-scheme: light dark;
+  scrollbar-gutter: stable;
+  --example-background: #fff;
+  --example-foreground: #0b0d10;
+  --example-muted: #595959;
+}
+:root[data-scheme="dark"] {
+  --example-background: #222;
+  --example-foreground: #ebebeb;
+  --example-muted: #a8a8a8;
+}
+body {
+  margin: 0;
+  background: var(--example-background);
+  color: var(--example-foreground);
+  font:
+    1rem/1.6 system-ui,
+    sans-serif;
+}
+
+.example-shell {
+  box-sizing: border-box;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+.example-shell h1,
+.example-shell h2 {
+  line-height: 1.25;
+}
+.example-shell a {
+  color: inherit;
+}
+.example-header {
+  margin-bottom: 2rem;
+}
+.example-titlebar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.example-eyebrow {
+  margin: 0 0 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--example-muted);
+}
+.example-header h1 {
+  margin: 0;
+  font-size: clamp(1.375rem, 5vw, 1.75rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.example-lede {
+  max-width: 36rem;
+  margin-top: 0.75rem;
+  color: var(--example-muted);
+  text-wrap: pretty;
+}
+.example-lede > p {
+  margin: 0.5rem 0 0;
+}
+.example-lede > p:first-child {
+  margin-top: 0;
+}
+#example-comments {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--example-muted);
+}
+.example-shell section .thread-spool-root {
+  margin-top: 0;
+}
+.example-footer {
+  margin-top: 3rem;
+  font-size: 0.875rem;
+}
+.example-footer p {
+  max-width: 36rem;
+  margin: 0;
+  color: var(--example-muted);
+  text-wrap: pretty;
+}

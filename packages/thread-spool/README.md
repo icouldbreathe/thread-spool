@@ -115,4 +115,4 @@ lifecycle details, see the [rendering reference](https://github.com/icouldbreath
 
 The library ships no concrete backend adapter. For a complete host integration,
 see the private [Supabase example](https://github.com/icouldbreathe/thread-spool/tree/main/examples/supabase), which
-requires the companion backend's RPCs and Edge Function.
+includes its database schema, adapter and setup steps.

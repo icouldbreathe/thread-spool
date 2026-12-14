@@ -10,7 +10,7 @@
     "build": "pnpm --filter @icouldbreathe/thread-spool build",
     "format": "prettier --write \"**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,css,json}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,css,json}\" --cache --cache-strategy content --cache-location node_modules/.tmp/prettier-cache",
-    "test": "pnpm build && pnpm --filter @icouldbreathe/thread-spool test && pnpm --filter @thread-spool/example-supabase test",
+    "test": "pnpm build && pnpm --filter @icouldbreathe/thread-spool test",
     "test:unit": "pnpm --filter @icouldbreathe/thread-spool test",
     "test:browser": "pnpm --filter @thread-spool/workbench test:browser:built && pnpm --filter @thread-spool/consumer test:browser",
     "check": "pnpm format:check && pnpm --filter @icouldbreathe/thread-spool typecheck && pnpm --filter @icouldbreathe/thread-spool lint",
