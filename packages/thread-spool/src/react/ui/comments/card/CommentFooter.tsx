@@ -1,6 +1,6 @@
 import { memo } from "react";
 import type { Comment } from "@/core/models/comment";
-import { formatRelativeTime } from "@/core/utils/time";
+import { formatFullTime, formatRelativeTime } from "@/core/utils/time";
 import styles from "./card.module.css";
 import { joinClasses } from "../../utils/classNames";
 
@@ -38,7 +38,7 @@ export const CommentFooter = memo(function CommentFooter({
 }: CommentFooterProps) {
   const { createdAt, updatedAt } = comment.timestamps;
   const shownAt = updatedAt ?? createdAt;
-  const posted = new Date(createdAt).toLocaleString();
+  const posted = formatFullTime(createdAt);
   const divider = <span className={styles.divider} aria-hidden="true" />;
 
   return (
@@ -47,7 +47,7 @@ export const CommentFooter = memo(function CommentFooter({
         className={styles.when}
         title={
           updatedAt
-            ? `Edited at ${new Date(updatedAt).toLocaleString()}\nPosted at ${posted}`
+            ? `Edited at ${formatFullTime(updatedAt)}\nPosted at ${posted}`
             : `Posted at ${posted}`
         }
       >

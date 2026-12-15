@@ -54,7 +54,7 @@ it("marks up the posting time and gives it in full on hover", () => {
   expect(time).toHaveAttribute("datetime", createdAt);
   expect(time.parentElement).toHaveAttribute(
     "title",
-    `Posted at ${new Date(createdAt).toLocaleString()}`,
+    `Posted at ${new Date(createdAt).toLocaleString("en")}`,
   );
 });
 
@@ -69,7 +69,7 @@ it("shows when an edited comment changed, with both times on hover", () => {
   expect(time).toHaveAttribute("datetime", updatedAt);
   expect(time.parentElement).toHaveTextContent("Edited 1 hour ago");
   expect(time.parentElement?.title).toBe(
-    `Edited at ${new Date(updatedAt).toLocaleString()}\n` +
-      `Posted at ${new Date(createdAt).toLocaleString()}`,
+    `Edited at ${new Date(updatedAt).toLocaleString("en")}\n` +
+      `Posted at ${new Date(createdAt).toLocaleString("en")}`,
   );
 });

@@ -1,3 +1,10 @@
+/**
+ * The language of every date shown. The rest of the interface is English only, so a
+ * date in the reader's own language would sit among English words. Time zone and
+ * calendar still follow the reader's device.
+ */
+const DATE_LOCALE = "en";
+
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -21,6 +28,11 @@ export function formatRelativeTime(dateString: string | Date): string {
   return ago(Math.floor(age / HOUR), "hour");
 }
 
+/** The full date and time, for a tooltip. */
+export function formatFullTime(dateString: string | Date): string {
+  return new Date(dateString).toLocaleString(DATE_LOCALE);
+}
+
 /** Without a year and with one. */
 const shortDateFormats = new Map<boolean, Intl.DateTimeFormat>();
 
@@ -30,7 +42,7 @@ function shortDate(date: Date, now: Date): string {
   const withYear = date.getFullYear() !== now.getFullYear();
   let format = shortDateFormats.get(withYear);
   if (!format) {
-    format = new Intl.DateTimeFormat(undefined, {
+    format = new Intl.DateTimeFormat(DATE_LOCALE, {
       month: "short",
       day: "numeric",
       year: withYear ? "numeric" : undefined,

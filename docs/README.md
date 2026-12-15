@@ -1,8 +1,7 @@
 # Thread Spool documentation
 
-**Using Thread Spool:** start with the [user documentation](user/README.md).
-It is being established; the [package README](../packages/thread-spool/README.md)
-currently provides installation and usage.
+**Using Thread Spool:** start with the [package README](../packages/thread-spool/README.md)
+for installation and usage, then the guides in [user/](user/).
 
 **Developing Thread Spool:** start with the [development guide](../DEVELOPMENT.md)
 for setup, commands and task-based navigation. Architecture explains where
