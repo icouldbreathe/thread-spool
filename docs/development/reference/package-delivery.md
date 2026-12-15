@@ -34,7 +34,9 @@ One published package, `@icouldbreathe/thread-spool`, exposes a root with `types
 pointing to `dist/index.d.ts` and an ESM `import` condition pointing to
 `dist/index.js`. The optional `./schema` entry points to `dist/schema.js` and
 `dist/schema.d.ts`; `./style.css` points to `dist/style.css`. The manifest includes
-`dist` and marks CSS as side-effectful. There is no require condition, CJS, UMD,
+`dist` and the package [changelog](../../../packages/thread-spool/CHANGELOG.md), and marks
+CSS as side-effectful. npm adds the README, `LICENSE` (MIT) and `package.json` itself;
+`publishConfig.access` is `public` because the scope is public. There is no require condition, CJS, UMD,
 AMD or browser-global artifact.
 
 The tsdown build emits ESM, bundled declarations and one complete static
