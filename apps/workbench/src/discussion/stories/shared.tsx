@@ -351,7 +351,7 @@ export const discussionMeta = {
     crashOnRender: toggle(
       "Crash content",
       "Simulation",
-      "A host component throws while rendering, to show the discussion's error boundary; Try again renders the same crashing component. Keeps the data: it does not rebuild the fixture.",
+      "The host's comment content throws while rendering, to show each comment's error box; the rest of the discussion keeps working. Keeps the data: it does not rebuild the fixture.",
     ),
   }),
   render: function Render(args: DiscussionArgs, { globals }: StoryContext<DiscussionArgs>) {
