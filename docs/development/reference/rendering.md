@@ -94,8 +94,10 @@ whole minutes and hours. From a day on it shows a short date, with the year when
 that isn't the current one. Times ahead of the reader's clock read as "a moment
 ago". The displayed time is the edit time for an edited comment, and the tooltip
 gives the edit and posting times in full. Relative times are worked out when the
-card renders and do not tick on their own. Short dates reuse formatters made on
-first use, so a changed reader language or time zone reaches them on reload.
+card renders and do not tick on their own. Dates and the tooltip are always in
+English, like the rest of the interface, while the reader's time zone still
+applies. Short dates reuse formatters made on first use, so a changed time zone
+reaches them on reload.
 
 ## Error recovery
 

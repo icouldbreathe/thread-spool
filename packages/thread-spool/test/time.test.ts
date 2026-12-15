@@ -37,7 +37,7 @@ describe("relative comment time", () => {
   });
 
   const shortDate = (date: Date, options: Intl.DateTimeFormatOptions = {}) =>
-    new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", ...options }).format(date);
+    new Intl.DateTimeFormat("en", { month: "short", day: "numeric", ...options }).format(date);
 
   // From a day on, either side of the reader's clock.
   it.each([day, 8 * day, -2 * day])("writes a short date at %s seconds", (age) => {
@@ -53,6 +53,11 @@ describe("relative comment time", () => {
     const date = secondsAgo(age);
     expect(formatRelativeTime(date)).toBe(shortDate(date, { year: "numeric" }));
     expect(formatRelativeTime(date)).toContain(year);
+  });
+
+  it("writes dates in English whatever the reader's language", () => {
+    const date = new Date(2020, 0, 15, 12);
+    expect(formatRelativeTime(date)).toBe("Jan 15, 2020");
   });
 
   it("makes each date formatter once", () => {
