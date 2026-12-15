@@ -1,7 +1,7 @@
 {
   "name": "@icouldbreathe/thread-spool",
   "version": "0.1.0",
-  "description": "Embeddable threaded comments for React, independent of your backend and sign-in provider.",
+  "description": "Threaded comments for React that plug into any backend through a small adapter: replies, guests, editing, theming and SSR.",
   "keywords": [
     "react",
     "comments",
