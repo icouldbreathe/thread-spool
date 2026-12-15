@@ -2,8 +2,8 @@
 
 Non-index architecture, reference, guide and decision records under
 `docs/development/` begin with YAML frontmatter enclosed by `---`.
-Navigation-only `README.md` indexes are exempt, including the user/development
-entry points. GitHub templates and contributor working notes do not use this schema.
+Navigation-only `README.md` indexes are exempt, including the development
+entry point. User guides under `docs/user/` do not use this schema. GitHub templates and contributor working notes do not use this schema.
 
 [Schema JSON](schema.json) is the authoritative machine-readable definition,
 using [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12/schema).

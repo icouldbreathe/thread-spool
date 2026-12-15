@@ -7,7 +7,7 @@ comment presentation, replies, pagination, and client state.
 
 Thread Spool is in pre-release development. Public APIs may change before 1.0.
 
-For installation, usage examples, see the [library README](packages/thread-spool/README.md).
+For installation and usage, see the [library README](packages/thread-spool/README.md).
 
 ## Repository layout
 
@@ -27,7 +27,6 @@ and stylesheet.
 
 See the [development guide](DEVELOPMENT.md) for prerequisites,
 setup, verified commands, browser installation and task-based navigation.
-The [user documentation](docs/user/README.md) links to consumer installation and usage.
 
 ## Contributing
 
