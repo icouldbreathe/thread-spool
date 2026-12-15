@@ -16,7 +16,7 @@ for SSR usage, and [styling](styling.md) for the stylesheet API. The rationale i
 - [Library manifest](../../../packages/thread-spool/package.json) and [public index](../../../packages/thread-spool/src/index.ts): exports, peer dependencies and stylesheet side effects.
 - [Build config](../../../packages/thread-spool/tsdown.config.ts): JS/CSS syntax targets, externals, ESM, declarations and CSS extraction.
 - [Root commands](../../../package.json), [consumer manifest](../../../apps/consumer/package.json) and [check workflow](../../../.github/workflows/check.yml): workspace/archive verification and runtime matrix.
-- [Consumer bundler config](../../../apps/consumer/tsconfig.bundler.json), [NodeNext config](../../../apps/consumer/tsconfig.node-next.json), [type fixture](../../../apps/consumer/tests/contract.tsx), [NodeNext fixture](../../../apps/consumer/tests/node-next.mts), [SSR test](../../../apps/consumer/tests/package-ssr.mjs), [adapter test](../../../apps/consumer/tests/adapter.test.mjs) and [browser tests](../../../apps/consumer/tests/browser/discussion.spec.ts): public integration surfaces.
+- [Consumer bundler config](../../../apps/consumer/tsconfig.bundler.json), [NodeNext config](../../../apps/consumer/tsconfig.node-next.json), [type fixture](../../../apps/consumer/tests/contract.tsx), [NodeNext fixture](../../../apps/consumer/tests/node-next.mts), [SSR test](../../../apps/consumer/tests/package-ssr.mjs), [adapter test](../../../apps/consumer/tests/adapter.test.mjs), [main-entry import test](../../../apps/consumer/tests/main-entry-imports.mjs) and [browser tests](../../../apps/consumer/tests/browser/discussion.spec.ts): public integration surfaces.
 
 The [workbench](../../../apps/workbench/README.md) uses source-based Storybook for
 component stories and the discussion playground. Its fixture and interaction checks
@@ -48,8 +48,9 @@ aliases or repository files. The SSR entry needs no browser globals or CSS loade
 
 Canonical model declarations are inferred from Zod schemas and can reference Zod
 types in generated declarations. Model imports used only as types are erased;
-the root UI JavaScript entry does not import Zod. Runtime validators remain in
-the separate `./schema` entry.
+the root UI JavaScript entry, including its shared chunks, does not import Zod.
+Runtime validators remain in the separate `./schema` entry; the UI does not check
+adapter data at runtime.
 
 React and React DOM are external peers (`>=19.2`), including runtime subpaths
 such as `react/jsx-runtime` and `react/jsx-dev-runtime`. React Query (`^5.102.8`) is
@@ -87,6 +88,8 @@ It delegates to `check:projects` for sequential project checks after one shared
 library build, then `test:browser` for both app browser suites against those builds.
 App lint commands live in their manifests and use the root ESLint configuration;
 the workspace invokes consumer lint separately from its portable archive checks.
+The consumer's `test:entry` follows the built root entry's imports through its
+shared chunks and fails if any imports Zod; the archive consumer runs it too.
 `pnpm check:package` uses the actual pnpm archive with publint and attw to check
 package metadata, export targets and type resolution. It leaves
 `/tmp/thread-spool.tgz` outside the repository for inspection. Publish only from

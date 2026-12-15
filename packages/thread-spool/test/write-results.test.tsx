@@ -2,7 +2,6 @@ import { QueryClient } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { readSavedComment } from "@/core/savedComment";
 import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
 import { useCommentMutations } from "@/react/client/hooks/useCommentMutations";
 import { useSubmitComment } from "@/react/client/hooks/useSubmitComment";
@@ -46,34 +45,6 @@ function wrapperFor(overrides: Partial<ThreadSpoolAdapter>) {
   };
 }
 
-describe("reading a write result", () => {
-  it("takes the comment and its ID from a valid result", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    expect(readSavedComment("create", { comment: saved })).toEqual({
-      id: saved.id,
-      comment: saved,
-    });
-    expect(warn).not.toHaveBeenCalled();
-  });
-
-  it("keeps a readable ID from a malformed comment, with a warning", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    expect(readSavedComment("update", { comment: { id: "reply-9" } })).toEqual({
-      id: "reply-9",
-      comment: null,
-    });
-    expect(warn).toHaveBeenCalledOnce();
-  });
-
-  it.each([undefined, null, {}, { id: "old-shape" }, { comment: null }, { comment: { id: "" } }])(
-    "returns nothing from %j without throwing",
-    (result) => {
-      vi.spyOn(console, "warn").mockImplementation(() => {});
-      expect(readSavedComment("create", result)).toEqual({ id: null, comment: null });
-    },
-  );
-});
-
 describe("write results in the mutation hooks", () => {
   it("gives a create's comment to the submission's callback", async () => {
     const onSuccess = vi.fn();
@@ -84,23 +55,27 @@ describe("write results in the mutation hooks", () => {
       await result.current.submitCommentAsync(draft, { onSuccess });
     });
 
-    expect(onSuccess).toHaveBeenCalledWith({ id: saved.id, comment: saved });
+    expect(onSuccess).toHaveBeenCalledWith(saved);
   });
 
-  it("does not fail a saved create whose result is malformed", async () => {
-    vi.spyOn(console, "warn").mockImplementation(() => {});
-    const onSuccess = vi.fn();
-    const onError = vi.fn();
-    const create = vi.fn().mockResolvedValue({ id: "old-shape" });
-    const { result } = renderHook(() => useSubmitComment(), { wrapper: wrapperFor({ create }) });
+  it.each([undefined, null, {}, { id: "old-shape" }])(
+    "does not fail a saved create whose result is %j",
+    async (created) => {
+      const onSuccess = vi.fn();
+      const onError = vi.fn();
+      const create = vi.fn().mockResolvedValue(created);
+      const { result } = renderHook(() => useSubmitComment(), {
+        wrapper: wrapperFor({ create }),
+      });
 
-    await act(async () => {
-      await result.current.submitCommentAsync(draft, { onSuccess, onError });
-    });
+      await act(async () => {
+        await result.current.submitCommentAsync(draft, { onSuccess, onError });
+      });
 
-    expect(onSuccess).toHaveBeenCalledWith({ id: null, comment: null });
-    expect(onError).not.toHaveBeenCalled();
-  });
+      expect(onSuccess).toHaveBeenCalledWith(null);
+      expect(onError).not.toHaveBeenCalled();
+    },
+  );
 
   it("resolves an edit with the comment the update returned", async () => {
     const update = vi.fn().mockResolvedValue({ comment: replyOne.comment });
@@ -113,6 +88,22 @@ describe("write results in the mutation hooks", () => {
       outcome = await result.current.editCommentAsync({ body: draft.body });
     });
 
-    expect(outcome).toEqual({ id: replyOne.comment.id, comment: replyOne.comment });
+    expect(outcome).toEqual(replyOne.comment);
+  });
+
+  it("does not fail a saved edit whose result has no comment", async () => {
+    const onEdited = vi.fn();
+    const update = vi.fn().mockResolvedValue(undefined);
+    const { result } = renderHook(() => useCommentMutations({ commentId: "reply-1", onEdited }), {
+      wrapper: wrapperFor({ update }),
+    });
+
+    let outcome: unknown;
+    await act(async () => {
+      outcome = await result.current.editCommentAsync({ body: draft.body });
+    });
+
+    expect(outcome).toBeNull();
+    expect(onEdited).not.toHaveBeenCalled();
   });
 });

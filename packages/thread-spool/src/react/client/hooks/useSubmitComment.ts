@@ -2,11 +2,13 @@ import { useDiscussionId } from "../context/DiscussionContext";
 import { invalidateDiscussionComments } from "../queries";
 import { useMutation } from "@tanstack/react-query";
 import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
+import type { Comment } from "@/core/models/comment";
 import type { CommentCreateDraft } from "@/core/models/commentDraft";
-import { readSavedComment, type SavedComment } from "@/core/savedComment";
+import type { CreatedComment } from "@/core/adapter";
 
 interface SubmitCommentCallbacks {
-  onSuccess?: (created: SavedComment) => void;
+  /** Called with the comment the create returned, or null when it returned none. */
+  onSuccess?: (created: Comment | null) => void;
   onError?: (error: unknown) => void;
 }
 
@@ -18,14 +20,18 @@ interface CreateSubmission extends SubmitCommentCallbacks {
 export function useSubmitComment() {
   const discussionId = useDiscussionId();
   const adapter = useThreadSpoolAdapter();
-  const mutation = useMutation<SavedComment, unknown, CreateSubmission>({
+  const mutation = useMutation<Comment | null, unknown, CreateSubmission>({
     retry: false,
     throwOnError: false,
-    mutationFn: async (submission) =>
-      readSavedComment(
-        "create",
-        await adapter.create({ discussionId: submission.discussionId, draft: submission.draft }),
-      ),
+    // The write is saved once this resolves, so a result without a comment must not
+    // fail it: the discussion then shows the comment once its collections refetch.
+    mutationFn: async (submission) => {
+      const created: CreatedComment | undefined = await adapter.create({
+        discussionId: submission.discussionId,
+        draft: submission.draft,
+      });
+      return created?.comment ?? null;
+    },
     // The write is persisted here. The submission stays pending until the active
     // collections have refreshed, so the form completes once the new comment is
     // in the discussion rather than leaving a silent gap. A failed refresh does

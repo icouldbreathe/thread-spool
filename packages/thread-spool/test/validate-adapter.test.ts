@@ -70,24 +70,46 @@ describe("validated adapter", () => {
     await expect(validateThreadSpoolAdapter(source).getReplies(replyParams)).rejects.toBe(failure);
   });
 
-  it("passes writes through unchecked", async () => {
-    const source = adapterWith();
-    source.create.mockResolvedValue(undefined);
-    const adapter = validateThreadSpoolAdapter(source);
-    const body = { source: { value: "Text", mimeType: "text/plain" } };
-    const draft = { parentId: null, body };
+  const body = { source: { value: "Text", mimeType: "text/plain" } };
+  const createParams = { discussionId: "post-1", draft: { parentId: null, body } };
+  const updateParams = { discussionId: "post-1", commentId: "root-1", draft: { body } };
 
-    await expect(adapter.create({ discussionId: "post-1", draft })).resolves.toBeUndefined();
-    await adapter.update({ discussionId: "post-1", commentId: "root-1", draft: { body } });
-    await adapter.delete({ discussionId: "post-1", commentId: "root-1" });
-    expect(source.create).toHaveBeenCalledWith({ discussionId: "post-1", draft });
-    expect(source.update).toHaveBeenCalledWith({
-      discussionId: "post-1",
-      commentId: "root-1",
-      draft: { body },
+  it("resolves well-formed writes without unknown fields and forwards their arguments", async () => {
+    const source = adapterWith();
+    source.create.mockResolvedValue({ comment: { ...rootComment.comment, secret: "row data" } });
+    const adapter = validateThreadSpoolAdapter(source);
+
+    await expect(adapter.create(createParams)).resolves.toStrictEqual({
+      comment: rootComment.comment,
     });
+    await expect(adapter.update(updateParams)).resolves.toStrictEqual({
+      comment: rootComment.comment,
+    });
+    await adapter.delete({ discussionId: "post-1", commentId: "root-1" });
+    expect(source.create).toHaveBeenCalledWith(createParams);
+    expect(source.update).toHaveBeenCalledWith(updateParams);
     expect(source.delete).toHaveBeenCalledWith({ discussionId: "post-1", commentId: "root-1" });
   });
+
+  it.each([undefined, { id: "root-1" }, { comment: { ...rootComment.comment, author: null } }])(
+    "logs a malformed write result %j and passes it on, since the write was saved",
+    async (malformed) => {
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      const source = adapterWith();
+      source.create.mockResolvedValue(malformed as never);
+      source.update.mockResolvedValue(malformed as never);
+      const adapter = validateThreadSpoolAdapter(source);
+
+      await expect(adapter.create(createParams)).resolves.toBe(malformed);
+      await expect(adapter.update(updateParams)).resolves.toBe(malformed);
+      expect(error).toHaveBeenCalledTimes(2);
+      expect(error.mock.calls.map(([message]) => message)).toEqual([
+        "ThreadSpool: the adapter's create saved the comment but returned a malformed result.",
+        "ThreadSpool: the adapter's update saved the comment but returned a malformed result.",
+      ]);
+      error.mockRestore();
+    },
+  );
 
   it("keeps the methods of a class-based adapter bound to it", async () => {
     class ClassAdapter {

@@ -4,9 +4,12 @@ import { createSupabaseThreadSpoolAdapter } from "./adapter.ts";
 import { client } from "./client.ts";
 import { ExampleShell } from "./shell/ExampleShell.tsx";
 
-const adapter = client
-  ? validateThreadSpoolAdapter(createSupabaseThreadSpoolAdapter({ client }))
-  : null;
+// Development builds check what the adapter returns; production builds leave the check, and Zod, out.
+const adapter =
+  client &&
+  (import.meta.env.DEV
+    ? validateThreadSpoolAdapter(createSupabaseThreadSpoolAdapter({ client }))
+    : createSupabaseThreadSpoolAdapter({ client }));
 
 export default function App() {
   if (!adapter)

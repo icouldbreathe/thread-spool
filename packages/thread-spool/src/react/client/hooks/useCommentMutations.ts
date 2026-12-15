@@ -4,7 +4,7 @@ import { useThreadSpoolAdapter } from "../context/ThreadSpoolAdapterContext";
 import { invalidateDiscussionComments } from "../queries";
 import type { Comment } from "@/core/models/comment";
 import type { CommentUpdateDraft } from "@/core/models/commentDraft";
-import { readSavedComment, type SavedComment } from "@/core/savedComment";
+import type { UpdatedComment } from "@/core/adapter";
 
 interface CommentMutationCallbacks {
   onSuccess?: () => void;
@@ -34,22 +34,22 @@ export function useCommentMutations({
 }: UseCommentMutationsOptions) {
   const discussionId = useDiscussionId();
   const adapter = useThreadSpoolAdapter();
-  const editMutation = useMutation<SavedComment, unknown, EditSubmission>({
+  const editMutation = useMutation<Comment | null, unknown, EditSubmission>({
     retry: false,
     throwOnError: false,
-    mutationFn: async (submission) =>
-      readSavedComment(
-        "update",
-        await adapter.update({
-          discussionId: submission.discussionId,
-          commentId: submission.commentId,
-          draft: submission.draft,
-        }),
-      ),
+    // As with a create, a saved edit without a comment in its result does not fail.
+    mutationFn: async (submission) => {
+      const updated: UpdatedComment | undefined = await adapter.update({
+        discussionId: submission.discussionId,
+        commentId: submission.commentId,
+        draft: submission.draft,
+      });
+      return updated?.comment ?? null;
+    },
     // As with a new comment, the edit completes once the discussion shows it.
     onSuccess: async (saved, submission, _result, { client }) => {
       await invalidateDiscussionComments(client, submission.discussionId);
-      if (saved.comment) submission.onEdited?.(saved.comment);
+      if (saved) submission.onEdited?.(saved);
       submission.onSuccess?.();
     },
     onError: (error, submission) => {
