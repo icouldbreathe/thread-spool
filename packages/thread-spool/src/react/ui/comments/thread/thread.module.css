@@ -37,26 +37,45 @@
       padding-block-start: var(--_thread-spool-reply-space);
     }
 
-    /* A root starts at the gutter. */
+    /* A root starts at the gutter. A box standing in for a comment sits where it would. */
     .thread > :global(.thread-spool-comment),
+    .thread > .unshown,
     .thread > .replies {
       grid-column: 1 / -1;
     }
 
     /* A reply sits one level in, on the content line. */
     .reply > :global(.thread-spool-comment),
+    .reply > .unshown,
     .reply > .replies {
       grid-column: 2;
     }
 
     .thread > :global(.thread-spool-comment),
-    .reply > :global(.thread-spool-comment) {
+    .thread > .unshown,
+    .reply > :global(.thread-spool-comment),
+    .reply > .unshown {
       grid-row: 1;
     }
 
     .thread > .replies,
     .reply > .replies {
       grid-row: 2;
+    }
+
+    /* The box takes a card's place and ends where a comment's text does: past the
+       avatar and its gap, the text's measure, counted at the text's own size. */
+    .unshown {
+      max-inline-size: calc(
+        var(--thread-spool-avatar-size) + var(--_thread-spool-avatar-gap) +
+          var(--thread-spool-content-width)
+      );
+      font-size: var(--_thread-spool-type-prose);
+    }
+
+    /* It drops the spacing the box has elsewhere. */
+    .unshown > .unshownBox {
+      margin-block: 0;
     }
 
     .replies {
@@ -260,6 +279,7 @@
     @container thread-spool-replies (width < 15rem) {
       .controlRow > :not([data-thread-line-hit]),
       .reply > :global(.thread-spool-comment),
+      .reply > .unshown,
       .reply > .replies {
         grid-column: 1 / -1;
       }

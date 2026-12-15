@@ -1,8 +1,11 @@
 import { memo, useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { nodeId, type CommentNode } from "@/core/models/commentTree";
+import { ErrorBoundary } from "react-error-boundary";
+import { nodeId } from "@/core/utils/commentNode";
+import type { CommentNode } from "@/core/models/commentTree";
 import { useDiscussionInteractions } from "../../discussion/DiscussionInteractionContext";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
 import { usePresentation } from "../../context/PresentationContext";
+import ErrorMessage from "../../feedback/ErrorMessage";
 import { joinClasses } from "../../utils/classNames";
 import CommentCard from "../card/CommentCard";
 import { LineRow, type LineDraw } from "./LineRow";
@@ -19,11 +22,21 @@ interface Props {
   parentLineAction?: RefObject<(() => void) | null>;
 }
 
-function ThreadNode({ node, depth, active, draw = null, parentLineAction }: Props) {
+/** The row's own classes, shared by a node and the box that stands in for one. */
+function useRowClassName(depth: number): string {
+  const { classNames } = usePresentation();
+  return joinClasses(
+    depth === 0 ? styles.thread : styles.reply,
+    depth > 0 ? "thread-spool-reply" : undefined,
+    depth > 0 ? classNames.reply : undefined,
+  );
+}
+
+function ThreadNodeContent({ node, depth, active, draw = null, parentLineAction }: Props) {
   const { highlightedCommentId, onHighlightShown, onHighlightEnd, postedReplies } =
     useDiscussionInteractions();
   const { maxReplyDepth } = useThreadSpoolConfig();
-  const { classNames } = usePresentation();
+  const className = useRowClassName(depth);
   const [expanded, setExpanded] = useState(true);
   // The list publishes its action here for the card above it.
   const lineAction = useRef<(() => void) | null>(null);
@@ -54,11 +67,7 @@ function ThreadNode({ node, depth, active, draw = null, parentLineAction }: Prop
       as="li"
       draw={draw}
       action={parentLineAction}
-      className={joinClasses(
-        depth === 0 ? styles.thread : styles.reply,
-        depth > 0 ? "thread-spool-reply" : undefined,
-        depth > 0 ? classNames.reply : undefined,
-      )}
+      className={className}
       data-depth={depth}
       data-thread-node={id}
     >
@@ -84,4 +93,41 @@ function ThreadNode({ node, depth, active, draw = null, parentLineAction }: Prop
     </LineRow>
   );
 }
+/** Keeps the thread's lines running past a node that could not be drawn. */
+function UnshownNode({ depth, draw = null, parentLineAction }: Props) {
+  const className = useRowClassName(depth);
+  return (
+    // A row of the thread like any node, so hovering its line lights the parent's.
+    <LineRow
+      as="li"
+      draw={draw}
+      action={parentLineAction}
+      className={className}
+      data-depth={depth}
+      data-thread-node=""
+    >
+      <div className={styles.unshown}>
+        <ErrorMessage message="This comment couldn’t be displayed." className={styles.unshownBox} />
+      </div>
+    </LineRow>
+  );
+}
+
+/**
+ * A node whose data cannot be drawn, such as one an adapter sent malformed, shows a
+ * box in its place and leaves the rest of the discussion working. New data for the
+ * node, as from a refetch, draws it again.
+ */
+function ThreadNode(props: Props) {
+  return (
+    <ErrorBoundary
+      fallback={<UnshownNode {...props} />}
+      resetKeys={[props.node]}
+      onError={(error) => console.error("ThreadSpool: a comment could not be displayed:", error)}
+    >
+      <ThreadNodeContent {...props} />
+    </ErrorBoundary>
+  );
+}
+
 export default memo(ThreadNode);

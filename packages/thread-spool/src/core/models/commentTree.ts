@@ -20,11 +20,6 @@ export const commentNodeSchema = z.discriminatedUnion("kind", [
 ]);
 export type CommentNode = z.output<typeof commentNodeSchema>;
 
-/** The id of a node's comment or tombstone, which sit under different keys. */
-export function nodeId(node: CommentNode): string {
-  return node.kind === "comment" ? node.view.comment.id : node.view.tombstone.id;
-}
-
 export const replySliceSchema = z.object({
   get items(): ReadonlyArraySchema<typeof commentNodeSchema> {
     return readonlyArray(commentNodeSchema);

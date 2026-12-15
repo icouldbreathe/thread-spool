@@ -39,7 +39,7 @@ and share one pnpm lockfile.
 | `pnpm test:browser` | The workbench story tests and browser suite, then the consumer browser suite, against existing production builds; run `pnpm check:projects` first when builds are stale |
 | `pnpm check:library` | All library unit tests, types and lint |
 | `pnpm check:workbench` | Build the library for native fixture tests, then workbench lint/types/tests and Storybook build |
-| `pnpm check:consumer` | Build the library, then consumer lint, public types, SSR, adapter tests and Vite build |
+| `pnpm check:consumer` | Build the library, then consumer lint, public types, SSR, adapter and main-entry import tests and Vite build |
 | `pnpm check:example` | Build the library, then backend example lint, types and Vite build; no live checks |
 | `pnpm check:projects` | Build the shared library once, then run all project checks and app builds sequentially; no browsers |
 | `pnpm check:full` | Full workspace gate, including all project checks/builds, the workbench story tests and both app browser suites; used by CI |

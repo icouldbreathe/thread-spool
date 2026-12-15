@@ -71,8 +71,11 @@ comment as the write saved it, built from the write's own response. It is a
 `Comment`, not a `CommentView`, so no reply count or follow-up read is needed.
 `delete` resolves with nothing. The comment is a stand-in for what the reader just
 did: the discussion shows it only until its collections include the comment, and
-what they return wins. A result without a valid `comment` does not fail the write;
-the library logs a warning and shows the comment once the discussion refetches.
+what they return wins. A result without a `comment` does not fail the write; the
+discussion shows the comment once it refetches. The library does not check the
+comment it is given: one it cannot draw is replaced by a box in its place (see
+[error recovery](rendering.md#error-recovery)), and `validateThreadSpoolAdapter`
+reports a malformed one while the adapter is being built.
 Resolve once the write is persisted, so a failed follow-up read is not reported
 as a failed write. A comment held for approval is not modeled: the contract has no
 way to say a saved comment is not yet visible to readers.
@@ -113,20 +116,25 @@ const page = rootPageSchema.parse(await readBackendPage());
 ```
 
 `validateThreadSpoolAdapter` from the same entry applies those schemas to a whole
-adapter, so its methods need not call them:
+adapter, so its methods need not call them. It is meant for building and testing an
+adapter: by default the discussion takes results as typed and shows what it can,
+while the wrapper reports anything malformed. Wrapping only in development keeps
+Zod out of production bundles:
 
 ```ts
 import { validateThreadSpoolAdapter } from "@icouldbreathe/thread-spool/schema";
 
-const adapter = validateThreadSpoolAdapter(createBackendAdapter());
+const backend = createBackendAdapter();
+const adapter = import.meta.env.DEV ? validateThreadSpoolAdapter(backend) : backend;
 ```
 
-It validates the results of `getRoots`, `getReplies` and
-`getViewer`, removing unknown fields. A malformed result rejects
+It validates the results of `getRoots`, `getReplies`, `getViewer`, `create` and
+`update`, removing unknown fields from well-formed ones. A malformed read rejects
 with an ordinary `Error` whose `cause` is the schema error, so it is not retried
-and the discussion logs it with the read's failure. Writes pass through
-unchecked: failing a persisted write would report a saved comment as not posted.
-Wrap once and keep the result stable, like any adapter.
+and the discussion logs it with the read's failure. A malformed create or update
+result is logged with `console.error` and passed on unchanged: the write is already
+saved, and failing it would report a saved comment as not posted. `delete` passes
+through. Wrap once and keep the result stable, like any adapter.
 
 ## Server checks
 

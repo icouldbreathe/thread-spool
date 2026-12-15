@@ -73,10 +73,10 @@ export function useCreateForm({ parentId, onSuccess }: UseCreateFormOptions = {}
     };
 
     submitComment(draft, {
-      onSuccess: ({ id, comment }) => {
+      onSuccess: (comment) => {
         setInput("");
         onCommentCreated({
-          id,
+          id: comment?.id ?? null,
           comment,
           parentId: draft.parentId,
           guestName: draft.guestName,

@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
-import { nodeId, type CommentNode } from "@/core/models/commentTree";
+import { nodeId } from "@/core/utils/commentNode";
+import type { CommentNode } from "@/core/models/commentTree";
 import { rootComment } from "./fixtures/comments";
 
 const comment: CommentNode = {

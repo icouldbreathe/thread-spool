@@ -172,12 +172,20 @@ it("starts fresh on a same-ID host remount while retaining provider data", async
 it("replaces a render-error boundary with the discussion and its presentation root", async () => {
   const report = vi.spyOn(console, "error").mockImplementation(() => {});
   const adapter = lifecycleAdapter();
-  const Broken: NonNullable<ThreadSpoolProps["components"]>["CommentContent"] = ({ comment }) => {
-    if (comment.body.source.value.startsWith("A ")) throw new Error("A render failure");
-    return <p>{comment.parentId === null ? "Healthy B" : comment.body.source.value}</p>;
+  // A comment that fails is kept to its own row, so the failure comes from outside the feed.
+  const Prompt: NonNullable<ThreadSpoolProps["components"]>["SignInPrompt"] = () => {
+    throw new Error("A render failure");
   };
+  const Healthy: NonNullable<ThreadSpoolProps["components"]>["SignInPrompt"] = () => (
+    <p>Healthy B</p>
+  );
   const view = (id: string) => (
-    <ThreadSpool adapter={adapter} discussionId={id} components={{ CommentContent: Broken }} />
+    <ThreadSpool
+      adapter={adapter}
+      discussionId={id}
+      session={{ sessionKey: null, user: null, onSignIn: () => {} }}
+      components={{ SignInPrompt: id === "A" ? Prompt : Healthy }}
+    />
   );
   try {
     const { rerender, container } = render(view("A"));

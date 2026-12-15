@@ -11,7 +11,8 @@ const meta = preview.type<DiscussionTypes>().meta({
   args: { ...discussionMeta.args, ...smallDataset },
 });
 
-const crashMessage = "We couldn’t display the discussion. Please try again.";
+const discussionCrash = "We couldn’t display the discussion. Please try again.";
+const commentCrash = "This comment couldn’t be displayed.";
 
 /** Generated data with no root comments. */
 export const Empty = meta.story({
@@ -46,14 +47,17 @@ export const PersistentLoading = meta.story({
   },
 });
 
-/** A host component throws while rendering, and Try again meets the same crash. */
-export const CrashedBoundary = meta.story({
-  name: "Crashed boundary",
+/**
+ * The host's comment content throws while rendering. Each comment shows its own box in its
+ * row, and the rest of the discussion, such as the comment form, keeps working.
+ */
+export const CrashedComments = meta.story({
+  name: "Crashed comments",
   args: { crashOnRender: true },
-  play: async ({ canvas, userEvent }) => {
-    await expect(await canvas.findByText(crashMessage, { exact: true })).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Try again" }));
-    await expect(await canvas.findByText(crashMessage, { exact: true })).toBeVisible();
+  play: async ({ canvas }) => {
+    await expect((await canvas.findAllByText(commentCrash, { exact: true }))[0]).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: "Comment text" })).toBeEnabled();
+    await expect(canvas.queryByText(discussionCrash, { exact: true })).toBeNull();
   },
 });
 

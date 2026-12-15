@@ -85,9 +85,11 @@ describe("ThreadSpool component", () => {
   });
 
   it("refetches the affected query families on error-boundary retry", async () => {
-    let broken = true;
+    let broken = false;
     const getRoots = vi.fn().mockResolvedValue(rootResult([rootComment], 1));
-    function Content() {
+    // A comment that fails is kept to its own row, so the failure comes from outside the
+    // feed, once the comments have loaded.
+    function Prompt() {
       if (broken) throw new Error("private render detail");
       return <p>Recovered render</p>;
     }
@@ -97,15 +99,20 @@ describe("ThreadSpool component", () => {
     });
     const refetchQueries = vi.spyOn(queryClient, "refetchQueries");
 
-    render(
+    // A new components object redraws the prompt.
+    const view = () => (
       <CachedDiscussion
         adapter={adapter}
-        session={{ sessionKey: "test-session", user: null }}
+        session={{ sessionKey: "test-session", user: null, onSignIn: () => {} }}
         discussionId="test-discussion"
         queryClient={queryClient}
-        components={{ CommentContent: Content }}
-      />,
+        components={{ SignInPrompt: Prompt }}
+      />
     );
+    const { rerender } = render(view());
+    await screen.findByText(rootComment.comment.body.source.value);
+    broken = true;
+    rerender(view());
 
     await screen.findByText("We couldn’t display the discussion. Please try again.");
     expect(screen.queryByText("private render detail")).toBeNull();

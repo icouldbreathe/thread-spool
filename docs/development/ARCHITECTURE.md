@@ -52,8 +52,11 @@ Within core, `models/` owns canonical data schemas, including creation/update
 drafts, and their inferred types.
 Named modules such as `adapter.ts`, `config.ts` and `session.ts` own handwritten
 behavioral contracts. `policy.ts` owns affordance calculations and their contract;
-`types/index.ts` is the type-only export index. Runtime model validation is
-available through the optional schema entry and remains adapter-owned.
+`types/index.ts` is the type-only export index, and `utils/` holds small
+framework-neutral helpers such as `commentNode.ts` and `time.ts`. Runtime model validation is
+available through the optional schema entry and remains adapter-owned. Core modules
+the UI loads at runtime, such as `policy.ts` and the helpers in `utils/`, import
+models as types only, so the root entry does not load Zod.
 
 Source paths below are relative to `packages/thread-spool/`.
 [ADR-0014](decisions/0014-host-integration-and-layering.md#decision) governs

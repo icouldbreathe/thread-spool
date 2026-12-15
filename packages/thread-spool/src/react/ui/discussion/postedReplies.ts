@@ -1,5 +1,6 @@
 import type { Comment } from "@/core/models/comment";
-import { nodeId, type CommentNode } from "@/core/models/commentTree";
+import { nodeId } from "@/core/utils/commentNode";
+import type { CommentNode } from "@/core/models/commentTree";
 
 /**
  * The replies this discussion has just posted, by the ID of the comment each

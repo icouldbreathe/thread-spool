@@ -23,6 +23,7 @@ for appearance, layout and reduced motion. Related decisions are
 - [Reset hook](../../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts): explicit query-family refetch.
 - [Submit hook](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts): create submissions and query invalidation.
 - [Input hook](../../../packages/thread-spool/src/react/ui/forms/layout/useCommentInput.ts), [form hook](../../../packages/thread-spool/src/react/ui/forms/create/useCreateForm.ts) and [edit hook](../../../packages/thread-spool/src/react/ui/forms/edit/useEditForm.ts): local input, validation and form feedback.
+- [Thread node](../../../packages/thread-spool/src/react/ui/comments/thread/ThreadNode.tsx): per-node render-error boundary.
 - [Reply list](../../../packages/thread-spool/src/react/ui/comments/thread/Replies.tsx) and [browser checks](../../../apps/consumer/tests/browser/discussion.spec.ts): incremental replies and interactions.
 
 ## SSR safety
@@ -112,6 +113,13 @@ handlers do not classify cancellation by error name: an adapter independently
 rejecting with `AbortError` is an ordinary failure with generic feedback and
 original diagnostics. Mutation hooks do not initiate cancellation.
 See [operation failures](integration.md#operation-failures).
+
+Each thread node has its own render-error boundary. A comment that cannot be
+drawn, such as one an unvalidated adapter sent malformed, is replaced by a box in
+its row, and the thread's lines continue past it. The node's replies go with it.
+The rest of the discussion keeps working, the error is logged, and new data for
+the node, as from a refetch, draws it again. Errors outside a node still reach the
+discussion's boundary.
 
 Reply failures retain previews/loaded siblings and expose a local retry button.
 While a load or retry runs, its button is marked `aria-disabled` rather than

@@ -33,8 +33,9 @@ pnpm --filter @thread-spool/consumer test:browser
 
 - `typecheck`: strict bundler and NodeNext public contracts, browser source, and tooling.
 - `lint`: source, config and type/browser fixtures using the workspace's root ESLint setup.
-- `test`: SSR and adapter tests; both also have focused commands below.
+- `test`: SSR, adapter and main-entry import tests; each also has a focused command below.
 - `test:ssr`: public exports, stylesheet resolution and skeleton SSR in both provider modes, without browser globals or adapter calls.
+- `test:entry`: the built root entry and its chunks import no Zod.
 - `test:adapter`: verification setup, writes, failure isolation and cancellation.
 - `build`: Vite production output in `production/`.
 - `test:browser`: public package behavior against that production output on port 4175.

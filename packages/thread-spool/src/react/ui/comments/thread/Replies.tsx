@@ -1,5 +1,6 @@
 import { useCallback, useId, useLayoutEffect, useRef, type RefObject } from "react";
-import { nodeId, type ReplySlice } from "@/core/models/commentTree";
+import { nodeId } from "@/core/utils/commentNode";
+import type { ReplySlice } from "@/core/models/commentTree";
 import { useReplies } from "../../../client/hooks/useReplies";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
 import { useDiscussionInteractions } from "../../discussion/DiscussionInteractionContext";
