@@ -1,9 +1,31 @@
 {
   "name": "@icouldbreathe/thread-spool",
   "version": "0.1.0",
+  "description": "A modular threaded comments library for React.",
+  "keywords": [
+    "react",
+    "comments",
+    "threaded-comments",
+    "discussion",
+    "comment-section",
+    "embeddable",
+    "typescript"
+  ],
+  "author": "Dovydas Ciomenas",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/icouldbreathe/thread-spool.git",
+    "directory": "packages/thread-spool"
+  },
+  "homepage": "https://github.com/icouldbreathe/thread-spool/tree/main/packages/thread-spool#readme",
+  "bugs": {
+    "url": "https://github.com/icouldbreathe/thread-spool/issues"
+  },
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "types": "./dist/index.d.ts",
   "exports": {
@@ -56,5 +78,8 @@
   },
   "sideEffects": [
     "**/*.css"
-  ]
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }
