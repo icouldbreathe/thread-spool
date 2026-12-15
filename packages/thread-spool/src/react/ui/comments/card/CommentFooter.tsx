@@ -1,6 +1,6 @@
 import { memo } from "react";
 import type { Comment } from "@/core/models/comment";
-import { formatRelativeTime } from "@/core/time";
+import { formatRelativeTime } from "@/core/utils/time";
 import styles from "./card.module.css";
 import { joinClasses } from "../../utils/classNames";
 

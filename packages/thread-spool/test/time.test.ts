@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { formatRelativeTime } from "@/core/time";
+import { formatRelativeTime } from "@/core/utils/time";
 
 const now = new Date("2026-01-10T12:00:00.000Z");
 const secondsAgo = (seconds: number) => new Date(now.getTime() - seconds * 1000);

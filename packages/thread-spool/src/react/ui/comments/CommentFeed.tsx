@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CommentSortBy } from "@/core/adapter";
-import { nodeId } from "@/core/models/commentTree";
+import { nodeId } from "@/core/utils/commentNode";
 import { useRootComments } from "../../client/hooks/useRootComments";
 import { useThreadSpoolConfig } from "../../client/context/ThreadSpoolConfigContext";
 import ThreadNode from "./thread/ThreadNode";

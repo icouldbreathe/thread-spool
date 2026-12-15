@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { nodeId, type CommentNode } from "@/core/models/commentTree";
+import { nodeId } from "@/core/utils/commentNode";
+import type { CommentNode } from "@/core/models/commentTree";
 import { useDiscussionInteractions } from "../../discussion/DiscussionInteractionContext";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
 import { usePresentation } from "../../context/PresentationContext";
