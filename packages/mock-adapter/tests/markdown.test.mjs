@@ -24,3 +24,10 @@ test("nested lists nest", () => {
   const html = renderMarkdown("- one\n  - two\n- three");
   assert.match(html, /<li>one\s*<ul>\s*<li>two<\/li>\s*<\/ul>\s*<\/li>/);
 });
+
+test("bare URLs and email addresses become links; a bare domain stays text", () => {
+  const html = renderMarkdown("See www.example.com, https://example.com/a or someone@example.com.");
+  assert.match(html, /See www\.example\.com,/);
+  assert.match(html, /<a href="https:\/\/example\.com\/a">https:\/\/example\.com\/a<\/a>/);
+  assert.match(html, /<a href="mailto:someone@example\.com">someone@example\.com<\/a>/);
+});

@@ -18,8 +18,8 @@ markdown-it at runtime.
 - [src/threads.ts](src/threads.ts) holds the seed helpers `thread`, `buildTree`
   and `ThreadSpec`, for hand-written threads with relative times.
 - [src/markdown.ts](src/markdown.ts) holds `renderMarkdown`, which disables raw
-  HTML, escaping it and rejecting unsafe link protocols, so the mock renders safe
-  HTML as a backend would ([ADR-0021](../../docs/development/decisions/0021-comment-domain-content-and-author-accounts.md)).
+  HTML, escaping it and rejecting unsafe link protocols, and links bare URLs
+  and email addresses, so the mock renders safe HTML as a backend would ([ADR-0021](../../docs/development/decisions/0021-comment-domain-content-and-author-accounts.md)).
 
 `seed(discussionId)` returns the comments, and optionally deleted ones, once per
 discussion on its first read; the store clones them. `viewer()` returns the

@@ -79,13 +79,6 @@ comment: https://example.com/a-long-unbroken-path-a-long-unbroken-path-a-long-un
   const inAList = true;
   ```
 
-Task list:
-
-- [x] Done task
-- [ ] Open task
-  - [ ] A nested open task
-  - [x] A nested done task
-
 ## Code
 
 Indented code:
