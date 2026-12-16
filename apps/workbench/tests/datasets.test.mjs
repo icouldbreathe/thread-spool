@@ -6,7 +6,6 @@ import {
   limitLength,
   pagedReplyCount,
 } from "../src/fixture/datasets/edgeCases.ts";
-import { renderMarkdown } from "../src/fixture/datasets/markdown.ts";
 import { createFixtureRuntime } from "../src/fixture/runtime.ts";
 
 // The hand-written datasets: valid comments, tombstones, ids scoped to a discussion, paging.
@@ -225,42 +224,4 @@ test("a thread seed keeps one realistic thread and the dataset must exist", asyn
     () => createFixtureRuntime({ seed: { dataset: "nope" } }),
     /Unknown fixture dataset/,
   );
-});
-
-test("rendered Markdown is escaped, simple HTML", () => {
-  assert.equal(
-    renderMarkdown("A <script>x</script> & **bold** `a<b` [l](https://example.com/?a=1&b=2)"),
-    '<p>A &lt;script&gt;x&lt;/script&gt; &amp; <strong>bold</strong> <code>a&lt;b</code> <a href="https://example.com/?a=1&amp;b=2">l</a></p>',
-  );
-  assert.equal(
-    renderMarkdown("- one\n  - two\n- three\n\n> quote\n\n```\ncode <b>\n\nmore\n```"),
-    "<ul><li>one<ul><li>two</li></ul></li><li>three</li></ul><blockquote><p>quote</p></blockquote><pre><code>code &lt;b&gt;\n\nmore</code></pre>",
-  );
-  assert.equal(renderMarkdown("[x](javascript:alert(1))"), "<p>[x](javascript:alert(1))</p>");
-});
-
-test("a picture renders as an escaped image from a web or root-relative address only", () => {
-  assert.equal(
-    renderMarkdown('![A *robin* & "feeder"](/birds/a.svg?x=1&y=2)'),
-    '<p><img alt="A *robin* &amp; &quot;feeder&quot;" src="/birds/a.svg?x=1&amp;y=2"></p>',
-  );
-  assert.equal(
-    renderMarkdown("See ![chart](https://example.com/c.png) and **more**."),
-    '<p>See <img alt="chart" src="https://example.com/c.png"> and <strong>more</strong>.</p>',
-  );
-  // A picture alone on its line is its own paragraph, apart from the lines around it.
-  assert.equal(
-    renderMarkdown("Before\n![one](/a.svg)\nAfter"),
-    '<p>Before</p><p><img alt="one" src="/a.svg"></p><p>After</p>',
-  );
-  // Inside code, it stays code.
-  assert.equal(renderMarkdown("`![x](/a.svg)`"), "<p><code>![x](/a.svg)</code></p>");
-  for (const source of [
-    "![x](javascript:alert(1))",
-    "![x](//example.com/a.svg)",
-    "![x](data:image/svg+xml,a)",
-    "![x](a.svg)",
-    "![x]()",
-  ])
-    assert.equal(renderMarkdown(source).includes("<img"), false, source);
 });

@@ -1,5 +1,6 @@
 import type { Comment, CommentAuthor } from "@icouldbreathe/thread-spool";
 import { renderMarkdown } from "./markdown.ts";
+import type { MockDiscussion } from "./adapter.ts";
 
 /** How long before the fixture was created, such as `"5m"`. Negative means ahead of it. */
 export type Ago = `${number}${"s" | "m" | "h" | "d" | "w" | "y"}`;
@@ -47,9 +48,9 @@ export type ThreadSpec = LiveThread | DeletedThread;
 /** One comment and its replies, read top down. A function only so the shape is checked. */
 export const thread = (spec: ThreadSpec): ThreadSpec => spec;
 
-export interface BuiltDataset {
+export interface BuiltDataset extends MockDiscussion {
   comments: Comment[];
-  /** The ids of deleted comments, which the fixture shows as tombstones. */
+  /** The ids of deleted comments, which the mock adapter shows as tombstones. */
   deleted: Set<string>;
 }
 

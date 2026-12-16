@@ -19,8 +19,9 @@ source, so library changes show up without a build.
   against the fixture, with the helpers they share.
 - [src/discussion/](src/discussion/) holds the full discussion, its controls and
   its stories.
-- [src/fixture/](src/fixture/) holds the adapter, with sample data and
-  controllable latency and failures.
+- [src/fixture/](src/fixture/) holds the workbench's data, viewers, latency and
+  failure controls, on top of the in-memory adapter of
+  [`@thread-spool/mock-adapter`](../../packages/mock-adapter/README.md).
 - [tests/](tests/) holds fixture tests and browser checks of the built Storybook.
 
 Most controls apply to the running discussion and keep its data. Data setup

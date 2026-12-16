@@ -29,16 +29,6 @@ export const morgan: Extract<CommentAuthor, { kind: "authenticated" }> = {
   avatarUrl: "https://api.dicebear.com/9.x/lorelei/svg?seed=Morgan&backgroundColor=c0aede",
 };
 
-/**
- * Who a viewer's comment is by: the backend takes it from the session, so a signed-in viewer
- * posts as themselves and a guest as the name the draft gives. Null when a guest gave none.
- */
-export function fixtureAuthor(viewer: FixtureViewer, guestName: string | undefined) {
-  if (viewer === "alice") return alice;
-  if (viewer === "morgan") return morgan;
-  return guestName ? ({ kind: "guest", displayName: guestName } as const) : null;
-}
-
 /** The host's session user for a fixture viewer: who is signed in, or no one for a guest. */
 export function fixtureUser(viewer: FixtureViewer) {
   if (viewer === "guest") return null;

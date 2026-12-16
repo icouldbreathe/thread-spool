@@ -1,5 +1,5 @@
 import { longUrl } from "../data.ts";
-import { thread, type ThreadSpec } from "./build.ts";
+import { thread, type ThreadSpec } from "@thread-spool/mock-adapter";
 import { guestNamed, owner as alice, signedIn } from "./people.ts";
 
 // One root for each case, newest first in the order below. Every body says what it tests.

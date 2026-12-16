@@ -23,7 +23,7 @@ export default defineConfig([
     },
   },
   {
-    files: ["apps/workbench/tests/**/*.mjs"],
+    files: ["apps/workbench/tests/**/*.mjs", "packages/mock-adapter/tests/**/*.mjs"],
     extends: [js.configs.recommended],
     languageOptions: {
       globals: globals.node,

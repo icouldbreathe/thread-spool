@@ -1,8 +1,9 @@
-import { ThreadSpoolError } from "@icouldbreathe/thread-spool";
 import type { ThreadSpoolAdapter, ThreadSpoolErrorCode } from "@icouldbreathe/thread-spool";
-import { fixtureAuthor } from "./data.ts";
+import { createMockAdapter } from "@thread-spool/mock-adapter";
+import type { MockViewer } from "@thread-spool/mock-adapter";
+import { alice, morgan } from "./data.ts";
 import { createFixtureRequests } from "./requests.ts";
-import { createFixtureStore } from "./store.ts";
+import { fixtureDiscussion } from "./seed.ts";
 
 /** Alice is signed in and may change her own comments; Morgan moderates; a guest is signed out. */
 export type FixtureViewer = "alice" | "morgan" | "guest";
@@ -119,48 +120,31 @@ export function createFixtureRuntime(options: FixtureOptions = {}): FixtureRunti
     initialFailure: options.initialFailure,
     onEvent: options.onEvent,
   });
-  const store = createFixtureStore(seed, options.now ?? Date.now);
-  const adapter: ThreadSpoolAdapter = {
-    getViewer(input) {
-      const viewer = settings.viewer;
-      const signedIn = viewer !== "guest";
-      const moderator = viewer === "morgan";
-      return requests.run("getViewer", { ...input }, input.signal, () => ({
-        id: signedIn ? viewer : null,
-        permissions: {
-          canComment: true,
-          canReply: true,
-          canEditOwn: signedIn,
-          canEditAny: moderator,
-          canDeleteOwn: signedIn,
-          canDeleteAny: moderator,
-        },
-        limits: { editOwnWithinSeconds: 3600, deleteOwnWithinSeconds: 3600 },
-      }));
-    },
-    getRoots(input) {
-      const includeRootTotal = settings.includeRootTotal;
-      return requests.run("getRoots", { ...input }, input.signal, () =>
-        store.getRoots(input, includeRootTotal),
-      );
-    },
-    getReplies(input) {
-      return requests.run("getReplies", { ...input }, input.signal, () => store.getReplies(input));
-    },
-    create(input) {
-      return requests.run("create", { ...input }, input.signal, () => {
-        const author = fixtureAuthor(settings.viewer, input.draft.guestName);
-        if (!author) throw new ThreadSpoolError("invalid-input");
-        return store.create(input, author);
-      });
-    },
-    update(input) {
-      return requests.run("update", { ...input }, input.signal, () => store.update(input));
-    },
-    delete(input) {
-      return requests.run("delete", { ...input }, input.signal, () => store.delete(input));
-    },
+  const now = options.now ?? Date.now;
+  const createdAt = now();
+  const viewers: Record<FixtureViewer, MockViewer> = {
+    alice: { account: alice },
+    morgan: { account: morgan, moderator: true },
+    guest: null,
   };
+  const adapter = createMockAdapter({
+    seed: (discussionId) => fixtureDiscussion(discussionId, seed, createdAt),
+    viewer: () => viewers[settings.viewer],
+    now,
+    run: (operation, input, work) => {
+      // Read when the request is made, as the setting may change before it is answered.
+      const includeRootTotal = settings.includeRootTotal;
+      const wrapped =
+        operation === "getRoots" && !includeRootTotal
+          ? () => {
+              const result = work() as { totalRootCount?: number };
+              delete result.totalRootCount;
+              return result as ReturnType<typeof work>;
+            }
+          : work;
+      return requests.run(operation, input, input.signal, wrapped);
+    },
+  });
   return {
     adapter,
     configure(next) {
