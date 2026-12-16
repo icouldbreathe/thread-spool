@@ -9,7 +9,7 @@ This reference describes package exports, dependencies, build output and verific
 See the [development guide](../../../DEVELOPMENT.md) for setup/commands, [rendering](rendering.md)
 for SSR usage, and [styling](styling.md) for the stylesheet API. The rationale is in
 [ADR-0008](../decisions/0008-package-delivery.md) and
-[ADR-0015](../decisions/0015-workbench-and-verification-consumer.md).
+[ADR-0030](../decisions/0030-shared-mock-adapter-package.md).
 
 ## Key source modules
 
@@ -117,7 +117,7 @@ Delivery is ESM-only. Any `require()` interoperability depends on
 the consumer runtime's `require(esm)` support and applicable export resolution;
 the package makes no promise about it. See the
 [output description](#output-and-exports) and
-[package verification decision](../decisions/0015-workbench-and-verification-consumer.md)
+[package verification decision](../decisions/0030-shared-mock-adapter-package.md)
 for verification ownership.
 
 The tested library SSR minimum is Node 22.0.0, separate from the Node 24.15+

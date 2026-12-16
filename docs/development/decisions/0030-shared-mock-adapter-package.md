@@ -2,16 +2,17 @@
 title: Source workbench, shared mock adapter and independent verification consumer
 type: decision
 id: ADR-0030
-status: proposed
+status: approved
 date: "2026-12-16"
 supersedes:
   - ADR-0015
+superseded_by: null
 ---
 
 # Decision 0030: Source workbench, shared mock adapter and independent verification consumer
 
-Proposed on 2026-12-16, awaiting maintainer approval. Supersedes
-[ADR-0015](0015-workbench-and-verification-consumer.md) once approved.
+Approved on 2026-12-16. Supersedes
+[ADR-0015](0015-workbench-and-verification-consumer.md).
 
 ## Context
 
