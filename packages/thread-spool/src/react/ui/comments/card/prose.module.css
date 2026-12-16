@@ -13,8 +13,17 @@
       overflow-wrap: anywhere;
     }
 
-    .prose :where(p, ul, ol, blockquote, pre) {
+    .prose :where(p, ul, ol, blockquote, pre, table) {
       margin-block: 0.65em;
+    }
+
+    /* A comment is not a document: every level reads as bold text in the
+       comment's own size, drawn to the text that follows. */
+    .prose :where(h1, h2, h3, h4, h5, h6) {
+      margin-block: 0.9em 0.35em;
+      font-size: inherit;
+      font-weight: 650;
+      line-height: inherit;
     }
 
     /* Source shown as text, whose line breaks are the writer's. Rendered HTML
@@ -53,6 +62,27 @@
 
     .prose li + li {
       margin-block-start: 0.15em;
+    }
+
+    /* A list inside an item belongs to it, as the next item does. */
+    .prose li > :where(ul, ol) {
+      margin-block: 0.15em 0;
+    }
+
+    /* A task item's checkbox stands where the bullet would, so the item has one
+       marker. Renderers differ in the classes they add, so the checkbox itself
+       identifies the item. The text still starts at the list's indent. */
+    .prose li:has(> input[type="checkbox"]:first-child) {
+      list-style: none;
+    }
+
+    .prose li > input[type="checkbox"]:first-child {
+      inline-size: 0.875rem;
+      block-size: 0.875rem;
+      margin-block: 0;
+      margin-inline: calc(-1 * var(--_thread-spool-space-indent))
+        calc(var(--_thread-spool-space-indent) - 0.875rem);
+      vertical-align: -0.1em;
     }
 
     .prose blockquote {
@@ -99,9 +129,37 @@
       border-radius: var(--_thread-spool-radius);
     }
 
-    /* Forced colours replace the surface that sets a code block apart. */
+    /* A table scrolls within the comment instead of widening it, as code does. */
+    .prose table {
+      display: block;
+      max-inline-size: 100%;
+      overflow-x: auto;
+      border-collapse: collapse;
+      font-size: var(--_thread-spool-type-name);
+    }
+
+    .prose :where(th, td) {
+      padding: var(--_thread-spool-space-xs) var(--_thread-spool-space-md);
+      border-block-end: 1px solid var(--_thread-spool-structure);
+      text-align: start;
+      overflow-wrap: normal;
+      white-space: nowrap;
+    }
+
+    .prose th {
+      background: var(--thread-spool-muted);
+      font-weight: 650;
+    }
+
+    /* Forced colours replace the surface that sets a code block or a table
+       header apart. */
     @media (forced-colors: active) {
       .prose pre {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+      }
+
+      .prose th {
         outline: 1px solid CanvasText;
         outline-offset: -1px;
       }
