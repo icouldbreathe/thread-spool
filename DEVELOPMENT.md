@@ -19,7 +19,8 @@ pnpm install --frozen-lockfile
 ## Workspace and commands
 
 `packages/thread-spool/` owns the published library and its source tests.
-`apps/workbench/` owns source-based Storybook stories, its fixture and story checks.
+`packages/mock-adapter/` owns the private in-memory adapter shared by the workbench and the docs site demo.
+`apps/workbench/` owns source-based Storybook stories, its data and controls, and story checks.
 `apps/consumer/` owns built-package type, SSR, adapter and browser verification.
 `examples/supabase/` owns the private live backend integration and its database test. The private root coordinates standard tools;
 there is no custom `scripts/` directory. Projects declare their own dependencies
@@ -38,10 +39,10 @@ and share one pnpm lockfile.
 | `pnpm test:unit [test/file]` | Library source tests, optionally filtered by file, without building the package |
 | `pnpm test:browser` | The workbench story tests and browser suite, then the consumer browser suite, against existing production builds; run `pnpm check:projects` first when builds are stale |
 | `pnpm check:library` | All library unit tests, types and lint |
-| `pnpm check:workbench` | Build the library for native fixture tests, then workbench lint/types/tests and Storybook build |
+| `pnpm check:workbench` | Build the library, then mock adapter check, then workbench lint/types/tests and Storybook build |
 | `pnpm check:consumer` | Build the library, then consumer lint, public types, SSR, adapter and main-entry import tests and Vite build |
 | `pnpm check:example` | Build the library, then backend example lint, types and Vite build; no live checks |
-| `pnpm check:projects` | Build the shared library once, then run all project checks and app builds sequentially; no browsers |
+| `pnpm check:projects` | Build the shared library once, then run all project checks, including the mock adapter's, and app builds sequentially; no browsers |
 | `pnpm check:full` | Full workspace gate, including all project checks/builds, the workbench story tests and both app browser suites; used by CI |
 | `pnpm check:package` | Build and pack the library as `/tmp/thread-spool.tgz`, then run publint and attw's ESM-only profile |
 
@@ -76,6 +77,7 @@ focused tests alongside it. App work uses that app's commands instead.
 | Library behavior | Relevant test files or watch mode, then library types/lint |
 | Component appearance or browser interaction | Relevant source tests/story; run the affected browser case when rendering is material |
 | Thread-line or thread-grid geometry | Relevant source test, then the `thread-lines.spec.ts` browser cases |
+| Mock adapter | `pnpm --filter @thread-spool/mock-adapter test`, after `pnpm build` |
 | Workbench fixture | `pnpm --filter @thread-spool/workbench test` |
 | Story or its play function | `pnpm --filter @thread-spool/workbench test:stories`, which runs every story in Chromium with one worker and takes a story file to run only that |
 | Storybook controls or harness lifecycle | Workbench types/build, then the affected workbench browser test |

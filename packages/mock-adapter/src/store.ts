@@ -10,58 +10,35 @@ import type {
   UpdateCommentParams,
   DeleteCommentParams,
 } from "@icouldbreathe/thread-spool";
-import { buildComments, scopedId } from "./data.ts";
-import { buildTree } from "./datasets/build.ts";
-import { edgeCaseThreads } from "./datasets/edgeCases.ts";
-import { realisticThreads } from "./datasets/realistic.ts";
-import type { FixtureSeed } from "./runtime.ts";
+import type { MockDiscussion } from "./adapter.ts";
+import { renderMarkdown } from "./markdown.ts";
 
 const escapeHtml = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+function renderBody(source: Comment["body"]["source"]): NonNullable<Comment["body"]["rendered"]> {
+  return {
+    value:
+      source.mimeType === "text/markdown"
+        ? renderMarkdown(source.value)
+        : `<p>${escapeHtml(source.value)}</p>`,
+    mimeType: "text/html",
+  };
+}
+
 // Offset tokens are scoped and repeatable. Concurrent writes can shift offsets;
 // this in-memory backend does not promise snapshot isolation.
-export function createFixtureStore(seed: FixtureSeed, now: () => number) {
-  const createdAt = now();
+export function createMockStore(seed: (discussionId: string) => MockDiscussion, now: () => number) {
   const discussions = new Map<string, Comment[]>();
   const deleted = new Set<string>();
   let nextId = 1;
 
-  function build(discussionId: string): Comment[] {
-    if (seed.dataset === "generated") {
-      const items = buildComments(discussionId, seed, createdAt);
-      const deletedParent = items.filter((item) => item.parentId === null)[2];
-      if (
-        seed.deletedParent &&
-        deletedParent &&
-        items.some((item) => item.parentId === deletedParent.id)
-      )
-        deleted.add(deletedParent.id);
-      return items;
-    }
-    // Hand-written data says which comments are deleted itself.
-    const threads = seed.dataset === "edgeCases" ? edgeCaseThreads : realisticThreads;
-    const prefix = seed.dataset === "edgeCases" ? "edge" : "realistic";
-    const only = seed.thread;
-    if (only !== undefined && !Object.hasOwn(threads, only))
-      throw new Error(`Unknown thread "${only}" in the ${seed.dataset} dataset`);
-    const built = buildTree(
-      prefix,
-      only === undefined ? threads : { [only]: threads[only] },
-      createdAt,
-    );
-    for (const id of built.deleted) deleted.add(scopedId(discussionId, id));
-    return built.comments.map((comment) => ({
-      ...comment,
-      id: scopedId(discussionId, comment.id),
-      parentId: comment.parentId === null ? null : scopedId(discussionId, comment.parentId),
-    }));
-  }
-
   function data(discussionId: string) {
     let items = discussions.get(discussionId);
     if (!items) {
-      items = build(discussionId);
+      const seeded = seed(discussionId);
+      items = structuredClone([...seeded.comments]);
+      for (const id of seeded.deleted ?? []) deleted.add(id);
       discussions.set(discussionId, items);
     }
     return items;
@@ -139,7 +116,7 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
 
   return {
     getReplies,
-    getRoots(input: RootsParams, includeRootTotal: boolean) {
+    getRoots(input: RootsParams) {
       if (!["newest", "oldest", "most-replies"].includes(input.sortBy))
         throw new ThreadSpoolError("invalid-input");
       const roots = ordered(input.discussionId, null, input.sortBy === "oldest");
@@ -164,7 +141,7 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
                   }),
             ),
           ),
-        ...(includeRootTotal ? { totalRootCount: roots.length } : {}),
+        totalRootCount: roots.length,
         hasNextPage: input.page * input.limit < roots.length,
       };
     },
@@ -176,15 +153,12 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
       )
         throw new ThreadSpoolError("invalid-input");
       const comment: Comment = {
-        id: `${encodeURIComponent(discussionId)}:fixture-created-${nextId++}`,
+        id: `${encodeURIComponent(discussionId)}:created-${nextId++}`,
         parentId: draft.parentId,
         author,
         body: {
           source: structuredClone(draft.body.source),
-          rendered: {
-            value: `<p>${escapeHtml(draft.body.source.value)}</p>`,
-            mimeType: "text/html",
-          },
+          rendered: renderBody(draft.body.source),
         },
         timestamps: { createdAt: new Date(now()).toISOString() },
       };
@@ -196,7 +170,7 @@ export function createFixtureStore(seed: FixtureSeed, now: () => number) {
       if (deleted.has(commentId)) throw new ThreadSpoolError("not-found");
       comment.body = {
         source: structuredClone(draft.body.source),
-        rendered: { value: `<p>${escapeHtml(draft.body.source.value)}</p>`, mimeType: "text/html" },
+        rendered: renderBody(draft.body.source),
       };
       comment.timestamps.updatedAt = new Date(now()).toISOString();
       return { comment: structuredClone(comment) };

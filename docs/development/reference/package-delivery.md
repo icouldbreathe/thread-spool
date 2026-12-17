@@ -9,7 +9,7 @@ This reference describes package exports, dependencies, build output and verific
 See the [development guide](../../../DEVELOPMENT.md) for setup/commands, [rendering](rendering.md)
 for SSR usage, and [styling](styling.md) for the stylesheet API. The rationale is in
 [ADR-0008](../decisions/0008-package-delivery.md) and
-[ADR-0015](../decisions/0015-workbench-and-verification-consumer.md).
+[ADR-0030](../decisions/0030-shared-mock-adapter-package.md).
 
 ## Key source modules
 
@@ -19,8 +19,10 @@ for SSR usage, and [styling](styling.md) for the stylesheet API. The rationale i
 - [Consumer bundler config](../../../apps/consumer/tsconfig.bundler.json), [NodeNext config](../../../apps/consumer/tsconfig.node-next.json), [type fixture](../../../apps/consumer/tests/contract.tsx), [NodeNext fixture](../../../apps/consumer/tests/node-next.mts), [SSR test](../../../apps/consumer/tests/package-ssr.mjs), [adapter test](../../../apps/consumer/tests/adapter.test.mjs), [main-entry import test](../../../apps/consumer/tests/main-entry-imports.mjs) and [browser tests](../../../apps/consumer/tests/browser/discussion.spec.ts): public integration surfaces.
 
 The [workbench](../../../apps/workbench/README.md) uses source-based Storybook for
-component stories and the discussion playground. Its fixture and interaction checks
-belong to development tooling. It is not the public package verification surface.
+component stories and the discussion playground, on the private
+[mock adapter](../../../packages/mock-adapter/README.md), which ships as source and
+is not built or packed. Their fixture and interaction checks belong to development
+tooling. Neither is the public package verification surface.
 
 The [consumer](../../../apps/consumer/README.md) is a minimal Vite application using
 built public exports and CSS, with its own explicit adapter/data. It owns strict
@@ -68,7 +70,7 @@ own provider and loads Devtools only during development, using its internal
 client through shared TanStack context. This fixture does not promise a public
 Devtools interface or a single TanStack installation in other hosts. Devtools are absent from production
 workbench output and published library source. The consumer uses built public
-exports; only the development workbench resolves private library source.
+exports; only the development workbench resolves private library source, and it compiles the mock adapter from source.
 
 Zod is an ordinary dependency used by the optional schema entry and externalized
 from its ESM output. The entry also exports the edit and delete rule, for server
@@ -95,7 +97,7 @@ shared chunks and fails if any imports Zod; the archive consumer runs it too.
 `pnpm check:package` uses the actual pnpm archive with publint and attw to check
 package metadata, export targets and type resolution. It leaves
 `/tmp/thread-spool.tgz` outside the repository for inspection. Publish only from
-`packages/thread-spool/`; the root, apps and examples are private.
+`packages/thread-spool/`; the root, `packages/mock-adapter/`, apps and examples are private.
 
 The [check workflow](../../../.github/workflows/check.yml) also copies the consumer to a
 fresh directory outside the workspace, replaces its library dependency with that
@@ -115,7 +117,7 @@ Delivery is ESM-only. Any `require()` interoperability depends on
 the consumer runtime's `require(esm)` support and applicable export resolution;
 the package makes no promise about it. See the
 [output description](#output-and-exports) and
-[package verification decision](../decisions/0015-workbench-and-verification-consumer.md)
+[package verification decision](../decisions/0030-shared-mock-adapter-package.md)
 for verification ownership.
 
 The tested library SSR minimum is Node 22.0.0, separate from the Node 24.15+

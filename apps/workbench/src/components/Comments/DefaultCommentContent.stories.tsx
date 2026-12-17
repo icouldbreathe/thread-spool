@@ -2,7 +2,7 @@ import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import { DefaultCommentContent } from "@/react/ui/comments/card/DefaultCommentContent";
 import proseStyles from "@/react/ui/comments/card/prose.module.css";
-import fullMarkdownHtml from "../../fixture/fullMarkdown.html?raw";
+import { renderMarkdown } from "@thread-spool/mock-adapter";
 import fullMarkdownSource from "../../fixture/fullMarkdown.md?raw";
 import { baseComment } from "../componentComment";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
@@ -22,12 +22,11 @@ const meta = preview.meta({
 });
 
 /**
- * Every CommonMark and GFM construct, as a renderer emits it: headings, emphasis,
- * strikethrough, links and autolinks, an image, quotes, nested, loose and task lists, code,
- * tables and rules. All of it takes the comment's scale; which elements a host renders is
- * the host's choice. The HTML is `fixture/fullMarkdown.md` rendered by markdown-it, with
- * the task items written as a GFM renderer emits them. A long link, a long code line and a
- * wide table fit the comment by wrapping or scrolling.
+ * Every CommonMark construct and the GFM ones markdown-it supports, as the mock backend
+ * renders them: headings, emphasis, strikethrough, links and autolinks, an image, quotes,
+ * nested and loose lists, code, tables and rules. All of it takes the comment's scale; which
+ * elements a host renders is the host's choice. A long link, a long code line and a wide
+ * table fit the comment by wrapping or scrolling.
  */
 export const FullMarkdown = meta.story({
   args: {
@@ -35,7 +34,7 @@ export const FullMarkdown = meta.story({
       ...baseComment,
       body: {
         source: { value: fullMarkdownSource, mimeType: "text/markdown" },
-        rendered: { value: fullMarkdownHtml, mimeType: "text/html" },
+        rendered: { value: renderMarkdown(fullMarkdownSource), mimeType: "text/html" },
       },
     },
   },
@@ -48,11 +47,9 @@ export const FullMarkdown = meta.story({
       await expect(getComputedStyle(heading).fontWeight).toBe("650");
     }
 
-    // A list inside an item sits as close as the next item; a task item has no bullet.
+    // A list inside an item sits as close as the next item.
     const nested = canvasElement.querySelector("li > ul") as HTMLElement;
     await expect(getComputedStyle(nested).marginTop).toBe(`${parseFloat(proseSize) * 0.15}px`);
-    const task = canvasElement.querySelector("li > input[type=checkbox]")!.parentElement!;
-    await expect(getComputedStyle(task).listStyleType).toBe("none");
 
     // The narrow table fits, the wide one scrolls, and nothing widens the comment.
     const [narrow, wide] = Array.from(canvasElement.querySelectorAll("table"));

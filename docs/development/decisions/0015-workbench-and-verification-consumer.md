@@ -2,14 +2,17 @@
 title: Source Storybook workbench and independent verification consumer
 type: decision
 id: ADR-0015
-status: approved
+status: superseded
 date: "2026-11-05"
 supersedes:
   - ADR-0009
-superseded_by: null
+superseded_by:
+  - ADR-0030
 ---
 
 # Decision 0015: Source Storybook workbench and independent verification consumer
+
+Superseded by [ADR-0030](0030-shared-mock-adapter-package.md).
 
 Approved on 2026-11-05. Supersedes
 [ADR-0009](0009-consumer-and-archive-verification.md).
