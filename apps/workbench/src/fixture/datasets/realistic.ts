@@ -1,4 +1,4 @@
-import { thread, type ThreadSpec } from "./build.ts";
+import { thread, type ThreadSpec } from "@thread-spool/mock-adapter";
 import { guestNamed, owner as alice, picture, signedIn } from "./people.ts";
 
 // The comments under a blog post about building a bird-feeder camera with a Raspberry Pi. The post's author

@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@icouldbreathe/thread-spool": "workspace:*",
+    "@thread-spool/mock-adapter": "workspace:*",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },

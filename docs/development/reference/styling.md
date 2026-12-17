@@ -255,7 +255,7 @@ CSS handles static layout, visual states and container-responsive adaptation.
 Static avatar, indentation, row and line geometry lives in the root
 [theme](../../../packages/thread-spool/src/react/ui/styles/theme.css); there are
 no inline geometry variables shared with JavaScript. Long names and URLs wrap,
-code blocks scroll locally, and narrow containers do not depend on a viewport
+code blocks and tables scroll locally, and narrow containers do not depend on a viewport
 breakpoint or hiding overflow to conceal defects.
 
 On the first load the feed draws a
@@ -480,6 +480,30 @@ Whole-discussion visibility belongs to the host. Reply toggles and form/status
 rendering remain library-owned; an inline form or status message is removed in the
 commit that closes it, so no clipped or hidden copy outlives it and no component
 adds an Activity boundary.
+
+## Rendered content
+
+The library presents the HTML a host renders from a comment's Markdown; it does not
+choose which elements appear or sanitize them. That belongs to the host's renderer
+and sanitizer. Every element a CommonMark/GFM renderer emits is styled to fit a
+comment, in the [prose CSS](../../../packages/thread-spool/src/react/ui/comments/card/prose.module.css):
+
+- Paragraphs, lists, quotes, code blocks and tables sit 0.65em apart, with the
+  first and last child flush with the comment's edges. A list inside a list item
+  sits as close to it as the next item does. A task-list item, recognised by its
+  leading checkbox, shows the checkbox in place of the bullet.
+- Headings `h1`–`h6` all take the comment's text size and a bold weight (650, as
+  `strong`), with more room above than below. A comment is not a document, so the
+  levels are not told apart by size.
+- Links are underlined in the accent colour. Lists, a quote bar, inline code, code
+  blocks, images and horizontal rules follow the theme's quiet colours.
+- A table scrolls sideways inside the comment rather than widening it, and its cells
+  do not wrap. Its header row has the muted surface, and each row a quiet rule. It is
+  styled as `display: block`, which some older screen readers announce without table
+  semantics. The scrollbar is the browser's own, as on code blocks.
+
+A host that wants larger headings or another table look overrides them in its own
+unlayered CSS under `.thread-spool-prose`.
 
 ## Collapsed comments
 

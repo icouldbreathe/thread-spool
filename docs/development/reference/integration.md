@@ -681,7 +681,8 @@ and comments load in the browser.
 ## Adapter boundary
 
 Host adapters implement the current bounded root/reply contract. The controlled
-[consumer fixture runtime](../../../apps/workbench/src/fixture/runtime.ts) exercises numbered roots,
+[workbench fixture runtime](../../../apps/workbench/src/fixture/runtime.ts), built on the private
+[mock adapter](../../../packages/mock-adapter/README.md), exercises numbered roots,
 optional totals, direct previews, nested replies, tombstones, detached
 snapshots, scoped offset continuations and explicit failures/cancellation.
 Its mutable in-memory collection uses timestamp order with an ID tie-breaker;

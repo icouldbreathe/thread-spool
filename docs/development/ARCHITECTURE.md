@@ -15,14 +15,20 @@ See the [development guide](../../DEVELOPMENT.md) for task routing and
 | --- | --- |
 | [Root manifest](../../package.json) | Private workspace orchestration |
 | [packages/thread-spool/](../../packages/thread-spool/) | The published library and source tests |
+| [packages/mock-adapter/](../../packages/mock-adapter/README.md) | Private in-memory adapter and Markdown renderer shared by the workbench and the docs site demo |
 | [examples/supabase/](../../examples/supabase/README.md) | Private runnable backend integration and its database test |
 | [apps/workbench/](../../apps/workbench/README.md) | Source-based Storybook component stories, discussion playground and fixture checks |
 | [apps/consumer/](../../apps/consumer/README.md) | Minimal public-export consumer owning type, SSR, browser and archive verification |
 
-The workbench's [fixture runtime](../../apps/workbench/src/fixture/runtime.ts)
-owns an in-memory adapter and request simulation independently of React and Storybook.
-Its adapter contract tests live in the workbench. Library source tests use local
-adapter mocks and data; they do not import the workbench.
+The [mock adapter](../../packages/mock-adapter/src/adapter.ts) and its internal
+[store](../../packages/mock-adapter/src/store.ts) own the in-memory backend, seed
+helpers and Markdown rendering, independently of React and Storybook. It ships as
+source and the library never imports it. The workbench's
+[fixture runtime](../../apps/workbench/src/fixture/runtime.ts) composes that adapter
+with its own datasets, viewers and request simulation (latency, holds and failures)
+through the adapter's `run` hook. Its fixture tests live in the workbench. Library
+source tests use local adapter mocks and data; they do not import the workbench or
+the mock adapter.
 Its [React harness](../../apps/workbench/src/discussion/DiscussionHarness.tsx)
 coordinates runtime/provider lifetimes; [story files](../../apps/workbench/src/discussion/stories/)
 supply editable settings, Actions observation and scripted recovery interactions.
@@ -33,16 +39,17 @@ explicit custom-message and unknown-error examples. The loading state holds
 abortable fixture requests. The playground retains a data reset action. Data setup/reset replaces the
 runtime and provider together, while viewer, appearance, latency and library
 configuration updates retain that lifetime. Storybook supplies the development
-shell and component stories. Workbench-only Vite and TypeScript aliases resolve library source and share its provider contexts.
+shell and component stories. Workbench-only Vite and TypeScript aliases resolve library source and share its provider contexts; they apply to the mock adapter's source too.
 
 The consumer imports only built package exports and public CSS. It owns small,
 explicit verification data/adapters and its Vite production build, independently
-of the workbench fixture. Public browser checks run against that build; CI also
+of the workbench fixture and the mock adapter, so that CI can install it with only
+the packed library archive. Public browser checks run against that build; CI also
 copies this app outside the workspace and installs the actual library archive.
 
 One installable React package contains the source layers below. The host lives
 outside the library; this map does not claim adoption by a particular host.
-[ADR-0015](decisions/0015-workbench-and-verification-consumer.md) records the
+[ADR-0030](decisions/0030-shared-mock-adapter-package.md) records the
 workspace and verification responsibilities, and [package delivery](reference/package-delivery.md)
 describes the output.
 
