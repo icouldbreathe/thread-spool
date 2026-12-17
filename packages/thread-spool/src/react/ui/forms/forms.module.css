@@ -3,7 +3,7 @@
 @layer thread-spool.components {
   :where(:global(.thread-spool-root)) {
     .region {
-      margin-block: 1.25rem 0;
+      margin-block: 0;
     }
 
     /* The composer is a defined surface: session, writing row, actions. It is

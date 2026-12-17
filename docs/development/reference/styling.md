@@ -79,6 +79,7 @@ no other configuration.
 | accent        | `#0969da` | `#58a6ff` |
 | error         | `#d93036` | `#ff8f8a` |
 
+The root has no outer margin or padding: the host owns the space around the discussion.
 The section does not paint the page, so the host page shows behind it. A host that
 declares a dark scheme but paints its page light gets the dark palette on it.
 
