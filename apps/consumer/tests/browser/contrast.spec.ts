@@ -174,7 +174,7 @@ test("a dark four-colour palette keeps its text readable", async ({ page }) => {
 
 // The snippets hosts copy are checked as published, one stylesheet block each.
 const published = readFileSync(
-  new URL("../../../../docs/user/palettes.md", import.meta.url),
+  new URL("../../../site/src/content/docs/styling/palettes.md", import.meta.url),
   "utf8",
 );
 const palettes = [...published.matchAll(/^## (.+)\n\n```css\n([\s\S]*?)\n```$/gm)].map(

@@ -22,7 +22,8 @@ pnpm install --frozen-lockfile
 `packages/mock-adapter/` owns the private in-memory adapter shared by the workbench and the docs site demo.
 `apps/workbench/` owns source-based Storybook stories, its data and controls, and story checks.
 `apps/consumer/` owns built-package type, SSR, adapter and browser verification.
-`examples/supabase/` owns the private live backend integration and its database test. The private root coordinates standard tools;
+`examples/supabase/` owns the private live backend integration and its database test.
+`apps/site/` owns the Astro Starlight user documentation site. The private root coordinates standard tools;
 there is no custom `scripts/` directory. Projects declare their own dependencies
 and share one pnpm lockfile.
 
@@ -30,6 +31,7 @@ and share one pnpm lockfile.
 | --- | --- |
 | `pnpm dev` | Run source-based Storybook on port 5173; source and style changes refresh directly |
 | `pnpm dev:consumer` | Build/watch the library and run the verification consumer on port 5175 |
+| `pnpm dev:site` | Run the Starlight user documentation site on port 5176 |
 | `pnpm dev:supabase` | Build/watch the library and run the private Supabase example on port 5174 |
 | `pnpm build` | Typecheck and build library ESM, declarations and CSS |
 | `pnpm test` | Run library tests |
@@ -41,6 +43,7 @@ and share one pnpm lockfile.
 | `pnpm check:library` | All library unit tests, types and lint |
 | `pnpm check:workbench` | Build the library, then mock adapter check, then workbench lint/types/tests and Storybook build |
 | `pnpm check:consumer` | Build the library, then consumer lint, public types, SSR, adapter and main-entry import tests and Vite build |
+| `pnpm check:site` | Astro type check and static build of the documentation site |
 | `pnpm check:example` | Build the library, then backend example lint, types and Vite build; no live checks |
 | `pnpm check:projects` | Build the shared library once, then run all project checks, including the mock adapter's, and app builds sequentially; no browsers |
 | `pnpm check:full` | Full workspace gate, including all project checks/builds, the workbench story tests and both app browser suites; used by CI |
@@ -83,6 +86,7 @@ focused tests alongside it. App work uses that app's commands instead.
 | Storybook controls or harness lifecycle | Workbench types/build, then the affected workbench browser test |
 | Public exports, declarations, SSR or delivery | `pnpm check:consumer`; use `pnpm check:package` and archive verification for packaging/dependency changes |
 | Backend example | Its focused checks; live checks remain opt-in |
+| User documentation pages | `pnpm check:site` (type checks and builds the site) |
 
 Examples:
 

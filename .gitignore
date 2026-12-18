@@ -27,8 +27,9 @@ dist-ssr
 # Direnv
 .direnv/
 
-# Consumer outputs
+# Consumer and docs outputs
 production/
+.astro/
 test-results/
 playwright-report/
 

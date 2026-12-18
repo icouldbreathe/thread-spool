@@ -1,4 +1,4 @@
-/* Palettes from docs/user/palettes.md, each as a light and a dark side. The page script
+/* Palettes from apps/site/src/content/docs/styling/palettes.md, each as a light and a dark side. The page script
    sets data-palette and data-scheme on <html>. The default palette needs no rules.
    --example-muted is the colour of the quieter text, taken from each palette and at least
    4.5:1 against its background. */

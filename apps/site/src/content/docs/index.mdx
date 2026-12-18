@@ -1,0 +1,35 @@
+---
+title: Welcome
+description: A React library for threaded comment discussions, independent of backend, sign-in provider and framework.
+template: splash
+hero:
+  title: Thread Spool
+  tagline: Threaded comments for React. You bring the backend; Thread Spool brings replies, pagination and the interface.
+  actions:
+    - text: Get started
+      link: /getting-started/
+      icon: right-arrow
+    - text: View on GitHub
+      link: https://github.com/icouldbreathe/thread-spool
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+
+<CardGrid>
+  <Card title="Bring your own backend" icon="puzzle">
+    Connect a typed `ThreadSpoolAdapter` to any database, API or sign-in provider.
+  </Card>
+  <Card title="Threaded discussions" icon="comment">
+    Numbered roots, bounded reply previews and explicit nested expansion.
+  </Card>
+  <Card title="Themeable with CSS" icon="seti:css">
+    Set a few `--thread-spool-*` properties, or copy one of the example palettes.
+  </Card>
+  <Card title="Safe to render on a server" icon="rocket">
+    Importing and rendering during SSR is supported; comments load in the browser.
+  </Card>
+</CardGrid>
+
+Thread Spool is in pre-release development. Public APIs may change before 1.0.
