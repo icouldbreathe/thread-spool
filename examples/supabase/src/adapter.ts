@@ -8,7 +8,7 @@ import {
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 /** The columns the adapter reads from `thread_spool_comments`. */
-export interface CommentRow {
+interface CommentRow {
   id: string;
   parent_id: string | null;
   guest_name: string;
@@ -17,7 +17,7 @@ export interface CommentRow {
 }
 
 /** A row of `thread_spool_feed`. */
-export interface FeedRow extends CommentRow {
+interface FeedRow extends CommentRow {
   reply_count: number;
 }
 

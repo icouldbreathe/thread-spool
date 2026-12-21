@@ -1,5 +1,5 @@
 import "@icouldbreathe/thread-spool/style.css";
-import { useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useId, useMemo, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { ThreadSpool, ThreadSpoolProvider } from "@icouldbreathe/thread-spool";
 import type { ThreadSpoolConfig } from "@icouldbreathe/thread-spool";
 import { createMockAdapter, type MockViewer } from "@thread-spool/mock-adapter";
@@ -38,8 +38,17 @@ const viewerOf = (viewer: Viewer): MockViewer => {
   return person ? { account: person, moderator: viewer === "moderator" } : null;
 };
 
-const newAdapter = (viewer: { current: Viewer }) =>
-  createMockAdapter({ seed, viewer: () => viewerOf(viewer.current) });
+/** The adapter reads the viewer when it is asked, so a switch needs no new adapter. */
+function createDemo(viewer: Viewer) {
+  let current = viewer;
+
+  return {
+    adapter: createMockAdapter({ seed, viewer: () => viewerOf(current) }),
+    switchTo(next: Viewer) {
+      current = next;
+    },
+  };
+}
 
 const simpleIcon = (slug: string) =>
   `https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/${slug}.svg`;
@@ -82,9 +91,7 @@ export default function Demo() {
   const [anonymous, setAnonymous] = useState(false);
   // A new adapter starts again from the seed, so a new one is how the data resets.
   const [round, setRound] = useState(0);
-  // The adapter reads the viewer when it is asked, so a switch needs no new adapter.
-  const current = useRef(viewer);
-  const [adapter, setAdapter] = useState(() => newAdapter(current));
+  const [{ adapter, switchTo }, setDemo] = useState(() => createDemo(viewer));
 
   // "" is the site's own colours; anything else is an example palette's id.
   const [palette, setPalette] = useState("");
@@ -98,7 +105,7 @@ export default function Demo() {
   const paletteName = palettes.find((entry) => entry.id === palette)?.name ?? "Default";
 
   function choose(next: Viewer) {
-    current.current = next;
+    switchTo(next);
     setViewer(next);
   }
 
@@ -117,10 +124,10 @@ export default function Demo() {
   }
 
   function reset() {
-    choose("member");
+    setViewer("member");
     setAnonymous(false);
     setPalette("");
-    setAdapter(newAdapter(current));
+    setDemo(createDemo("member"));
     setRound(round + 1);
   }
 

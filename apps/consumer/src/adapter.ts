@@ -1,7 +1,7 @@
 import { ThreadSpoolError } from "@icouldbreathe/thread-spool";
 import type { CommentNode, CommentView, ThreadSpoolAdapter } from "@icouldbreathe/thread-spool";
 
-export interface VerificationOptions {
+interface VerificationOptions {
   rootCount?: number;
   replyCount?: number;
   nestedDepth?: number;

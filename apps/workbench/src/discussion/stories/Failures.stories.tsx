@@ -37,7 +37,6 @@ export const LoadingComments = meta.story({
 
 /** The failure is reported once, however many cards there are, and no card shows Edit or Delete. */
 export const Viewer = meta.story({
-  name: "Viewer",
   args: {
     rootCount: 3,
     commentsPerPage: 3,

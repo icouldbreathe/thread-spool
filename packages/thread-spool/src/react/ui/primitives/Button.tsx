@@ -3,7 +3,7 @@ import styles from "./primitives.module.css";
 import LoadingIndicator from "./LoadingIndicator";
 import { joinClasses } from "../utils/classNames";
 
-export interface ButtonProps extends Omit<ComponentPropsWithRef<"button">, "type"> {
+interface ButtonProps extends Omit<ComponentPropsWithRef<"button">, "type"> {
   /** Whether pressing it submits the form it sits in. Always stated, so none submits by default. */
   type: "button" | "submit";
   /** Its look: the commit button (default), a destructive one, Cancel or retry. */

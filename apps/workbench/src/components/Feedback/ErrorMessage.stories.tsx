@@ -20,7 +20,6 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({
-  name: "Default",
   args: { retry: fn() },
 });
 

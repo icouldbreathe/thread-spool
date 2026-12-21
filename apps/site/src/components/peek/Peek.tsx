@@ -311,7 +311,7 @@ function Preview({ tile, index }: { tile: Tile; index: number }) {
       observer.disconnect();
       mutations.disconnect();
     };
-  }, [tile.drawn, tile.start]);
+  }, [tile.drawn, tile.start, tile.startAt]);
 
   useEffect(() => {
     if (!tile.openReplies) return;

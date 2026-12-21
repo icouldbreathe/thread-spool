@@ -5,7 +5,7 @@ import type { LineDraw } from "./LineRow";
 import { ReplyControlRow } from "./ReplyControlRow";
 import styles from "./thread.module.css";
 
-export interface ReplyLoadMoreProps {
+interface ReplyLoadMoreProps {
   /** "elbow" or null: a load-more row always closes the drawing. */
   draw?: LineDraw | null;
   /** The owning list's action. */

@@ -8,7 +8,7 @@ import { fixtureDiscussion } from "./seed.ts";
 /** Alice is signed in and may change her own comments; Morgan moderates; a guest is signed out. */
 export type FixtureViewer = "alice" | "morgan" | "guest";
 /** The data a fixture starts with: hand-written discussions, or counts the seed generates. */
-export type FixtureDataset = "realistic" | "edgeCases" | "generated";
+type FixtureDataset = "realistic" | "edgeCases" | "generated";
 
 export interface FixtureSeed {
   /** The source of the data. The counts and `deletedParent` apply to "generated" only. */
@@ -52,7 +52,7 @@ export interface FixtureStatus {
   readonly armed: Readonly<FixtureFailure> | null;
 }
 
-export interface FixtureOptions {
+interface FixtureOptions {
   seed?: Partial<FixtureSeed>;
   viewer?: FixtureViewer;
   delayMs?: number;

@@ -1,7 +1,7 @@
 import { hostBackgrounds } from "./backgrounds";
 import { themeTokenProperties, type DiscussionArgs } from "./settings";
 
-export type PaletteColours = {
+type PaletteColours = {
   foreground: string;
   accent: string;
   error: string;

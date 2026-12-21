@@ -11,7 +11,7 @@ interface CommentMutationCallbacks {
   onError?: (error: unknown) => void;
 }
 
-export interface UseCommentMutationsOptions extends CommentMutationCallbacks {
+interface UseCommentMutationsOptions extends CommentMutationCallbacks {
   commentId: string;
   parentId?: string;
   /** Called with the comment an edit returned, before `onSuccess`. Not called when none was. */

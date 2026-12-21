@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-export interface DiscussionContextValue {
+interface DiscussionContextValue {
   discussionId: string;
   discussionOwnerId?: string;
   locked?: boolean;

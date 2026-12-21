@@ -157,7 +157,7 @@ function hostBackgroundColor(context: Parameters<Decorator>[1]) {
  * adds its own must put this one last. On a docs page the stories share one document, so none fills
  * the viewport.
  */
-export const withHostBackground: Decorator = (Story, context) => {
+const withHostBackground: Decorator = (Story, context) => {
   const color = hostBackgroundColor(context);
   const classes = ["workbench-host"];
 

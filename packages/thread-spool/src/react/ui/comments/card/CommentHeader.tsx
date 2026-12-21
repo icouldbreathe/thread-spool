@@ -13,7 +13,7 @@ import styles from "./card.module.css";
 /** The picture's intrinsic size; the slot owns the box. */
 const AVATAR_SIZE = 32;
 
-export interface CommentHeaderProps {
+interface CommentHeaderProps {
   comment: Comment;
   /** The discussion owner's account id. A comment by this account is marked "Author". */
   discussionOwnerId?: string;

@@ -4,7 +4,7 @@ import { formatFullTime, formatRelativeTime } from "@/core/utils/time";
 import styles from "./card.module.css";
 import { joinClasses } from "../../utils/classNames";
 
-export interface CommentFooterProps {
+interface CommentFooterProps {
   /** The comment whose time is shown, as edited when it has an update time. */
   comment: Comment;
   /** The author's name element, which describes each action: "Reply, Alice". */
