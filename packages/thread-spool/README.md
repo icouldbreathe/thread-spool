@@ -1,18 +1,20 @@
-# Thread Spool
+<p align="center">
+  <picture>
+    <source
+      media="(prefers-color-scheme: dark)"
+      srcset="https://raw.githubusercontent.com/icouldbreathe/thread-spool/main/docs/assets/discussion-dark.png"
+    />
+    <img
+      src="https://raw.githubusercontent.com/icouldbreathe/thread-spool/main/docs/assets/discussion-light.png"
+      width="880"
+      alt="Thread Spool: a comment form above a comment with two threaded replies"
+    />
+  </picture>
+</p>
 
-A frontend for threaded comments in React. It runs on top of your own database or API.
-
-<picture>
-  <source
-    media="(prefers-color-scheme: dark)"
-    srcset="https://raw.githubusercontent.com/icouldbreathe/thread-spool/main/docs/assets/discussion-dark.png"
-  />
-  <img
-    src="https://raw.githubusercontent.com/icouldbreathe/thread-spool/main/docs/assets/discussion-light.png"
-    width="720"
-    alt="A comment form above a comment with two threaded replies"
-  />
-</picture>
+<p align="center">
+  A frontend for threaded comments in React. It runs on top of your own database or API.
+</p>
 
 Use Thread Spool when you want comments on your site, but want to keep the data, the
 accounts and the rules in your own backend. The library draws the discussion and stores
