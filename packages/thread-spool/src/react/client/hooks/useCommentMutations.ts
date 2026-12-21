@@ -14,7 +14,7 @@ interface CommentMutationCallbacks {
 interface UseCommentMutationsOptions extends CommentMutationCallbacks {
   commentId: string;
   parentId?: string;
-  /** Called with the comment an edit returned, before `onSuccess`. Not called when none was. */
+  /** Runs before `onSuccess`, and only if the edit returned a comment. */
   onEdited?: (comment: Comment) => void;
 }
 

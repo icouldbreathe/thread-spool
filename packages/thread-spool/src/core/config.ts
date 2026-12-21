@@ -31,13 +31,11 @@ export interface FormHelpFormatting {
 /** What the comment forms' help shows. Give it one section or both. */
 export interface FormHelp {
   information?: FormHelpInformation;
-  /** Listed below the information. */
   formatting?: FormHelpFormatting;
 }
 
 /** How comment headers present the provider of an author's profile. */
 export interface IdentityProviderDetails {
-  /** The provider's name as readers see and hear it. */
   label: string;
   /**
    * An image URL for the logo. Only its shape is drawn, in grey, so use a transparent ground.

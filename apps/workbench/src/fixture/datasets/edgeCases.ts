@@ -22,7 +22,6 @@ export const atLimit = (intro + "The quick brown fox jumps over the lazy dog. ".
 export const longName =
   "Supercalifragilisticexpialidocious_Pneumonoultramicroscopicsilicovolcanoconiosis_Hippopotomonstrosesquippedaliophobia";
 
-/** The reply count of the thread that pages. */
 export const pagedReplyCount = 20;
 /** The levels below the root of the deep thread. */
 export const deepLevels = 6;

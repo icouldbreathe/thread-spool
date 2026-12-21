@@ -5,7 +5,6 @@ export type LineDraw = "stem" | "stem elbow" | "elbow";
 
 interface Props extends Omit<HTMLAttributes<HTMLElement>, "children"> {
   as: "li" | "div";
-  /** Null when this row draws nothing. */
   draw: LineDraw | null;
   /** The owning list's action. */
   action?: RefObject<(() => void) | null>;

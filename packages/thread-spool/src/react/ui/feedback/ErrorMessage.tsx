@@ -4,11 +4,8 @@ import { joinClasses } from "../utils/classNames";
 import Button from "../primitives/Button";
 
 interface ErrorMessageProps {
-  /** What went wrong. Nothing is drawn without one. */
   message?: string | null;
-  /** Called when Try again is pressed. Without it the block has no button. */
   retry?: () => void;
-  /** Set while the retry is running: the button carries the attempt. */
   retrying?: boolean;
   retryRef?: Ref<HTMLButtonElement>;
   className?: string;

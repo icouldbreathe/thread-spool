@@ -7,16 +7,13 @@ import { text } from "./fields";
  * from your session, and use `guestName` only when there is none.
  */
 export const commentCreateDraftSchema = z.object({
-  /** The comment being replied to. Null for a top-level comment. */
   parentId: text.nullable(),
-  /** The name for a guest comment. Used only when nobody is signed in. */
   guestName: text.optional(),
   body: z.object({ source: commentBodyRepresentationSchema }),
 });
 
 export type CommentCreateDraft = z.output<typeof commentCreateDraftSchema>;
 
-/** What the edit form sends: the new body only. */
 export const commentUpdateDraftSchema = z.object({
   body: z.object({ source: commentBodyRepresentationSchema }),
 });

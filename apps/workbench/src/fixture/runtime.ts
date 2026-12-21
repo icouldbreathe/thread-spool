@@ -47,7 +47,6 @@ export interface FixtureEvent {
 export interface FixtureStatus {
   readonly pending: number;
   readonly held: number;
-  /** New requests are held. */
   readonly holding: boolean;
   readonly armed: Readonly<FixtureFailure> | null;
 }
@@ -78,13 +77,12 @@ export interface FixtureRuntime {
     writeDelayMs?: number;
     includeRootTotal?: boolean;
   }): void;
-  /** Arms one failure while the fixture runs, by the rule of `initialFailure`. Null disarms. */
+  /** Follows the rule of `initialFailure`. */
   armFailure(failure: FixtureFailure | null): void;
   /** While held, new requests stay pending. Releasing starts their normal delay. */
   setHold(hold: boolean): void;
   /** A new object whenever a value changes, so it is safe for change detection. */
   getStatus(): FixtureStatus;
-  /** Calls the listener after each status change; returns the unsubscribe. */
   subscribe(listener: () => void): () => void;
   dispose(): void;
 }

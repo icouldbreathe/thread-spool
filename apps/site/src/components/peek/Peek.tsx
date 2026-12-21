@@ -47,7 +47,6 @@ interface Tile {
    * library's numbered pager.
    */
   width?: number;
-  /** Opens every nested level of replies. */
   openReplies?: boolean;
   threads: Record<string, ThreadSpec>;
 }

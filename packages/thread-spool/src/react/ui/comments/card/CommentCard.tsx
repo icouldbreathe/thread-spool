@@ -149,7 +149,7 @@ function CommentCardContent({
 
   const mayReply = canReply && !locked && (user !== null || allowAnonymous) && viewerMayReply;
   const [selectedForm, setSelectedForm] = useState<InlineFormSelection>(null);
-  /** Whether the whole body is shown. It lives here, not in the body, so it survives an edit. */
+  /** It lives here, not in the body, so it survives an edit. */
   const [bodyExpanded, setBodyExpanded] = useState(Boolean(isHighlighted));
   const nextFormInstanceId = useRef(0);
   const contentRef = useRef<HTMLDivElement>(null);

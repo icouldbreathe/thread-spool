@@ -8,9 +8,7 @@ export interface FormViewProps {
   /** Why the form is locked, if it is: the text stays, and cannot be submitted. */
   lock?: FormLock;
   formHelp?: ThreadSpoolConfig["formHelp"];
-  /** The fields are disabled, and the submit button says what is in progress. */
   loading: boolean;
-  /** The failure to show in the bar. Null shows none. */
   errorMsg: string | null;
   /** Text past it is kept and marked, and cannot be submitted. */
   maxCommentLength: number;
@@ -21,8 +19,8 @@ export interface FormViewProps {
 
 /** For a form opened on purpose, which the reader can cancel. */
 export interface DismissibleFormViewProps extends FormViewProps {
-  /** Called by Cancel, and by Escape while there is nothing to lose. */
+  /** Escape calls it too, while there is nothing to lose. */
   onCancel: () => void;
-  /** Whether the writing line takes focus when the form opens. Defaults to true. */
+  /** Defaults to true. */
   autoFocus?: boolean;
 }

@@ -9,12 +9,10 @@ import { joinClasses } from "../../utils/classNames";
 interface Props {
   /** Why the form is locked, if it is: Delete is unavailable, and Cancel stays. */
   lock?: FormLock;
-  /** The buttons are disabled and Delete reads Deleting. */
   loading: boolean;
-  /** A failed attempt, shown under the question until the form closes. */
   errorMsg: string | null;
   onConfirm: () => void;
-  /** Called when the reader cancels, or presses Escape. */
+  /** Escape calls it too. */
   onCancel: () => void;
 }
 

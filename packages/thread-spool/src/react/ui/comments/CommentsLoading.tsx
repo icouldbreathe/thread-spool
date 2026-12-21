@@ -4,7 +4,6 @@ import { memo } from "react";
 import { CardSkeleton } from "./card/CardSkeleton";
 
 interface Props {
-  /** How many skeleton cards to draw. Defaults to 1. */
   count?: number;
   /** Draw the sort button's block above the rows, where the feed will show one. */
   showSort?: boolean;

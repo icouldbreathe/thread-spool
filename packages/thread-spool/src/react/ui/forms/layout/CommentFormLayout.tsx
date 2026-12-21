@@ -47,7 +47,6 @@ export interface CommentFormLayoutProps {
   maxCommentLength: number;
   /** Why the form is locked, if it is: the writing line is disabled and the reason shown. Cancel stays. */
   lock?: FormLock;
-  /** Present when the reader has to name themselves. */
   guestName?: GuestNameOptions;
   header?: ReactNode;
   formHelp?: ThreadSpoolConfig["formHelp"];

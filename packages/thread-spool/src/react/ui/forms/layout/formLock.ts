@@ -23,7 +23,6 @@ export function lockMessage(lock: FormLock): string {
   return messages[lock];
 }
 
-/** The lock of a form the reader may not use, or undefined while they may. */
 export function lockFor(permitted: boolean, signedIn: boolean): FormLock | undefined {
   if (permitted) return undefined;
   return signedIn ? "not-permitted" : "signed-out";

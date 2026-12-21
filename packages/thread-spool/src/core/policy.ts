@@ -50,8 +50,8 @@ export function getCommentAffordances(
 }
 
 /**
- * The time in ms when the author's next limit on this comment runs out, or null when nothing will
- * expire. A limit that an "any" permission overrides does not count.
+ * The time in ms when the author's next limit on this comment runs out. A limit that an "any"
+ * permission overrides does not count.
  */
 export function nextAffordanceExpiry(
   comment: AffordanceSubject,

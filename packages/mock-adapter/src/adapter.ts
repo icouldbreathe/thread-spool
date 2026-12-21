@@ -8,7 +8,7 @@ export interface MockDiscussion {
   deleted?: Iterable<string>;
 }
 
-/** Who is reading: a signed-in account (optionally a moderator), or null for a guest. */
+/** Who is reading. Null is a guest. */
 export type MockViewer = {
   account: Extract<CommentAuthor, { kind: "authenticated" }>;
   moderator?: boolean;

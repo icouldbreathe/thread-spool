@@ -11,7 +11,6 @@ import { useViewer } from "../../../client/hooks/useViewer";
 import type { FormLock } from "../layout/formLock";
 
 interface UseCreateFormOptions {
-  /** The comment being replied to. Without it the comment is a root comment. */
   parentId?: string;
   /** Called once the comment has posted, after the input is cleared. The latest one given runs. */
   onSuccess?: () => void;

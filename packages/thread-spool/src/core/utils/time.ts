@@ -26,7 +26,6 @@ export function formatRelativeTime(dateString: string | Date): string {
   return ago(Math.floor(age / HOUR), "hour");
 }
 
-/** The full date and time, for a tooltip. */
 export function formatFullTime(dateString: string | Date): string {
   return new Date(dateString).toLocaleString(DATE_LOCALE);
 }

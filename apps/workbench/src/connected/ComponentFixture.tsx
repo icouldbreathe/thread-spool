@@ -43,7 +43,6 @@ interface Props {
   writeDelayMs?: number;
   /** Replaces parts of the single root without replies. Read once, when the fixture is created. */
   seed?: Partial<FixtureSeed>;
-  /** Thread settings. Left out, the library defaults apply. */
   threadConfig?: ThreadConfig;
 }
 

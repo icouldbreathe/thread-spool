@@ -9,7 +9,6 @@ interface Props {
   /** Their account id, which picks the shade. Without one the shade is the plain accent. */
   accountId?: string;
   src?: string;
-  /** The host's picture for a person whose own is missing or fails. */
   defaultSrc?: string | null;
   size: number;
   className?: string;

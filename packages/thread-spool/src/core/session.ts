@@ -12,8 +12,8 @@ export interface ThreadSpoolSession {
   sessionKey: string | null;
   /** The signed-in user, or null for an anonymous visitor. */
   user: ThreadSpoolUser | null;
-  /** Called when the visitor asks to sign in. Without it, no sign-in button shows. */
+  /** Without it, no sign-in button shows. */
   onSignIn?: () => void | Promise<void>;
-  /** Called when the visitor asks to sign out. Without it, no sign-out button shows. */
+  /** Without it, no sign-out button shows. */
   onSignOut?: () => void | Promise<void>;
 }

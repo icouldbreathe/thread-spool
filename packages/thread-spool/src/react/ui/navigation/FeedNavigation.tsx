@@ -24,18 +24,17 @@ interface Props {
   /** One leaves nothing to choose, so no control is drawn. */
   sortOptions?: readonly CommentSortOption[];
   sortBy: CommentSortBy;
-  /** Called with the order the reader picks, which also sends them back to page 1. */
+  /** Also sends the reader back to page 1. */
   setSortBy: (sortBy: CommentSortBy) => void;
-  /** The current page, counted from 1. */
+  /** Counted from 1. */
   page: number;
   setPage: (page: number) => void;
-  /** How many pages there are. Without it the current page is written out between the arrows. */
+  /** Without it, the current page is written out between the arrows. */
   totalPages?: number;
-  /** Whether a page follows this one. Defaults to whether the current page is before the last. */
+  /** Defaults to whether the current page is before the last. */
   hasNextPage?: boolean;
-  /** The element scrolled into view after the reader changes order or page. Null scrolls nothing. */
+  /** The element scrolled into view after the reader changes order or page. */
   scrollToTopRef: React.RefObject<HTMLElement | null> | null;
-  /** Set while the order or page the reader picked is loading. */
   pending?: PendingChange;
   className?: string;
 }

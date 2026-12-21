@@ -11,7 +11,7 @@ const COLLAPSE_TOLERANCE = 1.25;
 interface Props {
   /** The lines kept in view while collapsed. */
   lines: number;
-  /** Whether the whole body is shown. Once shown, it stays so. */
+  /** Once expanded, it stays so. */
   expanded: boolean;
   onExpand: () => void;
   children: ReactNode;

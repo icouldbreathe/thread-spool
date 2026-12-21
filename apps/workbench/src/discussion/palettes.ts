@@ -134,7 +134,7 @@ export const palettes = {
 
 export type PaletteKey = keyof typeof palettes;
 
-/** The Palette toolbar's value: a palette's key, or "none" for no palette. */
+/** The Palette toolbar's value. */
 export type PaletteSetting = PaletteKey | "none";
 
 /** The Palette global of a story, or "none" when it is unset or names no palette. */

@@ -14,7 +14,6 @@ export interface RootsParams {
   sortBy: CommentSortBy;
   /** Counted from 1. */
   page: number;
-  /** How many top-level comments to return. */
   limit: number;
   /** The most direct replies to include with each one. At zero, send `replies: null`. */
   previewLimit: number;
@@ -26,7 +25,6 @@ export interface RepliesParams {
   parentId: string;
   /** The `continuation` your last slice returned, unchanged. Left out on the first read. */
   continuation?: string;
-  /** The most replies to return. */
   limit: number;
   signal?: AbortSignal;
 }

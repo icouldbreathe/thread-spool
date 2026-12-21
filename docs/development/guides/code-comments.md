@@ -94,17 +94,19 @@ from the user documentation, but not its explanations.
 
 Most props need no comment. Add one if the prop has:
 
-- a default, or a special meaning for `null` or a missing value
+- a default, or a meaning for `null` or a missing value that you would not guess
 - a unit, a limit or a starting number, such as a page counted from 1
 - an effect that the name does not show
 - an owner or a subject that the name leaves open
 
 ```ts
-onSubmit: FormEventHandler<HTMLFormElement>;
-/** Called by Cancel, and by Escape while nothing has been written. */
-onCancel: () => void;
-/** The failure to show in the bar. Null shows none. */
+// Do not write this. The name and the type say it.
+/** The error message to show. Null shows none. */
 errorMsg: string | null;
+
+// Write this. The name suggests that the field stops at the limit.
+/** Text past it is kept and marked, and cannot be submitted. */
+maxCommentLength: number;
 ```
 
 Do not add a comment only to fill a description in Storybook. The props table shows the

@@ -3,7 +3,7 @@ import { count, text } from "./fields";
 
 /** Who this person is to the comment backend, and what they may do in one discussion. */
 export const viewerSchema = z.object({
-  /** The account `id` the backend puts on this person's comments; null when not signed in. */
+  /** The account `id` the backend puts on this person's comments. */
   id: text.nullable(),
   permissions: z.object({
     /** Start a root comment. */
@@ -14,7 +14,7 @@ export const viewerSchema = z.object({
     canDeleteOwn: z.boolean(),
     canDeleteAny: z.boolean(),
   }),
-  /** Time limits on the own permissions, in seconds after posting. Omitted means no limit. */
+  /** Time limits on the own permissions, in seconds after posting. */
   limits: z
     .object({
       editOwnWithinSeconds: count.optional(),

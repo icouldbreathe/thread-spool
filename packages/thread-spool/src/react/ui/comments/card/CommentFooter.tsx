@@ -5,7 +5,6 @@ import styles from "./card.module.css";
 import { joinClasses } from "../../utils/classNames";
 
 interface CommentFooterProps {
-  /** The comment whose time is shown, as edited when it has an update time. */
   comment: Comment;
   /** The author's name element, which describes each action: "Reply, Alice". */
   authorNameId?: string;

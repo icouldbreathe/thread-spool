@@ -10,9 +10,8 @@ export const FormMessage = memo(function FormMessage({
   errorMsg,
   notice = null,
 }: {
-  /** The id of the element holding the message, for a control to describe itself by. Generated when omitted. */
+  /** For a control to describe itself by. Generated when omitted. */
   id?: string;
-  /** The failure to show. Null leaves the row empty. */
   errorMsg: string | null;
   /** Information, not a failure, such as why the form is locked. A failure takes its place. */
   notice?: string | null;

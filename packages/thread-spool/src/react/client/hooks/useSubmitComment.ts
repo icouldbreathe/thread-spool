@@ -7,7 +7,6 @@ import type { CommentCreateDraft } from "@/core/models/commentDraft";
 import type { CreatedComment } from "@/core/adapter";
 
 interface SubmitCommentCallbacks {
-  /** Called with the comment the create returned, or null when it returned none. */
   onSuccess?: (created: Comment | null) => void;
   onError?: (error: unknown) => void;
 }

@@ -10,7 +10,6 @@ export function ReplyControlRow({
 }: {
   children: ReactNode;
   control?: "toggle" | "more";
-  /** Null when nothing draws. */
   draw?: LineDraw | null;
   lineAction?: RefObject<(() => void) | null>;
 }) {

@@ -126,7 +126,7 @@ export const themeTokens = [
 
 type ThemeTokenArg = (typeof themeTokens)[number]["arg"];
 
-/** Optional strings, except the contrast multiplier. Undefined uses the preset. */
+/** Undefined uses the preset. */
 type ThemeTokenArgs = Partial<Record<Exclude<ThemeTokenArg, "tokenContrast">, string>> & {
   tokenContrast?: number;
 };
