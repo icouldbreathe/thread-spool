@@ -24,7 +24,8 @@ export default defineConfig({
         { tag: "meta", attrs: { name: "twitter:image", content: ogImage } },
       ],
       plugins: [starlightLinksValidator()],
-      description: "A React library for threaded comment discussions.",
+      description:
+        "A frontend for threaded comments in React. It runs on top of your own database or API.",
       customCss: ["./src/styles/theme.css"],
       social: [
         {

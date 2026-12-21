@@ -1,48 +1,35 @@
-# Public-package verification consumer
+# Package consumer
 
-This private Vite application verifies `@icouldbreathe/thread-spool` through its
-built public exports and stylesheet. It has no source aliases, Storybook dependency,
-workbench imports or backend credentials. Source component development belongs to
-[the workbench](../workbench/README.md).
+This private app uses `@icouldbreathe/thread-spool` as a host would: through its built
+exports and stylesheet, never its source. It exists to test the package. To develop
+components, use [the workbench](../workbench/README.md).
 
-Run `pnpm dev:consumer` from the workspace root to build/watch the library and
-start this app at http://127.0.0.1:5175. The page mounts a discussion directly.
+## How it works
 
-## Verification setup
+[src/adapter.ts](src/adapter.ts) has its own small adapter and data. Do not share code
+with the workbench. CI copies this app out of the repository and installs the packed
+library with npm, so it can depend only on public packages.
 
-[src/adapter.ts](src/adapter.ts) owns explicit verification data and a small adapter.
-It is independent from the workbench fixture. URL parameters initialize the test
-page's viewer, data counts, latency, root-total inclusion, width and selected public
-configuration values; [browser URLs](tests/browser/consumer.ts) construct these.
-`independent=true` also mounts a guest discussion with a night theme. There is no
-control panel or persisted setup. Reloading creates new adapters and clears input.
+URL parameters set the viewer, the data, the width and some configuration. In browser
+tests, build the URL with [`consumerUrl`](tests/browser/consumer.ts). To make the next
+request fail, call `window.consumerVerification.failNext(instance, operation)`.
 
-`window.consumerVerification.failNext(instance, operation)` lets browser tests
-reject the next create or root-read call of one instance. The hook is part of this
-private verification app, not a library export.
+## How to use
 
-## Checks
-
-Build the library first, then use:
+From the repository root:
 
 ```bash
-pnpm --filter @thread-spool/consumer check
-pnpm --filter @thread-spool/consumer exec playwright install chromium
+pnpm dev:consumer
+pnpm check:consumer
 pnpm --filter @thread-spool/consumer test:browser
 ```
 
-- `typecheck`: strict bundler and NodeNext public contracts, browser source, and tooling.
-- `lint`: source, config and type/browser fixtures using the workspace's root ESLint setup.
-- `test`: SSR, adapter and main-entry import tests; each also has a focused command below.
-- `test:ssr`: public exports, stylesheet resolution and skeleton SSR in both provider modes, without browser globals or adapter calls.
-- `test:entry`: the built root entry and its chunks import no Zod.
-- `test:adapter`: verification setup, writes, failure isolation and cancellation.
-- `build`: Vite production output in `production/`.
-- `test:browser`: public package behavior against that production output on port 4175.
+The browser tests use the build that `check:consumer` creates.
 
-CI also copies this app outside the repository, substitutes the library archive
-for `workspace:*`, installs with npm and runs the non-browser checks with
-`npm run check`. The copied app needs no pnpm installation to run these checks.
-Archive SSR additionally runs on Node 22.0.0; tooling uses Node 24.15+.
-Workspace `check:consumer` and `check:projects` run lint before the portable
-consumer `check`. The isolated archive check does not need the workspace ESLint setup.
+| Script | Proves that |
+| --- | --- |
+| `typecheck` | The public types work under bundler and NodeNext resolution |
+| `test:ssr` | The package renders a skeleton without browser globals or adapter calls |
+| `test:entry` | The main entry does not import Zod |
+| `test:adapter` | This app's own adapter works |
+| `test:browser` | Discussions, contrast and thread lines work in Chromium |

@@ -1,37 +1,65 @@
 # Thread Spool
 
-Thread Spool is a React library for threaded comment discussions, independent of
-specific backends, authentication providers, and application frameworks. Hosts
-provide a typed `ThreadSpoolAdapter` and session details; the library handles
-comment presentation, replies, pagination, and client state.
+A frontend for threaded comments in React. It runs on top of your own database or API.
 
-Thread Spool is in pre-release development. Public APIs may change before 1.0.
+<picture>
+  <source
+    media="(prefers-color-scheme: dark)"
+    srcset="docs/assets/discussion-dark.png"
+  />
+  <img
+    src="docs/assets/discussion-light.png"
+    width="720"
+    alt="A comment form above a comment with two threaded replies"
+  />
+</picture>
 
-For installation and usage, see the [library README](packages/thread-spool/README.md).
+Use Thread Spool when you want comments on your site, but want to keep the data, the
+accounts and the rules in your own backend. The library draws the discussion and stores
+nothing. You connect it with an adapter: an object with six methods that read and write
+comments.
+
+- Threaded replies, numbered pages and sort orders
+- Guests, signed-in accounts, or both
+- Editing and deleting, with permissions that your backend decides
+- Light and dark palettes, and CSS properties to change them
+- Keyboard and screen reader support
+
+Thread Spool is in pre-release development. Public APIs can change before 1.0.
+
+## Get started
+
+- **To use the library,** see the [library README](packages/thread-spool/README.md) and
+  the [user documentation](apps/site/src/content/docs/).
+- **To see a complete integration,** run the [Supabase
+  example](examples/supabase/README.md).
+- **To see how it is built,** read the [architecture
+  overview](docs/development/ARCHITECTURE.md) and the [design
+  decisions](docs/development/decisions/README.md).
+- **To work on the library,** start with the [development guide](DEVELOPMENT.md).
 
 ## Repository layout
 
-| Directory                                          | Purpose                                                                  |
-| -------------------------------------------------- | ------------------------------------------------------------------------ |
-| [`packages/thread-spool/`](packages/thread-spool/) | The published `@icouldbreathe/thread-spool` library and its source tests |
-| [`examples/supabase/`](examples/supabase/README.md) | Private runnable Supabase integration and database test |
-| [`apps/workbench/`](apps/workbench/) | Private Storybook for source component stories and discussion development |
-| [`apps/consumer/`](apps/consumer/) | Minimal built-package consumer and public integration tests |
-| [`apps/site/`](apps/site/) | Starlight site with the user documentation |
-| [`docs/`](docs/)                                   | Development documentation                                                |
+| Directory | Contents |
+| --- | --- |
+| [packages/thread-spool/](packages/thread-spool/) | The library, published as `@icouldbreathe/thread-spool` |
+| [packages/mock-adapter/](packages/mock-adapter/) | An in-memory backend for development and demos |
+| [apps/workbench/](apps/workbench/) | Storybook for library development |
+| [apps/consumer/](apps/consumer/) | Tests of the built package |
+| [apps/site/](apps/site/) | The user documentation site |
+| [examples/supabase/](examples/supabase/) | An example app with a Supabase database |
 
-The workspace root, apps and examples are private. Publish only from
-`packages/thread-spool/`. The consumer uses the library's built public exports
-and stylesheet.
+## Contribute
 
-## Development
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to propose and deliver a change. Coding
+agents must also follow [AGENTS.md](AGENTS.md).
 
-See the [development guide](DEVELOPMENT.md) for prerequisites,
-setup, verified commands, browser installation and task-based navigation.
-The [user documentation](apps/site/) is an Astro Starlight site; run it with `pnpm dev:site`.
+## Get help
 
-## Contributing
+Ask a question in
+[Discussions](https://github.com/icouldbreathe/thread-spool/discussions), or report a
+bug in [Issues](https://github.com/icouldbreathe/thread-spool/issues).
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow and
-[the documentation index](docs/README.md) for user and development documentation.
-Coding agents should also follow [AGENTS.md](AGENTS.md).
+## License
+
+[MIT](LICENSE)

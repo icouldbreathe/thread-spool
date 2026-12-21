@@ -1,75 +1,73 @@
 # Thread Spool
 
-Thread Spool is a React library for rendering and managing threaded comment discussions. It provides an embeddable comment interface designed to be independent of specific backends, authentication providers, and application frameworks.
+A frontend for threaded comments in React. It runs on top of your own database or API.
 
-> **Note**: Thread Spool is currently in active pre-release development. Public APIs and package boundaries may change prior to a stable 1.0 release.
+<picture>
+  <source
+    media="(prefers-color-scheme: dark)"
+    srcset="https://raw.githubusercontent.com/icouldbreathe/thread-spool/main/docs/assets/discussion-dark.png"
+  />
+  <img
+    src="https://raw.githubusercontent.com/icouldbreathe/thread-spool/main/docs/assets/discussion-light.png"
+    width="720"
+    alt="A comment form above a comment with two threaded replies"
+  />
+</picture>
 
-## Overview
+Use Thread Spool when you want comments on your site, but want to keep the data, the
+accounts and the rules in your own backend. The library draws the discussion and stores
+nothing. You connect it with an adapter: an object with six methods that read and write
+comments.
 
-Thread Spool separates comment presentation from data fetching and backend mechanics:
+> Thread Spool is in pre-release development. Public APIs can change before 1.0.
 
-- **Host Agnostic**: Backends integrate through a typed `ThreadSpoolAdapter` contract. The library makes no assumptions about database schemas, API routes, or auth systems.
-- **Layer Separation**: Pure domain types and validation (`src/core/`) remain framework-neutral, while React client logic (`src/react/client/`) and presentation components (`src/react/ui/`) remain decoupled.
-- **Threaded Discussions**: Supports numbered roots, bounded direct-reply previews, explicit nested expansion, and policy-derived UI affordances.
+- Threaded replies, numbered pages and sort orders
+- Guests, signed-in accounts, or both
+- Editing and deleting, with permissions that your backend decides
+- Light and dark palettes, and CSS properties to change them
+- Keyboard and screen reader support
 
-## Installation
+## Install
 
 ```bash
 pnpm add @icouldbreathe/thread-spool react react-dom
 ```
 
-The package is ESM only. Import its stylesheet explicitly as shown below.
-React and React DOM are peers (`>=19.2`). React Query is an internal runtime
-dependency; hosts do not create or supply its client. Each mounted provider owns
-one stable cache, shared by the sections beneath it. Separate providers have
-separate caches. To change backend or tenant, remount the provider with a new
-React `key`; session changes retain comments and select the session's viewer.
+You need React 19.2 or later. The package is ES modules only.
 
-## Basic Usage
-
-Wrap your application or comment view with `ThreadSpoolProvider`, supplying your `ThreadSpoolAdapter` implementation and session details:
+## Render a discussion
 
 ```tsx
 import "@icouldbreathe/thread-spool/style.css";
-import { ThreadSpoolProvider, ThreadSpool, type ThreadSpoolSession } from "@icouldbreathe/thread-spool";
+import { ThreadSpool, ThreadSpoolProvider } from "@icouldbreathe/thread-spool";
 import { adapter } from "./myAdapter";
 
-export function Comments({
-  discussionId,
-  session,
-  discussionOwnerId
-}: {
-  discussionId: string;
-  session?: ThreadSpoolSession;
-  discussionOwnerId?: string;
-}) {
+export function Comments() {
   return (
-    <ThreadSpoolProvider
-      adapter={adapter}
-      session={session}
-      config={{ allowAnonymous: true }}
-    >
-      <ThreadSpool
-        discussionId={discussionId}
-        discussionOwnerId={discussionOwnerId}
-      />
+    <ThreadSpoolProvider adapter={adapter} config={{ allowAnonymous: true }}>
+      <ThreadSpool discussionId="my-first-post" />
     </ThreadSpoolProvider>
   );
 }
 ```
 
-## Styling
+- `discussionId` is any string that names the page or post.
+- `allowAnonymous` lets visitors post under a name that they type. For signed-in people,
+  pass a `session` to the provider.
+- Create the adapter once, outside your components. If a provider receives a different
+  adapter later, it throws.
 
-The discussion takes its colours from root-level `--thread-spool-*` properties.
-The default palette follows the standard `color-scheme`, so a dark page needs only:
+[Getting
+started](https://github.com/icouldbreathe/thread-spool/blob/main/apps/site/src/content/docs/introduction/getting-started.mdx)
+has an in-memory adapter that you can copy. For a real backend, see [Writing an
+adapter](https://github.com/icouldbreathe/thread-spool/blob/main/apps/site/src/content/docs/guides/writing-an-adapter.md),
+or copy from the [Supabase
+example](https://github.com/icouldbreathe/thread-spool/tree/main/examples/supabase).
 
-```css
-:root {
-  color-scheme: dark;
-}
-```
+## Change the style
 
-Set your own colours on the discussion root, in ordinary CSS:
+The default palette follows `color-scheme`. To change a colour, set a property on the
+discussion root:
 
 ```css
 .thread-spool-root {
@@ -77,42 +75,30 @@ Set your own colours on the discussion root, in ordinary CSS:
 }
 ```
 
-See the [styling reference](https://github.com/icouldbreathe/thread-spool/blob/main/docs/development/reference/styling.md)
-for every input and the contrast the default palette meets, and the
-[user documentation](https://github.com/icouldbreathe/thread-spool/tree/main/apps/site/src/content/docs)
-for example palettes to copy.
+See the [CSS
+properties](https://github.com/icouldbreathe/thread-spool/blob/main/apps/site/src/content/docs/reference/css-properties.md)
+and the [example
+palettes](https://github.com/icouldbreathe/thread-spool/blob/main/apps/site/src/content/docs/styling/palettes.md).
 
-## Server-Side Rendering (SSR)
+## Render on a server
 
-The library is safe to import and render during SSR.
+The library is safe to render on a server. The server draws a loading skeleton, and the
+comments load in the browser. You cannot prefetch comments. See [Server
+rendering](https://github.com/icouldbreathe/thread-spool/blob/main/apps/site/src/content/docs/guides/server-rendering.md).
 
-The server renders a loading skeleton without calling the adapter. Comments
-and the viewer load in the browser after hydration. Supply matching discussion,
-session, configuration and presentation inputs for the server and initial
-browser render. Both self-contained and surrounding-provider modes follow this
-behavior.
+## Learn more
 
-Content SSR is deferred. There is no public prefetch, initial-state, cache-injection
-or cache-hydration API. See the [rendering reference](https://github.com/icouldbreathe/thread-spool/blob/main/docs/development/reference/rendering.md)
-for browser lifecycle and verification details.
+- [User
+  documentation](https://github.com/icouldbreathe/thread-spool/tree/main/apps/site/src/content/docs)
+- [Changelog](https://github.com/icouldbreathe/thread-spool/blob/main/packages/thread-spool/CHANGELOG.md)
+- [Contribute](https://github.com/icouldbreathe/thread-spool/blob/main/CONTRIBUTING.md)
 
-### Unfinished Input
+## Get help
 
-Unfinished comment, reply and edit input stays in memory. Reloading the page or
-unmounting a form discards its unfinished changes; edit forms initialize from the
-comment's source when opened. The library does not save or restore input or guest
-names in browser storage. Existing saved entries are left untouched and ignored.
+Ask a question in
+[Discussions](https://github.com/icouldbreathe/thread-spool/discussions), or report a
+bug in [Issues](https://github.com/icouldbreathe/thread-spool/issues).
 
-Recoverable submission failures retain the current input. For rendering and
-lifecycle details, see the [rendering reference](https://github.com/icouldbreathe/thread-spool/blob/main/docs/development/reference/rendering.md#unfinished-input).
+## License
 
-## Documentation & Contribution
-
-- [Development guide](https://github.com/icouldbreathe/thread-spool/blob/main/DEVELOPMENT.md): Setup instructions, toolchain requirements, and verified scripts.
-- [CONTRIBUTING.md](https://github.com/icouldbreathe/thread-spool/blob/main/CONTRIBUTING.md): Contribution guidelines, coding standards, and pull request checklist.
-- [docs/](https://github.com/icouldbreathe/thread-spool/tree/main/docs): User and development documentation.
-- [AGENTS.md](https://github.com/icouldbreathe/thread-spool/blob/main/AGENTS.md): Reading map and operating instructions for coding agents.
-
-The library ships no concrete backend adapter. For a complete host integration,
-see the private [Supabase example](https://github.com/icouldbreathe/thread-spool/tree/main/examples/supabase), which
-includes its database schema, adapter and setup steps.
+[MIT](https://github.com/icouldbreathe/thread-spool/blob/main/packages/thread-spool/LICENSE)
