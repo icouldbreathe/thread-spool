@@ -37,11 +37,42 @@ export default defineConfig({
         baseUrl: "https://github.com/icouldbreathe/thread-spool/edit/main/apps/site/",
       },
       sidebar: [
-        { label: "Getting started", slug: "getting-started" },
-        { label: "Styling", items: [{ autogenerate: { directory: "styling" } }] },
-        { label: "Guides", items: [{ autogenerate: { directory: "guides" } }] },
-        { label: "Features", items: [{ autogenerate: { directory: "features" } }] },
-        { label: "Reference", items: [{ autogenerate: { directory: "reference" } }] },
+        {
+          label: "Introduction",
+          items: [{ label: "Overview", link: "/" }, "introduction/getting-started"],
+        },
+        {
+          label: "Concepts",
+          items: [
+            "concepts/how-it-works",
+            "concepts/comments-and-replies",
+            "concepts/authors-and-permissions",
+            "concepts/reading-and-writing",
+          ],
+        },
+        {
+          label: "Guides",
+          items: [
+            "guides/writing-an-adapter",
+            "guides/permissions-and-moderation",
+            "guides/markdown",
+            "guides/server-rendering",
+            "guides/extending-the-supabase-example",
+          ],
+        },
+        {
+          label: "Styling",
+          items: ["styling/theming", "styling/customizing", "styling/palettes"],
+        },
+        {
+          label: "Reference",
+          items: [
+            "reference/configuration",
+            "reference/api",
+            "reference/css-properties",
+            "reference/accessibility",
+          ],
+        },
         { label: "Contributing", slug: "contributing" },
       ],
     }),
