@@ -3,20 +3,103 @@ title: Example palettes
 description: Ready-made colour blocks to copy into your own stylesheet.
 ---
 
-Colours to copy into your own stylesheet, adapted from well-known palettes. They
-are examples, not part of the package: change anything that does not suit your
-page. The [styling reference](https://github.com/icouldbreathe/thread-spool/blob/main/docs/development/reference/styling.md#theme-and-customization)
-describes each property.
+:::caution[Work in progress]
+This page is a work in progress.
 
-Each block styles every discussion on the page. The discussion does not paint your
-page, so give the page the palette's background colour. To offer a light and a
-dark palette together, scope each block to its own class and pass that class as
-`classNames.root`.
+To do: the Tokyo Day accent is just under 4.5:1 on the new-comment highlight.
+:::
 
-Text, grey text, accent, error text and button labels in each palette reach at
-least 4.5:1 on the surfaces that show them. Placeholder and disabled text are
-exempt. A grey text or border colour set here also applies under
-`prefers-contrast: more`, so check that setting if your readers rely on it.
+Copy one of the palettes below into your stylesheet. They are adapted from well-known
+colour schemes: Catppuccin, Gruvbox, Rosé Pine, Tokyo, Nord and a plain black. They are
+examples, not part of the package, so change what does not suit your page.
+
+A palette is four colours: background, foreground, accent and error. Some blocks also
+set `--thread-spool-secondary`, `--thread-spool-contrast`, or the muted and border
+colours. Keep those lines. [Theming](/styling/theming/) explains what each property
+colours and what the library derives from it. [CSS properties](/reference/css-properties/)
+lists them all.
+
+**Apply a palette.** Copy a block as it is. It sets properties on
+`.thread-spool-root`, so it styles every discussion on the page. Then give the page
+the palette's background and text colours. The discussion paints only its own
+surfaces, so a dark palette on a white page looks wrong. Use the block's
+`--thread-spool-background` value as the page colour.
+
+To offer a light and a dark palette together, put each one under its own class and
+choose the class from your app's theme. This example pairs Catppuccin Latte and
+Mocha. The properties are copied from the blocks below. Only the selector changes:
+
+```postcss
+:root {
+  color-scheme: light;
+  background: #eff1f5;
+  color: #4c4f69;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  background: #1e1e2e;
+  color: #cdd6f4;
+}
+
+.palette-light {
+  color-scheme: light;
+  --thread-spool-background: #eff1f5;
+  --thread-spool-foreground: #4c4f69;
+  --thread-spool-accent: #7921dd;
+  --thread-spool-error: #d20f39;
+  --thread-spool-secondary: #575970;
+  --thread-spool-contrast: 2;
+}
+
+.palette-dark {
+  color-scheme: dark;
+  --thread-spool-background: #1e1e2e;
+  --thread-spool-foreground: #cdd6f4;
+  --thread-spool-accent: #cba6f7;
+  --thread-spool-error: #f38ba8;
+}
+```
+
+```tsx
+import "@icouldbreathe/thread-spool/style.css";
+import { ThreadSpool } from "@icouldbreathe/thread-spool";
+
+const rootClass = { light: "palette-light", dark: "palette-dark" };
+
+// Render inside your ThreadSpoolProvider.
+export function Comments({ theme }: { theme: "light" | "dark" }) {
+  return <ThreadSpool discussionId="hello" classNames={{ root: rootClass[theme] }} />;
+}
+```
+
+Set `data-theme="dark"` on `<html>` when your app's theme is dark, and pass the same
+value as `theme`. To follow the reader's system, read
+`window.matchMedia("(prefers-color-scheme: dark)")` and use the result for both.
+
+Use two classes. With one class and a `@media (prefers-color-scheme: dark)` rule for
+the dark block, any line only the light block sets stays in force in the dark block,
+here `--thread-spool-secondary` and `--thread-spool-contrast`.
+
+To give one discussion its own palette, use a single class the same way.
+[Theming](/styling/theming/) covers scoping. `classNames.root` is one of four class
+slots, and [Customizing](/styling/customizing/) describes the others.
+
+**Contrast.** Text, grey text, accent, error text and button labels in each palette
+reach at least 4.5:1 on the page, form and muted surfaces that show them. The browser
+checks in the repository measure every block on this page as published, with the
+reader's system set to normal contrast. Placeholder and disabled text are exempt.
+
+Three limits:
+
+- The checks do not cover outlines or the brief highlight on a new comment. When a
+  reader's system asks for more contrast (`prefers-contrast: more`), the library draws
+  outlines at 45% of the foreground. By calculation, the dark palettes here reach about
+  3:1 or a little more that way. The light ones fall short of it.
+- A grey text or border colour a block sets also applies under more contrast, because
+  the library uses a colour you set as given. Tokyo Day sets its own border. Check
+  that setting if your readers rely on it.
+- A palette you change is yours to check.
 
 ## Catppuccin Latte
 

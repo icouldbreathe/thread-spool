@@ -3,53 +3,184 @@ title: Getting started
 description: Install Thread Spool and render your first discussion.
 ---
 
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+:::caution[Work in progress]
+This page is a work in progress.
+:::
+
+This page gets a working discussion into your React app in four steps. You need
+React 19.2 or later and a bundler that can import CSS, such as Vite.
+
 ## Install
 
+<Tabs syncKey="package-manager">
+  <TabItem label="pnpm">
+
 ```bash
-pnpm add @icouldbreathe/thread-spool react react-dom
+pnpm add @icouldbreathe/thread-spool
 ```
 
-The package is ESM only. React and React DOM are peers (`>=19.2`). React Query is
-an internal dependency; you do not create or supply its client.
+  </TabItem>
+  <TabItem label="npm">
+
+```bash
+npm install @icouldbreathe/thread-spool
+```
+
+  </TabItem>
+</Tabs>
+
+The package is ESM only. `react` and `react-dom` are peer dependencies at version
+19.2 or later, so your app supplies them. The library uses React Query internally.
+You do not install it or create its client.
 
 ## Render a discussion
 
-Wrap your application or comment view with `ThreadSpoolProvider`, supplying your
-`ThreadSpoolAdapter` implementation and session details:
+`ThreadSpoolProvider` takes your adapter. `ThreadSpool` draws one discussion and
+needs a `discussionId`: any string that names the page or post people are talking
+about. The library passes it to every adapter method, and the adapter decides
+which comments belong to it.
 
 ```tsx
 import "@icouldbreathe/thread-spool/style.css";
-import { ThreadSpoolProvider, ThreadSpool, type ThreadSpoolSession } from "@icouldbreathe/thread-spool";
-import { adapter } from "./myAdapter";
+import { ThreadSpool, ThreadSpoolProvider } from "@icouldbreathe/thread-spool";
+import { adapter } from "./memoryAdapter";
 
-export function Comments({
-  discussionId,
-  session,
-  discussionOwnerId,
-}: {
-  discussionId: string;
-  session?: ThreadSpoolSession;
-  discussionOwnerId?: string;
-}) {
+export function Comments() {
   return (
-    <ThreadSpoolProvider adapter={adapter} session={session} config={{ allowAnonymous: true }}>
-      <ThreadSpool discussionId={discussionId} discussionOwnerId={discussionOwnerId} />
+    <ThreadSpoolProvider adapter={adapter} config={{ allowAnonymous: true }}>
+      <ThreadSpool discussionId="hello" />
     </ThreadSpoolProvider>
   );
 }
 ```
 
-Each mounted provider owns one stable cache. To change backend or tenant, remount
-the provider with a new React `key`; session changes keep the loaded comments and
-select the new session's viewer.
+Render `<Comments />` anywhere. `allowAnonymous` lets visitors post
+under a name they type. Without it, the form is disabled and reads "Sign in to
+post". Signing in needs a [session](/guides/writing-an-adapter/#the-session),
+which this page leaves out.
 
-The library ships no concrete backend adapter. The
+The adapter comes from a file you write next.
+
+## Connect an adapter
+
+Thread Spool draws the discussion but stores nothing. An **adapter** is the object
+that connects it to wherever your comments live. It has six methods: read
+top-level comments, read replies, create, update, delete, and say who the viewer
+is and what they may do.
+
+This adapter keeps comments in memory, so they disappear when the page reloads.
+It is enough to see the discussion work. Save it as `memoryAdapter.ts`:
+
+```ts title="memoryAdapter.ts"
+import {
+  ThreadSpoolError,
+  type Comment,
+  type ThreadSpoolAdapter,
+} from "@icouldbreathe/thread-spool";
+
+const discussions = new Map<string, Comment[]>();
+
+function commentsIn(discussionId: string): Comment[] {
+  const comments = discussions.get(discussionId) ?? [];
+  discussions.set(discussionId, comments);
+  return comments;
+}
+
+export const adapter: ThreadSpoolAdapter = {
+  async getRoots({ discussionId, sortBy, page, limit }) {
+    if (sortBy !== "newest" && sortBy !== "oldest") throw new ThreadSpoolError("invalid-input");
+    const comments = commentsIn(discussionId);
+    const roots = comments.filter((comment) => comment.parentId === null);
+    if (sortBy === "newest") roots.reverse();
+    const start = (page - 1) * limit;
+    return {
+      items: roots.slice(start, start + limit).map((comment) => ({
+        kind: "comment",
+        view: {
+          comment,
+          directReplyCount: comments.filter((c) => c.parentId === comment.id).length,
+        },
+        replies: null,
+      })),
+      hasNextPage: start + limit < roots.length,
+      totalRootCount: roots.length,
+    };
+  },
+
+  async getReplies({ discussionId, parentId, continuation, limit }) {
+    const comments = commentsIn(discussionId);
+    const replies = comments.filter((comment) => comment.parentId === parentId);
+    const start = Number(continuation ?? 0);
+    const end = start + limit;
+    return {
+      items: replies.slice(start, end).map((comment) => ({
+        kind: "comment",
+        view: {
+          comment,
+          directReplyCount: comments.filter((c) => c.parentId === comment.id).length,
+        },
+        replies: null,
+      })),
+      continuation: end < replies.length ? String(end) : null,
+    };
+  },
+
+  async create({ discussionId, draft }) {
+    const comment: Comment = {
+      id: crypto.randomUUID(),
+      parentId: draft.parentId,
+      author: { kind: "guest", displayName: draft.guestName ?? "Guest" },
+      body: { source: draft.body.source },
+      timestamps: { createdAt: new Date().toISOString() },
+    };
+    commentsIn(discussionId).push(comment);
+    return { comment };
+  },
+
+  async update() {
+    throw new ThreadSpoolError("forbidden");
+  },
+
+  async delete() {
+    throw new ThreadSpoolError("forbidden");
+  },
+
+  async getViewer() {
+    return {
+      id: null,
+      permissions: {
+        canComment: true,
+        canReply: true,
+        canEditOwn: false,
+        canEditAny: false,
+        canDeleteOwn: false,
+        canDeleteAny: false,
+      },
+    };
+  },
+};
+```
+
+Post a comment, then reply to it. Both work because `create` works and `getViewer`
+allows them. Edit and Delete are not offered because `getViewer` says no, and
+`update` and `delete` refuse anyway.
+
+Create the adapter once, as a module-level value like this one. A provider keeps
+the first adapter it receives and throws if you later give it a different one.
+
+To keep comments in a real database, replace the method bodies with calls to your
+backend. [Writing an adapter](/guides/writing-an-adapter/) goes through each
+method. The
 [Supabase example](https://github.com/icouldbreathe/thread-spool/tree/main/examples/supabase)
-is a complete starting point, with its database schema, adapter and setup steps.
+is a complete adapter with a database schema and setup steps. Run it or copy from
+it.
 
 ## Style it
 
-The default palette follows the standard `color-scheme`, so a dark page needs only:
+The stylesheet you imported gives the discussion its default look. It follows the
+standard `color-scheme`, so on a dark page you only need:
 
 ```css
 :root {
@@ -57,7 +188,8 @@ The default palette follows the standard `color-scheme`, so a dark page needs on
 }
 ```
 
-Set your own colours on the discussion root:
+To set your own colour, set a custom property on `.thread-spool-root`. This one
+changes the accent colour:
 
 ```css
 .thread-spool-root {
@@ -65,30 +197,25 @@ Set your own colours on the discussion root:
 }
 ```
 
-See the [example palettes](/styling/palettes/) to copy, and the
-[styling reference](https://github.com/icouldbreathe/thread-spool/blob/main/docs/development/reference/styling.md)
-for every input.
+`light-dark()` takes the light colour first and the dark one second. If your page
+has one scheme, give a single colour instead.
+
+[Theming](/styling/theming/) explains all four palette colours and what is derived
+from them. [Example palettes](/styling/palettes/) has sets to copy.
 
 ## Server-side rendering
 
-The library is safe to import and render during SSR. The server renders a loading
-skeleton without calling the adapter; comments and the viewer load in the browser
-after hydration. Supply matching discussion, session, configuration and
-presentation inputs for the server and the initial browser render.
+The library renders on the server too. [Server rendering](/guides/server-rendering/)
+covers what the server draws and what loads in the browser.
 
-Content SSR is deferred: there is no public prefetch, initial-state or cache-hydration
-API. See the
-[rendering reference](https://github.com/icouldbreathe/thread-spool/blob/main/docs/development/reference/rendering.md)
-for lifecycle details.
+## Where to go next
 
-## Unfinished input
-
-Unfinished comment, reply and edit input stays in memory. Reloading the page or
-unmounting a form discards it, and nothing is saved to browser storage. Recoverable
-submission failures keep the current input.
-
-## Next steps
-
-- [Write an adapter](/guides/writing-an-adapter/) to connect your own backend.
-- Read the [configuration guide](/guides/configuration/) for every option on the provider and the discussion.
-- Extend the [Supabase example](/guides/extending-the-supabase-example/) with sign-in, editing and more.
+- [How it works](/concepts/how-it-works/) explains the pieces and who owns what.
+- [Writing an adapter](/guides/writing-an-adapter/) connects your own backend.
+- [Permissions and moderation](/guides/permissions-and-moderation/) covers who can
+  edit, delete and moderate.
+- [Extending the Supabase example](/guides/extending-the-supabase-example/) adds
+  sign-in, editing and more to a working adapter.
+- [Configuration](/reference/configuration/) lists every option of the provider and
+  the discussion.
+- [API](/reference/api/) lists the exports.
