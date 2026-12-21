@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-labelledby="t"><title id="t">A squirrel raiding a bird feeder</title>
+<rect width="480" height="320" fill="#d8e6f2"/>
+<rect y="262" width="480" height="58" fill="#7aa66a"/>
+<rect x="300" y="60" width="10" height="210" fill="#6b4a32"/>
+<path d="M270 100l70-36 70 36z" fill="#b5533c"/>
+<rect x="276" y="100" width="128" height="10" rx="3" fill="#8a5d3b"/>
+<rect x="288" y="110" width="104" height="52" rx="6" fill="#e6c98f" opacity=".6"/>
+<path d="M280 162h120l-8 14H288z" fill="#d9a05b"/>
+<g fill="#e4b04a"><circle cx="300" cy="168" r="3"/><circle cx="318" cy="170" r="3"/><circle cx="336" cy="167" r="3"/><circle cx="354" cy="170" r="3"/></g>
+<path d="M130 250q-70-10-64-80q8-60 64-70q-34 40-10 76q16 26 44 36z" fill="#b8733d"/>
+<path d="M110 232q-50-12-44-62q6-34 36-48" stroke="#d99b63" stroke-width="8" fill="none" stroke-linecap="round"/>
+<ellipse cx="172" cy="226" rx="40" ry="44" fill="#a8622f"/>
+<ellipse cx="184" cy="236" rx="22" ry="28" fill="#f0d9b5"/>
+<circle cx="214" cy="170" r="28" fill="#a8622f"/>
+<path d="M200 148l-6-26 20 14z" fill="#a8622f"/>
+<ellipse cx="236" cy="180" rx="12" ry="10" fill="#f0d9b5"/>
+<circle cx="236" cy="177" r="4" fill="#2b2118"/>
+<circle cx="220" cy="162" r="5" fill="#2b2118"/>
+<circle cx="221.5" cy="160.5" r="1.5" fill="#fff"/>
+<path d="M232 206l50-26M236 214l54-12" stroke="#a8622f" stroke-width="9" stroke-linecap="round"/>
+<path d="M160 262l-18 10M196 266l22 6" stroke="#8a4f26" stroke-width="10" stroke-linecap="round"/>
+</svg>

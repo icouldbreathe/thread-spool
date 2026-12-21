@@ -1,0 +1,28 @@
+---
+/*
+ * One card of "What you get": a capability in a line or two, and where the docs cover it. The
+ * title is the link, stretched over the whole card; the last line names the page it opens.
+ */
+import { Icon } from "@astrojs/starlight/components";
+import type { ComponentProps } from "astro/types";
+import "./doc-index.css";
+
+interface Props {
+  title: string;
+  icon: ComponentProps<typeof Icon>["name"];
+  href: string;
+  /** The page or section the card opens, as the reader will find it in the sidebar. */
+  to: string;
+}
+
+const { title, icon, href, to } = Astro.props;
+---
+
+<article class="doc-card">
+  <h3 class="doc-card-title">
+    <Icon name={icon} class="doc-card-icon" size="1.333em" />
+    <a href={href}>{title}</a>
+  </h3>
+  <div class="doc-card-body"><slot /></div>
+  <p class="doc-card-to">{to}</p>
+</article>

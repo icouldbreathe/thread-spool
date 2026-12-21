@@ -1,0 +1,57 @@
+---
+/*
+ * The package's install command in a small pill, with a button that copies it. The page that uses
+ * it places it, by passing a class.
+ */
+import { CheckIcon, CopyIcon } from "../icons/Icons.tsx";
+import "./install-command.css";
+
+interface Props {
+  class?: string;
+}
+
+const pkg = "@icouldbreathe/thread-spool";
+const install = `pnpm add ${pkg}`;
+const { class: className } = Astro.props;
+---
+
+<div class:list={["install-command", className]}>
+  <p class="install-command-line">
+    <span class="install-command-prompt" aria-hidden="true">$</span>
+    <code
+      ><span class="install-command-tool">pnpm</span> <span class="install-command-verb">add</span
+      > <strong>{pkg}</strong></code
+    >
+  </p>
+  <button
+    type="button"
+    class="install-command-copy"
+    data-copy={install}
+    aria-label="Copy the install command"
+  >
+    <CopyIcon className="install-command-copy-icon" />
+    <CheckIcon className="install-command-done-icon" />
+  </button>
+  <span class="install-command-status sr-only" aria-live="polite"></span>
+</div>
+
+<script>
+  // Copies the install command, shows a tick for a moment and tells screen readers.
+  for (const button of document.querySelectorAll<HTMLButtonElement>(".install-command-copy")) {
+    const status = button.closest(".install-command")?.querySelector(".install-command-status");
+    button.addEventListener("click", async () => {
+      let message = "Copied the install command";
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? "");
+        button.dataset.done = "";
+      } catch {
+        message = "Could not copy; select the command instead";
+      }
+      if (status) status.textContent = message;
+      setTimeout(() => {
+        delete button.dataset.done;
+        if (status) status.textContent = "";
+      }, 2000);
+    });
+  }
+</script>

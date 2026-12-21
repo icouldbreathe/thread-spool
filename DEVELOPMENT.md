@@ -31,7 +31,7 @@ and share one pnpm lockfile.
 | --- | --- |
 | `pnpm dev` | Run source-based Storybook on port 5173; source and style changes refresh directly |
 | `pnpm dev:consumer` | Build/watch the library and run the verification consumer on port 5175 |
-| `pnpm dev:site` | Run the Starlight user documentation site on port 5176 |
+| `pnpm dev:site` | Build/watch the library and run the Starlight documentation site and its demo on port 5176 |
 | `pnpm dev:supabase` | Build/watch the library and run the private Supabase example on port 5174 |
 | `pnpm build` | Typecheck and build library ESM, declarations and CSS |
 | `pnpm test` | Run library tests |
@@ -43,7 +43,7 @@ and share one pnpm lockfile.
 | `pnpm check:library` | All library unit tests, types and lint |
 | `pnpm check:workbench` | Build the library, then mock adapter check, then workbench lint/types/tests and Storybook build |
 | `pnpm check:consumer` | Build the library, then consumer lint, public types, SSR, adapter and main-entry import tests and Vite build |
-| `pnpm check:site` | Astro type check and static build of the documentation site |
+| `pnpm check:site` | Build the library, then the site's Astro and TypeScript checks and static build, which also validates internal links |
 | `pnpm check:example` | Build the library, then backend example lint, types and Vite build; no live checks |
 | `pnpm check:projects` | Build the shared library once, then run all project checks, including the mock adapter's, and app builds sequentially; no browsers |
 | `pnpm check:full` | Full workspace gate, including all project checks/builds, the workbench story tests and both app browser suites; used by CI |

@@ -1,0 +1,50 @@
+/*
+ * The home page's hero: a small spool beside the title, like a logo lockup, with the tagline and
+ * buttons below. Starlight puts the image in a column of its own beside all of the text, so its
+ * two text boxes step out of the layout (display: contents) and their parts join the hero's grid.
+ * Starlight keeps its styles in a layer, so these win without raising specificity.
+ */
+.hero {
+  /* The empty outer columns take the tagline's width, so the spool and title stay together. */
+  grid-template-columns: 1fr auto auto 1fr;
+  grid-template-areas:
+    ". logo title ."
+    "tagline tagline tagline tagline"
+    "actions actions actions actions";
+  column-gap: clamp(0.75rem, 2vw, 1.25rem);
+  row-gap: 1rem;
+}
+.hero > img {
+  grid-area: logo;
+  order: 0;
+  inline-size: auto;
+  block-size: clamp(3rem, calc(1rem + 5vw), 5.25rem);
+  margin: 0;
+}
+.hero .stack,
+.hero .copy {
+  display: contents;
+}
+.hero h1 {
+  grid-area: title;
+}
+.hero .tagline {
+  grid-area: tagline;
+  justify-self: center;
+}
+.hero .actions {
+  grid-area: actions;
+  margin-block-start: 1rem;
+}
+@media (min-width: 50rem) {
+  .hero {
+    grid-template-columns: auto auto 1fr;
+    grid-template-areas:
+      "logo title ."
+      "tagline tagline tagline"
+      "actions actions actions";
+  }
+  .hero .tagline {
+    justify-self: start;
+  }
+}

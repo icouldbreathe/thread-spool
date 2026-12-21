@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "pnpm --filter @thread-spool/workbench dev",
     "dev:consumer": "pnpm build && pnpm --parallel --filter @icouldbreathe/thread-spool --filter @thread-spool/consumer dev",
-    "dev:site": "pnpm --filter @thread-spool/site dev",
+    "dev:site": "pnpm build && pnpm --parallel --filter @icouldbreathe/thread-spool --filter @thread-spool/site dev",
     "dev:supabase": "pnpm build && pnpm --parallel --filter @icouldbreathe/thread-spool --filter @thread-spool/example-supabase dev",
     "build": "pnpm --filter @icouldbreathe/thread-spool build",
     "format": "prettier --write \"**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,css,json}\"",
@@ -18,7 +18,7 @@
     "check:library": "pnpm --filter @icouldbreathe/thread-spool check",
     "check:workbench": "pnpm build && pnpm --filter @thread-spool/mock-adapter check && pnpm --filter @thread-spool/workbench check",
     "check:consumer": "pnpm build && pnpm --filter @thread-spool/consumer lint && pnpm --filter @thread-spool/consumer check",
-    "check:site": "pnpm --filter @thread-spool/site check",
+    "check:site": "pnpm build && pnpm --filter @thread-spool/site check",
     "check:example": "pnpm build && pnpm --filter @thread-spool/example-supabase check",
     "check:projects": "pnpm build && pnpm check:library && pnpm --filter @thread-spool/mock-adapter check && pnpm --filter @thread-spool/workbench check && pnpm --filter @thread-spool/consumer lint && pnpm --filter @thread-spool/consumer check && pnpm --filter @thread-spool/example-supabase check && pnpm check:site",
     "check:full": "pnpm format:check && pnpm check:projects && pnpm test:browser",

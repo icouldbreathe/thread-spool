@@ -1,0 +1,450 @@
+/*
+ * The landing demo. Wide screens get two columns: the intro and viewer
+ * controls on the left, the discussion in a panel on the right. Below 56rem it
+ * is one column, with the controls as a header strip inside the panel.
+ * The library is tuned only through its public properties on its root.
+ */
+.demo-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 2.5rem;
+  max-width: 68rem;
+  margin: 2.5rem auto 3.5rem;
+  align-items: start;
+}
+.demo-intro {
+  grid-column: 1;
+  grid-row: 1;
+}
+.demo-intro > h2 {
+  margin-block-start: 0;
+}
+.demo-intro > p {
+  color: var(--sl-color-gray-2);
+  text-wrap: pretty;
+}
+
+/* The wide layout places the controls and the stage straight into the grid. */
+.demo {
+  display: contents;
+}
+.demo-controls {
+  grid-column: 1;
+  grid-row: 2;
+  position: sticky;
+  inset-block-start: calc(var(--sl-nav-height, 4rem) + 1rem);
+  margin-block-start: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+/* The wide rail always shows its controls: the body adds no box and the bar is not drawn. */
+.demo-controls-body {
+  display: contents;
+}
+.demo-toggle {
+  display: none;
+}
+.demo-label {
+  color: var(--sl-color-gray-2);
+  font-size: var(--sl-text-sm);
+}
+/* The viewers are one box with their label inside, like the option and the palette. */
+.demo-viewers .demo-label {
+  padding: 0.35rem 0.8rem 0;
+}
+.demo-viewers .demo-segments {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.demo-viewers,
+.demo-segments,
+.demo-palette {
+  display: flex;
+  flex-direction: column;
+  padding: 0.2rem;
+  gap: 0.2rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.6rem;
+  background: var(--sl-color-bg);
+}
+.demo-segment,
+.demo-reset {
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--sl-color-gray-2);
+  font: inherit;
+  font-size: var(--sl-text-sm);
+  line-height: 1.2;
+  padding: 0.55rem 0.8rem;
+  cursor: pointer;
+}
+.demo-segment {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: start;
+}
+.demo-segment-text {
+  display: grid;
+  gap: 0.15rem;
+}
+/* Tiles in the library's own shape: a rounded square, with its guest mark on a soft tint. */
+.demo-avatar {
+  flex: none;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 30%;
+  object-fit: cover;
+  overflow: hidden;
+}
+.demo-avatar-guest {
+  background: color-mix(in srgb, var(--sl-color-text-accent) 16%, var(--sl-color-bg));
+  color: color-mix(in srgb, var(--sl-color-text-accent) 78%, var(--sl-color-white));
+}
+.demo-viewers .demo-segment[aria-checked="true"] .demo-avatar-guest {
+  background: color-mix(in srgb, var(--sl-color-black) 18%, var(--sl-color-text-accent));
+  color: var(--sl-color-black);
+}
+/* Only where a pointer can really hover, so a tap leaves no highlight behind. */
+@media (hover: hover) {
+  .demo-viewers .demo-segment:hover,
+  .demo-reset:hover {
+    color: var(--sl-color-white);
+    background: var(--sl-color-gray-6);
+  }
+}
+.demo-viewers .demo-segment[aria-checked="true"] {
+  /* The same pairing as Starlight's primary button. */
+  background: var(--sl-color-text-accent);
+  color: var(--sl-color-black);
+  font-weight: 600;
+}
+/* The option is one more segment, with a switch inside it showing its state. */
+.demo-option .demo-segment {
+  flex: 1;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+@media (hover: hover) {
+  .demo-option .demo-segment:hover {
+    color: var(--sl-color-white);
+  }
+}
+.demo-switch {
+  flex: none;
+  position: relative;
+  inline-size: 2rem;
+  block-size: 1.15rem;
+  border: 1px solid var(--sl-color-gray-4);
+  border-radius: 999px;
+  background: var(--sl-color-bg-nav);
+  transition: background-color 0.15s;
+}
+.demo-switch::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0.15rem;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border-radius: 50%;
+  background: var(--sl-color-gray-3);
+  transform: translateY(-50%);
+  transition:
+    inset-inline-start 0.15s,
+    background-color 0.15s;
+}
+.demo-segment[aria-checked="true"] .demo-switch {
+  background: var(--sl-color-text-accent);
+  border-color: var(--sl-color-text-accent);
+}
+.demo-segment[aria-checked="true"] .demo-switch::after {
+  inset-inline-start: 1.05rem;
+  background: var(--sl-color-black);
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-switch,
+  .demo-switch::after {
+    transition: none;
+  }
+}
+.demo-reset {
+  border: 1px solid var(--sl-color-hairline);
+  text-align: center;
+}
+/* The picker is a box like the option's, with a label row and a grid of swatches inside. */
+.demo-palette {
+  gap: 0.6rem;
+  padding: 0.55rem 1rem 0.7rem;
+  color: var(--sl-color-gray-2);
+  font-size: var(--sl-text-sm);
+  line-height: 1.2;
+}
+/* The chosen palette's name is subtext beside the label, as the option's hint is under its. */
+.demo-palette-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.demo-palette-name {
+  color: var(--sl-color-gray-3);
+  font-size: var(--sl-text-xs);
+}
+.demo-swatches {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  justify-items: center;
+  gap: 0.6rem 0.4rem;
+}
+/* A disc in the palette's background, its accent in the corner. */
+.demo-swatch {
+  position: relative;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  padding: 0;
+  border: 1px solid var(--sl-color-gray-4);
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+}
+.demo-swatch::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  inline-size: 50%;
+  block-size: 50%;
+  border-start-start-radius: 100%;
+  background: var(--swatch-accent);
+}
+/* The site's own colours: half light, half dark, whichever scheme the page is in. */
+.demo-swatch-default {
+  background: linear-gradient(135deg, #f6f7f9 50%, #23262f 50%);
+}
+.demo-swatch-default::after {
+  content: none;
+}
+.demo-swatch[aria-checked="true"] {
+  outline: 2px solid var(--sl-color-text-accent);
+  outline-offset: 2px;
+}
+.demo-swatch:focus-visible {
+  outline: 2px solid var(--sl-color-white);
+  outline-offset: 2px;
+}
+.demo-segment:focus-visible,
+.demo-reset:focus-visible {
+  outline: 2px solid var(--sl-color-text-accent);
+  outline-offset: 2px;
+}
+
+/* The panel lifts the discussion off the page in both colour schemes. */
+.demo-stage {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  padding: 1.5rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.75rem;
+  background: var(--sl-color-bg-nav);
+  box-shadow: var(--sl-shadow-md, 0 1px 3px rgb(0 0 0 / 12%));
+}
+.demo .thread-spool-root {
+  --thread-spool-background: var(--sl-color-bg-nav);
+  --thread-spool-foreground: var(--sl-color-white);
+  --thread-spool-accent: var(--sl-color-text-accent);
+  --thread-spool-content-width: none;
+}
+
+/* One column: the panel holds a control strip above the discussion. */
+@media (max-width: 56rem) {
+  .demo-layout {
+    display: block;
+    max-width: 48rem;
+    margin-block-start: 2rem;
+  }
+  .demo {
+    display: block;
+    margin-block-start: 1.5rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.75rem;
+    background: var(--sl-color-bg-nav);
+    box-shadow: var(--sl-shadow-md, 0 1px 3px rgb(0 0 0 / 12%));
+    overflow: clip;
+  }
+  .demo-controls {
+    position: static;
+    margin: 0;
+    display: block;
+    border-block-end: 1px solid var(--sl-color-hairline);
+  }
+  /* A bar to open and close the controls, with the current choices as its summary. */
+  .demo-toggle {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    inline-size: 100%;
+    padding: 0.75rem 1.5rem;
+    border: 0;
+    background: transparent;
+    color: var(--sl-color-white);
+    font: inherit;
+    font-size: var(--sl-text-sm);
+    text-align: start;
+    cursor: pointer;
+  }
+  .demo-toggle-summary {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-xs);
+  }
+  .demo-toggle-chevron {
+    align-self: center;
+    flex: none;
+    inline-size: 1.1rem;
+    block-size: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.15s;
+  }
+  .demo-controls[data-open="true"] .demo-toggle-chevron {
+    transform: rotate(180deg);
+  }
+  .demo-controls[data-open="false"] .demo-controls-body {
+    display: none;
+  }
+  .demo-controls-body {
+    /* Viewers and Reset on one line, the option on its own line below. */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    padding: 0.25rem 1.5rem 0.75rem;
+  }
+  .demo-viewers {
+    grid-area: 1 / 1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .demo-viewers .demo-label {
+    padding-block: 0 0;
+    padding-inline: 0.8rem 0.4rem;
+  }
+  .demo-reset {
+    grid-area: 1 / 2;
+  }
+  .demo-option {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+  .demo-palette {
+    grid-area: 3 / 1 / 4 / -1;
+    flex-direction: column;
+  }
+  .demo-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.6rem;
+  }
+  .demo-option .demo-segment {
+    padding-block: 0.4rem;
+  }
+  .demo-option .demo-hint {
+    display: block;
+  }
+  .demo-segments {
+    flex-direction: row;
+  }
+  .demo-segment {
+    gap: 0.45rem;
+    padding: 0.3rem 0.8rem 0.3rem 0.4rem;
+    white-space: nowrap;
+  }
+  .demo-avatar {
+    inline-size: 1.4rem;
+    block-size: 1.4rem;
+  }
+  .demo-hint {
+    display: none;
+  }
+  .demo-reset {
+    padding: 0.4rem 0.9rem;
+  }
+  .demo-stage {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0.5rem 1.5rem 1.5rem;
+  }
+}
+
+/* Phone: the desktop rail again (rows with hints), with Reset last. */
+@media (max-width: 36rem) {
+  .demo {
+    border-radius: 0.6rem;
+  }
+  .demo-controls {
+    /* The wide layout's sticky offset must go. */
+    position: relative;
+    inset-block-start: auto;
+  }
+  .demo-toggle {
+    padding-inline: 1rem;
+  }
+  .demo-controls-body {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+    padding: 0.25rem 0.75rem 0.75rem;
+  }
+  .demo-viewers {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.2rem;
+  }
+  .demo-viewers .demo-label {
+    padding: 0.35rem 0.8rem 0;
+  }
+  .demo-segments {
+    flex-direction: column;
+  }
+  .demo-swatches {
+    display: grid;
+    justify-content: normal;
+    gap: 0.75rem 0.4rem;
+  }
+  .demo-swatch {
+    inline-size: 2.4rem;
+    block-size: 2.4rem;
+  }
+  .demo-segment {
+    padding: 0.5rem 0.75rem;
+  }
+  .demo-avatar {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+  }
+  .demo-hint {
+    display: block;
+  }
+  .demo-reset {
+    padding: 0.5rem 0.9rem;
+  }
+  .demo-stage {
+    padding: 0.5rem 0.75rem 1.25rem;
+  }
+}

@@ -1,10 +1,15 @@
 ---
 title: Welcome
-description: A React library for threaded comment discussions, independent of backend, sign-in provider and framework.
+description: A frontend for threaded comments in React. It runs in the browser, on top of your own database or API.
 template: splash
+editUrl: false
 hero:
   title: Thread Spool
-  tagline: Threaded comments for React. You bring the backend; Thread Spool brings replies, pagination and the interface.
+  tagline: A frontend for threaded comments in React. It runs in the browser, on top of your own database or API.
+  image:
+    light: ../../assets/spool-wood-matched.svg
+    dark: ../../assets/spool-wood-matched.svg
+    alt: A smiling spool of thread
   actions:
     - text: Get started
       link: /getting-started/
@@ -15,21 +20,123 @@ hero:
       variant: minimal
 ---
 
-import { Card, CardGrid } from "@astrojs/starlight/components";
+import Peek from "../../components/peek/Peek.tsx";
+import Demo from "../../components/demo/Demo.tsx";
+import HowItWorks from "../../components/how-it-works/HowItWorks.tsx";
+import DocCard from "../../components/doc-index/DocCard.astro";
+import CallToAction from "../../components/call-to-action/CallToAction.astro";
+import Footer from "../../components/footer/Footer.astro";
+import "../../components/hero/hero.css";
 
-<CardGrid>
-  <Card title="Bring your own backend" icon="puzzle">
-    Connect a typed `ThreadSpoolAdapter` to any database, API or sign-in provider.
-  </Card>
-  <Card title="Threaded discussions" icon="comment">
-    Numbered roots, bounded reply previews and explicit nested expansion.
-  </Card>
-  <Card title="Themeable with CSS" icon="seti:css">
+<div class="peek-section">
+
+## Features
+
+<Peek client:visible />
+
+</div>
+
+<div class="demo-layout">
+
+<div class="demo-intro">
+
+## Try it
+
+A live discussion. Reply, edit or delete comments, and switch between a guest,
+a signed-in reader or a moderator. Nothing is saved, so reloading starts over.
+
+</div>
+
+<Demo client:load />
+
+</div>
+
+<div class="how-it-works-section">
+
+## How it works
+
+Thread Spool stores nothing: the comments stay in your backend, and a small adapter you write is
+the only link between the two.
+
+<HowItWorks />
+
+The [adapter guide](/guides/writing-an-adapter/) walks through the six methods, or start from the
+[Supabase example](https://github.com/icouldbreathe/thread-spool/blob/main/examples/supabase/README.md),
+a minimal adapter you can run.
+
+</div>
+
+## What you get
+
+<div class="doc-cards">
+  <DocCard
+    title="Bring your own backend"
+    icon="puzzle"
+    href="/guides/writing-an-adapter/"
+    to="Guide: Writing an adapter"
+  >
+    Six adapter methods connect it to any database or API.
+  </DocCard>
+  <DocCard
+    title="Threaded discussions"
+    icon="comment"
+    href="/features/discussions-and-replies/"
+    to="Features: Discussions and replies"
+  >
+    Numbered roots, bounded reply previews, pages and sorting.
+  </DocCard>
+  <DocCard
+    title="Themeable with CSS"
+    icon="seti:css"
+    href="/styling/theming/"
+    to="Styling: Theming"
+  >
     Set a few `--thread-spool-*` properties, or copy one of the example palettes.
-  </Card>
-  <Card title="Safe to render on a server" icon="rocket">
+  </DocCard>
+  <DocCard
+    title="Safe to render on a server"
+    icon="rocket"
+    href="/getting-started/#server-side-rendering"
+    to="Getting started: Server-side rendering"
+  >
     Importing and rendering during SSR is supported; comments load in the browser.
-  </Card>
-</CardGrid>
+  </DocCard>
+  <DocCard
+    title="Your rules for who can post"
+    icon="padlock"
+    href="/guides/permissions-and-moderation/"
+    to="Guide: Permissions and moderation"
+  >
+    Guests or accounts, edit windows and moderators. The interface offers what your backend allows.
+  </DocCard>
+  <DocCard
+    title="Your Markdown, your sanitiser"
+    icon="seti:markdown"
+    href="/guides/markdown/"
+    to="Guide: Markdown"
+  >
+    Render comments with your own pipeline. Every CommonMark and GFM element is styled to fit.
+  </DocCard>
+  <DocCard
+    title="Keyboard and screen readers"
+    icon="approve-check"
+    href="/features/accessibility/"
+    to="Features: Accessibility"
+  >
+    Comments named by their author, reply threads that say whether they are open, and focus that
+    stays put while replies load.
+  </DocCard>
+  <DocCard
+    title="Typed, with server schemas"
+    icon="seti:typescript"
+    href="/reference/api/"
+    to="Reference: API"
+  >
+    TypeScript types, and Zod schemas your server can check against.
+  </DocCard>
+</div>
 
-Thread Spool is in pre-release development. Public APIs may change before 1.0.
+<CallToAction />
+
+<Footer />
+
