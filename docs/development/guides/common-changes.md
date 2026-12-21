@@ -91,6 +91,34 @@ To find an adapter that you missed, check every project:
 pnpm check:projects
 ```
 
+## Change an example palette
+
+The user documentation publishes the example palettes. Other projects copy their values, and
+no check compares the copies.
+
+1. Change the palette in
+   [palettes.md](../../../apps/site/src/content/docs/styling/palettes.md). The contrast
+   check reads it from this page.
+2. Copy the values to each place that shows the palette:
+   - the landing page demo: `palettes.css` and the swatches in `Demo.tsx`, in
+     `apps/site/src/components/demo/`
+   - the landing page's feature strip: `apps/site/src/components/peek/peek.css`
+   - the workbench: `palettes.ts`, and the page colour in `backgrounds.ts`, in
+     `apps/workbench/src/discussion/`
+   - the Supabase example: `examples/supabase/src/shell/palettes.css`
+3. If you add, rename or remove a palette, also change the lists in `Demo.tsx`, `Peek.tsx`
+   and the example's `ThemeControls.tsx`. Then change its story in the workbench's
+   `PaletteEntries.stories.tsx`. Until you do, type checking fails.
+
+The feature strip and the example show only some of the palettes.
+
+To check the contrast, run these commands:
+
+```bash
+pnpm check:consumer
+pnpm --filter @thread-spool/consumer test:browser contrast
+```
+
 ## Change a component
 
 1. Run `pnpm dev` and find the component in Storybook. The groups in the sidebar follow
