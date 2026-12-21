@@ -1,13 +1,9 @@
 # Thread Spool documentation
 
-**Using Thread Spool:** the user documentation is an Astro Starlight site in
-[`apps/site/`](../apps/site/); its pages are in
-[`src/content/docs/`](../apps/site/src/content/docs/). Run it with `pnpm dev:site`.
-
-**Developing Thread Spool:** start with the [development guide](../DEVELOPMENT.md)
-for setup, commands and task-based navigation. Architecture explains where
-responsibilities live, reference describes current behavior, guides explain
-procedures, and decisions record what was decided and why.
-
-See [CONTRIBUTING.md](../CONTRIBUTING.md#documentation-authority) for documentation
-authority and [schema.md](schema.md) for document maintenance.
+- **To use Thread Spool,** read the [user
+  documentation](../apps/site/src/content/docs/). To view it as a site, run `pnpm
+  dev:site`.
+- **To develop Thread Spool,** start with the [development guide](../DEVELOPMENT.md).
+- **To maintain these documents,** see [documentation
+  authority](../CONTRIBUTING.md#documentation-authority) and the [documentation
+  schema](schema.md).

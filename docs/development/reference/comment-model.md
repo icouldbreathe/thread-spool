@@ -5,414 +5,144 @@ type: reference
 
 # Comment model and behavior
 
-This reference describes comment values, viewer permissions, pagination and mutation behavior.
-[Integration](integration.md) covers transport and provider inputs. The governing
-choices are [ADR-0021](../decisions/0021-comment-domain-content-and-author-accounts.md),
+This reference describes comment data, viewer permissions, collections and writes.
+[Integration](integration.md) covers the adapter and provider. The governing decisions
+are [ADR-0026](../decisions/0026-comment-write-results-and-new-comment-placement.md),
 [ADR-0027](../decisions/0027-session-user-and-backend-viewer-permissions.md) and
-[ADR-0024](../decisions/0024-comment-collections-mutation-consistency-and-write-results.md).
+[ADR-0028](../decisions/0028-one-discriminator-key-guest-name-and-tombstone-entity.md).
 
 ## Key source modules
 
-- [Core types](../../../packages/thread-spool/src/core/types/index.ts): public type export index.
-- [Models](../../../packages/thread-spool/src/core/models/): authoritative schemas and inferred canonical data types.
-- [Draft models](../../../packages/thread-spool/src/core/models/commentDraft.ts): creation/update input schemas and inferred types.
-- [Adapter contracts](../../../packages/thread-spool/src/core/adapter.ts): operation parameters and ordering.
-- [Policy calculations](../../../packages/thread-spool/src/core/policy.ts): edit, delete and reply affordances.
-- [Public exports](../../../packages/thread-spool/src/index.ts): root type exports. Helper shapes shown below are structural definitions, not extra root exports; `AuthorProfile`, `CommentBodyRepresentation`, `CommentMimeType` and `CommentAffordances` are internal types.
-- [Policy calculation](../../../packages/thread-spool/src/core/policy.ts): internal `getCommentAffordances`.
-- [Expiry hook](../../../packages/thread-spool/src/react/client/hooks/useCommentAffordances.ts): owner timer.
-- [Comment card](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx): affordances and discussion context for the header.
-- [Comment header](../../../packages/thread-spool/src/react/ui/comments/card/CommentHeader.tsx): discussion-owner matching, signed-in mark, profiles and tag.
-- [Generated tag](../../../packages/thread-spool/src/react/ui/comments/card/generatedTag.ts): word lists and how an account id picks from them.
-- [Content renderer](../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx): sanitized HTML or literal source.
-- [Cache definitions](../../../packages/thread-spool/src/react/client/queries.ts): shared query keys, root/viewer query options and comment freshness.
-- [Root queries](../../../packages/thread-spool/src/react/client/hooks/useRootComments.ts), [reply collections](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts), [viewer query](../../../packages/thread-spool/src/react/client/hooks/useViewer.ts), [create](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts) and [edit/delete](../../../packages/thread-spool/src/react/client/hooks/useCommentMutations.ts): collection caching and mutation refresh.
+Library tests are in
+[packages/thread-spool/test/](../../../packages/thread-spool/test/).
 
-## Design boundaries
-
-- `Comment` is the persisted, stable, cacheable domain entity.
-- `CommentCreateDraft` and `CommentUpdateDraft` are unpersisted composition
-  input. They never masquerade as persisted comments.
-- `CommentView` is a `Comment` plus public, viewer-independent discussion
-  facts only. It is safe to cache and share across viewers.
-- `Tombstone` is what is left of a removed comment that still has replies: its
-  place in the thread, and nothing else. `TombstoneView` adds the same reply count
-  a `CommentView` has.
-- The viewer's account id, permissions and time limits are cached by session key and
-  discussion as `Viewer`, separately from comments. Changing session keys selects
-  the viewer for that key; comment query keys are viewer-independent.
-- Per-comment edit, delete and reply affordances are computed client-side from the
-  viewer, the author's account id, and timestamps. The API re-validates every
-  mutation; client affordances only determine which controls are shown.
-- There is no moderator or supporter author-role concept. The only author
-  distinction the UI renders is discussion author, determined by comparing the
-  author's account id with a host-supplied `discussionOwnerId`.
-- Ordinary read nodes contain canonical `CommentView` values. A tombstone node
-  contains a `TombstoneView`: the structural placeholder left by a deleted
-  comment. It carries identity, reply counts and reply availability, without
-  content, author or timestamps. Transport models remain adapter-owned.
-- Providers and MIME types use extensible string types so a host or server can
-  introduce new values without a package release.
-- `CommentBody.rendered` is optional. Backends that only store plain text omit
-  it; the UI displays `source.value` as plain text. When present, the backend
-  is responsible for sanitization before the library renders it as HTML.
-- The MIME type used for draft submission is a host configuration value
-  (`inputMimeType` in `ThreadSpoolConfig`, default `"text/markdown"`), not
-  hardcoded in the library.
+| Subject | Source | Tests |
+| --- | --- | --- |
+| Data types | [core/models/](../../../packages/thread-spool/src/core/models/) | `schemas`, `model-schemas` |
+| Edit, delete and reply rule | [policy.ts](../../../packages/thread-spool/src/core/policy.ts), [useCommentAffordances.ts](../../../packages/thread-spool/src/react/client/hooks/useCommentAffordances.ts) | `comment-affordances`, `viewer-permissions` |
+| Names, profiles and tags | [CommentHeader.tsx](../../../packages/thread-spool/src/react/ui/comments/card/CommentHeader.tsx) | `comment-card`, `generated-tag` |
+| Comment body | [DefaultCommentContent.tsx](../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx), [CollapsibleBody.tsx](../../../packages/thread-spool/src/react/ui/comments/card/CollapsibleBody.tsx) | `comment-content`, `comment-collapse` |
+| Footer actions and times | [CommentFooter.tsx](../../../packages/thread-spool/src/react/ui/comments/card/CommentFooter.tsx) | `comment-footer` |
+| Cache keys | [queries.ts](../../../packages/thread-spool/src/react/client/queries.ts) | `comments-query`, `viewer-query` |
+| Loading replies | [useReplies.ts](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts) | `reply-collections`, `reply-lifecycle` |
+| Writes | [useSubmitComment.ts](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts), [useCommentMutations.ts](../../../packages/thread-spool/src/react/client/hooks/useCommentMutations.ts) | `mutations`, `write-results` |
+| Sort menu and pager | [FeedNavigation.tsx](../../../packages/thread-spool/src/react/ui/navigation/FeedNavigation.tsx) | `feed-navigation` |
+| Placing a new comment | [Discussion.tsx](../../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx), [postedReplies.ts](../../../packages/thread-spool/src/react/ui/discussion/postedReplies.ts) | `new-root-comment`, `posted-reply` |
 
 ## Core model
 
-```ts
-export interface Comment {
-  id: string;
-  parentId: string | null;
-  author: CommentAuthor;
-  body: CommentBody;
-  timestamps: CommentTimestamps;
-}
+| Type | Meaning |
+| --- | --- |
+| `Comment` | A saved comment: its place, author, body and timestamps |
+| `CommentView` | A `Comment` and its `directReplyCount` |
+| `Tombstone`, `TombstoneView` | What is left of a removed comment that still has replies: its place, and the same count |
+| `CommentCreateDraft`, `CommentUpdateDraft` | Unsaved input for a write, never a stand-in for a saved comment |
+| `Viewer` | The backend's answer to who is looking and what they can do |
 
-export type CommentAuthor =
-  | {
-      kind: "guest";
-      displayName: string;
-      avatarUrl?: string;
-    }
-  | {
-      kind: "authenticated";
-      id: string;
-      displayName: string;
-      avatarUrl?: string;
-      profiles?: readonly AuthorProfile[];
-      tag?: string;
-    };
+- Comment data holds nothing about the viewer. It can be cached and shared between
+  viewers.
+- `directReplyCount` counts immediate children only, and the server is authoritative for
+  it.
+- Providers and MIME types are open strings, so a host can add values without a package
+  release.
 
-export interface AuthorProfile {
-  provider: string;
-  handle: string;
-  url?: string;
-}
+### Comment body
 
-export interface CommentBody {
-  source: CommentBodyRepresentation;
-  /**
-   * Sanitized, display-ready representation. The library renders this as HTML
-   * using `dangerouslySetInnerHTML`; the backend is responsible for sanitization.
-   * Sanitization must also drop `data-thread-*` attributes: the thread-line
-   * drawing finds its rows, strokes and pointer corridors by attribute, so
-   * markup that carried one would be drawn or made clickable as part of a line.
-   * Omit for plain-text backends: the UI falls back to displaying `source.value`
-   * as plain text without HTML injection.
-   */
-  rendered?: CommentBodyRepresentation;
-}
+`body.source` is the text that the writer edits. `body.rendered` is optional HTML that
+is ready to display. Without it, the UI shows the source as plain text and keeps its
+line breaks.
 
-export interface CommentBodyRepresentation {
-  value: string;
-  mimeType: CommentMimeType;
-}
+The library injects `rendered` as HTML and does not sanitize it. The backend must:
 
-export type CommentMimeType = "text/markdown" | "text/html" | "text/plain" | (string & {});
+- sanitize the HTML before it returns the comment
+- remove `data-thread-*` attributes, because the thread lines and their click targets
+  match on them
 
-export interface CommentTimestamps {
-  createdAt: string;
-  updatedAt?: string;
-}
-```
-
-`body.source` preserves the editable comment body, normally `text/markdown`.
-`body.rendered` is the optional display-ready representation, normally sanitized
-`text/html`, generated when the comment is persisted. When absent, the UI
-displays `body.source.value` as plain text without HTML injection, keeping its
-line breaks. A rendered `value` that is empty or only whitespace breaks the model,
-which wants text in every `value`. The default content then shows a note that the
-comment has no visible content, and not the source: a host that rendered a body to
-nothing chose not to show it. The backend remains responsible for sanitizing
-rendered HTML.
+An empty `rendered` value breaks the model. The UI then says that the comment has no
+visible content. It does not fall back to the source, because the host chose not to show
+it.
 
 ## Authors and accounts
 
-`type` distinguishes guests from signed-in authors. A signed-in author has an
-account, used for matching, and details shown to readers.
+An author is a guest, with a name and optional picture, or a signed-in person with an
+account.
 
-The author's `id` names the account in the backend that serves the adapter.
-Ownership and discussion-owner matching compare it and nothing else: never a
-display name, handle, provider or profile URL. A backend sends an `id` that:
+The UI matches people only by the account `id`. It never compares names, handles or
+profile URLs, and never shows the `id`. The backend must send an `id` that:
 
-- is unique among its accounts on its own. A backend that draws accounts from
-  several user systems has to qualify them itself;
-- stays the same when the account links another sign-in provider or is renamed;
-- is safe to publish, since it is part of public comment data: never an email
-  address. It is not displayed, so it can be opaque, such as a UUID.
+- is unique across every user system that the backend uses
+- stays the same when the person is renamed or links another sign-in provider
+- is safe to publish, so never an email address
 
-`profiles` lists the public accounts the author holds with providers, in the order
-to show them. How the author signed in has no field and does not matter: send the
-same profiles on every comment.
+`profiles` lists public accounts elsewhere, such as a GitHub handle, in the order to
+show them. `tag` is optional text that tells accounts apart where no profile shows.
 
-- `provider` names the provider, such as `github`, not the backend that serves the
-  adapter.
-- `handle` is the public name there. A sign-in without one, such as an email
-  address, gives no profile, and the address must not be used as a handle.
-- `url` is the public profile, if there is one. The header links the handle to it.
+- Take profiles from the provider's account records, never from the request or from data
+  that the user can edit.
+- Never use an email address as a handle. A sign-in without a public name gives no
+  profile.
+- Tell authors that linked usernames are public, or send only those that they chose.
+- Keep these details with the account. Send the current details with every comment,
+  including old comments. Do not store a copy with each comment.
 
-`tag` is optional text that tells this account apart from others, shown as sent
-where no profile shows. Leave it out and the library makes one.
+The user documentation explains [what each part of a header tells a
+reader](../../../apps/site/src/content/docs/concepts/authors-and-permissions.md).
 
-The backend takes profiles from the provider's account records, not from the
-client request or from data the user can edit. It sends the account's current
-display name, picture, profiles and tag with every one of its comments, earlier
-ones included, so keep them with the account instead of copying them onto each
-comment. Comments a browser already holds keep the old values until they are
-fetched again. A profile linked today therefore appears on old comments too: tell
-authors that linked usernames are public, or send only the profiles they chose.
+## Drafts
 
-### What readers can tell from a header
+A draft names no author. The backend takes the author from its verified session and does
+not trust author details in a request.
 
-| Shown                  | What it tells a reader                                           |
-| ---------------------- | ---------------------------------------------------------------- |
-| Display name, picture  | What the person chose. Anyone can copy them.                     |
-| Signed-in mark         | They signed in. Nobody checked who they are.                     |
-| Profile                | The account is connected to that account at that provider.       |
-| Tag, such as `#cozy-otter` | Helps tell accounts apart. Two can share one; it proves nothing. |
-
-Guests have a display name and picture only. [Header
-settings](integration.md#comment-headers) change what is shown.
-
-## Draft model
-
-```ts
-export interface CommentCreateDraft {
-  parentId: string | null;
-  /** The name for a guest comment. Used only when nobody is signed in. */
-  guestName?: string;
-  body: {
-    source: CommentBodyRepresentation;
-  };
-}
-
-export interface CommentUpdateDraft {
-  body: {
-    source: CommentBodyRepresentation;
-  };
-}
-```
-
-A draft names no author and carries no picture: the backend takes the author from
-the verified session, and the host supplies `avatarUrl` on the comments it returns
-(see [avatars](integration.md#avatars)).
-
-`CommentCreateDraft` is the input for creating a new comment. It carries
-`parentId`, which places the comment in the thread, and `guestName`, which the form
-sends only when nobody is signed in and the host allows guests. With a session the
-backend ignores `guestName`. Without one it accepts a guest comment named
-`guestName` when guests are allowed and the name is valid, and refuses the write
-otherwise. The host's `maxDisplayNameLength` limits the name, and the backend
-enforces it too.
-
-`CommentUpdateDraft` is the input for editing an existing comment. It
-contains only the revised body: the server derives ownership from the session and
-the comment ID supplied by the adapter, so `parentId` and a guest name are absent
-from the update payload.
-
-Guest email is not part of either draft type: it is sensitive contact or
-authentication input, not comment body or public author data. It belongs
-to host authentication/form state or an adapter-specific submission request.
-The backend derives the signed-in author from the verified session and does not
-trust author details supplied by a client request.
-
-There is no `CommentDraft` alias; create and update use the separate types above.
-
-## Display model
-
-```ts
-export interface CommentView {
-  comment: Comment;
-
-  /** Server-authoritative count of direct child comments. */
-  directReplyCount: number;
-}
-```
-
-`directReplyCount` counts immediate children only. It drives lazy reply
-loading and remains server-authoritative. `CommentView` holds no
-session-specific or role data. Consumers that require only a persisted
-comment use `Comment` directly rather than fabricating a reply count.
-
-A removed comment with replies is a `Tombstone` in a `TombstoneView`, the same
-shape with less in it:
-
-```ts
-export interface Tombstone {
-  id: string;
-  parentId: string | null;
-}
-
-export interface TombstoneView {
-  tombstone: Tombstone;
-
-  /** Server-authoritative count of direct child comments. */
-  directReplyCount: number;
-}
-```
-
-`Comment` and `Tombstone` are separate types that both carry `id` and `parentId`;
-the schemas define those two fields once. The reply count is read the same way
-from either view.
+- `guestName` applies only without a session. If there is a session, the backend ignores
+  `guestName`.
+- An update carries only the new body. The backend finds the author and parent from the
+  comment ID.
+- Guest email is not part of a draft. It belongs to host authentication or to an
+  adapter's own request.
 
 ## Viewer permissions and affordances
 
-```ts
-export interface Viewer {
-  /** The account id the backend puts on this person's comments; null when not signed in. */
-  id: string | null;
-  permissions: {
-    canComment: boolean; // start a root comment
-    canReply: boolean;
-    canEditOwn: boolean;
-    canEditAny: boolean;
-    canDeleteOwn: boolean;
-    canDeleteAny: boolean;
-  };
-  /** Time limits on the own permissions, in seconds after posting. Omitted means no limit. */
-  limits?: {
-    editOwnWithinSeconds?: number;
-    deleteOwnWithinSeconds?: number;
-  };
-}
+The `Viewer` comes from the adapter's `getViewer`. It is separate from `session.user`,
+which is who the identity provider says is signed in and only sets the displayed sign-in
+state. The two can have different ids.
 
-export interface CommentAffordances {
-  canEdit: boolean;
-  canDelete: boolean;
-  canReply: boolean;
-}
+| Control | Offered when |
+| --- | --- |
+| Edit | The viewer has `canEditAny`. Or the comment is theirs, they have `canEditOwn`, and any time limit has not passed |
+| Delete | As for Edit, with the delete permissions and limit |
+| Reply | The viewer has `canReply`, the discussion is not locked, `maxReplyDepth` is not reached, and the reader is signed in or guests are allowed |
+| Comment form | Always drawn. It is shut if the discussion is locked, guests are not allowed, or the viewer lacks `canComment` |
 
-// Exported from the `./schema` entry, for server use.
-function getCommentAffordances(
-  comment: {
-    author: { kind: "guest" } | { kind: "authenticated"; id: string };
-    timestamps: { createdAt: string };
-  },
-  viewer: Viewer | undefined,
-  now: Date = new Date(),
-): CommentAffordances {
-  if (viewer == null) {
-    // Viewer is loading or unavailable: reply is offered, edit and delete are not yet.
-    return { canEdit: false, canDelete: false, canReply: true };
-  }
+- While the viewer loads, or if that read fails, the UI offers the form and Reply, and
+  hides Edit and Delete. Readers do not wait for a second request, and the backend
+  refuses what they cannot do.
+- If the viewer can no longer comment or reply, an open form shuts and keeps its text.
+- Limits compare the server's timestamp with the browser's clock, so a skewed clock can
+  show or hide a control wrongly.
+- The model has no state for a comment held for approval or for a single locked thread.
 
-  const isOwn = comment.author.kind === "authenticated" && comment.author.id === viewer.id;
-  const age = (now.getTime() - Date.parse(comment.timestamps.createdAt)) / 1000;
-  const within = (limit?: number) => limit === undefined || age <= limit;
+These controls are a convenience. The backend must check every write again. Servers can
+reuse the same rule, [`getCommentAffordances`](integration.md#server-checks).
 
-  return {
-    canEdit:
-      viewer.permissions.canEditAny ||
-      (isOwn && viewer.permissions.canEditOwn && within(viewer.limits?.editOwnWithinSeconds)),
-    canDelete:
-      viewer.permissions.canDeleteAny ||
-      (isOwn && viewer.permissions.canDeleteOwn && within(viewer.limits?.deleteOwnWithinSeconds)),
-    canReply: viewer.permissions.canReply,
-  };
-}
-```
-
-The `Viewer` is the comment backend's answer, from the adapter's `getViewer`. It is
-separate from `session.user`, which is who the host's identity provider says is
-signed in and drives only the displayed sign-in state. The backend's `id` is what
-compares with comment authors' ids; it can differ from the provider's. A limit is
-ignored while its own permission is false.
-
-The viewer uses the query key `["viewer", sessionKey, discussionId]` and
-`viewerCacheTimeMs` as its stale time (default five minutes). Changing the key
-selects another viewer cache entry; it does not explicitly invalidate the old
-entry. Returning to a still-fresh key can reuse its cached viewer. A stale entry
-can refetch within the same session under the internal client's query lifecycle.
-The internal client disables refetch on window focus. Each discussion on a page
-reads its own viewer, anonymous visitors included.
-
-The host must change `sessionKey` when authentication or capabilities change,
-using a new key when a fresh viewer is required. Comment queries do not include
-that key, so selecting the session's viewer does not itself refetch comments.
-
-Affordances are optimistic UI only. Mutation endpoints independently
-re-validate ownership, limits, moderation status, and thread state. A
-stale client computation can show a control that the server rejects, but
-cannot authorize a mutation.
-
-What the interface offers follows the viewer:
-
-- **Edit and Delete** follow `canEdit` and `canDelete`. They are hidden while the
-  viewer loads or when it failed to load.
-- **Reply** follows `permissions.canReply`. A viewer who may not reply is offered no
-  Reply, and a reply form already open shuts with "You can’t reply in this
-  discussion", keeping its text.
-- **The comment form** follows `permissions.canComment`. A viewer who may not comment
-  gets the form shut with "You can’t comment in this discussion", and the session
-  line says they are signed in rather than commenting.
-- **While the viewer loads, or if it fails**, the comment form and Reply are offered:
-  they would otherwise wait on a second request, and the backend refuses what the
-  viewer may not do.
-
-A discussion the host marks as [locked](#locked-discussions) offers neither,
-whatever the viewer's permissions say.
-
-The client hook schedules a rerender one millisecond after the earliest own limit
-that still allows the viewer, including when mounted at the exact expiry boundary.
-This preserves the core rule's inclusive deadline and removes each control once its
-deadline has passed. A control the viewer holds through `canEditAny` or
-`canDeleteAny` needs no expiry timer. This uses a browser timer; scheduling for
-unusually long limits is not guaranteed. Limits compare the server's timestamp with
-the browser's clock, so a skewed clock can show or hide a control wrongly; the
-backend decides.
-
-A comment's own state, such as a locked thread or one held for approval, is a
-separate matter from the viewer's permissions and is not modeled. See
-[ADR-0027](../decisions/0027-session-user-and-backend-viewer-permissions.md).
+The cache holds one viewer for each session key and discussion. The host must change
+`sessionKey` when authentication or permissions change. That selects another viewer, but
+does not refetch comments or clear the old entry. If an earlier key returns while its
+entry is fresh, the library reuses that entry.
 
 ## Locked discussions
 
-```tsx
-<ThreadSpool discussionId={article.id} locked={article.commentsClosed} />
-```
+`locked` stops new comments and replies in the UI: the form is shut and Reply is hidden.
+Text already written stays. Editing, deleting and signing in are unchanged.
 
-A locked discussion takes no new comments or replies. The comment form is shut
-and reads "This discussion is locked", no Reply is offered, and an empty
-discussion does not invite a first comment. A reply form already open, and text
-already written, are kept and shut. Changing the prop applies at once.
+The adapter does not receive the prop. The backend must refuse the writes itself. The
+host must keep the prop and the backend state the same.
 
-Locking changes nothing else: comments are read as before, and editing and
-deleting still follow the viewer's permissions, as does signing in and out. A host
-that lets moderators post anyway passes `locked={false}` to them.
+## Discussion owner
 
-The prop only decides what the interface offers. The backend must refuse the
-writes itself, and keeping its own record of the lock in step with the host's is
-the host's job. The adapter is not told about the prop.
-
-## Host integration: discussion owner
-
-```tsx
-<ThreadSpool
-  discussionId={...}
-  discussionOwnerId="3f9a1c2e-5b7d-4e10-9c44-0a1b2c3d4e5f"
-/>
-```
-
-The discussion owner is the author of the host resource the discussion belongs
-to, such as an article. The host supplies that person's account `id` at mount, as
-the backend puts it on their comments; a provider handle does not match. This
-identifies authorship and does not grant moderation permissions. `discussionId`
-and `discussionOwnerId` are deliberately not named after posts: discussions may
-belong to pages, projects, or another URL-scoped resource. The id is optional;
-when omitted, no discussion-author badge is rendered.
-
-```ts
-// How the comment header decides; not exported from the package API.
-const isDiscussionAuthor =
-  comment.author.kind === "authenticated" && comment.author.id === discussionOwnerId;
-```
-
-A discussion author is not necessarily a moderator, and a moderator is not
-necessarily the discussion author. The library does not model additional
-author badges; hosts that need them compute them from their own data.
+`discussionOwnerId` is the account `id` of whoever owns the page, such as an article's
+author. Their comments get the "Author" mark. The mark grants no permissions, and there
+is no role for moderators or supporters. A host can add any other badge from its own
+data.
 
 ## Bounded collections and navigation
 
@@ -431,110 +161,69 @@ interface RootPage {
 }
 ```
 
-Both kinds of node are a `kind`, a `view` and `replies`, so
-`node.view.directReplyCount` needs no narrowing. The id is in the entity,
-`view.comment.id` or `view.tombstone.id`.
+- `replies: null` means unread. An empty slice with a null `continuation` means read and
+  complete.
+- Only a null `continuation` marks the end. The library never infers it from counts or
+  short slices.
+- Cached responses are immutable.
 
-`replies: null` is unread, while a slice with no items and a null continuation
-is fetched and complete. Counts describe direct replies; after a read,
-continuations determine further pagination. Short or empty slices can still
-have a progressing continuation. Cached response values are treated immutably.
+### Root pages
 
-The standard adapter shape for `getRoots` is a numbered root page with
-one direct-reply preview level; previewed replies have their own collections
-unread. With this shape, defaults bound an initial result to ten roots and three
-previews per root (at most forty nodes). Recursive schemas and rendering also
-accept supplied nested collections; they do not enforce preview depth or that
-initial node budget. Adapters remain responsible for bounded previews.
-Roots default to newest first. Every adapter must support `newest` and `oldest`;
-`oldest` is the exact reverse of `newest`, ties included, and both are
-deterministic. Adapters deliberately support any additional sort modes. The
-library never sorts: order is the adapter's.
-Root pages replace one another. With a known count, navigation calculates
-`Math.ceil(totalRootCount / commentsPerPage)` and corrects an out-of-range page,
-retaining page one for a known empty discussion. The count includes retained
-root markers and excludes replies. Without a count, Previous/Next uses the
-current page and required `hasNextPage`; no total or last page is guessed.
-An empty unknown-count page beyond page one retains Previous. Page one with no
-further page draws no pager. The navigation repeats under a list taller than the window
-(measured, so page size, long comments and opened replies all count), and under a
-shorter page picked from there, so the control just pressed stays. An arrow at either end is marked `aria-disabled` and does nothing; it keeps
-focus and its place in the tab order.
+- Every adapter supports `newest` and its exact reverse, `oldest`, with a stable order
+  for ties. The library never sorts.
+- A page carries one level of reply previews, and the replies of those replies are
+  unread. Nothing enforces this, so adapters must bound their previews.
+- `totalRootCount` includes tombstones and excludes replies. With it, the pager shows
+  numbered pages. Without it, the pager uses `hasNextPage` and shows no total.
 
-`getReplies` starts a parent's oldest-first collection when continuation is
-omitted, then follows opaque adapter-owned continuations. Preview-only rendering
-starts no parent reads. First expansion starts independently from the beginning,
-including previously previewed replies; every parent read uses the configured
-fetch size (default fifteen). The query replaces its preview once its prefix
-covers the shown preview or confirms completion. Until then the preview stays
-visible. Sources are not seeded, merged or deduplicated into each other.
+### Reply collections
 
-Each section reveals five more replies per action by default, using cached
-coverage first and otherwise requesting one next slice. Short slices need not
-fill that increment. Retry retains the target. Compatible sections share data
-but keep reveal counts, forms and feedback local. Refresh replays loaded slices
-sequentially from the start using fresh continuations; three loaded fifteen-item
-slices can require three logical reads. Logical reads may compose several
-backend calls. Hidden branches disconnect their subscriptions and defer reads.
+Replies are oldest first. A preview and a parent read are independent sources:
+
+- Replies start open and show only the preview. The parent read starts when the reader
+  presses "Load more replies", and it starts from the first reply.
+- The preview stays until the read covers it, then the read replaces it. The library
+  does not merge the two.
+- Each press shows `replyRevealIncrement` more replies. It uses cached replies first,
+  then requests at most one slice.
+- Sections under one provider share the data, but each keeps its own reveal count, forms
+  and feedback.
+- A refresh replays the loaded slices in sequence with fresh continuations. Three loaded
+  slices can take three reads.
+- A continuation that the adapter rejects as unusable restarts the parent read once for
+  each press. After that, the reader gets an ordinary retry.
 
 ## Nesting and deletion
 
-The [thread renderer](../../../packages/thread-spool/src/react/ui/comments/thread/ThreadNode.tsx)
-renders available nodes recursively without a fetch cascade. Structural depth
-is unlimited by default; visual indentation caps at three, and stops sooner in a
-[narrow container](styling.md#narrow-containers). A configured finite
-depth limits reading and reply creation. Known excess availability produces a
-developer diagnostic and hides out-of-limit descendants/controls, without
-flattening relationships or fetching to audit depth.
+`maxReplyDepth` limits how deep readers can read and reply, and is unlimited by default.
+Descendants beyond the limit are hidden, not flattened, and the library logs a
+diagnostic. `maxIndentationDepth` only limits indentation.
 
-The backend chooses removal, rejection or a tombstone with descendants.
-Tombstones have no Reply/Edit/Delete actions or fabricated body/author/timestamps.
-Surviving ordinary descendants remain replyable under normal depth and backend
-rules. Authoritative removal unmounts that branch; cached-content retention does
-not keep confirmed removed comments on screen.
-
-Leaf comments do not mount a reply collection or create an empty reply query. A
-positive direct reply count, preview items or continuation mounts the collection.
-Collapsing a branch preserves its local reveal state. Refreshed parent data with
-no reply evidence unmounts the collection and clears that local state; existing
-query data remains subject to normal cache retention.
+The backend chooses whether a delete removes the comment, leaves a tombstone or is
+refused. A tombstone has no actions, but its descendants still accept replies. After the
+backend confirms a removal, the library does not keep the comment on screen from its
+cache.
 
 ## Mutations and refresh
 
-`create` and `update` return the saved `Comment` as `{ comment }`; `delete`
-returns nothing. The returned comment is a stand-in, never a source of truth:
-the refreshed collections win wherever they include it. A write succeeds once it
-is persisted and then invalidates all comment collections of its discussion,
-separate from the session's viewer. Enabled active reads refresh and inactive reads
-defer; the submitting form completes once that refresh settles. Read failure
-after persistence is reported with content, not as a failed write. There are no
-optimistic rows or automatic write retries.
-Operations retain their original adapter/client/discussion/parent and callbacks.
+A write succeeds when the backend saves it. The write then follows these steps:
 
-A new root comment selects `newest` and page one, whatever order and page the
-reader was on, whether or not a total is available. The refetch of that page
-shows it, so roots are not pinned or kept locally. Replies leave sort and page
-alone.
+1. The adapter returns the saved comment. A delete returns nothing.
+2. The client invalidates the discussion's comments, but not the viewer.
+3. The form completes when the refetch settles. A failed refetch does not turn the write
+   into a failure.
 
-A new reply is kept in the discussion, by parent, because a refetch does not bring
-it into view when its parent shows only some of its replies. It shows after the
-parent's visible replies and after the "Load more replies" row, until the replies
-shown include its ID; the row then stands for the replies between. The row hides
-when the kept reply is the only one not yet shown, and the toggle's reply count
-includes it. An edit replaces the kept comment with the one the update returned;
-a delete removes it. It is kept only once persistence is confirmed, so it is not
-an optimistic row, and it lasts as long as the mounted discussion. Highlighting
-and the "Reply posted" announcement apply when the comment is rendered.
+The library uses the returned comment only until the refetch. If the refetch includes
+the comment, that version replaces the returned one. There are no optimistic rows and no
+automatic write retries, because a failed write can already have reached the server.
 
-A comment held for approval is a known limitation: the library shows a saved
-comment as if readers could see it. A pinned root at the top of page one under
-`newest` is the path if held comments are added. See
-[ADR-0026](../decisions/0026-comment-write-results-and-new-comment-placement.md).
+### Where a new comment appears
 
-Error-boundary recovery directly refetches the discussion's comment/reply queries
-and the current session's viewer for the discussion, including eligible inactive queries
-whose content observers are unmounted. Mutation success uses invalidation instead.
-See [render recovery](rendering.md#error-recovery). A known unusable
-continuation gets at most one automatic parent restart/resume per reveal action;
-repeated failure retains content and the target with ordinary branch retry.
-Other transient retries follow the [operation failure policy](integration.md#operation-failures).
+- **A root comment** returns the reader to `newest`, page 1, where the refetch shows it.
+- **A reply** keeps the reader's place. If the visible replies do not include the new
+  reply yet, the discussion shows it after the "Load more replies" row until they do.
+  When the discussion unmounts, it discards that copy.
+
+A comment held for approval is a known limitation: the library shows it as if readers
+could see it. See
+[ADR-0026](../decisions/0026-comment-write-results-and-new-comment-placement.md#held-comments).
