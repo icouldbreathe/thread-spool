@@ -32,6 +32,11 @@
       src="https://img.shields.io/npm/dependency-version/@icouldbreathe/thread-spool/peer/react?style=flat-square&amp;labelColor=17304f&amp;color=2f7fe0&amp;label=react"
       alt="Supported React version"
   /></a>
+  <a href="https://github.com/icouldbreathe/thread-spool/blob/main/LICENSE"
+    ><img
+      src="https://img.shields.io/badge/license-MIT-2f7fe0?style=flat-square&amp;labelColor=17304f"
+      alt="MIT license"
+  /></a>
 </p>
 
 Use Thread Spool when you want comments on your site, but want to keep the data, the
