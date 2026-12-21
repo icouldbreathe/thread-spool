@@ -39,19 +39,22 @@
   /></a>
 </p>
 
-## Why Thread Spool
+## Why use Thread Spool
 
-Thread Spool is the comment section, and the backend is yours: a small database, an API
-you already have, or something fully custom. You connect the two with an adapter, which
-is six methods that read and write comments. The interface follows your backend's rules.
+Thread Spool is a ready-made comment section for React apps. Unlike a hosted comment
+service, it has no server and stores nothing: your comments, accounts and rules stay in
+your own backend, on any stack. You connect it with an adapter, an object with six
+methods that read and write comments.
 
 ## Features
 
-- Threaded replies, numbered pages and sort orders
+- Threaded replies, sort orders and numbered pages
 - Guests, signed-in accounts, or both
-- Editing and deleting, with time limits and moderators
+- Editing and deleting, with optional time limits and moderators
+- Styles for Markdown that your backend renders as HTML
 - Light and dark palettes, and CSS properties to change them
 - Keyboard and screen reader support
+- TypeScript types, and Zod schemas to validate data on your server
 
 > [!NOTE]
 > Thread Spool is in pre-release development. Public APIs can change before 1.0.
