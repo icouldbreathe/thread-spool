@@ -10,10 +10,13 @@ export function Composer() {
   const { user, onSignIn } = useThreadSpoolSession();
   const { locked } = useDiscussion();
   const { allowAnonymous, defaultAuthenticatedAvatarUrl } = useThreadSpoolConfig();
+
   const showSession = Boolean(user || onSignIn);
   const { data: viewer } = useViewer();
+
   // The viewer may not comment here, so nobody is said to be commenting.
   const shut = locked || viewer?.permissions.canComment === false;
+
   return (
     <div className={styles.region}>
       <div className={styles.composerShell}>

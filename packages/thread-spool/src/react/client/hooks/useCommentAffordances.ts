@@ -19,10 +19,10 @@ export function useCommentAffordances(
     if (nextExpiry === null) {
       return;
     }
+
     const expiryTime: number = nextExpiry;
 
-    // Core policy includes the exact expiry millisecond. The effect may run
-    // after that deadline even if the render still allowed owner actions.
+    // The action is still allowed in the expiry millisecond itself, so the timer aims one past it.
     let timer: ReturnType<typeof setTimeout>;
     function scheduleExpiry() {
       const delay = Math.min(MAX_TIMEOUT_DELAY, Math.max(0, expiryTime - Date.now() + 1));
@@ -31,7 +31,9 @@ export function useCommentAffordances(
         else scheduleExpiry();
       }, delay);
     }
+
     scheduleExpiry();
+
     return () => clearTimeout(timer);
   }, [comment, viewer, affordances.canEdit, affordances.canDelete]);
 

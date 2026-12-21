@@ -18,11 +18,7 @@ export interface UseCreateFormOptions {
 }
 
 /**
- * The create-comment logic that the root comment form and the reply form share: the
- * draft, its validation and submission, and the feedback. It returns the props
- * of a props-only form view; the form adds its own labels, buttons and layout.
- * Whether a name field is needed, and whether the discussion and the reader allow
- * posting, are decided here, so every form reads them the same way.
+ * What the root comment form and the reply form share. Returns the props of a props-only form view.
  */
 export function useCreateForm({ parentId, onSuccess }: UseCreateFormOptions = {}) {
   const { onCommentCreated, guestName: rememberedName } = useDiscussionInteractions();
@@ -33,9 +29,9 @@ export function useCreateForm({ parentId, onSuccess }: UseCreateFormOptions = {}
   const commentInputState = useCommentInput({ defaultDisplayName: rememberedName });
   const { user } = useThreadSpoolSession();
   const { locked } = useDiscussion();
-  // Until the viewer arrives, or if it fails to, the form is offered: the backend refuses
-  // what the viewer may not do.
+  // Offered until the viewer arrives: the backend refuses what the viewer may not do.
   const { data: viewer } = useViewer();
+
   const permitted = parentId
     ? (viewer?.permissions.canReply ?? true)
     : (viewer?.permissions.canComment ?? true);
@@ -44,14 +40,15 @@ export function useCreateForm({ parentId, onSuccess }: UseCreateFormOptions = {}
   if (locked) lock = "discussion-locked";
   else if (!user && !allowAnonymous) lock = "guests-off";
   else if (!permitted) lock = parentId ? "cannot-reply" : "cannot-comment";
+
   const submitMutation = useSubmitComment();
   const { submitComment, loading } = submitMutation;
 
   const { input, setInput, validateAll, displayName, setDisplayName, errorMsg, setErrorMsg } =
     commentInputState;
 
-  // The write resolves after this render, so close through the callback the parent
-  // most recently rendered rather than the one captured at submit time.
+  // The write resolves after this render, so call the latest callback, not the one captured at
+  // submit.
   const closeOnSuccess = useRef(onSuccess);
   useEffect(() => {
     closeOnSuccess.current = onSuccess;
@@ -59,6 +56,7 @@ export function useCreateForm({ parentId, onSuccess }: UseCreateFormOptions = {}
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
     if (loading || lock !== undefined || !validateAll()) return;
 
     const draft: CommentCreateDraft = {
@@ -75,12 +73,14 @@ export function useCreateForm({ parentId, onSuccess }: UseCreateFormOptions = {}
     submitComment(draft, {
       onSuccess: (comment) => {
         setInput("");
+
         onCommentCreated({
           id: comment?.id ?? null,
           comment,
           parentId: draft.parentId,
           guestName: draft.guestName,
         });
+
         closeOnSuccess.current?.();
       },
       onError: (error) => {

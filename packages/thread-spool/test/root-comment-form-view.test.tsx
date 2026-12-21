@@ -22,16 +22,21 @@ describe("props-only root comment form", () => {
   it("renders without providers and forwards edits/submission without owning input", () => {
     const { rerender } = render(<RootCommentFormView {...props} className="host-form" />);
     const text = screen.getByRole("textbox", { name: "Comment text" });
+
     expect(text).toHaveValue("A draft");
     expect(text).toHaveAttribute("placeholder", "Write a comment…");
     expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Guest");
     expect(screen.getByRole("form")).toHaveClass("thread-spool-form", "host-form");
+
     fireEvent.change(text, { target: { value: "New draft" } });
     expect(props.onInputChange).toHaveBeenCalledWith("New draft");
+
     fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: "Alice" } });
     expect(props.onDisplayNameChange).toHaveBeenCalledWith("Alice");
+
     fireEvent.submit(screen.getByRole("form"));
     expect(props.onSubmit).toHaveBeenCalledOnce();
+
     rerender(<RootCommentFormView {...props} input="Updated by parent" />);
     expect(screen.getByRole("textbox", { name: "Comment text" })).toBe(text);
     expect(text).toHaveValue("Updated by parent");
@@ -45,6 +50,7 @@ describe("props-only root comment form", () => {
     expect(screen.getByRole("form")).toContainElement(screen.getByText("Supplied identity"));
     expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue("A draft");
   });
+
   it("associates guest-name errors with the name input", async () => {
     render(<RootCommentFormView {...props} errorMsg="Enter your name" />);
     expect(await screen.findByRole("alert")).toHaveTextContent("Enter your name");
@@ -62,9 +68,9 @@ describe("props-only root comment form", () => {
     expect(screen.getByRole("textbox", { name: "Name" })).toBeDisabled();
     expect(screen.getByRole("textbox", { name: "Comment text" })).toBeDisabled();
     expect(screen.getByRole("form", { name: "Comment form" })).toHaveAttribute("aria-busy", "true");
+
     const button = screen.getByRole("button", { name: "Posting" });
     expect(button).toBeDisabled();
-    // The words are the announcement: no neutral message row is left behind.
     expect(screen.queryByRole("status")).toBeNull();
   });
 
@@ -85,10 +91,12 @@ describe("props-only root comment form", () => {
       <RootCommentFormView {...props} displayName="Alexandria" maxDisplayNameLength={5} />,
     );
     const name = screen.getByRole("textbox", { name: "Name" });
+
     expect(name).toHaveValue("Alexandria");
     expect(name).toBeInvalid();
     expect(screen.getByText("10/5")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Post" })).toBeDisabled();
+
     // A signed-in reader has no name field to hold it up.
     rerender(
       <RootCommentFormView
@@ -98,6 +106,7 @@ describe("props-only root comment form", () => {
         showGuestName={false}
       />,
     );
+
     expect(screen.getByRole("button", { name: "Post" })).toBeEnabled();
   });
 
@@ -107,6 +116,7 @@ describe("props-only root comment form", () => {
       "placeholder",
       "Sign in to post",
     );
+
     expect(document.querySelector("[data-status]")).toBeNull();
 
     rerender(<RootCommentFormView {...props} input="A draft" lock="guests-off" />);

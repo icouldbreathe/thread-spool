@@ -2,6 +2,7 @@ body {
   margin: 0;
   font-family: system-ui, sans-serif;
 }
+
 main {
   display: flex;
   flex-wrap: wrap;
@@ -9,14 +10,17 @@ main {
   gap: 1.5rem;
   padding: 1rem;
 }
+
 section {
   flex: 1 1 320px;
   min-width: 0;
 }
+
 .night-surface {
   background: #0b1220;
   color: #e2e8f0;
 }
+
 .night-theme {
   --thread-spool-background: #0b1220;
   --thread-spool-foreground: #e2e8f0;

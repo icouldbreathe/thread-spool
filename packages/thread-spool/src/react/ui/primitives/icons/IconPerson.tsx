@@ -1,6 +1,6 @@
 import type { IconProps } from "./IconProps";
 
-/** Head and shoulders, filled so it still reads at the smallest avatar size. */
+/** Filled, so it still reads at the smallest avatar size. */
 export default function IconPerson({ size = 24, ...props }: IconProps) {
   return (
     <svg

@@ -29,6 +29,7 @@ export const deepLevels = 6;
 
 function deepReplies(level = 1): ThreadSpec[] {
   if (level > deepLevels) return [];
+
   return [
     thread({
       author: level % 2 ? casey : reader,
@@ -177,8 +178,8 @@ export const edgeCaseThreads: Readonly<Record<string, ThreadSpec>> = {
     },
   }),
   "text-empty-rendered": thread({
-    // The empty value breaks the model, which wants one with something in it. The card
-    // notes that there is nothing to show instead of leaving a blank.
+    // Breaks the model on purpose, which wants a value with something in it. The card says that
+    // there is nothing to show.
     author: guestNamed("Edge case: contract-breaking empty rendered body"),
     ago: "175m",
     body: {

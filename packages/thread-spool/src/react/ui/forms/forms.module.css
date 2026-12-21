@@ -6,14 +6,8 @@
       margin-block: 0;
     }
 
-    /* The composer is a defined surface: session, writing row, actions. It is
-       the one raised block above a flat discussion.
-
-       Its edge is a border drawn over the box, just inside it, by a pseudo-element.
-       It takes no room, so the session strip reaches it, and it is painted above
-       what it edges, so a row's own line cannot run over it at any display scale or
-       in any browser. A transparent border would leave a rim around the strip, and
-       covering a border would break it. */
+    /* A pseudo-element draws the edge over the box. A real border would leave a rim
+       around the session strip, and a row's own line could run over it. */
     .composerShell {
       position: relative;
       border-radius: var(--_thread-spool-radius);
@@ -40,8 +34,6 @@
       box-shadow: var(--_thread-spool-form-shadow);
     }
 
-    /* The focused composer is marked by its surface, not by a ring around the
-       textarea. */
     .composerShell:has(.form:focus-within) {
       box-shadow: 0 0 0 3px color-mix(in srgb, var(--thread-spool-accent) 12%, transparent);
     }
@@ -63,9 +55,8 @@
       box-shadow: 0 0 0 3px color-mix(in srgb, var(--thread-spool-accent) 12%, transparent);
     }
 
-    /* Who is commenting, and how to change that: always visible, above the
-       writing line, never in the action bar. One fixed height for guest and
-       viewer alike, so switching identity cannot move the writing row. */
+    /* One fixed height for guest and viewer alike, so switching identity cannot move
+       the writing row. */
     .session {
       display: flex;
       flex-wrap: wrap;
@@ -80,27 +71,24 @@
       border-block-end: 1px solid var(--_thread-spool-inner-border);
       border-start-start-radius: var(--_thread-spool-radius);
       border-start-end-radius: var(--_thread-spool-radius);
-      /* The same quiet surface as the sort button and code blocks. */
       background: var(--thread-spool-muted);
       color: var(--thread-spool-secondary);
       font-size: var(--_thread-spool-type-meta);
-      /* Its wording follows the room it has. The intrinsic size is what a
-         shrink-to-fit host is offered instead of none. */
+      /* A container gives a shrink-to-fit host no content width, hence the
+         intrinsic size. */
       container: thread-spool-session / inline-size;
       contain-intrinsic-inline-size: 16rem;
     }
 
-    /* A guest's words wrap, within one if they must, to keep the sign-in route
-       beside them. The basis leaves a route 7.5rem; a wider one takes its own
-       line. */
+    /* A guest's words wrap, to keep the sign-in route beside them. The basis leaves
+       the route 7.5rem; a wider one takes its own line. */
     .sessionGuest {
       flex: 1 1 calc(100% - 8rem);
       min-inline-size: 3rem;
       overflow-wrap: anywhere;
     }
 
-    /* Short of room only "Guest" shows; the whole sentence is still read out. A
-       signed-in viewer's name does the same (session.module.css). */
+    /* Only "Guest" shows; the whole sentence is still read out. */
     @container thread-spool-session (width < 16rem) {
       .sessionPrefix {
         position: absolute;
@@ -117,8 +105,6 @@
       }
     }
 
-    /* Every comment form is one surface: optional guest name, the writing line
-       and the bar. Inline forms stand on their own inside a comment. */
     .form {
       min-inline-size: 0;
       margin-block: var(--_thread-spool-space-sm);
@@ -139,10 +125,9 @@
       font-size: var(--_thread-spool-type-prose);
     }
 
-    /* Inside the composer card the shell carries the edge and the focus state, so
-       the form itself is flat. The shell has no surface of its own: one behind the
-       session strip would show as a pale fringe where the strip's corners are
-       smoothed. */
+    /* The shell carries the edge and the focus state, so the form itself is flat.
+       The shell has no surface: one would show as a pale fringe at the strip's
+       corners. */
     .composerShell .form {
       margin-block: 0;
       background: var(--_thread-spool-form-surface);
@@ -203,8 +188,8 @@
       resize: vertical;
     }
 
-    /* The guest name sits above the writing line, divided from it. Its count
-       shares the name's line at the inline end instead of adding a row. */
+    /* The count shares the name's line at the inline end instead of adding a row.
+       */
     .name {
       display: flex;
       align-items: center;
@@ -227,7 +212,7 @@
       padding: 0.5rem 0.75rem;
     }
 
-    /* As the composer's bar does, above. */
+    /* The composer's edge takes a pixel of the padding, as in its bar. */
     .composerShell .name .field {
       padding-inline: calc(0.75rem - 1px);
     }
@@ -236,23 +221,16 @@
       padding-inline-end: calc(0.75rem - 1px);
     }
 
-    /* A field the form has rejected is tinted, a little more strongly than an
-       error message's surface as nothing else outlines it. The name's row takes
-       the tint too, so it runs under the count. */
+    /* The name's row takes the tint too, so it runs under the count. */
     .field[aria-invalid="true"],
     .name:has([aria-invalid="true"]) {
       background: color-mix(in srgb, var(--thread-spool-error) 7%, var(--thread-spool-background));
     }
 
     /* ---- Resting line ---------------------------------------------------
-
-       A form with nothing to dismiss (the composer) rests as one quiet line.
-       It opens on focus, a draft, or an outcome that has to stay readable after
-       the draft is gone, and stays open under its help, as
-       :focus-within does not see focus inside a popover. A dismissible form
-       (reply, edit) was opened on purpose and stays open, so its Cancel is always
-       in reach. The guest name and the bar shrink away instead of popping, so the
-       form settles the way losing focus settles it. */
+       A form with nothing to dismiss (the composer) rests as one quiet line. It
+       stays open under its help by its own rule, as :focus-within does not see
+       focus inside a popover. */
 
     .form:not([data-dismissible]) textarea.field {
       block-size: 2.875rem;
@@ -261,10 +239,8 @@
       transition: block-size var(--_thread-spool-interaction-duration) ease-out;
     }
 
-    /* Each of the composer's two rows sits in a grid track that runs from 0fr to
-       1fr, so its room grows in step with the writing line whatever its height,
-       without a script measuring it. The row keeps its own size throughout and
-       the room clips it, so only the track changes from frame to frame. */
+    /* A grid track that runs from 0fr to 1fr, so each row's room grows in step with
+       the writing line whatever its height, without a script measuring it. */
     .form:not([data-dismissible]) :is(.nameRow, .barRow) {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -279,8 +255,7 @@
     }
 
     /* Each row holds to the side facing the writing line, so its divider stays
-       against that line while it moves. The track is shorter than the room until
-       it is fully open, so both are aligned. */
+       against that line while it moves. */
     .form:not([data-dismissible]) .name {
       align-self: end;
     }
@@ -317,9 +292,9 @@
       transition-delay: 0s;
     }
 
-    /* A height the reader dragged is set inline. A resting composer is empty, so
-       it still closes to one line: a maximum holds against that height, which
-       returns when the form opens again. */
+    /* A height the reader dragged is set inline, so only a maximum can close a
+       resting composer to one line. The height returns when the form opens again.
+       */
     .form:not(
         [data-dismissible],
         :focus-within,
@@ -366,12 +341,7 @@
       }
     }
 
-    /* ---- Bar------------------------------------------------------------
-
-       The bar carries the form's outcome at its inline start, read next to the
-       button that caused it. The count, Cancel and the commit button stay at
-       the inline end; the message slot takes the leftover width, so neither
-       end depends on the writing direction. */
+    /* ---- Bar ------------------------------------------------------------ */
 
     .bar {
       --_thread-spool-bar-padding-block: 0.5rem;
@@ -382,13 +352,12 @@
       gap: var(--_thread-spool-space-sm) var(--_thread-spool-space-md);
       padding: var(--_thread-spool-bar-padding-block) var(--_thread-spool-bar-padding-inline);
       border-block-start: 1px solid var(--_thread-spool-inner-border);
-      /* Its failure layout follows the room it has. The intrinsic size is what a
-         shrink-to-fit host is offered instead of none. */
+      /* A container gives a shrink-to-fit host no content width, hence the
+         intrinsic size. */
       container: thread-spool-bar / inline-size;
       contain-intrinsic-inline-size: 26rem;
     }
 
-    /* The message slot yields to the button row instead of pushing it out. */
     .bar > div:first-child {
       flex: 1 1 12rem;
       min-inline-size: 0;
@@ -440,8 +409,7 @@
       block-size: 1.875rem;
       border-radius: var(--_thread-spool-radius-sm);
       /* Quieter than grey text, so it does not pull the eye from the writing, yet
-         over 3:1 against the form in the default palette, and stronger as that
-         grey is. */
+         over 3:1 against the form in the default palette. */
       color: color-mix(in srgb, var(--thread-spool-secondary) 68%, var(--thread-spool-background));
       /* Where hover opens the help, a passing pointer does not. */
       interest-delay: 0.2s;
@@ -463,11 +431,9 @@
       box-sizing: border-box;
       inline-size: max-content;
       max-inline-size: min(20rem, calc(100vw - 2rem));
-      /* Longer help scrolls, so it still fits beside its button. */
       max-block-size: min(24rem, calc(100vh - 2rem));
       overflow: auto;
       padding: 0.75rem;
-      /* The forms' own surface, lifted off a dark page. */
       background: var(--_thread-spool-form-surface);
       color: var(--thread-spool-foreground);
       border: 1px solid var(--_thread-spool-inner-border);
@@ -504,7 +470,6 @@
       font-weight: 600;
     }
 
-    /* The host writes its line breaks as they should show. */
     .helpText {
       white-space: pre-line;
     }
@@ -552,22 +517,18 @@
       font-weight: 500;
     }
 
-    /* A delete form's question is its heading, with no field under it to give it
-       room below. */
     .question {
       padding-block-end: var(--_thread-spool-space-sm);
     }
 
-    /* In a narrow form the buttons share the whole width, in taller halves, under
-       whatever the bar has to say. A failure takes a tinted strip across it. */
     @container thread-spool-bar (width < 26rem) {
       /* Left in place, an empty message slot would keep a gap above the buttons. */
       .bar > div:first-child:empty {
         display: none;
       }
 
-      /* The buttons stand as far off the divider and the form's foot as off its
-         sides: this tops the bar's own padding up to its side padding. */
+      /* Tops the bar's padding up to its side padding, so the buttons stand as far
+         off the divider and the foot as off the sides. */
       .submit {
         margin-block: var(--_thread-spool-space-xs);
       }
@@ -593,7 +554,6 @@
         min-block-size: 2.5rem;
       }
 
-      /* The help button keeps its own width among the buttons, as tall. */
       .submit .helpButton {
         flex: none;
         block-size: 2.5rem;
@@ -619,11 +579,11 @@
       }
     }
 
-    /* Forced colours drop shadows and replace the colours that mark focus and an
-       invalid field. These draw them again in outlines and system colours. */
+    /* Forced colours drop the shadows and colours that mark focus and an invalid
+       field, so outlines draw them again. */
     @media (forced-colors: active) {
-      /* Each covers its form's own edge. The composer's stays inside its box, as
-         the edge does; an inline form's straddles its border. */
+      /* The composer's outline stays inside its box, as its edge does; an inline
+         form's straddles its border. */
       .form[data-dismissible]:focus-within {
         outline: 2px solid Highlight;
         outline-offset: -1px;

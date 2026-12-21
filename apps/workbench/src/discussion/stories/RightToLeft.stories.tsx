@@ -32,7 +32,6 @@ const inDirection =
   );
 
 const directionArgs = {
-  // One realistic thread, four levels deep, as the mirrored stem and branches need.
   dataset: "realistic",
   thread: "motion-config",
   replyPreviewSize: 4,
@@ -40,12 +39,8 @@ const directionArgs = {
 } satisfies Partial<DiscussionArgs>;
 
 /**
- * The same discussion in a left-to-right and a right-to-left document.
- *
- * Nothing in the thread drawing knows about direction: the grid tracks and the strokes are
- * written with logical properties, so the gutter and the corridor move to the inline end and
- * each elbow's border turns on that side too. Two levels of replies make the mirrored stem
- * and branches easy to compare against the layout.
+ * The same discussion in a left-to-right and a right-to-left document. Two levels of replies make
+ * the mirrored stem and branches easy to compare.
  */
 export const LeftToRight = meta.story({
   name: "Left to right",
@@ -54,9 +49,8 @@ export const LeftToRight = meta.story({
 });
 
 /**
- * The same tree in an RTL document: the gutter and the corridor are on the inline end, every
- * elbow bends the other way, and clicking the line still toggles the list. Compare with
- * **Left to right**.
+ * The gutter and the corridor are on the inline end, every elbow bends the other way, and clicking
+ * the line still toggles the list. Compare with **Left to right**.
  */
 export const RightToLeft = meta.story({
   name: "Right to left",

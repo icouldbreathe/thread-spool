@@ -7,10 +7,11 @@ export function useFixtureLifetime(runtime: FixtureRuntime) {
   useEffect(() => {
     const lifetime = lease.current;
     lifetime.attachments++;
+
     return () => {
       lifetime.attachments--;
-      // Effect replay reattaches synchronously. A real unmount disposes before
-      // timers can complete old operations or deliver events to the observer.
+      // StrictMode attaches again at once, so a microtask later a count of zero means a real
+      // unmount.
       queueMicrotask(() => {
         if (lifetime.attachments === 0) runtime.dispose();
       });

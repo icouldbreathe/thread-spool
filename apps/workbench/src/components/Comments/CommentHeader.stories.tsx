@@ -87,12 +87,10 @@ export const HostProviderIcon = meta.story({
   },
 });
 
-/** Host logos for popular providers, to compare their shapes and weight. */
 export const PopularProviderIcons = meta.story({
   name: "Popular provider icons",
   args: { identityProviders: popularProviders },
   render: (args) => (
-    // As in Shades, each header takes its own box.
     <div style={{ display: "grid", gap: "1rem" }}>
       {Object.entries(popularProviders).map(([provider, { label }]) => (
         <div key={provider}>
@@ -158,7 +156,6 @@ export const BackendTag = meta.story({
   },
 });
 
-/** A lone name centres on the avatar. */
 export const NameOnly = meta.story({
   name: "Name only",
   args: {

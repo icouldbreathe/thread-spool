@@ -18,8 +18,10 @@ it("decodes the drafts a server receives, dropping fields a client has no say in
       createdAt: "2000-01-01T00:00:00Z",
     }),
   ).toEqual(draft);
+
   expect(commentUpdateDraftSchema.parse({ body, parentId: "moved" })).toEqual({ body });
   expect(commentCreateDraftSchema.safeParse({ ...draft, parentId: undefined }).success).toBe(false);
+
   expect(
     commentUpdateDraftSchema.safeParse({ body: { source: { value: "", mimeType: "text/plain" } } })
       .success,
@@ -31,6 +33,7 @@ it("applies the edit rule to the author's id and the creation time alone", () =>
     author: { kind: "authenticated" as const, id: "ada" },
     timestamps: { createdAt: "2026-01-01T00:00:00Z" },
   };
+
   const viewer = makeViewer({ id: "ada", windowSeconds: 60 });
   const at = (time: string) => getCommentAffordances(comment, viewer, new Date(time));
 

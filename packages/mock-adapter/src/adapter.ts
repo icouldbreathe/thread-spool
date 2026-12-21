@@ -45,11 +45,13 @@ async function defaultRun<T>(
 export function createMockAdapter(options: MockAdapterOptions): ThreadSpoolAdapter {
   const store = createMockStore(options.seed, options.now ?? Date.now);
   const run = options.run ?? defaultRun;
+
   return {
     getViewer(input) {
       const viewer = options.viewer();
       const signedIn = viewer !== null;
       const moderator = viewer?.moderator === true;
+
       return run("getViewer", { ...input }, () => ({
         id: viewer ? viewer.account.id : null,
         permissions: {
@@ -63,28 +65,35 @@ export function createMockAdapter(options: MockAdapterOptions): ThreadSpoolAdapt
         limits: { editOwnWithinSeconds: 3600, deleteOwnWithinSeconds: 3600 },
       }));
     },
+
     getRoots(input) {
       return run("getRoots", { ...input }, () => store.getRoots(input));
     },
+
     getReplies(input) {
       return run("getReplies", { ...input }, () => store.getReplies(input));
     },
+
     create(input) {
       return run("create", { ...input }, () => {
         const viewer = options.viewer();
         const guestName = input.draft.guestName;
+
         const author: CommentAuthor | null = viewer
           ? viewer.account
           : guestName
             ? { kind: "guest", displayName: guestName }
             : null;
         if (!author) throw new ThreadSpoolError("invalid-input");
+
         return store.create(input, author);
       });
     },
+
     update(input) {
       return run("update", { ...input }, () => store.update(input));
     },
+
     delete(input) {
       return run("delete", { ...input }, () => store.delete(input));
     },

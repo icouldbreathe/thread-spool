@@ -17,11 +17,14 @@ async function setup(config = {}) {
       comment: { ...replyOne.comment, id: `reply-${index + 1}` },
     }),
   );
+
   const preview = { items: items.slice(0, 3), continuation: "3" };
+
   const adapter = lifecycleAdapter({
     getReplies: vi.fn(async ({ continuation, limit }) => {
       const offset = Number(continuation ?? 0);
       const end = Math.min(offset + limit, items.length);
+
       return {
         items: items.slice(offset, end),
         continuation: end < items.length ? String(end) : null,
@@ -32,6 +35,7 @@ async function setup(config = {}) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
   });
+
   const wrapper = ({ children }) => (
     <ThreadSpoolProvider
       adapter={adapter}
@@ -56,6 +60,7 @@ async function setup(config = {}) {
         }),
       { wrapper, initialProps: props },
     );
+
   return { adapter, preview, client, mount };
 }
 
@@ -64,11 +69,14 @@ const replyReads = (adapter) => adapter.getReplies.mock.calls.map(([input]) => i
 it("shows previews without reads, starts at fifteen and reveals 3→8→13 locally", async () => {
   const { adapter, mount } = await setup();
   const hook = mount();
+
   expect(hook.result.current.items).toHaveLength(3);
   expect(replyReads(adapter)).toHaveLength(0);
+
   await act(() => hook.result.current.reveal());
   expect(hook.result.current.items).toHaveLength(8);
   expect(replyReads(adapter)).toMatchObject([{ limit: 15, continuation: undefined }]);
+
   await act(() => hook.result.current.reveal());
   expect(hook.result.current.items).toHaveLength(13);
   expect(replyReads(adapter)).toHaveLength(1);
@@ -77,13 +85,16 @@ it("shows previews without reads, starts at fifteen and reveals 3→8→13 local
 it("retains a short incomplete preview fallback and pending retry target without chasing", async () => {
   const { adapter, mount } = await setup({ replyFetchSize: 2 });
   const hook = mount();
+
   await act(() => hook.result.current.reveal());
   expect(hook.result.current.items).toHaveLength(3);
   expect(replyReads(adapter)).toHaveLength(1);
+
   adapter.getReplies.mockRejectedValueOnce(new Error("Read failed"));
   await act(() => hook.result.current.reveal());
   expect(hook.result.current.items).toHaveLength(3);
   expect(hook.result.current.hasError).toBe(true);
+
   await act(() => hook.result.current.retry());
   expect(hook.result.current.items).toHaveLength(4);
   expect(replyReads(adapter)).toHaveLength(3);
@@ -92,6 +103,7 @@ it("retains a short incomplete preview fallback and pending retry target without
 it("uses completion rather than stale counts or short-slice length", async () => {
   const { adapter, mount } = await setup();
   const complete = mount({ preview: { items: [], continuation: null }, directReplyCount: 100 });
+
   expect(complete.result.current.hasMore).toBe(false);
   expect(replyReads(adapter)).toHaveLength(0);
 
@@ -101,6 +113,7 @@ it("uses completion rather than stale counts or short-slice length", async () =>
   await act(() => short.result.current.reveal());
   expect(short.result.current.items).toHaveLength(3);
   expect(short.result.current.hasMore).toBe(true);
+
   await act(() => short.result.current.reveal());
   expect(short.result.current.items).toHaveLength(8);
 });
@@ -113,6 +126,7 @@ it("shares fetched data while retaining independent local reveal counts", async 
   await act(() => a.result.current.reveal());
   expect(a.result.current.items).toHaveLength(8);
   expect(b.result.current.items).toHaveLength(3);
+
   await act(() => b.result.current.reveal());
   expect(b.result.current.items).toHaveLength(8);
   expect(replyReads(adapter)).toHaveLength(1);
@@ -121,10 +135,12 @@ it("shares fetched data while retaining independent local reveal counts", async 
 it("keeps preview content on start failure and retry does not add another reveal increment", async () => {
   const { adapter, mount } = await setup();
   const hook = mount();
+
   adapter.getReplies.mockRejectedValueOnce(new Error("Read failed"));
   await act(() => hook.result.current.reveal());
   expect(hook.result.current.items).toHaveLength(3);
   expect(hook.result.current.hasError).toBe(true);
+
   await act(() => hook.result.current.retry());
   expect(hook.result.current.items).toHaveLength(8);
 });
@@ -132,18 +148,22 @@ it("keeps preview content on start failure and retry does not add another reveal
 it("refreshes three loaded slices sequentially and defers hidden collections", async () => {
   const { adapter, client, mount } = await setup({ replyRevealIncrement: 15 });
   const hook = mount();
+
   await act(() => hook.result.current.reveal());
   await act(() => hook.result.current.reveal());
   await act(() => hook.result.current.reveal());
   expect(hook.result.current.items).toHaveLength(45);
+
   adapter.getReplies.mockClear();
   await act(() => invalidateDiscussionComments(client, "fixture"));
   expect(replyReads(adapter)).toHaveLength(3);
   expect(hook.result.current.items).toHaveLength(45);
+
   hook.rerender({ active: false });
   adapter.getReplies.mockClear();
   await act(() => invalidateDiscussionComments(client, "fixture"));
   expect(replyReads(adapter)).toHaveLength(0);
+
   hook.rerender({ active: true });
   await waitFor(() => expect(replyReads(adapter)).toHaveLength(3));
 });
@@ -151,6 +171,7 @@ it("refreshes three loaded slices sequentially and defers hidden collections", a
 it("recovers one invalid continuation from the start without losing the reveal target", async () => {
   const { adapter, mount } = await setup({ replyRevealIncrement: 15 });
   const hook = mount();
+
   await act(() => hook.result.current.reveal());
   adapter.getReplies.mockRejectedValueOnce(new ThreadSpoolError("invalid-continuation"));
   adapter.getReplies.mockClear();
@@ -164,23 +185,29 @@ it("recovers one invalid continuation from the start without losing the reveal t
 it("checks actual coverage when a reveal joins a refresh", async () => {
   const { adapter, client, mount } = await setup();
   const hook = mount();
+
   await act(() => hook.result.current.reveal());
   await act(() => hook.result.current.reveal());
+
   const pending = deferred();
   const read = adapter.getReplies.getMockImplementation();
+
   adapter.getReplies.mockImplementation(async (input) => {
     await pending.promise;
     return read(input);
   });
+
   let refresh;
   act(() => {
     refresh = invalidateDiscussionComments(client, "fixture");
   });
+
   await act(async () => {
     const reveal = hook.result.current.reveal();
     pending.resolve();
     await Promise.all([reveal, refresh]);
   });
+
   expect(hook.result.current.items).toHaveLength(18);
 });
 
@@ -190,10 +217,12 @@ it("does not cancel a shared request when one observer leaves", async () => {
   const b = mount();
   const pending = deferred();
   const read = adapter.getReplies.getMockImplementation();
+
   adapter.getReplies.mockImplementation(async (input) => {
     await pending.promise;
     return read(input);
   });
+
   let one;
   let two;
 
@@ -201,12 +230,15 @@ it("does not cancel a shared request when one observer leaves", async () => {
     one = a.result.current.reveal();
     two = b.result.current.reveal();
   });
+
   a.unmount();
   expect(adapter.getReplies.mock.calls[0][0].signal.aborted).toBe(false);
+
   await act(async () => {
     pending.resolve();
     await Promise.all([one, two]);
   });
+
   expect(b.result.current.items).toHaveLength(8);
   expect(replyReads(adapter)).toHaveLength(1);
 });
@@ -214,7 +246,9 @@ it("does not cancel a shared request when one observer leaves", async () => {
 it("does not interpret arbitrary error code fields as a declared continuation failure", async () => {
   const { adapter, mount } = await setup({ replyRevealIncrement: 15 });
   const hook = mount();
+
   await act(() => hook.result.current.reveal());
+
   const read = adapter.getReplies.getMockImplementation();
   const spy = adapter.getReplies.mockClear().mockImplementation((params) =>
     params.continuation === undefined
@@ -225,11 +259,13 @@ it("does not interpret arbitrary error code fields as a declared continuation fa
           })(),
         ),
   );
+
   // Only the adapter's declared error type authorizes automatic restart.
   await act(() => hook.result.current.reveal());
   expect(hook.result.current.items).toHaveLength(15);
   expect(hook.result.current.hasError).toBe(true);
   expect(spy).toHaveBeenCalledTimes(1);
+
   spy.mockImplementation(read);
   adapter.getReplies.mockRejectedValueOnce(new ThreadSpoolError("invalid-continuation"));
   await act(() => hook.result.current.retry());
@@ -239,9 +275,12 @@ it("does not interpret arbitrary error code fields as a declared continuation fa
 it("uses the currently shown preview as fallback after an unexpanded preview refresh grows", async () => {
   const { preview, mount } = await setup({ replyFetchSize: 2 });
   const hook = mount({ preview: { ...preview, items: preview.items.slice(0, 1) } });
+
   expect(hook.result.current.items).toHaveLength(1);
+
   hook.rerender({ preview });
   expect(hook.result.current.items).toHaveLength(3);
+
   await act(() => hook.result.current.reveal());
   expect(hook.result.current.items).toHaveLength(3);
 });
@@ -249,9 +288,12 @@ it("uses the currently shown preview as fallback after an unexpanded preview ref
 it("permits one restart per reveal attempt and bounds repeated declared continuation failures", async () => {
   const { adapter, mount } = await setup({ replyRevealIncrement: 15 });
   const hook = mount();
+
   await act(() => hook.result.current.reveal());
+
   const read = adapter.getReplies.getMockImplementation();
   let fail = true;
+
   const spy = adapter.getReplies
     .mockClear()
     .mockImplementation((params) =>
@@ -259,13 +301,16 @@ it("permits one restart per reveal attempt and bounds repeated declared continua
         ? Promise.reject(new ThreadSpoolError("invalid-continuation"))
         : read(params),
     );
+
   await act(() => hook.result.current.reveal());
   expect(spy).toHaveBeenCalledTimes(3);
   expect(hook.result.current.items).toHaveLength(15);
   expect(hook.result.current.hasError).toBe(true);
+
   await act(() => hook.result.current.retry());
   expect(spy).toHaveBeenCalledTimes(6);
   expect(hook.result.current.items).toHaveLength(15);
+
   fail = false;
   await act(() => hook.result.current.retry());
   expect(hook.result.current.items).toHaveLength(30);

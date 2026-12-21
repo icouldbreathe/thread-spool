@@ -3,7 +3,6 @@
 -- looks at its own discussions, A and B, so other comments in the database are fine.
 begin;
 
--- Two discussions, a comment with a reply in one, and a comment in the other.
 insert into public.thread_spool_comments (id, discussion_id, parent_id, guest_name, body) values
   ('00000000-0000-4000-8000-00000000000a', 'A', null, 'Ada', 'Root'),
   ('00000000-0000-4000-8000-00000000000b', 'A', '00000000-0000-4000-8000-00000000000a', 'Bo', 'Reply'),
@@ -15,13 +14,11 @@ begin
   foreach visitor in array array['anon', 'authenticated'] loop
     execute format('set local role %I', visitor);
 
-    -- Reads, with the reply count.
     assert (select count(*) from public.thread_spool_comments where discussion_id in ('A', 'B')) = 3,
       visitor || ' reads comments';
     assert (select reply_count from public.thread_spool_feed where id = '00000000-0000-4000-8000-00000000000a') = 1,
       visitor || ' reads the feed with reply counts';
 
-    -- Posting a root and a reply works and returns the row.
     insert into public.thread_spool_comments (discussion_id, parent_id, guest_name, body)
       values ('A', null, 'Dee', 'New root') returning id into new_id;
     assert new_id is not null, visitor || ' gets the saved row back';
@@ -29,7 +26,6 @@ begin
       values ('A', '00000000-0000-4000-8000-00000000000a', 'Dee', 'New reply');
     assert (select count(*) from public.thread_spool_comments where discussion_id = 'A' and guest_name = 'Dee') = 2,
       visitor || ' posts';
-    -- The defaults fill in the id and the time.
     assert (select bool_and(id is not null and created_at <= now()) from public.thread_spool_comments
       where discussion_id in ('A', 'B')),
       visitor || ' gets an id and a time';
@@ -71,7 +67,6 @@ begin
       'insert into public.thread_spool_comments (discussion_id, guest_name, body, created_at) values (''A'', ''Eve'', ''x'', ''2000-01-01'')',
       insufficient);
 
-    -- Nothing is changed or removed.
     perform public.thread_spool_test_refused('update public.thread_spool_comments set body = ''changed''', insufficient);
     perform public.thread_spool_test_refused('delete from public.thread_spool_comments', insufficient);
     perform public.thread_spool_test_refused('truncate public.thread_spool_comments', insufficient);
@@ -100,7 +95,6 @@ begin
   end loop;
 end $$;
 
--- Facts read from the catalogue.
 do $$
 begin
   assert (select relrowsecurity from pg_class where oid = 'public.thread_spool_comments'::regclass),

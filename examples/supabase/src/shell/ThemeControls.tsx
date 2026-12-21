@@ -28,6 +28,7 @@ const Icon = ({ children }: { children: ReactNode }) => (
 export function ThemeControls() {
   const [paletteIndex, setPaletteIndex] = useState(0);
   const [dark, setDark] = useState(() => window.matchMedia("(prefers-color-scheme: dark)").matches);
+
   const palette = palettes[paletteIndex];
   const scheme = dark ? "dark" : "light";
 

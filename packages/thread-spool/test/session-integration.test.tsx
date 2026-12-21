@@ -10,6 +10,7 @@ it.each(["self-contained", "surrounding"])(
     const adapter = lifecycleAdapter({}, 0);
     const onSignIn = vi.fn();
     const onSignOut = vi.fn();
+
     const view = (session: ThreadSpoolSession) =>
       mode === "self-contained" ? (
         <ThreadSpool adapter={adapter} session={session} discussionId="session-object" />
@@ -18,19 +19,25 @@ it.each(["self-contained", "surrounding"])(
           <ThreadSpool discussionId="session-object" />
         </ThreadSpoolProvider>
       );
+
     const guest: ThreadSpoolSession = { sessionKey: null, user: null, onSignIn, onSignOut };
     const { rerender } = render(view(guest));
+
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(onSignIn).toHaveBeenCalledOnce();
+
     await screen.findByText("session-object newest 1");
+
     const input = screen.getByRole("textbox", { name: "Comment text" });
     fireEvent.change(input, { target: { value: "Keep this through session updates" } });
 
     rerender(view({ ...guest, sessionKey: "alice:2", user: { displayName: "Alice" } }));
     expect(screen.getByText("Alice", { exact: true })).toBeVisible();
+
     fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
     expect(onSignOut).toHaveBeenCalledOnce();
     await waitFor(() => expect(adapter.getViewer).toHaveBeenCalledTimes(2));
+
     rerender(view(guest));
     expect(screen.getByRole("button", { name: "Sign in" })).toBeVisible();
     expect(screen.getByRole("textbox", { name: "Comment text" })).toBe(input);
@@ -43,6 +50,7 @@ it.each(["session", "config"])(
   "rejects misplaced %s options beneath a surrounding provider",
   (option) => {
     const adapter = lifecycleAdapter({}, 0);
+
     const view =
       option === "session" ? (
         // @ts-expect-error Session integration belongs to the surrounding provider.
@@ -51,6 +59,7 @@ it.each(["session", "config"])(
         // @ts-expect-error Configuration belongs to the surrounding provider.
         <ThreadSpool discussionId="invalid" config={{ allowAnonymous: true }} />
       );
+
     expect(() =>
       render(<ThreadSpoolProvider adapter={adapter}>{view}</ThreadSpoolProvider>),
     ).toThrow("ThreadSpool session and config require an adapter");

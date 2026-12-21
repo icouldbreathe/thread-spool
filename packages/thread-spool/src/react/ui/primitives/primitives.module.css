@@ -14,7 +14,6 @@
       border: 0;
     }
 
-    /* A person's tile, filling the box its owner gives it. */
     .avatar {
       inline-size: 100%;
       block-size: 100%;
@@ -23,9 +22,8 @@
       overflow: hidden;
     }
 
-    /* No picture: an initial or the guest mark on a soft tint of its shade, scaled
-       to the box. The element name outranks an owner's own tile colours, whatever
-       order the modules load in. */
+    /* The element name outranks an owner's own tile colours, whatever order the
+       modules load in. */
     span.avatarFallback {
       --_thread-spool-avatar-shade: var(--thread-spool-accent);
       --_thread-spool-avatar-tint: color-mix(
@@ -57,9 +55,8 @@
       }
     }
 
-    /* Names are told apart by turning the accent's hue a little, keeping its
-       lightness. Shade 0 is the accent itself, which guests take too. Without
-       relative colour everyone keeps the accent. */
+    /* Turning the accent's hue a little tells names apart and keeps its lightness.
+       Shade 0 is the accent itself, which guests take too. */
     @supports (color: oklch(from #000 l c calc(h + 1))) {
       .avatarFallback[data-shade="1"] {
         --_thread-spool-avatar-shade: oklch(from var(--thread-spool-accent) l c calc(h + 22));
@@ -84,15 +81,12 @@
 
     /* Trimmed to the capital, so that is what sits in the middle, rather than the
        room a font keeps above and below it. A browser without this centres the
-       whole line. Text snaps to whole pixels, and this size, 11px on a 20px tile
-       and 14px on a 32px one, leaves a system font's capital an even space around
-       it at most display scales. */
+       whole line. */
     .avatarFallback > span {
       font-size: calc(6px + 25cqi);
       text-box: trim-both cap alphabetic;
     }
 
-    /* The silhouette stands on the tile's lower edge. */
     .avatarFallback > svg {
       inline-size: 100%;
       block-size: 100%;
@@ -114,9 +108,8 @@
       }
     }
 
-    /* The busy mark: one arc of thread that turns. Sized to the text it sits
-       beside, drawn in the current colour; the words next to it carry the
-       meaning, so the mark stays out of the accessibility tree. */
+    /* The words beside it carry the meaning, so the mark stays out of the
+       accessibility tree. */
     .loadingIndicator {
       display: inline-block;
       flex: none;
@@ -124,16 +117,14 @@
       block-size: 1em;
       vertical-align: -0.125em;
       animation: thread-spin 800ms linear infinite;
-      /* Only the turn moves, so the arc is drawn once and rotated on its own
-         layer: it stays smooth while the page is busy with the work it marks. */
+      /* The arc turns on its own layer, so it stays smooth while the page is busy.
+         */
       will-change: transform;
     }
 
     .loadingIndicator circle {
-      /* Nearly a ring: the arc is long enough that the mark always reads as
-         centred on its own box. Circumference at r=6.4 is 40.2, so the pair sums
-         to it. The gap is fixed: animating the dash would repaint on the main
-         thread every frame and stutter whenever that thread is busy. */
+      /* The circumference at r=6.4 is 40.2, so the pair sums to it. The gap is
+         fixed: animating the dash would repaint on the main thread every frame. */
       stroke-linecap: round;
       stroke-dasharray: 30 10.2;
     }
@@ -150,7 +141,6 @@
 
     /* ---- Button --------------------------------------------------------- */
 
-    /* The box every button shares. Its colours come from a variant. */
     .button {
       display: inline-flex;
       align-items: center;
@@ -165,7 +155,6 @@
       justify-content: center;
     }
 
-    /* The commit button: Post, Reply or Save. */
     .commit {
       background: var(--_thread-spool-solid);
       color: var(--_thread-spool-on-solid);
@@ -186,14 +175,13 @@
       color: var(--_thread-spool-disabled-text);
     }
 
-    /* A busy commit button is working, not unavailable: it keeps the committing
-       surface so its arc stays legible against the button. */
+    /* Working, not unavailable: it keeps the committing surface so its arc stays
+       legible. */
     .commit[data-busy] {
       background: var(--_thread-spool-solid);
       color: var(--_thread-spool-on-solid);
     }
 
-    /* A commit that removes something wears the error colour, at rest and busy. */
     .destructive {
       background: var(--thread-spool-error);
       color: var(--thread-spool-background);
@@ -209,7 +197,6 @@
       color: var(--thread-spool-secondary);
     }
 
-    /* Shaded from the form's surface. */
     .cancel:hover:not(:disabled) {
       background: color-mix(
         in srgb,
@@ -241,8 +228,8 @@
       color: var(--_thread-spool-error-text);
     }
 
-    /* Forced colours replace the colours that mark an unavailable button; this
-       draws it again in system colours. A busy button is working, not unavailable. */
+    /* Forced colours replace the colours that mark an unavailable button. A busy
+       button is working, not unavailable. */
     @media (forced-colors: active) {
       .button:disabled:not([data-busy]) {
         border-color: GrayText;

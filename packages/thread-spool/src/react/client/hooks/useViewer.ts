@@ -5,7 +5,6 @@ import { useThreadSpoolSession } from "../context/SessionContext";
 import { useThreadSpoolConfig } from "../context/ThreadSpoolConfigContext";
 import { viewerOptions } from "../queries";
 
-/** What the signed-in person may do in this discussion, from the comment backend. */
 export function useViewer({ enabled = true }: { enabled?: boolean } = {}) {
   const adapter = useThreadSpoolAdapter();
   const discussionId = useDiscussionId();

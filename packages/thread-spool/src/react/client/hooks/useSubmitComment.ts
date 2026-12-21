@@ -20,11 +20,12 @@ interface CreateSubmission extends SubmitCommentCallbacks {
 export function useSubmitComment() {
   const discussionId = useDiscussionId();
   const adapter = useThreadSpoolAdapter();
+
   const mutation = useMutation<Comment | null, unknown, CreateSubmission>({
     retry: false,
     throwOnError: false,
-    // The write is saved once this resolves, so a result without a comment must not
-    // fail it: the discussion then shows the comment once its collections refetch.
+
+    // The write is saved once this resolves, so a result without a comment must not fail it.
     mutationFn: async (submission) => {
       const created: CreatedComment | undefined = await adapter.create({
         discussionId: submission.discussionId,
@@ -32,17 +33,15 @@ export function useSubmitComment() {
       });
       return created?.comment ?? null;
     },
-    // The write is persisted here. The submission stays pending until the active
-    // collections have refreshed, so the form completes once the new comment is
-    // in the discussion rather than leaving a silent gap. A failed refresh does
-    // not fail the write: invalidation settles without throwing.
+
+    // Waits for the refresh, so the form closes once the discussion shows the comment.
     onSuccess: async (data, submission, _result, { client }) => {
       await invalidateDiscussionComments(client, submission.discussionId);
-      // These callbacks update their original React state owners only. Unlike
-      // observer notifications, they also survive Activity hiding. After a keyed
-      // replacement React ignores the obsolete setters; effects own all timers.
+      // Called from here, because callbacks given to `mutate` do not run once the form unmounts or
+      // an Activity hides it.
       submission.onSuccess?.(data);
     },
+
     onError: (error, submission) => {
       console.error("Failed to post comment:", error);
       submission.onError?.(error);

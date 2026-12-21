@@ -30,32 +30,33 @@ interface DiscussionProps {
 export function Discussion({ discussionId, discussionOwnerId, locked }: DiscussionProps) {
   const { classNames } = usePresentation();
   const onReset = useDiscussionReset(discussionId);
+
   const identity = useMemo(
     () => ({ discussionId, discussionOwnerId, locked }),
     [discussionId, discussionOwnerId, locked],
   );
+
   const { sortOptions } = useThreadSpoolConfig();
   const [selectedSort, setSortBy] = useState<CommentSortBy | null>(null);
-  // Newest until the reader picks one, and again if theirs is withdrawn.
+
+  // Newest again if the host withdraws the order that the reader picked.
   const sortBy = sortOptions.some((option) => option.value === selectedSort)
     ? (selectedSort as CommentSortBy)
     : "newest";
   const [page, setPage] = useState(1);
-  // A new comment is highlighted from the moment it exists. Its card's animation
-  // runs only once it is on screen, so a slow refresh or a page change cannot use
-  // up the highlight before the reader can see it, and the card reports when the
-  // animation ends, which is the end of the highlight.
+
+  // Cleared when the card reports that its animation has ended.
   const [highlight, setHighlight] = useState<{
     id: string;
     reply: boolean;
     shown: boolean;
   } | null>(null);
+
   const highlightedCommentId = highlight?.id ?? null;
-  // Replies posted here, kept until the replies shown include them. A refetch alone
-  // does not bring a reply into view when its parent shows only some of its replies.
+  // Each is kept until the replies shown include it.
   const [postedReplies, setPostedReplies] = useState<PostedReplies>(noPostedReplies);
-  // The name a guest last posted under, so the discussion's other forms start from it.
   const [guestName, setGuestName] = useState<string>();
+
   const announcement = highlight?.shown
     ? highlight.reply
       ? "Reply posted"
@@ -76,9 +77,8 @@ export function Discussion({ discussionId, discussionOwnerId, locked }: Discussi
     }) => {
       if (postedAs !== undefined) setGuestName(postedAs);
 
-      // Without a comment to show, the refetch alone brings the reply in. A comment
-      // that does not answer the one posted to is an adapter error, and keeping it
-      // could nest a comment under itself.
+      // Without a comment, the refetch alone brings the reply in. One that does not answer the
+      // comment posted to is an adapter error, and keeping it could nest a comment under itself.
       if (parentId !== null && comment !== null) {
         if (comment.parentId === parentId && comment.id !== parentId) {
           setPostedReplies((current) => addPostedReply(current, parentId, comment));
@@ -89,9 +89,8 @@ export function Discussion({ discussionId, discussionOwnerId, locked }: Discussi
         }
       }
 
-      // A comment already on screen will not report again, so its dwell
-      // restarts at once; any other waits until it renders. Without an ID there
-      // is nothing to highlight.
+      // A comment already on screen will not report again, so its highlight restarts at once; any
+      // other waits until it renders.
       if (id !== null) {
         setHighlight((current) => ({
           id,
@@ -100,8 +99,6 @@ export function Discussion({ discussionId, discussionOwnerId, locked }: Discussi
         }));
       }
 
-      // A new root belongs at the top of newest. Showing it there takes the reader
-      // from whatever sort and page they were on, so it is where they look.
       if (!parentId) {
         setSortBy("newest");
         setPage(1);
@@ -128,9 +125,7 @@ export function Discussion({ discussionId, discussionOwnerId, locked }: Discussi
     setHighlight((current) => (current?.id === id ? null : current));
   }, []);
 
-  // Every thread node reads this context, so the value changes only when an interaction does:
-  // a page, a sort or a reset re-renders the discussion without touching one. Comment cards
-  // keep their inline form selection locally, so opening or closing one reaches no other card.
+  // Every thread node reads this context, so the value must change only when an interaction does.
   const interactions = useMemo(
     () => ({
       highlightedCommentId,

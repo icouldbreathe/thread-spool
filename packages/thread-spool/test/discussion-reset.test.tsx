@@ -8,6 +8,7 @@ import { useDiscussionReset } from "@/react/client/hooks/useDiscussionReset";
 
 it("recovers an explicit discussion and its current viewer without a discussion interaction provider", async () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
   const rootKey = (discussionId: string) =>
     threadSpoolKeys.rootPage({
       discussionId,
@@ -16,6 +17,7 @@ it("recovers an explicit discussion and its current viewer without a discussion 
       limit: 10,
       previewLimit: 3,
     });
+
   const keys = {
     roots: rootKey("A"),
     replies: threadSpoolKeys.replyPages("A", "parent", 15),
@@ -24,11 +26,13 @@ it("recovers an explicit discussion and its current viewer without a discussion 
     otherSession: threadSpoolKeys.viewer("other-session", "A"),
     otherDiscussion: threadSpoolKeys.viewer("current-session", "B"),
   };
+
   try {
     for (const queryKey of Object.values(keys)) {
       let value = 0;
       await client.fetchQuery({ queryKey, queryFn: async () => ++value });
     }
+
     const { result } = renderHook(() => useDiscussionReset("A"), {
       wrapper: ({ children }: { children: ReactNode }) => (
         <SessionProvider session={{ sessionKey: "current-session", user: null }}>
@@ -36,12 +40,15 @@ it("recovers an explicit discussion and its current viewer without a discussion 
         </SessionProvider>
       ),
     });
+
     act(() => result.current());
+
     await waitFor(() => {
       expect(client.getQueryData(keys.roots)).toBe(2);
       expect(client.getQueryData(keys.replies)).toBe(2);
       expect(client.getQueryData(keys.viewer)).toBe(2);
     });
+
     expect(client.getQueryData(keys.otherRoots)).toBe(1);
     expect(client.getQueryData(keys.otherSession)).toBe(1);
     expect(client.getQueryData(keys.otherDiscussion)).toBe(1);

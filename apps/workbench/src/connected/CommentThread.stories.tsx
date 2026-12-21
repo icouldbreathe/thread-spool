@@ -10,10 +10,11 @@ type Args = {
   nestedDepth: number;
   maxIndentationDepth: number;
 };
+
 function ThreadExample({ dataset, replyCount, nestedDepth, maxIndentationDepth }: Args) {
   return (
-    // The fixture reads its seed once, so a changed control builds a new one. A generated
-    // root is one plain line, not the long prose sample, so the thread is what the story shows.
+    // The fixture reads its seed once, so a changed control builds a new one. A generated root is
+    // one plain line, so the thread is what the story shows.
     <ComponentFixture
       key={`${dataset}-${replyCount}-${nestedDepth}`}
       seed={
@@ -24,7 +25,6 @@ function ThreadExample({ dataset, replyCount, nestedDepth, maxIndentationDepth }
       threadConfig={{ maxIndentationDepth }}
     >
       {(_view, node) => (
-        // A thread node is a list item, as in the feed's list.
         <ul>
           <ThreadNode node={node} depth={0} active />
         </ul>
@@ -32,6 +32,7 @@ function ThreadExample({ dataset, replyCount, nestedDepth, maxIndentationDepth }
     </ComponentFixture>
   );
 }
+
 const meta = preview.meta({
   component: ThreadExample,
   decorators: [withThreadSpoolRoot],
@@ -68,6 +69,7 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story();
+
 export const CollapsedReplies = meta.story({
   name: "Collapsed replies",
   args: { dataset: "generated", replyCount: 8 },
@@ -79,10 +81,12 @@ export const CollapsedReplies = meta.story({
     );
   },
 });
+
 export const NestedReplies = meta.story({
   name: "Nested replies",
   args: { dataset: "generated", replyCount: 2, nestedDepth: 5 },
 });
+
 export const CappedIndentation = meta.story({
   name: "Capped indentation",
   args: { maxIndentationDepth: 1 },

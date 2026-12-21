@@ -1,6 +1,5 @@
 import type { IconProps } from "./IconProps";
 
-/** A check in a disc, filling its box as solidly as a logo does. */
 export default function IconVerified({ size = 24, ...props }: IconProps) {
   return (
     <svg

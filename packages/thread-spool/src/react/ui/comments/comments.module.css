@@ -21,16 +21,13 @@
       margin-block-start: 0;
     }
 
-    /* While the page or order the reader picked loads, the previous one stays,
-       quietened, so it reads as on its way out rather than current. */
     .list[aria-busy="true"] {
       opacity: 0.6;
       transition-delay: var(--_thread-spool-pending-delay);
     }
 
-    /* The feed's top navigation keeps the band between it and the comments that
-       the old refresh row used to hold. The attribute selector outranks the
-       navigation's own margin. */
+    /* The top navigation sits further from the comments than its own margin puts
+       it. The attribute selector outranks that margin. */
     [role="navigation"].feedNavigation {
       margin-block-end: 1.5rem;
     }
@@ -39,8 +36,6 @@
       margin-block-start: var(--_thread-spool-space-section);
     }
 
-    /* The empty state is an invitation, not an absence: a seat the size of an
-       avatar, with a face waiting in it for the first comment. */
     .empty {
       display: flex;
       align-items: center;
@@ -61,7 +56,6 @@
       font-weight: 600;
     }
 
-    /* A later page with nothing on it invites no one: it only says so. */
     .emptyPage {
       margin-block: var(--_thread-spool-space-discussion) var(--_thread-spool-space-section);
       padding-block: var(--_thread-spool-space-lg);
@@ -82,8 +76,8 @@
       font-size: var(--_thread-spool-type-secondary);
     }
 
-    /* Where the sort button will be: its size, and the margins around the
-       navigation, so the first row stands where the first comment will. */
+    /* Where the sort button will be, with the navigation's margins, so the first
+       row stands where the first comment will. */
     .sort {
       inline-size: 5.375rem;
       max-inline-size: 100%;
@@ -93,8 +87,8 @@
       background: var(--thread-spool-muted);
     }
 
-    /* A row is a card still to come (card/CardSkeleton.tsx). Rows are spaced as
-       the threads are, and each pulses a beat after the one above. */
+    /* Rows are spaced as the threads are, and each pulses a beat after the one
+       above. */
     .skeleton {
       animation: pulse 1.8s ease-in-out infinite;
     }
@@ -128,7 +122,7 @@
         transition: none;
       }
 
-      /* Still held back, then applied at once. */
+      /* The dimming still waits for the pending delay, then applies at once. */
       .list[aria-busy="true"] {
         transition: opacity 0s linear var(--_thread-spool-pending-delay);
       }
@@ -153,7 +147,6 @@
     }
   }
 
-  /* Never far enough to vanish. */
   @keyframes pulse {
     50% {
       opacity: 0.55;

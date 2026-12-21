@@ -20,6 +20,7 @@ const props = {
 describe("comment form layout", () => {
   it("renders the count, status and commit slot in one bar without providers", () => {
     render(<CommentFormLayout {...props} errorMsg="Something failed" />);
+
     const form = screen.getByRole("form", { name: "Test form" });
     expect(form).toHaveClass("thread-spool-form");
     expect(screen.queryByText("5/10")).toBeNull();
@@ -27,6 +28,7 @@ describe("comment form layout", () => {
     expect(screen.getByRole("textbox", { name: "Body" })).toHaveAccessibleDescription(
       "Something failed",
     );
+
     fireEvent.submit(form);
     expect(props.onSubmit).toHaveBeenCalledOnce();
   });
@@ -42,6 +44,7 @@ describe("comment form layout", () => {
     expect(screen.getByText("10/10")).toHaveAttribute("data-limit", "false");
     expect(screen.getByRole("textbox", { name: "Body" })).not.toHaveAttribute("maxlength");
     expect(screen.getByRole("textbox", { name: "Body" })).not.toHaveAttribute("aria-invalid");
+
     cleanup();
     render(<CommentFormLayout {...props} body="0123456789 and more" />);
     expect(screen.getByRole("textbox", { name: "Body" })).toHaveValue("0123456789 and more");
@@ -59,6 +62,7 @@ describe("comment form layout", () => {
     const onCancel = vi.fn();
     render(<CommentFormLayout {...props} onCancel={onCancel} pristine />);
     expect(screen.getByRole("form")).toHaveAttribute("data-dismissible");
+
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     fireEvent.keyDown(screen.getByRole("textbox", { name: "Body" }), { key: "Escape" });
     expect(onCancel).toHaveBeenCalledTimes(2);
@@ -71,6 +75,7 @@ describe("comment form layout", () => {
         <CommentFormLayout {...props} onCancel={vi.fn()} pristine />
       </div>,
     );
+
     const body = screen.getByRole("textbox", { name: "Body" });
     // Cancelled: a dialog would otherwise close on the same press.
     expect(fireEvent.keyDown(body, { key: "Escape" })).toBe(false);
@@ -80,16 +85,19 @@ describe("comment form layout", () => {
   it("keeps writing through Escape, which only Cancel discards", () => {
     const onCancel = vi.fn();
     const onKeyDown = vi.fn();
+
     render(
       <div onKeyDown={onKeyDown}>
         <CommentFormLayout {...props} onCancel={onCancel} />
       </div>,
     );
+
     const body = screen.getByRole("textbox", { name: "Body" });
     expect(fireEvent.keyDown(body, { key: "Escape" })).toBe(true);
     expect(onCancel).not.toHaveBeenCalled();
     // The form does nothing with the key, so the host still hears it.
     expect(onKeyDown).toHaveBeenCalledOnce();
+
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(onCancel).toHaveBeenCalledOnce();
   });
@@ -97,6 +105,7 @@ describe("comment form layout", () => {
   it.each(["ctrlKey", "metaKey"])("submits on Enter with %s in the writing line", (modifier) => {
     const onSubmit = vi.fn((event) => event.preventDefault());
     render(<CommentFormLayout {...props} onSubmit={onSubmit} />);
+
     const body = screen.getByRole("textbox", { name: "Body" });
     // Not cancelled: a plain Enter still breaks the line.
     expect(fireEvent.keyDown(body, { key: "Enter" })).toBe(true);
@@ -125,8 +134,10 @@ describe("comment form layout", () => {
         guestName={{ value: "Al", onValueChange: vi.fn(), maxLength: 10 }}
       />,
     );
+
     const shortcut = { key: "Enter", ctrlKey: true };
     fireEvent.keyDown(screen.getByRole("textbox", { name: "Name" }), shortcut);
+
     rerender(
       <CommentFormLayout
         {...props}
@@ -138,6 +149,7 @@ describe("comment form layout", () => {
         }
       />,
     );
+
     fireEvent.keyDown(screen.getByRole("textbox", { name: "Body" }), shortcut);
     expect(onSubmit).not.toHaveBeenCalled();
   });
@@ -156,6 +168,7 @@ describe("comment form layout", () => {
         guestName={{ value, onValueChange: vi.fn(), maxLength: 10 }}
       />,
     );
+
     const name = screen.getByRole("textbox", { name: "Name" });
     expect(name).toHaveAttribute("aria-required", "true");
     expect(name).not.toHaveAttribute("required");
@@ -168,6 +181,7 @@ describe("comment form layout", () => {
     expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
     expect(screen.getByRole("textbox", { name: "Body" })).toBeDisabled();
     expect(screen.getByRole("form")).toHaveAttribute("aria-busy", "true");
+
     const body = screen.getByRole("textbox", { name: "Body" });
     expect(fireEvent.keyDown(body, { key: "Escape" })).toBe(true);
     expect(onCancel).not.toHaveBeenCalled();
@@ -189,23 +203,28 @@ describe("comment form layout", () => {
         guestName={{ value: "Al", onValueChange, maxLength: 10, autoComplete: "name" }}
       />,
     );
+
     const name = screen.getByRole("textbox", { name: "Name" });
     expect(name).toHaveAttribute("autocomplete", "name");
     expect(screen.queryByText("2/10")).toBeNull();
+
     fireEvent.change(name, { target: { value: "Alice" } });
     expect(onValueChange).toHaveBeenCalledWith("Alice");
+
     rerender(
       <CommentFormLayout
         {...props}
         guestName={{ value: "Alexandria", onValueChange, maxLength: 10 }}
       />,
     );
+
     expect(screen.getByText("10/10")).toBeInTheDocument();
   });
 });
 
 describe("comment form help", () => {
   const information = { title: "Discussion rules", body: "Be kind.\nStay on topic." };
+
   const formatting = {
     title: "Formatting",
     formats: [
@@ -213,6 +232,7 @@ describe("comment form help", () => {
       { label: "Quote", syntax: "> text" },
     ],
   };
+
   const formHelp = { information, formatting };
   const name = "Discussion rules, Formatting";
   const help = () => document.querySelector<HTMLElement>("[popover]")!;
@@ -222,11 +242,13 @@ describe("comment form help", () => {
     const popover = help();
     const hidePopover = vi.fn();
     const matches = popover.matches.bind(popover);
+
     Object.assign(popover, {
       showPopover: vi.fn(),
       hidePopover,
       matches: (selector: string) => selector === ":popover-open" || matches(selector),
     });
+
     return hidePopover;
   }
 
@@ -238,6 +260,7 @@ describe("comment form help", () => {
 
   it("opens from a button named by its titles and tied to a native popover", () => {
     render(<CommentFormLayout {...props} formHelp={formHelp} />);
+
     const button = screen.getByRole("button", { name });
     expect(button).toHaveAttribute("type", "button");
     expect(button).toHaveAttribute("popovertarget", help().id);
@@ -252,13 +275,16 @@ describe("comment form help", () => {
 
   it("shows the information, then the formatting, each under its title", () => {
     render(<CommentFormLayout {...props} formHelp={formHelp} />);
+
     const [about, syntax] = help().children;
     const texts = (selector: string) =>
       [...syntax.querySelectorAll(selector)].map((element) => element.textContent);
+
     expect([...about.children].map((element) => element.textContent)).toEqual([
       "Discussion rules",
       "Be kind.\nStay on topic.",
     ]);
+
     expect(syntax.firstElementChild).toHaveTextContent("Formatting");
     expect(texts("dt")).toEqual(["Bold", "Quote"]);
     expect(texts("dd")).toEqual(["**text**", "> text"]);
@@ -298,13 +324,16 @@ describe("comment form help", () => {
   it("closes showing help on Escape and nothing else", () => {
     const onCancel = vi.fn();
     const onKeyDown = vi.fn();
+
     render(
       <div onKeyDown={onKeyDown}>
         <CommentFormLayout {...props} formHelp={formHelp} onCancel={onCancel} pristine />
       </div>,
     );
+
     const body = screen.getByRole("textbox", { name: "Body" });
     const hidePopover = showHelp();
+
     // Cancelled, so the form hides the help itself. Left to the browser, help opened
     // by hover or focus takes a dialog around it along.
     expect(fireEvent.keyDown(body, { key: "Escape" })).toBe(false);
@@ -327,12 +356,15 @@ describe("comment form help", () => {
         <button type="button">Elsewhere</button>
       </>,
     );
+
     const body = screen.getByRole("textbox", { name: "Body" });
     const hidePopover = showHelp();
+
     body.focus();
     help().focus();
     expect(help()).toHaveFocus();
     expect(hidePopover).not.toHaveBeenCalled();
+
     screen.getByRole("button", { name: "Elsewhere" }).focus();
     expect(hidePopover).toHaveBeenCalledOnce();
   });

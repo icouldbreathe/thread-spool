@@ -22,7 +22,6 @@ import {
   type FixtureViewer,
 } from "../fixture/runtime";
 
-/** The `ThreadSpoolConfig` settings that shape a thread. */
 type ThreadConfig = Pick<
   ThreadSpoolConfig,
   | "maxReplyDepth"
@@ -50,7 +49,10 @@ interface Props {
 
 const { identityProviders } = defaultWorkbenchArgs;
 
-/** Small connected-story fixture. Adapter data/requests remain owned by the existing runtime. */
+/**
+ * Renders `children` with the first comment of a small sample discussion, inside the library's
+ * providers.
+ */
 export function ComponentFixture({
   children,
   viewer = "alice",
@@ -69,11 +71,13 @@ export function ComponentFixture({
       seed: { ...smallFixtureDataset, ...seed },
     }),
   );
+
   useLayoutEffect(() => {
     runtime.configure({ viewer, writeDelayMs });
   }, [runtime, viewer, writeDelayMs]);
   useFixtureLifetime(runtime);
   useLiveFixture("component", runtime);
+
   return (
     <ThreadSpoolProvider
       adapter={runtime.adapter}
@@ -106,8 +110,10 @@ export function ComponentFixture({
 function FixtureComment({ children }: { children: Props["children"] }) {
   const { data, error, isError } = useRootComments("newest", 1);
   const node = data?.items[0];
+
   if (isError) return <p role="alert">{getErrorMessage(error, "Failed to load fixture.")}</p>;
   if (!data) return <p role="status">Loading fixture…</p>;
   if (node?.kind === "tombstone") return <p>Deleted comment in fixture.</p>;
+
   return node?.kind === "comment" ? children(node.view, node) : <p>No comments in fixture.</p>;
 }

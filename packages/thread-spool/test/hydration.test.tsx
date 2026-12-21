@@ -15,6 +15,7 @@ it.each(["self-contained", "surrounding"])(
     const page = new Promise<RootPage>((resolve) => {
       resolvePage = resolve;
     });
+
     const adapter: ThreadSpoolAdapter = {
       getRoots: vi.fn().mockReturnValue(page),
       getViewer: vi.fn().mockResolvedValue(makeViewer({ windowSeconds: 300 })),
@@ -23,12 +24,14 @@ it.each(["self-contained", "surrounding"])(
       update: vi.fn(),
       delete: vi.fn(),
     };
+
     const props = {
       adapter,
       discussionId: "hydration",
       session: { sessionKey: null, user: null },
       config: { allowAnonymous: true },
     };
+
     const element =
       mode === "self-contained" ? (
         <ThreadSpool {...props} />
@@ -37,28 +40,34 @@ it.each(["self-contained", "surrounding"])(
           <ThreadSpool discussionId="hydration" />
         </ThreadSpoolProvider>
       );
+
     const container = document.createElement("div");
     document.body.appendChild(container);
     container.innerHTML = renderToString(element);
     expect(container.textContent).toContain("Loading comments");
     expect(adapter.getRoots).not.toHaveBeenCalled();
     expect(adapter.getViewer).not.toHaveBeenCalled();
+
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     const onRecoverableError = vi.fn();
     let root: Root | undefined;
+
     try {
       await act(async () => {
         root = hydrateRoot(container, element, { onRecoverableError });
       });
+
       const hydrationWarnings = consoleError.mock.calls
         .map((args) => String(args[0]))
         .filter((message) => /hydrated|didn't match/i.test(message));
       expect(hydrationWarnings).toEqual([]);
+
       await act(async () => {
         resolvePage(
           rootResult([rootComment], 1, 1, { items: [commentNode(replyOne)], continuation: null }),
         );
       });
+
       await waitFor(() => expect(container.textContent).toContain("Root comment"));
       await waitFor(() => expect(container.textContent).toContain("First reply"));
       expect(container.textContent).not.toContain("Loading comments");

@@ -57,6 +57,7 @@ function expectLocalReferences(root: HTMLElement) {
       .filter(Boolean)
       .join(" ")
       .split(/\s+/);
+
     for (const id of ids) {
       const target = document.getElementById(id);
       expect(target, `Missing reference ${id}`).not.toBeNull();
@@ -74,10 +75,12 @@ describe("presentation customization through the public entry", () => {
     const content = vi.fn();
     const prompt = vi.fn();
     const onSignIn = vi.fn();
+
     function Content(props: CommentContentProps) {
       content(props);
       return <div className={props.className}>{props.comment.body.source.value}</div>;
     }
+
     function Prompt(props: SignInPromptProps) {
       prompt(props);
       return (
@@ -86,6 +89,7 @@ describe("presentation customization through the public entry", () => {
         </aside>
       );
     }
+
     const { container } = render(
       <ThreadSpool
         adapter={fakeAdapter()}
@@ -97,8 +101,6 @@ describe("presentation customization through the public entry", () => {
       />,
     );
 
-    // Root and batched-reply loading are separate readiness stages; each keeps
-    // its normal condition timeout under concurrent jsdom workers.
     await screen.findByText("Root comment");
     await screen.findByText("First reply");
     expect(container.querySelector("section")).toHaveClass("thread-spool-root", "host-root");
@@ -106,11 +108,14 @@ describe("presentation customization through the public entry", () => {
     expect(container.querySelector("li.thread-spool-reply")).toHaveClass("host-reply");
     expect(container.querySelector("form")).toHaveClass("thread-spool-form", "host-form");
     expect(container.querySelector(`.${forms.region}`)).not.toHaveClass("host-form");
+
     expect(content).toHaveBeenCalledWith({
       comment: rootComment.comment,
       className: expect.stringContaining("thread-spool-prose"),
     });
+
     expect(prompt).toHaveBeenCalledWith({ onSignIn, className: session.signIn });
+
     fireEvent.click(screen.getByRole("button", { name: "Host sign in" }));
     expect(onSignIn).toHaveBeenCalledOnce();
   });
@@ -142,12 +147,16 @@ describe("presentation customization through the public entry", () => {
           </ThreadSpoolProvider>
         </>,
       );
+
       await waitFor(() => expect(screen.getAllByText("Root comment")).toHaveLength(2));
       await waitFor(() => expect(screen.getAllByText("First reply")).toHaveLength(2));
+
       const roots = Array.from(container.querySelectorAll<HTMLElement>(".thread-spool-root"));
       roots.forEach(expectLocalReferences);
+
       const root = roots[index];
       expectLocalReferences(root);
+
       const buttons = within(root);
       if (operation === "edit") {
         fireEvent.click(buttons.getAllByRole("button", { name: "Edit" })[0]);
@@ -157,9 +166,11 @@ describe("presentation customization through the public entry", () => {
         fireEvent.click(within(form).getByRole("button", { name: "Cancel" }));
       } else {
         fireEvent.click(buttons.getAllByRole("button", { name: "Reply" })[0]);
+
         const replyForm = await buttons.findByRole("form", { name: "Reply form" });
         expect(replyForm).toHaveClass("thread-spool-form", "host-form");
         expectLocalReferences(root);
+
         fireEvent.click(within(replyForm).getByRole("button", { name: "Reply" }));
         fireEvent.change(within(replyForm).getByLabelText("Reply"), {
           target: { value: "Reply content" },
@@ -167,7 +178,9 @@ describe("presentation customization through the public entry", () => {
         fireEvent.click(within(replyForm).getByRole("button", { name: "Reply" }));
         await buttons.findByRole("alert");
       }
+
       expectLocalReferences(root);
+
       roots.forEach(expectLocalReferences);
     },
   );
@@ -180,10 +193,12 @@ describe("presentation customization through the public entry", () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const page = rootResult([rootComment], 1);
     let finish: (value: typeof page) => void = () => {};
+
     const pending = new Promise<typeof page>((resolve) => {
       finish = resolve;
     });
     const getRoots = vi.fn().mockResolvedValueOnce(page).mockReturnValueOnce(pending);
+
     adapter.getRoots = getRoots;
     render(<CachedDiscussion adapter={adapter} queryClient={queryClient} discussionId="refresh" />);
     await screen.findByText("Root comment");
@@ -195,6 +210,7 @@ describe("presentation customization through the public entry", () => {
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
     expect(feedList()).not.toHaveAttribute("aria-busy");
     expect(screen.getByText("Root comment")).toBeInTheDocument();
+
     await act(async () => {
       finish(page);
     });
@@ -208,6 +224,7 @@ describe("presentation customization through the public entry", () => {
       const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
       const first = rootResult([rootComment], 1, 20);
       let finish: (value: typeof first) => void = () => {};
+
       const pending = new Promise<typeof first>((resolve) => {
         finish = resolve;
       });
@@ -216,6 +233,7 @@ describe("presentation customization through the public entry", () => {
         <CachedDiscussion adapter={adapter} queryClient={queryClient} discussionId="navigate" />,
       );
       await screen.findByText("Root comment");
+
       const nav = screen.getByRole("navigation", { name: "Comment navigation" });
       const sort = within(nav).getByRole("combobox", { name: "Sort comments" });
       const pageButton = (name: string) => within(nav).getByRole("button", { name });
@@ -233,9 +251,9 @@ describe("presentation customization through the public entry", () => {
         await waitFor(() => expect(sortMark()).not.toBeNull());
         expect(pageButton("1")).not.toHaveAttribute("data-busy");
       }
+
       expect(screen.getByRole("status")).toHaveTextContent("Updating comments");
       expect(feedList()).toHaveAttribute("aria-busy", "true");
-      // The previous page stays readable until the new one arrives.
       expect(screen.getByText("Root comment")).toBeInTheDocument();
 
       await act(async () => {
@@ -258,7 +276,9 @@ describe("presentation customization through the public entry", () => {
         <ThreadSpool adapter={fakeAdapter()} discussionId="default-two" />
       </>,
     );
+
     await waitFor(() => expect(screen.getAllByText("Root comment")).toHaveLength(2));
+
     const roots = Array.from(container.querySelectorAll<HTMLElement>(".thread-spool-root"));
     expect(roots[0].querySelector("img[loading=lazy]")).toHaveAttribute(
       "src",
@@ -266,8 +286,10 @@ describe("presentation customization through the public entry", () => {
         ? rootComment.comment.author.avatarUrl
         : "",
     );
+
     expect(roots[0].querySelector(".thread-spool-prose p")).toHaveTextContent("Root comment");
     expect(within(roots[0]).getByRole("button", { name: "Sign in" })).toBeInTheDocument();
+
     roots.forEach(expectLocalReferences);
     expect(container.innerHTML).not.toMatch(/class="[^"]*\bundefined\b/);
   });

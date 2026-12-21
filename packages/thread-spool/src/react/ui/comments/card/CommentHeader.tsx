@@ -14,27 +14,18 @@ import styles from "./card.module.css";
 const AVATAR_SIZE = 32;
 
 export interface CommentHeaderProps {
-  /** The comment whose author is shown. */
   comment: Comment;
   /** The discussion owner's account id. A comment by this account is marked "Author". */
   discussionOwnerId?: string;
   /** Put on the author's name, for the card and its actions to refer to. */
   nameId?: string;
-  /** A picture for a signed-in author whose own is missing or fails to load. */
   defaultAuthenticatedAvatarUrl?: string | null;
-  /** A picture for a guest author whose own is missing or fails to load. */
   defaultGuestAvatarUrl?: string | null;
-  /** Whether to mark a signed-in author "Signed in". Defaults to true. */
   showSignedInMark?: boolean;
-  /** An image URL for that mark, in place of the library's check in a disc. */
   signedInMarkUrl?: string | null;
-  /** Which of the author's profiles to show. Defaults to "all". */
   profiles?: ShownProfiles;
-  /** The label and logo of each provider, keyed by id. Defaults to none. */
   identityProviders?: ThreadSpoolConfig["identityProviders"];
-  /** Whether to make a nickname for an account with no profile or tag to show. Defaults to true. */
   showGeneratedTag?: boolean;
-  /** Whether to mark the discussion owner's comments "Author". Defaults to true. */
   showAuthorBadge?: boolean;
 }
 
@@ -72,6 +63,7 @@ export const CommentHeader = memo(function CommentHeader({
       )}
     </span>
   );
+
   const name = (
     <span id={nameId} className={styles.author}>
       {comment.author.displayName}
@@ -85,6 +77,7 @@ export const CommentHeader = memo(function CommentHeader({
       : undefined;
     const providerName = listed?.label ?? provider;
     const iconUrl = listed?.iconUrl;
+
     // One item, icon included, so a long handle wraps without leaving it behind.
     const content = (
       <>
@@ -99,7 +92,9 @@ export const CommentHeader = memo(function CommentHeader({
         <span dir="ltr">{handle}</span>
       </>
     );
+
     const title = `${handle} on ${providerName}`;
+
     return url ? (
       <a
         key={index}

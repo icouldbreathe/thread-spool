@@ -14,14 +14,17 @@ import { rootComment } from "./fixtures/comments";
 
 it("decodes canonical views, tombstone nodes and viewers while stripping extra fields", () => {
   expect(commentViewSchema.parse({ ...rootComment, extra: true })).toEqual(rootComment);
+
   const marker = {
     kind: "tombstone",
     view: { tombstone: { id: "removed", parentId: null }, directReplyCount: 0 },
     replies: null,
   };
+
   expect(commentNodeSchema.parse({ ...marker, extra: true })).toEqual(marker);
   expect(commentNodeSchema.safeParse({ ...marker, kind: "deleted" }).success).toBe(false);
-  // The tombstone's identity used to sit on the node itself.
+
+  // The tombstone's identity belongs under `view.tombstone`, not on the node.
   expect(
     commentNodeSchema.safeParse({
       kind: "tombstone",
@@ -31,12 +34,15 @@ it("decodes canonical views, tombstone nodes and viewers while stripping extra f
       replies: null,
     }).success,
   ).toBe(false);
+
   expect(replySliceSchema.parse({ items: [], continuation: null })).toEqual({
     items: [],
     continuation: null,
   });
+
   const viewer = makeViewer({ windowSeconds: 900 });
   expect(viewerSchema.parse({ ...viewer, extra: true })).toEqual(viewer);
+
   expect(viewerSchema.parse({ ...viewer, limits: undefined })).toEqual({
     ...viewer,
     limits: undefined,
@@ -50,23 +56,28 @@ it("rejects malformed counts, timestamps, identities and incomplete nodes", () =
   expect(commentViewSchema.safeParse({ ...rootComment, directReplyCount: 1.5 }).success).toBe(
     false,
   );
+
   expect(
     commentViewSchema.safeParse({
       ...rootComment,
       comment: { ...rootComment.comment, timestamps: { createdAt: "invalid" } },
     }).success,
   ).toBe(false);
+
   const viewer = makeViewer({ windowSeconds: 900 });
   expect(viewerSchema.safeParse({ ...viewer, id: "" }).success).toBe(false);
+
   expect(
     viewerSchema.safeParse({
       ...viewer,
       permissions: { ...viewer.permissions, canReply: undefined },
     }).success,
   ).toBe(false);
+
   expect(viewerSchema.safeParse({ ...viewer, limits: { editOwnWithinSeconds: -1 } }).success).toBe(
     false,
   );
+
   expect(
     commentNodeSchema.safeParse({
       kind: "tombstone",
@@ -80,6 +91,7 @@ it("decodes a tombstone to its identity alone, whatever else a server sends", ()
     id: rootComment.comment.id,
     parentId: rootComment.comment.parentId,
   });
+
   expect(
     tombstoneViewSchema.parse({ tombstone: { id: "gone", parentId: "p" }, directReplyCount: 2 }),
   ).toEqual({ tombstone: { id: "gone", parentId: "p" }, directReplyCount: 2 });
@@ -91,6 +103,7 @@ it("keeps optional root totals and short reply slices valid", () => {
     items: [],
     hasNextPage: false,
   });
+
   expect(replySliceSchema.parse({ items: [], continuation: "next" })).toEqual({
     items: [],
     continuation: "next",
@@ -104,10 +117,13 @@ it("validates nested trees without a fixed decoding-depth policy", () => {
       view: { ...rootComment, directReplyCount },
       replies: null,
     };
+
     for (let level = 0; level < 33; level++)
       node = { kind: "comment", view: rootComment, replies: { items: [node], continuation: null } };
+
     return node;
   }
+
   const valid = nested(0);
   expect(commentNodeSchema.parse(valid)).toEqual(valid);
   expect(commentNodeSchema.safeParse(nested(-1)).success).toBe(false);
@@ -119,6 +135,7 @@ it("accepts an account with or without profiles and a tag, but no incomplete pro
       ...rootComment,
       comment: { ...rootComment.comment, author },
     }).success;
+
   const account = { kind: "authenticated", id: "account-7", displayName: "Ada" };
   const profile = { provider: "github", handle: "ada" };
 

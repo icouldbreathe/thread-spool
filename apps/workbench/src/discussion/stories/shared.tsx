@@ -22,9 +22,8 @@ import type { FixtureEvent, FixtureSeed } from "../../fixture/runtime";
 export type { DiscussionArgs };
 
 /**
- * The args the harness takes. The toolbar's palette is the base: its scheme replaces the
- * Preset, and its tokens apply wherever the token controls are unset, so a token set by hand
- * wins. Storybook maps a failure key before render; a key that arrives unmapped resolves here.
+ * The args the harness takes. The toolbar's palette is the base, so a token set by hand wins. A
+ * failure key that Storybook has not mapped is resolved here.
  */
 export function resolveArgs(
   { initialFailure, ...args }: DiscussionArgs,
@@ -44,11 +43,13 @@ export function resolveArgs(
       typeof initialFailure === "string" ? failurePresets[initialFailure].failure : initialFailure,
   };
 }
+
 const requestEvent = fn().mockName("fixture request");
 export const observeDefault = (event: FixtureEvent) =>
   requestEvent({ instanceId: "default", ...event });
 export const observeSecond = (event: FixtureEvent) =>
   requestEvent({ instanceId: "second", ...event });
+
 /** One generated root without replies. Tests and stories that assert on its text pin it here. */
 export const smallDataset = {
   ...smallFixtureDataset,
@@ -68,6 +69,7 @@ function numberControl(
 } {
   return { name, description, control: { type: "number", min, step: 1 }, table: { category } };
 }
+
 function toggle(
   name: string,
   category: string,
@@ -114,6 +116,7 @@ const dataSetupControls = {
   deletedParent: toggle("Deleted parent", "Data setup"),
   includeRootTotal: toggle("Include root total", "Data setup"),
 } satisfies Record<DataSetupKey, unknown>;
+
 const dataSetupArgTypes = Object.fromEntries(
   dataSetupKeys.map((key) => {
     const own = dataSetupControls[key].description;
@@ -130,34 +133,37 @@ const dataSetupArgTypes = Object.fromEntries(
     ];
   }),
 ) as typeof dataSetupControls;
+
 /**
- * Backgrounds keeps the chosen option key (`ink`) in globals and the colour in the
- * palette. The workbench only needs the colour: it flips its own chrome for the
- * dark host pages. On the canvas page Storybook paints the page; on a docs page the
- * decorator below does. A palette from the Palette toolbar brings its own host page, which
- * overrides the Backgrounds toolbar.
+ * The colour of the host page, which the workbench's own chrome follows. A palette from the
+ * Palette toolbar brings its own page and overrides the Backgrounds toolbar. That toolbar
+ * keeps only the chosen option's key in globals.
  */
 function hostBackgroundColor(context: Parameters<Decorator>[1]) {
   const palette = globalPalette(context.globals);
   if (palette !== "none") return hostBackgrounds[palettes[palette].host].value;
+
   const global = context.globals.backgrounds;
   const name = typeof global === "string" ? global : global?.value;
   if (!name) return undefined;
+
   const option = (context.parameters.backgrounds?.options ?? hostBackgrounds)[name];
+
   return typeof option === "string" ? option : (option?.value ?? name);
 }
 
 /**
- * Wraps a discussion story in the host page chrome. Decorators listed first sit innermost,
- * so a story that adds its own must put this one last to keep it outermost.
- *
- * On a docs page the stories share one document, so none of them fills the viewport.
+ * Wraps a discussion story in the host page. Decorators listed first sit innermost, so a story that
+ * adds its own must put this one last. On a docs page the stories share one document, so none fills
+ * the viewport.
  */
 export const withHostBackground: Decorator = (Story, context) => {
   const color = hostBackgroundColor(context);
   const classes = ["workbench-host"];
+
   if (context.viewMode !== "docs") classes.push("workbench-host-page");
   if (color && isDarkBackground(color)) classes.push("workbench-host-dark");
+
   // On a docs page Storybook paints a background behind a story only inside a Canvas block,
   // so the host page is painted here.
   // A chosen palette paints the page in the story view too, which fills the viewport.
@@ -165,6 +171,7 @@ export const withHostBackground: Decorator = (Story, context) => {
     color && (context.viewMode === "docs" || globalPalette(context.globals) !== "none")
       ? { background: color }
       : undefined;
+
   return (
     <div className={classes.join(" ")} style={style}>
       <Story />
@@ -173,10 +180,8 @@ export const withHostBackground: Decorator = (Story, context) => {
 };
 
 /**
- * Fills each argType's Default column from `defaultWorkbenchArgs`, so the table cannot drift
- * from the values the stories start with. Storybook quotes strings and prints numbers and
- * booleans plainly, which is what `JSON.stringify` gives, with `null` and compact objects.
- * Settings without a default, such as the optional theme tokens, are left as they are.
+ * Fills each Default column from `defaultWorkbenchArgs`, so the table cannot drift from the
+ * values the stories start with.
  */
 function withDefaultValues(argTypes: Partial<ArgTypes<DiscussionArgs>>) {
   return Object.fromEntries(
@@ -185,17 +190,18 @@ function withDefaultValues(argTypes: Partial<ArgTypes<DiscussionArgs>>) {
         ? defaultWorkbenchArgs[key as keyof WorkbenchArgs]
         : undefined;
       if (value === undefined) return [key, argType];
+
       const defaultValue = { summary: JSON.stringify(value) };
+
       return [key, { ...argType, table: { ...argType.table, defaultValue } }];
     }),
   );
 }
 
 /**
- * The types a discussion's stories add to the preview: `preview.type<DiscussionTypes>().meta`.
- * The mapped type flattens `DiscussionArgs`, whose interface parts have no index signature.
- * Each stories file calls `preview` itself, because Storybook's indexer reads the meta only
- * where `preview` is imported.
+ * The mapped type flattens `DiscussionArgs`, whose interface parts have no index signature. Each
+ * stories file calls `preview` itself, because Storybook's indexer reads the meta only where
+ * `preview` is imported.
  */
 export type DiscussionTypes = { args: { [Key in keyof DiscussionArgs]: DiscussionArgs[Key] } };
 

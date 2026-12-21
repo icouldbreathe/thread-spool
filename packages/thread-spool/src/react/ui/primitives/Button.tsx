@@ -15,12 +15,8 @@ export interface ButtonProps extends Omit<ComponentPropsWithRef<"button">, "type
 }
 
 /**
- * The library's boxed button: a native `<button>` that forwards every attribute
- * and its ref, so the caller keeps deciding what is disabled and what is
- * described. Unavailable is the caller's to state too: a commit button uses
- * `disabled`, and one that must keep focus uses `aria-disabled`, which the retry
- * variant dims for. Busy only adds the mark and `data-busy`; it is not
- * unavailable by itself.
+ * The caller states what is unavailable: with `disabled`, or with `aria-disabled` where the button
+ * must keep focus. `busy` only adds the mark.
  */
 export default function Button({
   variant = "commit",

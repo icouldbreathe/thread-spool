@@ -5,7 +5,6 @@ import { fn } from "storybook/test";
 import FeedNavigation from "@/react/ui/navigation/FeedNavigation";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
-// The component's props and the width the story gives it.
 type FeedNavigationStoryArgs = ComponentProps<typeof FeedNavigation> & {
   /** The room the navigation is given; unset fills the story. */
   width?: number;
@@ -108,7 +107,6 @@ export const LongSortName = meta.story({
   },
 });
 
-/** Any number of orders sits behind the same button. */
 export const ManySortOptions = meta.story({
   name: "Many sort options",
   args: {

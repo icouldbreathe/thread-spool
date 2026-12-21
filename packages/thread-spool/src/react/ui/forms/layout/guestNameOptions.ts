@@ -13,10 +13,7 @@ interface GuestNameInput {
   autoComplete?: HTMLInputAutoCompleteAttribute;
 }
 
-/**
- * The name field the form views share. A locked form disables the field; the
- * writing line and the bar carry the reason.
- */
+/** A locked form disables the field; the writing line and the bar carry the reason. */
 export function guestNameOptions({
   showGuestName,
   locked,

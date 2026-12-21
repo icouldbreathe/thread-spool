@@ -10,6 +10,7 @@ import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 function ControlledForm(props: RootCommentFormViewProps) {
   const [input, setInput] = useState(props.input);
   const [displayName, setDisplayName] = useState(props.displayName);
+
   return (
     <RootCommentFormView
       {...props}
@@ -63,15 +64,19 @@ const meta = preview.meta({
     },
   },
 });
+
 export const Interactive = meta.story({ name: "Interactive form" });
+
 export const WithHeader = meta.story({
   name: "Form with header",
   args: { showGuestName: false, header: <p>Supplied header</p> },
 });
+
 export const Error = meta.story({
   args: { input: "Retained draft", errorMsg: "Name cannot be empty", displayName: "" },
 });
 export const Pending = meta.story({ args: { input: "Posting draft", loading: true } });
+
 export const MaximumLength = meta.story({
   name: "Maximum length",
   args: { input: "12345", displayName: "Alice", maxCommentLength: 5, maxDisplayNameLength: 5 },

@@ -17,15 +17,12 @@ export interface FormHelpFormat {
 
 /** Prose in the comment forms' help, such as discussion rules. */
 export interface FormHelpInformation {
-  /** Heads the section. */
   title: string;
   /** Plain text. Line breaks are kept, and a blank line starts a new paragraph. */
   body: string;
 }
 
-/** The formatting section of the comment forms' help. */
 export interface FormHelpFormatting {
-  /** Heads the section. */
   title: string;
   /** Syntax your comment renderer supports. */
   formats: readonly FormHelpFormat[];
@@ -43,106 +40,103 @@ export interface IdentityProviderDetails {
   /** The provider's name as readers see and hear it. */
   label: string;
   /**
-   * An image URL for the provider's logo. Only its shape is drawn, in grey, so supply
-   * one on a transparent ground; one from another origin needs CORS headers. Without
-   * a logo, a globe stands in. A logo that fails to load leaves its space empty.
+   * An image URL for the logo. Only its shape is drawn, in grey, so use a transparent ground.
+   * An image from another origin needs CORS headers. Defaults to a globe.
    */
   iconUrl?: string;
 }
 
-/** Which of an author's profiles a comment header shows. */
 export type ShownProfiles = "all" | "first" | "none";
 
 export interface ThreadSpoolConfig {
   /** Whether an unauthenticated visitor may submit with a display name. Defaults to false. */
   allowAnonymous?: boolean;
 
-  /**
-   * Whether comment headers mark every signed-in author "Signed in". It says that they
-   * signed in, not that anyone checked who they are. Defaults to true.
-   */
+  /** Whether comment headers mark every signed-in author "Signed in". Defaults to true. */
   showSignedInMark?: boolean;
   /**
-   * An image URL to draw as the signed-in mark, drawn as a provider's logo is. Null,
-   * the default, leaves the library's check in a disc.
+   * An image URL for the signed-in mark, with the same needs as a provider's `iconUrl`. Null, the
+   * default, uses the library's own mark.
    */
   signedInMarkUrl?: string | null;
   /**
-   * Which of an author's profiles comment headers show: all of them, the first the
-   * backend sends, or none. Defaults to "all".
+   * Which of an author's profiles comment headers show. "first" is the first that the backend
+   * sends. Defaults to "all".
    */
   profiles?: ShownProfiles;
   /**
-   * Providers keyed by id, as in a profile's `provider`. The library knows none: an
-   * unlisted provider is named by its id and led by a globe.
+   * Names and logos of providers, keyed by a profile's `provider`. An unlisted one shows its id
+   * and a globe. Defaults to none.
    */
   identityProviders?: Readonly<Record<string, IdentityProviderDetails>>;
   /**
-   * Whether a signed-in author with no profile on show, and no `tag` from the backend,
-   * gets a nickname made from their account id, such as "#cozy-otter". Defaults to true.
+   * Whether a signed-in author with no profile on show, and no `tag` from the backend, gets a
+   * nickname such as "#cozy-otter". Defaults to true.
    */
   showGeneratedTag?: boolean;
   /** Whether comments by the discussion owner are marked "Author". Defaults to true. */
   showAuthorBadge?: boolean;
 
-  /**
-   * Whether a long comment is cut short, with a fade and a "Show more" button. A body
-   * is as long as its height: a few characters can render tall. Defaults to true.
-   */
+  /** Whether a tall comment is cut short, with a "Show more" button. Defaults to true. */
   collapseLongComments?: boolean;
   /**
-   * The lines of a long comment that stay in view. A comment collapses only when it
-   * runs a quarter past them, so the button never hides just a line or two. A whole
-   * number of at least 1. Defaults to 14.
+   * The lines of a long comment that stay in view. A comment collapses only when it runs a
+   * quarter past them. A whole number of at least 1. Defaults to 14.
    */
   collapsedCommentLines?: number;
 
   /**
-   * A picture for a signed-in author or viewer whose own is missing or fails to
-   * load. Null, the default, leaves the library's initial.
+   * A picture for a signed-in person whose own is missing or fails to load. Null, the default,
+   * shows an initial.
    */
   defaultAuthenticatedAvatarUrl?: string | null;
   /**
-   * A picture for a guest author whose own is missing or fails to load. Null, the
-   * default, leaves the library's silhouette.
+   * A picture for a guest whose own is missing or fails to load. Null, the default, shows a
+   * silhouette.
    */
   defaultGuestAvatarUrl?: string | null;
 
-  /** Maximum number of characters allowed in a comment. */
+  /** The longest comment, in characters, that the forms accept. Defaults to 2000. */
   maxCommentLength?: number;
 
-  /** Maximum number of characters allowed in an anonymous display name. */
+  /** The longest guest name, in characters. Defaults to 30. */
   maxDisplayNameLength?: number;
 
   /**
-   * The orders offered for top-level comments, in the order shown. It must contain
-   * `newest`, which is selected to begin with and which a new comment returns the
-   * reader to. Add `oldest` and any orders of your own beside it. Defaults to newest
-   * and oldest.
+   * The orders offered for top-level comments, in the order shown. Must contain `newest`, which
+   * is selected first. Defaults to newest and oldest.
    */
   sortOptions?: readonly CommentSortOption[];
 
-  /** Number of top-level comments to request per page. */
+  /** Top-level comments per page. Defaults to 5. */
   commentsPerPage?: number;
 
-  /** Direct replies included with each root; zero leaves the collection unread. */
+  /**
+   * Direct replies requested with each top-level comment. Zero shows none until a reader
+   * opens them. Defaults to 3.
+   */
   replyPreviewSize?: number;
-  /** Maximum direct replies fetched by a parent read. */
+  /** The most direct replies one `getReplies` call returns. Defaults to 15. */
   replyFetchSize?: number;
-  /** Additional replies revealed by one action. */
+  /** Replies shown by one press of "Load more replies". Defaults to 5. */
   replyRevealIncrement?: number;
-  /** Structural reply depth; roots are zero and null means unlimited. */
+  /**
+   * How deeply replies may nest, where a top-level comment is 0. Null, the default, sets no
+   * limit.
+   */
   maxReplyDepth?: number | null;
-  /** Visual indentation cap, independent of structural depth. */
+  /**
+   * How many levels of nested replies are indented. Deeper ones stay at that indentation.
+   * Defaults to 3.
+   */
   maxIndentationDepth?: number;
 
-  /** The MIME type for drafts created by the UI. */
+  /** The MIME type the forms set on a comment's source. Defaults to "text/markdown". */
   inputMimeType?: CommentMimeType;
 
   /**
-   * Help for writers, opened by a "?" button in the composer, reply and edit
-   * forms: any information, then any formatting, each under its title. The titles
-   * also name the button. Defaults to null, which shows no button.
+   * Help for writers, opened by a "?" button in the forms. Defaults to null, which shows no
+   * button.
    *
    * @example
    * formHelp: {
@@ -158,9 +152,9 @@ export interface ThreadSpoolConfig {
    */
   formHelp?: FormHelp | null;
 
-  /** How long comment and reply data stays fresh, in ms. Default is 30 seconds; does not enable polling. */
+  /** How long comment and reply data stays fresh, in ms. Defaults to 30 seconds. Does not poll. */
   commentsStaleTimeMs?: number;
 
-  /** How long (in ms) to cache what the viewer may do before refetching. Default is 5 minutes. */
+  /** How long what the viewer may do is cached, in ms. Defaults to 5 minutes. */
   viewerCacheTimeMs?: number;
 }

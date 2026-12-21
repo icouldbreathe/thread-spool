@@ -27,6 +27,7 @@ it("offers permitted actions and none of them while a form is open", () => {
 
   rerender(<CommentFooter {...props} canDelete={false} />);
   expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
+
   rerender(<CommentFooter {...props} formOpen />);
   expect(screen.queryByRole("button")).toBeNull();
   expect(document.querySelector("time")).toBeInTheDocument();
@@ -39,6 +40,7 @@ it("describes each action with the author's name", () => {
       <CommentFooter {...props} authorNameId="author" />
     </>,
   );
+
   for (const name of ["Reply", "Edit", "Delete"]) {
     expect(screen.getByRole("button", { name })).toHaveAccessibleDescription("Alice");
   }
@@ -47,11 +49,14 @@ it("describes each action with the author's name", () => {
 it("marks up the posting time and gives it in full on hover", () => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-01-01T02:00:00.000Z"));
+
   const { createdAt } = rootComment.comment.timestamps;
   render(<CommentFooter {...props} />);
+
   const time = screen.getByText("2 hours ago");
   expect(time.tagName).toBe("TIME");
   expect(time).toHaveAttribute("datetime", createdAt);
+
   expect(time.parentElement).toHaveAttribute(
     "title",
     `Posted at ${new Date(createdAt).toLocaleString("en")}`,
@@ -61,13 +66,17 @@ it("marks up the posting time and gives it in full on hover", () => {
 it("shows when an edited comment changed, with both times on hover", () => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-01-02T01:00:00.000Z"));
+
   const createdAt = "2026-01-01T00:00:00.000Z";
   const updatedAt = "2026-01-02T00:00:00.000Z";
   const comment = { ...rootComment.comment, timestamps: { createdAt, updatedAt } };
+
   render(<CommentFooter {...props} comment={comment} />);
+
   const time = screen.getByText("1 hour ago");
   expect(time).toHaveAttribute("datetime", updatedAt);
   expect(time.parentElement).toHaveTextContent("Edited 1 hour ago");
+
   expect(time.parentElement?.title).toBe(
     `Edited at ${new Date(updatedAt).toLocaleString("en")}\n` +
       `Posted at ${new Date(createdAt).toLocaleString("en")}`,

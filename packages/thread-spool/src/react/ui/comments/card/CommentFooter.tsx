@@ -11,17 +11,11 @@ export interface CommentFooterProps {
   authorNameId?: string;
   /** One of the comment's inline forms is open, so only the time is shown. */
   formOpen: boolean;
-  /** Called when Reply is pressed. */
   onReply: () => void;
-  /** Called when Edit is pressed. */
   onEdit: () => void;
-  /** Whether to offer Reply. */
   canReply: boolean;
-  /** Whether to offer Edit. */
   canEdit: boolean;
-  /** Whether to offer Delete. */
   canDelete: boolean;
-  /** Called when Delete is pressed. */
   onDelete: () => void;
 }
 

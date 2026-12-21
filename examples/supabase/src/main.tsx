@@ -4,4 +4,5 @@ import "@icouldbreathe/thread-spool/style.css";
 
 const root = document.getElementById("example-root");
 if (!root) throw new Error("Missing example root");
+
 createRoot(root).render(<App />);

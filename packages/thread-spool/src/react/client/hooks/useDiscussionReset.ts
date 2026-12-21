@@ -6,12 +6,8 @@ export function useDiscussionReset(discussionId: string) {
   const queryClient = useQueryClient();
   const { sessionKey } = useThreadSpoolSession();
 
-  // Resetting the boundary re-renders with refetched data instead of
-  // reloading the page. refetchQueries (not invalidateQueries) because the
-  // content observers are unmounted while the boundary shows the fallback:
-  // an invalidation would trigger no refetch at all, whereas refetch starts
-  // the fetch immediately, so the remounted content subscribes to the
-  // in-flight fetch.
+  // `refetchQueries`, because `invalidateQueries` refetches only queries in use, and none is
+  // while the error boundary shows its fallback. The content joins this fetch as it remounts.
   const onReset = () => {
     void Promise.all([
       queryClient.refetchQueries({

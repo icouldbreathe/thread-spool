@@ -14,6 +14,7 @@ it("reports each failed shared viewer request once across observers, including a
   const failure = new Error("private viewer detail");
   const report = vi.spyOn(console, "error").mockImplementation(() => {});
   const adapter = lifecycleAdapter({ getViewer: vi.fn().mockRejectedValue(failure) });
+
   const { result } = renderHook(() => ({ first: useViewer(), second: useViewer() }), {
     wrapper: ({ children }) => (
       <ThreadSpoolProvider adapter={adapter} session={{ sessionKey: null, user: null }}>
@@ -21,6 +22,7 @@ it("reports each failed shared viewer request once across observers, including a
       </ThreadSpoolProvider>
     ),
   });
+
   await waitFor(() => expect(result.current.second.isError).toBe(true));
   expect(result.current.first.error).toBe(failure);
   expect(adapter.getViewer).toHaveBeenCalledTimes(1);
@@ -37,6 +39,7 @@ it("does not report a cached viewer failure again when another observer mounts",
   const failure = new Error("background viewer failure");
   const report = vi.spyOn(console, "error").mockImplementation(() => {});
   const nextRequest = deferred<Viewer>();
+
   const adapter = lifecycleAdapter(
     {
       getViewer: vi
@@ -47,6 +50,7 @@ it("does not report a cached viewer failure again when another observer mounts",
     },
     0,
   );
+
   let additional = false;
   const wrapper = ({ children }: { children: React.ReactNode }) => (
     <ThreadSpoolProvider adapter={adapter} session={{ sessionKey: null, user: null }}>
@@ -55,8 +59,10 @@ it("does not report a cached viewer failure again when another observer mounts",
       {additional && <ThreadSpool discussionId="original" />}
     </ThreadSpoolProvider>
   );
+
   const { result, rerender } = renderHook(() => useViewer(), { wrapper });
   await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
   await screen.findByRole("button", { name: "Edit" });
   await act(() => result.current.refetch());
   await waitFor(() => expect(result.current.isError).toBe(true));
@@ -74,6 +80,7 @@ it("does not report a cached viewer failure again when another observer mounts",
   expect(screen.getAllByRole("button", { name: "Edit" })).toHaveLength(2);
   expect(screen.getAllByRole("button", { name: "Delete" })).toHaveLength(2);
   expect(report).toHaveBeenCalledTimes(1);
+
   await act(async () => nextRequest.reject(failure));
   await waitFor(() => expect(report).toHaveBeenCalledTimes(2));
   expect(report).toHaveBeenLastCalledWith("Failed to load viewer:", failure);
@@ -83,6 +90,7 @@ it("reports only the terminal viewer failure after the internal client's bounded
   const failure = new ThreadSpoolError("unavailable");
   const report = vi.spyOn(console, "error").mockImplementation(() => {});
   const adapter = lifecycleAdapter({ getViewer: vi.fn().mockRejectedValue(failure) });
+
   const { result } = renderHook(() => useViewer(), {
     wrapper: ({ children }) => (
       <ThreadSpoolProvider adapter={adapter} session={{ sessionKey: null, user: null }}>
@@ -90,6 +98,7 @@ it("reports only the terminal viewer failure after the internal client's bounded
       </ThreadSpoolProvider>
     ),
   });
+
   await waitFor(() => expect(result.current.failureCount).toBe(1));
   expect(report).not.toHaveBeenCalled();
   await waitFor(() => expect(result.current.isError).toBe(true), { timeout: 5000 });
@@ -99,6 +108,7 @@ it("reports only the terminal viewer failure after the internal client's bounded
 
 it("keeps requested viewer cancellation quiet", async () => {
   const report = vi.spyOn(console, "error").mockImplementation(() => {});
+
   const adapter = lifecycleAdapter({
     getViewer: vi.fn(
       ({ signal }: ViewerParams) =>
@@ -108,6 +118,7 @@ it("keeps requested viewer cancellation quiet", async () => {
         }),
     ),
   });
+
   const { result } = renderHook(() => ({ viewer: useViewer(), client: useQueryClient() }), {
     wrapper: ({ children }) => (
       <ThreadSpoolProvider adapter={adapter} session={{ sessionKey: null, user: null }}>
@@ -115,8 +126,10 @@ it("keeps requested viewer cancellation quiet", async () => {
       </ThreadSpoolProvider>
     ),
   });
+
   await waitFor(() => expect(adapter.getViewer).toHaveBeenCalledTimes(1));
   expect(result.current.viewer.fetchStatus).toBe("fetching");
+
   await act(() =>
     result.current.client.cancelQueries({ queryKey: threadSpoolKeys.viewer(null, "post-1") }),
   );
@@ -129,6 +142,7 @@ it("retains original diagnostics for an independent viewer AbortError", async ()
   const failure = new DOMException("independent viewer abort", "AbortError");
   const report = vi.spyOn(console, "error").mockImplementation(() => {});
   const adapter = lifecycleAdapter({ getViewer: vi.fn().mockRejectedValue(failure) });
+
   const { result } = renderHook(() => useViewer(), {
     wrapper: ({ children }) => (
       <ThreadSpoolProvider adapter={adapter} session={{ sessionKey: null, user: null }}>
@@ -136,6 +150,7 @@ it("retains original diagnostics for an independent viewer AbortError", async ()
       </ThreadSpoolProvider>
     ),
   });
+
   await waitFor(() => expect(result.current.isError).toBe(true));
   expect(result.current.error).toBe(failure);
   expect(report).toHaveBeenCalledExactlyOnceWith("Failed to load viewer:", failure);
@@ -147,18 +162,22 @@ it("reports once per independent provider with multiple cards and keeps missing 
   const report = vi.spyOn(console, "error").mockImplementation(() => {});
   const firstRequest = deferred<Viewer>();
   const secondRequest = deferred<Viewer>();
+
   const page = rootResult([
     { ...rootComment, directReplyCount: 0 },
     { ...rootComment, directReplyCount: 0, comment: { ...rootComment.comment, id: "root-2" } },
   ]);
+
   const first = lifecycleAdapter({
     getRoots: vi.fn().mockResolvedValue(page),
     getViewer: vi.fn().mockReturnValue(firstRequest.promise),
   });
+
   const second = lifecycleAdapter({
     getRoots: vi.fn().mockResolvedValue(page),
     getViewer: vi.fn().mockReturnValue(secondRequest.promise),
   });
+
   render(
     <>
       <ThreadSpool
@@ -173,11 +192,14 @@ it("reports once per independent provider with multiple cards and keeps missing 
       />
     </>,
   );
+
   await waitFor(() => expect(screen.getAllByText("Root comment")).toHaveLength(4));
+
   await act(async () => {
     firstRequest.reject(firstFailure);
     secondRequest.reject(secondFailure);
   });
+
   await waitFor(() => expect(report).toHaveBeenCalledTimes(2));
   expect(report).toHaveBeenCalledWith("Failed to load viewer:", firstFailure);
   expect(report).toHaveBeenCalledWith("Failed to load viewer:", secondFailure);

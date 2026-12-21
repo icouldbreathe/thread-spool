@@ -1,18 +1,15 @@
-/*
- * The feature strip: small live pictures of the library with a caption each, in a row that
- * scrolls sideways. Like the demo, the library is tuned only through its public properties.
- */
 .peek-section {
   max-width: 68rem;
   margin: 2.5rem auto 4rem;
 }
+
 .peek-section > h2 {
   margin-block: 0 1.25rem;
 }
+
 /*
- * The hero leaves a wide gap under it on a wide screen, so the section moves up into it. That
- * leaves about 6rem above the heading and 5rem below the strip, before "Try it", which is more
- * than the demo's own top margin, so that one gives way.
+ * The hero leaves a wide gap on a wide screen, so the section moves up into it. The bottom margin
+ * collapses with the demo's smaller one.
  */
 @media (min-width: 50rem) {
   .peek-section {
@@ -20,10 +17,12 @@
     margin-block-end: 5rem;
   }
 }
+
 .peek {
   --peek-scale: 0.62;
   position: relative;
 }
+
 .peek-list {
   display: flex;
   gap: 1.25rem;
@@ -36,15 +35,19 @@
   /* The scrollbar is hidden: the fade at an edge and the arrows say there is more. */
   scrollbar-width: none;
 }
+
 .peek-list::-webkit-scrollbar {
   display: none;
 }
+
 .peek-list[data-after] {
   mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
 }
+
 .peek-list[data-before] {
   mask-image: linear-gradient(to right, transparent, #000 3rem);
 }
+
 .peek-list[data-before][data-after] {
   mask-image: linear-gradient(
     to right,
@@ -54,20 +57,23 @@
     transparent
   );
 }
+
 .peek-list:focus-visible {
   outline: 2px solid var(--sl-color-text-accent);
   outline-offset: 2px;
 }
+
 .peek-item {
   flex: none;
-  /* The picture is 27rem wide at 0.62 of its size, with the frame's padding around it. */
   inline-size: calc(27rem * var(--peek-scale) + 2rem + 2px);
   margin: 0;
   scroll-snap-align: start;
 }
+
 .peek-tile {
   margin: 0;
 }
+
 .peek-frame {
   /* Anything the library positions absolutely stays inside the crop. */
   position: relative;
@@ -78,9 +84,9 @@
   border-radius: 0.75rem;
   background: var(--sl-color-bg-nav);
   box-shadow: var(--sl-shadow-md, 0 1px 3px rgb(0 0 0 / 12%));
-  /* The cut-off bottom fades out instead of ending on a line of text. */
   mask-image: linear-gradient(to bottom, #000 85%, transparent);
 }
+
 .peek-crop .thread-spool-root {
   /* A tile that shows a palette sets the --peek-* values; the others follow the page. */
   --thread-spool-background: var(--sl-color-bg-nav);
@@ -88,15 +94,18 @@
   --thread-spool-accent: var(--peek-accent, var(--sl-color-text-accent));
   --thread-spool-content-width: none;
 }
+
 .peek-caption {
   display: grid;
   gap: 0.15rem;
   margin-block-start: 0.75rem;
 }
+
 .peek-title {
   color: var(--sl-color-white);
   font-size: var(--sl-text-base);
 }
+
 .peek-text {
   color: var(--sl-color-gray-2);
   font-size: var(--sl-text-sm);
@@ -104,8 +113,8 @@
 }
 
 /*
- * The library is drawn at 0.62 of its size in a container 27rem wide, which is over the 26rem it needs
- * for its wide layout, not the narrow one it switches to in a smaller box.
+ * The library is drawn at 0.62 of its size in a container 27rem wide: under 26rem
+ * it would switch to its narrow layout.
  */
 .peek-crop {
   /* A tile may draw the library narrower and bigger, to fill the same width. */
@@ -129,6 +138,7 @@
   box-shadow: var(--sl-shadow-md, 0 1px 3px rgb(0 0 0 / 12%));
   cursor: pointer;
 }
+
 .peek-arrow svg {
   inline-size: 1.1rem;
   block-size: 1.1rem;
@@ -138,52 +148,60 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
 .peek-before {
   inset-inline-start: -0.5rem;
 }
+
 .peek-after {
   inset-inline-end: -0.5rem;
 }
+
 @media (hover: hover) {
   .peek-arrow:hover {
     border-color: var(--sl-color-text-accent);
   }
 }
+
 .peek-arrow:focus-visible {
   outline: 2px solid var(--sl-color-text-accent);
   outline-offset: 2px;
 }
 
 /*
- * The "Your colours" tile steps through example palettes from the styling docs. The colours are
- * registered as typed properties so they fade, and the library reads them through its own public
- * properties. The colour scheme itself cannot fade, so it changes as each fade begins.
+ * Registered as typed properties so that the colours fade. The colour scheme cannot
+ * fade, so it changes as each fade begins.
  */
 @property --peek-bg {
   syntax: "<color>";
   inherits: true;
   initial-value: #1a1b26;
 }
+
 @property --peek-fg {
   syntax: "<color>";
   inherits: true;
   initial-value: #c0caf5;
 }
+
 @property --peek-accent {
   syntax: "<color>";
   inherits: true;
   initial-value: #7aa2f7;
 }
+
 @property --peek-secondary {
   syntax: "<color>";
   inherits: true;
   initial-value: #888fb0;
 }
+
 @property --peek-contrast {
   syntax: "<number>";
   inherits: true;
   initial-value: 1;
 }
+
 .peek-palette {
   --peek-bg: #1a1b26;
   --peek-fg: #c0caf5;
@@ -199,6 +217,7 @@
     --peek-secondary 0.6s,
     --peek-contrast 0.6s;
 }
+
 .peek-palette .thread-spool-root {
   --thread-spool-background: var(--peek-bg);
   --thread-spool-foreground: var(--peek-fg);
@@ -206,6 +225,7 @@
   --thread-spool-secondary: var(--peek-secondary);
   --thread-spool-contrast: var(--peek-contrast);
 }
+
 /* Rosé Pine Dawn */
 .peek-palette[data-palette="1"] {
   --peek-bg: #faf4ed;
@@ -215,6 +235,7 @@
   --peek-contrast: 1.5;
   color-scheme: light;
 }
+
 /* Gruvbox dark */
 .peek-palette[data-palette="2"] {
   --peek-bg: #282828;
@@ -224,6 +245,7 @@
   --peek-contrast: 1;
   color-scheme: dark;
 }
+
 /* Catppuccin Latte */
 .peek-palette[data-palette="3"] {
   --peek-bg: #eff1f5;
@@ -233,6 +255,7 @@
   --peek-contrast: 2;
   color-scheme: light;
 }
+
 /* Nord dark */
 .peek-palette[data-palette="4"] {
   --peek-bg: #2e3440;
@@ -242,6 +265,7 @@
   --peek-contrast: 1;
   color-scheme: dark;
 }
+
 /* Nord light */
 .peek-palette[data-palette="5"] {
   --peek-bg: #eceff4;
@@ -251,11 +275,13 @@
   --peek-contrast: 1.5;
   color-scheme: light;
 }
+
 @media (prefers-reduced-motion: reduce) {
   .peek-palette {
     transition: none;
   }
 }
+
 .peek-palette-name {
   margin-inline-start: 0.5rem;
   color: var(--sl-color-gray-3);
@@ -263,12 +289,7 @@
   font-weight: 400;
 }
 
-/*
- * The "Help for writers" tile is drawn by hand: the library draws form help as a popover over the
- * whole page, which a cropped picture cannot hold. The sizes, spacing and layout copy the library's
- * help styles; the colours are the page's tokens mixed the way the library mixes its own.
- */
-/* Drawn at full size, not four fifths, and centred, since it is all there is in the picture. */
+/* The sizes, spacing and layout copy the library's help styles. */
 .peek-crop.peek-drawn {
   inline-size: fit-content;
   margin-inline: auto;
@@ -281,10 +302,12 @@
   font-size: 0.75rem;
   line-height: 1.5;
 }
+
 :root[data-theme="dark"] .peek-drawn {
   --peek-help-surface: color-mix(in srgb, var(--sl-color-white) 2%, var(--sl-color-bg-nav));
   --peek-help-border: color-mix(in srgb, var(--sl-color-white) 22%, var(--sl-color-bg-nav));
 }
+
 .peek-help-button {
   display: grid;
   place-items: center;
@@ -293,6 +316,7 @@
   border-radius: 4px;
   color: color-mix(in srgb, var(--peek-help-secondary) 68%, var(--sl-color-bg-nav));
 }
+
 .peek-help {
   box-sizing: border-box;
   inline-size: max-content;
@@ -305,31 +329,39 @@
   box-shadow: 0 4px 16px rgb(0 0 0 / 16%);
   color: var(--sl-color-white);
 }
+
 .peek-help p {
   margin: 0;
 }
+
 .peek-help-section + .peek-help-section {
   margin-block-start: 0.75rem;
 }
+
 .peek-help-text {
   white-space: pre-line;
 }
+
 .peek-help-title {
   margin-block-end: 0.5rem !important;
   font-weight: 600;
 }
+
 .peek-help-list {
   display: grid;
   grid-template-columns: auto auto;
   gap: 0.25rem 0.75rem;
   margin: 0;
 }
+
 .peek-help-list dt {
   color: var(--peek-help-secondary);
 }
+
 .peek-help-list dd {
   margin: 0;
 }
+
 .peek-help-list code {
   padding: 0;
   border: 0;

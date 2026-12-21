@@ -21,13 +21,11 @@ export function PresentationProvider({
   classNames?: ThreadSpoolClassNames;
   components?: ThreadSpoolComponents;
 }) {
-  // Every thread node reads this context. A fresh value per render would re-render all of them,
-  // including the nodes whose presentation did not change.
+  // Every thread node reads this context, so a fresh value per render would re-render all of them.
   const value = useMemo(() => ({ classNames, components }), [classNames, components]);
   return <PresentationContext.Provider value={value}>{children}</PresentationContext.Provider>;
 }
 
-// eslint-disable-next-line react-refresh/only-export-components -- Context and its presentation consumer are colocated.
 export function usePresentation(): Presentation {
   return useContext(PresentationContext);
 }

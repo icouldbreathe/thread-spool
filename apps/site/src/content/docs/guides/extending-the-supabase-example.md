@@ -245,8 +245,7 @@ async create({ discussionId, draft, signal }) {
 
 ```ts title="src/adapter.ts"
 async getViewer() {
-  // The session is the one the client has stored, so this only drives the interface.
-  // The database still checks the token on every write.
+  // This only drives the interface. The database still checks the token on every write.
   const { data } = await client.auth.getSession();
   return {
     id: data.session?.user.id ?? null,

@@ -8,15 +8,13 @@ import { getErrorMessage } from "../../feedback/errorMessages";
 import { useDiscussionInteractions } from "../../discussion/DiscussionInteractionContext";
 
 /**
- * The edit-comment logic: the input, starting from the comment's own text, the
- * save, and the feedback. It returns the props of the props-only edit form view.
+ * Returns the props of `EditFormView`.
  *
- * @param comment The comment being edited. Its text is the starting input.
  * @param onClose Called once the changes are saved. The latest one given runs.
  */
 export function useEditForm(comment: Comment, onClose: () => void) {
-  // The write resolves after this render, so close through the callback the parent
-  // most recently rendered rather than the one captured at submit time.
+  // The write resolves after this render, so call the latest callback, not the one captured at
+  // submit.
   const closeForm = useRef(onClose);
   useEffect(() => {
     closeForm.current = onClose;
@@ -24,6 +22,7 @@ export function useEditForm(comment: Comment, onClose: () => void) {
 
   const { onCommentUpdated } = useDiscussionInteractions();
   const { maxCommentLength, inputMimeType } = useThreadSpoolConfig();
+
   const { input, setInput, errorMsg, setErrorMsg, validateContent } = useCommentInput({
     defaultDisplayName: comment.author.displayName,
     initialInput: comment.body.source.value,
@@ -49,6 +48,7 @@ export function useEditForm(comment: Comment, onClose: () => void) {
 
   const handleEdit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
     if (loading || unchanged) return;
     if (!validateContent()) return;
 
@@ -60,6 +60,7 @@ export function useEditForm(comment: Comment, onClose: () => void) {
         },
       },
     };
+
     editComment(draft);
   };
 

@@ -8,6 +8,7 @@ const meta = preview.meta({
   parameters: { layout: "centered" },
   decorators: [withThreadSpoolRoot],
 });
+
 export const ThreadArc = meta.story({
   name: "Thread arc",
 });

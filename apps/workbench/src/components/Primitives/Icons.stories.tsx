@@ -14,7 +14,6 @@ import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 const secondary = "var(--thread-spool-secondary)";
 const onTile = "color-mix(in srgb, var(--thread-spool-accent) 78%, var(--thread-spool-foreground))";
 
-/** Each icon at the size and colour of the place the library draws it. */
 const icons: { name: string; Icon: ComponentType<IconProps>; size: number; color: string }[] = [
   { name: "IconArrowLeft", Icon: IconArrowLeft, size: 14, color: secondary },
   { name: "IconArrowRight", Icon: IconArrowRight, size: 14, color: secondary },
@@ -53,4 +52,5 @@ const meta = preview.meta({
     </ul>
   ),
 });
+
 export const Gallery = meta.story();

@@ -35,11 +35,12 @@ describe("feed with nothing to show", () => {
 
   it("seats a waiting face where the first comment's avatar will be", async () => {
     draw(vi.fn().mockResolvedValue(rootResult([], 1)));
+
     const title = await screen.findByText("No comments yet.");
     const face = title
       .closest("div")!
       .parentElement!.querySelector(`.${primitives.avatarFallback}`);
-    // Decoration beside words that already say the discussion is empty.
+
     expect(face).toHaveAttribute("aria-hidden", "true");
     expect(face?.querySelector("svg path")).not.toBeNull();
     expect(face?.querySelectorAll("svg circle")).toHaveLength(2);
@@ -52,6 +53,7 @@ describe("feed with nothing to show", () => {
         hasNextPage: page === 1,
       }),
     );
+
     fireEvent.click(await screen.findByRole("button", { name: "Next page" }));
     expect(await screen.findByText("No comments on this page.")).toBeInTheDocument();
     expect(screen.queryByText("Be the first!")).not.toBeInTheDocument();

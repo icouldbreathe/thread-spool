@@ -51,12 +51,14 @@ interface LineNode {
 async function lineGeometry(page: Page): Promise<LineNode[]> {
   return page.evaluate((selector) => {
     const scope = document.querySelector(selector)!;
+
     const lineHalf =
       Number.parseFloat(
         getComputedStyle(
           document.querySelector<HTMLElement>(".thread-spool-root")!,
         ).getPropertyValue("--_thread-spool-line-half"),
       ) || 1;
+
     const result: LineNode[] = [];
     for (const node of scope.querySelectorAll<HTMLElement>("[data-thread-node]")) {
       const id = node.dataset.threadNode!;
@@ -66,6 +68,7 @@ async function lineGeometry(page: Page): Promise<LineNode[]> {
       const body = node.querySelector<HTMLElement>(":scope > * > [aria-busy]");
       const list = body?.parentElement ?? null;
       const cardStyle = getComputedStyle(card, "::before");
+
       const entry: LineNode = {
         id,
         card: card.getBoundingClientRect().toJSON() as Rect,
@@ -80,22 +83,26 @@ async function lineGeometry(page: Page): Promise<LineNode[]> {
         list: null,
         rows: [],
       };
+
       if (list) {
         entry.list = {
           expanded: !body!.hidden,
           lines: list.hasAttribute("data-thread-lines"),
         };
+
         const rows = [
           ...list.querySelectorAll<HTMLElement>(
             ":scope > [data-thread-control], :scope > [aria-busy] > [data-thread-control], :scope > [aria-busy] > ul > [data-thread-node]",
           ),
         ];
+
         for (const row of rows) {
           const before = getComputedStyle(row, "::before");
           const after = getComputedStyle(row, "::after");
           const rowAvatar = row.querySelector<HTMLElement>(
             ":scope > .thread-spool-comment .thread-spool-avatar",
           );
+
           entry.rows.push({
             kind: row.hasAttribute("data-thread-control")
               ? (row.dataset.threadControl as "toggle" | "more")
@@ -104,7 +111,6 @@ async function lineGeometry(page: Page): Promise<LineNode[]> {
             before: {
               content: before.content,
               left: Number.parseFloat(before.insetInlineStart),
-              // The stem is a border, so its painted width is the border's.
               width: Number.parseFloat(before.borderInlineStartWidth),
               height: Number.parseFloat(before.blockSize),
             },
@@ -124,15 +130,16 @@ async function lineGeometry(page: Page): Promise<LineNode[]> {
           });
         }
       }
+
       // The half-width used to turn a border box back into its centre line.
       entry.lineHalf = lineHalf;
       result.push(entry);
     }
+
     return result;
   }, fixture);
 }
 
-/** The fixture's inline direction. */
 async function pageDirection(page: Page) {
   return page.evaluate(
     () => getComputedStyle(document.querySelector(".thread-spool-root")!).direction,
@@ -160,6 +167,7 @@ test("every branch meets its anchor and the stem closes the drawing", async ({ p
     consumerUrl({ rootCount: 2, replyCount: 4, nestedDepth: 2, replyPreviewSize: 4, delayMs: 0 }),
   );
   await expect(page.locator(`${fixture} [data-thread-lines]`).first()).toBeVisible();
+
   const nodes = await lineGeometry(page);
   const direction = await pageDirection(page);
   const root = byId(nodes, "root-1");
@@ -181,27 +189,33 @@ test("every branch meets its anchor and the stem closes the drawing", async ({ p
       expect(node.cardStem.content).toBe("none");
       continue;
     }
+
     const last = visibleRows.at(-1);
     for (const row of visibleRows) {
       const isReply = row.kind === "reply";
       const target = branchTarget(row, direction);
+
       // The branch ends at the gutter's edge: half an avatar past the stem.
       const gutterEdge =
         direction === "rtl"
           ? row.rect.right - node.avatar.width
           : row.rect.left + node.avatar.width;
+
       expect(Math.abs(target - gutterEdge)).toBeLessThan(0.6);
+
       // Which leaves one avatar-gap before the content it connects to.
       if (isReply && row.avatar) {
         const childEdge = direction === "rtl" ? row.avatar.right : row.avatar.left;
         const gap = direction === "rtl" ? target - childEdge : childEdge - target;
         expect(Math.abs(gap - 8)).toBeLessThan(0.6);
       }
+
       // The branch runs at the reply avatar's centre, or the control row's centre.
       const expectedY = isReply
         ? row.avatar!.top + row.avatar!.height / 2
         : row.rect.top + row.rect.height / 2;
       expect(Math.abs(branchY(row, lineHalf) - expectedY)).toBeLessThan(0.6);
+
       // Only the last endpoint omits its stem; otherwise it would poke out.
       if (row === last) {
         expect(row.before.content).toBe("none");
@@ -209,10 +223,11 @@ test("every branch meets its anchor and the stem closes the drawing", async ({ p
         expect(row.before.content).not.toBe("none");
         expect(Math.abs(row.before.height - row.rect.height)).toBeLessThan(0.6);
       }
-      // The stem and the elbow's straight edge share one inline position.
+
       expect(Math.abs(row.before.left - row.after.left)).toBeLessThan(0.01);
       expect(row.before.width).toBe(2);
     }
+
     // The load-more row always closes the drawing.
     const more = rowOf(node, "more");
     if (more.length > 0 && node.list.expanded) {
@@ -226,6 +241,7 @@ test("the corridor is the gutter, cut where the drawing ends", async ({ page }) 
     consumerUrl({ rootCount: 1, replyCount: 4, nestedDepth: 2, replyPreviewSize: 4, delayMs: 0 }),
   );
   await expect(page.locator(`${fixture} [data-thread-lines]`).first()).toBeVisible();
+
   const nodes = await lineGeometry(page);
   const direction = await pageDirection(page);
   // Gutter width, widened to a pointer target when the avatar is smaller.
@@ -235,13 +251,14 @@ test("the corridor is the gutter, cut where the drawing ends", async ({ page }) 
     const gutter = node.avatar.width;
     const width = Math.max(gutter, minimum);
     for (const row of node.rows) {
-      // Only a drawing list publishes corridors; a capped or leaf list has none.
       if (!node.list?.lines) {
         expect(row.hits).toHaveLength(0);
         continue;
       }
+
       // One corridor per row: the whole gutter, not a box around the stroke.
       expect(row.hits).toHaveLength(1);
+
       const [hit] = row.hits;
       expect(hit.visible).toBe(true);
       expect(hit.rect.width).toBeCloseTo(width, 0);
@@ -251,13 +268,16 @@ test("the corridor is the gutter, cut where the drawing ends", async ({ page }) 
       const near = direction === "rtl" ? hit.rect.right : hit.rect.left;
       const far = direction === "rtl" ? hit.rect.left : hit.rect.right;
       const rowStart = direction === "rtl" ? row.rect.right : row.rect.left;
+
       expect(Math.abs(near - rowStart)).toBeLessThan(0.7);
       expect(Math.abs(far - branchTarget(row, direction))).toBeLessThan(0.7);
 
       // Full height, unless the row ends the drawing: then it stops at the branch.
       const endsDrawing = row.before.content === "none";
       const expectedBottom = endsDrawing ? row.rect.top + row.after.height : row.rect.bottom;
+
       expect(Math.abs(hit.rect.bottom - expectedBottom)).toBeLessThan(0.7);
+
       if (!endsDrawing && row.after.content !== "none") {
         // A full-height corridor covers the branch it draws into.
         const branchTop = branchY(row, node.lineHalf ?? 1);
@@ -270,6 +290,7 @@ test("the corridor is the gutter, cut where the drawing ends", async ({ page }) 
 
 test("an expanded toggle is intermediate; a collapsed toggle owns the elbow", async ({ page }) => {
   await page.goto(consumerUrl({ rootCount: 1, replyCount: 4, replyPreviewSize: 4, delayMs: 0 }));
+
   const rootNode = `${fixture} [data-thread-node="root-1"]`;
   await expect(page.locator(`${rootNode} [data-thread-lines]`).first()).toBeVisible();
 
@@ -281,6 +302,7 @@ test("an expanded toggle is intermediate; a collapsed toggle owns the elbow", as
       const button = toggle.querySelector<HTMLElement>("button[aria-expanded]")!;
       const before = getComputedStyle(toggle, "::before");
       const after = getComputedStyle(toggle, "::after");
+
       return {
         expanded: button.getAttribute("aria-expanded"),
         before: before.content,
@@ -297,6 +319,7 @@ test("an expanded toggle is intermediate; a collapsed toggle owns the elbow", as
 
   await page.locator(`${rootNode} button[aria-expanded]`).click();
   await expect.poll(async () => (await readToggle()).expanded).toBe("false");
+
   const collapsed = await readToggle();
   expect(collapsed.bodyHidden).toBe(true);
   expect(collapsed.before).toBe("none");
@@ -305,10 +328,10 @@ test("an expanded toggle is intermediate; a collapsed toggle owns the elbow", as
 
 test("one action per line: the list and card corridors toggle the same list", async ({ page }) => {
   await page.goto(consumerUrl({ rootCount: 1, replyCount: 4, replyPreviewSize: 4, delayMs: 0 }));
+
   const rootNode = `${fixture} [data-thread-node="root-1"]`;
   await expect(page.locator(`${rootNode} [data-thread-lines]`).first()).toBeVisible();
 
-  // Collapsed is visible state: the body is hidden, and the toggle reports it.
   const state = () =>
     page.evaluate(
       (selector) =>
@@ -317,6 +340,7 @@ test("one action per line: the list and card corridors toggle the same list", as
           .querySelector<HTMLElement>(":scope > * > [aria-busy]")!.hidden,
       rootNode,
     );
+
   const point = async (which: "list" | "card") =>
     page.evaluate(
       ({ selector, which }) => {
@@ -328,10 +352,12 @@ test("one action per line: the list and card corridors toggle the same list", as
           const box = hit.getBoundingClientRect();
           return { x: box.left + box.width / 2, y: box.top + 40, width: box.width };
         }
+
         const card = node.querySelector<HTMLElement>(":scope > .thread-spool-comment")!;
         const avatar = card.querySelector<HTMLElement>(".thread-spool-avatar")!;
         const hit = card.querySelector<HTMLElement>(":scope > [data-thread-line-hit]")!;
         const box = hit.getBoundingClientRect();
+
         return {
           x: box.left + box.width / 2,
           y: avatar.getBoundingClientRect().bottom + 8,
@@ -343,13 +369,16 @@ test("one action per line: the list and card corridors toggle the same list", as
 
   const listPoint = await point("list");
   expect(listPoint.width).toBeGreaterThanOrEqual(24);
+
   await page.mouse.click(listPoint.x, listPoint.y);
   await expect.poll(state).toBe(true);
+
   await page.locator(`${rootNode} button[aria-expanded]`).click();
   await expect.poll(state).toBe(false);
 
   const cardPoint = await point("card");
   expect(cardPoint.width).toBeGreaterThanOrEqual(24);
+
   await page.mouse.click(cardPoint.x, cardPoint.y);
   await expect.poll(state).toBe(true);
 });
@@ -358,6 +387,7 @@ test("the card corridor loads when only a load-more row is below", async ({ page
   await page.goto(
     consumerUrl({ rootCount: 1, replyCount: 4, nestedDepth: 2, replyPreviewSize: 4, delayMs: 0 }),
   );
+
   const node = `${fixture} [data-thread-node="reply-1"]`;
   await expect(page.locator(`${node} [data-thread-lines]`).first()).toBeVisible();
 
@@ -366,6 +396,7 @@ test("the card corridor loads when only a load-more row is below", async ({ page
       (selector) => document.querySelector(selector)!.querySelectorAll("[data-thread-node]").length,
       `${node} > * > [aria-busy]`,
     );
+
   expect(await nestedCount()).toBe(0);
 
   const point = await page.evaluate((selector) => {
@@ -375,6 +406,7 @@ test("the card corridor loads when only a load-more row is below", async ({ page
     const box = hit.getBoundingClientRect();
     return { x: box.left + box.width / 2, y: avatar.getBoundingClientRect().bottom + 8 };
   }, node);
+
   await page.mouse.click(point.x, point.y);
   await expect.poll(nestedCount).toBeGreaterThan(0);
 });
@@ -390,11 +422,13 @@ test("hovering one list's corridor lights that drawing, not the feed", async ({ 
       const branch = root.querySelector<HTMLElement>(
         ":scope > * > [aria-busy] > ul > [data-thread-node]",
       );
+
       return {
         stem: stem ? getComputedStyle(stem, "::before").borderInlineStartColor : null,
         branch: branch ? getComputedStyle(branch, "::after").borderBlockEndColor : null,
       };
     }, `${fixture} [data-thread-node="root-1"]`);
+
   const other = () =>
     page.evaluate((selector) => {
       const root = document.querySelector<HTMLElement>(selector)!;
@@ -402,6 +436,7 @@ test("hovering one list's corridor lights that drawing, not the feed", async ({ 
       const branch = root.querySelector<HTMLElement>(
         ":scope > * > [aria-busy] > ul > [data-thread-node]",
       );
+
       return {
         stem: stem ? getComputedStyle(stem, "::before").borderInlineStartColor : null,
         branch: branch ? getComputedStyle(branch, "::after").borderBlockEndColor : null,
@@ -410,14 +445,17 @@ test("hovering one list's corridor lights that drawing, not the feed", async ({ 
 
   const before = await colours();
   const otherBefore = await other();
+
   const point = await page.evaluate((selector) => {
     const body = document.querySelector<HTMLElement>(`${selector} > * > [aria-busy]`)!;
     const hit = body.querySelector<HTMLElement>(
       `:scope > ul > [data-thread-node] > [data-thread-line-hit]`,
     )!;
     const box = hit.getBoundingClientRect();
+
     return { x: box.left + box.width / 2, y: box.top + 40 };
   }, `${fixture} [data-thread-node="root-1"]`);
+
   await page.mouse.move(point.x, point.y);
   await expect.poll(async () => (await colours()).stem).not.toBe(before.stem);
   await expect.poll(async () => (await colours()).branch).not.toBe(before.branch);
@@ -428,6 +466,7 @@ test("hovering one list's corridor lights that drawing, not the feed", async ({ 
 test("the avatar token drives the gutter and the branch length", async ({ page }) => {
   await page.goto(consumerUrl({ rootCount: 1, replyCount: 2, replyPreviewSize: 2, delayMs: 0 }));
   await expect(page.locator(`${fixture} [data-thread-lines]`).first()).toBeVisible();
+
   await page.addStyleTag({
     content: ".thread-spool-root { --thread-spool-avatar-size: 48px; }",
   });
@@ -443,6 +482,7 @@ test("the avatar token drives the gutter and the branch length", async ({ page }
   const nodes = await lineGeometry(page);
   const root = byId(nodes, "root-1");
   const row = root.rows.find((candidate) => candidate.kind === "reply")!;
+
   // A larger avatar widens the gutter, and the branch fills it: half an avatar.
   expect(Math.abs(branchTarget(row, "ltr") - (row.rect.left + 48))).toBeLessThan(0.6);
   // The reply card starts on the content line, still one gap past the branch.
@@ -451,8 +491,10 @@ test("the avatar token drives the gutter and the branch length", async ({ page }
 
 test("a right-to-left discussion mirrors the gutter and the elbows", async ({ page }) => {
   await page.goto(consumerUrl({ rootCount: 1, replyCount: 3, replyPreviewSize: 3, delayMs: 0 }));
+
   const scope = page.locator(fixture);
   await expect(page.locator(`${fixture} [data-thread-lines]`).first()).toBeVisible();
+
   await scope.evaluate((element) => element.setAttribute("dir", "rtl"));
   await expect
     .poll(() => scope.evaluate((element) => getComputedStyle(element).direction))
@@ -461,7 +503,9 @@ test("a right-to-left discussion mirrors the gutter and the elbows", async ({ pa
   const nodes = await lineGeometry(page);
   const root = byId(nodes, "root-1");
   const rows = root.rows.filter((row) => row.kind === "reply");
+
   expect(rows.length).toBeGreaterThan(0);
+
   for (const row of rows) {
     expect(Math.abs(branchTarget(row, "rtl") - (row.rect.right - root.avatar.width))).toBeLessThan(
       0.6,
@@ -470,6 +514,7 @@ test("a right-to-left discussion mirrors the gutter and the elbows", async ({ pa
       0.6,
     );
   }
+
   // The gutter is on the inline end: the reply cards' right edge is inset from
   // the root card's right edge, and the stem sits to the right of both.
   expect(root.avatar.left).toBeGreaterThan(root.card.left + root.card.width / 2);
@@ -487,18 +532,23 @@ test("a list past the indentation cap draws nothing", async ({ page }) => {
       delayMs: 0,
     }),
   );
+
   await expect(page.locator(`${fixture} [data-thread-lines]`).first()).toBeVisible();
+
   // Past the cap the list still exists (with its body) but draws nothing.
   const capped = await page.evaluate((selector) => {
     const body = document.querySelector<HTMLElement>(`${selector} > * > [aria-busy]`);
     const list = body?.parentElement;
+
     return {
       exists: Boolean(list),
       lines: list?.hasAttribute("data-thread-lines") ?? null,
     };
   }, `${fixture} [data-thread-node="reply-1"]`);
+
   expect(capped.exists).toBe(true);
   expect(capped.lines).toBe(false);
+
   const drawn = await page.evaluate(
     (selector) =>
       getComputedStyle(
@@ -507,5 +557,6 @@ test("a list past the indentation cap draws nothing", async ({ page }) => {
       ).content,
     `${fixture} [data-thread-node="reply-1"]`,
   );
+
   expect(drawn).toBe("none");
 });

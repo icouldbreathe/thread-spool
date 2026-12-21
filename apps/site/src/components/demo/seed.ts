@@ -1,7 +1,6 @@
 import { buildTree, thread, type ThreadSpec } from "@thread-spool/mock-adapter";
 import { alice, dan, hollis, ingrid, mira, priya, sam, tomasz } from "./people.ts";
 
-/** The discussion the demo shows, under a blog post about a bird-feeder camera. */
 export const discussionId = "demo";
 
 const buildNotes = [
@@ -143,5 +142,5 @@ const threads: Readonly<Record<string, ThreadSpec>> = {
   }),
 };
 
-/** A fresh copy of the discussion, with times counted back from now. */
+/** Times are counted back from now. */
 export const seed = () => buildTree("demo", threads, Date.now());

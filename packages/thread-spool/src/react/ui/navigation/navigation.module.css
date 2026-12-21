@@ -3,7 +3,7 @@
 @layer thread-spool.components {
   :where(:global(.thread-spool-root)) {
     /* One row down to the narrowest supported width: the controls give up detail,
-       never their line. Narrower than that they stack, centred. */
+       never their line. */
     .navigation {
       display: flex;
       flex-wrap: wrap;
@@ -14,14 +14,14 @@
       margin-block: var(--_thread-spool-space-lg);
       color: var(--thread-spool-secondary);
       font-size: var(--_thread-spool-type-meta);
-      /* The layout follows the room the navigation has, not the viewport. The
-         intrinsic size is what a shrink-to-fit host is offered instead of none. */
+      /* A container gives a shrink-to-fit host no content width, hence the
+         intrinsic size. */
       container-type: inline-size;
       contain-intrinsic-inline-size: 26rem;
     }
 
-    /* The sort control: an icon and the current order, with the select that does the
-       work laid over them. */
+    /* An icon and the current order, with the select that does the work laid over
+       them. */
     .sortMenu {
       position: relative;
       display: inline-flex;
@@ -59,14 +59,12 @@
       flex: none;
     }
 
-    /* The current order is always written out. Its width is capped, and short of
-       room it is the name that is cut, never the pager. */
+    /* Short of room it is the name that is cut, never the pager. */
     .sortValue {
       min-inline-size: 0;
       max-inline-size: 5.5rem;
-      /* Where the browser can, the box is cut to the capitals, so they centre
-         beside the icon whatever the font's line metrics. The padding keeps the
-         rest of the letters inside what the cut-off clips. */
+      /* The box is cut to the capitals, so they centre beside the icon. The padding
+         keeps the rest of the letters inside what the cut-off clips. */
       padding-block: 0.375em;
       text-box: trim-both cap alphabetic;
       overflow: hidden;
@@ -110,8 +108,6 @@
         border: 0;
       }
 
-      /* A quiet track with the live order raised in it. The border sets the track
-         apart from the comments under it. */
       .sortSelect::picker(select) {
         min-inline-size: 9rem;
         margin-block: 0.25rem;
@@ -232,14 +228,14 @@
       scale: -1 1;
     }
 
-    /* A busy control keeps its label's box and name; the busy mark sits over
-       the hidden label, so picking a page or an order never resizes the row. */
+    /* The busy mark sits over the hidden label, so picking a page or an order never
+       resizes the row. */
     .navigation [data-busy] {
       position: relative;
     }
 
-    /* Label and mark trade places only once the wait is long enough to notice,
-       so a quick load does not flash an arc over the number. */
+    /* Label and mark trade places only after a wait, so a quick load does not flash
+       an arc over the number. */
     .busyLabel {
       animation: pendingHide 0s linear var(--_thread-spool-pending-delay) forwards;
     }
@@ -332,7 +328,6 @@
       }
     }
 
-    /* Narrower still, the arrows tighten to leave the order's name some room. */
     @container (width < 18rem) {
       .arrow {
         min-inline-size: 1.5rem;
@@ -352,9 +347,8 @@
       }
     }
 
-    /* Forced colours drop backgrounds, which alone mark the current page and make
-       the sort button look like a button. The system's selection colours and an
-       edge stand in for them. */
+    /* Forced colours drop the backgrounds that mark the current page and shape the
+       sort button. System colours and an edge stand in. */
     @media (forced-colors: active) {
       .page[aria-current="page"] {
         forced-color-adjust: none;

@@ -6,10 +6,7 @@ interface Props {
 }
 
 /**
- * A host's image in the marks' own grey: the image masks a block of that colour,
- * so only its shape shows. A mask reports no failure, so a URL that cannot load
- * leaves its space empty; the URL must be reachable, and cross-origin ones must
- * allow CORS.
+ * A host's image in the marks' own grey: it masks a block of that colour, so only its shape shows.
  */
 export function HostIcon({ url }: Props) {
   return (

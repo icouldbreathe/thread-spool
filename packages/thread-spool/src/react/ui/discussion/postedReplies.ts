@@ -2,12 +2,7 @@ import type { Comment } from "@/core/models/comment";
 import { nodeId } from "@/core/utils/commentNode";
 import type { CommentNode } from "@/core/models/commentTree";
 
-/**
- * The replies this discussion has just posted, by the ID of the comment each
- * answers. A refetch does not always bring a new reply into view, so the
- * discussion keeps it until the replies shown include it. Each is the comment the
- * adapter returned, drawn as a comment with no replies of its own.
- */
+/** By the ID of the comment each reply answers. */
 export type PostedReplies = ReadonlyMap<string, readonly CommentNode[]>;
 
 export const noPostedReplies: PostedReplies = new Map();
@@ -41,6 +36,7 @@ export function updatePostedReply(posted: PostedReplies, comment: Comment): Post
       }),
     );
   }
+
   return changed ? next : posted;
 }
 
@@ -54,5 +50,6 @@ export function removePostedReply(posted: PostedReplies, id: string): PostedRepl
     if (remaining.length !== kept.length) changed = true;
     if (remaining.length > 0) next.set(parentId, remaining);
   }
+
   return changed ? next : posted;
 }

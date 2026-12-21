@@ -17,31 +17,26 @@ function check<Result>(schema: ResultSchema<Result>, method: string, value: unkn
   throw new Error(`The adapter's ${method} returned a malformed result`, { cause: result.error });
 }
 
-/**
- * A write is already saved when it resolves, so a malformed result is reported
- * rather than thrown, and passed on as it came: failing the write would report a
- * saved comment as not posted.
- */
+/** Never throws: the write is already saved, and an error would report it as not posted. */
 function report(
   method: string,
   value: CreatedComment | UpdatedComment,
 ): CreatedComment | UpdatedComment {
   const result = writeResultSchema.safeParse(value);
   if (result.success) return result.data;
+
   console.error(
     `ThreadSpool: the adapter's ${method} saved the comment but returned a malformed result.`,
     result.error,
   );
+
   return value;
 }
 
 /**
- * Wraps an adapter so that its results are checked against the schemas while it is
- * being built, with unknown fields removed from well-formed ones. Meant for
- * development: without it the discussion shows what it can of a malformed result.
- *
- * A malformed read rejects. A malformed create or update result is logged and
- * passed on, since the write itself succeeded.
+ * Wraps an adapter to check its results against the schemas during development. A malformed read
+ * rejects. A malformed create or update result is logged and passed on. Unknown fields are
+ * removed from well-formed results.
  */
 export function validateThreadSpoolAdapter(adapter: ThreadSpoolAdapter): ThreadSpoolAdapter {
   // Each method is called on the adapter, so one written as a class keeps `this`.

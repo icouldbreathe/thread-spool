@@ -16,18 +16,22 @@ const props = {
 describe("props-only edit form", () => {
   it("renders without providers and forwards edits, submission and cancelling", () => {
     render(<EditFormView {...props} className="host-form" />);
+
     const form = screen.getByRole("form", { name: "Edit form" });
     expect(form).toHaveClass("thread-spool-form", "host-form");
+
     const text = screen.getByRole("textbox", { name: "Edit your comment" });
     expect(text).toHaveValue("An edited comment");
     expect(text).toHaveFocus();
-    // The label is visible: the form stands where the comment's text was.
     expect(screen.getByText("Edit your comment")).toBeVisible();
     expect(screen.queryByRole("textbox", { name: "Name" })).toBeNull();
+
     fireEvent.change(text, { target: { value: "Changed again" } });
     expect(props.onInputChange).toHaveBeenCalledWith("Changed again");
+
     fireEvent.submit(form);
     expect(props.onSubmit).toHaveBeenCalledOnce();
+
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(props.onCancel).toHaveBeenCalledOnce();
   });
@@ -38,6 +42,7 @@ describe("props-only edit form", () => {
     expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
     // The bar says why, since the text is not empty and shows no placeholder.
     expect(screen.getByText(/signed out/)).toBeVisible();
+
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(props.onCancel).toHaveBeenCalledOnce();
   });
@@ -60,6 +65,7 @@ describe("props-only edit form", () => {
     const { rerender } = render(<EditFormView {...props} />);
     fireEvent.keyDown(screen.getByRole("textbox"), { key: "Escape" });
     expect(props.onCancel).not.toHaveBeenCalled();
+
     rerender(<EditFormView {...props} unchanged />);
     fireEvent.keyDown(screen.getByRole("textbox"), { key: "Escape" });
     expect(props.onCancel).toHaveBeenCalledOnce();

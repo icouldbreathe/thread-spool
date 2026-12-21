@@ -33,6 +33,7 @@ it("shuts the comment form with a reason when the viewer may not comment", async
     "placeholder",
     "You can’t comment in this discussion",
   );
+
   expect(composer().getByRole("button", { name: "Post" })).toBeDisabled();
   // Replying is a separate permission.
   expect(screen.getAllByRole("button", { name: "Reply" }).length).toBeGreaterThan(0);
@@ -63,6 +64,7 @@ it("does not say a viewer who may not comment is commenting", async () => {
 it("offers the forms while the viewer loads and hides Edit and Delete", async () => {
   const request = deferred<ReturnType<typeof makeViewer>>();
   const adapter = lifecycleAdapter({ getViewer: vi.fn().mockReturnValue(request.promise) });
+
   render(discussion(adapter));
   await screen.findByText("discussion newest 1");
 
@@ -74,6 +76,7 @@ it("offers the forms while the viewer loads and hides Edit and Delete", async ()
 
 it("offers the forms when the viewer fails to load", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
+
   const adapter = lifecycleAdapter({ getViewer: vi.fn().mockRejectedValue(new Error("down")) });
   render(discussion(adapter));
   await screen.findByText("discussion newest 1");
@@ -104,6 +107,7 @@ it("lets the host's lock win over a viewer who may comment and reply", async () 
     "placeholder",
     "This discussion is locked",
   );
+
   expect(screen.queryByRole("button", { name: "Reply" })).toBeNull();
 });
 
@@ -114,6 +118,7 @@ it("shuts an open reply form when the viewer stops being allowed to reply", asyn
       async () => viewers.shift() ?? makeViewer({ permissions: { canReply: false } }),
     ),
   });
+
   const view = (sessionKey: string) => (
     <ThreadSpool
       adapter={adapter}
@@ -122,9 +127,11 @@ it("shuts an open reply form when the viewer stops being allowed to reply", asyn
       config={{ allowAnonymous: true }}
     />
   );
+
   const { rerender } = render(view("first"));
   await screen.findByText("discussion newest 1");
   fireEvent.click((await screen.findAllByRole("button", { name: "Reply" }))[0]);
+
   const form = await screen.findByRole("form", { name: "Reply form" });
   fireEvent.change(within(form).getByRole("textbox", { name: "Reply" }), {
     target: { value: "Half written" },

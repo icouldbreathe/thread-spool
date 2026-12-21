@@ -1,30 +1,28 @@
 /*
- * The site's accent is the bright blue of the spool's thread, #2f7fe0, in both themes. Starlight
- * reads three steps of it: a tint for backgrounds, the accent itself, and a high step for text
- * and filled buttons. In light the high step is the accent, deepened; in dark it is a lighter
- * blue, #5d9be7, because the thread's own blue is too dim for text on a dark page.
+ * The site's accent is the bright blue of the spool's thread. Starlight reads three
+ * steps of it: a tint for backgrounds, the accent itself, and a high step for text
+ * and filled buttons. In dark the high step is lighter, because the thread's own
+ * blue is too dim for text.
  */
 :root {
   --sl-color-accent-low: color-mix(in srgb, #2f7fe0 22%, #000);
   --sl-color-accent: #2f7fe0;
   --sl-color-accent-high: #5d9be7;
 }
+
 :root[data-theme="light"] {
   --sl-color-accent-low: color-mix(in srgb, #2f7fe0 14%, #fff);
   --sl-color-accent: #2f7fe0;
   --sl-color-accent-high: color-mix(in srgb, #2f7fe0 60%, #000);
 }
 
-/*
- * Starlight's link buttons do not change on hover. A filled button moves its fill toward the
- * page's text colour: darker in light, brighter in dark. A button without a fill underlines its
- * label, which shows on any background.
- */
+/* Starlight's link buttons do not change on hover, so these rules add it. */
 .sl-link-button {
   transition:
     background-color 150ms ease,
     border-color 150ms ease;
 }
+
 .sl-link-button.primary:hover {
   --site-link-button-hover: color-mix(
     in srgb,
@@ -34,24 +32,23 @@
   border-color: var(--site-link-button-hover);
   background: var(--site-link-button-hover);
 }
+
 .sl-link-button.secondary:hover,
 .sl-link-button.minimal:hover {
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
+
 @media (prefers-reduced-motion: reduce) {
   .sl-link-button {
     transition: none;
   }
 }
 
-/*
- * The header's title is white in the dark theme and a dark tint of the accent in the light one,
- * rather than pure black.
- */
 .site-title {
   color: var(--sl-color-white);
 }
+
 :root[data-theme="light"] .site-title {
   color: color-mix(in srgb, var(--sl-color-accent) 20%, #111);
 }

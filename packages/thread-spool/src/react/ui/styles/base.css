@@ -8,7 +8,6 @@
 :where(.thread-spool-root) {
   min-inline-size: 0;
   color: var(--thread-spool-foreground);
-  /* The section assumes the page it is placed on; it paints only its surfaces. */
   font: 400 var(--_thread-spool-type-secondary) / 1.5 var(--_thread-spool-font-ui);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;

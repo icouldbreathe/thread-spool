@@ -18,6 +18,7 @@ export function SessionControls({
 }) {
   const { user, onSignIn, onSignOut } = useThreadSpoolSession();
   const { components } = usePresentation();
+
   const SignInPrompt = components.SignInPrompt ?? DefaultSignInPrompt;
 
   if (!user) {

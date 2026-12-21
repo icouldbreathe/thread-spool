@@ -12,6 +12,7 @@ const guest = { ...mira, displayName: "Guest" };
 
 const simpleIcon = (slug: string) =>
   `https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/${slug}.svg`;
+
 const config: ThreadSpoolConfig = {
   identityProviders: {
     github: { label: "GitHub", iconUrl: simpleIcon("github") },
@@ -23,33 +24,30 @@ interface Tile {
   title: string;
   text: string;
   /**
-   * What the picture starts at, so the form above it is cropped away: the list of comments, the
-   * navigation bar (sort and pages), or the top of the discussion. It is measured, so it holds
-   * however tall the form is.
+   * What the picture starts at: the list of comments, the navigation bar (sort and pages), or the
+   * top of the discussion. Anything above it is cropped away.
    */
   start: "list" | "navigation" | "top";
   /** Starts the picture at the comment holding this text instead, to show the middle of a thread. */
   startAt?: string;
-  /** Who is looking: nobody, or the signed-in visitor. */
   /** Settings on top of the shared ones. */
   config?: ThreadSpoolConfig;
   viewer?: typeof priya;
-  /** Colours for the library, from an example palette in the styling docs, not the page's. */
+  /** Uses an example palette from the styling docs instead of the page's colours. */
   palette?: boolean;
   /**
-   * Drawn by hand instead of rendered by the library. The form help is a popover over the whole
-   * page, which a cropped picture cannot hold, and it opens only on a form being written in.
+   * Drawn by hand, not by the library: its help is a popover over the whole page, which a cropped
+   * picture cannot hold.
    */
   drawn?: boolean;
   /** Opens the first comment's edit form once it has loaded. */
   openEdit?: boolean;
   /**
-   * Draws the discussion bigger, in a container of this many rem, which has to stay wide enough
-   * for the library's numbered pager. It trades the picture's width for size, so only a picture
-   * of something small, such as the bar above the comments, takes it.
+   * Draws the discussion bigger, in a container of this many rem. It must stay wide enough for the
+   * library's numbered pager.
    */
   width?: number;
-  /** Opens every nested level of replies, which the library otherwise leaves a press away. */
+  /** Opens every nested level of replies. */
   openReplies?: boolean;
   threads: Record<string, ThreadSpec>;
 }
@@ -63,31 +61,37 @@ const palettes = [
   "Nord dark",
   "Nord light",
 ] as const;
+
 const paletteInterval = 2500;
 
-/** The index of the palette on show. It stays at the first when the visitor wants less motion. */
+/** The index of the palette on show. Stays at the first under reduced motion. */
 function usePalette(active: boolean, target: RefObject<HTMLElement | null>) {
   const [index, setIndex] = useState(0);
   useEffect(() => {
     const el = target.current;
     if (!active || !el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     // It runs only while the picture is on screen, the tab is showing and nothing is pointing at it.
     let visible = false;
     let hovered = false;
     let timer: ReturnType<typeof setInterval> | undefined;
+
     const update = () => {
       const run = visible && !hovered && document.visibilityState === "visible";
       if (run && !timer)
         timer = setInterval(() => setIndex((i) => (i + 1) % palettes.length), paletteInterval);
+
       if (!run && timer) {
         clearInterval(timer);
         timer = undefined;
       }
     };
+
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       update();
     });
+
     const tile = el.closest("figure") ?? el;
     const enter = () => ((hovered = true), update());
     const leave = () => ((hovered = false), update());
@@ -95,6 +99,7 @@ function usePalette(active: boolean, target: RefObject<HTMLElement | null>) {
     tile.addEventListener("pointerenter", enter);
     tile.addEventListener("pointerleave", leave);
     document.addEventListener("visibilitychange", update);
+
     return () => {
       observer.disconnect();
       tile.removeEventListener("pointerenter", enter);
@@ -103,6 +108,7 @@ function usePalette(active: boolean, target: RefObject<HTMLElement | null>) {
       clearInterval(timer);
     };
   }, [active, target]);
+
   return index;
 }
 
@@ -217,10 +223,6 @@ const tiles: Tile[] = [
   },
 ];
 
-/**
- * The form's help button with its help open below it. The sizes, spacing and colours copy the
- * library's (its help styles in forms.module.css), since that one cannot be shown cropped.
- */
 function DrawnHelp() {
   return (
     <div className="peek-crop peek-drawn">
@@ -261,16 +263,19 @@ function Preview({ tile, index }: { tile: Tile; index: number }) {
       viewer: () => (tile.viewer ? { account: tile.viewer } : null),
     }),
   );
+
   const person = tile.viewer;
   const frame = useRef<HTMLDivElement>(null);
   const palette = usePalette(Boolean(tile.palette), frame);
   const [crop, setCrop] = useState<number | null>(tile.start === "top" ? 0.4 : null);
   const root = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     const el = root.current;
     if (tile.drawn || tile.start === "top" || !el) return;
-    // The form above the comments differs from tile to tile and loads late, so the crop follows
-    // where the thing to start at actually sits.
+
+    // The form above the comments varies in height and loads late, so the crop follows the element
+    // it starts at.
     const measure = () => {
       const discussion = el.querySelector<HTMLElement>(".thread-spool-root");
       const comment = tile.startAt
@@ -278,32 +283,40 @@ function Preview({ tile, index }: { tile: Tile; index: number }) {
             .reverse()
             .find((item) => item.textContent?.includes(tile.startAt!))
         : undefined;
+
       const target =
         comment ??
         (tile.start === "list"
           ? discussion?.querySelector<HTMLElement>("ul")
           : (discussion?.children[1] as HTMLElement | undefined));
       if (!discussion || !target) return;
+
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
       // The margin is on the scaled element and is not scaled with it, so it is in screen rem.
       const offset =
         (target.getBoundingClientRect().top - discussion.getBoundingClientRect().top) / rem;
+
       // A comment picked out of a thread starts just inside its row, clear of the toggle above it.
       setCrop(Math.max(0, offset + (comment ? 0.8 : 0.25)));
     };
+
     const observer = new ResizeObserver(measure);
     observer.observe(el);
+
     const mutations = new MutationObserver(measure);
     mutations.observe(el, { childList: true, subtree: true });
     measure();
+
     return () => {
       observer.disconnect();
       mutations.disconnect();
     };
   }, [tile.drawn, tile.start]);
+
   useEffect(() => {
     if (!tile.openReplies) return;
-    // Each press loads one more level, so keep pressing while there is a button, up to a few levels.
+
+    // Each press loads one more level, so press until no button is left, up to a few levels.
     let presses = 0;
     const timer = setInterval(() => {
       const more = [...(frame.current?.querySelectorAll("button") ?? [])].find((button) =>
@@ -316,10 +329,13 @@ function Preview({ tile, index }: { tile: Tile; index: number }) {
         clearInterval(timer);
       }
     }, 150);
+
     return () => clearInterval(timer);
   }, [tile.openReplies]);
+
   useEffect(() => {
     if (!tile.openEdit) return;
+
     // The comments load asynchronously, so look for the button until it is there.
     const timer = setInterval(() => {
       const edit = [...(frame.current?.querySelectorAll("button") ?? [])].find(
@@ -330,8 +346,10 @@ function Preview({ tile, index }: { tile: Tile; index: number }) {
         edit.click();
       }
     }, 100);
+
     return () => clearInterval(timer);
   }, [tile.openEdit]);
+
   return (
     <figure className="peek-tile">
       {/* A picture of the library, not a place to use it: nothing in here can be reached. */}
@@ -385,7 +403,6 @@ function Preview({ tile, index }: { tile: Tile; index: number }) {
   );
 }
 
-/** A scrollable strip of small, live pictures of the library, each with a short caption. */
 export default function Peek() {
   const list = useRef<HTMLUListElement>(null);
   const [more, setMore] = useState({ before: false, after: true });
@@ -393,11 +410,13 @@ export default function Peek() {
   function measure() {
     const el = list.current;
     if (!el) return;
+
     setMore({
       before: el.scrollLeft > 4,
       after: el.scrollLeft + el.clientWidth < el.scrollWidth - 4,
     });
   }
+
   useEffect(() => {
     measure();
     addEventListener("resize", measure);

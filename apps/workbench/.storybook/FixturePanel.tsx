@@ -21,6 +21,7 @@ const presets = Object.entries(failurePresets) as [
   FailureKey,
   { label: string; failure: FixtureFailure | undefined },
 ][];
+
 const presetOptions = presets.map(([key, { label }]) => ({ title: label, value: key }));
 
 function describeFailure(failure: FixtureFailure | null) {
@@ -40,6 +41,7 @@ const Content = styled.div(({ theme }) => ({
   color: theme.color.defaultText,
   fontSize: theme.typography.size.s2,
 }));
+
 const Section = styled.section({
   display: "flex",
   flexDirection: "column",
@@ -47,12 +49,15 @@ const Section = styled.section({
   minWidth: 220,
   maxWidth: 320,
 });
+
 const Heading = styled.h3(({ theme }) => ({
   margin: 0,
   fontSize: theme.typography.size.s2,
   fontWeight: theme.typography.weight.bold,
 }));
+
 const Row = styled.div({ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 });
+
 const Facts = styled.dl(({ theme }) => ({
   display: "grid",
   gridTemplateColumns: "max-content 1fr",
@@ -61,6 +66,7 @@ const Facts = styled.dl(({ theme }) => ({
   "& dt": { color: theme.textMutedColor },
   "& dd": { margin: 0, fontVariantNumeric: "tabular-nums" },
 }));
+
 const Help = styled.p(({ theme }) => ({
   margin: 0,
   color: theme.textMutedColor,
@@ -71,11 +77,13 @@ export function FixturePanel({ active }: { active?: boolean }) {
   const [fixtures, setFixtures] = useState<LiveFixtureState[]>([]);
   const [selected, select] = useState("default");
   const [failureKey, setFailureKey] = useState<FailureKey>("rateLimited");
+
   const emit = useChannel({
     [panelEvents.state]: (next: LiveFixtureState[]) => setFixtures(next),
     // The next story registers its fixtures after this, if it has any.
     [STORY_CHANGED]: () => setFixtures([]),
   });
+
   useEffect(() => {
     if (active) emit(panelEvents.request);
   }, [active, emit]);

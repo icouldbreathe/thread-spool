@@ -42,6 +42,7 @@ export default function Replies({
 }: Props) {
   const bodyId = useId();
   const { maxIndentationDepth } = useThreadSpoolConfig();
+
   const {
     items,
     hasMore: moreToLoad,
@@ -56,15 +57,17 @@ export default function Replies({
     directReplyCount,
     active: active && expanded,
   });
+
   const { postedReplies } = useDiscussionInteractions();
-  // Replies posted here that the replies shown do not include yet. They follow the
-  // load-more row, where the button already says that others come between.
+  // Replies posted here that the replies shown do not include yet.
   const posted = postedReplies.get(parentId);
   const shown = new Set(items.map(nodeId));
   const kept = posted ? posted.filter((node) => !shown.has(nodeId(node))) : [];
+
   // A kept reply's own count never updates, and a parent's lags until the refresh
   // settles, so the label counts at least the replies on screen.
   const replyCount = Math.max(directReplyCount, items.length + kept.length);
+
   // The count includes a posted reply once the refresh has settled, so when no reply
   // beyond those shown and kept is left to load, the button would only repeat them.
   const hasMore =
@@ -75,29 +78,37 @@ export default function Replies({
   /** The focused load-more or retry button has just left the document. */
   const controlLostFocus = useRef(false);
   const shownCount = useRef(items.length);
+
   // The cleanup runs while the button is still there to be asked about focus.
   const watchControl = useCallback((button: HTMLButtonElement | null) => {
     if (!button) return;
+
     controlRef.current = button;
+
     return () => {
       if (button === document.activeElement) controlLostFocus.current = true;
       controlRef.current = null;
     };
   }, []);
-  // Load more and retry replace each other, and the last load removes both. Focus
-  // follows to the button now there, or else to the first reply that load showed.
+
+  // Moves lost focus to the button now there, or else to the first reply that the load showed.
   useLayoutEffect(() => {
     const previousCount = shownCount.current;
     shownCount.current = items.length;
+
     if (!controlLostFocus.current) return;
+
     controlLostFocus.current = false;
+
     if (controlRef.current) {
       controlRef.current.focus({ preventScroll: true });
       return;
     }
+
     const rows = listRef.current?.children;
     const row = rows?.[Math.min(previousCount, rows.length - 1)];
     const card = row?.querySelector<HTMLElement>(":scope > .thread-spool-comment");
+
     if (card) focusOnce(card);
   });
 
@@ -118,6 +129,7 @@ export default function Replies({
   });
 
   const indented = depth < maxIndentationDepth;
+
   if (!items.length && !kept.length && !hasMore && !hasError) return null;
 
   // The toggle is intermediate while expanded, and the endpoint while collapsed.

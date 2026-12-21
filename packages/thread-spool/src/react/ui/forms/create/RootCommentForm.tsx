@@ -3,10 +3,7 @@ import { useCreateForm } from "./useCreateForm";
 import { useThreadSpoolConfig } from "../../../client/context/ThreadSpoolConfigContext";
 import { usePresentation } from "../../context/PresentationContext";
 
-/**
- * The discussion's form for a root comment. Unlike the reply and edit forms it
- * takes no props, and its only parent is Composer, so it is not memoized.
- */
+/** Takes no props and has one parent, so it is not memoized as the reply and edit forms are. */
 export function RootCommentForm() {
   const { classNames } = usePresentation();
   const { formHelp } = useThreadSpoolConfig();

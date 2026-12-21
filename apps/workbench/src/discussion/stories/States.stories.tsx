@@ -5,8 +5,8 @@ import { discussionMeta, type DiscussionTypes, smallDataset } from "./shared";
 const meta = preview.type<DiscussionTypes>().meta({
   ...discussionMeta,
   title: "Pages/States",
-  // The play functions check these states in the story tests. The sidebar keeps them out: the
-  // Playground reaches the same states through its controls.
+  // Checked by their play functions in the story tests. Hidden from the sidebar, because the
+  // Playground reaches the same states.
   tags: ["!dev"],
   args: { ...discussionMeta.args, ...smallDataset },
 });
@@ -14,7 +14,6 @@ const meta = preview.type<DiscussionTypes>().meta({
 const discussionCrash = "We couldn’t display the discussion. Please try again.";
 const commentCrash = "This comment couldn’t be displayed.";
 
-/** Generated data with no root comments. */
 export const Empty = meta.story({
   args: { rootCount: 0 },
   play: async ({ canvas }) => {
@@ -22,7 +21,6 @@ export const Empty = meta.story({
   },
 });
 
-/** A locked discussion shuts the comment form and offers no Reply. */
 export const Locked = meta.story({
   args: { locked: true },
   play: async ({ canvas }) => {
@@ -48,8 +46,8 @@ export const PersistentLoading = meta.story({
 });
 
 /**
- * The host's comment content throws while rendering. Each comment shows its own box in its
- * row, and the rest of the discussion, such as the comment form, keeps working.
+ * The host's comment content throws while rendering. Each comment shows its own box, and the rest
+ * of the discussion keeps working.
  */
 export const CrashedComments = meta.story({
   name: "Crashed comments",
@@ -61,10 +59,7 @@ export const CrashedComments = meta.story({
   },
 });
 
-/**
- * Reset data disconnects a write that is still waiting: the request delay is long enough that
- * the post is still pending when the fixture is rebuilt, and its comment never appears.
- */
+/** Reset data disconnects a write that is still waiting, so its comment never appears. */
 export const ResetDuringWrite = meta.story({
   name: "Reset during write",
   args: { delayMs: 5000 },
@@ -73,6 +68,7 @@ export const ResetDuringWrite = meta.story({
     await userEvent.type(input, "Old delayed write");
     await userEvent.click(canvas.getByRole("button", { name: "Post" }));
     await userEvent.click(canvas.getByRole("button", { name: "Reset data" }));
+
     const fresh = await canvas.findByRole("textbox", { name: "Comment text" });
     await expect(canvas.queryByText("Old delayed write", { exact: true })).not.toBeInTheDocument();
     await expect(fresh).toHaveValue("");

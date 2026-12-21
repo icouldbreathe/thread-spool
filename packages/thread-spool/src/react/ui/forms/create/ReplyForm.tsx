@@ -14,6 +14,7 @@ function ReplyForm({ parentId, onCancel, onSuccess }: Props) {
   const { classNames } = usePresentation();
   const { formHelp } = useThreadSpoolConfig();
   const form = useCreateForm({ parentId, onSuccess });
+
   return (
     <ReplyFormView {...form} formHelp={formHelp} onCancel={onCancel} className={classNames.form} />
   );

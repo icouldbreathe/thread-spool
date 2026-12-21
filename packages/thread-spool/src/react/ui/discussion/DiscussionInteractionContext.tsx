@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext } from "react";
 import type { Comment } from "@/core/models/comment";
 import type { PostedReplies } from "./postedReplies";
@@ -6,8 +5,8 @@ import type { PostedReplies } from "./postedReplies";
 export interface DiscussionInteractionContextValue {
   highlightedCommentId: string | null;
   /**
-   * A comment has been saved. `id` and `comment` are null where the adapter's result
-   * could not be read, so the comment is neither highlighted nor shown ahead of the refetch.
+   * `id` and `comment` are null where the adapter's result could not be read. The comment is then
+   * neither highlighted nor shown ahead of the refetch.
    */
   onCommentCreated: (created: {
     id: string | null;
@@ -45,5 +44,6 @@ export function useDiscussionInteractions() {
       "useDiscussionInteractions must be used within a DiscussionInteractionProvider",
     );
   }
+
   return value;
 }

@@ -18,18 +18,16 @@ export function useCommentInput({
 
   const [input, setInput] = useState(initialInput);
   const [typedDisplayName, setDisplayName] = useState<string | null>(null);
+
   const displayName = typedDisplayName ?? defaultDisplayName;
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Validate only the comment content (useful for edit flows where display name
-  // is not relevant).
   function validateContent(): boolean {
     const message = validateCommentContent(input, maxCommentLength);
     setErrorMsg(message ?? null);
     return !message;
   }
 
-  // Validate both content and (when appropriate) display name.
   function validateAll(): boolean {
     const message =
       validateCommentContent(input, maxCommentLength) ??
@@ -37,7 +35,9 @@ export function useCommentInput({
         ? validateDisplayName(displayName, maxDisplayNameLength)
         : undefined) ??
       (!user && !allowAnonymous ? "You must sign in to post a comment" : undefined);
+
     setErrorMsg(message ?? null);
+
     return !message;
   }
 

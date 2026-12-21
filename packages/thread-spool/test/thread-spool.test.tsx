@@ -37,11 +37,11 @@ describe("ThreadSpool component", () => {
       />,
     );
 
-    // Initial render shows comments header and loading/mounted UI
     expect(screen.getByRole("region", { name: "Comments" })).toBeInTheDocument();
 
     await waitFor(() => {
       expect(adapter.getViewer).toHaveBeenCalled();
+
       expect(adapter.getRoots).toHaveBeenCalledWith(
         expect.objectContaining({
           discussionId: "test-discussion",
@@ -50,8 +50,6 @@ describe("ThreadSpool component", () => {
       );
     });
 
-    // Content renders once the root page resolves, and the gate hook
-    // shares CommentFeed's query, so the root page fetches exactly once.
     await waitFor(() => {
       expect(screen.getByText("Root comment")).toBeInTheDocument();
     });
@@ -75,6 +73,7 @@ describe("ThreadSpool component", () => {
 
     await waitFor(() => {
       expect(adapter.getViewer).toHaveBeenCalled();
+
       expect(adapter.getRoots).toHaveBeenCalledWith(
         expect.objectContaining({
           discussionId: "test-discussion",
@@ -87,12 +86,14 @@ describe("ThreadSpool component", () => {
   it("refetches the affected query families on error-boundary retry", async () => {
     let broken = false;
     const getRoots = vi.fn().mockResolvedValue(rootResult([rootComment], 1));
+
     // A comment that fails is kept to its own row, so the failure comes from outside the
     // feed, once the comments have loaded.
     function Prompt() {
       if (broken) throw new Error("private render detail");
       return <p>Recovered render</p>;
     }
+
     const adapter = createFakeAdapter({ getRoots });
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
@@ -109,6 +110,7 @@ describe("ThreadSpool component", () => {
         components={{ SignInPrompt: Prompt }}
       />
     );
+
     const { rerender } = render(view());
     await screen.findByText(rootComment.comment.body.source.value);
     broken = true;
@@ -116,13 +118,12 @@ describe("ThreadSpool component", () => {
 
     await screen.findByText("We couldn’t display the discussion. Please try again.");
     expect(screen.queryByText("private render detail")).toBeNull();
+
     broken = false;
     act(() => {
       screen.getByText("Try again").click();
     });
 
-    // The reset refetches the discussion's query families instead of
-    // reloading the page.
     expect(refetchQueries).toHaveBeenCalledWith({
       queryKey: ["comments", "test-discussion"],
     });
@@ -130,8 +131,7 @@ describe("ThreadSpool component", () => {
       queryKey: ["viewer", "test-session", "test-discussion"],
     });
 
-    // A single click recovers transient failures: the refetch starts on
-    // reset, and the remounted content subscribes to the in-flight fetch.
+    // One press is enough: the content picks up the fetch that the press started.
     await waitFor(() => {
       expect(screen.getByText("Recovered render")).toBeInTheDocument();
     });
@@ -176,6 +176,7 @@ it.each([
   async (error) => {
     const report = vi.spyOn(console, "error").mockImplementation(() => {});
     const adapter = createFakeAdapter({ create: vi.fn().mockRejectedValue(error) });
+
     render(
       <ThreadSpool
         adapter={adapter}
@@ -184,6 +185,7 @@ it.each([
         config={{ allowAnonymous: true }}
       />,
     );
+
     const input = await screen.findByRole("textbox", { name: "Comment text" });
     fireEvent.change(input, { target: { value: "Unsaved comment" } });
     fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: "Guest" } });
@@ -202,6 +204,7 @@ it("displays a failed delete beside its comment", async () => {
     getViewer: vi.fn().mockResolvedValue(makeViewer({ moderator: true, windowSeconds: 300 })),
     delete: vi.fn().mockRejectedValue(new ThreadSpoolError("forbidden")),
   });
+
   render(
     <ThreadSpool
       adapter={adapter}
@@ -209,12 +212,15 @@ it("displays a failed delete beside its comment", async () => {
       discussionId="post-1"
     />,
   );
+
   fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+
   fireEvent.click(
     within(await screen.findByRole("form", { name: "Delete comment" })).getByRole("button", {
       name: "Delete",
     }),
   );
+
   await screen.findByText("You don’t have permission to do that.");
   expect(screen.getByText("Root comment")).toBeInTheDocument();
 });
@@ -224,6 +230,7 @@ it.each([null, "private failure", new DOMException("cancelled", "AbortError")])(
   async (error) => {
     const adapter = createFakeAdapter({ getRoots: vi.fn().mockRejectedValue(error) });
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
     render(
       <CachedDiscussion
         adapter={adapter}
@@ -232,7 +239,9 @@ it.each([null, "private failure", new DOMException("cancelled", "AbortError")])(
         queryClient={queryClient}
       />,
     );
+
     await waitFor(() => expect(adapter.getRoots).toHaveBeenCalled());
+
     await screen.findByText("We couldn’t load comments. Please try again.");
   },
 );
@@ -244,6 +253,7 @@ it("retains the discussion when the viewer fails under internal boundary default
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, throwOnError: true } },
   });
+
   render(
     <CachedDiscussion
       adapter={adapter}
@@ -252,14 +262,13 @@ it("retains the discussion when the viewer fails under internal boundary default
       queryClient={queryClient}
     />,
   );
+
   await screen.findByText("Root comment");
   await waitFor(() => expect(adapter.getViewer).toHaveBeenCalled());
   expect(screen.queryByText("We couldn’t display the discussion. Please try again.")).toBeNull();
   expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
 });
-
-// Branch start, incremental and background recovery are covered by reply-collections and comment-tree suites.
 
 describe("bounded interaction fixes", () => {
   it("closes a posted inline reply on the write's own tick", async () => {
@@ -274,16 +283,19 @@ describe("bounded interaction fixes", () => {
         config={{ allowAnonymous: true }}
       />,
     );
+
     await screen.findByText("Root comment");
     fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+
     const form = within(await screen.findByRole("form", { name: "Reply form" }));
     const input = form.getByRole("textbox", { name: "Reply" });
+
     fireEvent.change(input, { target: { value: "A single reply" } });
     fireEvent.change(form.getByRole("textbox", { name: "Name" }), { target: { value: "Guest" } });
-    // A form cannot submit twice before its write lands.
     fireEvent.click(form.getByRole("button", { name: "Reply" }));
     expect(form.getByRole("button", { name: "Replying" })).toBeDisabled();
     expect(input).toBeDisabled();
+
     fireEvent.click(form.getByRole("button", { name: "Replying" }));
     await waitFor(() => expect(screen.queryByRole("form", { name: "Reply form" })).toBeNull());
     expect(adapter.create).toHaveBeenCalledTimes(1);
@@ -297,6 +309,7 @@ describe("bounded interaction fixes", () => {
           rootResult([rootComment], 1, 1, { items: [commentNode(replyOne)], continuation: null }),
         ),
     });
+
     render(
       <ThreadSpool
         adapter={adapter}
@@ -304,18 +317,23 @@ describe("bounded interaction fixes", () => {
         session={{ sessionKey: null, user: null }}
       />,
     );
+
     await screen.findByText("First reply");
+
     const hide = screen.getByRole("button", { name: "Hide 2 replies" });
     hide.focus();
     expect(hide).toHaveFocus();
     expect(hide).toHaveAttribute("aria-expanded", "true");
-    // The button names the region it shows and hides.
+
     const controlled = document.getElementById(hide.getAttribute("aria-controls")!);
     expect(controlled).toContainElement(screen.getByText("First reply"));
+
     fireEvent.click(hide);
+
     const show = screen.getByRole("button", { name: "View 2 replies" });
     expect(show).toHaveAttribute("aria-expanded", "false");
     expect(screen.getByText("First reply")).not.toBeVisible();
+
     fireEvent.click(show);
     await screen.findByText("First reply");
     expect(screen.getByRole("button", { name: "Hide 2 replies" })).toHaveAttribute(
@@ -328,6 +346,7 @@ describe("bounded interaction fixes", () => {
     "returns to remaining comments after deleting the sole comment on page %i",
     async (lastPage) => {
       let deleted = false;
+
       const last = {
         ...rootComment,
         directReplyCount: 0,
@@ -337,6 +356,7 @@ describe("bounded interaction fixes", () => {
           body: { source: { value: "Last comment", mimeType: "text/plain" } },
         },
       };
+
       const adapter = createFakeAdapter({
         getRoots: vi.fn().mockImplementation(({ page }) => {
           const total = (deleted ? 1 : lastPage) * THREAD_SPOOL_DEFAULTS.commentsPerPage;
@@ -349,6 +369,7 @@ describe("bounded interaction fixes", () => {
           deleted = true;
         }),
       });
+
       render(
         <ThreadSpool
           adapter={adapter}
@@ -356,10 +377,12 @@ describe("bounded interaction fixes", () => {
           session={{ sessionKey: null, user: null }}
         />,
       );
+
       await screen.findByText("Root comment");
       fireEvent.click(screen.getByRole("button", { name: String(lastPage) }));
       await screen.findByText("Last comment");
       fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+
       fireEvent.click(
         within(await screen.findByRole("form", { name: "Delete comment" })).getByRole("button", {
           name: "Delete",
@@ -375,7 +398,7 @@ describe("bounded interaction fixes", () => {
   );
 });
 
-// Legacy records must not become form state or be modified by the library.
+// The library neither reads nor changes input saved in the browser.
 it.each([
   JSON.stringify({ input: "Saved text", displayName: "Saver" }),
   JSON.stringify({ input: "", displayName: "Saver" }),
@@ -383,10 +406,12 @@ it.each([
 ])("ignores legacy browser input across typing and session changes: %s", async (saved) => {
   const key = "thread-spool:draft:post-1";
   localStorage.setItem(key, saved);
+
   const get = vi.spyOn(Storage.prototype, "getItem");
   const set = vi.spyOn(Storage.prototype, "setItem");
   const remove = vi.spyOn(Storage.prototype, "removeItem");
   const adapter = createFakeAdapter();
+
   try {
     const { rerender, unmount } = render(
       <ThreadSpool
@@ -395,12 +420,16 @@ it.each([
         session={{ sessionKey: null, user: null }}
       />,
     );
+
     const input = await screen.findByRole("textbox", { name: "Comment text" });
     const name = screen.getByRole("textbox", { name: "Name" });
+
     expect(input).toHaveValue("");
     expect(name).toHaveValue("");
+
     fireEvent.change(input, { target: { value: "Fresh comment" } });
     fireEvent.change(name, { target: { value: "Fresh guest" } });
+
     rerender(
       <ThreadSpool
         adapter={adapter}
@@ -408,9 +437,11 @@ it.each([
         session={{ sessionKey: "signed-in", user: { displayName: "Signed In" } }}
       />,
     );
+
     expect(await screen.findByRole("textbox", { name: "Comment text" })).toHaveValue(
       "Fresh comment",
     );
+
     unmount();
     expect(get).not.toHaveBeenCalled();
     expect(set).not.toHaveBeenCalled();
@@ -420,6 +451,7 @@ it.each([
     set.mockRestore();
     remove.mockRestore();
   }
+
   expect(localStorage.getItem(key)).toBe(saved);
 });
 
@@ -435,6 +467,7 @@ it("successful inline reply preserves unfinished main input", async () => {
       config={{ allowAnonymous: true }}
     />,
   );
+
   const main = within(await screen.findByRole("form", { name: "Comment form" }));
   fireEvent.change(main.getByRole("textbox", { name: "Comment text" }), {
     target: { value: "Main work in progress" },
@@ -443,6 +476,7 @@ it("successful inline reply preserves unfinished main input", async () => {
     target: { value: "Main guest" },
   });
   fireEvent.click(await screen.findByRole("button", { name: "Reply" }));
+
   const reply = within(await screen.findByRole("form", { name: "Reply form" }));
   fireEvent.change(reply.getByRole("textbox", { name: "Reply" }), {
     target: { value: "Separate reply" },
@@ -469,10 +503,12 @@ it("fills the discussion's other forms with the name a guest posted under", asyn
       config={{ allowAnonymous: true }}
     />,
   );
+
   const main = within(await screen.findByRole("form", { name: "Comment form" }));
   expect(main.getByRole("textbox", { name: "Name" })).toHaveValue("");
 
   fireEvent.click(await screen.findByRole("button", { name: "Reply" }));
+
   const reply = within(await screen.findByRole("form", { name: "Reply form" }));
   fireEvent.change(reply.getByRole("textbox", { name: "Reply" }), {
     target: { value: "A reply" },
@@ -480,11 +516,13 @@ it("fills the discussion's other forms with the name a guest posted under", asyn
   fireEvent.change(reply.getByRole("textbox", { name: "Name" }), { target: { value: "Robin" } });
   // Typing a name shares nothing until the comment is posted.
   expect(main.getByRole("textbox", { name: "Name" })).toHaveValue("");
+
   fireEvent.submit(screen.getByRole("form", { name: "Reply form" }));
   await waitFor(() => expect(screen.queryByRole("form", { name: "Reply form" })).toBeNull());
 
   // The form that was already open and the next reply form both have it.
   expect(main.getByRole("textbox", { name: "Name" })).toHaveValue("Robin");
+
   fireEvent.click(screen.getAllByRole("button", { name: "Reply" })[0]);
   expect(
     within(await screen.findByRole("form", { name: "Reply form" })).getByRole("textbox", {
@@ -509,8 +547,10 @@ it("starts on newest whatever its place in the list and reads in the order the r
       }}
     />,
   );
+
   const menu = await screen.findByRole("combobox", { name: "Sort comments" });
   expect(adapter.getRoots).toHaveBeenLastCalledWith(expect.objectContaining({ sortBy: "newest" }));
+
   fireEvent.change(menu, { target: { value: "top" } });
   await waitFor(() =>
     expect(adapter.getRoots).toHaveBeenLastCalledWith(expect.objectContaining({ sortBy: "top" })),
@@ -535,6 +575,7 @@ it.each([
       <ThreadSpool adapter={createFakeAdapter()} discussionId="bad" config={{ sortOptions }} />,
     ),
   ).toThrow("Invalid ThreadSpool configuration: sortOptions");
+
   vi.restoreAllMocks();
 });
 
@@ -552,14 +593,17 @@ it("passes form help to the composer, reply and edit forms", async () => {
       }}
     />,
   );
+
   const helpIn = async (name: string) =>
     within(await screen.findByRole("form", { name })).getByRole("button", {
       name: "Discussion rules",
     });
+
   expect(await helpIn("Comment form")).toBeInTheDocument();
+
   fireEvent.click(await screen.findByRole("button", { name: "Reply" }));
   expect(await helpIn("Reply form")).toBeInTheDocument();
-  // A card offers its other actions once its open form has closed.
+
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
   fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
   expect(await helpIn("Edit form")).toBeInTheDocument();

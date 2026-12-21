@@ -24,7 +24,6 @@ const steps = [
   },
 ];
 
-/** A plain line between two boxes: it joins the steps without saying which way things go. */
 function Link() {
   return (
     <li className="how-it-works-link" aria-hidden="true">
@@ -35,7 +34,6 @@ function Link() {
   );
 }
 
-/** The three parts of an integration, in a line. It is static: nothing in it needs a script. */
 export default function HowItWorks() {
   return (
     <ul

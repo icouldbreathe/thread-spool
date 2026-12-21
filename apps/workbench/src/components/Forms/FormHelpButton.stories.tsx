@@ -10,15 +10,19 @@ const meta = preview.meta({
   args: { help: formHelpSamples.formatting, popoverRef: null },
   argTypes: { popoverRef: { control: false } },
 });
+
 export const FormattingHelp = meta.story({ name: "Formatting help" });
+
 export const RulesHelp = meta.story({
   name: "Rules help",
   args: { help: formHelpSamples.rules },
 });
+
 export const RulesAndFormattingHelp = meta.story({
   name: "Rules and formatting help",
   args: { help: formHelpSamples.both },
 });
+
 export const LongHelp = meta.story({
   name: "Long help",
   args: { help: longFormHelp },

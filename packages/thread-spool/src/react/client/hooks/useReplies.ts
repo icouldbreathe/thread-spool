@@ -34,12 +34,12 @@ function initialState(key: string, visible: number): RevealState {
   };
 }
 
-// Server coverage is shared; this observer owns reveal intent and branch feedback.
 export function useReplies({ parentId, preview, directReplyCount, active }: RepliesOptions) {
   const adapter = useThreadSpoolAdapter();
   const client = useQueryClient();
   const discussionId = useDiscussionId();
   const { replyFetchSize, replyRevealIncrement, commentsStaleTimeMs } = useThreadSpoolConfig();
+
   const options = repliesOptions(
     adapter,
     discussionId,
@@ -47,13 +47,17 @@ export function useReplies({ parentId, preview, directReplyCount, active }: Repl
     replyFetchSize,
     commentsStaleTimeMs,
   );
+
   const key = JSON.stringify(options.queryKey);
   const [state, setState] = useState(() => initialState(key, preview?.items.length ?? 0));
+
   if (state.identity.key !== key) setState(initialState(key, preview?.items.length ?? 0));
+
   const committedIdentity = useRef(state.identity);
   useLayoutEffect(() => {
     committedIdentity.current = state.identity;
   }, [state.identity]);
+
   const query = useInfiniteQuery({
     ...options,
     enabled: active,
@@ -61,6 +65,7 @@ export function useReplies({ parentId, preview, directReplyCount, active }: Repl
     retryOnMount: false,
     throwOnError: false,
   });
+
   const { error, isError, errorUpdatedAt } = query;
 
   useEffect(() => {
@@ -71,13 +76,16 @@ export function useReplies({ parentId, preview, directReplyCount, active }: Repl
   const continuation = query.data?.pages.at(-1)?.continuation;
   const visible = state.started ? state.visible : (preview?.items.length ?? 0);
   const previewCount = Math.min(visible, preview?.items.length ?? 0);
+
   const useSequence =
     state.started &&
     sequence !== undefined &&
     (sequence.length >= previewCount || continuation === null);
+
   const source = useSequence ? sequence : (preview?.items ?? []);
   const items = source.slice(0, visible);
   const covered = sequence?.length ?? 0;
+
   if (
     state.identity.key === key &&
     state.failure !== null &&
@@ -85,7 +93,8 @@ export function useReplies({ parentId, preview, directReplyCount, active }: Repl
     query.data !== undefined &&
     (covered >= (state.target ?? visible) || continuation === null)
   ) {
-    // Shared coverage clears obsolete feedback, without adopting its reveal intent.
+    // The replies that failed to load have since arrived by another read, so the error no
+    // longer applies. The number shown stays as it is.
     setState({ ...state, failure: null, target: null });
   }
 
@@ -98,12 +107,15 @@ export function useReplies({ parentId, preview, directReplyCount, active }: Repl
 
   async function revealTo(target: number) {
     if (state.pending) return;
+
     const identity = state.identity;
     const current = () => committedIdentity.current === identity;
+
     const update = (change: Partial<RevealState>) =>
       setState((previous) =>
         previous.identity === identity ? { ...previous, ...change } : previous,
       );
+
     update({ started: true, visible, pending: true, target, failure: null });
 
     const data = () => client.getQueryData(options.queryKey);
@@ -112,10 +124,12 @@ export function useReplies({ parentId, preview, directReplyCount, active }: Repl
 
     async function advance() {
       if (coverage() >= target || complete()) return;
+
       const before = data()?.pages.length ?? 0;
-      // A shared refresh may be joined here. Only an appended slice acknowledges
-      // a fetch; otherwise recheck coverage and request the still-needed slice.
+      // This can join a refresh already under way, which adds no page. If replies are still
+      // missing after it, ask again.
       await query.fetchNextPage({ cancelRefetch: false, throwOnError: true });
+
       if (
         current() &&
         (data()?.pages.length ?? 0) <= before &&
@@ -125,6 +139,7 @@ export function useReplies({ parentId, preview, directReplyCount, active }: Repl
         await query.fetchNextPage({ cancelRefetch: false, throwOnError: true });
       }
     }
+
     try {
       try {
         await advance();
@@ -135,13 +150,17 @@ export function useReplies({ parentId, preview, directReplyCount, active }: Repl
           !current()
         )
           throw failure;
-        // One bounded restart per action. A second error goes to normal retry.
+
+        // Reads again from the first reply, once per press.
         await query.refetch({ cancelRefetch: false, throwOnError: true });
         if (current()) await advance();
       }
+
       if (!current()) return;
+
       const count = coverage();
       const canHandoff = count >= previewCount || complete();
+
       update({
         visible: canHandoff ? Math.min(target, count) : visible,
         target: count >= target || complete() ? null : target,

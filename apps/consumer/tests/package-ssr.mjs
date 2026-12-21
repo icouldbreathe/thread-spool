@@ -8,6 +8,7 @@ const { ThreadSpool, ThreadSpoolProvider } = library;
 assert.equal(typeof window, "undefined");
 assert.equal(typeof document, "undefined");
 assert.equal(typeof localStorage, "undefined");
+
 assert.deepEqual(Object.keys(library).sort(), [
   "ThreadSpool",
   "ThreadSpoolAdapterProvider",
@@ -19,6 +20,7 @@ assert.deepEqual(Object.keys(library).sort(), [
   "useThreadSpoolConfig",
   "useThreadSpoolSession",
 ]);
+
 assert(import.meta.resolve("@icouldbreathe/thread-spool/style.css").endsWith("/dist/style.css"));
 
 const calls = [];
@@ -55,6 +57,7 @@ for (const html of [direct, provider]) {
 
 assert.equal(direct, provider, "Both integration modes render matching skeleton markup");
 assert.deepEqual(calls, [], "Server rendering must not invoke the adapter");
+
 console.log(
   `Public exports, stylesheet resolution and skeleton SSR in both provider modes passed on Node ${process.versions.node}.`,
 );

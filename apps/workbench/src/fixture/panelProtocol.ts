@@ -4,6 +4,7 @@ import type { FixtureFailure, FixtureStatus } from "./runtime.ts";
 
 export const panelAddonId = "thread-spool/fixture";
 export const panelId = `${panelAddonId}/panel`;
+
 export const panelEvents = {
   /** Preview to panel: every live fixture, sent after each change. */
   state: `${panelAddonId}/state`,
@@ -19,7 +20,6 @@ export interface LiveFixtureState {
   /** The instance id, such as "default" or "second". */
   label: string;
   status: FixtureStatus;
-  /** Whether the fixture can rebuild itself. */
   canReset: boolean;
 }
 

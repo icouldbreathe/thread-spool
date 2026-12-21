@@ -29,15 +29,18 @@ function backend(seed: Comment[], signedIn = false) {
   const comments = [...seed];
   let next = 1;
   const kids = (id: string) => comments.filter((comment) => comment.parentId === id);
+
   const node = (comment: Comment, replies: CommentNode["replies"] = null): CommentNode => ({
     kind: "comment",
     view: { comment, directReplyCount: kids(comment.id).length },
     replies,
   });
+
   const adapter: ThreadSpoolAdapter = {
     getViewer: vi
       .fn()
       .mockResolvedValue(makeViewer({ id: signedIn ? "me" : null, windowSeconds: 300 })),
+
     getRoots: vi.fn(async ({ previewLimit }) => ({
       items: comments
         .filter((comment) => comment.parentId === null)
@@ -52,16 +55,20 @@ function backend(seed: Comment[], signedIn = false) {
       hasNextPage: false,
       totalRootCount: 1,
     })),
+
     getReplies: vi.fn(async ({ parentId, continuation, limit }) => {
       const all = kids(parentId);
       const start = Number(continuation ?? 0);
+
       return {
         items: all.slice(start, start + limit).map((reply) => node(reply)),
         continuation: start + limit < all.length ? String(start + limit) : null,
       };
     }),
+
     create: vi.fn(async ({ draft }) => {
       clock += 1;
+
       const comment: Comment = {
         id: `new-${next++}`,
         parentId: draft.parentId,
@@ -71,14 +78,18 @@ function backend(seed: Comment[], signedIn = false) {
         body: structuredClone(draft.body),
         timestamps: { createdAt: new Date().toISOString() },
       };
+
       comments.push(comment);
+
       return { comment };
     }),
+
     update: vi.fn(async ({ commentId, draft }) => {
       const comment = comments.find((item) => item.id === commentId)!;
       comment.body = structuredClone(draft.body);
       return { comment: structuredClone(comment) };
     }),
+
     delete: vi.fn(async ({ commentId }) => {
       comments.splice(
         comments.findIndex((item) => item.id === commentId),
@@ -86,10 +97,12 @@ function backend(seed: Comment[], signedIn = false) {
       );
     }),
   };
+
   return adapter;
 }
 
 const root = stored("root", null, "The root");
+
 const repliesTo = (parentId: string, count: number, label = "Reply") =>
   Array.from({ length: count }, (_, index) =>
     stored(`${parentId}-r${index + 1}`, parentId, `${label} ${index + 1}`),
@@ -115,6 +128,7 @@ const cardOf = (text: string) =>
 
 async function postReply(to: string, text: string, signedIn = false) {
   fireEvent.click(cardOf(to).getByRole("button", { name: "Reply" }));
+
   const form = within(await screen.findByRole("form", { name: "Reply form" }));
   fireEvent.change(form.getByRole("textbox", { name: "Reply" }), { target: { value: text } });
   if (!signedIn)
@@ -167,6 +181,7 @@ describe("a reply posted where the replies shown may not include it", () => {
 
     const posted = await screen.findByText("Posted reply");
     expect(await screen.findByText("Reply posted")).toBeInTheDocument();
+
     const [button] = loadMore();
     expect(button).toBeDefined();
     expect(follows(screen.getByText("Reply 3"), button)).toBe(true);
@@ -210,6 +225,7 @@ describe("a reply posted where the replies shown may not include it", () => {
     await postReply("Posted reply", "Answer to posted");
 
     expect(await screen.findByText("Answer to posted")).toBeInTheDocument();
+
     const outer = screen.getByText("Posted reply").closest("li")!;
     expect(outer.contains(screen.getByText("Answer to posted"))).toBe(true);
     // The posted reply's own count never comes from the adapter, so it counts what it holds.
@@ -224,6 +240,7 @@ describe("a reply posted where the replies shown may not include it", () => {
     await screen.findByText("Posted reply");
 
     fireEvent.click(await cardOf("Posted reply").findByRole("button", { name: "Edit" }));
+
     const form = within(await screen.findByRole("form", { name: "Edit form" }));
     fireEvent.change(form.getByRole("textbox"), { target: { value: "Edited reply" } });
     fireEvent.submit(screen.getByRole("form", { name: "Edit form" }));
@@ -233,6 +250,7 @@ describe("a reply posted where the replies shown may not include it", () => {
     expect(screen.queryByText("Posted reply")).toBeNull();
 
     fireEvent.click(await cardOf("Edited reply").findByRole("button", { name: "Delete" }));
+
     const confirm = within(await screen.findByRole("form", { name: "Delete comment" }));
     fireEvent.click(confirm.getByRole("button", { name: "Delete" }));
     await waitFor(() => expect(screen.queryByText("Edited reply")).toBeNull());
@@ -245,11 +263,13 @@ describe("an adapter that returns the wrong comment", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const adapter = backend([root, ...repliesTo("root", 10)]);
     const create = adapter.create;
+
     // The comment returned names the root itself as its own parent.
     adapter.create = vi.fn(async (params) => {
       const { comment } = await create(params);
       return { comment: { ...comment, id: "root", parentId: "root" } };
     });
+
     show(adapter);
     await screen.findByText("Reply 3");
     await postReply("The root", "Posted reply");
@@ -276,6 +296,7 @@ describe("keeping posted replies", () => {
     const edited = { ...first, body: body("Edited") };
     const next = updatePostedReply(posted, edited);
     const [one] = next.get("p")!;
+
     expect(one.kind === "comment" && one.view.comment.body.source.value).toBe("Edited");
     expect(updatePostedReply(posted, stored("z", "p", "Z"))).toBe(posted);
   });
@@ -287,6 +308,7 @@ describe("keeping posted replies", () => {
       "a",
       under,
     );
+
     const next = removePostedReply(posted, "a");
     expect(next.get("p")).toHaveLength(1);
     expect(next.has("a")).toBe(false);

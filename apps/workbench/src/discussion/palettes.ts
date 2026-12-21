@@ -8,24 +8,20 @@ export type PaletteColours = {
 };
 
 export type Palette = {
-  /** The heading on the palette gallery. */
   name: string;
   /** The page colour: a key of `hostBackgrounds`. */
   host: keyof typeof hostBackgrounds;
   scheme: "light" | "dark";
   /** Left out for the library's own palette, which sets no tokens. */
   colours?: PaletteColours;
-  /** What was chosen and why. */
   note: string;
   /** Tokens beyond the four above, such as contrast or a directly set muted colour. */
   extra?: Partial<DiscussionArgs>;
 };
 
 /**
- * Every palette, once: the Palette toolbar and the gallery both read this table, in the
- * order the gallery shows them. Light and dark sides alternate, and the dark-only
- * palettes come last. Where a palette's own colour reads poorly on its page, a stronger
- * shade of the same hue stands in; each note says which. The values match
+ * In the order that the gallery shows them. Where a palette's own colour reads poorly on its page,
+ * a stronger shade of the same hue stands in, and its note says so. The values match
  * apps/site/src/content/docs/styling/palettes.md, except for Ember.
  */
 export const palettes = {
@@ -150,9 +146,8 @@ export function globalPalette(globals: Record<string, unknown>): PaletteSetting 
 }
 
 /**
- * The args of a palette: the preset, and the four palette tokens unless the palette is the
- * library's own. The page colour is the host's own, read from `hostBackgrounds`, so the
- * section's background token and the page agree.
+ * The preset, and the four palette tokens unless the palette is the library's own. The page colour
+ * comes from `hostBackgrounds`, so the token and the page agree.
  */
 export function paletteArgs({ scheme, host, colours, extra }: Palette): Partial<DiscussionArgs> {
   return {
@@ -168,10 +163,8 @@ export function paletteArgs({ scheme, host, colours, extra }: Palette): Partial<
 }
 
 /**
- * What a palette needs on a `.thread-spool-root`: the library's tokens are set on the root
- * itself, so they must be applied there, not on an ancestor. `properties` are the custom
- * properties by their CSS names, `className` carries the scheme (`color-scheme: dark`), and
- * `host` is the page colour the palette is meant to sit on.
+ * What a palette needs on a `.thread-spool-root`. The library sets its tokens on the root
+ * itself, so values on an ancestor have no effect. `host` is the page colour.
  */
 export function paletteRoot(key: PaletteKey) {
   const palette = palettes[key];

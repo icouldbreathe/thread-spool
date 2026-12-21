@@ -28,6 +28,7 @@ function draw(items: CommentNode[]) {
     update: vi.fn(),
     delete: vi.fn(),
   };
+
   render(
     <ThreadSpool adapter={adapter} session={{ sessionKey: null, user: null }} discussionId="d" />,
   );
@@ -43,6 +44,7 @@ describe("a comment that cannot be displayed", () => {
     expect(box.closest("li")).toHaveAttribute("data-thread-node");
     expect(screen.getByText(rootComment.comment.body.source.value)).toBeInTheDocument();
     expect(screen.queryByText("We couldn’t display the discussion. Please try again.")).toBeNull();
+
     expect(error).toHaveBeenCalledWith(
       "ThreadSpool: a comment could not be displayed:",
       expect.any(Error),
@@ -51,10 +53,12 @@ describe("a comment that cannot be displayed", () => {
 
   it("keeps a broken reply to its own row", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
+
     const reply = {
       ...broken,
       view: { ...broken.view, comment: { ...replyOne.comment, author: undefined } },
     } as unknown as CommentNode;
+
     draw([
       commentNode(
         { ...rootComment, directReplyCount: 2 },
@@ -64,6 +68,7 @@ describe("a comment that cannot be displayed", () => {
 
     const box = await screen.findByText("This comment couldn’t be displayed.");
     const root = box.closest("li")!.parentElement!.closest("li")!;
+
     expect(within(root).getByText(rootComment.comment.body.source.value)).toBeInTheDocument();
     expect(within(root).getByText(replyOne.comment.body.source.value)).toBeInTheDocument();
   });

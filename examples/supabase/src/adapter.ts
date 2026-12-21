@@ -51,9 +51,8 @@ interface Query
 }
 
 /**
- * Every read and write goes through here, so they behave alike: the query can be
- * cancelled, is sent once (supabase-js's own retry is switched off), and fails as a
- * Thread Spool error.
+ * Every read and write goes through here, so each can be cancelled, is sent only once and fails as
+ * a Thread Spool error.
  */
 async function run<Row>(
   query: Query,
@@ -62,9 +61,12 @@ async function run<Row>(
   signal?.throwIfAborted();
   query.retry(false);
   if (signal) query.abortSignal(signal);
+
   const { data, count, error, status } = await query;
   signal?.throwIfAborted();
+
   if (error) throw normalizeThreadSpoolError(error, { status });
+
   return { rows: data as Row[], count: count ?? null };
 }
 
@@ -77,8 +79,10 @@ export function createSupabaseThreadSpoolAdapter({
   return {
     async getRoots({ discussionId, sortBy, page, limit, signal }) {
       if (sortBy !== "newest" && sortBy !== "oldest") throw new ThreadSpoolError("invalid-input");
+
       const ascending = sortBy === "oldest";
       const offset = (page - 1) * limit;
+
       const { rows, count } = await run<FeedRow>(
         client
           .from("thread_spool_feed")
@@ -90,6 +94,7 @@ export function createSupabaseThreadSpoolAdapter({
           .range(offset, offset + limit - 1),
         signal,
       );
+
       return {
         items: rows.map(toNode),
         hasNextPage: count !== null && offset + rows.length < count,
@@ -98,9 +103,8 @@ export function createSupabaseThreadSpoolAdapter({
     },
 
     async getReplies({ discussionId, parentId, limit, continuation, signal }) {
-      // The continuation is how many replies have been read, so the next read starts there.
-      // Replies are oldest first and cannot be removed through the API, so the ones
-      // already read stay where they are.
+      // The continuation is how many replies have been read. Replies are oldest first and cannot be
+      // removed through the API, so the ones already read stay where they are.
       const offset = continuation === undefined ? 0 : Number(continuation);
       const { rows } = await run<FeedRow>(
         client
@@ -114,6 +118,7 @@ export function createSupabaseThreadSpoolAdapter({
           .range(offset, offset + limit),
         signal,
       );
+
       return {
         items: rows.slice(0, limit).map(toNode),
         continuation: rows.length > limit ? String(offset + limit) : null,
@@ -123,6 +128,7 @@ export function createSupabaseThreadSpoolAdapter({
     async create({ discussionId, draft, signal }) {
       const guestName = draft.guestName?.trim();
       if (!guestName) throw new ThreadSpoolError("invalid-input");
+
       // The insert returns the saved row, so no second read can fail after it is saved.
       const { rows } = await run<CommentRow>(
         client
@@ -136,8 +142,10 @@ export function createSupabaseThreadSpoolAdapter({
           .select("id, parent_id, guest_name, body, created_at"),
         signal,
       );
+
       const [row] = rows;
       if (!row) throw new ThreadSpoolError("unavailable");
+
       return { comment: toComment(row) };
     },
 
@@ -145,6 +153,7 @@ export function createSupabaseThreadSpoolAdapter({
     update() {
       return Promise.reject(new ThreadSpoolError("forbidden"));
     },
+
     delete() {
       return Promise.reject(new ThreadSpoolError("forbidden"));
     },

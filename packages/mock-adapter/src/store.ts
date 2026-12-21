@@ -26,8 +26,7 @@ function renderBody(source: Comment["body"]["source"]): NonNullable<Comment["bod
   };
 }
 
-// Offset tokens are scoped and repeatable. Concurrent writes can shift offsets;
-// this in-memory backend does not promise snapshot isolation.
+// Concurrent writes can shift offsets: this in-memory backend does not promise snapshot isolation.
 export function createMockStore(seed: (discussionId: string) => MockDiscussion, now: () => number) {
   const discussions = new Map<string, Comment[]>();
   const deleted = new Set<string>();
@@ -41,6 +40,7 @@ export function createMockStore(seed: (discussionId: string) => MockDiscussion, 
       for (const id of seeded.deleted ?? []) deleted.add(id);
       discussions.set(discussionId, items);
     }
+
     return items;
   }
 
@@ -93,13 +93,16 @@ export function createMockStore(seed: (discussionId: string) => MockDiscussion, 
           parsed[2] < 0
         )
           throw new Error("scope");
+
         offset = parsed[2];
       } catch (cause) {
         throw new ThreadSpoolError("invalid-continuation", { cause });
       }
     }
+
     const items = ordered(discussionId, parentId, true);
     const end = Math.min(items.length, offset + limit);
+
     return {
       items: items.slice(offset, end).map((comment) => node(discussionId, comment)),
       continuation: end < items.length ? JSON.stringify([discussionId, parentId, end]) : null,
@@ -116,15 +119,18 @@ export function createMockStore(seed: (discussionId: string) => MockDiscussion, 
 
   return {
     getReplies,
+
     getRoots(input: RootsParams) {
       if (!["newest", "oldest", "most-replies"].includes(input.sortBy))
         throw new ThreadSpoolError("invalid-input");
+
       const roots = ordered(input.discussionId, null, input.sortBy === "oldest");
       // A stable sort, so comments with as many replies stay newest first.
       if (input.sortBy === "most-replies") {
         const replyCount = (id: string) => ordered(input.discussionId, id, true).length;
         roots.sort((a, b) => replyCount(b.id) - replyCount(a.id));
       }
+
       return {
         items: roots
           .slice((input.page - 1) * input.limit, input.page * input.limit)
@@ -145,6 +151,7 @@ export function createMockStore(seed: (discussionId: string) => MockDiscussion, 
         hasNextPage: input.page * input.limit < roots.length,
       };
     },
+
     create({ discussionId, draft }: CreateCommentParams, author: Comment["author"]) {
       const comments = data(discussionId);
       if (
@@ -152,6 +159,7 @@ export function createMockStore(seed: (discussionId: string) => MockDiscussion, 
         (!comments.some((item) => item.id === draft.parentId) || deleted.has(draft.parentId))
       )
         throw new ThreadSpoolError("invalid-input");
+
       const comment: Comment = {
         id: `${encodeURIComponent(discussionId)}:created-${nextId++}`,
         parentId: draft.parentId,
@@ -162,19 +170,27 @@ export function createMockStore(seed: (discussionId: string) => MockDiscussion, 
         },
         timestamps: { createdAt: new Date(now()).toISOString() },
       };
+
       comments.push(comment);
+
       return { comment: structuredClone(comment) };
     },
+
     update({ commentId, draft }: UpdateCommentParams) {
       const { comment } = find(commentId);
+
       if (deleted.has(commentId)) throw new ThreadSpoolError("not-found");
+
       comment.body = {
         source: structuredClone(draft.body.source),
         rendered: renderBody(draft.body.source),
       };
+
       comment.timestamps.updatedAt = new Date(now()).toISOString();
+
       return { comment: structuredClone(comment) };
     },
+
     delete({ commentId }: DeleteCommentParams) {
       const { discussionId } = find(commentId);
       const comments = data(discussionId);

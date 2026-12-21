@@ -13,6 +13,7 @@ export async function expectVisibleMessage(context: PlayContext, message: string
 export async function showSubmissionError(context: PlayContext) {
   const form = within(await context.canvas.findByRole("form", { name: "Comment form" }));
   const input = form.getByRole("textbox", { name: "Comment text" });
+
   await context.userEvent.type(input, "Retry this draft");
   await context.userEvent.click(form.getByRole("button", { name: "Post" }));
   await expectVisibleMessage(context, submissionError);

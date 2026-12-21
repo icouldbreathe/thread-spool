@@ -3,8 +3,8 @@
 @layer thread-spool.components {
   :where(:global(.thread-spool-root)) {
     &:where(.root) {
-      /* Its text follows the room it has. The intrinsic size is what a
-         shrink-to-fit host is offered instead of none. */
+      /* A container gives a shrink-to-fit host no content width, hence the
+         intrinsic size. */
       container: thread-spool-discussion / inline-size;
       contain-intrinsic-inline-size: 26rem;
       /* A host that centres the discussion would otherwise let that width
@@ -12,9 +12,8 @@
       max-inline-size: 100%;
     }
 
-    /* In a narrow discussion the text steps down. A query cannot style its own
-       container, so the root's children take the smaller scale. Fields keep their
-       size (forms.module.css). */
+    /* A query cannot style its own container, so the root's children take the
+       smaller scale. Fields keep their size (forms.module.css). */
     @container thread-spool-discussion (width < 20rem) {
       & > * {
         --_thread-spool-type-prose: calc(14rem / 16);

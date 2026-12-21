@@ -9,9 +9,9 @@ import { QueryProvider } from "./client/context/QueryProvider";
 
 export interface ThreadSpoolProviderProps {
   children?: ReactNode;
-  /** Exact adapter instance for this provider lifetime. Remount with a new key to replace it. */
+  /** Must stay the same object, or the provider throws. Remount with a new `key` to replace it. */
   adapter: ThreadSpoolAdapter;
-  /** Host session integration. Omit for an anonymous visitor without auth actions. */
+  /** Omit it for a visitor who is not signed in and has no way to sign in. */
   session?: ThreadSpoolSession;
   config?: ThreadSpoolConfig;
 }
@@ -27,6 +27,7 @@ export function ThreadSpoolProvider({
       "ThreadSpoolProvider requires an adapter prop conforming to ThreadSpoolAdapter",
     );
   }
+
   return (
     <ThreadSpoolConfigProvider config={config}>
       <ThreadSpoolAdapterProvider adapter={adapter}>

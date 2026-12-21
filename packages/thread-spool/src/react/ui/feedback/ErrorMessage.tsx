@@ -10,9 +10,7 @@ interface ErrorMessageProps {
   retry?: () => void;
   /** Set while the retry is running: the button carries the attempt. */
   retrying?: boolean;
-  /** Put on the Try again button. */
   retryRef?: Ref<HTMLButtonElement>;
-  /** Layout hooks for the surface that places the message. */
   className?: string;
 }
 

@@ -10,10 +10,12 @@ import { rootComment } from "./fixtures/comments";
 it("composes canonical model schemas without changing data or freezing collections", () => {
   expect(commentSchema.parse(rootComment.comment)).toEqual(rootComment.comment);
   expect(commentViewSchema.parse(rootComment)).toEqual(rootComment);
+
   const page = rootPageSchema.parse({
     items: [{ kind: "comment", view: rootComment, replies: { items: [], continuation: null } }],
     hasNextPage: false,
   });
+
   expect(Object.isFrozen(page.items)).toBe(false);
   expect(Object.isFrozen(page.items[0].replies?.items)).toBe(false);
   expect(viewerSchema.parse(makeViewer({ windowSeconds: 0 }))).toEqual(
@@ -25,6 +27,7 @@ it("preserves inferred readonly collections and recursive discriminated shapes",
   type Node = import("@/core/models/commentTree").CommentNode;
   type Slice = import("@/core/models/commentTree").ReplySlice;
   type Page = import("@/core/models/commentTree").RootPage;
+
   expectTypeOf<Slice["items"]>().toEqualTypeOf<readonly Node[]>();
   expectTypeOf<Page["items"]>().toEqualTypeOf<readonly Node[]>();
   expectTypeOf<Node["replies"]>().toEqualTypeOf<Slice | null>();
@@ -41,11 +44,14 @@ it("preserves inferred readonly collections and recursive discriminated shapes",
 
 it("exposes the existing optional-field behavior in inferred output types", () => {
   type Timestamps = import("@/core/models/comment").CommentTimestamps;
+
   expectTypeOf<Timestamps>().toEqualTypeOf<{ createdAt: string; updatedAt?: string | undefined }>();
+
   const timestamps: Timestamps = {
     createdAt: rootComment.comment.timestamps.createdAt,
     updatedAt: undefined,
   };
+
   expect(commentSchema.parse({ ...rootComment.comment, timestamps }).timestamps).toEqual(
     timestamps,
   );
@@ -62,6 +68,7 @@ it("validates draft names and source bodies without requiring persisted fields",
     const draft = { parentId: "parent", ...named, body: { source } };
     expect(commentCreateDraftSchema.parse(draft)).toEqual(draft);
   }
+
   expect(
     commentCreateDraftSchema.parse({ parentId: null, author: { kind: "guest" }, body: { source } }),
   ).toEqual({ parentId: null, body: { source } });

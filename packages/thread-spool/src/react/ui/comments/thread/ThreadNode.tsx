@@ -18,7 +18,6 @@ interface Props {
   active: boolean;
   /** Null for a root. */
   draw?: LineDraw | null;
-  /** The parent list's action. */
   parentLineAction?: RefObject<(() => void) | null>;
 }
 
@@ -40,20 +39,25 @@ function ThreadNodeContent({ node, depth, active, draw = null, parentLineAction 
   const [expanded, setExpanded] = useState(true);
   // The list publishes its action here for the card above it.
   const lineAction = useRef<(() => void) | null>(null);
+
   const id = nodeId(node);
   const count = node.view.directReplyCount;
   const canDescend = maxReplyDepth === null || depth < maxReplyDepth;
+
   const hasReplies =
     count > 0 ||
     (node.replies?.items.length ?? 0) > 0 ||
     node.replies?.continuation != null ||
     postedReplies.has(id);
+
   const isHighlighted = highlightedCommentId === id;
   useEffect(() => {
     if (isHighlighted) onHighlightShown(id);
   }, [isHighlighted, onHighlightShown, id]);
+
   const endHighlight = useCallback(() => onHighlightEnd(id), [onHighlightEnd, id]);
   const mismatch = !canDescend && hasReplies;
+
   const warned = useRef(false);
   useEffect(() => {
     if (mismatch && !warned.current) {
@@ -93,6 +97,7 @@ function ThreadNodeContent({ node, depth, active, draw = null, parentLineAction 
     </LineRow>
   );
 }
+
 /** Keeps the thread's lines running past a node that could not be drawn. */
 function UnshownNode({ depth, draw = null, parentLineAction }: Props) {
   const className = useRowClassName(depth);
@@ -113,11 +118,6 @@ function UnshownNode({ depth, draw = null, parentLineAction }: Props) {
   );
 }
 
-/**
- * A node whose data cannot be drawn, such as one an adapter sent malformed, shows a
- * box in its place and leaves the rest of the discussion working. New data for the
- * node, as from a refetch, draws it again.
- */
 function ThreadNode(props: Props) {
   return (
     <ErrorBoundary

@@ -12,7 +12,6 @@ const editedComment = {
   },
 };
 
-/** Dated when the story loads, so it reads as just posted. */
 const justPosted = { ...baseComment, timestamps: { createdAt: new Date().toISOString() } };
 
 const meta = preview.meta({
