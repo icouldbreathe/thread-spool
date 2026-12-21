@@ -12,7 +12,7 @@ superseded_by: null
 # Decision 0014: Host integration and layering
 
 Approved on 2026-11-03. Supersedes
-[ADR-0005](0005-host-integration-and-layering.md).
+[ADR-0005](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0005-host-integration-and-layering.md).
 
 ## Context
 
@@ -33,7 +33,7 @@ The React client owns queries, collection loading, mutations and policy refresh.
 Presentation owns rendering and customization, consuming client hooks and
 contexts rather than transport APIs or TanStack Query directly. The client has
 no UI dependency. Initial reply loading follows the bounded-read model in
-[ADR-0013](0013-comment-collections-and-mutation-consistency.md), replacing
+[ADR-0013](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0013-comment-collections-and-mutation-consistency.md), replacing
 client reply batching. Authorization, persistence and content sanitization remain
 backend-authoritative.
 

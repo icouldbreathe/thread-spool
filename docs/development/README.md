@@ -1,9 +1,10 @@
 # Development documentation
 
-Start with the root [development guide](../../DEVELOPMENT.md) for setup,
-verified commands and task-based navigation.
+For setup and commands, see the [development guide](../../DEVELOPMENT.md).
 
-- [Architecture](ARCHITECTURE.md): code responsibilities and dependency boundaries.
-- [Reference](reference/): implemented interfaces and behavior.
-- [Guides](guides/): practical development procedures.
-- [Decisions](decisions/README.md): choices, rationale and constraints.
+- [Architecture](ARCHITECTURE.md): how the library works and where to make a change.
+  Start here.
+- [Guides](guides/): steps for common changes.
+- [Reference](reference/): the rules and contracts for each subject, with the source and
+  tests.
+- [Decisions](decisions/README.md): what was decided and why.

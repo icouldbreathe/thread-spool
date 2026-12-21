@@ -1,42 +1,15 @@
 # Mock adapter
 
-This private package is an in-memory `ThreadSpoolAdapter` for development and
-demos. The [Storybook workbench](../../apps/workbench/README.md) and the docs site
-demo share it, each supplying its own data and controls. It is never published,
-and the library never imports it.
-
-## How it works
-
-The package exports its TypeScript source, so Vite, TypeScript and Node's test
-runner load it directly, with no build step. It depends on
-`@icouldbreathe/thread-spool` as a peer and development dependency, and on
-markdown-it at runtime.
-
-- [src/adapter.ts](src/adapter.ts) holds `createMockAdapter`, which implements
-  the adapter contract over the store.
-- [src/store.ts](src/store.ts) holds the comment store, which is internal.
-- [src/threads.ts](src/threads.ts) holds the seed helpers `thread`, `buildTree`
-  and `ThreadSpec`, for hand-written threads with relative times.
-- [src/markdown.ts](src/markdown.ts) holds `renderMarkdown`, which disables raw
-  HTML, escaping it and rejecting unsafe link protocols, and links bare URLs
-  and email addresses, so the mock renders safe HTML as a backend would ([ADR-0021](../../docs/development/decisions/0021-comment-domain-content-and-author-accounts.md)).
-
-`seed(discussionId)` returns the comments, and optionally deleted ones, once per
-discussion on its first read; the store clones them. `viewer()` returns the
-account, and a moderator flag, or null for a guest, and is read on every request.
-New and edited comments render Markdown drafts; plain-text drafts stay an escaped
-paragraph. Permissions are fixed: anyone may comment, signed-in viewers edit and
-delete their own, moderators any, each within 3600 seconds.
+This private package is an in-memory `ThreadSpoolAdapter` for development and demos. The
+[workbench](../../apps/workbench/README.md) and the demo on the docs site use it, each
+with its own data.
 
 ## How to use
-
-Pass the data and the viewer. `now` stamps writes, and `run` wraps each request,
-which is where the workbench adds latency, holds and failures. By default `run`
-only honours the abort signal.
 
 ```ts
 import { buildTree, createMockAdapter, thread } from "@thread-spool/mock-adapter";
 
+const alice = { kind: "authenticated", id: "alice", displayName: "Alice" } as const;
 const threads = {
   welcome: thread({
     author: alice,
@@ -54,18 +27,27 @@ const adapter = createMockAdapter({
 });
 ```
 
-A new adapter starts again from the seed, so creating one is how to reset the data.
+- `seed` runs once for each discussion, on its first read. To reset the data, create a
+  new adapter.
+- `viewer` runs on every request, so the viewer can change. Return `null` for a guest.
+- `run` wraps each request. Use it to add delays, failures or logging.
 
-The adapter plugs into a discussion like any other, as the
-[integration reference](../../docs/development/reference/integration.md) describes.
+The options are documented in [adapter.ts](src/adapter.ts).
+
+## Limits
+
+- Permissions are fixed. Anyone can comment. Signed-in viewers can change their own
+  comments for one hour, and moderators can always change any comment.
+- `renderMarkdown` escapes raw HTML and rejects unsafe links, but it is not a sanitizer
+  for real user content.
+- The package has no build step and exports TypeScript. The library must never import
+  it.
 
 ## How to check
 
-From the repository root, after `pnpm build`:
+From the repository root:
 
 ```bash
+pnpm build
 pnpm --filter @thread-spool/mock-adapter check
-pnpm --filter @thread-spool/mock-adapter test
 ```
-
-`check` runs lint, typecheck against the built library types, and the tests.

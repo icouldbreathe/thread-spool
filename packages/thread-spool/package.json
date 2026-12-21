@@ -1,7 +1,7 @@
 {
   "name": "@icouldbreathe/thread-spool",
   "version": "0.1.0",
-  "description": "A modular threaded comments library for React.",
+  "description": "A frontend for threaded comments in React. It runs on top of your own database or API.",
   "keywords": [
     "react",
     "comments",

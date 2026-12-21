@@ -14,9 +14,9 @@ superseded_by: null
 ## Status and scope
 
 Approved on 2026-10-28. This supersedes
-[ADR-0010](0010-draft-persistence.md) in full. It concerns unfinished form
+[ADR-0010](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0010-draft-persistence.md) in full. It concerns unfinished form
 input, not the submission draft types defined by
-[ADR-0002](0002-comment-domain-and-content.md) or backend comment persistence.
+[ADR-0002](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0002-comment-domain-and-content.md) or backend comment persistence.
 
 ## Context
 
@@ -49,5 +49,5 @@ does not remove ordinary form input or change the domain submission types.
 
 ## References
 
-- [ADR-0010: Browser draft persistence](0010-draft-persistence.md)
-- [ADR-0002: Comment domain and content](0002-comment-domain-and-content.md)
+- [ADR-0010: Browser draft persistence](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0010-draft-persistence.md)
+- [ADR-0002: Comment domain and content](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0002-comment-domain-and-content.md)

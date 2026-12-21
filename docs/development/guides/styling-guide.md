@@ -1,59 +1,44 @@
 ---
-title: Authoring internal styles
+title: Change internal styles
 type: guide
 ---
 
-# Authoring internal styles
+# Change internal styles
 
-Use this guide when changing internal component CSS or verifying it in the gallery.
-The [styling reference](../reference/styling.md) defines supported customization;
-[ADR-0023](../decisions/0023-theme-tokens-colour-schemes-and-avatar-shades.md) explains the decisions.
+Use this guide to change how the library looks. To style the library from a host, see
+the [user documentation](../../../apps/site/src/content/docs/styling/theming.md)
+instead.
 
-Follow the [presentation area map](../ARCHITECTURE.md#presentation-dependencies).
-The discussion assembly owns `src/react/ui/discussion/Discussion.module.css` beside `Discussion.tsx`.
-Each UI area/subarea owns a nearby module
-such as `comments/card/card.module.css`, imported as `styles`. Card components
-may additionally import their prose module as `proseStyles`. Only
-`primitives/primitives.module.css` is shared across areas, for loading
-indicators, the boxed button, avatars and visually hidden text. Other areas reuse components or
-root tokens rather than private sibling styles. Keep `styles/` for layer order, theme and baseline.
-Hover states change at once; keep transitions for focus, appearance and resizing.
-Static avatar, indentation, row and line geometry
-lives in the root [theme](../../../packages/thread-spool/src/react/ui/styles/theme.css);
-motion lives with its owner in CSS. The library does not choose how it scrolls: a host that wants smooth scrolling sets `scroll-behavior` on its scroll container, ideally under `prefers-reduced-motion: no-preference`.
-A thread item, its card and its replies list share one grid template, so a
-geometry change is a token change rather than a new offset. Keep line selectors
-in the owning module (`card.module.css` for the card segment, `thread.module.css`
-for row stems and elbows), and derive every offset from the geometry tokens.
-Which parts a row draws is structural — only React knows whether it is the last
-endpoint or whether a load-more row follows — so that decision is a prop on
-`LineRow`, mirrored into `data-thread-draw`; the stylesheet then keys on
-attributes rather than inferring structure with `:has()` chains. Other layout
-state (`data-thread-lines`, `data-thread-control`) stays attribute-driven.
-The [styling reference](../reference/styling.md#thread-lines) states the
-contract and its limits.
+## Find the style
 
-Use short local role names; audit collisions before combining modules (for
-example, distinguish collapsed replies from collapsed branches). Keep states
-beside their base styles and reduced-motion overrides with their motion owner.
-CSS Modules do not remove same-element precedence requirements: avatar base
-rules precede the skeleton's stand-in avatar, and line-row base styles precede
-last-endpoint overrides. A rule that must win across modules, as the default
-avatar's tint does over a card's avatar colours, raises its specificity rather
-than relying on load order. Use explicit file imports without area barrels or
-forwarding modules. The
-[architecture overview](../ARCHITECTURE.md#presentation-dependencies)
-maps the area dependencies.
+1. Run `pnpm dev` and open a story that shows the part.
+2. Inspect the element in the browser. A class such as `_header_1v66w_67` comes from
+   `.header` in a CSS Module.
+3. Open the module beside the component. For example, the header of a comment uses
+   `comments/card/card.module.css`.
 
-Every module imports `styles/layers.css` using a relative path, then places its
-rules in `@layer thread-spool.components`. Scope descendants with
-`:where(:global(.thread-spool-root))` so semantic element rules remain local to
-the owning discussion. Keep selectors low in specificity and prefer semantic
-state attributes: use native `disabled` and `aria-expanded` where applicable,
-`aria-disabled` for a button that must keep focus while it is unavailable, and
-explicit data attributes for other visual states. Do not rebuild a generic
-utility system or style unrelated host elements. Keep nesting shallow and write
-one declaration per line.
+If the value is a `--_thread-spool-*` variable, it comes from
+[theme.css](../../../packages/thread-spool/src/react/ui/styles/theme.css). Other parts
+can use the same variable.
+
+## Choose where to change it
+
+- **One part looks wrong:** change its module.
+- **A colour, size, space or duration that several parts share:** change the variable in
+  `theme.css`.
+- **Avatar size, thread lines or indentation:** change a variable. Do not change a
+  single offset. The parts of a thread share one grid. If one part moves alone, the
+  lines separate. Read [thread lines](../reference/styling.md#thread-lines) first.
+- **Something that a host must be able to set:** [add a public
+  property](#add-a-public-property).
+
+Do not use the module of another UI area. Reuse its component, or move the shared style
+to `primitives/`.
+
+## Write the rule
+
+Every module has this shape. The layer lets hosts override the rule, and the `:where`
+keeps it inside the discussion:
 
 ```css
 @import "../styles/layers.css";
@@ -68,21 +53,45 @@ one declaration per line.
 }
 ```
 
-Compose module classes with the stable public hooks (`thread-spool-root`,
-`thread-spool-comment`, `thread-spool-form`, `thread-spool-reply`, and
-`thread-spool-prose`) and any supplied host classes. Forward the complete class
-string to replacement components. Generated module names are implementation
-details. Keep public theme inputs and private design variables root-local;
-consumers still import one `@icouldbreathe/thread-spool/style.css` file and need
-no CSS Modules configuration.
+- Match real state, such as `[aria-expanded]` or a `data-` attribute that React sets.
+- If two modules style one element, raise the specificity of the rule that must win.
+  Load order is not reliable.
+- If a button must keep focus while it works, use `aria-disabled`. Do not use
+  `disabled`.
+- Do not animate hover states or set `scroll-behavior`.
 
-Use `pnpm dev` for the source-based Storybook workbench. Component stories and
-the discussion playground refresh directly from library TypeScript and CSS.
-The playground offers narrow containers, independent themes, nested replies,
-semantic prose, viewer/guest forms, loading, empty and failure states.
+## Add a public property
 
-Use `pnpm dev:consumer` to check the built public stylesheet in the minimal
-verification application. Its browser checks exercise public theme variables,
-responsive layout and reduced motion without source aliases. See the
-[styling reference](../reference/styling.md) for the
-public customization rules.
+1. Declare `--thread-spool-<name>` with its default in `theme.css`.
+2. Add a row to `themeTokens` in
+   [settings.ts](../../../apps/workbench/src/discussion/settings.ts). The row gives the
+   playground a control.
+3. Add the property to the [CSS
+   properties](../../../apps/site/src/content/docs/reference/css-properties.md) page for
+   hosts.
+4. If the colour of text or edges depends on the property, add a check to
+   [contrast.spec.ts](../../../apps/consumer/tests/browser/contrast.spec.ts).
+
+A public property is a promise to hosts. Unless a host has a reason to change the value,
+use a private variable.
+
+## Check the result
+
+Look at the part in each of these conditions. The playground has controls for the first
+two, and the browser's developer tools emulate the others:
+
+- a light and a dark palette
+- the narrowest and the widest discussion width
+- forced colours, where shadows and backgrounds disappear
+- reduced motion
+
+Then run the check that fits the change:
+
+| Change | Command |
+| --- | --- |
+| Any CSS | `pnpm --filter @thread-spool/workbench test:stories` |
+| Colours | `pnpm --filter @thread-spool/consumer test:browser contrast` |
+| Thread lines, avatar size or indentation | `pnpm --filter @thread-spool/consumer test:browser thread-lines` |
+| Public classes or replacement components | `pnpm test:unit test/styling-contract.test.tsx` |
+
+The consumer's browser tests need a current build. Run `pnpm check:consumer` first.

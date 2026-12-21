@@ -14,7 +14,7 @@ superseded_by: null
 ## Status and scope
 
 Approved on 2026-12-12. Carries forward
-[ADR-0022](0022-viewer-policy-authority-and-account-matching.md) and changes four
+[ADR-0022](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0022-viewer-policy-authority-and-account-matching.md) and changes four
 things: the host's session names its person a `user`, the adapter answers what a
 viewer may do through a `Viewer`, that answer separates comment, reply, edit and
 delete, and it is fetched per discussion. Host-locked discussions stay as decided
@@ -150,7 +150,7 @@ queries would need the session. Neither is modeled, and no field is reserved.
 
 ## Evidence and related decisions
 
-- [ADR-0022](0022-viewer-policy-authority-and-account-matching.md): the decision
+- [ADR-0022](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0022-viewer-policy-authority-and-account-matching.md): the decision
   this record replaces
 - [ADR-0025](0025-host-locked-discussions.md): the lock prop, unchanged
 - [ADR-0023](0023-theme-tokens-colour-schemes-and-avatar-shades.md): names

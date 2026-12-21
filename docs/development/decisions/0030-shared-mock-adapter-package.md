@@ -12,7 +12,7 @@ superseded_by: null
 # Decision 0030: Source workbench, shared mock adapter and independent verification consumer
 
 Approved on 2026-12-16. Supersedes
-[ADR-0015](0015-workbench-and-verification-consumer.md).
+[ADR-0015](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0015-workbench-and-verification-consumer.md).
 
 ## Context
 
@@ -37,7 +37,7 @@ retain local mocks/data and do not depend on this app or the mock adapter.
 `packages/mock-adapter` (`@thread-spool/mock-adapter`) owns the in-memory
 `ThreadSpoolAdapter`, its seed helpers and a Markdown renderer with raw HTML
 disabled, so the mock renders safe HTML as a backend would
-([ADR-0021](0021-comment-domain-content-and-author-accounts.md)). Each app
+([ADR-0021](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0021-comment-domain-content-and-author-accounts.md)). Each app
 supplies its own seed data, viewer and request wrapper; permissions are fixed.
 It is private and never published, exports TypeScript source with no build step,
 and depends on the library only as a peer and development dependency. The

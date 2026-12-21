@@ -278,7 +278,7 @@ As the container narrows, these changes happen without any setup:
 
 To test these changes, narrow the container, not only the window. The
 [styling reference](https://github.com/icouldbreathe/thread-spool/blob/main/docs/development/reference/styling.md#narrow-containers)
-lists every breakpoint.
+lists the main breakpoints.
 
 ### Indentation
 

@@ -14,7 +14,7 @@ superseded_by: null
 ## Status and scope
 
 Approved on 2026-12-12. Carries forward
-[ADR-0024](0024-comment-collections-mutation-consistency-and-write-results.md)
+[ADR-0024](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0024-comment-collections-mutation-consistency-and-write-results.md)
 and changes three things: what a create or update returns, where a newly posted
 comment appears, and which root sorts an adapter must support.
 
@@ -196,7 +196,7 @@ offer. A host may hide `oldest` from the reader but not `newest`.
 - [Issue 76](https://github.com/icouldbreathe/thread-spool/issues/76): a new
   comment outside the loaded results
 - Superseded:
-  [ADR-0024](0024-comment-collections-mutation-consistency-and-write-results.md)
-- [ADR-0013](0013-comment-collections-and-mutation-consistency.md): the
+  [ADR-0024](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0024-comment-collections-mutation-consistency-and-write-results.md)
+- [ADR-0013](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0013-comment-collections-and-mutation-consistency.md): the
   second-read failure that led to returning only an ID
-- [Original pagination, mutation and batching rationale](0001-comment-model-v2.md#pagination)
+- [Original pagination, mutation and batching rationale](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0001-comment-model-v2.md#pagination)

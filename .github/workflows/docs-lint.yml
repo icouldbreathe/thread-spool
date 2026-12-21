@@ -31,4 +31,5 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          args: "--verbose --no-progress --exclude-all-private --root-dir . 'docs/**/*.md' '*.md' 'packages/*/README.md' 'apps/*/README.md'"
+          # npm refuses automated requests, and the raw images need a public repository.
+          args: "--verbose --no-progress --exclude-all-private --exclude '^https://www.npmjs.com/' --exclude '^https://raw.githubusercontent.com/icouldbreathe/thread-spool/' --root-dir . 'docs/**/*.md' '*.md' 'packages/*/README.md' 'apps/*/README.md'"

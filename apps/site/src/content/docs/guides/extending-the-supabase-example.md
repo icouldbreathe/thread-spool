@@ -49,7 +49,7 @@ Most additions touch three places:
 
 - **The database.** Put new SQL in a new migration, not in the first one. From
   `examples/supabase`, `pnpm dlx supabase@3.0.0 migration new accounts` creates an
-  empty file in `supabase/migrations/`. Apply it as the README describes: `db push --remote`
+  empty file in `supabase/migrations/`. Apply it as the README describes: `db push`
   for a hosted project, or `db reset` on a local one.
 - **`src/adapter.ts`.** It maps rows to comments and reports what the viewer may do.
 - **`src/App.tsx`.** It holds the `session` and `config` for the provider.
