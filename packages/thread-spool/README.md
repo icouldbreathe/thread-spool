@@ -39,18 +39,22 @@
   /></a>
 </p>
 
-Use Thread Spool when you want comments on your site, but want to keep the data, the
-accounts and the rules in your own backend. The library draws the discussion and stores
-nothing. You connect it with an adapter: an object with six methods that read and write
-comments.
+## Why Thread Spool
 
-> Thread Spool is in pre-release development. Public APIs can change before 1.0.
+Thread Spool is the comment section, and the backend is yours: a small database, an API
+you already have, or something fully custom. You connect the two with an adapter, which
+is six methods that read and write comments. The interface follows your backend's rules.
+
+## Features
 
 - Threaded replies, numbered pages and sort orders
 - Guests, signed-in accounts, or both
-- Editing and deleting, with permissions that your backend decides
+- Editing and deleting, with time limits and moderators
 - Light and dark palettes, and CSS properties to change them
 - Keyboard and screen reader support
+
+> [!NOTE]
+> Thread Spool is in pre-release development. Public APIs can change before 1.0.
 
 ## Install
 
