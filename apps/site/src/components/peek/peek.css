@@ -294,7 +294,6 @@
   inline-size: fit-content;
   margin-inline: auto;
   transform: none;
-  zoom: 1;
   --peek-help-surface: var(--sl-color-bg-nav);
   --peek-help-border: color-mix(in srgb, var(--sl-color-white) 13%, var(--sl-color-bg-nav));
   --peek-help-secondary: color-mix(in srgb, var(--sl-color-white) 65%, var(--sl-color-bg-nav));

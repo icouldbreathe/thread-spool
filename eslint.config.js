@@ -38,6 +38,11 @@ export default defineConfig([
     rules: { "react-refresh/only-export-components": "off" },
   },
   {
+    // A context's provider and the hook that reads it share a file.
+    files: ["packages/thread-spool/src/react/**/*Context.tsx"],
+    rules: { "react-refresh/only-export-components": "off" },
+  },
+  {
     files: ["packages/thread-spool/src/core/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [

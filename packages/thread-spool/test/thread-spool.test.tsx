@@ -11,8 +11,6 @@ import type { ThreadSpoolAdapter } from "@/core/types";
 
 import { replyOne, rootComment } from "./fixtures/comments";
 
-vi.setConfig({ testTimeout: 15000 });
-
 function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
   return {
     getViewer: vi.fn().mockResolvedValue(makeViewer({ windowSeconds: 900 })),

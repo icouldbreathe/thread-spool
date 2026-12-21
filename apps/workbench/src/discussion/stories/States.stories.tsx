@@ -37,7 +37,7 @@ export const PersistentLoading = meta.story({
   name: "Persistent loading",
   args: { holdRequests: true },
   play: async ({ canvas, canvasElement, userEvent }) => {
-    const loading = () => canvasElement.querySelector('[role="status"][data-loading="true"]');
+    const loading = () => canvas.queryByText("Loading comments");
     await waitFor(() => expect(loading()).toBeVisible());
     await expect(canvasElement.querySelector(".thread-spool-comment")).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: "Reset data" }));

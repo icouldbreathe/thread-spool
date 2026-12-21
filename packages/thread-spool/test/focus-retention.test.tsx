@@ -10,8 +10,6 @@ import { CachedDiscussion } from "./helpers/cache";
 import { deferred, lifecycleAdapter } from "./helpers/lifecycle";
 import { commentNode, replyOne, rootComment, rootResult } from "./fixtures/comments";
 
-vi.setConfig({ testTimeout: 15000 });
-
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   // jsdom lays nothing out, so the pager's scroll has nothing to do.

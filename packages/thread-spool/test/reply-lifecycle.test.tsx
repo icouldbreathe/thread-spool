@@ -22,8 +22,6 @@ import { commentNode, replyOne, replyTwo } from "./fixtures/comments";
 
 afterEach(() => vi.useRealTimers());
 
-vi.setConfig({ testTimeout: 15000 });
-
 const preview: ReplySlice = { items: [commentNode(replyOne)], continuation: "more" };
 
 const full: ReplySlice = {

@@ -14,5 +14,8 @@ export default defineConfig({
     setupFiles: ["./test/setup.ts"],
     clearMocks: true,
     restoreMocks: true,
+    // Some tests render whole discussions or wait out real retries, which can pass the default 5s
+    // on a busy machine.
+    testTimeout: 15000,
   },
 });

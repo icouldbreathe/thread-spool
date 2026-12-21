@@ -116,13 +116,7 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
       failure ?? (
         // The sort button's block brings the navigation's own margins.
         <div className={showSort ? undefined : styles.loading}>
-          <CommentsLoading
-            loading
-            count={Math.min(SKELETON_ROWS, commentsPerPage)}
-            immediate
-            type="skeleton"
-            showSort={showSort}
-          />
+          <CommentsLoading count={Math.min(SKELETON_ROWS, commentsPerPage)} showSort={showSort} />
         </div>
       )
     );

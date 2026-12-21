@@ -7,8 +7,6 @@ import { deferred, lifecycleAdapter } from "./helpers/lifecycle";
 import { commentNode, rootComment } from "./fixtures/comments";
 import { invalidateDiscussionComments } from "@/react/client/queries";
 
-vi.setConfig({ testTimeout: 15000 });
-
 function setup(config = {}, options = {}) {
   function node(id, parentId, text, directReplyCount = 0, replies = null) {
     return commentNode(

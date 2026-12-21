@@ -66,10 +66,6 @@ function expectLocalReferences(root: HTMLElement) {
   }
 }
 
-// These integration cases render multiple full discussions. Concurrent jsdom
-// workers can exceed Vitest's 5s unit-test budget on the supported local setup.
-vi.setConfig({ testTimeout: 15000 });
-
 describe("presentation customization through the public entry", () => {
   it("composes hooks and all replacement props in self-contained mode", async () => {
     const content = vi.fn();

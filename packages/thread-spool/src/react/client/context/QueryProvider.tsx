@@ -18,10 +18,6 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
             refetchOnWindowFocus: false,
             retry: (failureCount, error) =>
               error instanceof ThreadSpoolError && error.code === "unavailable" && failureCount < 2,
-            retryDelay: (attemptIndex) => {
-              // Exponential backoff: 1s, 2s, 4s
-              return Math.min(1000 * 2 ** attemptIndex, 30000);
-            },
           },
         },
       }),

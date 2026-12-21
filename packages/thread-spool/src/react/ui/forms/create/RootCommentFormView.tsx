@@ -1,28 +1,15 @@
 import { CommentFormLayout } from "../layout/CommentFormLayout";
 import { guestNameOptions } from "../layout/guestNameOptions";
-import type { FormEventHandler, ReactNode } from "react";
+import type { ReactNode } from "react";
 import Button from "../../primitives/Button";
-import type { FormLock } from "../layout/formLock";
-import type { ThreadSpoolConfig } from "@/core/config";
+import type { FormViewProps } from "../layout/formViewProps";
 
-export interface RootCommentFormViewProps {
-  input: string;
+export interface RootCommentFormViewProps extends FormViewProps {
   displayName: string;
   showGuestName: boolean;
-  lock?: FormLock;
-  header?: ReactNode;
-  formHelp?: ThreadSpoolConfig["formHelp"];
-  /** The fields are disabled and Post reads Posting. */
-  loading: boolean;
-  /** The failure to show in the bar. Null shows none. */
-  errorMsg: string | null;
-  /** Text past it is kept and marked, and cannot be posted. */
-  maxCommentLength: number;
   maxDisplayNameLength: number;
-  onInputChange: (value: string) => void;
   onDisplayNameChange: (value: string) => void;
-  onSubmit: FormEventHandler<HTMLFormElement>;
-  className?: string;
+  header?: ReactNode;
 }
 
 /**
