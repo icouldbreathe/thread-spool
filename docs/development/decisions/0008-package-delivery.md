@@ -66,4 +66,4 @@ replaceable if another build satisfies these delivery constraints.
 - [Migration choices and alternatives](https://github.com/icouldbreathe/thread-spool/blob/cd68e8f831b8e4cbaeac8157f07d55dd8dd0731f/docs/plans/tsdown-migration/plan.md#agreed-decisions)
 - [Manifest](../../../packages/thread-spool/package.json)
 - [Build configuration](../../../packages/thread-spool/tsdown.config.ts)
-- [Installed archive and minimum-runtime verification](0009-consumer-and-archive-verification.md)
+- [Installed archive and minimum-runtime verification](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0009-consumer-and-archive-verification.md)

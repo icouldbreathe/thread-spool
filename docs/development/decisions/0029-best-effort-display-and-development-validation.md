@@ -72,6 +72,6 @@ parent's list, which the next boundary up catches. The wrapper reports both.
 - [Write results](../reference/integration.md#thread-spool-adapter) and [runtime validation](../reference/integration.md#runtime-response-validation)
 - [Error recovery](../reference/rendering.md#error-recovery)
 - [Package dependencies](../reference/package-delivery.md#dependencies)
-- [ADR-0024](0024-comment-collections-mutation-consistency-and-write-results.md)
+- [ADR-0024](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0024-comment-collections-mutation-consistency-and-write-results.md)
   and [ADR-0026](0026-comment-write-results-and-new-comment-placement.md): write
   results and persisted writes

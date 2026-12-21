@@ -14,7 +14,7 @@ superseded_by: null
 ## Status and scope
 
 Approved on 2026-12-07. Carries forward
-[ADR-0020](0020-theme-tokens-colour-schemes-and-author-avatars.md) and changes
+[ADR-0020](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0020-theme-tokens-colour-schemes-and-author-avatars.md) and changes
 what picks the shade of the library's avatar. Private folder organization,
 generated class names and CSS processing tools are outside this decision.
 
@@ -156,9 +156,9 @@ avatar, the composer's session text starts where a viewer's avatar would.
 - [Comment model](../../../packages/thread-spool/src/core/models/comment.ts) and
   [session viewer](../../../packages/thread-spool/src/core/session.ts)
 - [CSS thread lines](https://github.com/icouldbreathe/thread-spool/issues/46)
-- [Content and sanitization authority](0021-comment-domain-content-and-author-accounts.md):
+- [Content and sanitization authority](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0021-comment-domain-content-and-author-accounts.md):
   guests still have no authenticated identity
 - [Package delivery](0008-package-delivery.md)
-- [ADR-0016](0016-css-thread-lines-and-presentation-surface.md): earlier thread
+- [ADR-0016](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0016-css-thread-lines-and-presentation-surface.md): earlier thread
   line reasoning
-- Superseded: [ADR-0020](0020-theme-tokens-colour-schemes-and-author-avatars.md)
+- Superseded: [ADR-0020](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0020-theme-tokens-colour-schemes-and-author-avatars.md)

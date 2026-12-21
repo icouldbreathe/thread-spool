@@ -48,5 +48,5 @@ authors from withdrawing their own words.
 ## Evidence and related decisions
 
 - [Locked discussions](../reference/comment-model.md#locked-discussions)
-- [ADR-0022](0022-viewer-policy-authority-and-account-matching.md): the mutation
+- [ADR-0022](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0022-viewer-policy-authority-and-account-matching.md): the mutation
   endpoint rejects locked discussions

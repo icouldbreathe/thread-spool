@@ -14,7 +14,7 @@ superseded_by: null
 ## Status and scope
 
 Approved on 2026-12-12. Carries forward
-[ADR-0021](0021-comment-domain-content-and-author-accounts.md) and changes three
+[ADR-0021](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0021-comment-domain-content-and-author-accounts.md) and changes three
 things: every union in the public model tells its variants apart with `kind`; a
 create draft carries an optional `guestName` instead of a draft author; and a
 tombstone becomes a named entity inside a view, shaped like a comment's, instead of
@@ -210,7 +210,7 @@ The package models no additional author-role badges.
 ## Alternatives and consequences
 
 The reasons for the carried-forward rules stay in
-[ADR-0021](0021-comment-domain-content-and-author-accounts.md), preserved as
+[ADR-0021](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0021-comment-domain-content-and-author-accounts.md), preserved as
 history. What follows covers the three changes.
 
 **Keeping `type` on authors.** It would save a rename, but the model would keep two
@@ -288,7 +288,7 @@ reads worse than `view.comment.author`. The two names stay.
 
 ## Evidence and related decisions
 
-- [ADR-0021](0021-comment-domain-content-and-author-accounts.md): the decision this
+- [ADR-0021](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0021-comment-domain-content-and-author-accounts.md): the decision this
   record replaces
 - [ADR-0027](0027-session-user-and-backend-viewer-permissions.md): the viewer and the
   recorded comment state, unchanged

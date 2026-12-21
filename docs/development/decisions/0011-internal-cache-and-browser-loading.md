@@ -14,7 +14,7 @@ superseded_by: null
 ## Status and scope
 
 Approved on 2026-10-28. This supersedes
-[ADR-0006](0006-prefetch-and-initial-state.md) in full, retaining its internal
+[ADR-0006](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0006-prefetch-and-initial-state.md) in full, retaining its internal
 cache ownership while replacing its public prefetch and initial-state contract.
 Delivery is tracked in [issue #20](https://github.com/icouldbreathe/thread-spool/issues/20).
 
@@ -77,7 +77,7 @@ Do not rewrite current-behavior reference docs ahead of implementation.
 ## References
 
 - [ADR-0014: Host integration and layering](0014-host-integration-and-layering.md)
-- [ADR-0003: Viewer policy and authority](0003-viewer-policy-and-authority.md)
+- [ADR-0003: Viewer policy and authority](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0003-viewer-policy-and-authority.md)
 - [ADR-0008: Package delivery](0008-package-delivery.md)
 - [Rendering reference](../reference/rendering.md)
 - [Integration reference](../reference/integration.md)

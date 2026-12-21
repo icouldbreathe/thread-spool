@@ -14,13 +14,13 @@ superseded_by: null
 ## Status and scope
 
 Approved on 2026-11-28. Carries forward
-[ADR-0017](0017-inline-form-ownership-and-instant-rendering.md) and changes which
+[ADR-0017](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0017-inline-form-ownership-and-instant-rendering.md) and changes which
 footer actions a comment offers while one of its forms is open, and what Escape
 does. Covers who owns the inline reply, edit and delete forms, when they exist in
 the document, and where focus goes when they close. Query, mutation and cache
 ownership remain governed by
 [ADR-0011](0011-internal-cache-and-browser-loading.md) and
-[ADR-0013](0013-comment-collections-and-mutation-consistency.md); unfinished input
+[ADR-0013](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0013-comment-collections-and-mutation-consistency.md); unfinished input
 stays in memory as [ADR-0012](0012-in-memory-comment-input.md) decided.
 
 ## Context
@@ -99,4 +99,4 @@ change, a collapsed thread), as with any in-memory input.
   [delete form](../../../packages/thread-spool/src/react/ui/forms/delete/DeleteForm.tsx)
 - [Inline form lifecycle](https://github.com/icouldbreathe/thread-spool/issues/47)
 - [In-memory comment input](0012-in-memory-comment-input.md)
-- Superseded: [ADR-0017](0017-inline-form-ownership-and-instant-rendering.md)
+- Superseded: [ADR-0017](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0017-inline-form-ownership-and-instant-rendering.md)
