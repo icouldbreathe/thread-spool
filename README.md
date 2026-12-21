@@ -17,7 +17,8 @@ For installation and usage, see the [library README](packages/thread-spool/READM
 | [`examples/supabase/`](examples/supabase/README.md) | Private runnable Supabase integration and database test |
 | [`apps/workbench/`](apps/workbench/) | Private Storybook for source component stories and discussion development |
 | [`apps/consumer/`](apps/consumer/) | Minimal built-package consumer and public integration tests |
-| [`docs/`](docs/)                                   | User and development documentation                                       |
+| [`apps/site/`](apps/site/) | Starlight site with the user documentation |
+| [`docs/`](docs/)                                   | Development documentation                                                |
 
 The workspace root, apps and examples are private. Publish only from
 `packages/thread-spool/`. The consumer uses the library's built public exports
@@ -27,6 +28,7 @@ and stylesheet.
 
 See the [development guide](DEVELOPMENT.md) for prerequisites,
 setup, verified commands, browser installation and task-based navigation.
+The [user documentation](apps/site/) is an Astro Starlight site; run it with `pnpm dev:site`.
 
 ## Contributing
 

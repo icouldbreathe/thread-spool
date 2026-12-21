@@ -26,7 +26,7 @@ export type Palette = {
  * order the gallery shows them. Light and dark sides alternate, and the dark-only
  * palettes come last. Where a palette's own colour reads poorly on its page, a stronger
  * shade of the same hue stands in; each note says which. The values match
- * docs/user/palettes.md, except for Ember.
+ * apps/site/src/content/docs/styling/palettes.md, except for Ember.
  */
 export const palettes = {
   libraryLight: {

@@ -79,7 +79,7 @@ Set your own colours on the discussion root, in ordinary CSS:
 
 See the [styling reference](https://github.com/icouldbreathe/thread-spool/blob/main/docs/development/reference/styling.md)
 for every input and the contrast the default palette meets, and the
-[user documentation](https://github.com/icouldbreathe/thread-spool/tree/main/docs/user)
+[user documentation](https://github.com/icouldbreathe/thread-spool/tree/main/apps/site/src/content/docs)
 for example palettes to copy.
 
 ## Server-Side Rendering (SSR)

@@ -1,10 +1,13 @@
-# Writing an adapter
+---
+title: Writing an adapter
+description: The six methods that connect Thread Spool to your backend.
+---
 
 Thread Spool draws and manages a discussion, but it stores nothing. Your backend
 does, and an adapter is the object that connects the two: six methods the library
 calls to read and write comments. This guide walks through them. The
-[host integration reference](../development/reference/integration.md) has the
-exact contract, and the [Supabase example's adapter](../../examples/supabase/src/adapter.ts)
+[host integration reference](https://github.com/icouldbreathe/thread-spool/blob/main/docs/development/reference/integration.md) has the
+exact contract, and the [Supabase example's adapter](https://github.com/icouldbreathe/thread-spool/blob/main/examples/supabase/src/adapter.ts)
 is a complete one to copy from.
 
 ```ts
@@ -91,7 +94,7 @@ An author is `{ kind: "guest", displayName }` or `{ kind: "authenticated", id, d
 and may carry an `avatarUrl`. `body.source` is what the writer typed. Add
 `body.rendered`, safe HTML you produced yourself, if you want formatting; without it
 the source is shown as plain text. The
-[comment model reference](../development/reference/comment-model.md) covers
+[comment model reference](https://github.com/icouldbreathe/thread-spool/blob/main/docs/development/reference/comment-model.md) covers
 profiles, tags and the discussion owner.
 
 ### Writing comments
@@ -226,6 +229,6 @@ interface uses to show Edit, Delete and Reply.
 
 ## Next
 
-Run the [Supabase example](../../examples/supabase/README.md) to see a finished
-adapter working, and read its [adapter.ts](../../examples/supabase/src/adapter.ts).
-For every option the discussion takes, see [Configuration](configuration.md).
+Run the [Supabase example](https://github.com/icouldbreathe/thread-spool/blob/main/examples/supabase/README.md) to see a finished
+adapter working, and read its [adapter.ts](https://github.com/icouldbreathe/thread-spool/blob/main/examples/supabase/src/adapter.ts).
+For every option the discussion takes, see [Configuration](/guides/configuration/).

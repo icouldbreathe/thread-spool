@@ -1,7 +1,8 @@
 # Thread Spool documentation
 
-**Using Thread Spool:** start with the [package README](../packages/thread-spool/README.md)
-for installation and usage, then the guides in [user/](user/).
+**Using Thread Spool:** the user documentation is an Astro Starlight site in
+[`apps/site/`](../apps/site/); its pages are in
+[`src/content/docs/`](../apps/site/src/content/docs/). Run it with `pnpm dev:site`.
 
 **Developing Thread Spool:** start with the [development guide](../DEVELOPMENT.md)
 for setup, commands and task-based navigation. Architecture explains where

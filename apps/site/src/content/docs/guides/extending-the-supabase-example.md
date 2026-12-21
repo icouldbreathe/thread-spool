@@ -1,6 +1,9 @@
-# Adding to the Supabase example
+---
+title: Extending the Supabase example
+description: What to add to the starter example, and where each change goes.
+---
 
-The [Supabase example](../../examples/supabase/README.md) is a starting point: guests
+The [Supabase example](https://github.com/icouldbreathe/thread-spool/blob/main/examples/supabase/README.md) is a starting point: guests
 post plain text, and nothing else is built in. This page lists what to add, roughly in
 the order most sites need it, and where each change goes. Code and worked examples
 come later; for now these are outlines, not tested steps.
@@ -21,7 +24,7 @@ account, and keep `guest_name` for guests. Comments already posted stay valid as
 - **App:** a sign-in control, a session with a `user` and a `sessionKey` that changes
   with each sign-in, and `identityProviders` for the profiles you show.
 
-The [integration reference](../development/reference/integration.md) describes the
+The [integration reference](https://github.com/icouldbreathe/thread-spool/blob/main/docs/development/reference/integration.md) describes the
 session and the author model.
 
 ## Editing and deleting

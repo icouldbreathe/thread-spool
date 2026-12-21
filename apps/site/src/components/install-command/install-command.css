@@ -1,0 +1,105 @@
+/*
+ * The install command: one line in a pill the colour of the page's cards, with the copy button at
+ * its end. It wraps rather than scrolling when a phone is narrower than the command. The page that
+ * uses it places it.
+ */
+.install-command {
+  display: flex;
+  max-inline-size: 100%;
+  gap: 0.6rem;
+  align-items: flex-start;
+  min-inline-size: 0;
+  padding: 0.5rem 0.5rem 0.5rem 0.9rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.6rem;
+  background: var(--sl-color-bg-nav);
+  text-align: start;
+  font-family: var(--sl-font-mono, var(--sl-font-system-mono));
+  font-size: 0.85rem;
+}
+.install-command-line {
+  display: flex;
+  flex: 1;
+  gap: 0.6rem;
+  /* The prompt stays on the command's first line when a phone wraps it. */
+  align-items: first baseline;
+  min-inline-size: 0;
+  margin: 0;
+  padding-block: 0.1rem;
+}
+/*
+ * Terminal colours: the prompt, the tool, its command, and the package in the page's text colour.
+ * Each reads at 4.5:1 or more on the pill in its theme, so light takes the deeper blues.
+ */
+.install-command {
+  --install-command-prompt: #79c0ff;
+  --install-command-tool: #a5d6ff;
+  --install-command-verb: #9fb7d4;
+}
+:root[data-theme="light"] .install-command {
+  --install-command-prompt: #1c4c86;
+  --install-command-tool: #0b61b8;
+  --install-command-verb: #5b6577;
+}
+.install-command-prompt {
+  color: var(--install-command-prompt);
+  user-select: none;
+}
+.install-command-tool {
+  color: var(--install-command-tool);
+}
+.install-command-verb {
+  color: var(--install-command-verb);
+}
+.install-command-line code {
+  min-inline-size: 0;
+  padding: 0;
+  background: none;
+  color: var(--sl-color-white);
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+.install-command-line strong {
+  font-weight: 600;
+}
+.install-command-copy {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: 1.625rem;
+  block-size: 1.625rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--sl-color-gray-2);
+  cursor: pointer;
+}
+.install-command-copy:hover {
+  background: var(--sl-color-gray-5);
+  color: var(--sl-color-white);
+}
+.install-command-copy svg {
+  grid-area: 1 / 1;
+  inline-size: 1rem;
+  block-size: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.install-command-done-icon,
+.install-command-copy[data-done] .install-command-copy-icon {
+  visibility: hidden;
+}
+.install-command-copy[data-done] .install-command-done-icon {
+  visibility: visible;
+}
+
+/* Forced colours drop the pill's fill, so it keeps its outline. */
+@media (forced-colors: active) {
+  .install-command {
+    border-color: CanvasText;
+  }
+}

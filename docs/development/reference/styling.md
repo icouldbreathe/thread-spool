@@ -23,7 +23,7 @@ Use the [styling guide](../guides/styling-guide.md) to author internal CSS and
 - [Prose CSS](../../../packages/thread-spool/src/react/ui/comments/card/prose.module.css), [root CSS](../../../packages/thread-spool/src/react/ui/discussion/Discussion.module.css), [session CSS](../../../packages/thread-spool/src/react/ui/session/session.module.css), [primitives CSS](../../../packages/thread-spool/src/react/ui/primitives/primitives.module.css), [loading CSS](../../../packages/thread-spool/src/react/ui/comments/comments.module.css) and [navigation](../../../packages/thread-spool/src/react/ui/navigation/FeedNavigation.tsx): layout/motion.
 - [Styling contract checks](../../../packages/thread-spool/test/styling-contract.test.tsx): class forwarding and replacement-component props in both provider modes.
 - [Browser checks](../../../apps/consumer/tests/browser/discussion.spec.ts): root theme variables, responsive layout and reduced motion using built exports.
-- [Contrast checks](../../../apps/consumer/tests/browser/contrast.spec.ts): the default palette's contrast targets under each colour scheme and under more contrast, and the text of each [example palette](../../user/palettes.md).
+- [Contrast checks](../../../apps/consumer/tests/browser/contrast.spec.ts): the default palette's contrast targets under each colour scheme and under more contrast, and the text of each [example palette](../../../apps/site/src/content/docs/styling/palettes.md).
 
 ## Stylesheet and cascade
 
@@ -79,6 +79,7 @@ no other configuration.
 | accent        | `#0969da` | `#58a6ff` |
 | error         | `#d93036` | `#ff8f8a` |
 
+The root has no outer margin or padding: the host owns the space around the discussion.
 The section does not paint the page, so the host page shows behind it. A host that
 declares a dark scheme but paints its page light gets the dark palette on it.
 
@@ -88,7 +89,7 @@ stronger muted surfaces and borders, a faint tint on forms, slightly lighter for
 lines, and a slightly stronger form shadow, since a dark page gives a shadow
 little to show against. A palette value the host sets applies under both schemes, so set
 background and foreground together, and use `light-dark()` for a value that
-should differ between them. [Example palettes](../../user/palettes.md) are ready
+should differ between them. [Example palettes](../../../apps/site/src/content/docs/styling/palettes.md) are ready
 to copy.
 
 ```css

@@ -1,0 +1,62 @@
+---
+/*
+ * The landing page's footer: a quiet row of the main links under the call to action, with a line
+ * about the project.
+ */
+import "./footer.css";
+
+const repo = "https://github.com/icouldbreathe/thread-spool";
+
+const columns = [
+  {
+    title: "Docs",
+    links: [
+      { label: "Getting started", href: "/getting-started/" },
+      { label: "Writing an adapter", href: "/guides/writing-an-adapter/" },
+      { label: "Configuration", href: "/guides/configuration/" },
+      { label: "Theming", href: "/styling/theming/" },
+    ],
+  },
+  {
+    title: "Examples",
+    links: [
+      { label: "Supabase example", href: `${repo}/blob/main/examples/supabase/README.md` },
+      { label: "Example palettes", href: "/styling/palettes/" },
+    ],
+  },
+  {
+    title: "Project",
+    links: [
+      { label: "GitHub", href: repo },
+      { label: "Changelog", href: `${repo}/blob/main/packages/thread-spool/CHANGELOG.md` },
+      { label: "Discussions", href: `${repo}/discussions` },
+      { label: "Contributing", href: "/contributing/" },
+    ],
+  },
+];
+---
+
+<nav class="footer-links not-content" aria-label="Thread Spool links">
+  <div class="footer-about">
+    <p class="footer-name">Thread Spool</p>
+    <p>
+      Threaded comments for React.<br />
+      <a href={`${repo}/blob/main/LICENSE`}>MIT licensed</a>
+    </p>
+    <p>In pre-release development: public APIs may change before 1.0.</p>
+  </div>
+  {
+    columns.map((column) => (
+      <div>
+        <p class="footer-heading">{column.title}</p>
+        <ul>
+          {column.links.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</nav>

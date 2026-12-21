@@ -1,0 +1,23 @@
+---
+/*
+ * The landing page's call to action, centred and without a card: the title and lede, then the
+ * install command with its copy button, then the two links.
+ */
+import { LinkButton } from "@astrojs/starlight/components";
+import InstallCommand from "../install-command/InstallCommand.astro";
+import "./call-to-action.css";
+
+const repo = "https://github.com/icouldbreathe/thread-spool";
+---
+
+<section class="call-to-action not-content" aria-labelledby="call-to-action-title">
+  <div class="call-to-action-text">
+    <h2 id="call-to-action-title">Add comments to your page</h2>
+    <p>Give your readers somewhere to talk, with the backend you already have.</p>
+  </div>
+  <InstallCommand class="call-to-action-console" />
+  <div class="call-to-action-actions">
+    <LinkButton href="/getting-started/" icon="right-arrow">Get started</LinkButton>
+    <LinkButton href={repo} icon="external" variant="minimal">View on GitHub</LinkButton>
+  </div>
+</section>

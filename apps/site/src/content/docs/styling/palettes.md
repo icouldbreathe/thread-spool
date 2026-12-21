@@ -1,8 +1,11 @@
-# Example palettes
+---
+title: Example palettes
+description: Ready-made colour blocks to copy into your own stylesheet.
+---
 
 Colours to copy into your own stylesheet, adapted from well-known palettes. They
 are examples, not part of the package: change anything that does not suit your
-page. The [styling reference](../development/reference/styling.md#theme-and-customization)
+page. The [styling reference](https://github.com/icouldbreathe/thread-spool/blob/main/docs/development/reference/styling.md#theme-and-customization)
 describes each property.
 
 Each block styles every discussion on the page. The discussion does not paint your

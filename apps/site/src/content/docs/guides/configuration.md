@@ -1,4 +1,7 @@
-# Configuration
+---
+title: Configuration
+description: Everything you can set on a discussion.
+---
 
 Everything you can set on a discussion: the options on `ThreadSpoolProvider`, the
 props of `ThreadSpool`, and the two ways to change how it looks and what it renders.
@@ -26,7 +29,7 @@ On `ThreadSpoolProvider`:
 
 | Prop      | Type                  | Description                                                                                     |
 | --------- | --------------------- | ----------------------------------------------------------------------------------------------- |
-| `adapter` | `ThreadSpoolAdapter`  | Required. Reads and writes comments; see [Writing an adapter](writing-an-adapter.md).           |
+| `adapter` | `ThreadSpoolAdapter`  | Required. Reads and writes comments; see [Writing an adapter](/guides/writing-an-adapter/).           |
 | `session` | `ThreadSpoolSession`  | Who is signed in, with `onSignIn` and `onSignOut` callbacks. Defaults to signed out.            |
 | `config`  | `ThreadSpoolConfig`   | The options below. Omitted options use their defaults.                                          |
 
@@ -122,9 +125,9 @@ pass on to its outer element.
 ```
 
 Colours, spacing and the rest are plain CSS; see
-[Styling](../../packages/thread-spool/README.md#styling) and the
-[example palettes](palettes.md). The
-[styling reference](../development/reference/styling.md) lists every property.
+[Styling](/getting-started/#style-it) and the
+[example palettes](/styling/palettes/). The
+[styling reference](https://github.com/icouldbreathe/thread-spool/blob/main/docs/development/reference/styling.md) lists every property.
 
 ## Reading the settings
 

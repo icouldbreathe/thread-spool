@@ -1,0 +1,186 @@
+/*
+ * The architecture in a line: your backend, an adapter you write, and the library. It is static,
+ * styled only through Starlight's tokens, and all of its classes start with "how-it-works".
+ *
+ * Each box reads its colours from the --how-it-works-* variables set on .how-it-works-step. The
+ * one box the reader writes (.how-it-works-mine) is filled and swaps those variables in one place.
+ */
+.how-it-works-section {
+  max-width: 68rem;
+  margin: 5rem auto;
+}
+.how-it-works-section > h2 {
+  margin-block: 0 0.75rem;
+}
+.how-it-works-section > p {
+  max-inline-size: 44rem;
+  margin-block: 0;
+  color: var(--sl-color-gray-2);
+  text-wrap: pretty;
+}
+.how-it-works-section > p:last-child {
+  margin-block-start: 3rem;
+}
+
+.how-it-works {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 58rem) {
+  .how-it-works {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: stretch;
+  }
+}
+
+.how-it-works-step {
+  --how-it-works-fill: var(--sl-color-bg-nav);
+  --how-it-works-edge: var(--sl-color-hairline);
+  --how-it-works-title: var(--sl-color-white);
+  --how-it-works-text: var(--sl-color-gray-2);
+  --how-it-works-glyph: var(--sl-color-text-accent);
+  --how-it-works-tile: var(--sl-color-bg);
+  --how-it-works-tile-edge: var(--sl-color-gray-5);
+  margin: 0;
+  padding: 1.5rem;
+  border: 1px solid var(--how-it-works-edge);
+  border-radius: 0.75rem;
+  background: var(--how-it-works-fill);
+}
+/*
+ * The one part the reader writes is filled the way Starlight fills its primary button, with the
+ * accent as the site shows it. Everything on it is the same hue in three tones: the card itself,
+ * a lift (the accent mixed toward white) for the icon tile, and a deep tone (mixed toward black)
+ * for the ink. Flat, so it is not taken for a selection.
+ */
+.how-it-works-mine {
+  --how-it-works-base: var(--sl-color-text-accent);
+  --how-it-works-lift: color-mix(in srgb, #fff 70%, var(--how-it-works-base));
+  --how-it-works-deep: color-mix(in srgb, #000 97%, var(--how-it-works-base));
+  --how-it-works-ink: var(--how-it-works-deep);
+  --how-it-works-fill: var(--how-it-works-base);
+  --how-it-works-edge: transparent;
+  --how-it-works-title: var(--how-it-works-ink);
+  --how-it-works-text: var(--how-it-works-ink);
+  --how-it-works-glyph: var(--how-it-works-deep);
+  --how-it-works-tile: var(--how-it-works-lift);
+  /* No outline: a dark ring round a pale tile on the bright card looked like a sticker. */
+  --how-it-works-tile-edge: transparent;
+  /* Dark ink on the bright blue reads thinner, so the small text there is a little heavier. */
+  --how-it-works-weight: 500;
+}
+/* On the light card the text is white, and the lift is nearly white too. */
+:root[data-theme="light"] .how-it-works-mine {
+  --how-it-works-lift: color-mix(in srgb, #fff 90%, var(--how-it-works-base));
+  --how-it-works-deep: color-mix(in srgb, #000 45%, var(--how-it-works-base));
+  --how-it-works-ink: #fff;
+  --how-it-works-weight: 400;
+}
+
+.how-it-works-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: 1px solid var(--how-it-works-tile-edge);
+  border-radius: 0.65rem;
+  background: var(--how-it-works-tile);
+}
+.how-it-works-icon svg {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  fill: none;
+  stroke: var(--how-it-works-glyph);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.how-it-works-tag {
+  margin: 1.1rem 0 0;
+  color: var(--how-it-works-text);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--how-it-works-weight, 400);
+}
+.how-it-works-title {
+  margin: 0.15rem 0 0;
+  color: var(--how-it-works-title);
+  font-size: var(--sl-text-h4);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.how-it-works-text {
+  margin: 0.5rem 0 0;
+  color: var(--how-it-works-text);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--how-it-works-weight, 400);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/*
+ * A plain line between the boxes; stacked, it runs down instead. It sits halfway between the
+ * hairline and the next grey step, so it is quieter than the boxes it joins.
+ */
+.how-it-works-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+.how-it-works-link svg {
+  inline-size: 3.5rem;
+  block-size: 1.1rem;
+  /* Starlight's content styles put a margin under each block; it would push the line off centre. */
+  margin: 0;
+  fill: none;
+  stroke: color-mix(in srgb, var(--sl-color-gray-5) 50%, var(--sl-color-hairline));
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* On the dark page that mix all but vanishes, so there it is a step brighter. */
+:root[data-theme="dark"] .how-it-works-link svg {
+  stroke: color-mix(in srgb, var(--sl-color-gray-4) 60%, var(--sl-color-bg));
+}
+/*
+ * Stacked, each box puts its icon beside the text, and the turned lines run down from icon to
+ * icon. Turned, a line is as tall as it was long, so its row is given that height, and its box
+ * is as wide as the line was long, so it is shifted to centre it under the icon.
+ */
+@media (max-width: 57.99rem) {
+  .how-it-works-step {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 1.1rem;
+    padding: 1.25rem;
+  }
+  .how-it-works-icon {
+    grid-row: 1 / span 3;
+  }
+  .how-it-works-tag {
+    margin-block-start: 0;
+  }
+  .how-it-works-link {
+    justify-content: flex-start;
+    block-size: 2rem;
+    padding-inline-start: calc(1px + 1.25rem + 2.75rem / 2 - 2rem / 2);
+  }
+  .how-it-works-link svg {
+    inline-size: 2rem;
+    transform: rotate(90deg);
+  }
+}
+
+/* Forced colours drop backgrounds, so the boxes keep their outline. */
+@media (forced-colors: active) {
+  .how-it-works-step,
+  .how-it-works-icon {
+    border-color: CanvasText;
+  }
+}
