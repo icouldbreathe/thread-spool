@@ -24,3 +24,4 @@ replace a record, see the [lifecycle rules](../../schema.md#lifecycle-rules).
 | [ADR-0029](0029-best-effort-display-and-development-validation.md) | Best-effort display and adapter validation during development |
 | [ADR-0030](0030-shared-mock-adapter-package.md) | Source workbench, shared private mock adapter and independent verification consumer |
 | [ADR-0031](0031-native-browser-controls.md) | Native browser controls for menus and popovers |
+| [ADR-0032](0032-documentation-locations.md) | User documentation on the docs site, contributor documentation in the repository |
