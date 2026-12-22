@@ -8,10 +8,12 @@ import {
 } from "../src/fixture/datasets/edgeCases.ts";
 import { createFixtureRuntime } from "../src/fixture/runtime.ts";
 
-// The generated dataset is covered by the other test files.
-
 const now = Date.parse("2026-11-04T10:00:00Z");
 const page = { sortBy: "newest", page: 1, limit: 100, previewLimit: 0 };
+
+/** The generated dataset's first page, and the replies to its first comment. */
+const list = { discussionId: "fixture", ...page, limit: 2, previewLimit: 3 };
+const replies = { discussionId: "fixture", parentId: "fixture-root-1", limit: 2 };
 
 function fixture(t, dataset, seed = {}) {
   const runtime = createFixtureRuntime({ delayMs: 0, now: () => now, seed: { dataset, ...seed } });
@@ -189,9 +191,8 @@ test("the edge cases cover their structure and text", async (t) => {
   );
 });
 
-test("hand-written ids are scoped to the discussion and writes find them by id", async (t) => {
+test("hand-written ids are scoped to the discussion", async (t) => {
   const runtime = fixture(t, "realistic");
-  const { adapter } = runtime;
   const main = await readAll(runtime);
   const other = await readAll(runtime, "second");
 
@@ -204,42 +205,6 @@ test("hand-written ids are scoped to the discussion and writes find them by id",
   assert.equal(
     other.nodes.find((node) => idOf(node) === "second:realistic-deleted-question").kind,
     "tombstone",
-  );
-
-  await adapter.update({
-    commentId: "second:realistic-thanks",
-    draft: { body: { source: { value: "Edited", mimeType: "text/plain" } } },
-  });
-
-  const edited = (await readAll(runtime, "second")).nodes.find(
-    (node) => idOf(node) === "second:realistic-thanks",
-  );
-  assert.equal(edited.view.comment.body.source.value, "Edited");
-
-  await adapter.delete({ commentId: "second:realistic-thanks" });
-
-  const after = await readAll(runtime, "second");
-  assert(!after.nodes.some((node) => idOf(node) === "second:realistic-thanks"));
-  assert((await readAll(runtime)).nodes.some((node) => idOf(node) === "realistic-thanks"));
-
-  await assert.rejects(
-    adapter.update({
-      commentId: "realistic-deleted-question",
-      draft: { body: { source: { value: "No", mimeType: "text/plain" } } },
-    }),
-    { code: "not-found" },
-  );
-
-  await assert.rejects(
-    adapter.create({
-      discussionId: "fixture",
-      draft: {
-        parentId: "realistic-deleted-question",
-        guestName: "Guest",
-        body: { source: { value: "No", mimeType: "text/plain" } },
-      },
-    }),
-    { code: "invalid-input" },
   );
 });
 
@@ -261,4 +226,88 @@ test("a thread seed keeps one realistic thread and the dataset must exist", asyn
     () => createFixtureRuntime({ seed: { dataset: "nope" } }),
     /Unknown fixture dataset/,
   );
+});
+
+test("the generated dataset has the sizes the stories rely on", async (t) => {
+  const { nodes, roots } = await readAll(fixture(t, "generated"));
+
+  assert.equal(roots.totalRootCount, 24);
+  assert.equal(nodes.find((node) => idOf(node) === "fixture-root-1").view.directReplyCount, 45);
+  assert(nodes.some((node) => idOf(node) === "fixture-nested-5"));
+});
+
+test("zero and small datasets never create missing parents", async (t) => {
+  for (const rootCount of [0, 1, 2]) {
+    const { adapter } = fixture(t, "generated", { rootCount, replyCount: 0, nestedDepth: 5 });
+    const page = await adapter.getRoots({ ...list, limit: 10 });
+
+    assert.equal(page.items.length, rootCount);
+    assert.equal(page.hasNextPage, false);
+    assert(page.items.every((node) => node.kind === "comment" && node.view.directReplyCount === 0));
+    assert.deepEqual(await adapter.getReplies(replies), { items: [], continuation: null });
+  }
+
+  const { adapter } = fixture(t, "generated", {
+    nestedDepth: 0,
+    mixedAuthors: false,
+    deletedParent: false,
+  });
+  const page = await adapter.getRoots({ ...list, limit: 24 });
+
+  assert(
+    page.items.every((node) => node.kind === "comment" && node.view.comment.author.id === "alice"),
+  );
+
+  assert.deepEqual(await adapter.getReplies({ ...replies, parentId: "fixture-reply-1" }), {
+    items: [],
+    continuation: null,
+  });
+});
+
+test("the first root is the prose sample unless the seed asks for a plain one", async (t) => {
+  const body = async (seed) => {
+    const { adapter } = fixture(t, "generated", seed);
+    const page = await adapter.getRoots(list);
+    return page.items[0].view.comment.body.rendered.value;
+  };
+
+  assert.match(await body({}), /<ul>/);
+
+  assert.equal(
+    await body({ plainRoot: true }),
+    "<p>Fixture comment 1. Test reply, edit, delete and pagination.</p>",
+  );
+});
+
+test("deleted-parent samples only tombstone the third root when it exists", async (t) => {
+  for (const rootCount of [0, 1, 2, 3]) {
+    const { adapter } = fixture(t, "generated", { rootCount, replyCount: 1, nestedDepth: 3 });
+    const page = await adapter.getRoots({ ...list, limit: 24 });
+    assert.deepEqual(
+      page.items.map((node) => node.kind),
+      rootCount === 3 ? ["comment", "comment", "tombstone"] : Array(rootCount).fill("comment"),
+    );
+
+    if (rootCount === 0) continue;
+
+    const direct = await adapter.getReplies(replies);
+    assert.equal(direct.items[0].kind, "comment", `${rootCount} roots: direct reply stays intact`);
+
+    let parentId = "fixture-reply-1";
+    for (let depth = 1; depth <= 3; depth++) {
+      const nested = await adapter.getReplies({ ...replies, parentId });
+      assert.equal(
+        nested.items[0].kind,
+        "comment",
+        `${rootCount} roots: nested reply ${depth} stays intact`,
+      );
+
+      parentId = idOf(nested.items[0]);
+    }
+
+    if (rootCount === 3) {
+      const orphan = await adapter.getReplies({ ...replies, parentId: "fixture-root-3" });
+      assert.equal(idOf(orphan.items[0]), "fixture-orphan-1");
+    }
+  }
 });
