@@ -22,7 +22,6 @@ export function useSubmitComment() {
 
   const mutation = useMutation<Comment | null, unknown, CreateSubmission>({
     retry: false,
-    throwOnError: false,
 
     // The write is saved once this resolves, so a result without a comment must not fail it.
     mutationFn: async (submission) => {
@@ -51,11 +50,5 @@ export function useSubmitComment() {
     loading: mutation.isPending,
     submitComment: (draft: CommentCreateDraft, callbacks?: SubmitCommentCallbacks) =>
       mutation.mutate({ discussionId, draft, ...callbacks }),
-    submitCommentAsync: (draft: CommentCreateDraft, callbacks?: SubmitCommentCallbacks) =>
-      mutation.mutateAsync({ discussionId, draft, ...callbacks }),
-    isSuccess: mutation.isSuccess,
-    isError: mutation.isError,
-    error: mutation.error,
-    data: mutation.data,
   };
 }

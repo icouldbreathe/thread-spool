@@ -35,7 +35,6 @@ export function useEditForm(comment: Comment, onClose: () => void, lock?: FormLo
 
   const { loading, editComment } = useCommentMutations({
     commentId: comment.id,
-    parentId: comment.parentId || undefined,
     onEdited: onCommentUpdated,
     onSuccess: () => {
       closeForm.current();

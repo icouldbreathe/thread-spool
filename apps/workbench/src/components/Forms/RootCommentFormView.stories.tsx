@@ -47,7 +47,6 @@ const meta = preview.meta({
   argTypes: {
     input: { control: false },
     displayName: { control: false },
-    header: { control: false },
     errorMsg: { control: "text" },
     onInputChange: { control: false },
     onDisplayNameChange: { control: false },
@@ -66,11 +65,6 @@ const meta = preview.meta({
 });
 
 export const Interactive = meta.story({ name: "Interactive form" });
-
-export const WithHeader = meta.story({
-  name: "Form with header",
-  args: { showGuestName: false, header: <p>Supplied header</p> },
-});
 
 export const Error = meta.story({
   args: { input: "Retained draft", errorMsg: "Name cannot be empty", displayName: "" },

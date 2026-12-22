@@ -5,15 +5,11 @@ import { useThreadSpoolSession } from "../context/SessionContext";
 import { useThreadSpoolConfig } from "../context/ThreadSpoolConfigContext";
 import { viewerOptions } from "../queries";
 
-export function useViewer({ enabled = true }: { enabled?: boolean } = {}) {
+export function useViewer() {
   const adapter = useThreadSpoolAdapter();
   const discussionId = useDiscussionId();
   const { sessionKey } = useThreadSpoolSession();
   const { viewerCacheTimeMs } = useThreadSpoolConfig();
 
-  return useQuery({
-    ...viewerOptions(adapter, sessionKey, discussionId, viewerCacheTimeMs),
-    throwOnError: false,
-    enabled,
-  });
+  return useQuery(viewerOptions(adapter, sessionKey, discussionId, viewerCacheTimeMs));
 }

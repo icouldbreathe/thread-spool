@@ -23,7 +23,6 @@ export function useRootComments(sortBy: CommentSortBy, page: number) {
       commentsStaleTimeMs,
     ),
     placeholderData: (previous) => previous,
-    throwOnError: false,
   });
 
   const { error, isError, errorUpdatedAt } = query;

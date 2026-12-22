@@ -192,7 +192,6 @@ function CommentCardContent({
   const { onCommentDeleted } = useDiscussionInteractions();
   const { deleteComment, isDeleteLoading } = useCommentMutations({
     commentId: comment.id,
-    parentId: comment.parentId || undefined,
     onError: (error) =>
       setDeleteError(
         getErrorMessage(
