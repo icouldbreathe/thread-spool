@@ -148,7 +148,7 @@ and [Comments and replies](/concepts/comments-and-replies/):
 | `Comment`            | `{ id, parentId, author, body, timestamps }`                                                                                                      |
 | `CommentAuthor`      | A guest, `{ kind: "guest", displayName, avatarUrl? }`, or an account, `{ kind: "authenticated", id, displayName, avatarUrl?, profiles?, tag? }`   |
 | `CommentBody`        | `{ source, rendered? }`, each `{ value, mimeType }`. See [Markdown](/guides/markdown/).                                                           |
-| `CommentTimestamps`  | `{ createdAt, updatedAt? }`, as strings                                                                                                           |
+| `CommentTimestamps`  | `{ createdAt, updatedAt? }`, as strings. A comment shows as edited when the two times differ                                                      |
 | `CommentView`        | `{ comment, directReplyCount }`                                                                                                                   |
 | `Tombstone`          | `{ id, parentId }`, a removed comment that keeps its place                                                                                        |
 | `TombstoneView`      | `{ tombstone, directReplyCount }`                                                                                                                 |

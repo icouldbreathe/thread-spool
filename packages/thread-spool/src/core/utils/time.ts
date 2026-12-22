@@ -18,7 +18,7 @@ export function formatRelativeTime(dateString: string | Date): string {
   const age = (now.getTime() - date.getTime()) / 1000; // in seconds
 
   // An unreadable date has no parts to format.
-  if (Number.isNaN(age)) return String(date);
+  if (Number.isNaN(age)) return String(dateString);
   if (Math.abs(age) >= DAY) return shortDate(date, now);
   if (age < MINUTE) return "a moment ago";
   if (age < HOUR) return ago(Math.floor(age / MINUTE), "minute");
@@ -27,7 +27,14 @@ export function formatRelativeTime(dateString: string | Date): string {
 }
 
 export function formatFullTime(dateString: string | Date): string {
-  return new Date(dateString).toLocaleString(DATE_LOCALE);
+  const date = new Date(dateString);
+  return Number.isNaN(date.getTime()) ? String(dateString) : date.toLocaleString(DATE_LOCALE);
+}
+
+/** The form a `time` element's `datetime` takes, or nothing for an unreadable date. */
+export function machineTime(dateString: string): string | undefined {
+  const date = new Date(dateString);
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
 }
 
 /** Without a year and with one. */

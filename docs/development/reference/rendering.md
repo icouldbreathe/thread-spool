@@ -190,3 +190,7 @@ the form closes the help first and leaves the form open.
   can tell them apart.
 - The card calculates relative times when it renders, and does not update them on a
   timer. Dates are in English and in the reader's time zone.
+- A comment counts as edited only when `updatedAt` is a different time from
+  `createdAt`, because many databases set both when they create a row.
+- A date that cannot be read is shown as the adapter sent it, and the `time` element
+  then has no `datetime`.
