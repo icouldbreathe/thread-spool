@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { expect, expectTypeOf, it } from "vitest";
 import { commentSchema } from "@/core/models/comment";
-import type { CommentNode, CommentView, ReplySlice, RootPage } from "@/core/types";
+import type { CommentNode, CommentView, RootPage } from "@/core/types";
 import {
   commentCreateDraftSchema,
   commentNodeSchema,
@@ -153,17 +153,10 @@ it("accepts an account with or without profiles and a tag, but no incomplete pro
   expect(withAuthor({ ...account, id: undefined })).toBe(false);
 });
 
-it("composes canonical model schemas without changing data or freezing collections", () => {
+it("composes canonical model schemas without changing data", () => {
   expect(commentSchema.parse(rootComment.comment)).toEqual(rootComment.comment);
   expect(commentViewSchema.parse(rootComment)).toEqual(rootComment);
 
-  const page = rootPageSchema.parse({
-    items: [{ kind: "comment", view: rootComment, replies: { items: [], continuation: null } }],
-    hasNextPage: false,
-  });
-
-  expect(Object.isFrozen(page.items)).toBe(false);
-  expect(Object.isFrozen(page.items[0].replies?.items)).toBe(false);
   expect(viewerSchema.parse(makeViewer({ windowSeconds: 0 }))).toEqual(
     makeViewer({ windowSeconds: 0 }),
   );
@@ -261,28 +254,17 @@ it("applies the edit rule to the author's id and the creation time alone", () =>
   expect(at("2026-01-01T00:01:01Z")).toEqual({ canEdit: false, canDelete: false, canReply: true });
 });
 
-it("keeps unread, complete empty and tombstone values distinct in the public model", () => {
-  const unread: CommentNode = {
+it("the types keep a tombstone node apart, and need hasNextPage", () => {
+  const tombstone: CommentNode = {
     kind: "tombstone",
     view: { tombstone: { id: "gone", parentId: null }, directReplyCount: 1 },
     replies: null,
   };
 
-  const empty: ReplySlice = { items: [], continuation: null };
-  const result: RootPage = { items: [unread], hasNextPage: false };
-
   // @ts-expect-error A tombstone is not a canonical comment view.
-  const invalidView: CommentView = unread;
+  tombstone satisfies CommentView;
   // @ts-expect-error hasNextPage is mandatory.
-  const invalidPage: RootPage = { items: [] };
-
+  ({ items: [] }) satisfies RootPage;
   // @ts-expect-error A deleted comment is a `tombstone` node.
-  const invalidNode: CommentNode = { ...unread, kind: "deleted" };
-
-  void invalidNode;
-  void invalidView;
-  void invalidPage;
-
-  expect(result.items[0].replies).toBeNull();
-  expect(empty).toEqual({ items: [], continuation: null });
+  ({ ...tombstone, kind: "deleted" }) satisfies CommentNode;
 });

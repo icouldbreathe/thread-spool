@@ -249,6 +249,7 @@ describe("another discussion", () => {
 
   describe.each([
     ["comment", "create"],
+    ["reply", "create"],
     ["edit", "update"],
     ["delete", "delete"],
   ] as const)("while a %s is still sending", (kind, operation) => {
@@ -262,7 +263,8 @@ describe("another discussion", () => {
       });
       const { change, comment, form, requests } = opened;
       write.start();
-      if (kind !== "comment") comment("Hello").press(kind === "edit" ? "Edit" : "Delete");
+      if (kind !== "comment")
+        comment("Hello").press(({ reply: "Reply", edit: "Edit", delete: "Delete" } as const)[kind]);
       if (kind !== "delete") form(kind).write("Sent on leaving");
       await form(kind).submit();
       await waitFor(() => expect(requests).toContain(operation));
