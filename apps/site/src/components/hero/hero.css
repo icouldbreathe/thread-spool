@@ -9,7 +9,8 @@
     ". logo title ."
     "tagline tagline tagline tagline"
     "actions actions actions actions";
-  column-gap: clamp(0.75rem, 2vw, 1.25rem);
+  /* Small, because the logo file has empty space on its right to centre the spool. */
+  column-gap: clamp(0.45rem, 1.2vw, 0.7rem);
   row-gap: 1rem;
 }
 
