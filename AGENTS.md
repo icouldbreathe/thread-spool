@@ -9,6 +9,7 @@
 - [Reference](docs/development/reference/): read the relevant subject for implemented interfaces and behavior.
 - [Guides](docs/development/guides/): read the relevant procedure when performing that work.
 - [Decisions](docs/development/decisions/README.md): read applicable records for choices, rationale and constraints.
+- [User documentation](apps/site/src/content/docs/): read or edit for people who use the library; contributor documentation stays in `docs/`.
 - [Documentation schema](docs/schema.md): read when editing topical documentation records.
 
 ## Operating instructions

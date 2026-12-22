@@ -8,7 +8,7 @@ type: reference
 This reference describes package exports, dependencies, build output and verification.
 See the [development guide](../../../DEVELOPMENT.md) for commands.
 [ADR-0008](../decisions/0008-package-delivery.md) and
-[ADR-0032](../decisions/0032-mock-adapter-in-library-behavior-tests.md) record the rationale.
+[ADR-0033](../decisions/0033-mock-adapter-in-library-behavior-tests.md) record the rationale.
 
 ## Key source modules
 

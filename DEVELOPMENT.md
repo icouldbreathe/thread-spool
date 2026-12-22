@@ -80,4 +80,5 @@ pnpm --filter @thread-spool/consumer test:browser thread-lines
 | Change server rendering, forms, focus or how long state lives | [Rendering](docs/development/reference/rendering.md) |
 | Change public styles, layout or thread lines | [Styling reference](docs/development/reference/styling.md) |
 | Change exports, dependencies or build output | [Package delivery](docs/development/reference/package-delivery.md) |
+| Change the user documentation | [Pages of the docs site](apps/site/src/content/docs/) |
 | Learn the reason for a choice | [Decisions](docs/development/decisions/README.md) |
