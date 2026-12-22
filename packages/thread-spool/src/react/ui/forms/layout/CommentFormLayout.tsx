@@ -48,7 +48,6 @@ export interface CommentFormLayoutProps {
   /** Why the form is locked, if it is: the writing line is disabled and the reason shown. Cancel stays. */
   lock?: FormLock;
   guestName?: GuestNameOptions;
-  header?: ReactNode;
   formHelp?: ThreadSpoolConfig["formHelp"];
   actions: ReactNode;
   loading: boolean;
@@ -88,7 +87,6 @@ export function CommentFormLayout({
   maxCommentLength,
   guestName,
   lock,
-  header,
   formHelp,
   actions,
   loading,
@@ -193,7 +191,6 @@ export function CommentFormLayout({
       aria-busy={loading || undefined}
       data-dismissible={onCancel ? "" : undefined}
     >
-      {header}
       {guestName && (
         <GuestNameField
           id={`${id}-name`}

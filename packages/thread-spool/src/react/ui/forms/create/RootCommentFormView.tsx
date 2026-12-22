@@ -1,6 +1,5 @@
 import { CommentFormLayout } from "../layout/CommentFormLayout";
 import { guestNameOptions } from "../layout/guestNameOptions";
-import type { ReactNode } from "react";
 import Button from "../../primitives/Button";
 import type { FormViewProps } from "../layout/formViewProps";
 
@@ -9,7 +8,6 @@ export interface RootCommentFormViewProps extends FormViewProps {
   showGuestName: boolean;
   maxDisplayNameLength: number;
   onDisplayNameChange: (value: string) => void;
-  header?: ReactNode;
 }
 
 /**
@@ -21,7 +19,6 @@ export function RootCommentFormView({
   displayName,
   showGuestName,
   lock,
-  header,
   formHelp,
   loading,
   errorMsg,
@@ -44,7 +41,6 @@ export function RootCommentFormView({
     <CommentFormLayout
       label="Comment form"
       className={className}
-      header={header}
       formHelp={formHelp}
       bodyLabel="Comment text"
       bodyPlaceholder="Write a comment…"

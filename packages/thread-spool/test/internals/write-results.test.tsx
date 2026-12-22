@@ -1,5 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
-import { act, renderHook } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
@@ -56,28 +56,27 @@ describe("write results in the mutation hooks", () => {
         wrapper: wrapperFor({ create }),
       });
 
-      await act(async () => {
-        await result.current.submitCommentAsync(draft, { onSuccess, onError });
-      });
+      act(() => result.current.submitComment(draft, { onSuccess, onError }));
 
-      expect(onSuccess).toHaveBeenCalledWith(null);
+      await waitFor(() => expect(onSuccess).toHaveBeenCalledExactlyOnceWith(null));
       expect(onError).not.toHaveBeenCalled();
     },
   );
 
   it("does not fail a saved edit whose result has no comment", async () => {
     const onEdited = vi.fn();
+    const onSuccess = vi.fn();
+    const onError = vi.fn();
     const update = vi.fn().mockResolvedValue(undefined);
-    const { result } = renderHook(() => useCommentMutations({ commentId: "reply-1", onEdited }), {
-      wrapper: wrapperFor({ update }),
-    });
+    const { result } = renderHook(
+      () => useCommentMutations({ commentId: "reply-1", onEdited, onSuccess, onError }),
+      { wrapper: wrapperFor({ update }) },
+    );
 
-    let outcome: unknown;
-    await act(async () => {
-      outcome = await result.current.editCommentAsync({ body: draft.body });
-    });
+    act(() => result.current.editComment({ body: draft.body }));
 
-    expect(outcome).toBeNull();
+    await waitFor(() => expect(onSuccess).toHaveBeenCalledOnce());
+    expect(onError).not.toHaveBeenCalled();
     expect(onEdited).not.toHaveBeenCalled();
   });
 });

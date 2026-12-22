@@ -13,7 +13,6 @@ interface CommentMutationCallbacks {
 
 interface UseCommentMutationsOptions extends CommentMutationCallbacks {
   commentId: string;
-  parentId?: string;
   /** Runs before `onSuccess`, and only if the edit returned a comment. */
   onEdited?: (comment: Comment) => void;
 }
@@ -27,7 +26,6 @@ type DeleteSubmission = UseCommentMutationsOptions & { discussionId: string };
 
 export function useCommentMutations({
   commentId,
-  parentId,
   onSuccess,
   onError,
   onEdited,
@@ -37,7 +35,6 @@ export function useCommentMutations({
 
   const editMutation = useMutation<Comment | null, unknown, EditSubmission>({
     retry: false,
-    throwOnError: false,
 
     // The edit is saved once this resolves, so a result without a comment must not fail it.
     mutationFn: async (submission) => {
@@ -64,7 +61,6 @@ export function useCommentMutations({
 
   const deleteMutation = useMutation<void, unknown, DeleteSubmission>({
     retry: false,
-    throwOnError: false,
 
     mutationFn: (submission) =>
       adapter.delete({
@@ -84,21 +80,17 @@ export function useCommentMutations({
   });
 
   function deleteSubmission(): DeleteSubmission {
-    return { commentId, discussionId, parentId, onSuccess, onError };
+    return { commentId, discussionId, onSuccess, onError };
   }
 
   function editSubmission(draft: CommentUpdateDraft): EditSubmission {
-    return { commentId, discussionId, parentId, draft, onSuccess, onError, onEdited };
+    return { commentId, discussionId, draft, onSuccess, onError, onEdited };
   }
 
   return {
     loading: editMutation.isPending || deleteMutation.isPending,
     editComment: (draft: CommentUpdateDraft) => editMutation.mutate(editSubmission(draft)),
-    editCommentAsync: (draft: CommentUpdateDraft) =>
-      editMutation.mutateAsync(editSubmission(draft)),
     deleteComment: () => deleteMutation.mutate(deleteSubmission()),
-    deleteCommentAsync: () => deleteMutation.mutateAsync(deleteSubmission()),
-    isEditLoading: editMutation.isPending,
     isDeleteLoading: deleteMutation.isPending,
   };
 }

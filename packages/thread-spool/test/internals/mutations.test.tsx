@@ -122,11 +122,9 @@ describe("comment mutations", () => {
       },
     };
 
-    act(() => {
-      result.current.submitComment(draft);
-    });
-
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    const onSuccess = vi.fn();
+    act(() => result.current.submitComment(draft, { onSuccess }));
+    await waitFor(() => expect(onSuccess).toHaveBeenCalledOnce());
 
     expect(adapter.create).toHaveBeenCalledWith({
       discussionId: "post-1",
@@ -219,10 +217,9 @@ describe("comment mutations", () => {
         body: { source: { value: "New comment", mimeType: "text/markdown" } },
       };
 
-      act(() => {
-        result.current.submitComment(draft);
-      });
-      await waitFor(() => expect(result.current.isSuccess).toBe(true));
+      const onSuccess = vi.fn();
+      act(() => result.current.submitComment(draft, { onSuccess }));
+      await waitFor(() => expect(onSuccess).toHaveBeenCalledOnce());
       expect(adapter.create).toHaveBeenCalledWith({ discussionId: "post-1", draft });
       expect(queryClient.getQueryState(commentsKey)?.isInvalidated).toBe(true);
       expect(queryClient.getQueryState(repliesKey)?.isInvalidated).toBe(true);
@@ -278,7 +275,6 @@ describe("comment mutations", () => {
       () =>
         useCommentMutations({
           commentId: "reply-1",
-          parentId: "root-1",
         }),
       { wrapper: Wrapper },
     );
@@ -382,7 +378,6 @@ describe("operation invocation scope", () => {
         create: useSubmitComment(),
         other: useCommentMutations({
           commentId: id === "A" ? "original" : "replacement",
-          parentId: "root-1",
           onSuccess,
         }),
       }),
@@ -506,7 +501,6 @@ describe.each(["root", "reply", "edit", "delete"])("original mutation ownership:
           create: useSubmitComment(),
           other: useCommentMutations({
             commentId: "original",
-            parentId: "root-1",
             onSuccess: replaced ? newSuccess : oldSuccess,
           }),
         }),

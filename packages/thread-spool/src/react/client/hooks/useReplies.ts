@@ -63,7 +63,6 @@ export function useReplies({ parentId, preview, directReplyCount, active }: Repl
     enabled: active,
     subscribed: active && state.started,
     retryOnMount: false,
-    throwOnError: false,
   });
 
   const { error, isError, errorUpdatedAt } = query;

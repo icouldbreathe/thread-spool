@@ -40,8 +40,7 @@ export function useCreateForm({ parentId, onSuccess }: UseCreateFormOptions = {}
   else if (!user && !allowAnonymous) lock = "guests-off";
   else if (!permitted) lock = parentId ? "cannot-reply" : "cannot-comment";
 
-  const submitMutation = useSubmitComment();
-  const { submitComment, loading } = submitMutation;
+  const { submitComment, loading } = useSubmitComment();
 
   const { input, setInput, validateAll, displayName, setDisplayName, errorMsg, setErrorMsg } =
     commentInputState;
