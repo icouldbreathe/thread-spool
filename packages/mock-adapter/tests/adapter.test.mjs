@@ -97,13 +97,55 @@ test("previews and continuation paging through replies", async () => {
   assert.equal(rest.continuation, null);
 });
 
-test("a continuation from another parent is invalid", async () => {
+test("previewed replies carry none of their own, and a preview size of 0 gives none", async () => {
+  const { adapter } = make();
+  const roots = await adapter.getRoots({ ...page, previewLimit: 2 });
+  const previewed = roots.items.flatMap((root) => root.replies.items);
+
+  // One of them, t-a-2, does have a reply.
+  assert.deepEqual(previewed.map((reply) => reply.view.directReplyCount).sort(), [0, 0, 1]);
+  assert(previewed.every((reply) => reply.replies === null));
+
+  const without = await adapter.getRoots({ ...page, previewLimit: 0 });
+  assert(without.items.every((root) => root.replies === null));
+});
+
+test("a continuation works again, and with another limit", async () => {
+  const replies = Array.from({ length: 6 }, (_, index) => ({
+    ago: `${50 - index}m`,
+    author: alice,
+    body: `Reply ${index + 1}`,
+  }));
+  const many = { a: thread({ ago: "1h", author: alice, body: "Root", replies }) };
+  const { adapter } = make({ rest: { seed: () => buildTree("t", many, now) } });
+  const input = { discussionId: "d", parentId: "t-a" };
+  const { continuation } = await adapter.getReplies({ ...input, limit: 2 });
+
+  const next = await adapter.getReplies({ ...input, continuation, limit: 2 });
+  assert.deepEqual(idsOf(next), ["t-a-3", "t-a-4"]);
+  assert.deepEqual(await adapter.getReplies({ ...input, continuation, limit: 2 }), next);
+
+  const more = await adapter.getReplies({ ...input, continuation, limit: 10 });
+  assert.deepEqual(idsOf(more), ["t-a-3", "t-a-4", "t-a-5", "t-a-6"]);
+});
+
+test("a continuation from another parent or discussion is invalid", async () => {
   const { adapter } = make();
   const roots = await adapter.getRoots({ ...page, sortBy: "oldest", previewLimit: 1 });
   await assert.rejects(
     adapter.getReplies({
       discussionId: "d",
       parentId: "t-b",
+      continuation: roots.items[0].replies.continuation,
+      limit: 10,
+    }),
+    { code: "invalid-continuation" },
+  );
+
+  await assert.rejects(
+    adapter.getReplies({
+      discussionId: "other",
+      parentId: "t-a",
       continuation: roots.items[0].replies.continuation,
       limit: 10,
     }),
@@ -169,6 +211,90 @@ test("a guest must give a name", async () => {
   });
 
   assert.deepEqual(created.comment.author, { kind: "guest", displayName: "Pat" });
+});
+
+test("a signed-in writer is the author, whatever guest name is sent", async () => {
+  const { adapter } = make();
+  const draft = {
+    parentId: null,
+    guestName: "Pat",
+    body: { source: { value: "hi", mimeType: "text/plain" } },
+  };
+
+  const { comment } = await adapter.create({ discussionId: "d", draft });
+  assert.deepEqual(comment.author, alice);
+});
+
+test("a deleted or missing comment takes no reply, and a deleted one no edit", async () => {
+  const { adapter } = make();
+  const body = { source: { value: "hi", mimeType: "text/plain" } };
+
+  for (const parentId of ["t-a-2", "missing"])
+    await assert.rejects(
+      adapter.create({ discussionId: "d", draft: { parentId, body } }),
+      { code: "invalid-input" },
+      parentId,
+    );
+
+  await assert.rejects(adapter.update({ commentId: "t-a-2", draft: { body } }), {
+    code: "not-found",
+  });
+});
+
+test("a later write does not change what was read or returned before it", async () => {
+  const { adapter } = make();
+  const body = (value) => ({ source: { value, mimeType: "text/plain" } });
+  const before = await adapter.getRoots(page);
+
+  const reply = await adapter.create({
+    discussionId: "d",
+    draft: { parentId: "t-c", body: body("First") },
+  });
+  const edit = await adapter.update({ commentId: reply.comment.id, draft: { body: body("Two") } });
+  await adapter.update({ commentId: reply.comment.id, draft: { body: body("Three") } });
+
+  assert.equal(before.items[0].view.directReplyCount, 0);
+  assert.equal((await adapter.getRoots(page)).items[0].view.directReplyCount, 1);
+  assert.equal(reply.comment.body.source.value, "First");
+  assert.equal(edit.comment.body.source.value, "Two");
+
+  // Nor does the caller change the store through what it was given.
+  before.items[0].view.comment.body.source.value = "Changed by the caller";
+  assert.equal((await adapter.getRoots(page)).items[0].view.comment.body.source.value, "Newest");
+});
+
+test("discussions are separate", async () => {
+  const { adapter } = make({ rest: { seed: () => ({ comments: [] }) } });
+  const draft = { parentId: null, body: { source: { value: "hi", mimeType: "text/plain" } } };
+  const one = await adapter.create({ discussionId: "one", draft });
+  const two = await adapter.create({ discussionId: "two", draft });
+  const read = (discussionId) => adapter.getRoots({ ...page, discussionId });
+
+  assert.notEqual(one.comment.id, two.comment.id);
+  assert.deepEqual(idsOf(await read("one")), [one.comment.id]);
+
+  const edited = { body: { source: { value: "edited", mimeType: "text/plain" } } };
+  await adapter.update({ commentId: two.comment.id, draft: edited });
+  assert.equal((await read("one")).items[0].view.comment.body.source.value, "hi");
+  assert.equal((await read("two")).items[0].view.comment.body.source.value, "edited");
+
+  await adapter.delete({ commentId: two.comment.id });
+  assert.equal((await read("one")).totalRootCount, 1);
+  assert.equal((await read("two")).totalRootCount, 0);
+});
+
+test("an empty discussion and an unknown parent give an empty list", async () => {
+  const { adapter } = make({ rest: { seed: () => ({ comments: [] }) } });
+
+  assert.deepEqual(await adapter.getRoots(page), {
+    items: [],
+    totalRootCount: 0,
+    hasNextPage: false,
+  });
+  assert.deepEqual(
+    await adapter.getReplies({ discussionId: "d", parentId: "missing", limit: 10 }),
+    { items: [], continuation: null },
+  );
 });
 
 test("permissions follow the viewer, read on each call", async () => {
