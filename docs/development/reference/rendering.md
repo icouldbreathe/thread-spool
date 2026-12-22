@@ -30,7 +30,7 @@ Library tests are in
 | Shared replies and expiry | [useReplies.ts](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts) | `reply-lifecycle` |
 | Comments that cannot be drawn | [ThreadNode.tsx](../../../packages/thread-spool/src/react/ui/comments/thread/ThreadNode.tsx) | `node-error-boundary` |
 | Focus after a load or retry | [Replies.tsx](../../../packages/thread-spool/src/react/ui/comments/thread/Replies.tsx), [CommentFeed.tsx](../../../packages/thread-spool/src/react/ui/comments/CommentFeed.tsx) | `focus-retention` |
-| Which form is open | [CommentCard.tsx](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx) | `discussion-interactions`, `inline-reply` |
+| Which form is open | [CommentCard.tsx](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx) | `behavior/editing`, `discussion-interactions`, `inline-reply` |
 | Form input and submission | [forms/](../../../packages/thread-spool/src/react/ui/forms/) | `comment-input`, `comment-form-layout` |
 
 ## Server rendering and hydration

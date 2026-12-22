@@ -18,7 +18,7 @@ const forms = {
   comment: { label: "Comment form", role: "textbox", control: "Comment text" },
   reply: { label: "Reply form", role: "textbox", control: "Reply" },
   edit: { label: "Edit form", role: "textbox", control: "Edit your comment" },
-  delete: { label: "Delete comment", role: "button", control: "Delete" },
+  delete: { label: "Delete comment", role: "button", control: /^Delet(e|ing)$/ },
 } as const;
 
 /** What a test can change while the discussion is open. */

@@ -1,5 +1,4 @@
 import { makeViewer } from "./helpers/viewer";
-import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
 import { rootResult } from "./fixtures/comments";
 import { QueryClient } from "@tanstack/react-query";
 import { CachedDiscussion } from "./helpers/cache";
@@ -197,32 +196,6 @@ it.each([
   },
 );
 
-it("displays a failed delete beside its comment", async () => {
-  const adapter = createFakeAdapter({
-    getViewer: vi.fn().mockResolvedValue(makeViewer({ moderator: true, windowSeconds: 300 })),
-    delete: vi.fn().mockRejectedValue(new ThreadSpoolError("forbidden")),
-  });
-
-  render(
-    <ThreadSpool
-      adapter={adapter}
-      session={{ sessionKey: null, user: null }}
-      discussionId="post-1"
-    />,
-  );
-
-  fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
-
-  fireEvent.click(
-    within(await screen.findByRole("form", { name: "Delete comment" })).getByRole("button", {
-      name: "Delete",
-    }),
-  );
-
-  await screen.findByText("You don’t have permission to do that.");
-  expect(screen.getByText("Root comment")).toBeInTheDocument();
-});
-
 it.each([null, "private failure", new DOMException("cancelled", "AbortError")])(
   "handles nonstandard read rejection without leaking it: %s",
   async (error) => {
@@ -266,63 +239,6 @@ it("retains the discussion when the viewer fails under internal boundary default
   expect(screen.queryByText("We couldn’t display the discussion. Please try again.")).toBeNull();
   expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
-});
-
-describe("bounded interaction fixes", () => {
-  it.each([2, 3])(
-    "returns to remaining comments after deleting the sole comment on page %i",
-    async (lastPage) => {
-      let deleted = false;
-
-      const last = {
-        ...rootComment,
-        directReplyCount: 0,
-        comment: {
-          ...rootComment.comment,
-          id: "last",
-          body: { source: { value: "Last comment", mimeType: "text/plain" } },
-        },
-      };
-
-      const adapter = createFakeAdapter({
-        getRoots: vi.fn().mockImplementation(({ page }) => {
-          const total = (deleted ? 1 : lastPage) * THREAD_SPOOL_DEFAULTS.commentsPerPage;
-          if (page === 1)
-            return Promise.resolve(rootResult([{ ...rootComment, directReplyCount: 0 }], 1, total));
-          return Promise.resolve(rootResult(deleted ? [] : [last], 1, total));
-        }),
-        getViewer: vi.fn().mockResolvedValue(makeViewer({ moderator: true, windowSeconds: 3600 })),
-        delete: vi.fn().mockImplementation(async () => {
-          deleted = true;
-        }),
-      });
-
-      render(
-        <ThreadSpool
-          adapter={adapter}
-          discussionId="post-1"
-          session={{ sessionKey: null, user: null }}
-        />,
-      );
-
-      await screen.findByText("Root comment");
-      fireEvent.click(screen.getByRole("button", { name: String(lastPage) }));
-      await screen.findByText("Last comment");
-      fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
-
-      fireEvent.click(
-        within(await screen.findByRole("form", { name: "Delete comment" })).getByRole("button", {
-          name: "Delete",
-        }),
-      );
-
-      await screen.findByText("Root comment");
-      expect(screen.queryByText(/No comments yet/)).toBeNull();
-      expect(screen.queryByText(/No comments on this page/)).toBeNull();
-      // One page is left, so once the count settles there is nothing to page through.
-      await waitFor(() => expect(screen.queryByRole("button", { name: "2" })).toBeNull());
-    },
-  );
 });
 
 // The library neither reads nor changes input saved in the browser.

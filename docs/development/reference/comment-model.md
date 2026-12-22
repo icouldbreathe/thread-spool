@@ -25,7 +25,7 @@ Library tests are in
 | Footer actions and times | [CommentFooter.tsx](../../../packages/thread-spool/src/react/ui/comments/card/CommentFooter.tsx) | `comment-footer` |
 | Cache keys | [queries.ts](../../../packages/thread-spool/src/react/client/queries.ts) | `comments-query`, `viewer-query` |
 | Loading replies | [useReplies.ts](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts) | `behavior/replies`, `reply-collections`, `reply-lifecycle` |
-| Writes | [useSubmitComment.ts](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts), [useCommentMutations.ts](../../../packages/thread-spool/src/react/client/hooks/useCommentMutations.ts) | `mutations`, `write-results` |
+| Writes | [useSubmitComment.ts](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts), [useCommentMutations.ts](../../../packages/thread-spool/src/react/client/hooks/useCommentMutations.ts) | `behavior/editing`, `behavior/posting`, `mutations`, `write-results` |
 | Sort menu and pager | [FeedNavigation.tsx](../../../packages/thread-spool/src/react/ui/navigation/FeedNavigation.tsx) | `feed-navigation` |
 | Placing a new comment | [Discussion.tsx](../../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx), [postedReplies.ts](../../../packages/thread-spool/src/react/ui/discussion/postedReplies.ts) | `behavior/posting`, `posted-reply` |
 
@@ -201,9 +201,9 @@ Descendants beyond the limit are hidden, not flattened, and the library logs a
 diagnostic. `maxIndentationDepth` only limits indentation.
 
 The backend chooses whether a delete removes the comment, leaves a tombstone or is
-refused. A tombstone has no actions, but its descendants still accept replies. After the
-backend confirms a removal, the library does not keep the comment on screen from its
-cache.
+refused. A tombstone has no actions, but its descendants still accept replies. After a
+delete, the library draws what the refetch returns. If that refetch fails, the comments
+already loaded stay on screen, the deleted one included, until a read succeeds.
 
 ## Mutations and refresh
 
