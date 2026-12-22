@@ -147,6 +147,10 @@ function CommentCardContent({
   const { data: viewer } = useViewer();
   const { canEdit, canDelete, canReply: viewerMayReply } = useCommentAffordances(comment, viewer);
 
+  // A renewed session reads the viewer again. Until it answers, nothing says that a signed-in reader
+  // may not finish what they opened, and the backend checks the write.
+  const viewerUnknown = user !== null && viewer === undefined;
+
   const mayReply = canReply && !locked && (user !== null || allowAnonymous) && viewerMayReply;
   const [selectedForm, setSelectedForm] = useState<InlineFormSelection>(null);
   /** It lives here, not in the body, so it survives an edit. */
@@ -233,7 +237,7 @@ function CommentCardContent({
           <EditForm
             key={selectedForm.instanceId}
             comment={comment}
-            lock={lockFor(canEdit, user !== null)}
+            lock={lockFor(canEdit || viewerUnknown, user !== null)}
             onClose={() => closeAndRestoreFocus(selectedForm)}
           />
         ) : (
@@ -266,7 +270,7 @@ function CommentCardContent({
           <Fragment key={selectedForm.instanceId}>
             {selectedForm.type === "delete" && (
               <DeleteForm
-                lock={lockFor(canDelete, user !== null)}
+                lock={lockFor(canDelete || viewerUnknown, user !== null)}
                 loading={isDeleteLoading}
                 errorMsg={deleteError}
                 onConfirm={handleDelete}

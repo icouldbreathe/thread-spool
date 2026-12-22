@@ -117,6 +117,9 @@ state. The two can have different ids.
   hides Edit and Delete. Readers do not wait for a second request, and the backend
   refuses what they cannot do.
 - If the viewer can no longer comment or reply, an open form shuts and keeps its text.
+- A new `sessionKey` hides Edit and Delete until its viewer is read. A form that is
+  already open for either stays usable meanwhile for a signed-in reader, so renewing a
+  session interrupts nothing. Signing out shuts it at once.
 - Limits compare the server's timestamp with the browser's clock, so a skewed clock can
   show or hide a control wrongly.
 - The model has no state for a comment held for approval or for a single locked thread.
