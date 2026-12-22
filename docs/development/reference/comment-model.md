@@ -24,7 +24,7 @@ Library tests are in
 | Comment body | [DefaultCommentContent.tsx](../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx), [CollapsibleBody.tsx](../../../packages/thread-spool/src/react/ui/comments/card/CollapsibleBody.tsx) | `comment-content`, `comment-collapse` |
 | Footer actions and times | [CommentFooter.tsx](../../../packages/thread-spool/src/react/ui/comments/card/CommentFooter.tsx) | `comment-footer` |
 | Cache keys | [queries.ts](../../../packages/thread-spool/src/react/client/queries.ts) | `comments-query`, `viewer-query` |
-| Loading replies | [useReplies.ts](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts) | `reply-collections`, `reply-lifecycle` |
+| Loading replies | [useReplies.ts](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts) | `behavior/replies`, `reply-collections`, `reply-lifecycle` |
 | Writes | [useSubmitComment.ts](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts), [useCommentMutations.ts](../../../packages/thread-spool/src/react/client/hooks/useCommentMutations.ts) | `mutations`, `write-results` |
 | Sort menu and pager | [FeedNavigation.tsx](../../../packages/thread-spool/src/react/ui/navigation/FeedNavigation.tsx) | `feed-navigation` |
 | Placing a new comment | [Discussion.tsx](../../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx), [postedReplies.ts](../../../packages/thread-spool/src/react/ui/discussion/postedReplies.ts) | `behavior/posting`, `posted-reply` |
@@ -184,8 +184,9 @@ Replies are oldest first. A preview and a parent read are independent sources:
   presses "Load more replies", and it starts from the first reply.
 - The preview stays until the read covers it, then the read replaces it. The library
   does not merge the two.
-- Each press shows `replyRevealIncrement` more replies. It uses cached replies first,
-  then requests at most one slice.
+- Each press shows up to `replyRevealIncrement` more replies. It uses cached replies first,
+  then requests at most one slice. A `replyFetchSize` below the increment or the preview
+  size makes a press show fewer, or none.
 - Sections under one provider share the data, but each keeps its own reveal count, forms
   and feedback.
 - A refresh replays the loaded slices in sequence with fresh continuations. Three loaded

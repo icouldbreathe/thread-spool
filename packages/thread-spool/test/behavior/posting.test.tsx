@@ -324,7 +324,10 @@ describe("after posting", () => {
     expect(screen.getByText("Hello")).not.toBeVisible();
   });
 
-  it("a comment that does not answer the one replied to is ignored, with a warning", async () => {
+  it.each([
+    ["answers another comment", () => ({ id: "stray", parentId: "elsewhere" })],
+    ["is the one replied to", (parentId: string) => ({ id: parentId, parentId })],
+  ])("a returned comment that %s is ignored, with a warning", async (_case, identity) => {
     const warn = report("warn");
     const { adapter, comment, form, isOpen } = await openDiscussion({
       comments: { fromBob },
@@ -336,8 +339,7 @@ describe("after posting", () => {
       return {
         comment: {
           ...saved,
-          id: "stray",
-          parentId: "elsewhere",
+          ...identity(params.draft.parentId!),
           body: { source: { value: "Stray", mimeType: "text/plain" } },
         },
       };

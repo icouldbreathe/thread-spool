@@ -1,6 +1,6 @@
 import { makeViewer } from "./helpers/viewer";
 import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
-import { commentNode, rootResult } from "./fixtures/comments";
+import { rootResult } from "./fixtures/comments";
 import { QueryClient } from "@tanstack/react-query";
 import { CachedDiscussion } from "./helpers/cache";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -9,7 +9,7 @@ import { ThreadSpool, ThreadSpoolProvider } from "@/index";
 import { ThreadSpoolError } from "@/core/errors";
 import type { ThreadSpoolAdapter } from "@/core/types";
 
-import { replyOne, rootComment } from "./fixtures/comments";
+import { rootComment } from "./fixtures/comments";
 
 function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
   return {
@@ -269,47 +269,6 @@ it("retains the discussion when the viewer fails under internal boundary default
 });
 
 describe("bounded interaction fixes", () => {
-  it("provides a focusable toggle for expanded and collapsed replies", async () => {
-    const adapter = createFakeAdapter({
-      getRoots: vi
-        .fn()
-        .mockResolvedValue(
-          rootResult([rootComment], 1, 1, { items: [commentNode(replyOne)], continuation: null }),
-        ),
-    });
-
-    render(
-      <ThreadSpool
-        adapter={adapter}
-        discussionId="post-1"
-        session={{ sessionKey: null, user: null }}
-      />,
-    );
-
-    await screen.findByText("First reply");
-
-    const hide = screen.getByRole("button", { name: "Hide 2 replies" });
-    hide.focus();
-    expect(hide).toHaveFocus();
-    expect(hide).toHaveAttribute("aria-expanded", "true");
-
-    const controlled = document.getElementById(hide.getAttribute("aria-controls")!);
-    expect(controlled).toContainElement(screen.getByText("First reply"));
-
-    fireEvent.click(hide);
-
-    const show = screen.getByRole("button", { name: "View 2 replies" });
-    expect(show).toHaveAttribute("aria-expanded", "false");
-    expect(screen.getByText("First reply")).not.toBeVisible();
-
-    fireEvent.click(show);
-    await screen.findByText("First reply");
-    expect(screen.getByRole("button", { name: "Hide 2 replies" })).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
-  });
-
   it.each([2, 3])(
     "returns to remaining comments after deleting the sole comment on page %i",
     async (lastPage) => {

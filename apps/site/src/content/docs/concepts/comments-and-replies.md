@@ -102,6 +102,10 @@ Two separate numbers shape this:
 - `replyFetchSize` (default 15) is how many replies one adapter call returns.
 - `replyRevealIncrement` (default 5) is how many more replies one press shows.
 
+Keep `replyFetchSize` at least as large as `replyRevealIncrement` and `replyPreviewSize`.
+One press makes one call, so a smaller fetch shows fewer replies per press, or none on
+the first.
+
 With the defaults, one fetch brings 15 replies and three presses show them. The library
 uses the replies it already has before it calls the adapter again. While the full list
 loads, the preview stays on screen. The loaded replies replace it once they cover it.

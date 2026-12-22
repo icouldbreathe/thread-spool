@@ -133,7 +133,7 @@ popovers shows neither the help nor the button.
 | `commentsPerPage`      | `number`              | `5`               | Top-level comments per page. Sent to `getRoots` as `limit`.                                                        |
 | `replyPreviewSize`     | `number`              | `3`               | Direct replies requested with each top-level comment, as `previewLimit`. `0` shows none until a reader opens them. |
 | `replyFetchSize`       | `number`              | `15`              | Most direct replies one `getReplies` call returns, as `limit`.                                                     |
-| `replyRevealIncrement` | `number`              | `5`               | Replies shown by one press of "Load more replies".                                                                 |
+| `replyRevealIncrement` | `number`              | `5`               | Most replies shown by one press of "Load more replies". Keep it no larger than `replyFetchSize`.                   |
 | `maxReplyDepth`        | `number \| null`      | `null`            | How deeply replies may nest. Top-level comments are depth 0. `null` sets no limit.                                 |
 | `maxIndentationDepth`  | `number`              | `3`               | How many levels of nested replies are indented. Deeper ones stay at that indentation.                              |
 | `sortOptions`          | `CommentSortOption[]` | newest and oldest | The orders a reader can choose. See below.                                                                         |

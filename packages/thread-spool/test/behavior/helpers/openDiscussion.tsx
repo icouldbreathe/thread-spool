@@ -7,6 +7,8 @@ import {
 } from "@thread-spool/mock-adapter";
 import { ThreadSpool, type ThreadSpoolAdapter, type ThreadSpoolConfig, type Viewer } from "@/index";
 
+export type { ThreadSpec };
+
 type Operation = keyof ThreadSpoolAdapter;
 
 export const alice = { kind: "authenticated", id: "alice", displayName: "Alice" } as const;
@@ -26,12 +28,12 @@ interface Circumstances {
   /** Replaces some of the permissions that the mock adapter gives the viewer. */
   permissions?: Partial<Viewer["permissions"]>;
   locked?: boolean;
+  config?: ThreadSpoolConfig;
 }
 
 interface Options extends Circumstances {
   /** Top-level comments by key, with their replies inside them. */
   comments: Record<string, ThreadSpec>;
-  config?: ThreadSpoolConfig;
   /**
    * Runs before each request, with every request so far. Return a promise to hold the request, or
    * throw to fail it.
@@ -47,7 +49,6 @@ interface Options extends Circumstances {
  */
 export async function openDiscussion({
   comments,
-  config,
   onRequest,
   waitForViewer = true,
   ...initial
@@ -89,7 +90,7 @@ export async function openDiscussion({
         sessionKey: `session-${session}`,
         user: now.viewer ? { displayName: now.viewer.account.displayName } : null,
       }}
-      config={config}
+      config={now.config}
       locked={now.locked}
     />
   );
