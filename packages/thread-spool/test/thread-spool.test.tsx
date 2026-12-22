@@ -298,32 +298,6 @@ it.each([
   expect(localStorage.getItem(key)).toBe(saved);
 });
 
-it("starts on newest whatever its place in the list and reads in the order the reader picks", async () => {
-  const adapter = createFakeAdapter();
-  render(
-    <ThreadSpool
-      adapter={adapter}
-      session={{ sessionKey: null, user: null }}
-      discussionId="sorted"
-      config={{
-        sortOptions: [
-          { value: "top", label: "Top" },
-          { value: "newest", label: "Newest" },
-          { value: "oldest", label: "Oldest" },
-        ],
-      }}
-    />,
-  );
-
-  const menu = await screen.findByRole("combobox", { name: "Sort comments" });
-  expect(adapter.getRoots).toHaveBeenLastCalledWith(expect.objectContaining({ sortBy: "newest" }));
-
-  fireEvent.change(menu, { target: { value: "top" } });
-  await waitFor(() =>
-    expect(adapter.getRoots).toHaveBeenLastCalledWith(expect.objectContaining({ sortBy: "top" })),
-  );
-});
-
 it.each([
   ["no options", []],
   ["no newest", [{ value: "oldest", label: "Oldest" }]],

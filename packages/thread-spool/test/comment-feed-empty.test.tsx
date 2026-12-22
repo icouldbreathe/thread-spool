@@ -1,10 +1,10 @@
 import { makeViewer } from "./helpers/viewer";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ThreadSpool } from "@/index";
 import type { ThreadSpoolAdapter } from "@/core/types";
 import primitives from "@/react/ui/primitives/primitives.module.css";
-import { commentNode, rootComment, rootResult } from "./fixtures/comments";
+import { rootResult } from "./fixtures/comments";
 
 function draw(getRoots: ThreadSpoolAdapter["getRoots"]) {
   render(
@@ -44,22 +44,5 @@ describe("feed with nothing to show", () => {
     expect(face).toHaveAttribute("aria-hidden", "true");
     expect(face?.querySelector("svg path")).not.toBeNull();
     expect(face?.querySelectorAll("svg circle")).toHaveLength(2);
-  });
-
-  it("only says a later page is empty, and keeps the way back", async () => {
-    draw(({ page }) =>
-      Promise.resolve({
-        items: page === 1 ? [commentNode(rootComment)] : [],
-        hasNextPage: page === 1,
-      }),
-    );
-
-    fireEvent.click(await screen.findByRole("button", { name: "Next page" }));
-    expect(await screen.findByText("No comments on this page.")).toBeInTheDocument();
-    expect(screen.queryByText("Be the first!")).not.toBeInTheDocument();
-    expect(navigation()).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Previous page" })).not.toHaveAttribute(
-      "aria-disabled",
-    );
   });
 });

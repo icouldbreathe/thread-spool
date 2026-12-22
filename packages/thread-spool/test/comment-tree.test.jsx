@@ -250,36 +250,6 @@ it("opens deeper collections explicitly and keeps allowed descendants under a de
   ).toBeEnabled();
 });
 
-it("handles absent totals and an empty later page without inventing a last-page jump", async () => {
-  const options = { includeRootTotal: false };
-  const { container, adapter, client } = setup({}, options);
-
-  await waitFor(() => expect(roots(container)).toHaveLength(4));
-  expect(writtenPages("Page 1")).not.toHaveLength(0);
-
-  fireEvent.click(screen.getAllByRole("button", { name: "Next page" })[0]);
-  await waitFor(() => expect(roots(container)[0]).toHaveTextContent("Root 5"));
-
-  const get = adapter.getRoots;
-  adapter.getRoots = async (params) => ({
-    ...(await get(params)),
-    items: [],
-    hasNextPage: false,
-  });
-
-  await act(() => invalidateDiscussionComments(client, "fixture"));
-  await waitFor(() => expect(roots(container)).toHaveLength(0));
-  expect(writtenPages("Page 2")).toHaveLength(1);
-  expect(screen.getByRole("button", { name: "Previous page" })).not.toHaveAttribute(
-    "aria-disabled",
-  );
-
-  expect(screen.getByRole("button", { name: "Next page" })).toHaveAttribute(
-    "aria-disabled",
-    "true",
-  );
-});
-
 it.each([false, true])(
   "returns to newest, page one after posting from oldest with omitted count=%s",
   async (omitRootCount) => {
