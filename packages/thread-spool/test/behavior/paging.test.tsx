@@ -87,6 +87,28 @@ describe("pages", () => {
     expect(controls()[0]).toHaveTextContent("Page 2");
   });
 
+  it("the numbers go when the backend stops sending a total", async () => {
+    const { adapter, comment, form } = await openDiscussion({
+      comments: comments(4),
+      viewer: moderator,
+      config: perPage(1),
+    });
+    press("2");
+    await shows(2);
+    expect(pageNumbers()).toEqual(["1", "2", "3", "4"]);
+
+    const { getRoots } = adapter;
+    adapter.getRoots = async (params) => {
+      const { items, hasNextPage } = await getRoots(params);
+      return { items, hasNextPage };
+    };
+    comment("Comment 2").press("Delete");
+    await form("delete").submit();
+    await shows(3);
+    expect(pageNumbers()).toEqual([]);
+    expect(controls()[0]).toHaveTextContent("Page 2");
+  });
+
   it("the arrows stop at either end, and keep focus", async () => {
     const { requests } = await openDiscussion({ comments: comments(2), config: perPage(1) });
     button("Previous page").focus();
@@ -287,6 +309,24 @@ describe("while a page or order loads", () => {
     await shows(2);
     expect(screen.getByText("Comment 2").closest("ul")).not.toHaveAttribute("aria-busy");
     expect(announcement()).toBe("");
+  });
+
+  it.each(["page", "order"])("only the control for the %s shows as busy", async (picked) => {
+    const { onRequest, release } = holdLaterReads();
+    await openDiscussion({ comments: comments(2), config: perPage(1), onRequest });
+    /** The parts that the stylesheet marks as busy. */
+    const busy = () => [...controls()[0]!.querySelectorAll("[data-busy]")];
+    expect(busy()).toEqual([]);
+
+    // Picking an order also returns to page one, which the reader did not pick.
+    if (picked === "page") press("2");
+    else sortBy("oldest");
+    // On a narrow screen the page is written out instead, so it carries the mark as well.
+    const page = [button("2"), screen.getAllByText("2").at(-1)!.closest("[aria-current]")];
+    expect(busy()).toEqual(picked === "page" ? page : [menu().parentElement!.firstElementChild]);
+
+    await release();
+    await waitFor(() => expect(busy()).toEqual([]));
   });
 
   it("a refresh of the page on screen is not a wait", async () => {

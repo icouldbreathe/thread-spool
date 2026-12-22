@@ -2,7 +2,7 @@ import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { DefaultCommentContent } from "@/react/ui/comments/card/DefaultCommentContent";
 import prose from "@/react/ui/comments/card/prose.module.css";
-import { rootCommentEntity } from "./fixtures/comments";
+import { rootCommentEntity } from "../fixtures/comments";
 
 describe("DefaultCommentContent", () => {
   it("keeps the line breaks of source-only content, without hiding the host's class", () => {

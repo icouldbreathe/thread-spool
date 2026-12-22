@@ -23,14 +23,14 @@ Library tests are in
 
 | Subject | Source | Tests |
 | --- | --- | --- |
-| Adapter contract | [adapter.ts](../../../packages/thread-spool/src/core/adapter.ts) | `write-results` |
-| Runtime validation | [validateAdapter.ts](../../../packages/thread-spool/src/core/validateAdapter.ts), [schema.ts](../../../packages/thread-spool/src/schema.ts) | `validate-adapter`, `server-exports` |
-| Error codes and HTTP mapping | [errors.ts](../../../packages/thread-spool/src/core/errors.ts), [httpErrors.ts](../../../packages/thread-spool/src/transport/httpErrors.ts) | `errors`, `normalize-thread-spool-error` |
-| Error wording | [errorMessages.ts](../../../packages/thread-spool/src/react/ui/feedback/errorMessages.ts) | `error-messages` |
-| Retries | [QueryProvider.tsx](../../../packages/thread-spool/src/react/client/context/QueryProvider.tsx) | `viewer-query` |
-| Provider and its lifetime | [ThreadSpoolProvider.tsx](../../../packages/thread-spool/src/react/ThreadSpoolProvider.tsx), [ThreadSpool.tsx](../../../packages/thread-spool/src/react/ThreadSpool.tsx) | `provider-lifetime`, `thread-spool` |
-| Session and sign-in | [session.ts](../../../packages/thread-spool/src/core/session.ts), [SessionControls.tsx](../../../packages/thread-spool/src/react/ui/session/SessionControls.tsx) | `session-integration`, `session-controls` |
-| Config options | [config.ts](../../../packages/thread-spool/src/core/config.ts), [defaults.ts](../../../packages/thread-spool/src/core/defaults.ts), [ThreadSpoolConfigContext.tsx](../../../packages/thread-spool/src/react/client/context/ThreadSpoolConfigContext.tsx) | `provider-config` |
+| Adapter contract | [adapter.ts](../../../packages/thread-spool/src/core/adapter.ts) | `internals/write-results` |
+| Runtime validation | [validateAdapter.ts](../../../packages/thread-spool/src/core/validateAdapter.ts), [schema.ts](../../../packages/thread-spool/src/schema.ts) | `rules/validate-adapter`, `rules/schemas` |
+| Error codes and HTTP mapping | [errors.ts](../../../packages/thread-spool/src/core/errors.ts), [httpErrors.ts](../../../packages/thread-spool/src/transport/httpErrors.ts) | `rules/errors` |
+| Error wording | [errorMessages.ts](../../../packages/thread-spool/src/react/ui/feedback/errorMessages.ts) | `rules/errors` |
+| Retries | [QueryProvider.tsx](../../../packages/thread-spool/src/react/client/context/QueryProvider.tsx) | `behavior/discussion` |
+| Provider and its lifetime | [ThreadSpoolProvider.tsx](../../../packages/thread-spool/src/react/ThreadSpoolProvider.tsx), [ThreadSpool.tsx](../../../packages/thread-spool/src/react/ThreadSpool.tsx) | `behavior/discussion`, `internals/provider-lifetime` |
+| Session and sign-in | [session.ts](../../../packages/thread-spool/src/core/session.ts), [SessionControls.tsx](../../../packages/thread-spool/src/react/ui/session/SessionControls.tsx) | `behavior/session` |
+| Config options | [config.ts](../../../packages/thread-spool/src/core/config.ts), [defaults.ts](../../../packages/thread-spool/src/core/defaults.ts), [ThreadSpoolConfigContext.tsx](../../../packages/thread-spool/src/react/client/context/ThreadSpoolConfigContext.tsx) | `rules/provider-config`, `rules/sort-options` |
 
 ## Thread Spool Adapter
 

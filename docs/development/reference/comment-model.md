@@ -18,16 +18,16 @@ Library tests are in
 
 | Subject | Source | Tests |
 | --- | --- | --- |
-| Data types | [core/models/](../../../packages/thread-spool/src/core/models/) | `schemas`, `model-schemas` |
-| Edit, delete and reply rule | [policy.ts](../../../packages/thread-spool/src/core/policy.ts), [useCommentAffordances.ts](../../../packages/thread-spool/src/react/client/hooks/useCommentAffordances.ts) | `comment-affordances`, `behavior/permissions` |
-| Names, profiles and tags | [CommentHeader.tsx](../../../packages/thread-spool/src/react/ui/comments/card/CommentHeader.tsx) | `comment-card`, `generated-tag` |
-| Comment body | [DefaultCommentContent.tsx](../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx), [CollapsibleBody.tsx](../../../packages/thread-spool/src/react/ui/comments/card/CollapsibleBody.tsx) | `comment-content`, `comment-collapse` |
-| Footer actions and times | [CommentFooter.tsx](../../../packages/thread-spool/src/react/ui/comments/card/CommentFooter.tsx) | `comment-footer` |
-| Cache keys | [queries.ts](../../../packages/thread-spool/src/react/client/queries.ts) | `comments-query`, `viewer-query` |
-| Loading replies | [useReplies.ts](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts) | `behavior/replies`, `reply-collections`, `reply-lifecycle` |
-| Writes | [useSubmitComment.ts](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts), [useCommentMutations.ts](../../../packages/thread-spool/src/react/client/hooks/useCommentMutations.ts) | `behavior/editing`, `behavior/posting`, `mutations`, `write-results` |
-| Sort menu and pager | [FeedNavigation.tsx](../../../packages/thread-spool/src/react/ui/navigation/FeedNavigation.tsx) | `behavior/paging`, `feed-navigation` |
-| Placing a new comment | [Discussion.tsx](../../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx), [postedReplies.ts](../../../packages/thread-spool/src/react/ui/discussion/postedReplies.ts) | `behavior/posting`, `posted-reply` |
+| Data types | [core/models/](../../../packages/thread-spool/src/core/models/) | `rules/schemas` |
+| Edit, delete and reply rule | [policy.ts](../../../packages/thread-spool/src/core/policy.ts), [useCommentAffordances.ts](../../../packages/thread-spool/src/react/client/hooks/useCommentAffordances.ts) | `behavior/permissions`, `rules/comment-affordances` |
+| Names, profiles and tags | [CommentHeader.tsx](../../../packages/thread-spool/src/react/ui/comments/card/CommentHeader.tsx) | `behavior/appearance`, `internals/comment-card`, `rules/generated-tag` |
+| Comment body | [DefaultCommentContent.tsx](../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx), [CollapsibleBody.tsx](../../../packages/thread-spool/src/react/ui/comments/card/CollapsibleBody.tsx) | `behavior/appearance`, `internals/comment-content`, `internals/comment-collapse` |
+| Footer actions and times | [CommentFooter.tsx](../../../packages/thread-spool/src/react/ui/comments/card/CommentFooter.tsx) | `behavior/appearance`, `behavior/permissions`, `rules/time` |
+| Cache keys | [queries.ts](../../../packages/thread-spool/src/react/client/queries.ts) | `internals/comments-query`, `internals/viewer-query` |
+| Loading replies | [useReplies.ts](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts) | `behavior/replies`, `internals/reply-collections`, `internals/reply-lifecycle` |
+| Writes | [useSubmitComment.ts](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts), [useCommentMutations.ts](../../../packages/thread-spool/src/react/client/hooks/useCommentMutations.ts) | `behavior/editing`, `behavior/posting`, `internals/mutations`, `internals/write-results` |
+| Sort menu and pager | [FeedNavigation.tsx](../../../packages/thread-spool/src/react/ui/navigation/FeedNavigation.tsx) | `behavior/paging`, `rules/feed-navigation` |
+| Placing a new comment | [Discussion.tsx](../../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx), [postedReplies.ts](../../../packages/thread-spool/src/react/ui/discussion/postedReplies.ts) | `behavior/posting`, `rules/posted-reply` |
 
 ## Core model
 

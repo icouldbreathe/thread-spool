@@ -1,11 +1,10 @@
-import { rootResult } from "./fixtures/comments";
-import { Component, type ReactNode } from "react";
+import { rootResult } from "../fixtures/comments";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, within, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ThreadSpool, ThreadSpoolProvider, type ThreadSpoolAdapter } from "@/index";
-import { rootComment } from "./fixtures/comments";
-import { makeViewer } from "./helpers/viewer";
+import { rootComment } from "../fixtures/comments";
+import { makeViewer } from "../helpers/viewer";
 
 function adapter(text: string, moderator = false): ThreadSpoolAdapter {
   return {
@@ -30,16 +29,6 @@ function adapter(text: string, moderator = false): ThreadSpoolAdapter {
     update: vi.fn(),
     delete: vi.fn(),
   };
-}
-
-class AdapterErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
-  state: { error: Error | null } = { error: null };
-  static getDerivedStateFromError(error: Error) {
-    return { error };
-  }
-  render() {
-    return this.state.error ? <p role="alert">{this.state.error.message}</p> : this.props.children;
-  }
 }
 
 describe("provider cache lifetime", () => {
@@ -151,52 +140,6 @@ describe("provider cache lifetime", () => {
       expect(replacement.getRoots).toHaveBeenCalledTimes(1);
     },
   );
-
-  it.each(["self-contained", "surrounding"])(
-    "rejects a new adapter reference on a surviving provider in %s mode",
-    async (mode) => {
-      const first = adapter("Backend A");
-      const diagnostic =
-        "ThreadSpoolProvider adapter cannot change during its lifetime. Remount ThreadSpoolProvider (or the self-contained ThreadSpool) with a new key to use a different adapter.";
-      const report = vi.spyOn(console, "error").mockImplementation(() => {});
-
-      const view = (backend: ThreadSpoolAdapter) => (
-        <AdapterErrorBoundary>
-          {mode === "self-contained" ? (
-            <ThreadSpool adapter={backend} discussionId="same" />
-          ) : (
-            <ThreadSpoolProvider adapter={backend} session={{ sessionKey: null, user: null }}>
-              <ThreadSpool discussionId="same" />
-            </ThreadSpoolProvider>
-          )}
-        </AdapterErrorBoundary>
-      );
-
-      try {
-        const { rerender } = render(view(first));
-        await screen.findByText("Backend A");
-        rerender(view({ ...first }));
-        expect(screen.getByRole("alert")).toHaveTextContent(diagnostic);
-        expect(report.mock.calls.length).toBeGreaterThan(0);
-
-        for (const call of report.mock.calls) {
-          expect(call).toEqual(
-            expect.arrayContaining([expect.objectContaining({ message: diagnostic })]),
-          );
-        }
-
-        expect(first.getRoots).toHaveBeenCalledTimes(1);
-      } finally {
-        report.mockRestore();
-      }
-    },
-  );
-
-  it("names the missing adapter of a provider", () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    // @ts-expect-error A host without types can leave it out.
-    expect(() => render(<ThreadSpoolProvider />)).toThrow("requires an adapter");
-  });
 
   it("reads nothing again when the reader returns to the tab, however stale", async () => {
     const backend = adapter("Backend A");

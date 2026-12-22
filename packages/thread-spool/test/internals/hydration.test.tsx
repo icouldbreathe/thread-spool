@@ -1,12 +1,14 @@
-import { makeViewer } from "./helpers/viewer";
-import { commentNode } from "./fixtures/comments";
-import { rootResult } from "./fixtures/comments";
+import { makeViewer } from "../helpers/viewer";
+import { commentNode } from "../fixtures/comments";
+import { rootResult } from "../fixtures/comments";
 import { act, waitFor } from "@testing-library/react";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import { ThreadSpool, ThreadSpoolProvider, type RootPage, type ThreadSpoolAdapter } from "@/index";
-import { rootComment, replyOne } from "./fixtures/comments";
+import { rootComment, replyOne } from "../fixtures/comments";
+import { SessionControls } from "@/react/ui/session/SessionControls";
+import { SessionProvider } from "@/react/client/context/SessionContext";
 
 it.each(["self-contained", "surrounding"])(
   "hydrates the skeleton and loads browser content in %s mode",
@@ -81,3 +83,34 @@ it.each(["self-contained", "surrounding"])(
     }
   },
 );
+
+const viewerControls = (avatarUrl?: string) => (
+  <SessionProvider
+    session={{ sessionKey: "ada", user: { displayName: "ada lovelace", avatarUrl } }}
+  >
+    <SessionControls />
+  </SessionProvider>
+);
+
+it("asks again for a server-rendered picture that failed before hydration", async () => {
+  const url = "https://example.com/gone.png";
+  const container = document.createElement("div");
+
+  container.innerHTML = renderToString(viewerControls(url));
+  document.body.append(container);
+
+  // What a browser reports for an image that has already failed.
+  const complete = vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(true);
+  const width = vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(0);
+  const source = vi.spyOn(HTMLImageElement.prototype, "src", "set");
+
+  const root = await act(async () => hydrateRoot(container, viewerControls(url)));
+
+  expect(source).toHaveBeenCalledWith(url);
+
+  act(() => root.unmount());
+  container.remove();
+  complete.mockRestore();
+  width.mockRestore();
+  source.mockRestore();
+});

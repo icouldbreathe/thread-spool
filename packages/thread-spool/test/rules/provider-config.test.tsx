@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render } from "@testing-library/react";
-import { lifecycleAdapter } from "./helpers/lifecycle";
+import { lifecycleAdapter } from "../helpers/lifecycle";
+import type { ThreadSpoolConfig } from "@/index";
 import { ThreadSpoolProvider } from "@/react/ThreadSpoolProvider";
 
 // Each value is refused, not clamped or replaced by the default.
@@ -52,10 +53,13 @@ describe("provider read/depth configuration", () => {
       ).not.toThrow();
   });
 
+  /** A value that the types refuse, as a host without types could give it. */
+  const untyped = (config: object) => config as ThreadSpoolConfig;
+
   const format = { label: "Bold", syntax: "**text**" };
   const information = { title: "Rules", body: "Be kind." };
   const formatting = { title: "Formatting", formats: [format] };
-  const listing = (formats) => ({ formatting: { ...formatting, formats } });
+  const listing = (formats: unknown) => ({ formatting: { ...formatting, formats } });
 
   it.each([
     ["false", false],
@@ -75,7 +79,7 @@ describe("provider read/depth configuration", () => {
         <ThreadSpoolProvider
           adapter={lifecycleAdapter()}
           session={{ sessionKey: null, user: null }}
-          config={{ formHelp }}
+          config={untyped({ formHelp })}
         />,
       ),
     ).toThrow("Invalid ThreadSpool configuration: formHelp");
@@ -118,7 +122,7 @@ describe("provider read/depth configuration", () => {
         <ThreadSpoolProvider
           adapter={lifecycleAdapter()}
           session={{ sessionKey: "test", user: null }}
-          config={{ identityProviders }}
+          config={untyped({ identityProviders })}
         >
           <div />
         </ThreadSpoolProvider>,
@@ -133,7 +137,7 @@ describe("provider read/depth configuration", () => {
         <ThreadSpoolProvider
           adapter={lifecycleAdapter()}
           session={{ sessionKey: "test", user: null }}
-          config={{ profiles }}
+          config={untyped({ profiles })}
         >
           <div />
         </ThreadSpoolProvider>,
@@ -150,7 +154,7 @@ describe("provider read/depth configuration", () => {
           <ThreadSpoolProvider
             adapter={lifecycleAdapter()}
             session={{ sessionKey: "test", user: null }}
-            config={{ collapsedCommentLines }}
+            config={untyped({ collapsedCommentLines })}
           >
             <div />
           </ThreadSpoolProvider>,

@@ -1,9 +1,9 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ThreadSpool } from "@/index";
 import type { CommentNode, ThreadSpoolAdapter } from "@/core/types";
-import { commentNode, replyOne, rootComment } from "./fixtures/comments";
-import { makeViewer } from "./helpers/viewer";
+import { commentNode, replyOne, rootComment } from "../fixtures/comments";
+import { makeViewer } from "../helpers/viewer";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -32,6 +32,7 @@ function draw(items: CommentNode[]) {
   render(
     <ThreadSpool adapter={adapter} session={{ sessionKey: null, user: null }} discussionId="d" />,
   );
+  return adapter;
 }
 
 describe("a comment that cannot be displayed", () => {
@@ -71,5 +72,20 @@ describe("a comment that cannot be displayed", () => {
 
     expect(within(root).getByText(rootComment.comment.body.source.value)).toBeInTheDocument();
     expect(within(root).getByText(replyOne.comment.body.source.value)).toBeInTheDocument();
+  });
+
+  it("draws the comment again when new data for it arrives", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const adapter = draw([broken]);
+    await screen.findByText("This comment couldn’t be displayed.");
+
+    adapter.getRoots = vi.fn().mockResolvedValue({
+      items: [commentNode({ ...rootComment, comment: { ...rootComment.comment, id: "broken" } })],
+      totalRootCount: 1,
+      hasNextPage: false,
+    });
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "oldest" } });
+    expect(await screen.findByText(rootComment.comment.body.source.value)).toBeInTheDocument();
+    expect(screen.queryByText("This comment couldn’t be displayed.")).toBeNull();
   });
 });

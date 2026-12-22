@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CollapsibleBody } from "@/react/ui/comments/card/CollapsibleBody";
 
@@ -68,50 +68,6 @@ function Harness({
 const body = () => screen.getByText("The body").parentElement as HTMLElement;
 
 describe("CollapsibleBody", () => {
-  it("leaves a body within its lines whole", () => {
-    bodyHeight = 4 * LINE_HEIGHT;
-    render(<Harness />);
-
-    expect(screen.queryByRole("button", { name: "Show more" })).not.toBeInTheDocument();
-    expect(body()).not.toHaveAttribute("data-collapsed");
-  });
-
-  it("collapses a body only when it runs a quarter past its lines", () => {
-    bodyHeight = 4 * LINE_HEIGHT * 1.25;
-
-    const { unmount } = render(<Harness />);
-    expect(screen.queryByRole("button", { name: "Show more" })).not.toBeInTheDocument();
-
-    unmount();
-
-    bodyHeight = 4 * LINE_HEIGHT * 1.25 + 1;
-    render(<Harness />);
-    expect(screen.getByRole("button", { name: "Show more" })).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
-
-    expect(body()).toHaveAttribute("data-collapsed", "true");
-  });
-
-  it("shows the whole body for good once the button is pressed, and moves focus to it", () => {
-    bodyHeight = 1000;
-    render(<Harness />);
-
-    const button = screen.getByRole("button", { name: "Show more" });
-    expect(button).toHaveAttribute("aria-controls", body().id);
-
-    fireEvent.click(button);
-
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
-    expect(body()).not.toHaveAttribute("data-collapsed");
-    expect(body()).toHaveFocus();
-
-    // Measured again, a body that is still tall stays shown.
-    act(() => resize?.());
-    expect(body()).not.toHaveAttribute("data-collapsed");
-  });
-
   it("shows the whole body when focus reaches inside the cut part, but not the body itself", () => {
     bodyHeight = 1000;
     render(<Harness />);
@@ -122,14 +78,6 @@ describe("CollapsibleBody", () => {
     act(() => screen.getByRole("link", { name: "A link" }).focus());
     expect(body()).not.toHaveAttribute("data-collapsed");
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
-  });
-
-  it("starts whole when told to, however tall", () => {
-    bodyHeight = 1000;
-    render(<Harness startExpanded />);
-
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
-    expect(body()).not.toHaveAttribute("data-collapsed");
   });
 
   it("measures again when what is inside changes size", () => {

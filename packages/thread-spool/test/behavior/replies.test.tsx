@@ -426,6 +426,21 @@ describe("thread layout", () => {
     expect(repliesShown()).toBe(3);
   });
 
+  it("a deleted comment's replies can still be loaded, hidden and shown", async () => {
+    const { root } = rootWith(5);
+    await openDiscussion({
+      comments: { root: { deleted: true, ago: "5h", replies: root!.replies } },
+    });
+    expect(repliesShown()).toBe(3);
+    loadMore();
+    await showsReplies(5);
+
+    pressLine("Deleted comment");
+    expect(repliesShown()).toBe(0);
+    pressLine("Deleted comment");
+    expect(repliesShown()).toBe(5);
+  });
+
   it("with no replies shown, the thread line loads them, or tries again", async () => {
     silence("error");
     let failing = true;

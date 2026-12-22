@@ -52,6 +52,44 @@ describe("signing in and out", () => {
     expect(sessionLine()).toBe(line);
   });
 
+  it("the comment form shows the reader's picture, then the host's, then their initial", async () => {
+    const own = "https://example.com/own.png";
+    const member = "https://example.com/member.png";
+    const { change } = await openDiscussion({
+      comments: { hello },
+      viewer: signedIn,
+      picture: own,
+      onSignIn,
+      config: {
+        ...guests,
+        defaultAuthenticatedAvatarUrl: member,
+        defaultGuestAvatarUrl: "https://example.com/guest.png",
+      },
+    });
+    const line = () => screen.getByText(/^(Commenting|Signed in) as/).parentElement!.parentElement!;
+    const picture = () => line().querySelector("img, [data-shade]");
+
+    expect(picture()).toHaveAttribute("src", own);
+    fireEvent.error(picture()!);
+    expect(picture()).toHaveAttribute("src", member);
+    fireEvent.error(picture()!);
+    expect(picture()).toHaveTextContent(/^A$/);
+
+    // The same shade as on the reader's own comments, whose picture fails in the same way.
+    const onComment = () =>
+      screen.getByText("Hello").closest('[role="article"]')!.querySelector(".thread-spool-avatar")!
+        .firstElementChild!;
+    fireEvent.error(onComment());
+    expect(onComment().getAttribute("data-shade")).toMatch(/^\d$/);
+    expect(picture()!.getAttribute("data-shade")).toBe(onComment().getAttribute("data-shade"));
+
+    await change({ viewer: null });
+    expect(sessionLine()).toBe("Commenting as a guest");
+    const whole = line().parentElement!;
+    expect(whole).toContainElement(screen.getByRole("button", { name: "Sign in" }));
+    expect(whole.querySelector("img, svg, [data-shade]")).toBeNull();
+  });
+
   it("calls the host from buttons that show only when the host can act", async () => {
     const calls = { onSignIn: vi.fn(), onSignOut: vi.fn() };
     const button = (name: string) => screen.queryByRole("button", { name });

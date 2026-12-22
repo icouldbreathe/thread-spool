@@ -7,7 +7,7 @@ configure({ asyncUtilTimeout: 3000 });
 afterEach(() => {
   cleanup();
 
-  // Node-environment test files (e.g. test/ssr.test.tsx) have no
+  // Node-environment test files (e.g. test/internals/ssr.test.tsx) have no
   // browser storage; only clear when the global exists.
   if (typeof localStorage !== "undefined") {
     localStorage.clear();

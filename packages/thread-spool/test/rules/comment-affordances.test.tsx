@@ -2,8 +2,8 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getCommentAffordances } from "@/core/policy";
 import { useCommentAffordances } from "@/react/client/hooks/useCommentAffordances";
-import { rootCommentEntity } from "./fixtures/comments";
-import { makeViewer } from "./helpers/viewer";
+import { rootCommentEntity } from "../fixtures/comments";
+import { makeViewer } from "../helpers/viewer";
 
 afterEach(() => {
   vi.useRealTimers();

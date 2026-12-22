@@ -1,16 +1,19 @@
+import type { ReactNode } from "react";
 import { it, expect, vi } from "vitest";
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { QueryClient } from "@tanstack/react-query";
-import { deferred, lifecycleAdapter } from "./helpers/lifecycle";
-import { commentNode, replyOne } from "./fixtures/comments";
+import { deferred, lifecycleAdapter } from "../helpers/lifecycle";
+import { commentNode, replyOne } from "../fixtures/comments";
 import { ThreadSpoolProvider } from "@/react/ThreadSpoolProvider";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
 import { useReplies } from "@/react/client/hooks/useReplies";
+import type { ThreadSpoolConfig } from "@/index";
+import type { ThreadSpoolAdapter } from "@/core/types";
 import { ThreadSpoolError } from "@/core/errors";
 import { invalidateDiscussionComments } from "@/react/client/queries";
 
-async function setup(config = {}) {
+async function setup(config: ThreadSpoolConfig = {}) {
   const items = Array.from({ length: 45 }, (_, index) =>
     commentNode({
       ...replyOne,
@@ -20,23 +23,22 @@ async function setup(config = {}) {
 
   const preview = { items: items.slice(0, 3), continuation: "3" };
 
-  const adapter = lifecycleAdapter({
-    getReplies: vi.fn(async ({ continuation, limit }) => {
-      const offset = Number(continuation ?? 0);
-      const end = Math.min(offset + limit, items.length);
+  const getReplies = vi.fn<ThreadSpoolAdapter["getReplies"]>(async ({ continuation, limit }) => {
+    const offset = Number(continuation ?? 0);
+    const end = Math.min(offset + limit, items.length);
 
-      return {
-        items: items.slice(offset, end),
-        continuation: end < items.length ? String(end) : null,
-      };
-    }),
+    return {
+      items: items.slice(offset, end),
+      continuation: end < items.length ? String(end) : null,
+    };
   });
+  const adapter = { ...lifecycleAdapter(), getReplies };
 
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
   });
 
-  const wrapper = ({ children }) => (
+  const wrapper = ({ children }: { children: ReactNode }) => (
     <ThreadSpoolProvider
       adapter={adapter}
       session={{ sessionKey: null, user: null }}
@@ -48,7 +50,7 @@ async function setup(config = {}) {
     </ThreadSpoolProvider>
   );
 
-  const mount = (props = {}) =>
+  const mount = (props: Partial<Parameters<typeof useReplies>[0]> = {}) =>
     renderHook(
       (p) =>
         useReplies({
@@ -64,25 +66,8 @@ async function setup(config = {}) {
   return { adapter, preview, client, mount };
 }
 
-const replyReads = (adapter) => adapter.getReplies.mock.calls.map(([input]) => input);
-
-it("retains a short incomplete preview fallback and pending retry target without chasing", async () => {
-  const { adapter, mount } = await setup({ replyFetchSize: 2 });
-  const hook = mount();
-
-  await act(() => hook.result.current.reveal());
-  expect(hook.result.current.items).toHaveLength(3);
-  expect(replyReads(adapter)).toHaveLength(1);
-
-  adapter.getReplies.mockRejectedValueOnce(new Error("Read failed"));
-  await act(() => hook.result.current.reveal());
-  expect(hook.result.current.items).toHaveLength(3);
-  expect(hook.result.current.hasError).toBe(true);
-
-  await act(() => hook.result.current.retry());
-  expect(hook.result.current.items).toHaveLength(4);
-  expect(replyReads(adapter)).toHaveLength(3);
-});
+const replyReads = (adapter: Awaited<ReturnType<typeof setup>>["adapter"]) =>
+  adapter.getReplies.mock.calls.map(([input]) => input);
 
 it("uses completion rather than stale counts or short-slice length", async () => {
   const { adapter, mount } = await setup();
@@ -102,43 +87,6 @@ it("uses completion rather than stale counts or short-slice length", async () =>
   expect(short.result.current.items).toHaveLength(8);
 });
 
-it("shares fetched data while retaining independent local reveal counts", async () => {
-  const { adapter, mount } = await setup();
-  const a = mount();
-  const b = mount();
-
-  await act(() => a.result.current.reveal());
-  expect(a.result.current.items).toHaveLength(8);
-  expect(b.result.current.items).toHaveLength(3);
-
-  await act(() => b.result.current.reveal());
-  expect(b.result.current.items).toHaveLength(8);
-  expect(replyReads(adapter)).toHaveLength(1);
-});
-
-it("refreshes three loaded slices sequentially and defers hidden collections", async () => {
-  const { adapter, client, mount } = await setup({ replyRevealIncrement: 15 });
-  const hook = mount();
-
-  await act(() => hook.result.current.reveal());
-  await act(() => hook.result.current.reveal());
-  await act(() => hook.result.current.reveal());
-  expect(hook.result.current.items).toHaveLength(45);
-
-  adapter.getReplies.mockClear();
-  await act(() => invalidateDiscussionComments(client, "fixture"));
-  expect(replyReads(adapter)).toHaveLength(3);
-  expect(hook.result.current.items).toHaveLength(45);
-
-  hook.rerender({ active: false });
-  adapter.getReplies.mockClear();
-  await act(() => invalidateDiscussionComments(client, "fixture"));
-  expect(replyReads(adapter)).toHaveLength(0);
-
-  hook.rerender({ active: true });
-  await waitFor(() => expect(replyReads(adapter)).toHaveLength(3));
-});
-
 it("checks actual coverage when a reveal joins a refresh", async () => {
   const { adapter, client, mount } = await setup();
   const hook = mount();
@@ -146,22 +94,22 @@ it("checks actual coverage when a reveal joins a refresh", async () => {
   await act(() => hook.result.current.reveal());
   await act(() => hook.result.current.reveal());
 
-  const pending = deferred();
-  const read = adapter.getReplies.getMockImplementation();
+  const pending = deferred<void>();
+  const read = adapter.getReplies.getMockImplementation()!;
 
   adapter.getReplies.mockImplementation(async (input) => {
     await pending.promise;
     return read(input);
   });
 
-  let refresh;
+  let refresh: Promise<void> | undefined;
   act(() => {
     refresh = invalidateDiscussionComments(client, "fixture");
   });
 
   await act(async () => {
     const reveal = hook.result.current.reveal();
-    pending.resolve();
+    pending.resolve(undefined);
     await Promise.all([reveal, refresh]);
   });
 
@@ -172,16 +120,16 @@ it("does not cancel a shared request when one observer leaves", async () => {
   const { adapter, mount } = await setup();
   const a = mount();
   const b = mount();
-  const pending = deferred();
-  const read = adapter.getReplies.getMockImplementation();
+  const pending = deferred<void>();
+  const read = adapter.getReplies.getMockImplementation()!;
 
   adapter.getReplies.mockImplementation(async (input) => {
     await pending.promise;
     return read(input);
   });
 
-  let one;
-  let two;
+  let one: Promise<void> | undefined;
+  let two: Promise<void> | undefined;
 
   act(() => {
     one = a.result.current.reveal();
@@ -189,10 +137,10 @@ it("does not cancel a shared request when one observer leaves", async () => {
   });
 
   a.unmount();
-  expect(adapter.getReplies.mock.calls[0][0].signal.aborted).toBe(false);
+  expect(adapter.getReplies.mock.calls[0][0].signal?.aborted).toBe(false);
 
   await act(async () => {
-    pending.resolve();
+    pending.resolve(undefined);
     await Promise.all([one, two]);
   });
 
@@ -206,7 +154,7 @@ it("does not interpret arbitrary error code fields as a declared continuation fa
 
   await act(() => hook.result.current.reveal());
 
-  const read = adapter.getReplies.getMockImplementation();
+  const read = adapter.getReplies.getMockImplementation()!;
   const spy = adapter.getReplies.mockClear().mockImplementation((params) =>
     params.continuation === undefined
       ? read(params)
@@ -248,7 +196,7 @@ it("permits one restart per reveal attempt and bounds repeated declared continua
 
   await act(() => hook.result.current.reveal());
 
-  const read = adapter.getReplies.getMockImplementation();
+  const read = adapter.getReplies.getMockImplementation()!;
   let fail = true;
 
   const spy = adapter.getReplies

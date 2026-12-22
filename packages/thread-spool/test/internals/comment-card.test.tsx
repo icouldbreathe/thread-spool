@@ -1,4 +1,4 @@
-import { makeViewer } from "./helpers/viewer";
+import { makeViewer } from "../helpers/viewer";
 import { noPostedReplies } from "@/react/ui/discussion/postedReplies";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -12,7 +12,7 @@ import type {
   ThreadSpoolAdapter,
   ThreadSpoolConfig,
 } from "@/core/types";
-import { rootComment } from "./fixtures/comments";
+import { rootComment } from "../fixtures/comments";
 
 function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
   return {

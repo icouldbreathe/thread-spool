@@ -298,6 +298,49 @@ describe("opening and closing", () => {
   });
 });
 
+describe("a refresh that fails", () => {
+  it.each([
+    ["reply", "Reply", "From Bob"],
+    ["edit", "Edit", "From Alice"],
+  ] as const)("leaves a %s as it was, and so does the retry", async (kind, action, text) => {
+    const retry = held();
+    const { comment, form, requests } = await openDiscussion({
+      comments: { fromAlice, fromBob },
+      viewer: signedIn,
+      onRequest: (operation, sent) => {
+        if (operation !== "getRoots" || count(sent, operation) === 1) return;
+        if (count(sent, operation) === 2) throw new Error("down");
+        return retry.promise;
+      },
+    });
+    comment(text).press(action);
+    form(kind).write("Half written");
+    const field = textField(kind);
+    const isSame = () => {
+      expect(textField(kind)).toBe(field);
+      expect(form(kind).text()).toBe("Half written");
+    };
+
+    form("comment").write("Refresh");
+    await form("comment").submit();
+    const again = await screen.findByRole("button", { name: "Try again" });
+    isSame();
+
+    fireEvent.click(again);
+    expect(await screen.findByRole("button", { name: "Trying again" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    isSame();
+
+    await retry.release();
+    await screen.findByText("Refresh");
+    expect(screen.queryByRole("button", { name: /^Try/ })).toBeNull();
+    expect(count(requests, "getRoots")).toBe(3);
+    isSame();
+  });
+});
+
 describe("focus after sending", () => {
   /**
    * Sends a comment. A browser drops focus from a field as it is shut and jsdom does not, so the

@@ -22,7 +22,7 @@ that breaks an approved decision needs a new decision first.
 3. If some values are invalid, reject them in
    [ThreadSpoolConfigContext.tsx](../../../packages/thread-spool/src/react/client/context/ThreadSpoolConfigContext.tsx).
    Throw an error. Do not correct the value. Add the invalid values to
-   `test/provider-config.test.jsx`.
+   `test/rules/provider-config.test.tsx`.
 4. If the option has a new public type, export it from `src/core/types/index.ts` and
    `src/index.ts`.
 5. Read the option with `useThreadSpoolConfig()` in the component or hook that needs it.
@@ -37,7 +37,7 @@ that breaks an approved decision needs a new decision first.
 To check your work, run these commands:
 
 ```bash
-pnpm test:unit test/provider-config.test.jsx
+pnpm test:unit test/rules/provider-config.test.tsx
 pnpm check
 pnpm check:workbench
 ```
@@ -49,7 +49,7 @@ pnpm check:workbench
    type follows from the schema.
 2. If the field has a new public type, export it from `src/core/types/index.ts` and
    `src/index.ts`.
-3. Add valid and invalid values to `test/schemas.test.ts`.
+3. Add valid and invalid values to `test/rules/schemas.test.ts`.
 4. Show the field. Most fields belong in
    [CommentHeader.tsx](../../../packages/thread-spool/src/react/ui/comments/card/CommentHeader.tsx)
    or

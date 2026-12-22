@@ -6,10 +6,7 @@ import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
 import { useCommentMutations } from "@/react/client/hooks/useCommentMutations";
 import { useSubmitComment } from "@/react/client/hooks/useSubmitComment";
 import type { CommentCreateDraft, ThreadSpoolAdapter } from "@/core/types";
-import { replyOne, rootComment } from "./fixtures/comments";
-import { CacheTestProvider } from "./helpers/cache";
-
-const saved = rootComment.comment;
+import { CacheTestProvider } from "../helpers/cache";
 
 const draft: CommentCreateDraft = {
   parentId: null,
@@ -49,18 +46,6 @@ function wrapperFor(overrides: Partial<ThreadSpoolAdapter>) {
 }
 
 describe("write results in the mutation hooks", () => {
-  it("gives a create's comment to the submission's callback", async () => {
-    const onSuccess = vi.fn();
-    const create = vi.fn().mockResolvedValue({ comment: saved });
-    const { result } = renderHook(() => useSubmitComment(), { wrapper: wrapperFor({ create }) });
-
-    await act(async () => {
-      await result.current.submitCommentAsync(draft, { onSuccess });
-    });
-
-    expect(onSuccess).toHaveBeenCalledWith(saved);
-  });
-
   it.each([undefined, null, {}, { id: "old-shape" }])(
     "does not fail a saved create whose result is %j",
     async (created) => {
@@ -79,20 +64,6 @@ describe("write results in the mutation hooks", () => {
       expect(onError).not.toHaveBeenCalled();
     },
   );
-
-  it("resolves an edit with the comment the update returned", async () => {
-    const update = vi.fn().mockResolvedValue({ comment: replyOne.comment });
-    const { result } = renderHook(() => useCommentMutations({ commentId: "reply-1" }), {
-      wrapper: wrapperFor({ update }),
-    });
-
-    let outcome: unknown;
-    await act(async () => {
-      outcome = await result.current.editCommentAsync({ body: draft.body });
-    });
-
-    expect(outcome).toEqual(replyOne.comment);
-  });
 
   it("does not fail a saved edit whose result has no comment", async () => {
     const onEdited = vi.fn();

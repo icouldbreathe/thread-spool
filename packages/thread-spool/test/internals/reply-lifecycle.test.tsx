@@ -13,12 +13,12 @@ import { afterEach, expect, it, vi } from "vitest";
 import { ThreadSpool, ThreadSpoolProvider } from "@/index";
 import type { ReplySlice, ThreadSpoolAdapter } from "@/core/types";
 import { ThreadSpoolError } from "@/core/errors";
-import { CacheTestProvider } from "./helpers/cache";
+import { CacheTestProvider } from "../helpers/cache";
 import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
 import { useReplies } from "@/react/client/hooks/useReplies";
 import { threadSpoolKeys } from "@/react/client/queries";
-import { deferred, lifecycleAdapter } from "./helpers/lifecycle";
-import { commentNode, replyOne, replyTwo } from "./fixtures/comments";
+import { lifecycleAdapter } from "../helpers/lifecycle";
+import { commentNode, replyOne, replyTwo } from "../fixtures/comments";
 
 afterEach(() => vi.useRealTimers());
 
@@ -104,40 +104,6 @@ it("keeps same-ID input/actions/navigation independent and cached reveals local 
   expect(first.getByText("Second reply")).toBeVisible();
 });
 
-it("retains inactive collections for five minutes after the final observer leaves", async () => {
-  const adapter = lifecycleAdapter();
-  const client = new QueryClient();
-  const { result, unmount } = renderHook(useTestReplies, { wrapper: hookWrapper(adapter, client) });
-
-  await act(() => result.current.reveal());
-  vi.useFakeTimers();
-  unmount();
-  await act(() => vi.advanceTimersByTimeAsync(299999));
-  expect(client.getQueryData(threadSpoolKeys.replyPages("A", "root-1", 15))).toBeDefined();
-
-  await act(() => vi.advanceTimersByTimeAsync(1));
-  expect(client.getQueryData(threadSpoolKeys.replyPages("A", "root-1", 15))).toBeUndefined();
-
-  client.clear();
-});
-
-it("does not schedule reads when an active collection ages beyond retention", async () => {
-  const adapter = lifecycleAdapter();
-  const client = new QueryClient();
-  const { result, unmount } = renderHook(useTestReplies, { wrapper: hookWrapper(adapter, client) });
-
-  await act(() => result.current.reveal());
-  expect(result.current.items).toHaveLength(2);
-
-  vi.useFakeTimers();
-  await act(() => vi.advanceTimersByTimeAsync(300001));
-  expect(result.current.items).toHaveLength(2);
-  expect(adapter.getReplies).toHaveBeenCalledOnce();
-
-  unmount();
-  client.clear();
-});
-
 it("reopens an expired Activity collection from its start without reconstructing further slices", async () => {
   const adapter = lifecycleAdapter({
     getReplies: vi
@@ -215,60 +181,5 @@ it("clears obsolete failure after a sibling supplies coverage without revealing 
   expect(adapter.getReplies).toHaveBeenCalledTimes(2);
 
   unmount();
-  client.clear();
-});
-
-it("keeps loaded content through a failed background reply refresh and retries the branch", async () => {
-  vi.spyOn(console, "error").mockImplementation(() => {});
-
-  const adapter = lifecycleAdapter({
-    getReplies: vi
-      .fn()
-      .mockResolvedValueOnce(full)
-      .mockRejectedValueOnce(new ThreadSpoolError("forbidden"))
-      .mockResolvedValue(full),
-  });
-
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const { result, unmount } = renderHook(useTestReplies, { wrapper: hookWrapper(adapter, client) });
-
-  await act(() => result.current.reveal());
-  await act(() => client.invalidateQueries({ queryKey: threadSpoolKeys.comments("A") }));
-  await waitFor(() => expect(result.current.hasError).toBe(true));
-  expect(result.current.items).toHaveLength(2);
-
-  await act(() => result.current.retry());
-  await waitFor(() => expect(result.current.hasError).toBe(false));
-  expect(result.current.items).toHaveLength(2);
-
-  unmount();
-  client.clear();
-});
-
-it("shares compatible pending expansion without cancelling another observer's request", async () => {
-  const pending = deferred<ReplySlice>();
-  const adapter = lifecycleAdapter({ getReplies: vi.fn().mockReturnValue(pending.promise) });
-  const client = new QueryClient();
-  const a = renderHook(useTestReplies, { wrapper: hookWrapper(adapter, client) });
-  const b = renderHook(useTestReplies, { wrapper: hookWrapper(adapter, client) });
-  let one: Promise<void> | undefined;
-  let two: Promise<void> | undefined;
-
-  act(() => {
-    one = a.result.current.reveal();
-    two = b.result.current.reveal();
-  });
-
-  a.unmount();
-
-  await act(async () => {
-    pending.resolve(full);
-    await Promise.all([one, two]);
-  });
-
-  expect(b.result.current.items).toHaveLength(2);
-  expect(adapter.getReplies).toHaveBeenCalledOnce();
-
-  b.unmount();
   client.clear();
 });

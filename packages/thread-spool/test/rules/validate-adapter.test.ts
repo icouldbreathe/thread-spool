@@ -2,8 +2,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { validateThreadSpoolAdapter } from "@/schema";
 import type { ThreadSpoolAdapter } from "@/core/types";
-import { rootResult, rootComment } from "./fixtures/comments";
-import { makeViewer } from "./helpers/viewer";
+import { rootResult, rootComment } from "../fixtures/comments";
+import { makeViewer } from "../helpers/viewer";
 
 const rootParams = {
   discussionId: "post-1",

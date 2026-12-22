@@ -66,13 +66,11 @@ The library's unit tests are in `packages/thread-spool/test/`. Put a new one in:
 - `internals/` for what the public API cannot show, such as which cached data a write
   refreshes.
 
-Older tests directly in `test/` have not been sorted yet.
-
 Browser tests use the production build of their app, so run that app's `check` command
 first. To run part of a suite:
 
 ```bash
-pnpm test:unit test/reply-collections.test.jsx
+pnpm test:unit test/behavior/replies.test.tsx
 pnpm --filter @thread-spool/workbench test:stories src/connected/CommentCard.stories.tsx
 pnpm --filter @thread-spool/consumer test:browser thread-lines
 ```
