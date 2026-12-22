@@ -93,8 +93,8 @@ test("controlled form preserves input through controls and starts fresh after na
   await expect(input).toHaveAttribute("aria-invalid", "true");
   await expect(input).toHaveValue("Keep this while changing controls");
 
-  await sidebarEntry(page, "components-forms-rootcommentformview--with-header").click();
-  await expect(canvas.getByText("Supplied header", { exact: true })).toBeVisible();
+  await sidebarEntry(page, "components-forms-rootcommentformview--error").click();
+  await expect(input).toHaveValue("Retained draft");
 
   await sidebarEntry(page, "components-forms-rootcommentformview--interactive").click();
   await expect(input).toHaveValue("");
