@@ -222,7 +222,8 @@ automatic write retries, because a failed write can already have reached the ser
 - **A root comment** returns the reader to `newest`, page 1, where the refetch shows it.
 - **A reply** keeps the reader's place. If the visible replies do not include the new
   reply yet, the discussion shows it after the "Load more replies" row until they do.
-  When the discussion unmounts, it discards that copy.
+  When the discussion unmounts, it discards that copy. If the reader had hidden the
+  replies, they open.
 
 A comment held for approval is a known limitation: the library shows it as if readers
 could see it. See

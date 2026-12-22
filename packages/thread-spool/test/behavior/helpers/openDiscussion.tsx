@@ -32,8 +32,11 @@ interface Options extends Circumstances {
   /** Top-level comments by key, with their replies inside them. */
   comments: Record<string, ThreadSpec>;
   config?: ThreadSpoolConfig;
-  /** Runs before each request. Return a promise to hold the request, or throw to fail it. */
-  onRequest?: (operation: Operation) => void | Promise<void>;
+  /**
+   * Runs before each request, with every request so far. Return a promise to hold the request, or
+   * throw to fail it.
+   */
+  onRequest?: (operation: Operation, requests: readonly Operation[]) => void | Promise<void>;
   /** False returns once the comments show, for a test that holds the viewer's request. */
   waitForViewer?: boolean;
 }
@@ -61,7 +64,7 @@ export async function openDiscussion({
     run: async (operation, { signal }, work) => {
       requests.push(operation);
       try {
-        await onRequest?.(operation);
+        await onRequest?.(operation, requests);
         signal?.throwIfAborted();
         return work();
       } finally {
@@ -131,6 +134,13 @@ export async function openDiscussion({
       };
     },
 
+    /** What a screen reader hears, or an empty string. */
+    announcement: () =>
+      screen
+        .queryAllByRole("status")
+        .map((status) => status.textContent)
+        .join(""),
+
     isOpen: (kind: keyof typeof forms) =>
       screen.queryByRole("form", { name: forms[kind].label }) !== null,
 
@@ -139,10 +149,20 @@ export async function openDiscussion({
       const element = screen.getByRole("form", { name: label });
       const control = () =>
         within(element).getByRole<HTMLTextAreaElement | HTMLButtonElement>(role, { name });
+      const nameField = () =>
+        within(element).queryByRole<HTMLInputElement>("textbox", { name: "Name" });
 
       return {
         text: () => control().value,
         write: (value: string) => fireEvent.change(control(), { target: { value } }),
+        /** The guest's name, or null where the form does not ask for one. */
+        guestName: () => nameField()?.value ?? null,
+        writeGuestName: (value: string) => fireEvent.change(nameField()!, { target: { value } }),
+        /** The button that sends the form can be pressed. */
+        canSend: () => !element.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled,
+        isSending: () => element.getAttribute("aria-busy") === "true" && control().disabled,
+        error: () => within(element).queryByRole("alert")?.textContent ?? null,
+        pressEscape: () => fireEvent.keyDown(control(), { key: "Escape" }),
         /** Submits as the browser would, and waits until any request has gone out. */
         submit: () =>
           act(async () => {

@@ -42,6 +42,15 @@ function ThreadNodeContent({ node, depth, active, draw = null, parentLineAction 
 
   const id = nodeId(node);
   const count = node.view.directReplyCount;
+
+  // A reply posted here opens replies that the reader had hidden, so that they see it.
+  const postedCount = postedReplies.get(id)?.length ?? 0;
+  const [lastPostedCount, setLastPostedCount] = useState(postedCount);
+  if (postedCount !== lastPostedCount) {
+    setLastPostedCount(postedCount);
+    if (postedCount > lastPostedCount) setExpanded(true);
+  }
+
   const canDescend = maxReplyDepth === null || depth < maxReplyDepth;
 
   const hasReplies =
