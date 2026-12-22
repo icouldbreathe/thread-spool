@@ -54,6 +54,11 @@ constraints that follow. [Architecture](docs/development/ARCHITECTURE.md),
 [reference](docs/development/reference/) and [guides](docs/development/guides/) describe
 the current implementation. Issues and pull requests track delivery.
 
+Documentation for people who use the library lives in
+[apps/site/](apps/site/src/content/docs/) and is published at
+[threadspool.davidcio.me](https://threadspool.davidcio.me/). Documentation for
+contributors stays in `docs/`.
+
 If a document, a decision and the source disagree, apply these rules:
 
 - **Architecture or reference does not match the source.** Correct the document.

@@ -62,7 +62,7 @@ methods that read and write comments.
 ## Get started
 
 - **To use the library,** see the [library README](packages/thread-spool/README.md) and
-  the [user documentation](apps/site/src/content/docs/).
+  the [user documentation](https://threadspool.davidcio.me/).
 - **To see a complete integration,** run the [Supabase
   example](examples/supabase/README.md).
 - **To see how it is built,** read the [architecture
