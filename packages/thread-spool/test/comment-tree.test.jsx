@@ -291,36 +291,6 @@ it("keeps roots at depth zero without reply controls and reports structural mism
   expect(warn).toHaveBeenCalled();
 });
 
-it("keeps a persisted submission pending until the discussion refresh lands", async () => {
-  const { adapter, container } = setup();
-  await waitFor(() => expect(roots(container)).toHaveLength(4));
-
-  const get = adapter.getRoots;
-  let release;
-
-  adapter.getRoots = (params) =>
-    new Promise((resolve) => {
-      release = () => get(params).then(resolve);
-    });
-
-  fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: "Author" } });
-  fireEvent.change(screen.getByRole("textbox", { name: "Comment text" }), {
-    target: { value: "A persisted root" },
-  });
-  fireEvent.click(screen.getByRole("button", { name: "Post" }));
-  // Saved, but the discussion does not show it until the refresh.
-  await waitFor(() => expect(release).toBeTypeOf("function"));
-  expect(screen.getByRole("button", { name: "Posting" })).toBeDisabled();
-  expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue("A persisted root");
-
-  await act(async () => {
-    await release();
-  });
-  await waitFor(() =>
-    expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue(""),
-  );
-});
-
 it("provides a local retry after a failed expansion while preserving the preview", async () => {
   const { container, adapter } = setup({ commentsPerPage: 1 });
   await waitFor(() => expect(roots(container)).toHaveLength(1));

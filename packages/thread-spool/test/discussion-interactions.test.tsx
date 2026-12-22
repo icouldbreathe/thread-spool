@@ -80,41 +80,6 @@ it.each([false, true])(
   },
 );
 
-it("keeps each comment's inline draft when another comment opens or closes a form", async () => {
-  const adapter = lifecycleAdapter({ getRoots: async () => rootResult([first, second]) });
-  render(
-    <ThreadSpool adapter={adapter} discussionId="discussion" config={{ allowAnonymous: true }} />,
-  );
-
-  const main = screen.getByRole("textbox", { name: "Comment text" });
-  fireEvent.change(main, { target: { value: "Independent main draft" } });
-  await screen.findByText("Comment A");
-
-  const firstCard = card("Comment A");
-  const secondCard = card("Comment B");
-
-  fireEvent.click(firstCard.getByRole("button", { name: "Reply" }));
-
-  const reply = await firstCard.findByRole("textbox", { name: "Reply" });
-  fireEvent.change(reply, { target: { value: "Keep A's reply" } });
-  fireEvent.click(await secondCard.findByRole("button", { name: "Edit" }));
-
-  const edit = await secondCard.findByRole("form", { name: "Edit form" });
-  fireEvent.change(within(edit).getByRole("textbox"), { target: { value: "Keep B's edit" } });
-
-  expect(reply).toBeVisible();
-  expect(reply).toHaveValue("Keep A's reply");
-
-  fireEvent.click(firstCard.getByRole("button", { name: "Cancel" }));
-  await waitFor(() => expect(reply).not.toBeInTheDocument());
-  expect(within(edit).getByRole("textbox")).toHaveValue("Keep B's edit");
-
-  fireEvent.click(firstCard.getByRole("button", { name: "Reply" }));
-  expect(await firstCard.findByRole("textbox", { name: "Reply" })).toHaveValue("");
-  expect(secondCard.getByRole("form", { name: "Edit form" })).toBe(edit);
-  expect(main).toHaveValue("Independent main draft");
-});
-
 it("keeps B's newer reply when A's submitted reply completes", async () => {
   const creation = deferred<CreatedComment>();
   const adapter = lifecycleAdapter({

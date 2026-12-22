@@ -53,35 +53,6 @@ function deferredReply() {
   return { promise, resolve };
 }
 
-it("closes the reply as soon as the write lands", async () => {
-  const adapter: ThreadSpoolAdapter = {
-    getRoots: vi.fn(),
-    getReplies: vi.fn(),
-    getViewer: vi.fn(),
-    create: vi.fn().mockResolvedValue({ comment: replyOne.comment }),
-    update: vi.fn(),
-    delete: vi.fn(),
-  };
-
-  const onSuccess = vi.fn();
-  render(
-    <ReplyTestProvider adapter={adapter}>
-      <ReplyForm parentId="root-1" onCancel={vi.fn()} onSuccess={onSuccess} />
-    </ReplyTestProvider>,
-  );
-
-  fireEvent.change(screen.getByRole("textbox", { name: "Reply" }), {
-    target: { value: "A single reply" },
-  });
-  fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: "Guest" } });
-  await act(async () => {
-    fireEvent.submit(screen.getByRole("form", { name: "Reply form" }));
-  });
-  expect(onSuccess).toHaveBeenCalledOnce();
-  expect(screen.queryByText("Posted!")).toBeNull();
-  expect(screen.queryByRole("status")).toBeNull();
-});
-
 it("completes a reply written while Activity hides the form", async () => {
   const adapter: ThreadSpoolAdapter = {
     getRoots: vi.fn(),
