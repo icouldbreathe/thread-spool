@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 0.7 66 66" role="img" aria-label="A smiling spool of thread">
+  <style>
+    .spoolie-dark { display: none }
+    @media (prefers-color-scheme: dark) {
+      .spoolie-light { display: none }
+      .spoolie-dark { display: inline }
+    }
+  </style>
+  <g class="spoolie-light" color="#1f2328" fill="currentColor">
+    <path fill-rule="evenodd" d="M8 10v5a24 7 0 0 0 48 0v-5a24 7 0 0 0-48 0ZM13.6 10a18.4 4.5 0 0 0 36.8 0a18.4 4.5 0 0 0-36.8 0Z"/>
+    <circle cx="24.6" cy="33.55" r="3.23"/>
+    <circle cx="39.4" cy="33.55" r="3.23"/>
+    <path d="M50.5 47.94A24 7 0 0 1 56 52.4v5A24 7 0 0 1 32 64.4 24 7 0 0 1 8.8 59.19A4.25 4.25 0 0 0 8.56 57.82C11.83 57.15 15.12 56.95 18.43 56.47A20.2 5.5 0 0 0 32 57.9 20.2 5.5 0 0 0 52.2 52.4 20.2 5.5 0 0 0 50.5 50.19Z"/>
+    <path d="M26.2 41.8q5.8 5.6 11.6 0" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round"/>
+    <path d="M14.3 17V48.94C11.28 49.31 8.17 49.53 5.26 50.44C0.76 52.42 -0.24 56.34 2.22 60.13A2.5 2.5 0 0 0 6.88 58.31C6.6 57.59 6.16 56.97 5.86 56.26C5.93 55.8 6.55 55.35 6.86 55.18C10.78 54.1 14.86 54.04 18.85 53.39C23.06 54.81 27.58 55.21 32 55.21C43.4 55.21 49.7 52.4 49.7 49.2V17" fill="none" stroke="currentColor" stroke-width="2.4"/>
+  </g>
+  <g class="spoolie-dark" color="#fff" fill="currentColor">
+    <path fill-rule="evenodd" d="M8 10v5a24 7 0 0 0 48 0v-5a24 7 0 0 0-48 0ZM13.6 10a18.4 4.5 0 0 0 36.8 0a18.4 4.5 0 0 0-36.8 0Z"/>
+    <path fill-rule="evenodd" d="M48.5 21.85C37.77 24.36 26.2 24.35 15.5 21.85V49.2A16.5 4.81 0 0 0 48.5 49.2ZM21.37 33.55a3.23 3.23 0 0 0 6.46 0a3.23 3.23 0 0 0-6.46 0ZM36.17 33.55a3.23 3.23 0 0 0 6.46 0a3.23 3.23 0 0 0-6.46 0ZM25.19 42.84C29.36 47.09 34.64 47.09 38.81 42.84A1.45 1.45 0 0 0 36.79 40.76C33.69 43.92 30.31 43.92 27.21 40.76A1.45 1.45 0 0 0 25.19 42.84Z"/>
+    <path d="M48.5 47.32A24 7 0 0 1 56 52.4v5A24 7 0 0 1 32 64.4 24 7 0 0 1 8 57.4V57.19C10.83 56.52 13.68 56.35 16.58 55.95A20.2 5.5 0 0 0 32 57.9 20.2 5.5 0 0 0 52.2 52.4 20.2 5.5 0 0 0 48.5 49.23Z"/>
+    <path d="M20.36 50.65C13.68 51.65 8.67 51.87 5.89 52.87 3.66 53.99 2.88 55.99 3.66 57.44 3.99 58.22 4.33 58.66 4.55 59.22" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+</svg>

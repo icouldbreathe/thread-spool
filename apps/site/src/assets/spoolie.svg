@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 0.7 66 66" role="img" aria-label="A smiling spool of thread">
+  <!-- Lower disc: side, then top -->
+  <path fill="#b98a55" d="M8 52.4v5a24 7 0 0 0 48 0v-5Z"/>
+  <ellipse cx="32" cy="52.4" rx="24" ry="7" fill="#e6cfa3"/>
+  <!-- Thread: loose end, then the wound body -->
+  <path fill="none" stroke="#2f7fe0" stroke-width="3.5" stroke-linecap="round" d="M20.36 50.65C13.68 51.65 8.67 51.87 5.89 52.87 3.66 53.99 2.88 55.99 3.66 57.44 3.99 58.22 4.33 58.66 4.55 59.22"/>
+  <path fill="#2f7fe0" d="M15.5 15v34.2a16.5 4.81 0 0 0 33 0V15Z"/>
+  <!-- Face -->
+  <circle cx="24.6" cy="33.55" r="3.23" fill="#17304f"/>
+  <circle cx="39.4" cy="33.55" r="3.23" fill="#17304f"/>
+  <path fill="none" stroke="#17304f" stroke-width="2.9" stroke-linecap="round" d="M26.2 41.8q5.8 5.6 11.6 0"/>
+  <!-- Upper disc: side, then top -->
+  <path fill="#b98a55" d="M8 10v5a24 7 0 0 0 48 0v-5Z"/>
+  <ellipse cx="32" cy="10" rx="24" ry="7" fill="#e6cfa3"/>
+</svg>
