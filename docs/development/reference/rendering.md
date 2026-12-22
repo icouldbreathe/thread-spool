@@ -24,14 +24,14 @@ Library tests are in
 
 | Subject | Source | Tests |
 | --- | --- | --- |
-| Server render and hydration | [ThreadSpool.tsx](../../../packages/thread-spool/src/react/ThreadSpool.tsx) | `ssr`, `hydration`, [package SSR](../../../apps/consumer/tests/package-ssr.mjs) |
-| Discussion state and reset | [Discussion.tsx](../../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx), [useDiscussionReset.ts](../../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts) | `discussion-lifecycle`, `discussion-reset` |
-| Writes that outlive their form | [useSubmitComment.ts](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts) | `discussion-operations` |
-| Shared replies and expiry | [useReplies.ts](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts) | `reply-lifecycle` |
-| Comments that cannot be drawn | [ThreadNode.tsx](../../../packages/thread-spool/src/react/ui/comments/thread/ThreadNode.tsx) | `node-error-boundary` |
-| Focus after a load or retry | [Replies.tsx](../../../packages/thread-spool/src/react/ui/comments/thread/Replies.tsx), [CommentFeed.tsx](../../../packages/thread-spool/src/react/ui/comments/CommentFeed.tsx) | `focus-retention` |
-| Which form is open | [CommentCard.tsx](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx) | `behavior/editing`, `discussion-interactions`, `inline-reply` |
-| Form input and submission | [forms/](../../../packages/thread-spool/src/react/ui/forms/) | `comment-input`, `comment-form-layout` |
+| Server render and hydration | [ThreadSpool.tsx](../../../packages/thread-spool/src/react/ThreadSpool.tsx) | `internals/ssr`, `internals/hydration`, [package SSR](../../../apps/consumer/tests/package-ssr.mjs) |
+| Discussion state and reset | [Discussion.tsx](../../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx), [useDiscussionReset.ts](../../../packages/thread-spool/src/react/client/hooks/useDiscussionReset.ts) | `behavior/session`, `internals/discussion-lifecycle` |
+| Writes that outlive their form | [useSubmitComment.ts](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts) | `internals/discussion-operations` |
+| Shared replies and expiry | [useReplies.ts](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts) | `internals/reply-lifecycle` |
+| Comments that cannot be drawn | [ThreadNode.tsx](../../../packages/thread-spool/src/react/ui/comments/thread/ThreadNode.tsx) | `internals/node-error-boundary` |
+| Focus after a load or retry | [Replies.tsx](../../../packages/thread-spool/src/react/ui/comments/thread/Replies.tsx), [CommentFeed.tsx](../../../packages/thread-spool/src/react/ui/comments/CommentFeed.tsx) | `behavior/forms` |
+| Which form is open | [CommentCard.tsx](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx) | `behavior/editing`, `behavior/posting` |
+| Form input and submission | [forms/](../../../packages/thread-spool/src/react/ui/forms/) | `behavior/forms`, `behavior/posting`, `internals/forms` |
 
 ## Server rendering and hydration
 
@@ -127,7 +127,7 @@ comment draws it again.
 A load or retry button must keep focus while it runs, so it uses `aria-disabled` and not
 `disabled`. If the button disappears, focus moves to its replacement or to the first
 reply that the load showed. The library moves focus only when the button had it. [Focus
-tests](../../../packages/thread-spool/test/focus-retention.test.tsx) cover these cases.
+tests](../../../packages/thread-spool/test/behavior/forms.test.tsx) cover these cases.
 
 Loaded comments and unfinished forms stay mounted through a failed refresh. If a page or
 sort order that the reader picked fails to load, the comments go, because they belong to

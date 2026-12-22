@@ -37,6 +37,8 @@ interface Circumstances
   viewer?: MockViewer;
   /** Replaces some of the permissions that the mock adapter gives the viewer. */
   permissions?: Partial<Viewer["permissions"]>;
+  /** The picture that the host gives for the signed-in reader. */
+  picture?: string;
   locked?: boolean;
   config?: ThreadSpoolConfig;
 }
@@ -55,6 +57,8 @@ interface Options extends Circumstances, Pick<ThreadSpoolProps, "discussionOwner
   withTotal?: boolean;
   /** False returns once the comments show, for a test that holds the viewer's request. */
   waitForViewer?: boolean;
+  /** False returns at once, for a test that holds the first read of the comments. */
+  waitForComments?: boolean;
 }
 
 /**
@@ -67,6 +71,7 @@ export async function openDiscussion({
   onRequest,
   withTotal = true,
   waitForViewer = true,
+  waitForComments = true,
   discussionOwnerId,
   ...initial
 }: Options) {
@@ -109,7 +114,9 @@ export async function openDiscussion({
       discussionId={now.discussionId ?? "discussion"}
       session={{
         sessionKey: `session-${session}`,
-        user: now.viewer ? { displayName: now.viewer.account.displayName } : null,
+        user: now.viewer
+          ? { displayName: now.viewer.account.displayName, avatarUrl: now.picture }
+          : null,
         onSignIn: now.onSignIn,
         onSignOut: now.onSignOut,
       }}
@@ -128,7 +135,8 @@ export async function openDiscussion({
     });
 
   const { rerender } = render(view());
-  await settle("getRoots", ...(waitForViewer ? (["getViewer"] as const) : []));
+  if (waitForComments) await settle("getRoots");
+  if (waitForViewer) await settle("getViewer");
 
   return {
     adapter,

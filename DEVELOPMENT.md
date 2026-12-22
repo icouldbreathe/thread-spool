@@ -58,11 +58,19 @@ Leave the full gates to CI, and run the checks that fit your change:
 | Storybook controls or panels | `pnpm check:workbench`, then the related workbench browser test |
 | Another project | Its `check:<project>` command |
 
+The library's unit tests are in `packages/thread-spool/test/`. Put a new one in:
+
+- `behavior/` for what a reader or host sees. These use only the public API, and their
+  names state the rules.
+- `rules/` for logic with many cases, such as which page numbers to show.
+- `internals/` for what the public API cannot show, such as which cached data a write
+  refreshes.
+
 Browser tests use the production build of their app, so run that app's `check` command
 first. To run part of a suite:
 
 ```bash
-pnpm test:unit test/reply-collections.test.jsx
+pnpm test:unit test/behavior/replies.test.tsx
 pnpm --filter @thread-spool/workbench test:stories src/connected/CommentCard.stories.tsx
 pnpm --filter @thread-spool/consumer test:browser thread-lines
 ```

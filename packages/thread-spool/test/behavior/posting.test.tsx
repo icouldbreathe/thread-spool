@@ -1,18 +1,12 @@
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { held } from "./helpers/held";
 import { alice, bob, openDiscussion } from "./helpers/openDiscussion";
 
 const fromAlice = { author: alice, ago: "5m", body: "From Alice" } as const;
 const fromBob = { author: bob, ago: "10m", body: "From Bob" } as const;
 const signedIn = { account: alice };
 const guestsAllowed = { allowAnonymous: true };
-
-/** A request that waits until the test lets it go. */
-function held() {
-  let release!: () => void;
-  const promise = new Promise<void>((resolve) => (release = resolve));
-  return { promise, release: () => act(async () => release()) };
-}
 
 /** Silences and records what the library reports to the developer. */
 const report = (method: "error" | "warn") => vi.spyOn(console, method).mockImplementation(() => {});
@@ -121,6 +115,31 @@ describe("writing", () => {
     expect(isOpen("reply")).toBe(false);
     expect(form("comment").text()).toBe("A comment");
     expect(form("edit").text()).toBe("An edit");
+  });
+
+  it("replies to different comments keep separate text", async () => {
+    const { comment } = await openDiscussion({
+      comments: { fromAlice, fromBob },
+      viewer: signedIn,
+    });
+    const replyTo = (text: string) => {
+      const card = within(screen.getByText(text).closest<HTMLElement>('[role="article"]')!);
+      const field = () => card.getByRole<HTMLTextAreaElement>("textbox", { name: "Reply" });
+      return {
+        text: () => field().value,
+        write: (value: string) => fireEvent.change(field(), { target: { value } }),
+        cancel: () => fireEvent.click(card.getByRole("button", { name: "Cancel" })),
+      };
+    };
+    comment("From Alice").press("Reply");
+    replyTo("From Alice").write("To Alice");
+    comment("From Bob").press("Reply");
+    expect(replyTo("From Bob").text()).toBe("");
+    replyTo("From Bob").write("To Bob");
+    expect(replyTo("From Alice").text()).toBe("To Alice");
+
+    replyTo("From Bob").cancel();
+    expect(replyTo("From Alice").text()).toBe("To Alice");
   });
 
   it("Escape closes a reply only while it is empty, and Cancel always does", async () => {

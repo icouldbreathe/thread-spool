@@ -1,18 +1,12 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { held } from "./helpers/held";
 import { alice, bob, openDiscussion, type ThreadSpec } from "./helpers/openDiscussion";
 
 const fromAlice = { author: alice, ago: "5m", body: "From Alice" } as const;
 const fromBob = { author: bob, ago: "10m", body: "From Bob" } as const;
 const signedIn = { account: alice };
 const moderator = { account: alice, moderator: true };
-
-/** A request that waits until the test lets it go. */
-function held() {
-  let release!: () => void;
-  const promise = new Promise<void>((resolve) => (release = resolve));
-  return { promise, release: () => act(async () => release()) };
-}
 
 /** Silences what the library reports to the developer. */
 const silenceErrors = () => vi.spyOn(console, "error").mockImplementation(() => {});
@@ -45,7 +39,10 @@ function hostKeys() {
   return { onKeyDown, remove: () => document.body.removeEventListener("keydown", onKeyDown) };
 }
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 describe("writing an edit", () => {
   it("the form takes the place of the text and starts with its source", async () => {
@@ -176,6 +173,24 @@ describe("saving an edit", () => {
     expect(screen.getByText(/^Edited/)).toBeVisible();
     expect(button("Edit")).toHaveFocus();
     expect(requests.filter((operation) => operation === "update")).toHaveLength(1);
+  });
+
+  it("opened again, the form starts with the saved text and stays open", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const discussion = await openDiscussion({ comments: { fromAlice }, viewer: signedIn });
+    const { comment, form, isOpen } = discussion;
+    comment("From Alice").press("Edit");
+    form("edit").write("Better");
+    await form("edit").submit();
+    await waitFor(() => expect(isOpen("edit")).toBe(false));
+
+    comment("Better").press("Edit");
+    expect(form("edit").text()).toBe("Better");
+    form("edit").write("Better still");
+    await refresh(discussion);
+    // Nothing left over from the finished save may close the form opened after it.
+    act(() => vi.advanceTimersByTime(2000));
+    expect(form("edit").text()).toBe("Better still");
   });
 
   it("the comment keeps its place", async () => {

@@ -24,10 +24,10 @@ files are in [the consumer](../../../apps/consumer/tests/browser/).
 | Subject | Source | Tests |
 | --- | --- | --- |
 | Tokens and palettes | [theme.css](../../../packages/thread-spool/src/react/ui/styles/theme.css) | `contrast.spec.ts` |
-| Layer order and resets | [layers.css](../../../packages/thread-spool/src/react/ui/styles/layers.css), [base.css](../../../packages/thread-spool/src/react/ui/styles/base.css) | `styling-contract` |
-| Public classes and components | [types.ts](../../../packages/thread-spool/src/react/ui/types.ts) | `styling-contract` |
+| Layer order and resets | [layers.css](../../../packages/thread-spool/src/react/ui/styles/layers.css), [base.css](../../../packages/thread-spool/src/react/ui/styles/base.css) | `internals/styling-contract` |
+| Public classes and components | [types.ts](../../../packages/thread-spool/src/react/ui/types.ts) | `internals/styling-contract` |
 | Grid and thread lines | [thread.module.css](../../../packages/thread-spool/src/react/ui/comments/thread/thread.module.css), [LineRow.tsx](../../../packages/thread-spool/src/react/ui/comments/thread/LineRow.tsx) | `thread-lines.spec.ts` |
-| Rendered comment content | [prose.module.css](../../../packages/thread-spool/src/react/ui/comments/card/prose.module.css) | `comment-content` |
+| Rendered comment content | [prose.module.css](../../../packages/thread-spool/src/react/ui/comments/card/prose.module.css) | `internals/comment-content` |
 
 ## Stylesheet and cascade
 

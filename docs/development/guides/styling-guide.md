@@ -92,6 +92,6 @@ Then run the check that fits the change:
 | Any CSS | `pnpm --filter @thread-spool/workbench test:stories` |
 | Colours | `pnpm --filter @thread-spool/consumer test:browser contrast` |
 | Thread lines, avatar size or indentation | `pnpm --filter @thread-spool/consumer test:browser thread-lines` |
-| Public classes or replacement components | `pnpm test:unit test/styling-contract.test.tsx` |
+| Public classes or replacement components | `pnpm test:unit test/internals/styling-contract.test.tsx` |
 
 The consumer's browser tests need a current build. Run `pnpm check:consumer` first.

@@ -30,7 +30,7 @@ export const rootComment: CommentView = {
   directReplyCount: 2,
 };
 
-export const replyOneEntity: Comment = {
+const replyOneEntity: Comment = {
   id: "reply-1",
   parentId: "root-1",
   author: {
@@ -51,7 +51,7 @@ export const replyOne: CommentView = {
   directReplyCount: 0,
 };
 
-export const replyTwoEntity: Comment = {
+const replyTwoEntity: Comment = {
   id: "reply-2",
   parentId: "root-1",
   author: {
