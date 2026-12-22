@@ -19,7 +19,7 @@ Library tests are in
 | Subject | Source | Tests |
 | --- | --- | --- |
 | Data types | [core/models/](../../../packages/thread-spool/src/core/models/) | `schemas`, `model-schemas` |
-| Edit, delete and reply rule | [policy.ts](../../../packages/thread-spool/src/core/policy.ts), [useCommentAffordances.ts](../../../packages/thread-spool/src/react/client/hooks/useCommentAffordances.ts) | `comment-affordances`, `viewer-permissions` |
+| Edit, delete and reply rule | [policy.ts](../../../packages/thread-spool/src/core/policy.ts), [useCommentAffordances.ts](../../../packages/thread-spool/src/react/client/hooks/useCommentAffordances.ts) | `comment-affordances`, `behavior/permissions` |
 | Names, profiles and tags | [CommentHeader.tsx](../../../packages/thread-spool/src/react/ui/comments/card/CommentHeader.tsx) | `comment-card`, `generated-tag` |
 | Comment body | [DefaultCommentContent.tsx](../../../packages/thread-spool/src/react/ui/comments/card/DefaultCommentContent.tsx), [CollapsibleBody.tsx](../../../packages/thread-spool/src/react/ui/comments/card/CollapsibleBody.tsx) | `comment-content`, `comment-collapse` |
 | Footer actions and times | [CommentFooter.tsx](../../../packages/thread-spool/src/react/ui/comments/card/CommentFooter.tsx) | `comment-footer` |

@@ -157,6 +157,22 @@ it("takes the composer's viewer id from the viewer, once it arrives", async () =
   await waitFor(() => expect(avatar).toHaveAttribute("data-shade", "3"));
 });
 
+it("does not say a viewer who may not comment is commenting", async () => {
+  const adapter = lifecycleAdapter({
+    getViewer: vi.fn().mockResolvedValue(makeViewer({ permissions: { canComment: false } })),
+  });
+  render(
+    <ThreadSpool
+      adapter={adapter}
+      session={{ sessionKey: "ada", user: { displayName: "Ada" } }}
+      discussionId="discussion"
+    />,
+  );
+
+  expect(await screen.findByText("Signed in as")).toBeInTheDocument();
+  expect(screen.queryByText("Commenting as")).toBeNull();
+});
+
 it("falls back to the initial when the viewer's picture fails", () => {
   const { container } = render(viewerControls("https://example.com/gone.png"));
   expect(screen.queryByText("A")).toBeNull();

@@ -88,90 +88,6 @@ describe("CommentCard affordances & UI wiring", () => {
     expect(container.querySelector("time")).toHaveAttribute("datetime", "2026-07-04T10:30:00.000Z");
   });
 
-  it("renders Edit and Delete buttons when the viewer may edit and delete any comment", async () => {
-    const adapter = createFakeAdapter({
-      getViewer: vi.fn().mockResolvedValue(makeViewer({ moderator: true, windowSeconds: 3600 })),
-    });
-
-    render(
-      <Wrapper adapter={adapter}>
-        <CommentCard node={{ kind: "comment", view: rootComment, replies: null }} />
-      </Wrapper>,
-    );
-
-    expect(await screen.findByRole("button", { name: "Edit" })).toBeInTheDocument();
-
-    const deleteButton = await screen.findByRole("button", { name: "Delete" });
-    expect(deleteButton).toBeInTheDocument();
-  });
-
-  it("renders Edit and Delete buttons when viewer is the comment author within edit window", async () => {
-    const recentComment: CommentView = {
-      ...rootComment,
-      comment: {
-        ...rootComment.comment,
-        timestamps: {
-          createdAt: new Date().toISOString(),
-        },
-      },
-    };
-
-    const adapter = createFakeAdapter({
-      getViewer: vi.fn().mockResolvedValue(makeViewer({ id: "root-author", windowSeconds: 3600 })),
-    });
-
-    render(
-      <Wrapper adapter={adapter}>
-        <CommentCard node={{ kind: "comment", view: recentComment, replies: null }} />
-      </Wrapper>,
-    );
-
-    expect(await screen.findByRole("button", { name: "Edit" })).toBeInTheDocument();
-    expect(await screen.findByRole("button", { name: "Delete" })).toBeInTheDocument();
-  });
-
-  it("does not render Edit or Delete buttons for the author outside the edit window", async () => {
-    const expiredComment: CommentView = {
-      ...rootComment,
-      comment: {
-        ...rootComment.comment,
-        timestamps: {
-          createdAt: new Date(Date.now() - 2 * 3600 * 1000).toISOString(),
-        },
-      },
-    };
-
-    const adapter = createFakeAdapter({
-      getViewer: vi.fn().mockResolvedValue(makeViewer({ id: "root-author", windowSeconds: 3600 })),
-    });
-
-    render(
-      <Wrapper adapter={adapter}>
-        <CommentCard node={{ kind: "comment", view: expiredComment, replies: null }} />
-      </Wrapper>,
-    );
-
-    expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
-  });
-
-  it("does not render Edit or Delete buttons for unauthorized viewer", async () => {
-    const adapter = createFakeAdapter({
-      getViewer: vi.fn().mockResolvedValue(makeViewer({ id: "other-user", windowSeconds: 3600 })),
-    });
-
-    render(
-      <Wrapper adapter={adapter}>
-        <CommentCard node={{ kind: "comment", view: rootComment, replies: null }} />
-      </Wrapper>,
-    );
-
-    await waitFor(() => expect(adapter.getViewer).toHaveBeenCalled());
-
-    expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
-  });
-
   it("invokes adapter delete once the deletion is confirmed", async () => {
     const adapter = createFakeAdapter({
       getViewer: vi.fn().mockResolvedValue(makeViewer({ moderator: true, windowSeconds: 3600 })),
@@ -332,16 +248,6 @@ describe("CommentCard affordances & UI wiring", () => {
     expect(screen.getByRole("button", { name: "Reply" })).toHaveAccessibleDescription(
       "Root Author",
     );
-  });
-
-  it("offers no Reply to a signed-out reader when guests cannot post", () => {
-    render(
-      <Wrapper adapter={createFakeAdapter()} config={{ allowAnonymous: false }}>
-        <CommentCard node={{ kind: "comment", view: rootComment, replies: null }} />
-      </Wrapper>,
-    );
-
-    expect(screen.queryByRole("button", { name: "Reply" })).toBeNull();
   });
 
   it("names a deleted comment's article for what stands in its place", () => {

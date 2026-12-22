@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import {
   buildTree,
   createMockAdapter,
@@ -7,43 +7,66 @@ import {
 } from "@thread-spool/mock-adapter";
 import { ThreadSpool, type ThreadSpoolAdapter, type ThreadSpoolConfig, type Viewer } from "@/index";
 
+type Operation = keyof ThreadSpoolAdapter;
+
 export const alice = { kind: "authenticated", id: "alice", displayName: "Alice" } as const;
 export const bob = { kind: "authenticated", id: "bob", displayName: "Bob" } as const;
 
-interface Options {
-  /** Top-level comments by key, with their replies inside them. */
-  comments: Record<string, ThreadSpec>;
+const forms = {
+  comment: { label: "Comment form", role: "textbox", control: "Comment text" },
+  reply: { label: "Reply form", role: "textbox", control: "Reply" },
+  edit: { label: "Edit form", role: "textbox", control: "Edit your comment" },
+  delete: { label: "Delete comment", role: "button", control: "Delete" },
+} as const;
+
+/** What a test can change while the discussion is open. */
+interface Circumstances {
   /** Null, the default, is a guest. */
   viewer?: MockViewer;
   /** Replaces some of the permissions that the mock adapter gives the viewer. */
   permissions?: Partial<Viewer["permissions"]>;
-  config?: ThreadSpoolConfig;
   locked?: boolean;
-  /** Runs before each request. Return a promise to hold the request, or throw to fail it. */
-  onRequest?: (operation: keyof ThreadSpoolAdapter) => void | Promise<void>;
 }
 
-/** Renders a discussion and waits until its comments and the viewer's permissions are on screen. */
+interface Options extends Circumstances {
+  /** Top-level comments by key, with their replies inside them. */
+  comments: Record<string, ThreadSpec>;
+  config?: ThreadSpoolConfig;
+  /** Runs before each request. Return a promise to hold the request, or throw to fail it. */
+  onRequest?: (operation: Operation) => void | Promise<void>;
+  /** False returns once the comments show, for a test that holds the viewer's request. */
+  waitForViewer?: boolean;
+}
+
+/**
+ * Renders a discussion and waits until its comments and the viewer's permissions are on screen.
+ * A signed-in viewer may change their own comments for one hour after posting.
+ */
 export async function openDiscussion({
   comments,
-  viewer = null,
-  permissions,
   config,
-  locked,
   onRequest,
+  waitForViewer = true,
+  ...initial
 }: Options) {
   const createdAt = Date.now();
-  const answered = new Set<keyof ThreadSpoolAdapter>();
+  const settled = new Set<Operation>();
+  const requests: Operation[] = [];
+  let now: Circumstances = initial;
+  let session = 1;
 
   const mock = createMockAdapter({
     seed: () => buildTree("comment", comments, createdAt),
-    viewer: () => viewer,
+    viewer: () => now.viewer ?? null,
     run: async (operation, { signal }, work) => {
-      await onRequest?.(operation);
-      signal?.throwIfAborted();
-      const result = work();
-      answered.add(operation);
-      return result;
+      requests.push(operation);
+      try {
+        await onRequest?.(operation);
+        signal?.throwIfAborted();
+        return work();
+      } finally {
+        settled.add(operation);
+      }
     },
   });
 
@@ -51,30 +74,49 @@ export async function openDiscussion({
     ...mock,
     getViewer: async (params) => {
       const answer = await mock.getViewer(params);
-      return { ...answer, permissions: { ...answer.permissions, ...permissions } };
+      return { ...answer, permissions: { ...answer.permissions, ...now.permissions } };
     },
   };
 
-  render(
+  const view = () => (
     <ThreadSpool
       adapter={adapter}
       discussionId="discussion"
       session={{
-        sessionKey: viewer?.account.id ?? null,
-        user: viewer && { displayName: viewer.account.displayName },
+        sessionKey: `session-${session}`,
+        user: now.viewer ? { displayName: now.viewer.account.displayName } : null,
       }}
       config={config}
-      locked={locked}
-    />,
+      locked={now.locked}
+    />
   );
 
-  await waitFor(() => {
-    for (const operation of ["getRoots", "getViewer"] as const)
-      if (!answered.has(operation)) throw new Error(`${operation} has not answered`);
-  });
+  const settle = (...operations: Operation[]) =>
+    waitFor(() => {
+      for (const operation of operations)
+        if (!settled.has(operation)) throw new Error(`${operation} has not settled`);
+    });
+
+  const { rerender } = render(view());
+  await settle("getRoots", ...(waitForViewer ? (["getViewer"] as const) : []));
 
   return {
     adapter,
+    /** Every request so far, in order. */
+    requests,
+
+    /** Changes only what is given. A new viewer or new permissions start a new session. */
+    async change(next: Circumstances) {
+      now = { ...now, ...next };
+      const newSession = "viewer" in next || "permissions" in next;
+      if (newSession) {
+        session += 1;
+        settled.delete("getViewer");
+      }
+
+      rerender(view());
+      if (newSession) await settle("getViewer");
+    },
 
     /** The comment with this text. */
     comment(text: string) {
@@ -84,6 +126,35 @@ export async function openDiscussion({
         /** The actions offered under the comment. */
         actions: () =>
           ["Reply", "Edit", "Delete"].filter((name) => card.queryByRole("button", { name })),
+        press: (action: "Reply" | "Edit" | "Delete") =>
+          fireEvent.click(card.getByRole("button", { name: action })),
+      };
+    },
+
+    isOpen: (kind: keyof typeof forms) =>
+      screen.queryByRole("form", { name: forms[kind].label }) !== null,
+
+    form(kind: keyof typeof forms) {
+      const { label, role, control: name } = forms[kind];
+      const element = screen.getByRole("form", { name: label });
+      const control = () =>
+        within(element).getByRole<HTMLTextAreaElement | HTMLButtonElement>(role, { name });
+
+      return {
+        text: () => control().value,
+        write: (value: string) => fireEvent.change(control(), { target: { value } }),
+        /** Submits as the browser would, and waits until any request has gone out. */
+        submit: () =>
+          act(async () => {
+            fireEvent.submit(element);
+          }),
+        cancel: () => fireEvent.click(within(element).getByRole("button", { name: "Cancel" })),
+        /** Why the form is shut, as the reader sees it, or null while it can be used. */
+        shutReason() {
+          if (!control().disabled) return null;
+          const notice = element.querySelector('[data-status="notice"]');
+          return notice?.textContent ?? control().getAttribute("placeholder");
+        },
       };
     },
   };
