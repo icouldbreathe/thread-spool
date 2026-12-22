@@ -1,6 +1,6 @@
 import { memo } from "react";
 import type { Comment } from "@/core/models/comment";
-import { formatFullTime, formatRelativeTime } from "@/core/utils/time";
+import { formatFullTime, formatRelativeTime, machineTime } from "@/core/utils/time";
 import styles from "./card.module.css";
 import { joinClasses } from "../../utils/classNames";
 
@@ -30,7 +30,12 @@ export const CommentFooter = memo(function CommentFooter({
   onDelete,
 }: CommentFooterProps) {
   const { createdAt, updatedAt } = comment.timestamps;
-  const shownAt = updatedAt ?? createdAt;
+  // Many databases set both times when a row is made, which is no edit.
+  const editedAt =
+    updatedAt && new Date(updatedAt).getTime() !== new Date(createdAt).getTime()
+      ? updatedAt
+      : undefined;
+  const shownAt = editedAt ?? createdAt;
   const posted = formatFullTime(createdAt);
   const divider = <span className={styles.divider} aria-hidden="true" />;
 
@@ -39,13 +44,13 @@ export const CommentFooter = memo(function CommentFooter({
       <span
         className={styles.when}
         title={
-          updatedAt
-            ? `Edited at ${formatFullTime(updatedAt)}\nPosted at ${posted}`
+          editedAt
+            ? `Edited at ${formatFullTime(editedAt)}\nPosted at ${posted}`
             : `Posted at ${posted}`
         }
       >
-        {updatedAt && "Edited "}
-        <time dateTime={new Date(shownAt).toISOString()}>{formatRelativeTime(shownAt)}</time>
+        {editedAt && "Edited "}
+        <time dateTime={machineTime(shownAt)}>{formatRelativeTime(shownAt)}</time>
       </span>
 
       {!formOpen && (canReply || canEdit || canDelete) && (

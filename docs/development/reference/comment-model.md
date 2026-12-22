@@ -25,8 +25,8 @@ Library tests are in
 | Footer actions and times | [CommentFooter.tsx](../../../packages/thread-spool/src/react/ui/comments/card/CommentFooter.tsx) | `comment-footer` |
 | Cache keys | [queries.ts](../../../packages/thread-spool/src/react/client/queries.ts) | `comments-query`, `viewer-query` |
 | Loading replies | [useReplies.ts](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts) | `behavior/replies`, `reply-collections`, `reply-lifecycle` |
-| Writes | [useSubmitComment.ts](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts), [useCommentMutations.ts](../../../packages/thread-spool/src/react/client/hooks/useCommentMutations.ts) | `mutations`, `write-results` |
-| Sort menu and pager | [FeedNavigation.tsx](../../../packages/thread-spool/src/react/ui/navigation/FeedNavigation.tsx) | `feed-navigation` |
+| Writes | [useSubmitComment.ts](../../../packages/thread-spool/src/react/client/hooks/useSubmitComment.ts), [useCommentMutations.ts](../../../packages/thread-spool/src/react/client/hooks/useCommentMutations.ts) | `behavior/editing`, `behavior/posting`, `mutations`, `write-results` |
+| Sort menu and pager | [FeedNavigation.tsx](../../../packages/thread-spool/src/react/ui/navigation/FeedNavigation.tsx) | `behavior/paging`, `feed-navigation` |
 | Placing a new comment | [Discussion.tsx](../../../packages/thread-spool/src/react/ui/discussion/Discussion.tsx), [postedReplies.ts](../../../packages/thread-spool/src/react/ui/discussion/postedReplies.ts) | `behavior/posting`, `posted-reply` |
 
 ## Core model
@@ -117,6 +117,9 @@ state. The two can have different ids.
   hides Edit and Delete. Readers do not wait for a second request, and the backend
   refuses what they cannot do.
 - If the viewer can no longer comment or reply, an open form shuts and keeps its text.
+- A new `sessionKey` hides Edit and Delete until its viewer is read. A form that is
+  already open for either stays usable meanwhile for a signed-in reader, so renewing a
+  session interrupts nothing. Signing out shuts it at once.
 - Limits compare the server's timestamp with the browser's clock, so a skewed clock can
   show or hide a control wrongly.
 - The model has no state for a comment held for approval or for a single locked thread.
@@ -201,9 +204,9 @@ Descendants beyond the limit are hidden, not flattened, and the library logs a
 diagnostic. `maxIndentationDepth` only limits indentation.
 
 The backend chooses whether a delete removes the comment, leaves a tombstone or is
-refused. A tombstone has no actions, but its descendants still accept replies. After the
-backend confirms a removal, the library does not keep the comment on screen from its
-cache.
+refused. A tombstone has no actions, but its descendants still accept replies. After a
+delete, the library draws what the refetch returns. If that refetch fails, the comments
+already loaded stay on screen, the deleted one included, until a read succeeds.
 
 ## Mutations and refresh
 

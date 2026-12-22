@@ -16,7 +16,7 @@ interface Props {
 function EditForm({ comment, onClose, lock }: Props) {
   const { classNames } = usePresentation();
   const { formHelp } = useThreadSpoolConfig();
-  const form = useEditForm(comment, onClose);
+  const form = useEditForm(comment, onClose, lock);
 
   return (
     <EditFormView

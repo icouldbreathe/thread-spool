@@ -5,7 +5,14 @@ import {
   type MockViewer,
   type ThreadSpec,
 } from "@thread-spool/mock-adapter";
-import { ThreadSpool, type ThreadSpoolAdapter, type ThreadSpoolConfig, type Viewer } from "@/index";
+import {
+  ThreadSpool,
+  type ThreadSpoolAdapter,
+  type ThreadSpoolConfig,
+  type ThreadSpoolProps,
+  type ThreadSpoolSession,
+  type Viewer,
+} from "@/index";
 
 export type { ThreadSpec };
 
@@ -18,11 +25,14 @@ const forms = {
   comment: { label: "Comment form", role: "textbox", control: "Comment text" },
   reply: { label: "Reply form", role: "textbox", control: "Reply" },
   edit: { label: "Edit form", role: "textbox", control: "Edit your comment" },
-  delete: { label: "Delete comment", role: "button", control: "Delete" },
+  delete: { label: "Delete comment", role: "button", control: /^Delet(e|ing)$/ },
 } as const;
 
 /** What a test can change while the discussion is open. */
-interface Circumstances {
+interface Circumstances
+  extends Pick<ThreadSpoolProps, "classNames" | "components">,
+    Pick<ThreadSpoolSession, "onSignIn" | "onSignOut"> {
+  discussionId?: string;
   /** Null, the default, is a guest. */
   viewer?: MockViewer;
   /** Replaces some of the permissions that the mock adapter gives the viewer. */
@@ -31,14 +41,18 @@ interface Circumstances {
   config?: ThreadSpoolConfig;
 }
 
-interface Options extends Circumstances {
+interface Options extends Circumstances, Pick<ThreadSpoolProps, "discussionOwnerId"> {
   /** Top-level comments by key, with their replies inside them. */
   comments: Record<string, ThreadSpec>;
+  /** The comments of any discussion other than the one opened first. */
+  elsewhere?: Record<string, ThreadSpec>;
   /**
    * Runs before each request, with every request so far. Return a promise to hold the request, or
    * throw to fail it.
    */
   onRequest?: (operation: Operation, requests: readonly Operation[]) => void | Promise<void>;
+  /** False leaves out how many top-level comments there are, which a backend may do. */
+  withTotal?: boolean;
   /** False returns once the comments show, for a test that holds the viewer's request. */
   waitForViewer?: boolean;
 }
@@ -49,8 +63,11 @@ interface Options extends Circumstances {
  */
 export async function openDiscussion({
   comments,
+  elsewhere = {},
   onRequest,
+  withTotal = true,
   waitForViewer = true,
+  discussionOwnerId,
   ...initial
 }: Options) {
   const createdAt = Date.now();
@@ -60,7 +77,7 @@ export async function openDiscussion({
   let session = 1;
 
   const mock = createMockAdapter({
-    seed: () => buildTree("comment", comments, createdAt),
+    seed: (id) => buildTree("comment", id === "discussion" ? comments : elsewhere, createdAt),
     viewer: () => now.viewer ?? null,
     run: async (operation, { signal }, work) => {
       requests.push(operation);
@@ -76,6 +93,10 @@ export async function openDiscussion({
 
   const adapter: ThreadSpoolAdapter = {
     ...mock,
+    getRoots: async (params) => {
+      const { totalRootCount, ...page } = await mock.getRoots(params);
+      return withTotal ? { ...page, totalRootCount } : page;
+    },
     getViewer: async (params) => {
       const answer = await mock.getViewer(params);
       return { ...answer, permissions: { ...answer.permissions, ...now.permissions } };
@@ -85,13 +106,18 @@ export async function openDiscussion({
   const view = () => (
     <ThreadSpool
       adapter={adapter}
-      discussionId="discussion"
+      discussionId={now.discussionId ?? "discussion"}
       session={{
         sessionKey: `session-${session}`,
         user: now.viewer ? { displayName: now.viewer.account.displayName } : null,
+        onSignIn: now.onSignIn,
+        onSignOut: now.onSignOut,
       }}
       config={now.config}
       locked={now.locked}
+      discussionOwnerId={discussionOwnerId}
+      classNames={now.classNames}
+      components={now.components}
     />
   );
 

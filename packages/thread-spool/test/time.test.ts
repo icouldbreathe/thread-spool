@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { formatRelativeTime } from "@/core/utils/time";
+import { formatFullTime, formatRelativeTime, machineTime } from "@/core/utils/time";
 
 const now = new Date("2026-01-10T12:00:00.000Z");
 const secondsAgo = (seconds: number) => new Date(now.getTime() - seconds * 1000);
@@ -72,8 +72,17 @@ describe("relative comment time", () => {
     create.mockRestore();
   });
 
-  it("reads an ISO string and does not throw on an unreadable one", () => {
+  it("reads an ISO string", () => {
     expect(formatRelativeTime(secondsAgo(minute).toISOString())).toBe("1 minute ago");
-    expect(formatRelativeTime("not a date")).toBe("Invalid Date");
+  });
+
+  it("gives an unreadable date as sent, and no machine-readable form", () => {
+    expect(formatRelativeTime("not a date")).toBe("not a date");
+    expect(formatFullTime("not a date")).toBe("not a date");
+    expect(machineTime("not a date")).toBeUndefined();
+  });
+
+  it("gives a machine-readable time whatever form the date was sent in", () => {
+    expect(machineTime("July 4, 2026 10:30 UTC")).toBe("2026-07-04T10:30:00.000Z");
   });
 });

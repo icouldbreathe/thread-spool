@@ -151,6 +151,8 @@ explains how these fit together.
 - Each `value` reaches `getRoots` as `sortBy`, so your adapter must handle every one
   you list.
 - One option hides the sort control.
+- If you remove the option a reader picked, they return to `"newest"` on the same page
+  number.
 
 ### Authors and headers
 

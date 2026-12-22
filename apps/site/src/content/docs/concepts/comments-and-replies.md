@@ -41,7 +41,8 @@ the pager also shows numbered pages. A new page replaces the old one. A discussi
 
 If your adapter returns `totalRootCount`, the pager knows how many pages exist and
 corrects a page number that is too high. Without the count, the pager works from
-`hasNextPage` and reads "Page 3", with no total.
+`hasNextPage` and reads "Page 3", with no total. Next then waits until the page has
+loaded. If a page fails to load, the reader can try again or pick another.
 
 When the list is taller than the window, the pager repeats under the list, so a reader
 at the bottom does not have to scroll back up.

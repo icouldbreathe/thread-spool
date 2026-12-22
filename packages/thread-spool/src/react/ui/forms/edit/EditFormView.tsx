@@ -3,7 +3,7 @@ import Button from "../../primitives/Button";
 import type { DismissibleFormViewProps } from "../layout/formViewProps";
 
 export interface EditFormViewProps extends DismissibleFormViewProps {
-  /** The text is as it was saved: Save is unavailable, and Escape cancels. */
+  /** The text is as it was when the form opened: Save is unavailable, and Escape cancels. */
   unchanged: boolean;
 }
 

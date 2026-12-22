@@ -36,7 +36,7 @@ export function Comments() {
 
 Nothing polls. When the time runs out, the library only marks the data stale. Stale comments stay on screen, and the next time something needs them, for example when a discussion mounts, the library reads them again. Setting `commentsStaleTimeMs` to `0` makes data stale at once. It still starts no timer.
 
-The library doesn't read again when the browser tab regains focus. A reader who leaves a tab open for an hour sees the comments as they were until something causes a read.
+The library doesn't read again when the browser tab regains focus. A reader who leaves a tab open for an hour sees the comments as they were until something causes a read. Regaining the connection is one such cause: stale data on screen is then read again.
 
 Retention is separate from freshness. After nothing on the page shows a read, the cache keeps it for five minutes, so reopening a discussion within that time can reuse the data.
 
@@ -65,7 +65,9 @@ Where a new comment appears depends on its kind:
 - A new reply leaves sort and page alone. A refetch doesn't bring it into view when its parent shows only some of its replies. So the library keeps the reply under its parent, after the replies already loaded, until a refetch includes it.
 - An edit or a delete refreshes the discussion's collections the same way.
 
-A write continues if the reader navigates away. It finishes against its own discussion and refreshes that discussion's data. It can't change a different discussion or a provider you have since replaced.
+If the browser goes offline, a write waits. Its form says it is sending until the connection returns, and then the write goes out. Leaving the page before that loses it.
+
+A write continues if the reader navigates away. It finishes against its own discussion and refreshes that discussion's data. It can't change a different discussion or a provider you have since replaced. If it fails after the reader has moved to another discussion, only the console says so.
 
 ## The discussion's identity
 

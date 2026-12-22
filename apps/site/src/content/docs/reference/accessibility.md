@@ -114,7 +114,7 @@ discussion does not jump to it.
 - Ctrl+Enter (Cmd+Enter on macOS) in the text field submits the form, when its
   commit button is enabled.
 - Escape closes a reply or edit form only when that loses nothing: a reply with no
-  text and no name, or an edit that matches the comment. Otherwise it does nothing,
+  text and no name, or an edit whose text is unchanged. Otherwise it does nothing,
   and the key reaches your page. Cancel closes the form and discards what it
   holds. It is disabled while a submit runs.
 - Escape closes the delete confirmation unless a delete is running.

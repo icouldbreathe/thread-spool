@@ -30,7 +30,7 @@ Library tests are in
 | Shared replies and expiry | [useReplies.ts](../../../packages/thread-spool/src/react/client/hooks/useReplies.ts) | `reply-lifecycle` |
 | Comments that cannot be drawn | [ThreadNode.tsx](../../../packages/thread-spool/src/react/ui/comments/thread/ThreadNode.tsx) | `node-error-boundary` |
 | Focus after a load or retry | [Replies.tsx](../../../packages/thread-spool/src/react/ui/comments/thread/Replies.tsx), [CommentFeed.tsx](../../../packages/thread-spool/src/react/ui/comments/CommentFeed.tsx) | `focus-retention` |
-| Which form is open | [CommentCard.tsx](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx) | `discussion-interactions`, `inline-reply` |
+| Which form is open | [CommentCard.tsx](../../../packages/thread-spool/src/react/ui/comments/card/CommentCard.tsx) | `behavior/editing`, `discussion-interactions`, `inline-reply` |
 | Form input and submission | [forms/](../../../packages/thread-spool/src/react/ui/forms/) | `comment-input`, `comment-form-layout` |
 
 ## Server rendering and hydration
@@ -129,7 +129,9 @@ A load or retry button must keep focus while it runs, so it uses `aria-disabled`
 reply that the load showed. The library moves focus only when the button had it. [Focus
 tests](../../../packages/thread-spool/test/focus-retention.test.tsx) cover these cases.
 
-Loaded comments and unfinished forms stay mounted through a failed refresh.
+Loaded comments and unfinished forms stay mounted through a failed refresh. If a page or
+sort order that the reader picked fails to load, the comments go, because they belong to
+another page. The sort menu and pager stay, so that the reader can pick again.
 
 ### Discussion reset
 
@@ -188,3 +190,7 @@ the form closes the help first and leaves the form open.
   can tell them apart.
 - The card calculates relative times when it renders, and does not update them on a
   timer. Dates are in English and in the reader's time zone.
+- A comment counts as edited only when `updatedAt` is a different time from
+  `createdAt`, because many databases set both when they create a row.
+- A date that cannot be read is shown as the adapter sent it, and the `time` element
+  then has no `datetime`.

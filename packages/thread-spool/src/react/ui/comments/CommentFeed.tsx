@@ -49,6 +49,12 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
     setPrevious({ sortBy, page });
   }
 
+  const loaded = data !== undefined && !isPlaceholderData;
+  // The last page read. When another page fails to load, the controls still work from it.
+  const [lastRead, setLastRead] = useState(data);
+  if (loaded && data !== lastRead) setLastRead(data);
+  const known = data ?? (isError ? lastRead : undefined);
+
   // A background refetch of the page already shown is not a wait.
   const pending = isPlaceholderData ? origin : undefined;
   // The navigation repeats under the list only when the list is long enough to
@@ -56,9 +62,11 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
   const longList = useTallerThanViewport(listRef, Boolean(data?.items.length), data?.items);
 
   const totalPages =
-    data?.totalRootCount === undefined
+    known?.totalRootCount === undefined
       ? undefined
-      : Math.ceil(data.totalRootCount / commentsPerPage);
+      : Math.ceil(known.totalRootCount / commentsPerPage);
+  // Until the page picked has loaded, only a total says whether another follows it.
+  const hasNextPage = loaded ? data.hasNextPage : totalPages !== undefined && page < totalPages;
 
   useEffect(() => {
     if (
@@ -87,7 +95,6 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
     };
   }, []);
 
-  const loaded = data !== undefined && !isPlaceholderData;
   useLayoutEffect(() => {
     if (!retryLostFocus.current) return;
 
@@ -109,7 +116,7 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
     />
   ) : null;
 
-  if (!data) {
+  if (!known) {
     // Known before the first read, unlike the pager, which needs the response.
     const showSort = sortOptions.length > 1;
     return (
@@ -124,8 +131,7 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
 
   // Nothing to order or page through. A page still on its way out proves nothing
   // about the discussion.
-  const emptyDiscussion =
-    !isPlaceholderData && page === 1 && data.items.length === 0 && !data.hasNextPage;
+  const emptyDiscussion = loaded && page === 1 && data.items.length === 0 && !data.hasNextPage;
 
   const nav = emptyDiscussion ? null : (
     <FeedNavigation
@@ -138,7 +144,7 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
         setPage(next);
       }}
       totalPages={totalPages}
-      hasNextPage={data.hasNextPage}
+      hasNextPage={hasNextPage}
       scrollToTopRef={null}
       pending={pending}
       className={styles.feedNavigation}
@@ -152,7 +158,7 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
       <p className={controls.visuallyHidden} role="status">
         {pending ? "Updating comments" : announcement}
       </p>
-      {emptyDiscussion ? (
+      {!data ? null : emptyDiscussion ? (
         <EmptyFeed variant="discussion" locked={locked} />
       ) : data.items.length === 0 ? (
         <EmptyFeed variant="page" />
@@ -174,7 +180,7 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
             setPage(next);
           }}
           totalPages={totalPages}
-          hasNextPage={data.hasNextPage}
+          hasNextPage={hasNextPage}
           scrollToTopRef={listRef}
           pending={pending}
         />

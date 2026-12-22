@@ -126,7 +126,9 @@ The interface follows the viewer:
   or `canDeleteAny`. Or the comment is theirs, they hold `canEditOwn` or
   `canDeleteOwn`, and any `limits` time has not run out.
 - **While the viewer loads, or if it fails to load,** the form and Reply are offered
-  and Edit and Delete are hidden. The backend refuses anything the person may not do.
+  and Edit and Delete are hidden. An edit or delete form that a signed-in reader already
+  has open stays usable, so renewing a session doesn't interrupt it. The backend refuses
+  anything the person may not do.
 
 To write `getViewer`, see [The viewer](/guides/writing-an-adapter/#the-viewer) in the
 adapter guide.
