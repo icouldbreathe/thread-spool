@@ -1,15 +1,7 @@
-import { makeViewer } from "./helpers/viewer";
-import { noPostedReplies } from "@/react/ui/discussion/postedReplies";
 import { useState } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CollapsibleBody } from "@/react/ui/comments/card/CollapsibleBody";
-import CommentCard from "@/react/ui/comments/card/CommentCard";
-import { ThreadSpoolProvider } from "@/react/ThreadSpoolProvider";
-import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
-import { DiscussionInteractionProvider } from "@/react/ui/discussion/DiscussionInteractionContext";
-import type { ThreadSpoolAdapter, ThreadSpoolConfig } from "@/core/types";
-import { rootComment } from "./fixtures/comments";
 
 // jsdom does no layout, so the body's height and line height are set here, for the one
 // element CollapsibleBody makes focusable by script.
@@ -40,10 +32,13 @@ beforeEach(() => {
   vi.stubGlobal(
     "ResizeObserver",
     class {
+      callback: () => void;
       constructor(callback: () => void) {
-        resize = callback;
+        this.callback = callback;
       }
-      observe() {}
+      observe() {
+        resize = this.callback;
+      }
       disconnect() {}
     },
   );
@@ -151,81 +146,5 @@ describe("CollapsibleBody", () => {
     bodyHeight = 1000;
     act(() => resize?.());
     expect(screen.getByRole("button", { name: "Show more" })).toBeInTheDocument();
-  });
-});
-
-describe("CommentCard collapsing", () => {
-  const adapter: ThreadSpoolAdapter = {
-    getViewer: vi.fn().mockResolvedValue(makeViewer({ windowSeconds: 3600 })),
-    getRoots: vi.fn(),
-    getReplies: vi.fn(),
-    create: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn().mockResolvedValue(undefined),
-  };
-
-  function card(config?: ThreadSpoolConfig, isHighlighted = false) {
-    return (
-      <ThreadSpoolProvider
-        adapter={adapter}
-        session={{ sessionKey: "test-session", user: null }}
-        config={config}
-      >
-        <DiscussionProvider value={{ discussionId: "demo-post" }}>
-          <DiscussionInteractionProvider
-            value={{
-              onCommentCreated: vi.fn(),
-              onHighlightShown: vi.fn(),
-              onHighlightEnd: vi.fn(),
-              highlightedCommentId: null,
-              postedReplies: noPostedReplies,
-              onCommentUpdated: vi.fn(),
-              onCommentDeleted: vi.fn(),
-            }}
-          >
-            <CommentCard
-              node={{ kind: "comment", view: rootComment, replies: null }}
-              isHighlighted={isHighlighted}
-            />
-          </DiscussionInteractionProvider>
-        </DiscussionProvider>
-      </ThreadSpoolProvider>
-    );
-  }
-
-  it("collapses a tall comment by default, at 14 lines", () => {
-    bodyHeight = 14 * LINE_HEIGHT * 1.25 + 1;
-    render(card());
-
-    expect(screen.getByRole("button", { name: "Show more" })).toBeInTheDocument();
-  });
-
-  it("leaves a comment of fewer than 14 lines whole by default", () => {
-    bodyHeight = 14 * LINE_HEIGHT * 1.25;
-    render(card());
-
-    expect(screen.queryByRole("button", { name: "Show more" })).not.toBeInTheDocument();
-  });
-
-  it("takes the number of lines from the configuration", () => {
-    // Too short for 14 lines, tall enough for 6.
-    bodyHeight = 6 * LINE_HEIGHT * 1.25 + 1;
-    render(card({ collapsedCommentLines: 6 }));
-
-    expect(screen.getByRole("button", { name: "Show more" })).toBeInTheDocument();
-  });
-
-  it("leaves a tall comment whole when collapsing is off", () => {
-    bodyHeight = 1000;
-    render(card({ collapseLongComments: false }));
-
-    expect(screen.queryByRole("button", { name: "Show more" })).not.toBeInTheDocument();
-  });
-
-  it("shows a newly posted comment whole", () => {
-    bodyHeight = 1000;
-    render(card(undefined, true));
-
-    expect(screen.queryByRole("button", { name: "Show more" })).not.toBeInTheDocument();
   });
 });

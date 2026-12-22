@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import {
   buildTree,
@@ -31,7 +32,9 @@ interface Circumstances {
   config?: ThreadSpoolConfig;
 }
 
-interface Options extends Circumstances {
+interface Options
+  extends Circumstances,
+    Pick<ComponentProps<typeof ThreadSpool>, "discussionOwnerId" | "components"> {
   /** Top-level comments by key, with their replies inside them. */
   comments: Record<string, ThreadSpec>;
   /**
@@ -54,6 +57,8 @@ export async function openDiscussion({
   onRequest,
   withTotal = true,
   waitForViewer = true,
+  discussionOwnerId,
+  components,
   ...initial
 }: Options) {
   const createdAt = Date.now();
@@ -99,6 +104,8 @@ export async function openDiscussion({
       }}
       config={now.config}
       locked={now.locked}
+      discussionOwnerId={discussionOwnerId}
+      components={components}
     />
   );
 
