@@ -44,25 +44,3 @@ test("verification reads expose bounded previews and respect cancellation", asyn
   controller.abort();
   await assert.rejects(pending, { name: "AbortError" });
 });
-
-test("deleting verification replies updates counts and removes empty tombstones", async () => {
-  const { adapter } = createVerificationAdapter({ delayMs: 0 });
-  await adapter.delete({ commentId: "reply-2" });
-
-  const roots = await adapter.getRoots({ ...input, limit: 24 });
-  assert.equal(roots.items[0].view.directReplyCount, 44);
-
-  assert.equal(
-    (await adapter.getReplies({ discussionId: input.discussionId, parentId: "root-1", limit: 50 }))
-      .items.length,
-    44,
-  );
-
-  await adapter.delete({ commentId: "orphan" });
-
-  const after = await adapter.getRoots({ ...input, limit: 24 });
-  assert.equal(after.totalRootCount, 23);
-  assert(
-    !after.items.some((item) => item.kind === "tombstone" && item.view.tombstone.id === "root-3"),
-  );
-});

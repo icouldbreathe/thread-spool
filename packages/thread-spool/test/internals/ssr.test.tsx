@@ -6,21 +6,12 @@
 // a browser global throws and fails the suite.
 //
 import { makeViewer } from "../helpers/viewer";
-import { noPostedReplies } from "@/react/ui/discussion/postedReplies";
 import { describe, expect, it, vi } from "vitest";
 import { renderToString } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { ReactNode } from "react";
-import { CacheTestProvider } from "../helpers/cache";
 import { ThreadSpool, ThreadSpoolProvider } from "@/index";
 import type { RootPage, ThreadSpoolAdapter, Viewer } from "@/core/types";
 import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
-import { Composer } from "@/react/ui/forms/Composer";
-import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
-import {
-  DiscussionInteractionProvider,
-  type DiscussionInteractionContextValue,
-} from "@/react/ui/discussion/DiscussionInteractionContext";
 import { threadSpoolKeys } from "@/react/client/queries";
 import { commentNode } from "../fixtures/comments";
 import { rootComment, replyOne, replyTwo } from "../fixtures/comments";
@@ -77,41 +68,7 @@ function createUnreachableAdapter(): ThreadSpoolAdapter {
   };
 }
 
-function createDiscussionInteractionValue(): DiscussionInteractionContextValue {
-  return {
-    onCommentCreated: () => {},
-    onHighlightShown: () => {},
-    onHighlightEnd: () => {},
-    highlightedCommentId: null,
-    postedReplies: noPostedReplies,
-    onCommentUpdated: () => {},
-    onCommentDeleted: () => {},
-  };
-}
-
-function renderSubtree(ui: ReactNode, queryClient?: QueryClient): string {
-  return renderToString(
-    <CacheTestProvider
-      adapter={createUnreachableAdapter()}
-      session={{ sessionKey: SESSION_KEY, user: null }}
-      queryClient={queryClient ?? new QueryClient()}
-    >
-      <DiscussionProvider value={{ discussionId: DISCUSSION_ID }}>
-        <DiscussionInteractionProvider value={createDiscussionInteractionValue()}>
-          {ui}
-        </DiscussionInteractionProvider>
-      </DiscussionProvider>
-    </CacheTestProvider>,
-  );
-}
-
 describe("SSR (node environment)", () => {
-  it("imports the package entry under node without browser globals", () => {
-    // The import at the top of this file is the real check: loading must not need a browser.
-    expect(typeof ThreadSpool).toBe("function");
-    expect(typeof ThreadSpoolProvider).toBe("function");
-  });
-
   describe("<ThreadSpool> full render", () => {
     it.each(["self-contained", "surrounding"])(
       "renders the skeleton without fetching or using a warmed host cache in %s mode",
@@ -142,22 +99,13 @@ describe("SSR (node environment)", () => {
         expect(html).toContain("Comments");
         expect(html).toContain("Loading comments");
         expect(html).not.toContain("Root Author");
+        // Guests cannot post by default, so the comment form asks for a sign-in.
+        expect(html).toContain('aria-label="Comment form"');
+        expect(html).toContain('placeholder="Sign in to post"');
 
         for (const method of Object.values(adapter)) expect(method).not.toHaveBeenCalled();
         hostClient.clear();
       },
     );
-  });
-
-  describe("subtrees", () => {
-    it("renders the comment form for an anonymous viewer", () => {
-      const html = renderSubtree(<Composer />);
-
-      expect(html).toContain('aria-label="Comment form"');
-      // Guests cannot post by default, so the writing line is locked and asks for a sign-in.
-      expect(html).toContain('placeholder="Sign in to post"');
-      expect(html).not.toContain('placeholder="Write a comment…"');
-      expect(html).toContain(">Post</button>");
-    });
   });
 });

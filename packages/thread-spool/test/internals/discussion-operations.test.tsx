@@ -59,9 +59,10 @@ function writeMethod(adapter: ThreadSpoolAdapter, kind: Kind) {
   return adapter.create;
 }
 
-// "B" and "return-A" change the discussion in place; "remount-A" mounts a fresh one.
+// "return-A" leaves the discussion and comes back in place; "remount-A" mounts a fresh one.
+// Leaving it for good is in behavior/session.test.tsx.
 describe.each(kinds)("deferred %s ownership", (kind) => {
-  it.each(["B", "return-A", "remount-A"])(
+  it.each(["return-A", "remount-A"])(
     "keeps replacement %s interaction independent on success",
     async (replacement) => {
       const { adapter, pending } = pendingBackend();
@@ -81,10 +82,8 @@ describe.each(kinds)("deferred %s ownership", (kind) => {
       await start(within(container.querySelectorAll("section")[0]), kind);
       await waitFor(() => expect(writeMethod(adapter, kind)).toHaveBeenCalledOnce());
 
-      if (replacement !== "remount-A") rerender(view("B"));
-
-      const id = replacement === "B" ? "B" : "A";
-      rerender(view(id, replacement === "remount-A" ? "replacement" : "original"));
+      if (replacement === "return-A") rerender(view("B"));
+      rerender(view("A", replacement === "remount-A" ? "replacement" : "original"));
 
       const section = container.querySelectorAll("section")[0];
       const ui = within(section);
@@ -92,7 +91,7 @@ describe.each(kinds)("deferred %s ownership", (kind) => {
       fireEvent.change(await ui.findByRole("combobox", { name: "Sort comments" }), {
         target: { value: "oldest" },
       });
-      await ui.findByText(`${id} oldest 1`);
+      await ui.findByText("A oldest 1");
       fireEvent.change(ui.getByRole("textbox", { name: "Comment text" }), {
         target: { value: "Replacement input" },
       });
@@ -128,35 +127,6 @@ describe.each(kinds)("deferred %s ownership", (kind) => {
     },
     15000,
   );
-
-  it("keeps late failures out of a replacement while retaining diagnostics", async () => {
-    const report = vi.spyOn(console, "error").mockImplementation(() => {});
-    const { adapter, pending } = pendingBackend();
-    const failure = new Error("old write failure");
-
-    const view = (id: string) => (
-      <ThreadSpool adapter={adapter} discussionId={id} config={{ allowAnonymous: true }} />
-    );
-
-    try {
-      const { rerender, container } = render(view("A"));
-      await start(within(container.querySelector("section")!), kind);
-      await waitFor(() => expect(writeMethod(adapter, kind)).toHaveBeenCalledOnce());
-
-      rerender(view("B"));
-
-      const input = await screen.findByRole("textbox", { name: "Comment text" });
-      fireEvent.change(input, { target: { value: "Replacement input" } });
-      await act(async () => {
-        pending.reject(failure);
-      });
-      expect(input).toHaveValue("Replacement input");
-      expect(screen.queryByRole("alert")).toBeNull();
-      expect(report).toHaveBeenCalledWith(expect.any(String), failure);
-    } finally {
-      report.mockRestore();
-    }
-  });
 });
 
 it.each(["root", "reply", "edit"] as const)(

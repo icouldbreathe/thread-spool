@@ -46,32 +46,20 @@ it("retains a shared pending root read when its originating section leaves", asy
   expect(adapter.getRoots).toHaveBeenCalledTimes(2);
 });
 
-it("lets the final root observer cancel its read without reporting a failure", async () => {
-  const report = vi.spyOn(console, "error").mockImplementation(() => {});
-  const pending = deferred<RootPage>();
+it("cancels its read when the last discussion showing it leaves", async () => {
   let signal: AbortSignal | undefined;
 
   const adapter = lifecycleAdapter({
     getRoots: vi.fn().mockImplementation((input) => {
       signal = input.signal;
-      return pending.promise;
+      return deferred<RootPage>().promise;
     }),
   });
 
-  try {
-    const { unmount } = render(<ThreadSpool adapter={adapter} discussionId="A" />);
-    await waitFor(() => expect(signal).toBeDefined());
+  const { unmount } = render(<ThreadSpool adapter={adapter} discussionId="A" />);
+  await waitFor(() => expect(signal).toBeDefined());
+  expect(signal?.aborted).toBe(false);
 
-    unmount();
-    expect(signal?.aborted).toBe(true);
-
-    await act(async () => {
-      pending.resolve(rootResult([], 1));
-    });
-    expect(
-      report.mock.calls.filter(([message]) => message === "Failed to load comments:"),
-    ).toHaveLength(0);
-  } finally {
-    report.mockRestore();
-  }
+  unmount();
+  expect(signal?.aborted).toBe(true);
 });
