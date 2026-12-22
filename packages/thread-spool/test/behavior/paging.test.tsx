@@ -394,6 +394,22 @@ describe("while a page or order loads", () => {
     },
   );
 
+  it("after a failure Try again shows the page that failed", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await openDiscussion({
+      comments: comments(3),
+      config: perPage(1),
+      onRequest: (operation, sent) => {
+        if (operation === "getRoots" && count(sent) === 2) throw new Error("down");
+      },
+    });
+    press("Next page");
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+    await shows(2);
+    expect(currentPage()).toBe("2");
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  });
+
   it("after a failure the reader can pick another order", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     await openDiscussion({
