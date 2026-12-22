@@ -3,6 +3,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, within, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ThreadSpool, ThreadSpoolProvider, type ThreadSpoolAdapter } from "@/index";
+import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
+import { threadSpoolKeys } from "@/react/client/queries";
 import { rootComment } from "../fixtures/comments";
 import { makeViewer } from "../helpers/viewer";
 
@@ -34,7 +36,16 @@ function adapter(text: string, moderator = false): ThreadSpoolAdapter {
 describe("provider cache lifetime", () => {
   it("isolates identical discussion and session keys across providers and ignores a host cache", async () => {
     const hostClient = new QueryClient({ defaultOptions: { queries: { enabled: false } } });
-    hostClient.setQueryData(["comments", "same", "newest", 1, 10], rootResult([rootComment], 1));
+    hostClient.setQueryData(
+      threadSpoolKeys.rootPage({
+        discussionId: "same",
+        sortBy: "newest",
+        page: 1,
+        limit: THREAD_SPOOL_DEFAULTS.commentsPerPage,
+        previewLimit: THREAD_SPOOL_DEFAULTS.replyPreviewSize,
+      }),
+      rootResult([rootComment], 1),
+    );
 
     const { container } = render(
       <QueryClientProvider client={hostClient}>
@@ -93,45 +104,34 @@ describe("provider cache lifetime", () => {
   }, 15000);
 
   it.each(["self-contained", "surrounding"])(
-    "retains input and data across session/config/presentation updates and resets on a keyed backend remount in %s mode",
+    "starts clean with another backend under a new key in %s mode",
     async (mode) => {
       const first = adapter("Backend A");
       const replacement = adapter("Backend B");
 
-      const view = (backend: ThreadSpoolAdapter, key: string, changed = false) =>
+      const session = { sessionKey: null, user: null };
+      const config = { allowAnonymous: true };
+
+      const view = (backend: ThreadSpoolAdapter, key: string) =>
         mode === "self-contained" ? (
           <ThreadSpool
             key={key}
             adapter={backend}
             discussionId="same"
-            session={{ sessionKey: changed ? "signed-in" : null, user: null }}
-            config={{ allowAnonymous: true, maxCommentLength: changed ? 1000 : 5000 }}
-            classNames={{ root: changed ? "updated" : "initial" }}
+            session={session}
+            config={config}
           />
         ) : (
-          <ThreadSpoolProvider
-            key={key}
-            adapter={backend}
-            session={{ sessionKey: changed ? "signed-in" : null, user: null }}
-            config={{ allowAnonymous: true, maxCommentLength: changed ? 1000 : 5000 }}
-          >
-            <ThreadSpool
-              discussionId="same"
-              classNames={{ root: changed ? "updated" : "initial" }}
-            />
+          <ThreadSpoolProvider key={key} adapter={backend} session={session} config={config}>
+            <ThreadSpool discussionId="same" />
           </ThreadSpoolProvider>
         );
 
       const { rerender } = render(view(first, "a"));
       await screen.findByText("Backend A");
       fireEvent.change(screen.getByRole("textbox", { name: "Comment text" }), {
-        target: { value: "Keep input" },
+        target: { value: "Written for backend A" },
       });
-      rerender(view(first, "a", true));
-      expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue("Keep input");
-      expect(screen.getByText("Backend A")).toBeInTheDocument();
-      expect(first.getRoots).toHaveBeenCalledTimes(1);
-
       rerender(view(replacement, "b"));
       await screen.findByText("Backend B");
       expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue("");

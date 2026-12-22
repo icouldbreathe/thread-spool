@@ -19,6 +19,7 @@ import { makeViewer } from "../helpers/viewer";
 
 it("decodes canonical views, tombstone nodes and viewers while stripping extra fields", () => {
   expect(commentViewSchema.parse({ ...rootComment, extra: true })).toEqual(rootComment);
+  expect(commentSchema.parse({ ...rootComment.comment, extra: true })).toEqual(rootComment.comment);
 
   const marker = {
     kind: "tombstone",
@@ -47,6 +48,10 @@ it("decodes canonical views, tombstone nodes and viewers while stripping extra f
 
   const viewer = makeViewer({ windowSeconds: 900 });
   expect(viewerSchema.parse({ ...viewer, extra: true })).toEqual(viewer);
+
+  // No time at all to edit or delete, which is not the same as no limit.
+  const noTime = makeViewer({ windowSeconds: 0 });
+  expect(viewerSchema.parse(noTime)).toEqual(noTime);
 
   expect(viewerSchema.parse({ ...viewer, limits: undefined })).toEqual({
     ...viewer,
@@ -151,15 +156,6 @@ it("accepts an account with or without profiles and a tag, but no incomplete pro
   expect(withAuthor({ ...account, profiles: [{ provider: "email" }] })).toBe(false);
   expect(withAuthor({ ...account, tag: "" })).toBe(false);
   expect(withAuthor({ ...account, id: undefined })).toBe(false);
-});
-
-it("composes canonical model schemas without changing data", () => {
-  expect(commentSchema.parse(rootComment.comment)).toEqual(rootComment.comment);
-  expect(commentViewSchema.parse(rootComment)).toEqual(rootComment);
-
-  expect(viewerSchema.parse(makeViewer({ windowSeconds: 0 }))).toEqual(
-    makeViewer({ windowSeconds: 0 }),
-  );
 });
 
 it("preserves inferred readonly collections and recursive discriminated shapes", () => {

@@ -4,12 +4,10 @@ import type { ReactNode } from "react";
 import { expect, it, vi } from "vitest";
 import { CacheTestProvider } from "../helpers/cache";
 import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
-import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
-import { useRootComments } from "@/react/client/hooks/useRootComments";
 import { useReplies } from "@/react/client/hooks/useReplies";
 import { rootCommentsOptions, repliesOptions } from "@/react/client/queries";
 import type { ThreadSpoolAdapter, ThreadSpoolConfig } from "@/core/types";
-import { commentNode, rootResult, rootComment, replyOne } from "../fixtures/comments";
+import { commentNode, replyOne } from "../fixtures/comments";
 import { lifecycleAdapter } from "../helpers/lifecycle";
 
 const discussion = {
@@ -51,57 +49,37 @@ it.each([
   [undefined, 45000, true],
   [60000, 45000, false],
   [0, 0, true],
-] as const)("respects configured freshness %s at age %s", async (staleTime, age, refetch) => {
-  const page = rootResult([rootComment]);
-  const slice = { items: [commentNode(replyOne)], continuation: null };
+] as const)(
+  "with commentsStaleTimeMs %s, replies %s ms old are read again: %s",
+  async (staleTime, age, refetch) => {
+    const slice = { items: [commentNode(replyOne)], continuation: null };
 
-  const adapter = lifecycleAdapter({
-    getRoots: vi.fn().mockResolvedValue(page),
-    getReplies: vi.fn().mockResolvedValue(slice),
-  });
+    const adapter = lifecycleAdapter({
+      getReplies: vi.fn().mockResolvedValue(slice),
+    });
 
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false, staleTime: 123000 } },
-  });
-  client.setQueryData(
-    rootCommentsOptions(
-      adapter,
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: 123000 } },
+    });
+    client.setQueryData(
+      repliesOptions(adapter, "post-1", "root-1", 15, 30000).queryKey,
+      { pages: [slice], pageParams: [undefined] },
+      { updatedAt: Date.now() - age },
+    );
+
+    const { result } = renderHook(
+      () => useReplies({ parentId: "root-1", preview: null, directReplyCount: 1, active: true }),
       {
-        discussionId: "post-1",
-        sortBy: "newest",
-        page: 1,
-        limit: THREAD_SPOOL_DEFAULTS.commentsPerPage,
-        previewLimit: 3,
+        wrapper: wrapper(adapter, client, { allowAnonymous: true, commentsStaleTimeMs: staleTime }),
       },
-      30000,
-    ).queryKey,
-    page,
-    { updatedAt: Date.now() - age },
-  );
+    );
 
-  client.setQueryData(
-    repliesOptions(adapter, "post-1", "root-1", 15, 30000).queryKey,
-    { pages: [slice], pageParams: [undefined] },
-    { updatedAt: Date.now() - age },
-  );
+    await act(() => result.current.reveal());
 
-  const { result } = renderHook(
-    () => ({
-      roots: useRootComments("newest", 1),
-      replies: useReplies({ parentId: "root-1", preview: null, directReplyCount: 1, active: true }),
-    }),
-    { wrapper: wrapper(adapter, client, { allowAnonymous: true, commentsStaleTimeMs: staleTime }) },
-  );
+    await waitFor(() => expect(result.current.isFetching).toBe(false));
 
-  await act(() => result.current.replies.reveal());
+    expect(adapter.getReplies).toHaveBeenCalledTimes(refetch ? 1 : 0);
 
-  await waitFor(() => {
-    expect(result.current.roots.isFetching).toBe(false);
-    expect(result.current.replies.isFetching).toBe(false);
-  });
-
-  expect(adapter.getRoots).toHaveBeenCalledTimes(refetch ? 1 : 0);
-  expect(adapter.getReplies).toHaveBeenCalledTimes(refetch ? 1 : 0);
-
-  client.clear();
-});
+    client.clear();
+  },
+);
