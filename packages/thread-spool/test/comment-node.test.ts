@@ -8,6 +8,7 @@ const comment: CommentNode = {
   view: { comment: rootComment.comment, directReplyCount: 4 },
   replies: null,
 };
+
 const tombstone: CommentNode = {
   kind: "tombstone",
   view: { tombstone: { id: "gone", parentId: null }, directReplyCount: 4 },

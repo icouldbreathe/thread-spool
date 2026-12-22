@@ -5,20 +5,16 @@ import type { LineDraw } from "./LineRow";
 import { ReplyControlRow } from "./ReplyControlRow";
 import styles from "./thread.module.css";
 
-export interface ReplyLoadMoreProps {
-  /** A load-more row always closes the drawing, so an elbow. */
+interface ReplyLoadMoreProps {
+  /** "elbow" or null: a load-more row always closes the drawing. */
   draw?: LineDraw | null;
   /** The owning list's action. */
   lineAction?: RefObject<(() => void) | null>;
-  /** Whether more replies can be loaded. Without any, and without an error, nothing is drawn. */
   hasMore: boolean;
-  /** Set while a load is running: the words stay and the busy mark joins them. */
   loading: boolean;
-  /** Why the last load failed. Set, it replaces the button with the error and a retry. */
+  /** Replaces the button with the error and a retry. */
   errorMessage: string | null;
-  /** Called when Load more replies is pressed. */
   onLoadMore: () => void;
-  /** Called when Try again is pressed after a failed load. */
   onRetry: () => void;
   /** Put on whichever button the row is showing. */
   controlRef?: Ref<HTMLButtonElement>;
@@ -52,8 +48,7 @@ export function ReplyLoadMore({
 
   return (
     <ReplyControlRow control="more" draw={draw} lineAction={lineAction}>
-      {/* The words stay while it loads, so the control keeps its width and
-          its accessible name; the mark only joins them. */}
+      {/* The words stay while it loads, so the control keeps its width and its accessible name. */}
       <button
         ref={controlRef}
         type="button"

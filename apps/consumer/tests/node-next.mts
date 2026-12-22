@@ -108,17 +108,20 @@ import {
 export const decodedRootPage: import("@icouldbreathe/thread-spool").RootPage = rootPageSchema.parse(
   { items: [], hasNextPage: false },
 );
+
 export const decodedReplySlice: import("@icouldbreathe/thread-spool").ReplySlice =
   replySliceSchema.parse({
     items: [],
     continuation: null,
   });
+
 export const validatedAdapter: ThreadSpoolAdapter = validateThreadSpoolAdapter(adapter);
 export const decodedCreateDraft: import("@icouldbreathe/thread-spool").CommentCreateDraft =
   commentCreateDraftSchema.parse(JSON.parse("{}"));
 export const decodedUpdateDraft: import("@icouldbreathe/thread-spool").CommentUpdateDraft =
   commentUpdateDraftSchema.parse(JSON.parse("{}"));
 export const serverAffordances: CommentAffordances = getCommentAffordances(view.comment, undefined);
+
 export function decodeFailureKind(
   value: unknown,
 ): import("@icouldbreathe/thread-spool").ThreadSpoolErrorCode | undefined {
@@ -129,15 +132,18 @@ import {
   normalizeThreadSpoolError,
   type NormalizeThreadSpoolErrorOptions,
 } from "@icouldbreathe/thread-spool";
+
 const normalizationOptions: NormalizeThreadSpoolErrorOptions = {
   status: 403,
   code: "forbidden",
   userMessage: "Safe denial",
 };
+
 export const normalizedFailure: Error = normalizeThreadSpoolError(
   new Error("backend"),
   normalizationOptions,
 );
+
 // @ts-expect-error Backend codes require adapter-specific classification.
 normalizeThreadSpoolError(null, { code: "42501" });
 

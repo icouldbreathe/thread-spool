@@ -36,11 +36,8 @@ const meta = preview.type<DiscussionTypes>().meta({
 });
 
 /**
- * A gallery story set through the palette tokens alone, pinned to its own host page and to no
- * toolbar palette: Storybook pins a story to the globals it names and disables their toolbar
- * items for it, so every entry shows its own palette whatever the Palette toolbar holds. The
- * section is transparent and the page is its backdrop. The dark preset supplies
- * `color-scheme: dark`; everything else is derived.
+ * Pins a gallery story to its own palette, whatever the Palette toolbar holds: Storybook disables
+ * the toolbar items of the globals that a story names.
  */
 function paletteAnnotations(palette: Palette) {
   return {
@@ -66,9 +63,8 @@ export const Black = meta.story(paletteAnnotations(palettes.black));
 export const Ember = meta.story(paletteAnnotations(palettes.ember));
 
 /**
- * The story of every palette, by its key in `palettes`. Adding, renaming or removing a palette
- * without its story here is a type error, which the page's own lookup could only report when
- * it rendered. The page reads the stories from here and passes this file's exports as `meta`.
+ * The story of every palette, by its key in `palettes`. A palette without its story here is a
+ * type error.
  */
 export const paletteEntries = {
   libraryLight: LibraryLight,

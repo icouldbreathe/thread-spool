@@ -16,8 +16,8 @@ interface Props {
 }
 
 /**
- * The writing line. It never truncates: a pasted or typed overflow stays so the
- * reader can trim it, and the form's bar carries the count and blocks the commit.
+ * Never truncates: an overflow stays so the reader can trim it, and the form's bar carries the
+ * count and blocks the commit.
  */
 export function BodyField({
   id,

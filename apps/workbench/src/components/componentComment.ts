@@ -2,8 +2,8 @@ import type { Comment } from "@icouldbreathe/thread-spool";
 import { mira, ravi } from "../fixture/datasets/realistic";
 import { owner } from "../fixture/datasets/people";
 
-// Props-only stories draw one comment by the realistic dataset's people. A story about an edge
-// case takes its values from the edge-case dataset and says so.
+// Props-only stories use the realistic dataset's people. An edge-case story takes its values from
+// the edge-case dataset and says so.
 export { owner as aliceAuthor, mira as guestAuthor, ravi as gitlabAuthor };
 
 export const baseComment: Comment = {

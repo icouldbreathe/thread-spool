@@ -10,7 +10,7 @@ const drawings = (status: HTMLElement) => status.querySelectorAll(':scope > [ari
 
 describe("comments loading", () => {
   it("announces the skeleton rows as one status", () => {
-    render(<CommentsLoading loading immediate count={3} />);
+    render(<CommentsLoading count={3} />);
     const status = screen.getByRole("status");
     expect(status).toHaveTextContent(/^Loading comments$/);
     expect(status.querySelectorAll("li")).toHaveLength(3);
@@ -18,7 +18,8 @@ describe("comments loading", () => {
   });
 
   it("builds each row from the card's own parts, with nothing to act on", () => {
-    render(<CommentsLoading loading immediate count={3} />);
+    render(<CommentsLoading count={3} />);
+
     const status = screen.getByRole("status");
     for (const row of status.querySelectorAll("li")) {
       const parts = [
@@ -29,8 +30,10 @@ describe("comments loading", () => {
         `.${card.content} > .${card.meta} > .${card.when}`,
         `.${card.meta} > .${card.actions} > .${card.action}`,
       ];
+
       for (const part of parts) expect(row.querySelector(part), part).not.toBeNull();
     }
+
     // It borrows the card's looks without posing as a comment.
     expect(
       status.querySelector("a, button, [role='article'], [class*='thread-spool-']"),
@@ -38,22 +41,15 @@ describe("comments loading", () => {
   });
 
   it("holds the sort button's place only when asked, apart from the rows", () => {
-    const { rerender } = render(<CommentsLoading loading immediate count={2} />);
+    const { rerender } = render(<CommentsLoading count={2} />);
     const status = screen.getByRole("status");
+
     expect(drawings(status)).toHaveLength(1);
 
-    rerender(<CommentsLoading loading immediate count={2} showSort />);
+    rerender(<CommentsLoading count={2} showSort />);
     expect(drawings(status)).toHaveLength(2);
     expect(status.querySelectorAll("li")).toHaveLength(2);
     expect(status).toHaveTextContent(/^Loading comments$/);
-  });
-
-  it("writes the text variant beside a busy mark", () => {
-    render(<CommentsLoading loading immediate type="text" />);
-    const status = screen.getByRole("status");
-    expect(status).toHaveTextContent(/^Loading comments$/);
-    expect(status.firstElementChild?.tagName).toBe("svg");
-    expect(status.firstElementChild).toHaveAttribute("aria-hidden", "true");
   });
 });
 
@@ -71,6 +67,7 @@ describe("the feed's first load", () => {
     },
   ])("draws what the configuration promises: $name", ({ config, rows, sort }) => {
     const never = () => new Promise<never>(() => {});
+
     render(
       <ThreadSpool
         adapter={{
@@ -86,6 +83,7 @@ describe("the feed's first load", () => {
         config={config}
       />,
     );
+
     const status = screen.getByText("Loading comments").closest<HTMLElement>('[role="status"]')!;
     expect(status.querySelectorAll("li")).toHaveLength(rows);
     expect(drawings(status)).toHaveLength(sort ? 2 : 1);

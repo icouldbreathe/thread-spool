@@ -4,24 +4,17 @@ import { formatFullTime, formatRelativeTime } from "@/core/utils/time";
 import styles from "./card.module.css";
 import { joinClasses } from "../../utils/classNames";
 
-export interface CommentFooterProps {
-  /** The comment whose time is shown, as edited when it has an update time. */
+interface CommentFooterProps {
   comment: Comment;
   /** The author's name element, which describes each action: "Reply, Alice". */
   authorNameId?: string;
   /** One of the comment's inline forms is open, so only the time is shown. */
   formOpen: boolean;
-  /** Called when Reply is pressed. */
   onReply: () => void;
-  /** Called when Edit is pressed. */
   onEdit: () => void;
-  /** Whether to offer Reply. */
   canReply: boolean;
-  /** Whether to offer Edit. */
   canEdit: boolean;
-  /** Whether to offer Delete. */
   canDelete: boolean;
-  /** Called when Delete is pressed. */
   onDelete: () => void;
 }
 

@@ -5,7 +5,6 @@ import { ComponentFixture } from "./ComponentFixture";
 import { withThreadSpoolRoot } from "../components/withThreadSpoolRoot";
 
 type Args = {
-  /** A thread of the edge-case dataset. */
   thread: "text-tall-list" | "text-tall-code" | "text-at-limit";
   collapseLongComments: boolean;
   collapsedCommentLines: number;
@@ -57,14 +56,13 @@ const body = (canvasElement: HTMLElement) =>
 /** A line of the body's own text, in pixels. */
 const lineHeight = (element: HTMLElement) => parseFloat(getComputedStyle(element).lineHeight);
 
-/** Cut at the configured lines, faded, with a button to show the rest. */
 export const TallList = meta.story({
   name: "Tall list",
   play: async ({ canvas, canvasElement }) => {
     await canvas.findByRole("button", { name: "Show more" });
+
     const element = body(canvasElement);
     await expect(element).toHaveAttribute("data-collapsed", "true");
-    // Fourteen lines of the body's text, with the rest cut off behind a mask.
     await expect(Math.abs(element.clientHeight - 14 * lineHeight(element))).toBeLessThan(1);
     await expect(element.scrollHeight).toBeGreaterThan(element.clientHeight);
     await expect(getComputedStyle(element).maskImage).not.toBe("none");
@@ -98,7 +96,6 @@ export const TallCode = meta.story({
   },
 });
 
-/** Fewer lines kept in view. */
 export const SixLines = meta.story({
   name: "Six lines",
   args: { collapsedCommentLines: 6 },
@@ -110,8 +107,8 @@ export const SixLines = meta.story({
 });
 
 /**
- * A body inside the margin past its lines is shown whole: the button would hide a few lines.
- * The list is 28 lines tall, past 24 but not past the quarter more (30) that collapses it.
+ * Past its lines but inside the margin, a body is shown whole. The list is 28 lines tall: past 24,
+ * but not past the 30 that collapses it.
  */
 export const WithinTheMargin = meta.story({
   name: "Within the margin",
@@ -123,7 +120,6 @@ export const WithinTheMargin = meta.story({
   },
 });
 
-/** Collapsing off: the whole body, however tall. */
 export const Off = meta.story({
   args: { collapseLongComments: false },
   play: async ({ canvas }) => {

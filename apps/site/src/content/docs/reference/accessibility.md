@@ -223,6 +223,11 @@ Some text is yours, and you can write it in the page's language:
 - the titles and text of the form help,
 - an error message your adapter supplies as `userMessage`.
 
+## Right-to-left text
+
+Right-to-left pages are not supported yet. Much of the layout mirrors when your page sets
+`dir="rtl"`, but it is not fully checked and may change.
+
 ## What stays with your app
 
 - **The page's colours.** The library does not paint your page. For a custom palette,

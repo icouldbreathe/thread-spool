@@ -4,8 +4,8 @@ import type { FixtureRuntime } from "./runtime";
 import { panelEvents } from "./panelProtocol";
 import type { FixtureCommand, LiveFixtureState } from "./panelProtocol";
 
-// The preview half of the Fixture panel: the mounted fixtures register here and
-// the panel's commands reach them through the Storybook channel.
+// The mounted fixtures register here, and the Fixture panel's commands reach them through the
+// Storybook channel.
 
 interface Entry {
   label: string;
@@ -30,7 +30,9 @@ function state(): LiveFixtureState[] {
 /** Emits once per task, so StrictMode's unregister and register pair sends one message. */
 function scheduleEmit() {
   if (scheduled) return;
+
   scheduled = true;
+
   queueMicrotask(() => {
     scheduled = false;
     addons.getChannel().emit(panelEvents.state, state());
@@ -39,9 +41,12 @@ function scheduleEmit() {
 
 function listen() {
   if (listening) return;
+
   listening = true;
+
   const channel = addons.getChannel();
   channel.on(panelEvents.request, () => scheduleEmit());
+
   channel.on(panelEvents.command, (command: FixtureCommand) => {
     const entry = entries.get(command.key);
     if (!entry) return;
@@ -55,6 +60,7 @@ function register(key: string, entry: Omit<Entry, "off">) {
   listen();
   entries.set(key, { ...entry, off: entry.runtime.subscribe(scheduleEmit) });
   scheduleEmit();
+
   return () => {
     entries.get(key)?.off();
     entries.delete(key);
@@ -63,16 +69,17 @@ function register(key: string, entry: Omit<Entry, "off">) {
 }
 
 /**
- * Shows a mounted fixture in the Fixture panel. Effect replay unregisters and
- * registers again in one commit, and the panel hears the final state only.
- * `reset` is the rebuild the panel's Reset data runs, when the fixture has one.
+ * Shows a mounted fixture in the Fixture panel. `reset` is the rebuild that the panel's Reset data
+ * runs, when the fixture has one.
  */
 export function useLiveFixture(label: string, runtime: FixtureRuntime, reset?: () => void) {
   const key = useId();
   const latestReset = useRef(reset);
+
   useEffect(() => {
     latestReset.current = reset;
   });
+
   const canReset = reset !== undefined;
   useEffect(
     () =>

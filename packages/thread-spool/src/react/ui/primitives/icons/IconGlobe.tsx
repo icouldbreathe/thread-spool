@@ -1,6 +1,5 @@
 import type { IconProps } from "./IconProps";
 
-/** A globe, for a profile whose provider the host gives no logo. */
 export default function IconGlobe({ size = 24, ...props }: IconProps) {
   return (
     <svg

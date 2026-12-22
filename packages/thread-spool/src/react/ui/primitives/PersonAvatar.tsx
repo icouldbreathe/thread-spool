@@ -9,7 +9,6 @@ interface Props {
   /** Their account id, which picks the shade. Without one the shade is the plain accent. */
   accountId?: string;
   src?: string;
-  /** The host's picture for a person whose own is missing or fails. */
   defaultSrc?: string | null;
   size: number;
   className?: string;
@@ -17,10 +16,8 @@ interface Props {
 }
 
 /**
- * An avatar, for comment authors and the viewer alike: the person's picture, else
- * the host's default one, else the library's own, which is a signed-in person's
- * initial in a shade picked by their account id, or the guest mark. It fills the box
- * its owner gives it.
+ * The person's picture, else the host's default one, else the library's own: an initial, or the
+ * guest mark. It fills the box its owner gives it.
  */
 export function PersonAvatar({
   name,
@@ -35,8 +32,8 @@ export function PersonAvatar({
   const picture = [src, defaultSrc].find((url): url is string =>
     Boolean(url && !failed.includes(url)),
   );
-  // A server-rendered picture can fail before React listens for it. Asking again
-  // repeats the error; a picture that merely has no size of its own loads.
+
+  // A server-rendered picture can fail before React listens for it. Asking again repeats the error.
   const recheck = useCallback(
     (image: HTMLImageElement | null) => {
       if (picture && image?.complete && image.naturalWidth === 0) image.src = picture;
@@ -63,6 +60,7 @@ export function PersonAvatar({
   }
 
   const initial = name === undefined ? undefined : initialOf(name);
+
   return (
     <span
       className={joinClasses(styles.avatar, className, styles.avatarFallback)}

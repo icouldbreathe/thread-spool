@@ -1,12 +1,12 @@
 /*
- * The demo's example palettes: the blocks from the styling docs' "Example palettes" page, each
- * scoped to the stage when the visitor picks it. The stage takes the palette's background so the
- * panel matches what the discussion paints.
+ * Copied from the styling docs' "Example palettes" page. The discussion is
+ * transparent, so the stage paints the background.
  */
 .demo-stage[data-palette="catppuccin-latte"] {
   background: #eff1f5;
   color-scheme: light;
 }
+
 .demo-stage[data-palette="catppuccin-latte"] .thread-spool-root {
   color-scheme: light;
   --thread-spool-background: #eff1f5;
@@ -16,10 +16,12 @@
   --thread-spool-secondary: #575970;
   --thread-spool-contrast: 2;
 }
+
 .demo-stage[data-palette="catppuccin-mocha"] {
   background: #1e1e2e;
   color-scheme: dark;
 }
+
 .demo-stage[data-palette="catppuccin-mocha"] .thread-spool-root {
   color-scheme: dark;
   --thread-spool-background: #1e1e2e;
@@ -27,10 +29,12 @@
   --thread-spool-accent: #cba6f7;
   --thread-spool-error: #f38ba8;
 }
+
 .demo-stage[data-palette="gruvbox-light"] {
   background: #fbf1c7;
   color-scheme: light;
 }
+
 .demo-stage[data-palette="gruvbox-light"] .thread-spool-root {
   color-scheme: light;
   --thread-spool-background: #fbf1c7;
@@ -39,10 +43,12 @@
   --thread-spool-error: #9d0006;
   --thread-spool-contrast: 1.5;
 }
+
 .demo-stage[data-palette="gruvbox-dark"] {
   background: #282828;
   color-scheme: dark;
 }
+
 .demo-stage[data-palette="gruvbox-dark"] .thread-spool-root {
   color-scheme: dark;
   --thread-spool-background: #282828;
@@ -51,10 +57,12 @@
   --thread-spool-error: #ff503b;
   --thread-spool-secondary: #a99e84;
 }
+
 .demo-stage[data-palette="rose-pine-dawn"] {
   background: #faf4ed;
   color-scheme: light;
 }
+
 .demo-stage[data-palette="rose-pine-dawn"] .thread-spool-root {
   color-scheme: light;
   --thread-spool-background: #faf4ed;
@@ -64,10 +72,12 @@
   --thread-spool-secondary: #645f75;
   --thread-spool-contrast: 1.5;
 }
+
 .demo-stage[data-palette="rose-pine-moon"] {
   background: #232136;
   color-scheme: dark;
 }
+
 .demo-stage[data-palette="rose-pine-moon"] .thread-spool-root {
   color-scheme: dark;
   --thread-spool-background: #232136;
@@ -75,10 +85,12 @@
   --thread-spool-accent: #9ccfd8;
   --thread-spool-error: #eb6f92;
 }
+
 .demo-stage[data-palette="tokyo-day"] {
   background: #e1e2e7;
   color-scheme: light;
 }
+
 .demo-stage[data-palette="tokyo-day"] .thread-spool-root {
   color-scheme: light;
   --thread-spool-background: #e1e2e7;
@@ -89,10 +101,12 @@
   --thread-spool-border: #b4b9d3;
   --thread-spool-contrast: 2;
 }
+
 .demo-stage[data-palette="tokyo-night"] {
   background: #1a1b26;
   color-scheme: dark;
 }
+
 .demo-stage[data-palette="tokyo-night"] .thread-spool-root {
   color-scheme: dark;
   --thread-spool-background: #1a1b26;
@@ -101,10 +115,12 @@
   --thread-spool-error: #f7768e;
   --thread-spool-secondary: #888fb0;
 }
+
 .demo-stage[data-palette="nord-light"] {
   background: #eceff4;
   color-scheme: light;
 }
+
 .demo-stage[data-palette="nord-light"] .thread-spool-root {
   color-scheme: light;
   --thread-spool-background: #eceff4;
@@ -114,10 +130,12 @@
   --thread-spool-secondary: #5a5e68;
   --thread-spool-contrast: 1.5;
 }
+
 .demo-stage[data-palette="nord-dark"] {
   background: #2e3440;
   color-scheme: dark;
 }
+
 .demo-stage[data-palette="nord-dark"] .thread-spool-root {
   color-scheme: dark;
   --thread-spool-background: #2e3440;
@@ -126,10 +144,12 @@
   --thread-spool-error: #e28189;
   --thread-spool-secondary: #acb1b8;
 }
+
 .demo-stage[data-palette="black"] {
   background: #000000;
   color-scheme: dark;
 }
+
 .demo-stage[data-palette="black"] .thread-spool-root {
   color-scheme: dark;
   --thread-spool-background: #000000;

@@ -5,15 +5,13 @@ import type { ThreadSpoolClassNames, ThreadSpoolComponents } from "./ui/types";
 import "./ui/styles.css";
 
 interface DiscussionPresentationProps {
-  /**
-   * The identifier for the discussion being rendered. Renamed to
-   * `discussionId` in strategic refactor 4 alongside the v2 model.
-   */
+  /** Your id for the discussion, passed to the adapter. */
   discussionId: string;
+  /** The account `id` of the page's owner. Their comments are marked "Author". */
   discussionOwnerId?: string;
   /**
-   * Whether the discussion takes no new comments: the comment form is shut and no Reply is
-   * offered. Editing and deleting are unaffected. The backend must refuse the writes itself.
+   * Shuts the comment form and hides Reply. Editing and deleting still work. The backend must
+   * refuse the writes itself.
    */
   locked?: boolean;
   classNames?: ThreadSpoolClassNames;
@@ -27,11 +25,8 @@ export type ThreadSpoolProps = DiscussionPresentationProps &
   );
 
 /**
- * Renders one discussion's comment thread.
- *
- * Can be rendered directly with `adapter` and optional `session` props (self-contained
- * convenience overload), or within a parent `ThreadSpoolProvider`.
- * See docs/development/reference/integration.md and docs/development/ARCHITECTURE.md.
+ * Renders one discussion. Give it an `adapter`, or render it inside a `ThreadSpoolProvider`, which
+ * then supplies the adapter, session and configuration.
  */
 export default function ThreadSpool(props: ThreadSpoolProps) {
   const { discussionId, discussionOwnerId, locked, adapter, session, config } = props;

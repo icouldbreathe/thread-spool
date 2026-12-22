@@ -7,7 +7,7 @@ const priya = signedIn("github", "priyar", "Priya Raman", {
   profileUrl: "https://github.com/priyar",
   avatarUrl: picture("Priya", "b6e3f4"),
 });
-// Two profiles on one account.
+
 const hollis = {
   ...signedIn("github", "hollis-q", "Hollis Quinn"),
   profiles: [
@@ -15,13 +15,16 @@ const hollis = {
     { provider: "gitlab", handle: "hollis.quinn", url: "https://gitlab.com/hollis.quinn" },
   ],
 };
+
 const tomasz = signedIn("gitlab", "tomek-b", "Tomasz Brandt", {
   profileUrl: "https://gitlab.com/tomek-b",
 });
+
 const ravi = signedIn("gitlab", "ravi-s", "Ravi Shah", {
   profileUrl: "https://gitlab.com/ravi-s",
   avatarUrl: picture("Ravi", "ffdfbf"),
 });
+
 const ingrid = signedIn("google", "ingrid-s", "Ingrid Solberg", {
   avatarUrl: picture("Ingrid", "d1d4f9"),
 });
@@ -34,7 +37,6 @@ const mira = guestNamed("Mira");
 const dan = guestNamed("pi_dan");
 const lena = guestNamed("Lena K.");
 
-/** Two of the people above, for stories that draw one comment from props. */
 export { mira, ravi };
 
 /** The root threads by key, which is also the key of the `thread` seed option. */

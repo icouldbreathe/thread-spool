@@ -21,11 +21,8 @@ function ageSeconds(comment: AffordanceSubject, now: Date): number {
 }
 
 /**
- * Which of edit, delete and reply a viewer may be offered. The discussion uses it to show
- * controls, and a server can use it to apply the same rule to the writes it receives.
- *
- * Without a viewer, as while it loads or when it failed to load, reply is offered and
- * edit and delete are not: the backend refuses what the viewer may not do.
+ * Which of edit, delete and reply a viewer may be offered. A server can use it to check the
+ * writes that it receives. Without a viewer, only reply is offered.
  */
 export function getCommentAffordances(
   comment: AffordanceSubject,
@@ -53,9 +50,8 @@ export function getCommentAffordances(
 }
 
 /**
- * When the next own-permission limit that now allows this comment's author runs out,
- * as a time in ms, or null when nothing will expire. A limit that "any" permission
- * overrides never expires the control.
+ * The time in ms when the author's next limit on this comment runs out. A limit that an "any"
+ * permission overrides does not count.
  */
 export function nextAffordanceExpiry(
   comment: AffordanceSubject,
@@ -68,11 +64,14 @@ export function nextAffordanceExpiry(
   const { canEdit, canDelete } = getCommentAffordances(comment, viewer, now);
   const createdAt = new Date(comment.timestamps.createdAt).getTime();
   const expiries: number[] = [];
+
   if (canEdit && !permissions.canEditAny && limits?.editOwnWithinSeconds !== undefined) {
     expiries.push(createdAt + limits.editOwnWithinSeconds * 1000);
   }
+
   if (canDelete && !permissions.canDeleteAny && limits?.deleteOwnWithinSeconds !== undefined) {
     expiries.push(createdAt + limits.deleteOwnWithinSeconds * 1000);
   }
+
   return expiries.length ? Math.min(...expiries) : null;
 }

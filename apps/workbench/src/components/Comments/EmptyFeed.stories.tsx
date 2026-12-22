@@ -19,7 +19,6 @@ const meta = preview.meta({
   decorators: [withThreadSpoolRoot],
 });
 
-/** No comments at all: a face waits where the first comment's avatar will sit. */
 export const NoCommentsYet = meta.story({ name: "No comments yet" });
 
 /** A later page with nothing left on it, for example after its last comment was deleted. */

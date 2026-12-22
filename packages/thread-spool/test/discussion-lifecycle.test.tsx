@@ -32,6 +32,7 @@ function setup(mode: (typeof modes)[number], replies = 0) {
         <ThreadSpool discussionId={id} {...extra} />
       </ThreadSpoolProvider>
     );
+
   return { adapter, view };
 }
 
@@ -48,6 +49,7 @@ describe.each(modes)("discussion lifecycle in %s mode", (mode) => {
   it("resets main and reply inputs on A -> B -> A", async () => {
     const { view, adapter } = setup(mode);
     const { rerender } = render(view("A"));
+
     fireEvent.change(await screen.findByRole("textbox", { name: "Comment text" }), {
       target: { value: "Main work" },
     });
@@ -55,6 +57,7 @@ describe.each(modes)("discussion lifecycle in %s mode", (mode) => {
       target: { value: "Main guest" },
     });
     fireEvent.click(await screen.findByRole("button", { name: "Reply" }));
+
     const reply = within(await screen.findByRole("form", { name: "Reply form" }));
     fireEvent.change(reply.getByRole("textbox", { name: "Reply" }), {
       target: { value: "Reply work" },
@@ -62,26 +65,31 @@ describe.each(modes)("discussion lifecycle in %s mode", (mode) => {
     fireEvent.change(reply.getByRole("textbox", { name: "Name" }), {
       target: { value: "Reply guest" },
     });
+
     for (const id of ["B", "A"]) {
       rerender(view(id));
       await screen.findByText(`${id} newest 1`);
+
       const main = within(screen.getByRole("form", { name: "Comment form" }));
       expect(main.getByRole("textbox", { name: "Comment text" })).toHaveValue("");
       expect(main.getByRole("textbox", { name: "Name" })).toHaveValue("");
       expect(screen.queryByRole("form", { name: "Reply form" })).toBeNull();
     }
+
     fireEvent.click(screen.getByRole("button", { name: "Reply" }));
     expect(
       within(await screen.findByRole("form", { name: "Reply form" })).getByRole("textbox", {
         name: "Reply",
       }),
     ).toHaveValue("");
+
     expect(adapter.getRoots).toHaveBeenCalledTimes(2);
   }, 15000);
 
   it("discards an edit on identity replacement", async () => {
     const { view } = setup(mode);
     const { rerender } = render(view("A"));
+
     fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
     fireEvent.change(await screen.findByRole("textbox", { name: "Edit your comment" }), {
       target: { value: "Unsubmitted edit" },
@@ -89,6 +97,7 @@ describe.each(modes)("discussion lifecycle in %s mode", (mode) => {
     rerender(view("B"));
     await screen.findByText("B newest 1");
     expect(screen.queryByRole("form", { name: "Edit form" })).toBeNull();
+
     rerender(view("A"));
     fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
     expect(await screen.findByRole("textbox", { name: "Edit your comment" })).toHaveValue(
@@ -99,6 +108,7 @@ describe.each(modes)("discussion lifecycle in %s mode", (mode) => {
   it("resets sort and page on replacement", async () => {
     const { view } = setup(mode);
     const { rerender } = render(view("A"));
+
     fireEvent.change(await screen.findByRole("combobox", { name: "Sort comments" }), {
       target: { value: "oldest" },
     });
@@ -114,11 +124,13 @@ describe.each(modes)("discussion lifecycle in %s mode", (mode) => {
   it("resets reply expansion on discussion replacement", async () => {
     const { view } = setup(mode, 2);
     const { rerender } = render(view("A"));
+
     fireEvent.click(await screen.findByRole("button", { name: "Hide 2 replies" }));
     expect(screen.getByRole("button", { name: "View 2 replies" })).toHaveAttribute(
       "aria-expanded",
       "false",
     );
+
     rerender(view("B"));
     expect(await screen.findByRole("button", { name: "Hide 2 replies" })).toHaveAttribute(
       "aria-expanded",
@@ -137,8 +149,10 @@ it("preserves local input on session and presentation rerenders", async () => {
       classNames={changed ? { root: "updated" } : {}}
     />
   );
+
   const { rerender } = render(view(false));
   const input = await screen.findByRole("textbox", { name: "Comment text" });
+
   fireEvent.change(input, { target: { value: "Keep this input" } });
   rerender(view(true));
   expect(await screen.findByRole("textbox", { name: "Comment text" })).toHaveValue(
@@ -158,6 +172,7 @@ it("starts fresh on a same-ID host remount while retaining provider data", async
       <ThreadSpool key={key} discussionId="A" />
     </ThreadSpoolProvider>
   );
+
   const { rerender } = render(view("first"));
   fireEvent.change(await screen.findByRole("textbox", { name: "Comment text" }), {
     target: { value: "Old A" },
@@ -172,13 +187,16 @@ it("starts fresh on a same-ID host remount while retaining provider data", async
 it("replaces a render-error boundary with the discussion and its presentation root", async () => {
   const report = vi.spyOn(console, "error").mockImplementation(() => {});
   const adapter = lifecycleAdapter();
+
   // A comment that fails is kept to its own row, so the failure comes from outside the feed.
   const Prompt: NonNullable<ThreadSpoolProps["components"]>["SignInPrompt"] = () => {
     throw new Error("A render failure");
   };
+
   const Healthy: NonNullable<ThreadSpoolProps["components"]>["SignInPrompt"] = () => (
     <p>Healthy B</p>
   );
+
   const view = (id: string) => (
     <ThreadSpool
       adapter={adapter}
@@ -187,9 +205,11 @@ it("replaces a render-error boundary with the discussion and its presentation ro
       components={{ SignInPrompt: id === "A" ? Prompt : Healthy }}
     />
   );
+
   try {
     const { rerender, container } = render(view("A"));
     await screen.findByText("We couldn’t display the discussion. Please try again.");
+
     const oldRoot = container.querySelector("section");
     rerender(view("B"));
     await screen.findByText("Healthy B");
@@ -203,6 +223,7 @@ it("replaces a render-error boundary with the discussion and its presentation ro
 it("retains a shared pending root read when its originating section leaves", async () => {
   const page = deferred<RootPage>();
   let signal: AbortSignal | undefined;
+
   const adapter = lifecycleAdapter({
     getRoots: vi.fn().mockImplementation((input) => {
       if (input.discussionId === "A") {
@@ -212,6 +233,7 @@ it("retains a shared pending root read when its originating section leaves", asy
       return Promise.resolve(rootResult([], 1));
     }),
   });
+
   const view = (id: string, keep = true) => (
     <ThreadSpoolProvider
       adapter={adapter}
@@ -222,10 +244,13 @@ it("retains a shared pending root read when its originating section leaves", asy
       {keep && <ThreadSpool key="staying" discussionId="A" />}
     </ThreadSpoolProvider>
   );
+
   const { rerender } = render(view("A"));
   await waitFor(() => expect(signal).toBeDefined());
+
   rerender(view("B"));
   expect(signal?.aborted).toBe(false);
+
   await act(async () => {
     page.resolve(rootResult([{ ...rootComment, directReplyCount: 0 }], 1));
   });
@@ -237,17 +262,21 @@ it("lets the final root observer cancel its read without reporting a failure", a
   const report = vi.spyOn(console, "error").mockImplementation(() => {});
   const pending = deferred<RootPage>();
   let signal: AbortSignal | undefined;
+
   const adapter = lifecycleAdapter({
     getRoots: vi.fn().mockImplementation((input) => {
       signal = input.signal;
       return pending.promise;
     }),
   });
+
   try {
     const { unmount } = render(<ThreadSpool adapter={adapter} discussionId="A" />);
     await waitFor(() => expect(signal).toBeDefined());
+
     unmount();
     expect(signal?.aborted).toBe(true);
+
     await act(async () => {
       pending.resolve(rootResult([], 1));
     });

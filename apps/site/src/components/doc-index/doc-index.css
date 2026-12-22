@@ -1,14 +1,9 @@
-/*
- * "What you get": what the library can do, each card leading to the page that explains it, so
- * the section doubles as a soft index to the docs. The cards take the shape and fill of the
- * boxes in "How it works" and keep Starlight's coloured icon tiles. Its classes are doc-cards
- * for the grid and doc-card for each card and its parts.
- */
 .doc-cards {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
+
 @media (min-width: 50rem) {
   .doc-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -16,7 +11,6 @@
   }
 }
 
-/* Five tones in turn, from Starlight's own palette, as its cards use them. */
 .doc-card {
   --doc-card-tone: var(--sl-color-orange);
   --doc-card-tone-low: var(--sl-color-orange-low);
@@ -28,26 +22,31 @@
   border-radius: 0.75rem;
   background-color: var(--sl-color-bg-nav);
 }
+
 .doc-card:nth-child(5n + 2) {
   --doc-card-tone: var(--sl-color-purple);
   --doc-card-tone-low: var(--sl-color-purple-low);
 }
+
 .doc-card:nth-child(5n + 3) {
   --doc-card-tone: var(--sl-color-green);
   --doc-card-tone-low: var(--sl-color-green-low);
 }
+
 .doc-card:nth-child(5n + 4) {
   --doc-card-tone: var(--sl-color-red);
   --doc-card-tone-low: var(--sl-color-red-low);
 }
+
 .doc-card:nth-child(5n + 5) {
   --doc-card-tone: var(--sl-color-blue);
   --doc-card-tone-low: var(--sl-color-blue-low);
 }
+
 .doc-card:hover {
   border-color: var(--sl-color-text-accent);
 }
-/* The ring goes round the whole card, since the whole card is the link. */
+
 .doc-card:has(a:focus-visible) {
   outline: 2px solid var(--sl-color-text-accent);
   outline-offset: 2px;
@@ -71,19 +70,23 @@
   font-weight: 600;
   line-height: 1.3;
 }
+
 .doc-card-title a {
   color: inherit;
   text-decoration: none;
 }
+
 .doc-card-title a:focus-visible {
   outline: none;
 }
+
 .doc-card-title a::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
 }
+
 .doc-cards .doc-card-icon {
   flex-shrink: 0;
   padding: 0.2em;
@@ -97,6 +100,7 @@
   color: var(--sl-color-gray-2);
   font-size: clamp(var(--sl-text-sm), calc(0.5rem + 1vw), var(--sl-text-body));
 }
+
 .doc-cards .doc-card-to {
   margin-block-start: auto;
   padding-block-start: 1rem;

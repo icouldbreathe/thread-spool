@@ -13,6 +13,7 @@ describe("relative comment time", () => {
     vi.useFakeTimers();
     vi.setSystemTime(now);
   });
+
   afterEach(() => vi.useRealTimers());
 
   // A negative age is a server clock running ahead of the reader's.
@@ -64,8 +65,10 @@ describe("relative comment time", () => {
     const dates = [secondsAgo(8 * day), secondsAgo(400 * day)];
     const first = dates.map((date) => formatRelativeTime(date));
     const create = vi.spyOn(Intl, "DateTimeFormat");
+
     expect(dates.map((date) => formatRelativeTime(date))).toEqual(first);
     expect(create).not.toHaveBeenCalled();
+
     create.mockRestore();
   });
 

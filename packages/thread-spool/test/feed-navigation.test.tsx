@@ -11,9 +11,12 @@ describe("comment navigation", () => {
   it("changes page and scrolls at once, leaving the scroll behaviour to the host", () => {
     const scrollIntoView = vi.fn();
     const target = document.createElement("div");
+
     target.scrollIntoView = scrollIntoView;
+
     const ref = createRef<HTMLDivElement>();
     ref.current = target;
+
     const setPage = vi.fn();
     render(
       <FeedNavigation
@@ -25,8 +28,10 @@ describe("comment navigation", () => {
         scrollToTopRef={ref}
       />,
     );
+
     expect(screen.getByRole("combobox", { name: "Sort comments" })).toHaveValue("newest");
     expect(screen.getByRole("button", { name: "2" })).toHaveAttribute("aria-current", "page");
+
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
     expect(setPage).toHaveBeenCalledWith(3);
     expect(scrollIntoView).toHaveBeenCalledWith({ block: "start", inline: "start" });
@@ -43,11 +48,13 @@ describe("comment navigation", () => {
         scrollToTopRef={null}
       />,
     );
+
     for (const name of ["Previous page", "Next page"]) {
       const button = screen.getByRole("button", { name });
       expect(button).not.toHaveAttribute("role");
       expect(button.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
     }
+
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
 
@@ -68,10 +75,12 @@ describe("comment navigation", () => {
         scrollToTopRef={null}
       />,
     );
+
     const current = screen.getByRole("button", { name: String(page) });
     expect(current).toHaveAttribute("aria-current", "page");
     // The current page shows at every size.
     expect(current).toHaveAttribute("data-tiers", "5 7 9 11");
+
     const row = current.parentElement!;
     expect(
       [5, 7, 9, 11].map((tier) => row.querySelectorAll(`[data-tiers~="${tier}"]`).length),
@@ -91,7 +100,9 @@ describe("sort control", () => {
     const setPage = vi.fn();
     const scrollIntoView = vi.fn();
     const target = document.createElement("div");
+
     target.scrollIntoView = scrollIntoView;
+
     const view = render(
       <FeedNavigation
         sortOptions={sortOptions}
@@ -103,6 +114,7 @@ describe("sort control", () => {
         scrollToTopRef={{ current: target }}
       />,
     );
+
     return { ...view, setSortBy, setPage, scrollIntoView };
   }
 
@@ -202,6 +214,7 @@ describe("pager while a choice loads", () => {
     // The new order is on page one, but the comments shown are still the old page's.
     rerender(at(1, false, "sort"));
     expect(screen.getByRole("button", { name: "Next page" })).toBeInTheDocument();
+
     rerender(at(1, false));
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
@@ -229,6 +242,7 @@ describe("written-out page", () => {
         scrollToTopRef={null}
       />,
     );
+
     const counter = container.querySelector('span[aria-current="page"]');
     expect(counter).toHaveTextContent(text);
     // With a total to number them from, the stylesheet keeps it for narrow rows.

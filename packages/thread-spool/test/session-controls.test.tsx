@@ -14,6 +14,7 @@ import primitives from "@/react/ui/primitives/primitives.module.css";
 it("invokes host sign-in and sign-out callbacks as the shared session changes", () => {
   const onSignIn = vi.fn();
   const onSignOut = vi.fn();
+
   const view = (signedIn: boolean) => (
     <SessionProvider
       session={{
@@ -26,12 +27,15 @@ it("invokes host sign-in and sign-out callbacks as the shared session changes", 
       <SessionControls />
     </SessionProvider>
   );
+
   const { rerender } = render(view(false));
   fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
   expect(onSignIn).toHaveBeenCalledOnce();
+
   rerender(view(true));
   expect(screen.getByText("Alice")).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Sign in" })).toBeNull();
+
   fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
   expect(onSignOut).toHaveBeenCalledOnce();
 });
@@ -46,6 +50,7 @@ it("keeps the host sign-in prompt replacement and omits unavailable auth actions
       </aside>
     );
   }
+
   const onSignIn = vi.fn();
   const { rerender } = render(
     <SessionProvider session={{ sessionKey: null, user: null, onSignIn }}>
@@ -54,13 +59,16 @@ it("keeps the host sign-in prompt replacement and omits unavailable auth actions
       </PresentationProvider>
     </SessionProvider>,
   );
+
   fireEvent.click(screen.getByRole("button", { name: "Host login" }));
   expect(onSignIn).toHaveBeenCalledOnce();
+
   rerender(
     <SessionProvider session={{ sessionKey: null, user: null }}>
       <SessionControls />
     </SessionProvider>,
   );
+
   expect(screen.queryByRole("button")).toBeNull();
 });
 
@@ -79,8 +87,10 @@ it("preserves unfinished form input when the host signs in and out", () => {
       config={{ allowAnonymous: true }}
     />
   );
+
   const { rerender } = render(view(false));
   const input = screen.getByRole("textbox", { name: "Comment text" });
+
   fireEvent.change(input, { target: { value: "Keep this draft across auth changes" } });
   fireEvent.change(screen.getByRole("textbox", { name: "Name" }), {
     target: { value: "Guest name" },
@@ -89,8 +99,8 @@ it("preserves unfinished form input when the host signs in and out", () => {
   expect(screen.getByRole("textbox", { name: "Comment text" })).toBe(input);
   expect(input).toHaveValue("Keep this draft across auth changes");
   expect(screen.queryByRole("textbox", { name: "Name" })).toBeNull();
-  // The session row sits above the writing line, outside the form itself.
   expect(screen.getByRole("button", { name: "Sign out" })).toBeVisible();
+
   rerender(view(false));
   expect(screen.getByRole("textbox", { name: "Comment text" })).toBe(input);
   expect(input).toHaveValue("Keep this draft across auth changes");
@@ -121,6 +131,7 @@ it.each([
       <SessionControls viewerId={viewerId} />
     </SessionProvider>,
   );
+
   // Without an id the avatar keeps the plain accent.
   expect(screen.getByText("L").parentElement!.getAttribute("data-shade")).toBe(shade);
 });
@@ -132,6 +143,7 @@ it("takes the composer's viewer id from the viewer, once it arrives", async () =
     },
     0,
   );
+
   render(
     <ThreadSpool
       adapter={adapter}
@@ -139,6 +151,7 @@ it("takes the composer's viewer id from the viewer, once it arrives", async () =
       session={{ sessionKey: "lena", user: { displayName: "Lena Fischer" } }}
     />,
   );
+
   const avatar = screen.getByText("L").parentElement!;
   expect(avatar).not.toHaveAttribute("data-shade");
   await waitFor(() => expect(avatar).toHaveAttribute("data-shade", "3"));
@@ -155,8 +168,10 @@ it("falls back to the initial when the viewer's picture fails", () => {
 it("asks again for a server-rendered picture that failed before hydration", async () => {
   const url = "https://example.com/gone.png";
   const container = document.createElement("div");
+
   container.innerHTML = renderToString(viewerControls(url));
   document.body.append(container);
+
   // What a browser reports for an image that has already failed.
   const complete = vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(true);
   const width = vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(0);
@@ -165,6 +180,7 @@ it("asks again for a server-rendered picture that failed before hydration", asyn
   const root = await act(async () => hydrateRoot(container, viewerControls(url)));
 
   expect(source).toHaveBeenCalledWith(url);
+
   act(() => root.unmount());
   container.remove();
   complete.mockRestore();

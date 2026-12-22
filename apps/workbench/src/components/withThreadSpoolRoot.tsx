@@ -9,13 +9,8 @@ const frameStyle: CSSProperties = {
 };
 
 /**
- * Component styles are scoped under the library's public root class.
- *
- * A palette chosen in the Palette toolbar is applied on the root itself, where the library
- * sets its tokens, and its host page colour is painted behind the frame. In the story view
- * the page is a fixed layer behind the root, so it fills the canvas whatever the layout
- * parameter adds around the frame; on a docs page, where stories share one document, only
- * the frame is painted.
+ * Draws a component inside the library's root class, which scopes its styles and tokens. The
+ * palette's page colour fills the canvas in the story view, but only the frame on a docs page.
  */
 export const withThreadSpoolRoot: Decorator = (Story, context) => {
   const palette = globalPalette(context.globals);
@@ -26,8 +21,10 @@ export const withThreadSpoolRoot: Decorator = (Story, context) => {
       </div>
     );
   }
+
   const { properties, className, host } = paletteRoot(palette);
   const style: CSSProperties = { ...frameStyle, ...properties, background: host };
+
   return (
     <>
       {context.viewMode !== "docs" && (

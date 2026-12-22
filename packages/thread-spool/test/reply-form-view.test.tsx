@@ -22,30 +22,38 @@ describe("props-only reply form", () => {
       <ReplyFormView {...props} displayName="Alexandria" maxDisplayNameLength={5} />,
     );
     expect(screen.getByRole("button", { name: "Reply" })).toBeDisabled();
+
     rerender(<ReplyFormView {...props} displayName="Alex" maxDisplayNameLength={5} />);
     expect(screen.getByRole("button", { name: "Reply" })).toBeEnabled();
   });
 
   it("renders without providers and forwards edits, submission and cancelling", () => {
     render(<ReplyFormView {...props} className="host-form" />);
+
     const form = screen.getByRole("form", { name: "Reply form" });
     expect(form).toHaveClass("thread-spool-form", "host-form");
+
     const text = screen.getByRole("textbox", { name: "Reply" });
     expect(text).toHaveValue("A reply");
     expect(text).toHaveAttribute("placeholder", "Write a reply…");
     expect(text).toHaveFocus();
+
     fireEvent.change(text, { target: { value: "New reply" } });
     expect(props.onInputChange).toHaveBeenCalledWith("New reply");
+
     fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: "Alice" } });
     expect(props.onDisplayNameChange).toHaveBeenCalledWith("Alice");
+
     fireEvent.submit(form);
     expect(props.onSubmit).toHaveBeenCalledOnce();
+
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(props.onCancel).toHaveBeenCalledOnce();
   });
 
   it("asks a guest for a name the browser can fill in", () => {
     render(<ReplyFormView {...props} />);
+
     const name = screen.getByRole("textbox", { name: "Name" });
     expect(name).toHaveValue("Guest");
     expect(name).toHaveAttribute("placeholder", "Name");
@@ -61,6 +69,7 @@ describe("props-only reply form", () => {
   it("locks the form and asks for a sign-in when guests cannot post", () => {
     render(<ReplyFormView {...props} input="draft" lock="guests-off" />);
     expect(screen.getByRole("textbox", { name: "Name" })).toBeDisabled();
+
     const reply = screen.getByRole("textbox", { name: "Reply" });
     expect(reply).toBeDisabled();
     expect(reply).toHaveAttribute("placeholder", "Sign in to post");
@@ -92,10 +101,12 @@ describe("props-only reply form", () => {
     const { rerender } = render(<ReplyFormView {...props} input="" displayName="" />);
     fireEvent.keyDown(screen.getByRole("textbox", { name: "Reply" }), { key: "Escape" });
     expect(props.onCancel).toHaveBeenCalledOnce();
+
     // A name typed by a guest is work at stake; a signed-in reader has none.
     rerender(<ReplyFormView {...props} input="" displayName="Alice" />);
     fireEvent.keyDown(screen.getByRole("textbox", { name: "Reply" }), { key: "Escape" });
     expect(props.onCancel).toHaveBeenCalledOnce();
+
     rerender(<ReplyFormView {...props} input="" displayName="Alice" showGuestName={false} />);
     fireEvent.keyDown(screen.getByRole("textbox", { name: "Reply" }), { key: "Escape" });
     expect(props.onCancel).toHaveBeenCalledTimes(2);

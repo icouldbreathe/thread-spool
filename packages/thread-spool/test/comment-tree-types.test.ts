@@ -7,6 +7,7 @@ it("keeps unread, complete empty and tombstone values distinct in the public mod
     view: { tombstone: { id: "gone", parentId: null }, directReplyCount: 1 },
     replies: null,
   };
+
   const empty: ReplySlice = { items: [], continuation: null };
   const result: RootPage = { items: [unread], hasNextPage: false };
 
@@ -15,7 +16,7 @@ it("keeps unread, complete empty and tombstone values distinct in the public mod
   // @ts-expect-error hasNextPage is mandatory.
   const invalidPage: RootPage = { items: [] };
 
-  // @ts-expect-error The former deleted discriminant has no compatibility alias.
+  // @ts-expect-error A deleted comment is a `tombstone` node.
   const invalidNode: CommentNode = { ...unread, kind: "deleted" };
 
   void invalidNode;

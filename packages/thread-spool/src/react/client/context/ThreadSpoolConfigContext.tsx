@@ -1,9 +1,9 @@
-/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
 import type { ThreadSpoolConfig } from "@/core/config";
 
 type ResolvedThreadSpoolConfig = Required<ThreadSpoolConfig>;
+
 const ThreadSpoolConfigContext = createContext<ResolvedThreadSpoolConfig | null>(null);
 
 export function ThreadSpoolConfigProvider({
@@ -20,6 +20,7 @@ export function ThreadSpoolConfigProvider({
     ) as (keyof typeof THREAD_SPOOL_DEFAULTS)[]) {
       if (values[key] === undefined) Object.assign(values, { [key]: THREAD_SPOOL_DEFAULTS[key] });
     }
+
     for (const key of [
       "commentsPerPage",
       "replyFetchSize",
@@ -31,6 +32,7 @@ export function ThreadSpoolConfigProvider({
     ] as const) {
       const value = values[key];
       if (key === "maxReplyDepth" && value === null) continue;
+
       const minimum =
         key === "commentsPerPage" ||
         key === "replyFetchSize" ||
@@ -42,6 +44,7 @@ export function ThreadSpoolConfigProvider({
         throw new Error(`Invalid ThreadSpool configuration: ${key}`);
       }
     }
+
     if (!isSortOptions(values.sortOptions)) {
       throw new Error("Invalid ThreadSpool configuration: sortOptions");
     }
@@ -54,6 +57,7 @@ export function ThreadSpoolConfigProvider({
     if (!isIdentityProviders(values.identityProviders)) {
       throw new Error("Invalid ThreadSpool configuration: identityProviders");
     }
+
     return values;
   }, [config]);
 
@@ -79,10 +83,12 @@ function isSortOptions(options: ResolvedThreadSpoolConfig["sortOptions"]): boole
 function isFormHelp(help: ResolvedThreadSpoolConfig["formHelp"]): boolean {
   if (help === null) return true;
   if (!help) return false;
+
   const { information, formatting } = help;
   if (information === undefined && formatting === undefined) return false;
   if (information !== undefined && !(information?.title && information.body)) return false;
   if (formatting === undefined) return true;
+
   return (
     Boolean(formatting?.title) &&
     Array.isArray(formatting.formats) &&
@@ -94,6 +100,7 @@ function isFormHelp(help: ResolvedThreadSpoolConfig["formHelp"]): boolean {
 /** A label for each provider listed, and a URL for each logo given. */
 function isIdentityProviders(providers: ResolvedThreadSpoolConfig["identityProviders"]): boolean {
   const isFilled = (value: unknown) => typeof value === "string" && value !== "";
+
   return (
     typeof providers === "object" &&
     providers !== null &&

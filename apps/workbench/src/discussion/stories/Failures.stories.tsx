@@ -35,19 +35,15 @@ export const LoadingComments = meta.story({
   },
 });
 
-/**
- * Reading the viewer fails. The failure is reported once, however many cards there
- * are, and the cards show no Edit or Delete.
- */
+/** The failure is reported once, however many cards there are, and no card shows Edit or Delete. */
 export const Viewer = meta.story({
-  name: "Viewer",
   args: {
     rootCount: 3,
     commentsPerPage: 3,
     initialFailure: "viewer",
   },
-  // The failure is reported while the story renders, before its play function starts, so the
-  // spy has to be in place by then. Storybook restores it after the story.
+  // The failure is reported before the play function starts, so the spy has to be in place by then.
+  // Storybook restores it after the story.
   beforeEach: () => {
     consoleError = spyOn(console, "error");
   },
@@ -56,19 +52,24 @@ export const Viewer = meta.story({
       consoleError.mock.calls.filter(([message]) =>
         String(message).startsWith("Failed to load viewer:"),
       );
+
     const cards = () => canvasElement.querySelectorAll(".thread-spool-comment");
+
     const noOwnerActions = async () => {
       await expect(canvas.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
       await expect(canvas.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
       await expect(canvas.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
     };
+
     await waitFor(() => expect(cards()).toHaveLength(3));
     await waitFor(() => expect(reported()).toHaveLength(1));
+
     await noOwnerActions();
     // Reset data builds the fixture again, which arms the failure again.
     await userEvent.click(canvas.getByRole("button", { name: "Reset data" }));
     await waitFor(() => expect(cards()).toHaveLength(3));
     await waitFor(() => expect(reported()).toHaveLength(2));
+
     await noOwnerActions();
   },
 });
@@ -80,12 +81,14 @@ export const SubmissionRetry = meta.story({
     await context.step("Submit a draft and preserve it after failure", () =>
       showSubmissionError(context),
     );
+
     await context.step("Retry the preserved draft", async () => {
       const form = within(context.canvas.getByRole("form", { name: "Comment form" }));
       await context.userEvent.click(form.getByRole("button", { name: "Post" }));
       await expect(
         await context.canvas.findByText("Retry this draft", { selector: "p" }),
       ).toBeVisible();
+
       await waitFor(() =>
         expect(form.getByRole("textbox", { name: "Comment text" })).toHaveValue(""),
       );
@@ -93,11 +96,13 @@ export const SubmissionRetry = meta.story({
     });
   },
 });
+
 export const CommentLoadingRetry = meta.story({
   name: "Comment loading retry",
   args: { initialFailure: "loadingComments" },
   play: async (context) => {
     await context.step("Show the failed comment read", () => showRootError(context));
+
     await context.step("Retry loading comments", async () => {
       await context.userEvent.click(
         context.canvas.getByRole("button", { name: /Try again|Retry/i }),
@@ -107,6 +112,7 @@ export const CommentLoadingRetry = meta.story({
     });
   },
 });
+
 export const ReplyLoadingRetry = meta.story({
   name: "Reply loading retry",
   args: { replyCount: 8, initialFailure: "loadingReplies" },
@@ -114,6 +120,7 @@ export const ReplyLoadingRetry = meta.story({
     await context.step("Keep the preview when loading more replies fails", () =>
       showReplyError(context),
     );
+
     await context.step("Retry loading replies", async () => {
       await context.userEvent.click(context.canvas.getByRole("button", { name: "Try again" }));
       await expect(
@@ -123,6 +130,7 @@ export const ReplyLoadingRetry = meta.story({
     });
   },
 });
+
 export const DeletionRetry = meta.story({
   name: "Deletion retry",
   args: { initialFailure: "deleting" },
@@ -131,6 +139,7 @@ export const DeletionRetry = meta.story({
     await context.step("Keep the comment when deleting fails", () =>
       showDeleteError(context, message),
     );
+
     await context.step("Retry from the confirmation", async () => {
       const form = within(context.canvas.getByRole("form", { name: "Delete comment" }));
       await context.userEvent.click(form.getByRole("button", { name: "Delete" }));

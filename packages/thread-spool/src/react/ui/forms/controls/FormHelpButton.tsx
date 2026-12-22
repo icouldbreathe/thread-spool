@@ -8,13 +8,9 @@ interface Props {
   popoverRef: Ref<HTMLDivElement>;
 }
 
-/**
- * The button and the native popover it opens. The browser opens and closes the
- * popover and draws it over the page; the stylesheet places it by the button.
- */
 export function FormHelpButton({ help, popoverRef }: Props) {
   const id = useId();
-  // useId's punctuation is not valid in a CSS dashed identifier.
+  // A host's `identifierPrefix` may hold characters that a CSS name cannot.
   const anchorName = `--thread-spool-help-${id.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const { information, formatting } = help;
   // Named after what it holds, so the button needs no wording of its own.
@@ -32,8 +28,8 @@ export function FormHelpButton({ help, popoverRef }: Props) {
         // Opens it on hover and keyboard focus too, where the browser knows how.
         // React's types do not know the attribute yet.
         {...{ interestfor: id }}
-        // Focus stays in the writing line, which keeps a phone's keyboard up and
-        // an empty composer open in browsers that do not focus a pressed button.
+        // Focus stays in the writing line, which keeps a phone's keyboard up and an empty composer
+        // open.
         onMouseDown={(event) => event.preventDefault()}
         style={{ anchorName }}
       >

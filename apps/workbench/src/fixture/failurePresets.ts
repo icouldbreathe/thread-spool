@@ -1,8 +1,8 @@
 import type { FixtureFailure } from "./runtime.ts";
 
 /**
- * The named failures of the Failure control, by the key a story or a URL sets. Each fails
- * its first matching request once; `kind: "default"` is the target's own plain failure.
+ * The failures of the Failure control, by the key a story or a URL sets. `kind: "default"` is the
+ * target's own plain failure.
  */
 export const failurePresets = {
   none: { label: "None", failure: undefined },
@@ -44,4 +44,5 @@ export const failurePresets = {
     failure: { target: "getViewer", kind: "forbidden" },
   },
 } as const satisfies Record<string, { label: string; failure: FixtureFailure | undefined }>;
+
 export type FailureKey = keyof typeof failurePresets;

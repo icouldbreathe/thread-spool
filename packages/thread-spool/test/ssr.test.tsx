@@ -52,17 +52,16 @@ function seedThreadSpoolCache(queryClient: QueryClient): void {
     }),
     ROOT_PAGE,
   );
+
   queryClient.setQueryData(threadSpoolKeys.viewer(SESSION_KEY, DISCUSSION_ID), ANONYMOUS_VIEWER);
+
   queryClient.setQueryData(
     threadSpoolKeys.replyPages(DISCUSSION_ID, ROOT_PARENT_ID, THREAD_SPOOL_DEFAULTS.replyFetchSize),
     { pages: [PREVIEW], pageParams: [undefined] },
   );
 }
 
-/**
- * Every adapter method throws when called. SSR rendering must never fetch;
- * any render-time data access fails the suite with the method name.
- */
+/** Server rendering must never fetch, so every method throws with its name. */
 function createUnreachableAdapter(): ThreadSpoolAdapter {
   const unreachable = (method: string) => () => {
     throw new Error(
@@ -111,8 +110,7 @@ function renderSubtree(ui: ReactNode, queryClient?: QueryClient): string {
 
 describe("SSR (node environment)", () => {
   it("imports the package entry under node without browser globals", () => {
-    // The import at the top of this file is the module-evaluation check;
-    // assert the public API is intact.
+    // The import at the top of this file is the real check: loading must not need a browser.
     expect(typeof ThreadSpool).toBe("function");
     expect(typeof ThreadSpoolProvider).toBe("function");
   });
@@ -123,7 +121,9 @@ describe("SSR (node environment)", () => {
       (mode) => {
         const adapter = createUnreachableAdapter();
         const hostClient = new QueryClient();
+
         seedThreadSpoolCache(hostClient);
+
         const props = {
           adapter,
           session: { sessionKey: SESSION_KEY, user: null },
@@ -141,9 +141,11 @@ describe("SSR (node environment)", () => {
             )}
           </QueryClientProvider>,
         );
+
         expect(html).toContain("Comments");
         expect(html).toContain("Loading comments");
         expect(html).not.toContain("Root Author");
+
         for (const method of Object.values(adapter)) expect(method).not.toHaveBeenCalled();
         hostClient.clear();
       },
@@ -170,18 +172,14 @@ describe("SSR (node environment)", () => {
         queryClient,
       );
 
-      // Navigation
       expect(html).toContain("Newest");
       expect(html).toContain("Oldest");
-      // One page of comments draws no pager
       expect(html).not.toContain('aria-label="Previous page"');
       expect(html).not.toContain('aria-label="Next page"');
-      // Top-level comment card
       expect(html).toContain("Root Author");
       expect(html).toContain("<p>Root comment</p>");
       // Guests cannot post by default, so there is nothing to reply with.
       expect(html).not.toContain(">Reply</button>");
-      // Plain <ul> reply list
       expect(html).toContain("First reply");
       expect(html).toContain("Second reply");
     });

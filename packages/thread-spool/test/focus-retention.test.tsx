@@ -10,12 +10,11 @@ import { CachedDiscussion } from "./helpers/cache";
 import { deferred, lifecycleAdapter } from "./helpers/lifecycle";
 import { commentNode, replyOne, rootComment, rootResult } from "./fixtures/comments";
 
-vi.setConfig({ testTimeout: 15000 });
-
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   // jsdom lays nothing out, so the pager's scroll has nothing to do.
   Element.prototype.scrollIntoView = vi.fn();
+
   // ...and has no height: a list of more than five roots stands for one taller than the window.
   vi.spyOn(HTMLUListElement.prototype, "getBoundingClientRect").mockImplementation(function (
     this: HTMLUListElement,
@@ -71,6 +70,7 @@ describe("focus after a submit", () => {
         <button type="button">Elsewhere</button>
       </>
     );
+
     const view = render(tree({}));
     view.rerender(tree({ loading: true }));
     screen.getByRole("button", { name: "Elsewhere" }).focus();
@@ -100,11 +100,15 @@ function draw(adapter: ThreadSpoolAdapter, config: ThreadSpoolConfig = {}) {
 describe("signed out where guests cannot post", () => {
   it.each([false, true])("asks for a name only if guests can post: %s", async (allowAnonymous) => {
     draw(lifecycleAdapter({}, 0), { allowAnonymous });
+
     const form = await screen.findByRole("form", { name: "Comment form" });
     const name = within(form).getByRole("textbox", { name: "Name" });
+
     expect(name).toHaveProperty("disabled", !allowAnonymous);
+
     const text = within(form).getByRole("textbox", { name: "Comment text" });
     expect(text).toHaveProperty("disabled", !allowAnonymous);
+
     expect(text).toHaveAttribute(
       "placeholder",
       allowAnonymous ? "Write a comment…" : "Sign in to post",
@@ -147,12 +151,15 @@ describe("focus while replies load", () => {
       await gate.promise;
       return slice();
     });
+
     draw(pagedReplies(getReplies), config);
+
     const more = await screen.findByRole("button", { name: "Load more replies" });
     more.focus();
     fireEvent.click(more);
     await waitFor(() => expect(more).toHaveAttribute("aria-disabled", "true"));
     expect(more).not.toHaveAttribute("disabled");
+
     fireEvent.click(more);
     await act(async () => gate.resolve());
     await screen.findByText("Reply 2");
@@ -160,10 +167,11 @@ describe("focus while replies load", () => {
     expect(more).toHaveFocus();
 
     fireEvent.click(more);
+
     const card = (await screen.findByText("Reply 3")).closest<HTMLElement>('[role="article"]')!;
     await waitFor(() => expect(card).toHaveFocus());
     expect(more).not.toBeInTheDocument();
-    // Focusable only while it holds the focus handed to it.
+
     act(() => card.blur());
     expect(card).not.toHaveAttribute("tabindex");
   });
@@ -173,10 +181,13 @@ describe("focus while replies load", () => {
       .fn<ThreadSpoolAdapter["getReplies"]>(async () => slice())
       .mockRejectedValueOnce(new Error("Offline"))
       .mockRejectedValueOnce(new Error("Still offline"));
+
     draw(pagedReplies(getReplies), config);
+
     const more = await screen.findByRole("button", { name: "Load more replies" });
     more.focus();
     fireEvent.click(more);
+
     const retry = await screen.findByRole("button", { name: "Try again" });
     await waitFor(() => expect(retry).toHaveFocus());
 
@@ -195,6 +206,7 @@ describe("focus while replies load", () => {
   it("takes no focus for a load asked for without it", async () => {
     const getReplies = vi.fn<ThreadSpoolAdapter["getReplies"]>(async () => slice());
     draw(pagedReplies(getReplies), config);
+
     const more = await screen.findByRole("button", { name: "Load more replies" });
     fireEvent.click(more);
     await screen.findByText("Reply 2");
@@ -205,7 +217,6 @@ describe("focus while replies load", () => {
 });
 
 describe("focus on the feed's Try again", () => {
-  /** A first read that fails, fails again once released, and then answers. */
   function failingTwice() {
     const second = deferred<void>();
     const getRoots = vi
@@ -215,6 +226,7 @@ describe("focus on the feed's Try again", () => {
         await second.promise;
         throw new Error("Still offline");
       });
+
     return { adapter: lifecycleAdapter({ getRoots }), second };
   }
 
@@ -228,12 +240,13 @@ describe("focus on the feed's Try again", () => {
   it("takes the new button when a first read fails again, and none on success", async () => {
     const { adapter, second } = failingTwice();
     draw(adapter);
+
     const retry = await pressRetry();
-    // The skeleton stands in, so the button is gone while the read runs.
     await screen.findByText("Loading comments");
     expect(retry).not.toBeInTheDocument();
 
     await act(async () => second.resolve());
+
     const again = await screen.findByRole("button", { name: "Try again" });
     await waitFor(() => expect(again).toHaveFocus());
 
@@ -248,6 +261,7 @@ describe("focus on the feed's Try again", () => {
     draw(adapter, { allowAnonymous: true });
     await pressRetry();
     await screen.findByText("Loading comments");
+
     const body = screen.getByRole("textbox", { name: "Comment text" });
     act(() => body.focus());
 
@@ -259,19 +273,23 @@ describe("focus on the feed's Try again", () => {
   it("takes the new button when a picked page fails again, the old one standing in", async () => {
     const second = deferred<void>();
     let laterReads = 0;
+
     const getRoots = vi.fn<ThreadSpoolAdapter["getRoots"]>(async ({ page }) => {
       if (page === 1) return { ...rootResult([rootComment], 1, 2), hasNextPage: true };
       if (++laterReads > 1) await second.promise;
       throw new Error("Offline");
     });
+
     draw(lifecycleAdapter({ getRoots }), { commentsPerPage: 1 });
     fireEvent.click(await screen.findByRole("button", { name: "Next page" }));
+
     const retry = await pressRetry();
     // The first page shows again while the second is retried.
     await screen.findByRole("article");
     expect(retry).not.toBeInTheDocument();
 
     await act(async () => second.resolve());
+
     const again = await screen.findByRole("button", { name: "Try again" });
     await waitFor(() => expect(again).toHaveFocus());
   });
@@ -288,6 +306,7 @@ function twoPages() {
         body: { source: { value: `Root ${n}`, mimeType: "text/plain" } },
       },
     });
+
   return lifecycleAdapter({
     getRoots: vi.fn(async ({ page }: { page: number }) => ({
       items: (page === 1 ? [1, 2, 3, 4, 5, 6] : [7]).map(root),
@@ -302,14 +321,17 @@ describe("focus on the pager", () => {
     const adapter = twoPages();
     draw(adapter, { commentsPerPage: 6 });
     await screen.findByText("Root 1");
+
     const [top, below] = screen.getAllByRole("navigation", { name: "Comment navigation" });
     const next = within(below!).getByRole("button", { name: "Next page" });
+
     next.focus();
     fireEvent.click(next);
     await screen.findByText("Root 7");
     await waitFor(() => expect(next).toHaveAttribute("aria-disabled", "true"));
     expect(next).not.toHaveAttribute("disabled");
     expect(next).toHaveFocus();
+
     fireEvent.click(next);
     expect(adapter.getRoots).toHaveBeenCalledTimes(2);
 

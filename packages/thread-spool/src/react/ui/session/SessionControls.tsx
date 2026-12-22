@@ -11,13 +11,13 @@ export function SessionControls({
 }: {
   /** The viewer's account id, once known, so their avatar matches their comments'. */
   viewerId?: string;
-  /** A picture for a signed-in viewer whose own is missing or fails to load. */
   defaultAvatarUrl?: string | null;
   /** The discussion takes no new comments, so a signed-in viewer is not said to be commenting. */
   locked?: boolean;
 }) {
   const { user, onSignIn, onSignOut } = useThreadSpoolSession();
   const { components } = usePresentation();
+
   const SignInPrompt = components.SignInPrompt ?? DefaultSignInPrompt;
 
   if (!user) {

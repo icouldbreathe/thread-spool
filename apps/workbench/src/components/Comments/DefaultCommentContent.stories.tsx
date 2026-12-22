@@ -21,13 +21,7 @@ const meta = preview.meta({
   decorators: [withThreadSpoolRoot],
 });
 
-/**
- * Every CommonMark construct and the GFM ones markdown-it supports, as the mock backend
- * renders them: headings, emphasis, strikethrough, links and autolinks, an image, quotes,
- * nested and loose lists, code, tables and rules. All of it takes the comment's scale; which
- * elements a host renders is the host's choice. A long link, a long code line and a wide
- * table fit the comment by wrapping or scrolling.
- */
+/** Every CommonMark construct, and the GFM ones markdown-it supports, as the mock backend renders them. */
 export const FullMarkdown = meta.story({
   args: {
     comment: {

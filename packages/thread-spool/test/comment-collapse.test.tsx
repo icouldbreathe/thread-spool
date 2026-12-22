@@ -22,18 +22,21 @@ const isBody = (element: Element) => element.getAttribute("tabindex") === "-1";
 beforeEach(() => {
   bodyHeight = 0;
   resize = undefined;
+
   Object.defineProperty(HTMLElement.prototype, "scrollHeight", {
     configurable: true,
     get(this: HTMLElement) {
       return isBody(this) ? bodyHeight : 0;
     },
   });
+
   const real = window.getComputedStyle.bind(window);
   vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) => {
     const style = real(element, pseudo);
     if (isBody(element)) Object.defineProperty(style, "lineHeight", { value: `${LINE_HEIGHT}px` });
     return style;
   });
+
   vi.stubGlobal(
     "ResizeObserver",
     class {
@@ -80,8 +83,10 @@ describe("CollapsibleBody", () => {
 
   it("collapses a body only when it runs a quarter past its lines", () => {
     bodyHeight = 4 * LINE_HEIGHT * 1.25;
+
     const { unmount } = render(<Harness />);
     expect(screen.queryByRole("button", { name: "Show more" })).not.toBeInTheDocument();
+
     unmount();
 
     bodyHeight = 4 * LINE_HEIGHT * 1.25 + 1;
@@ -90,12 +95,14 @@ describe("CollapsibleBody", () => {
       "aria-expanded",
       "false",
     );
+
     expect(body()).toHaveAttribute("data-collapsed", "true");
   });
 
   it("shows the whole body for good once the button is pressed, and moves focus to it", () => {
     bodyHeight = 1000;
     render(<Harness />);
+
     const button = screen.getByRole("button", { name: "Show more" });
     expect(button).toHaveAttribute("aria-controls", body().id);
 
@@ -104,6 +111,7 @@ describe("CollapsibleBody", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(body()).not.toHaveAttribute("data-collapsed");
     expect(body()).toHaveFocus();
+
     // Measured again, a body that is still tall stays shown.
     act(() => resize?.());
     expect(body()).not.toHaveAttribute("data-collapsed");

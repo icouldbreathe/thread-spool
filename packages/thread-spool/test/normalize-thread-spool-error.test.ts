@@ -16,6 +16,7 @@ it("maps recognized HTTP failures and explicit no-response status without inspec
     [503, "unavailable"],
     [599, "unavailable"],
   ] as const;
+
   for (const [status, code] of cases) {
     const cause = { private: "diagnostic" };
     const error = normalizeThreadSpoolError(cause, { status });
@@ -29,10 +30,12 @@ it("prefers an explicit code and preserves existing operation errors unchanged",
   expect(
     normalizeThreadSpoolError(cause, { code: "invalid-continuation", status: 403 }),
   ).toMatchObject({ code: "invalid-continuation", cause });
+
   const original = new ThreadSpoolError("not-found", {
     cause,
     userMessage: "Original safe message",
   });
+
   expect(
     normalizeThreadSpoolError(original, {
       code: "forbidden",
@@ -49,6 +52,7 @@ it("preserves unknown Error objects and wraps other unknown causes without class
     new DOMException("Cancelled", "AbortError"),
   ])
     expect(normalizeThreadSpoolError(cause)).toBe(cause);
+
   for (const status of [200, 409, 418, 499, 600, 500.5, NaN, Infinity]) {
     const cause = { message: "private diagnostic" };
     const error = normalizeThreadSpoolError(cause, { status });
@@ -63,6 +67,7 @@ it("only includes display text explicitly supplied by the adapter", () => {
     "userMessage",
     cause.message,
   );
+
   expect(normalizeThreadSpoolError(cause)).not.toBeInstanceOf(ThreadSpoolError);
   expect(
     normalizeThreadSpoolError(cause, { status: 403, userMessage: "Safe translated message" }),

@@ -51,25 +51,28 @@ function CommentCard({ node, lineAction, isHighlighted = false, onHighlightEnd, 
   /** The text that names the card: the author, or what stands in for a deleted comment. */
   const nameId = useId();
 
-  // A new comment can land out of view: a deep reply, or page one after posting
-  // from a later page. Bring it in only then, and only as far as needed.
+  // A new comment can land out of view, such as a deep reply. Bring it in only then, and only as
+  // far as needed.
   useEffect(() => {
     const card = cardRef.current;
     if (!isHighlighted || !card) return;
+
     const { top, bottom } = card.getBoundingClientRect();
     if (top >= 0 && bottom <= window.innerHeight) return;
+
     // No behavior: the scroll follows the host's scroll-behavior.
     card.scrollIntoView?.({ block: "nearest" });
   }, [isHighlighted]);
 
-  // The stylesheet owns how long the highlight lasts; the card only reports its
-  // end. The animation is drawn on the card's ::after, so its events arrive here.
-  // It is absent under reduced motion, where there is no highlight to end.
+  // The stylesheet owns how long the highlight lasts. Under reduced motion there is no animation,
+  // and no highlight to end.
   useEffect(() => {
     const card = cardRef.current;
     if (!isHighlighted || !card || !onHighlightEnd) return;
+
     card.addEventListener("animationend", onHighlightEnd);
     card.addEventListener("animationcancel", onHighlightEnd);
+
     return () => {
       card.removeEventListener("animationend", onHighlightEnd);
       card.removeEventListener("animationcancel", onHighlightEnd);
@@ -125,6 +128,7 @@ function CommentCardContent({
 }: Pick<Props, "canReply" | "isHighlighted"> & { comment: Comment; nameId: string }) {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const { discussionOwnerId, locked } = useDiscussion();
+
   const {
     showSignedInMark,
     signedInMarkUrl,
@@ -138,48 +142,43 @@ function CommentCardContent({
     defaultGuestAvatarUrl,
     allowAnonymous,
   } = useThreadSpoolConfig();
+
   const { user } = useThreadSpoolSession();
   const { data: viewer } = useViewer();
   const { canEdit, canDelete, canReply: viewerMayReply } = useCommentAffordances(comment, viewer);
-  // A locked discussion takes no replies, a reader who can neither sign in as themselves nor
-  // post as a guest has none to write, and the backend may not allow this viewer to reply.
+
   const mayReply = canReply && !locked && (user !== null || allowAnonymous) && viewerMayReply;
-  /**
-   * Each card owns its inline reply/edit/delete selection. A card can therefore hold a draft
-   * while another one opens or closes its own; within a card, an open form takes the footer's
-   * actions away, so it has to close before another opens.
-   */
   const [selectedForm, setSelectedForm] = useState<InlineFormSelection>(null);
-  /**
-   * Whether the whole body is shown. It lives here, not in the body, so it survives an
-   * edit. A comment that has just been posted starts shown: its writer has read it.
-   */
+  /** It lives here, not in the body, so it survives an edit. */
   const [bodyExpanded, setBodyExpanded] = useState(Boolean(isHighlighted));
   const nextFormInstanceId = useRef(0);
   const contentRef = useRef<HTMLDivElement>(null);
   /** The trigger whose form is closing, focused again once it is back in the DOM. */
   const restoreFocusTo = useRef<InlineFormType | null>(null);
+
   const openForm = (type: InlineFormType) => {
     setDeleteError(null);
     setSelectedForm({ type, instanceId: ++nextFormInstanceId.current });
   };
+
   /** A completion can only close the form instance that started it. */
   const closeInlineForm = (expected: InlineFormSelection) =>
     setSelectedForm((current) => (current === expected ? null : current));
+
   const closeAndRestoreFocus = (expected: InlineFormSelection) => {
     restoreFocusTo.current = expected?.type ?? null;
     if (expected?.type === "delete") setDeleteError(null);
     closeInlineForm(expected);
   };
-  // The footer renders its actions again, so the closing form's trigger is a new node to
-  // hand focus back to. A delete completion keeps the plain close: after a successful delete
-  // that button may not exist, and the host decides where focus belongs.
+
+  // Restores no focus: after a completed delete the trigger may be gone.
   const closeForm = () => closeInlineForm(selectedForm);
 
   // Runs after the close commit, when that button is in the document again.
   useLayoutEffect(() => {
     const target = restoreFocusTo.current;
     if (!target || selectedForm) return;
+
     restoreFocusTo.current = null;
     contentRef.current
       ?.querySelector<HTMLElement>(`[data-thread-action="${target}"]`)

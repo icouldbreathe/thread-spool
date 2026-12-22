@@ -1,5 +1,5 @@
 import "@icouldbreathe/thread-spool/style.css";
-import { useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useId, useMemo, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { ThreadSpool, ThreadSpoolProvider } from "@icouldbreathe/thread-spool";
 import type { ThreadSpoolConfig } from "@icouldbreathe/thread-spool";
 import { createMockAdapter, type MockViewer } from "@thread-spool/mock-adapter";
@@ -17,7 +17,7 @@ const viewers: { id: Viewer; label: string; hint: string }[] = [
   { id: "moderator", label: "Moderator", hint: "Edit or delete any comment" },
 ];
 
-/** The example palettes from the styling docs, with the two colours a swatch shows (`palettes.css` has the rest). */
+/** The example palettes from the styling docs. `palettes.css` has the rest of their colours. */
 const palettes = [
   { id: "catppuccin-latte", name: "Catppuccin Latte", background: "#eff1f5", accent: "#7921dd" },
   { id: "catppuccin-mocha", name: "Catppuccin Mocha", background: "#1e1e2e", accent: "#cba6f7" },
@@ -38,20 +38,28 @@ const viewerOf = (viewer: Viewer): MockViewer => {
   return person ? { account: person, moderator: viewer === "moderator" } : null;
 };
 
-const newAdapter = (viewer: { current: Viewer }) =>
-  createMockAdapter({ seed, viewer: () => viewerOf(viewer.current) });
+/** The adapter reads the viewer when it is asked, so a switch needs no new adapter. */
+function createDemo(viewer: Viewer) {
+  let current = viewer;
+
+  return {
+    adapter: createMockAdapter({ seed, viewer: () => viewerOf(current) }),
+    switchTo(next: Viewer) {
+      current = next;
+    },
+  };
+}
 
 const simpleIcon = (slug: string) =>
   `https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/${slug}.svg`;
-// Everything else is the library's default configuration, except the writers' help and a
-// page size small enough for the seed to span two pages.
+
+// The page size is small enough for the seed to span two pages.
 const baseConfig: ThreadSpoolConfig = {
   identityProviders: {
     github: { label: "GitHub", iconUrl: simpleIcon("github") },
     gitlab: { label: "GitLab", iconUrl: simpleIcon("gitlab") },
   },
   commentsPerPage: 3,
-  // The "?" button in the forms, to show the help in action. The library supplies no wording.
   formHelp: {
     information: {
       title: "Discussion rules",
@@ -70,7 +78,6 @@ const baseConfig: ThreadSpoolConfig = {
   },
 };
 
-/** A viewer's picture; a guest has none, so it gets a plain person mark. */
 function ViewerAvatar({ viewer }: { viewer: Viewer }) {
   const person = account[viewer];
   if (!person) {
@@ -79,50 +86,55 @@ function ViewerAvatar({ viewer }: { viewer: Viewer }) {
   return <img className="demo-avatar" src={person.avatarUrl} alt="" width="28" height="28" />;
 }
 
-/** The landing-page demo: a discussion over in-memory data that resets on reload. */
 export default function Demo() {
   const [viewer, setViewer] = useState<Viewer>("member");
   const [anonymous, setAnonymous] = useState(false);
   // A new adapter starts again from the seed, so a new one is how the data resets.
   const [round, setRound] = useState(0);
-  // The adapter reads the viewer when it is asked, so a switch needs no new adapter.
-  const current = useRef(viewer);
-  const [adapter, setAdapter] = useState(() => newAdapter(current));
+  const [{ adapter, switchTo }, setDemo] = useState(() => createDemo(viewer));
+
   // "" is the site's own colours; anything else is an example palette's id.
   const [palette, setPalette] = useState("");
   // Narrow screens fold the controls away behind a bar; wide ones always show them.
   const [open, setOpen] = useState(false);
+
   const bodyId = useId();
   const labelId = useId();
   const paletteId = useId();
+
   const paletteName = palettes.find((entry) => entry.id === palette)?.name ?? "Default";
 
   function choose(next: Viewer) {
-    current.current = next;
+    switchTo(next);
     setViewer(next);
   }
+
   /** Arrow keys move through the swatches, as in a native radio group. */
   function movePalette(event: KeyboardEvent<HTMLButtonElement>, index: number, count: number) {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
     if (!step) return;
+
     event.preventDefault();
+
     const next = (index + step + count) % count;
     const swatches = event.currentTarget.parentElement?.querySelectorAll("button");
+
     swatches?.[next]?.focus();
     swatches?.[next]?.click();
   }
-  /** Starts the demo over: the seed data again, and every control back to how the page opened. */
+
   function reset() {
-    choose("member");
+    setViewer("member");
     setAnonymous(false);
     setPalette("");
-    setAdapter(newAdapter(current));
+    setDemo(createDemo("member"));
     setRound(round + 1);
   }
 
   const config = useMemo(() => ({ ...baseConfig, allowAnonymous: anonymous }), [anonymous]);
 
   const person = account[viewer];
+
   return (
     <section className="demo not-content" aria-label="Live demo">
       <div className="demo-controls" data-open={open}>

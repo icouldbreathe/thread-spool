@@ -63,7 +63,6 @@ export const freshnessConfig: ThreadSpoolConfig = {
   commentsStaleTimeMs: 60_000,
 };
 
-// Cache infrastructure is private in both integration modes.
 // @ts-expect-error Hosts cannot supply a cache client.
 export const cacheProp: ThreadSpoolProps["queryClient"] = undefined;
 
@@ -71,10 +70,10 @@ export const cacheProp: ThreadSpoolProps["queryClient"] = undefined;
 export const providerCacheProp: import("@icouldbreathe/thread-spool").ThreadSpoolProviderProps["queryClient"] =
   undefined;
 
-// @ts-expect-error There is no replacement public prefetch interface.
+// @ts-expect-error There is no public prefetch interface.
 export type RemovedSSRProps = import("@icouldbreathe/thread-spool").ThreadSpoolSSRProps;
 
-// @ts-expect-error Unfinished input persistence is no longer configurable.
+// @ts-expect-error Unfinished input is never persisted, so there is no option for it.
 export const removedDraftOption: ThreadSpoolConfig["draftsEnabled"] = false;
 
 export const avatarConfig: ThreadSpoolConfig = {
@@ -91,7 +90,7 @@ export const picturedGuest: import("@icouldbreathe/thread-spool").CommentAuthor 
 // @ts-expect-error Pictures are data; there is no avatar component to replace.
 export type RemovedAvatarProps = import("@icouldbreathe/thread-spool").AvatarProps;
 
-// @ts-expect-error The removed avatar replacement has no compatibility slot.
+// @ts-expect-error Hosts cannot replace the avatar.
 export type RemovedAvatarSlot = ThreadSpoolComponents["Avatar"];
 
 export const treeConfig: ThreadSpoolConfig = {
@@ -106,10 +105,10 @@ export const treeConfig: ThreadSpoolConfig = {
 
 export const continuationFailure = new ThreadSpoolError("invalid-continuation");
 
-// @ts-expect-error Numeric reply-page configuration was replaced.
+// @ts-expect-error Reply loading is set by three options, not one page size.
 export type RemovedReplyPageSize = ThreadSpoolConfig["repliesPerPage"];
 
-// @ts-expect-error The superseded result type has no compatibility alias.
+// @ts-expect-error The page type is `RootPage`.
 export type RemovedCommentPage = import("@icouldbreathe/thread-spool").CommentPage;
 
 // @ts-expect-error Adapters expose bounded root/reply operations directly.
@@ -121,11 +120,13 @@ import { rootPageSchema, replySliceSchema } from "@icouldbreathe/thread-spool/sc
 export const decodedRootPage: import("@icouldbreathe/thread-spool").RootPage = rootPageSchema.parse(
   { items: [], hasNextPage: false },
 );
+
 export const decodedReplySlice: import("@icouldbreathe/thread-spool").ReplySlice =
   replySliceSchema.parse({
     items: [],
     continuation: null,
   });
+
 export function decodeFailureKind(
   value: unknown,
 ): import("@icouldbreathe/thread-spool").ThreadSpoolErrorCode | undefined {
@@ -136,15 +137,18 @@ import {
   normalizeThreadSpoolError,
   type NormalizeThreadSpoolErrorOptions,
 } from "@icouldbreathe/thread-spool";
+
 const normalizationOptions: NormalizeThreadSpoolErrorOptions = {
   status: 403,
   code: "forbidden",
   userMessage: "Safe denial",
 };
+
 export const normalizedFailure: Error = normalizeThreadSpoolError(
   new Error("backend"),
   normalizationOptions,
 );
+
 // @ts-expect-error Backend codes require adapter-specific classification.
 normalizeThreadSpoolError(null, { code: "42501" });
 
@@ -159,7 +163,8 @@ export const tombstone: CommentNode = {
   view: { tombstone: { id: "removed", parentId: null }, directReplyCount: 1 },
   replies: null,
 };
-// @ts-expect-error The former deleted discriminant has no compatibility alias.
+
+// @ts-expect-error A deleted comment is a `tombstone` node.
 export const removedDeletedVariant: CommentNode = { ...tombstone, kind: "deleted" };
 
 export function inspectReadonlyModelCollections(
@@ -208,6 +213,7 @@ export const unscopedSession: ThreadSpoolSession = { user: null };
 
 type FlatSessionFields = "sessionKey" | "viewer" | "onSignIn" | "onSignOut";
 type AssertNever<Value extends never> = Value;
+
 export type RemovedFlatSessionProps = AssertNever<
   Extract<keyof ThreadSpoolProviderProps, FlatSessionFields>
 >;

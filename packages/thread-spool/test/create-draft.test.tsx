@@ -19,24 +19,30 @@ async function submitRootComment(session: ThreadSpoolSession) {
       config={{ allowAnonymous: true }}
     />,
   );
+
   await screen.findByText("discussion newest 1");
+
   const form = screen.getByRole("form", { name: "Comment form" });
   fireEvent.change(within(form).getByRole("textbox", { name: "Comment text" }), {
     target: { value: "A new comment" },
   });
+
   if (session.user === null)
     fireEvent.change(within(form).getByRole("textbox", { name: "Name" }), {
       target: { value: "Visitor" },
     });
+
   await act(async () => {
     fireEvent.submit(form);
   });
+
   return adapter.create as ReturnType<typeof vi.fn>;
 }
 
 it("sends the guest's name, and no author, when nobody is signed in", async () => {
   const create = await submitRootComment({ sessionKey: null, user: null });
   expect(create).toHaveBeenCalledOnce();
+
   const { draft } = create.mock.calls[0]![0];
   expect(draft).toEqual({
     parentId: null,
@@ -48,10 +54,12 @@ it("sends the guest's name, and no author, when nobody is signed in", async () =
 it("sends no name and no author when someone is signed in", async () => {
   const create = await submitRootComment({ sessionKey: "ada", user: { displayName: "Ada" } });
   expect(create).toHaveBeenCalledOnce();
+
   const { draft } = create.mock.calls[0]![0];
   expect(draft).toEqual({
     parentId: null,
     body: { source: { value: "A new comment", mimeType: "text/markdown" } },
   });
+
   expect("guestName" in draft).toBe(false);
 });

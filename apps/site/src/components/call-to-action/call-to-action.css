@@ -1,8 +1,3 @@
-/*
- * The landing page's call to action: no card, just a centred block between the cards above and the
- * footer's rule below. The title and lede come first, then the install command, then the links.
- * All of its classes start with "call-to-action".
- */
 .call-to-action {
   display: grid;
   grid-template-areas:
@@ -14,21 +9,25 @@
   margin-block: 5rem 0;
   text-align: center;
 }
+
 .call-to-action-text {
   grid-area: text;
 }
+
 .call-to-action h2 {
   margin: 0;
   color: var(--sl-color-white);
   font-size: var(--sl-text-h3);
   line-height: 1.2;
 }
+
 .call-to-action-text > p {
   max-inline-size: 36rem;
   margin: 0.5rem auto 0;
   color: var(--sl-color-gray-2);
   text-wrap: pretty;
 }
+
 .call-to-action-actions {
   grid-area: actions;
   display: flex;
@@ -38,12 +37,12 @@
   justify-content: center;
   margin-block-start: 3rem;
 }
+
 /* Starlight spaces its link buttons with margins; the row's gap does that here. */
 .call-to-action-actions .sl-link-button {
   margin: 0;
 }
 
-/* The command's own look is in install-command.css; here it is placed under the lede. */
 .call-to-action-console {
   grid-area: console;
   margin-block-start: 1.25rem;

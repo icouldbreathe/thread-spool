@@ -11,10 +11,10 @@ interface CommentMutationCallbacks {
   onError?: (error: unknown) => void;
 }
 
-export interface UseCommentMutationsOptions extends CommentMutationCallbacks {
+interface UseCommentMutationsOptions extends CommentMutationCallbacks {
   commentId: string;
   parentId?: string;
-  /** Called with the comment an edit returned, before `onSuccess`. Not called when none was. */
+  /** Runs before `onSuccess`, and only if the edit returned a comment. */
   onEdited?: (comment: Comment) => void;
 }
 
@@ -34,10 +34,12 @@ export function useCommentMutations({
 }: UseCommentMutationsOptions) {
   const discussionId = useDiscussionId();
   const adapter = useThreadSpoolAdapter();
+
   const editMutation = useMutation<Comment | null, unknown, EditSubmission>({
     retry: false,
     throwOnError: false,
-    // As with a create, a saved edit without a comment in its result does not fail.
+
+    // The edit is saved once this resolves, so a result without a comment must not fail it.
     mutationFn: async (submission) => {
       const updated: UpdatedComment | undefined = await adapter.update({
         discussionId: submission.discussionId,
@@ -46,29 +48,35 @@ export function useCommentMutations({
       });
       return updated?.comment ?? null;
     },
-    // As with a new comment, the edit completes once the discussion shows it.
+
+    // Waits for the refresh, so the form closes once the discussion shows the edit.
     onSuccess: async (saved, submission, _result, { client }) => {
       await invalidateDiscussionComments(client, submission.discussionId);
       if (saved) submission.onEdited?.(saved);
       submission.onSuccess?.();
     },
+
     onError: (error, submission) => {
       console.error("Failed to edit comment:", error);
       submission.onError?.(error);
     },
   });
+
   const deleteMutation = useMutation<void, unknown, DeleteSubmission>({
     retry: false,
     throwOnError: false,
+
     mutationFn: (submission) =>
       adapter.delete({
         discussionId: submission.discussionId,
         commentId: submission.commentId,
       }),
+
     onSuccess: async (_data, submission, _result, { client }) => {
       await invalidateDiscussionComments(client, submission.discussionId);
       submission.onSuccess?.();
     },
+
     onError: (error, submission) => {
       console.error("Failed to delete comment:", error);
       submission.onError?.(error);
@@ -78,9 +86,11 @@ export function useCommentMutations({
   function deleteSubmission(): DeleteSubmission {
     return { commentId, discussionId, parentId, onSuccess, onError };
   }
+
   function editSubmission(draft: CommentUpdateDraft): EditSubmission {
     return { commentId, discussionId, parentId, draft, onSuccess, onError, onEdited };
   }
+
   return {
     loading: editMutation.isPending || deleteMutation.isPending,
     editComment: (draft: CommentUpdateDraft) => editMutation.mutate(editSubmission(draft)),

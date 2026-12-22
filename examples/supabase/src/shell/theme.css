@@ -3,6 +3,7 @@
   gap: 0.125rem;
   margin: -0.25rem -0.5rem 0 0;
 }
+
 .example-theme > button {
   display: inline-flex;
   align-items: center;
@@ -18,13 +19,16 @@
   cursor: pointer;
   touch-action: manipulation;
 }
+
 .example-theme > button:hover {
   background: rgb(128 128 128 / 0.15);
   color: var(--example-foreground);
 }
+
 .example-theme > button:active {
   background: rgb(128 128 128 / 0.3);
 }
+
 .example-theme > button:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;

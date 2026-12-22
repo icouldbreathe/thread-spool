@@ -1,6 +1,6 @@
 import type { IconProps } from "./IconProps";
 
-/** A small face, its eyes grouped so that they can blink apart from the mouth. */
+/** The eyes are grouped so that they can blink apart from the mouth. */
 export default function IconSmile({
   size = 32,
   eyesClassName,

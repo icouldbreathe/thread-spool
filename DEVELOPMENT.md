@@ -74,6 +74,7 @@ pnpm --filter @thread-spool/consumer test:browser thread-lines
 | Find where to make a change | [Architecture overview](docs/development/ARCHITECTURE.md) |
 | Add a config option, comment field or adapter operation, or change a component | [Common library changes](docs/development/guides/common-changes.md) |
 | Change internal CSS | [Styling guide](docs/development/guides/styling-guide.md) |
+| Write or review a code comment | [Code comments](docs/development/guides/code-comments.md) |
 | Change comment data, permissions, pagination or writes | [Comment model](docs/development/reference/comment-model.md) |
 | Change the adapter, provider, session or errors | [Host integration](docs/development/reference/integration.md) |
 | Change server rendering, forms, focus or how long state lives | [Rendering](docs/development/reference/rendering.md) |

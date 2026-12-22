@@ -44,7 +44,7 @@ First public release.
 - Keyboard and screen-reader support: focus is kept through loads and retries,
   new comments are announced and brought into view, and forced-colours and
   reduced-motion preferences are respected.
-- Layouts fit narrow containers and mirror under right-to-left text.
+- Layouts fit narrow containers. Right-to-left pages are not supported yet.
 
 ### Package
 

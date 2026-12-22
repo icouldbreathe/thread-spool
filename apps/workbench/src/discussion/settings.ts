@@ -7,8 +7,8 @@ import type { FixtureEvent, FixtureFailure, FixtureSeed, FixtureViewer } from ".
 import type { DevtoolsPanelPosition } from "./QueryDevtools";
 
 /**
- * Public theme-token overrides, in Controls panel order. One row per CSS custom
- * property: it drives the `token*` args, their Controls and the harness's scoped rule.
+ * Public theme-token overrides, in Controls panel order. Each row drives a `token*` arg, its
+ * Control and the harness's rule.
  */
 export const themeTokens = [
   {
@@ -125,7 +125,8 @@ export const themeTokens = [
 }[];
 
 type ThemeTokenArg = (typeof themeTokens)[number]["arg"];
-/** Optional strings, except the contrast multiplier. Undefined uses the preset. */
+
+/** Undefined uses the preset. */
 type ThemeTokenArgs = Partial<Record<Exclude<ThemeTokenArg, "tokenContrast">, string>> & {
   tokenContrast?: number;
 };
@@ -150,11 +151,12 @@ export const dataSetupKeys = [
   "deletedParent",
   "includeRootTotal",
 ] as const satisfies readonly (keyof FixtureSeed | "includeRootTotal")[];
+
 export type DataSetupKey = (typeof dataSetupKeys)[number];
+
 /**
- * The data setup args that shape the generated dataset alone. Their controls show for it only,
- * and Storybook leaves an arg out of a story while its control is hidden, so `resolveArgs`
- * fills them from the defaults.
+ * The data setup args that only the generated dataset uses. Storybook leaves an arg out while its
+ * control is hidden, so `resolveArgs` fills them from the defaults.
  */
 export const generatedDataKeys = [
   "rootCount",
@@ -206,24 +208,17 @@ export type WorkbenchArgs = Required<Omit<ThreadSpoolConfig, "formHelp">> &
     theme: "light" | "dark";
     width: "fluid" | "320" | "390" | "640" | "768";
     customClasses: boolean;
-    /** The discussion takes no new comments. */
     locked: boolean;
-    /** Requests stay pending. */
     holdRequests: boolean;
-    /** A host component throws while rendering. */
     crashOnRender: boolean;
     /**
-     * The failure to arm once. Storybook maps a `FailureKey` to its `FixtureFailure` before
-     * render; `resolveArgs` accepts either so the type stays honest.
+     * The failure to arm once. Storybook maps a `FailureKey` to its `FixtureFailure` before render;
+     * `resolveArgs` accepts either.
      */
     initialFailure: FailureKey | FixtureFailure | undefined;
   } & ThemeTokenArgs;
 
-/**
- * The key order below is also the Controls panel order: Storybook groups and orders
- * controls by the order of the story's args, so keep related settings together
- * (theme, viewer, presentation, data, pagination, limits, timing, simulation).
- */
+/** The key order is also the Controls panel order, so keep related settings together. */
 export const defaultWorkbenchArgs: WorkbenchArgs = {
   theme: "light",
   viewer: "alice",

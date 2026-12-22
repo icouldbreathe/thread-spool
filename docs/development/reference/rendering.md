@@ -89,6 +89,24 @@ A write that is paused offline does not resume if its provider has unmounted.
 The highlight on a new comment is a CSS animation that starts when the card renders, not
 when the write completes. A page change before that does not end the animation early.
 
+## Feedback while the reader waits
+
+The control that the reader used shows the progress. There is no separate progress
+message on screen.
+
+| Reader's action | What shows |
+| --- | --- |
+| Opens the discussion | Skeleton cards in place of the comments |
+| Changes the page or sort order | The previous comments stay, dimmed. The page number or sort icon turns into the busy mark |
+| Presses "Load more replies" or "Try again" | The busy mark joins the button's words |
+| Posts, saves or deletes | The busy mark joins the button, and its label names the action, such as "Posting" |
+
+- A page or sort change shows nothing until `--_thread-spool-pending-delay` in
+  [theme.css](../../../packages/thread-spool/src/react/ui/styles/theme.css) has passed, so
+  a quick load does not flash. The other actions show at once.
+- A finished write shows no success message. The changed discussion is the
+  confirmation, and a new comment is also announced to screen readers.
+
 ## Error recovery
 
 ### Requests

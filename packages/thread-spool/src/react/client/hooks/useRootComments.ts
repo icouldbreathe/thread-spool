@@ -9,11 +9,13 @@ import { rootCommentsOptions } from "../queries";
 export function useRootComments(sortBy: CommentSortBy, page: number) {
   const adapter = useThreadSpoolAdapter();
   const discussionId = useDiscussionId();
+
   const {
     commentsPerPage: limit,
     replyPreviewSize: previewLimit,
     commentsStaleTimeMs,
   } = useThreadSpoolConfig();
+
   const query = useQuery({
     ...rootCommentsOptions(
       adapter,
@@ -23,9 +25,11 @@ export function useRootComments(sortBy: CommentSortBy, page: number) {
     placeholderData: (previous) => previous,
     throwOnError: false,
   });
+
   const { error, isError, errorUpdatedAt } = query;
   useEffect(() => {
     if (isError) console.error("Failed to load comments:", error);
   }, [error, isError, errorUpdatedAt]);
+
   return query;
 }

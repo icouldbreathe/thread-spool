@@ -1,15 +1,11 @@
 import type { SVGProps } from "react";
 
 /*
- * The site's icons, drawn on a 24px grid unless noted. Each is decoration (aria-hidden) and draws
- * in the current text colour, so the page around it sets its colour; how it is stroked or filled
- * is either drawn here or left to the stylesheet of the place that uses it. Props pass through to
- * the <svg>, for a class, a size or another attribute. They are React components, so Astro pages
- * render them too.
+ * Drawn on a 24px grid unless noted, in the current text colour. How an icon is stroked or filled
+ * is either drawn here or left to the stylesheet of the place that uses it.
  */
 type IconProps = SVGProps<SVGSVGElement>;
 
-/** A database: the reader's backend in "How it works". Stroked by how-it-works.css. */
 export function DatabaseIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" {...props}>
@@ -20,7 +16,6 @@ export function DatabaseIcon(props: IconProps) {
   );
 }
 
-/** A plug: the adapter in "How it works". Stroked by how-it-works.css. */
 export function PlugIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" {...props}>
@@ -31,7 +26,6 @@ export function PlugIcon(props: IconProps) {
   );
 }
 
-/** A speech bubble: the library in "How it works". Stroked by how-it-works.css. */
 export function CommentIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" {...props}>
@@ -41,7 +35,6 @@ export function CommentIcon(props: IconProps) {
   );
 }
 
-/** A question mark in a circle: the drawn help button in the features strip. */
 export function HelpIcon(props: IconProps) {
   return (
     <svg
@@ -61,7 +54,6 @@ export function HelpIcon(props: IconProps) {
   );
 }
 
-/** An arrow back, for the features strip. Stroked by peek.css. */
 export function ChevronLeftIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
@@ -70,7 +62,6 @@ export function ChevronLeftIcon(props: IconProps) {
   );
 }
 
-/** An arrow down, for the demo's control disclosure. Stroked by demo.css. */
 export function ChevronDownIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
@@ -79,7 +70,6 @@ export function ChevronDownIcon(props: IconProps) {
   );
 }
 
-/** An arrow on, for the features strip. Stroked by peek.css. */
 export function ChevronRightIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
@@ -88,7 +78,6 @@ export function ChevronRightIcon(props: IconProps) {
   );
 }
 
-/** Two sheets: copy, on the install command. Stroked by call-to-action.css. */
 export function CopyIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
@@ -98,7 +87,6 @@ export function CopyIcon(props: IconProps) {
   );
 }
 
-/** A tick: copied, on the install command. Stroked by call-to-action.css. */
 export function CheckIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
@@ -107,7 +95,6 @@ export function CheckIcon(props: IconProps) {
   );
 }
 
-/** A plain person: the picture of a viewer who has none, such as the demo's guest. */
 export function PersonIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>

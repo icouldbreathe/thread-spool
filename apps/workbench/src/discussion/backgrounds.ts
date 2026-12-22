@@ -1,8 +1,6 @@
 /**
- * Host-page backgrounds for the workbench, selected with Storybook's
- * Backgrounds toolbar, which also supplies the page colour of each palette. The
- * workbench paints the page itself only for a chosen palette and on docs pages;
- * otherwise these are the host surfaces the discussion is tried against.
+ * Host-page backgrounds for Storybook's Backgrounds toolbar. The workbench paints the page itself
+ * only for a chosen palette and on docs pages.
  */
 export const hostBackgrounds = {
   paper: { name: "Paper", value: "#ffffff" },
@@ -31,8 +29,11 @@ export const hostBackgrounds = {
 export function isDarkBackground(color: string) {
   const match = /^#?([\da-f]{3}|[\da-f]{6})$/i.exec(color.trim());
   if (!match) return false;
+
   let hex = match[1];
   if (hex.length === 3) hex = [...hex].map((part) => part + part).join("");
+
   const [r, g, b] = [0, 2, 4].map((offset) => Number.parseInt(hex.slice(offset, offset + 2), 16));
+
   return (r * 299 + g * 587 + b * 114) / 1000 < 128;
 }

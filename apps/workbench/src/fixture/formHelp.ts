@@ -1,6 +1,5 @@
 import type { FormHelp } from "@icouldbreathe/thread-spool";
 
-/** Basic Markdown, as a host with a CommonMark renderer might list it. */
 const formatting = {
   title: "Formatting",
   formats: [
@@ -18,14 +17,12 @@ const rules = {
   body: "Be kind.\nStay on topic.\nWarn before a spoiler.",
 };
 
-/** What hosts might put in the forms' help: syntax, rules or both. */
 export const formHelpSamples = {
   formatting: { formatting },
   rules: { information: rules },
   both: { information: rules, formatting },
 } satisfies Record<string, FormHelp>;
 
-/** More than the help's height holds, so it scrolls. */
 export const longFormHelp = {
   information: {
     title: "Community guidelines",

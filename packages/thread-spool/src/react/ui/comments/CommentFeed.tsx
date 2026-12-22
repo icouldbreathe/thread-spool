@@ -30,24 +30,26 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
   const { commentsPerPage, sortOptions } = useThreadSpoolConfig();
   const { announcement } = useDiscussionInteractions();
   const { locked } = useDiscussion();
+
   const { data, isFetching, isPlaceholderData, isError, error, refetch } = useRootComments(
     sortBy,
     page,
   );
-  // Which control asked for the page on its way: a sort change also resets the
-  // page, so the sort wins when both change together. Derived during render from
-  // the previous props, so it is settled before the navigation draws.
+
+  // A sort change also resets the page, so the sort wins when both change together. Derived during
+  // render, so it is settled before the navigation draws.
   const [previous, setPrevious] = useState({ sortBy, page });
   const [origin, setOrigin] = useState<PendingChange>("page");
   // The page picked from the navigation under the list. It keeps that navigation
   // however short it is, so the control just pressed is not taken away.
   const [pickedBelow, setPickedBelow] = useState<number | null>(null);
+
   if (sortBy !== previous.sortBy || page !== previous.page) {
     setOrigin(sortBy !== previous.sortBy ? "sort" : "page");
     setPrevious({ sortBy, page });
   }
-  // The previous page stays on screen while the one the reader picked loads. A
-  // background refetch of the page already shown is not a wait: it stays silent.
+
+  // A background refetch of the page already shown is not a wait.
   const pending = isPlaceholderData ? origin : undefined;
   // The navigation repeats under the list only when the list is long enough to
   // carry the reader past the one above it.
@@ -69,25 +71,30 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
       setPage(Math.max(1, totalPages));
   }, [data, isPlaceholderData, isError, totalPages, page, setPage]);
 
-  // Retrying a page that has nothing of its own to show swaps the failure for the
-  // skeleton or the previous page. If it fails again, focus goes to the new button.
+  // If a retry fails again, focus goes to the new button.
   const retryRef = useRef<HTMLButtonElement | null>(null);
   const retryLostFocus = useRef(false);
+
   // The cleanup runs while the button is still there to be asked about focus.
   const watchRetry = useCallback((button: HTMLButtonElement | null) => {
     if (!button) return;
+
     retryRef.current = button;
+
     return () => {
       if (button === document.activeElement) retryLostFocus.current = true;
       retryRef.current = null;
     };
   }, []);
+
   const loaded = data !== undefined && !isPlaceholderData;
   useLayoutEffect(() => {
     if (!retryLostFocus.current) return;
+
     const button = retryRef.current;
     // No button and no page yet: the retry is still running.
     if (!button && !loaded) return;
+
     retryLostFocus.current = false;
     // Focus the reader has since moved elsewhere stays where they put it.
     if (document.activeElement === document.body) button?.focus({ preventScroll: true });
@@ -101,21 +108,15 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
       retryRef={watchRetry}
     />
   ) : null;
+
   if (!data) {
-    // Known before the first read, unlike the pager, which shares the sort
-    // button's row and needs the response to say whether there are pages.
+    // Known before the first read, unlike the pager, which needs the response.
     const showSort = sortOptions.length > 1;
     return (
       failure ?? (
         // The sort button's block brings the navigation's own margins.
         <div className={showSort ? undefined : styles.loading}>
-          <CommentsLoading
-            loading
-            count={Math.min(SKELETON_ROWS, commentsPerPage)}
-            immediate
-            type="skeleton"
-            showSort={showSort}
-          />
+          <CommentsLoading count={Math.min(SKELETON_ROWS, commentsPerPage)} showSort={showSort} />
         </div>
       )
     );
@@ -181,4 +182,5 @@ function CommentFeed({ sortBy, setSortBy, page, setPage }: Props) {
     </>
   );
 }
+
 export default memo(CommentFeed);

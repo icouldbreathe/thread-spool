@@ -1,4 +1,3 @@
-# Logs
 logs
 *.log
 npm-debug.log*
@@ -25,7 +24,6 @@ dist-ssr
 *.sln
 *.sw?
 
-# Direnv
 .direnv/
 
 # Consumer and docs outputs

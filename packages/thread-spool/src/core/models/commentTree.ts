@@ -18,6 +18,7 @@ export const commentNodeSchema = z.discriminatedUnion("kind", [
     },
   }),
 ]);
+
 export type CommentNode = z.output<typeof commentNodeSchema>;
 
 export const replySliceSchema = z.object({
@@ -26,6 +27,7 @@ export const replySliceSchema = z.object({
   },
   continuation: text.nullable(),
 });
+
 export type ReplySlice = z.output<typeof replySliceSchema>;
 
 export const rootPageSchema = z.object({
@@ -33,4 +35,5 @@ export const rootPageSchema = z.object({
   hasNextPage: z.boolean(),
   totalRootCount: count.optional(),
 });
+
 export type RootPage = z.output<typeof rootPageSchema>;

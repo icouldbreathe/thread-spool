@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState, type ReactNode } from "react";
 import type { ThreadSpoolAdapter } from "@/core/adapter";
 
@@ -17,6 +16,7 @@ export function ThreadSpoolAdapterProvider({
       "ThreadSpoolProvider adapter cannot change during its lifetime. Remount ThreadSpoolProvider (or the self-contained ThreadSpool) with a new key to use a different adapter.",
     );
   }
+
   return (
     <ThreadSpoolAdapterContext.Provider value={adapter}>
       {children}

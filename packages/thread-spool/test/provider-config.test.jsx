@@ -3,7 +3,7 @@ import { render } from "@testing-library/react";
 import { lifecycleAdapter } from "./helpers/lifecycle";
 import { ThreadSpoolProvider } from "@/react/ThreadSpoolProvider";
 
-// A silently clamped or undefined-resolved size would fail these boundary cases.
+// Each value is refused, not clamped or replaced by the default.
 describe("provider read/depth configuration", () => {
   const cases = [
     ["commentsPerPage", 0],
@@ -30,6 +30,7 @@ describe("provider read/depth configuration", () => {
         />,
       ),
     ).toThrow();
+
     spy.mockRestore();
   });
 
@@ -78,6 +79,7 @@ describe("provider read/depth configuration", () => {
         />,
       ),
     ).toThrow("Invalid ThreadSpool configuration: formHelp");
+
     spy.mockRestore();
   });
 

@@ -37,13 +37,11 @@ export const Picture = meta.story({
   args: { src: fixtureAvatar },
 });
 
-/** A picture that cannot load gives way to the initial. */
 export const FailedPicture = meta.story({
   name: "Failed picture",
   args: { src: "data:image/png;base64," },
 });
 
-/** One account for each shade a signed-in avatar can take, then a guest. */
 export const Shades = meta.story({
   render: (args) => {
     // The account id picks the shade, not the name.
@@ -72,17 +70,14 @@ export const Shades = meta.story({
   },
 });
 
-// Example drawings from DiceBear (dicebear.com), unlike anything the library draws.
 const guestPicture = "https://api.dicebear.com/9.x/lorelei/svg?seed=Guest&backgroundColor=d1d4f9";
 const memberDefault = "https://api.dicebear.com/9.x/shapes/svg?seed=member";
 
-/** A guest's own picture, which only the host can supply. */
 export const GuestPicture = meta.story({
   name: "Guest picture",
   args: { name: undefined, src: guestPicture },
 });
 
-/** The host's default stands in for a picture that is missing or fails. */
 export const HostDefaultPicture = meta.story({
   name: "Host default picture",
   args: { src: "data:image/png;base64,", defaultSrc: memberDefault },

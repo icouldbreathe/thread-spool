@@ -2,8 +2,7 @@ import type { Comment, CommentAuthor } from "@icouldbreathe/thread-spool";
 import type { FixtureSeed, FixtureViewer } from "./runtime.ts";
 
 /**
- * An example drawing from DiceBear (dicebear.com), so that it cannot be mistaken for
- * the library's own initial, which shows instead without network access.
+ * A DiceBear drawing (dicebear.com), so that it cannot be mistaken for the library's own initial.
  */
 export const fixtureAvatar =
   "https://api.dicebear.com/9.x/lorelei/svg?seed=Alice&backgroundColor=ffd5dc";
@@ -18,8 +17,8 @@ export const alice: Extract<CommentAuthor, { kind: "authenticated" }> = {
 };
 
 /**
- * The moderator, github morgan: a signed-in viewer who may edit and delete any comment.
- * She has written no comment in any dataset.
+ * The moderator, github morgan: a signed-in viewer who may edit and delete any comment, and has
+ * written none in any dataset.
  */
 export const morgan: Extract<CommentAuthor, { kind: "authenticated" }> = {
   kind: "authenticated",
@@ -52,13 +51,14 @@ export const longUrl = `https://example.com/${"a-long-unbroken-path-".repeat(12)
 
 const renderedProse = `<p>Readable <strong>strong text</strong>, <em>emphasis</em>, <code>inline code</code> and an <a href="https://example.com">underlined link</a>.</p><ul><li>First unordered item</li><li>Second item with <strong>emphasis</strong></li></ul><ol><li>First ordered item</li><li>Second ordered item</li></ol><blockquote><p>A quoted paragraph retains its own clear visual hierarchy.</p></blockquote><pre><code>const longLine = "${"code-scrolls-within-the-comment-".repeat(10)}";</code></pre><p><a href="${longUrl}">${longUrl}</a></p>`;
 
-// Canonical update/delete identify persisted comments by ID alone.
-// Namespace secondary discussions so those writes have one unambiguous owner.
+// The mock store finds the comment to edit or delete by its id alone, so ids must differ
+// between discussions.
 export const scopedId = (discussionId: string, id: string) =>
   discussionId === "fixture" ? id : `${encodeURIComponent(discussionId)}:${id}`;
 
 export function buildComments(discussionId: string, seed: FixtureSeed, now: number): Comment[] {
   const showProse = (i: number) => i === 0 && !seed.plainRoot;
+
   const roots: Comment[] = Array.from({ length: seed.rootCount }, (_, i) => ({
     id: `fixture-root-${i + 1}`,
     parentId: null,
@@ -113,6 +113,7 @@ export function buildComments(discussionId: string, seed: FixtureSeed, now: numb
     seed.deletedParent && roots[2] && replies[0]
       ? [{ ...structuredClone(replies[0]), id: "fixture-orphan-1", parentId: roots[2].id }]
       : [];
+
   return [...roots, ...replies, ...deeper, ...orphans].map((comment) => ({
     ...comment,
     id: scopedId(discussionId, comment.id),

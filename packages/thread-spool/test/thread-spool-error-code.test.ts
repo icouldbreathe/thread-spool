@@ -13,6 +13,7 @@ it("recognizes shared operation failure meanings without accepting backend codes
     "invalid-continuation",
   ])
     expect(isThreadSpoolErrorCode(value)).toBe(true);
+
   for (const value of ["PT403", "constructor", "", null, undefined, 403, {}, ["forbidden"]])
     expect(isThreadSpoolErrorCode(value)).toBe(false);
 });

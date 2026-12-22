@@ -30,9 +30,11 @@ const meta = preview.type<DiscussionTypes>().meta({
     },
   },
 });
+
 export const Playground = meta.story({
   args: { maxIndentationDepth: 10 },
 });
+
 function IndependentDiscussions({
   args,
   palette,

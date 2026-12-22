@@ -5,7 +5,7 @@ export const submissionError = "Check your input and try again.";
 export const rootError = "We couldn’t load comments. Please try again.";
 export const replyError = "We couldn’t load replies. Please try again.";
 
-export async function expectVisibleMessage(context: PlayContext, message: string) {
+async function expectVisibleMessage(context: PlayContext, message: string) {
   const element = await context.canvas.findByText(message);
   await waitFor(() => expect(element).toBeVisible());
 }
@@ -13,6 +13,7 @@ export async function expectVisibleMessage(context: PlayContext, message: string
 export async function showSubmissionError(context: PlayContext) {
   const form = within(await context.canvas.findByRole("form", { name: "Comment form" }));
   const input = form.getByRole("textbox", { name: "Comment text" });
+
   await context.userEvent.type(input, "Retry this draft");
   await context.userEvent.click(form.getByRole("button", { name: "Post" }));
   await expectVisibleMessage(context, submissionError);

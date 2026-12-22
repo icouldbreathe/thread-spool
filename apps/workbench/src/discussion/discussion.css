@@ -1,16 +1,19 @@
-/* Reserve the scrollbar's space, so a story growing past the window does not
-   shift the page. That is the host page's call, so the library does not make it. */
+/* Reserve the scrollbar's space, so a growing story does not shift the page. That
+   is the host page's call, so the library does not do it. */
 html {
   scrollbar-gutter: stable;
 }
-/* An inline docs story grows to fit its story, but a frame behind it: while a form
-   opens, its content briefly outgrows the box and a scrollbar would flash in. */
+
+/* A docs story grows to fit its story, but a frame behind it: while a form opens, a
+   scrollbar would flash in. */
 .docs-story.docs-story {
   overflow-y: hidden;
 }
+
 body {
   margin: 0;
 }
+
 .workbench-instance {
   position: relative;
   box-sizing: border-box;
@@ -21,10 +24,11 @@ body {
     0.875rem/1.5 system-ui,
     sans-serif;
 }
-/* A bare instance has no chrome above it, so it needs less room around it. */
+
 .workbench-instance-bare {
   padding: 1rem;
 }
+
 .workbench-heading {
   display: flex;
   align-items: baseline;
@@ -33,25 +37,29 @@ body {
   margin-bottom: 1rem;
   padding-right: 3.5rem;
 }
+
 .workbench-heading h1 {
   margin: 0;
   color: var(--workbench-ink);
   font-size: 1.25rem;
   font-weight: 650;
 }
+
 .workbench-heading span {
   color: var(--workbench-muted);
 }
+
 .workbench-devtools {
   position: absolute;
   top: 1.5rem;
   right: 1.5rem;
   display: flex;
   align-items: center;
-  /* TanStack pads its mount point to reserve panel space. The workbench keeps
-     the panel as an overlay so that padding cannot move the instance. */
+  /* TanStack pads its mount point to reserve panel space, which would move the
+     instance. The panel here is an overlay. */
   padding: 0 !important;
 }
+
 .workbench-commands {
   display: flex;
   flex-wrap: wrap;
@@ -61,6 +69,7 @@ body {
   margin-bottom: 1.5rem;
   border-bottom: 1px solid var(--workbench-rule);
 }
+
 .workbench-commands button {
   min-height: 2rem;
   padding: 0.375rem 0.625rem;
@@ -70,28 +79,34 @@ body {
   color: var(--workbench-ink);
   font: inherit;
 }
+
 .workbench-commands button:hover {
   background: var(--workbench-button-hover);
 }
+
 .workbench-commands :focus-visible {
   outline: 2px solid #2368b8;
   outline-offset: 3px;
 }
+
 .workbench-discussion {
   width: 100%;
   min-width: 0;
 }
-/* The library's own palette on its dark side. */
+
 .workbench-dark {
   color-scheme: dark;
 }
+
 .consumer-comment-override {
   border-radius: 1rem;
 }
+
 @media (max-width: 480px) {
   .workbench-instance {
     padding: 0.75rem;
   }
+
   .workbench-devtools {
     top: 0.75rem;
     right: 0.75rem;
@@ -107,6 +122,7 @@ body {
     600 0.8125rem/1.5 system-ui,
     sans-serif;
 }
+
 /* The chrome's colours, light by default; dark hosts redefine them below. */
 :root {
   --workbench-ink: #172033;
@@ -116,10 +132,11 @@ body {
   --workbench-button: #fff;
   --workbench-button-hover: #edf3fa;
 }
-/* A story page is the host page, so it fills the viewport. */
+
 .workbench-host-page {
   min-block-size: 100vh;
 }
+
 /* The host page owns the backdrop; the workbench chrome follows its ink. */
 .workbench-host-dark {
   --workbench-ink: #e2e8f0;
@@ -129,11 +146,13 @@ body {
   --workbench-button: #0f172a;
   --workbench-button-hover: #1e293b;
 }
+
 .workbench-comparison {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 34rem), 1fr));
   align-items: start;
 }
+
 /* The host surface behind a dark discussion that shares a light page. */
 .workbench-dark-surface {
   align-self: stretch;
@@ -141,14 +160,16 @@ body {
   /* The Charcoal host colour: hostBackgrounds.charcoal in backgrounds.ts. */
   background: #222222;
 }
-/* The palette gallery: pairs side by side where there is room, stacked where there is not.
-   Each section spans three shared rows (name, note, story), so side by side the names, the
-   notes and the discussions each start on the same line however long a note runs. */
+
+/* Each section spans three shared rows (name, note, story), so side by side the
+   names, the notes and the discussions each start on the same line however long a
+   note runs. */
 .workbench-gallery {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
   gap: 1.5rem;
 }
+
 .workbench-gallery > section {
   display: grid;
   grid-row: span 3;

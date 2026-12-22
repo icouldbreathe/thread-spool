@@ -7,8 +7,6 @@ import { deferred, lifecycleAdapter } from "./helpers/lifecycle";
 import { commentNode, rootComment } from "./fixtures/comments";
 import { invalidateDiscussionComments } from "@/react/client/queries";
 
-vi.setConfig({ testTimeout: 15000 });
-
 function setup(config = {}, options = {}) {
   function node(id, parentId, text, directReplyCount = 0, replies = null) {
     return commentNode(
@@ -24,16 +22,19 @@ function setup(config = {}, options = {}) {
       replies,
     );
   }
+
   const direct = Array.from({ length: 8 }, (_, i) =>
     node(`reply-${i + 1}`, "root-1", `Reply ${i + 1}`, i === 0 ? 1 : 0),
   );
   const orphan = node("orphan", "root-3", "Surviving reply");
+
   const collections = {
     "root-1": direct,
     "reply-1": [node("nested-1", "reply-1", "Nested reply 1", 1)],
     "nested-1": [node("nested-2", "nested-1", "Nested reply 2")],
     "root-3": [orphan],
   };
+
   const items = [
     node("root-1", null, "Root 1", direct.length, { items: direct.slice(0, 3), continuation: "3" }),
     node("root-2", null, "Root 2"),
@@ -44,6 +45,7 @@ function setup(config = {}, options = {}) {
     },
     ...[4, 5, 6].map((n) => node(`root-${n}`, null, `Root ${n}`)),
   ];
+
   const adapter = lifecycleAdapter({
     getRoots: vi.fn(async ({ sortBy, page, limit }) => {
       const ordered = sortBy === "oldest" ? [...items].reverse() : items;
@@ -57,12 +59,14 @@ function setup(config = {}, options = {}) {
       const replies = collections[parentId] ?? [];
       const offset = Number(continuation ?? 0);
       const end = Math.min(offset + limit, replies.length);
+
       return {
         items: replies.slice(offset, end),
         continuation: end < replies.length ? String(end) : null,
       };
     }),
   });
+
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
   });
@@ -75,12 +79,14 @@ function setup(config = {}, options = {}) {
       queryClient={client}
     />,
   );
+
   return { adapter, client, ...view };
 }
 
 const roots = (container) => container.querySelectorAll('li[data-depth="0"]');
 
 const card = (node) => within(node.querySelector(".thread-spool-comment"));
+
 /** The current page as written out between the arrows, its number set apart. */
 const writtenPages = (text) =>
   screen.queryAllByText(
@@ -102,15 +108,20 @@ it("renders bounded previews with no autonomous parent reads and replaces number
 it("keeps the same unfinished reply form through short-prefix handoff and refresh failure", async () => {
   const { container, adapter, client } = setup({ replyFetchSize: 2 });
   await waitFor(() => expect(roots(container)).toHaveLength(4));
+
   const parent = roots(container)[0];
   const previewReply = parent.querySelector('li[data-depth="1"]');
+
   fireEvent.click(card(previewReply).getByRole("button", { name: "Reply" }));
+
   const input = await screen.findByRole("textbox", { name: "Reply" });
   fireEvent.change(input, { target: { value: "keep this input" } });
+
   const load = within(parent).getAllByRole("button", { name: "Load more replies" }).at(-1);
   fireEvent.click(load);
   await waitFor(() => expect(load).not.toHaveAttribute("aria-disabled"));
   expect(screen.getByRole("textbox", { name: "Reply" })).toBe(input);
+
   fireEvent.click(load);
   await waitFor(() => expect(parent.querySelectorAll('li[data-depth="1"]')).toHaveLength(4));
   expect(screen.getByRole("textbox", { name: "Reply" })).toBe(input);
@@ -128,22 +139,29 @@ it.each([
   "preserves unfinished $action input through root refresh failure and recovery",
   async ({ action, formName, inputName }) => {
     vi.spyOn(console, "error").mockImplementation(() => {});
+
     const { container, adapter, client } = setup();
     await waitFor(() => expect(roots(container)).toHaveLength(4));
+
     const parent = roots(container)[0];
     fireEvent.click(await card(parent).findByRole("button", { name: action }));
+
     const form = await screen.findByRole("form", { name: formName });
     const input = within(form).getByRole("textbox", { name: inputName });
+
     fireEvent.change(input, { target: { value: "Unfinished inline input" } });
 
     const recovery = deferred();
     const readRoots = adapter.getRoots.getMockImplementation();
+
     adapter.getRoots
       .mockRejectedValueOnce(new Error("Root refresh failed"))
       .mockImplementationOnce(async (params) => {
         await recovery.promise;
+
         const page = await readRoots(params);
         const [first, ...rest] = page.items;
+
         return {
           ...page,
           items: [
@@ -163,6 +181,7 @@ it.each([
       });
 
     await act(() => invalidateDiscussionComments(client, "fixture"));
+
     const failure = await screen.findByText("We couldn’t load comments. Please try again.");
     expect(failure).toBeVisible();
     expect(roots(container)[0]).toBe(parent);
@@ -175,9 +194,11 @@ it.each([
       "aria-disabled",
       "true",
     );
+
     expect(screen.getByRole("form", { name: formName })).toBe(form);
     expect(input).toBeInTheDocument();
     expect(input).toHaveValue("Unfinished inline input");
+
     await act(async () => recovery.resolve());
     await waitFor(() => expect(screen.queryByRole("button", { name: "Trying again" })).toBeNull());
 
@@ -187,6 +208,7 @@ it.each([
     expect(screen.getByRole("form", { name: formName })).toBe(form);
     expect(within(form).getByRole("textbox", { name: inputName })).toBe(input);
     expect(input).toHaveValue("Unfinished inline input");
+
     fireEvent.click(within(form).getByRole("button", { name: "Cancel" }));
     expect(await card(parent).findByText("Refreshed root")).toBeVisible();
   },
@@ -195,24 +217,32 @@ it.each([
 it("opens deeper collections explicitly and keeps allowed descendants under a deleted parent replyable", async () => {
   const { container, adapter } = setup();
   await waitFor(() => expect(roots(container)).toHaveLength(4));
+
   const parent = roots(container)[0];
   const reply = parent.querySelector('li[data-depth="1"]');
 
   expect(reply.querySelector('li[data-depth="2"]')).toBeNull();
+
   fireEvent.click(within(reply).getByRole("button", { name: "Load more replies" }));
   await screen.findByText("Nested reply 1");
   expect(adapter.getReplies.mock.calls.map(([input]) => input)).toMatchObject([
     { parentId: "reply-1" },
   ]);
+
   const marker = roots(container)[2];
   expect(marker).toHaveTextContent("Deleted comment");
+
   const markerCard = marker.querySelector(".thread-spool-comment");
   const liveCard = parent.querySelector(".thread-spool-comment");
+
   expect(markerCard.className).toBe(liveCard.className);
+
   const markerLine = markerCard.querySelector("[data-thread-line-hit]");
   expect(markerLine).not.toBeNull();
+
   fireEvent.click(markerLine);
   expect(within(marker).getByRole("button", { name: "View 1 reply" })).toBeInTheDocument();
+
   fireEvent.click(markerLine);
   expect(within(marker.querySelector(".thread-spool-comment")).queryByRole("button")).toBeNull();
   expect(
@@ -223,22 +253,27 @@ it("opens deeper collections explicitly and keeps allowed descendants under a de
 it("handles absent totals and an empty later page without inventing a last-page jump", async () => {
   const options = { includeRootTotal: false };
   const { container, adapter, client } = setup({}, options);
+
   await waitFor(() => expect(roots(container)).toHaveLength(4));
   expect(writtenPages("Page 1")).not.toHaveLength(0);
+
   fireEvent.click(screen.getAllByRole("button", { name: "Next page" })[0]);
   await waitFor(() => expect(roots(container)[0]).toHaveTextContent("Root 5"));
+
   const get = adapter.getRoots;
   adapter.getRoots = async (params) => ({
     ...(await get(params)),
     items: [],
     hasNextPage: false,
   });
+
   await act(() => invalidateDiscussionComments(client, "fixture"));
   await waitFor(() => expect(roots(container)).toHaveLength(0));
   expect(writtenPages("Page 2")).toHaveLength(1);
   expect(screen.getByRole("button", { name: "Previous page" })).not.toHaveAttribute(
     "aria-disabled",
   );
+
   expect(screen.getByRole("button", { name: "Next page" })).toHaveAttribute(
     "aria-disabled",
     "true",
@@ -248,6 +283,7 @@ it("handles absent totals and an empty later page without inventing a last-page 
 it("keeps roots at depth zero without reply controls and reports structural mismatch only to developers", async () => {
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   const { container, adapter } = setup({ maxReplyDepth: 0 });
+
   await waitFor(() => expect(roots(container)).toHaveLength(4));
   expect(container.querySelectorAll('li[data-depth="1"]')).toHaveLength(0);
   expect(screen.queryByRole("button", { name: "Reply" })).toBeNull();
@@ -258,22 +294,25 @@ it("keeps roots at depth zero without reply controls and reports structural mism
 it("keeps a persisted submission pending until the discussion refresh lands", async () => {
   const { adapter, container } = setup();
   await waitFor(() => expect(roots(container)).toHaveLength(4));
+
   const get = adapter.getRoots;
   let release;
+
   adapter.getRoots = (params) =>
     new Promise((resolve) => {
       release = () => get(params).then(resolve);
     });
+
   fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: "Author" } });
   fireEvent.change(screen.getByRole("textbox", { name: "Comment text" }), {
     target: { value: "A persisted root" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Post" }));
-  // Persisted, but not yet in the discussion: the composer keeps the draft and
-  // its button keeps the pending write until the refresh shows the comment.
+  // Saved, but the discussion does not show it until the refresh.
   await waitFor(() => expect(release).toBeTypeOf("function"));
   expect(screen.getByRole("button", { name: "Posting" })).toBeDisabled();
   expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue("A persisted root");
+
   await act(async () => {
     await release();
   });
@@ -285,11 +324,14 @@ it("keeps a persisted submission pending until the discussion refresh lands", as
 it("provides a local retry after a failed expansion while preserving the preview", async () => {
   const { container, adapter } = setup({ commentsPerPage: 1 });
   await waitFor(() => expect(roots(container)).toHaveLength(1));
+
   const parent = roots(container)[0];
   adapter.getReplies.mockRejectedValueOnce(new Error("Reply read failed"));
   fireEvent.click(within(parent).getAllByRole("button", { name: "Load more replies" }).at(-1));
+
   const retry = await within(parent).findByRole("button", { name: "Try again" });
   expect(parent.querySelectorAll('li[data-depth="1"]')).toHaveLength(3);
+
   fireEvent.click(retry);
   await waitFor(() => expect(parent.querySelectorAll('li[data-depth="1"]')).toHaveLength(8));
 });
@@ -299,13 +341,17 @@ it.each([false, true])(
   async (omitRootCount) => {
     const options = { includeRootTotal: !omitRootCount };
     const { container, adapter } = setup({ commentsPerPage: 2 }, options);
+
     await waitFor(() => expect(roots(container)).toHaveLength(2));
+
     fireEvent.change(screen.getByRole("combobox", { name: "Sort comments" }), {
       target: { value: "oldest" },
     });
     await waitFor(() => expect(roots(container)[0]).toHaveTextContent("Root 6"));
+
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
     await waitFor(() => expect(roots(container)[0]).toHaveTextContent("Root 4"));
+
     const main = within(screen.getByRole("form", { name: "Comment form" }));
     fireEvent.change(main.getByRole("textbox", { name: "Name" }), { target: { value: "Guest" } });
     fireEvent.change(main.getByRole("textbox", { name: "Comment text" }), {
@@ -315,14 +361,16 @@ it.each([false, true])(
     await waitFor(() =>
       expect(main.getByRole("textbox", { name: "Comment text" })).toHaveValue(""),
     );
-    // The new comment is the newest, so the reader is taken to where it is.
     expect(screen.getByRole("combobox", { name: "Sort comments" })).toHaveValue("newest");
+
     await waitFor(() =>
       expect(adapter.getRoots).toHaveBeenLastCalledWith(
         expect.objectContaining({ sortBy: "newest", page: 1 }),
       ),
     );
+
     await waitFor(() => expect(roots(container)[0]).not.toHaveTextContent("Root 6"));
+
     if (omitRootCount) expect(writtenPages("Page 1")).toHaveLength(1);
     else expect(screen.getByRole("button", { name: "1" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("button", { name: "Previous page" })).toHaveAttribute(
@@ -335,21 +383,26 @@ it.each([false, true])(
 it("drops an old known total and corrects a known empty page only from authoritative results", async () => {
   const { container, adapter, client } = setup({ commentsPerPage: 2 });
   await waitFor(() => expect(roots(container)).toHaveLength(2));
+
   fireEvent.click(screen.getByRole("button", { name: "Next page" }));
   await waitFor(() => expect(roots(container)[0]).toHaveTextContent("Deleted comment"));
+
   const get = adapter.getRoots.getMockImplementation();
   adapter.getRoots.mockImplementation(async (input) => {
     const { totalRootCount, ...page } = await get(input);
     return page;
   });
+
   await act(() => invalidateDiscussionComments(client, "fixture"));
   await waitFor(() => expect(writtenPages("Page 2")).toHaveLength(1));
   expect(screen.queryByRole("button", { name: "3" })).toBeNull();
+
   adapter.getRoots = async (params) => ({
     items: [],
     totalRootCount: 0,
     hasNextPage: false,
   });
+
   await act(() => invalidateDiscussionComments(client, "fixture"));
   await waitFor(() =>
     expect(screen.getByRole("button", { name: "1" })).toHaveAttribute("aria-current", "page"),
@@ -360,6 +413,7 @@ it("drops an old known total and corrects a known empty page only from authorita
 it("retains independent descendants on root refresh and caps indentation while allowing deeper replies", async () => {
   const { container, client } = setup({ commentsPerPage: 1, maxIndentationDepth: 1 });
   await waitFor(() => expect(roots(container)).toHaveLength(1));
+
   const root = roots(container)[0];
   let parent = root.querySelector('li[data-depth="1"]');
   for (let n = 1; n <= 2; n++) {
@@ -367,10 +421,12 @@ it("retains independent descendants on root refresh and caps indentation while a
     await screen.findByText(`Nested reply ${n}`);
     parent = root.querySelector(`li[data-depth="${n + 1}"]`);
   }
+
   expect(card(parent).getByRole("button", { name: "Reply" })).toBeEnabled();
-  // Past the indentation cap the list stops indenting and stops drawing; the
-  // cap is now carried by the data contract instead of an inline margin.
+  // Past the indentation cap the list has no `data-thread-lines`, so it gets no
+  // gutter and does not indent.
   expect(parent.parentElement.parentElement.parentElement).not.toHaveAttribute("data-thread-lines");
+
   await act(() => invalidateDiscussionComments(client, "fixture"));
   expect(screen.getByText("Nested reply 2")).toBeInTheDocument();
 });
@@ -378,8 +434,10 @@ it("retains independent descendants on root refresh and caps indentation while a
 it("reflects confirmed branch removal even while preserving other loaded cards", async () => {
   const { container, client, adapter } = setup({ commentsPerPage: 2 });
   await waitFor(() => expect(roots(container)).toHaveLength(2));
+
   const survivor = roots(container)[1];
   const get = adapter.getRoots;
+
   adapter.getRoots = async (params) => {
     const result = await get(params);
     return {
@@ -390,6 +448,7 @@ it("reflects confirmed branch removal even while preserving other loaded cards",
       totalRootCount: 5,
     };
   };
+
   await act(() => invalidateDiscussionComments(client, "fixture"));
   await waitFor(() => expect(roots(container)).toHaveLength(1));
   expect(roots(container)[0]).toBe(survivor);

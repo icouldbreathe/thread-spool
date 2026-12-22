@@ -8,7 +8,7 @@ export interface NormalizeThreadSpoolErrorOptions {
   code?: ThreadSpoolErrorCode;
   /** HTTP failure status, or zero when the transport received no response. */
   status?: number;
-  /** Explicitly trusted, translated display text; never inferred from the cause. */
+  /** Text that is safe to show, already translated. Never taken from the cause. */
   userMessage?: string;
 }
 
@@ -22,7 +22,10 @@ const httpErrorCodes = new Map<number, ThreadSpoolErrorCode>([
   [429, "rate-limited"],
 ]);
 
-/** Classifies explicit metadata without interpreting backend payloads. */
+/**
+ * Turns an HTTP `status` or a `code` into a `ThreadSpoolError`. Without a match, returns the cause
+ * as an ordinary `Error`.
+ */
 export function normalizeThreadSpoolError(
   cause: unknown,
   { code, status, userMessage }: NormalizeThreadSpoolErrorOptions = {},
@@ -37,5 +40,6 @@ export function normalizeThreadSpoolError(
         : undefined));
 
   if (resolvedCode) return new ThreadSpoolError(resolvedCode, { cause, userMessage });
+
   return cause instanceof Error ? cause : new Error("Operation failed", { cause });
 }

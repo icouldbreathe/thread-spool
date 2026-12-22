@@ -16,6 +16,7 @@ export function signedIn(
 ): Authenticated {
   const unnamed = provider === "email" || provider === "google";
   const { handle = unnamed ? undefined : id, profileUrl: url, avatarUrl } = extras;
+
   return {
     kind: "authenticated",
     id,

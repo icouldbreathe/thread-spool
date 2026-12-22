@@ -33,9 +33,8 @@ const meta = preview.meta({
 });
 
 /**
- * A form's surface. The buttons shade their disabled and hover colours from
- * `--_thread-spool-form-surface`, which a form paints behind them and which lies
- * lighter than the page on a light one, so they are shown on it, not on the page.
+ * A form's surface, from which the buttons shade their disabled and hover colours. It is lighter
+ * than a light page, so the buttons are shown on it.
  */
 const surfaceStyle: CSSProperties = {
   display: "flex",
@@ -73,7 +72,6 @@ function Surface({ children }: { children: ReactNode }) {
 
 export const Default = meta.story();
 
-/** Post, Reply and Save. Busy, it keeps its colour and the label says what is under way. */
 export const Commit = meta.story({
   render: () => (
     <Surface>
@@ -94,7 +92,6 @@ export const Commit = meta.story({
   ),
 });
 
-/** A commit that removes something. It is disabled only while it is busy. */
 export const Destructive = meta.story({
   render: () => (
     <Surface>
@@ -112,7 +109,6 @@ export const Destructive = meta.story({
   ),
 });
 
-/** Cancel is outlined and quiet, and is disabled while the form's write is running. */
 export const Cancel = meta.story({
   render: () => (
     <Surface>

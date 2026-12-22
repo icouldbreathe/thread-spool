@@ -15,12 +15,14 @@ describe("UI failure messages", () => {
     const error = new ThreadSpoolError(code, { cause: new Error("private") });
     expect(getErrorMessage(error, "load fallback")).toBe(message);
     expect(getErrorMessage(error, "write fallback")).toBe(message);
+
     expect(
       getErrorMessage(
         new ThreadSpoolError(code, { userMessage: "  Translated detail  " }),
         "fallback",
       ),
     ).toBe("Translated detail");
+
     for (const userMessage of ["   ", 123, null]) {
       Object.defineProperty(error, "userMessage", { value: userMessage, configurable: true });
       expect(getErrorMessage(error, "fallback")).toBe(message);

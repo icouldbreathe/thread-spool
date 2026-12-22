@@ -1,7 +1,7 @@
 import { ThreadSpoolError } from "@icouldbreathe/thread-spool";
 import type { CommentNode, CommentView, ThreadSpoolAdapter } from "@icouldbreathe/thread-spool";
 
-export interface VerificationOptions {
+interface VerificationOptions {
   rootCount?: number;
   replyCount?: number;
   nestedDepth?: number;
@@ -19,6 +19,7 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
   let viewer = options.viewer ?? "alice";
   let failure: "create" | "getRoots" | null = null;
   let nextId = 1;
+
   const author = {
     kind: "authenticated",
     id: "alice",
@@ -42,6 +43,7 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
       replies: null,
     };
   }
+
   const roots = Array.from({ length: rootCount }, (_, i) =>
     node(`root-${i + 1}`, null, `Verification root ${i + 1}.`),
   );
@@ -50,7 +52,9 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
       value: `<p>Readable <strong>strong text</strong>, <em>emphasis</em>, and <code>inline code</code>.</p><pre><code>${"long-code-line-".repeat(30)}</code></pre><p><a href="https://example.com">${"long-unbroken-link-".repeat(20)}</a></p>`,
       mimeType: "text/html",
     };
+
     roots[0].view.directReplyCount = replyCount;
+
     children.set(
       "root-1",
       Array.from({ length: replyCount }, (_, i) =>
@@ -62,6 +66,7 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
         ),
       ),
     );
+
     if (replyCount > 0) {
       for (let i = 1; i <= nestedDepth; i++) {
         const parent = i === 1 ? "reply-1" : `nested-${i - 1}`;
@@ -71,67 +76,86 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
       }
     }
   }
+
   if (roots[2] && replyCount > 0) {
     roots[2] = {
       kind: "tombstone",
       view: { tombstone: { id: "root-3", parentId: null }, directReplyCount: 1 },
       replies: null,
     };
+
     children.set("root-3", [node("orphan", "root-3", "A surviving reply")]);
   }
+
   const id = (item: CommentNode) =>
     item.kind === "comment" ? item.view.comment.id : item.view.tombstone.id;
+
   function slice(parentId: string, limit: number, continuation?: string) {
     const items = children.get(parentId) ?? [];
     const offset = Number(continuation ?? 0);
     const end = Math.min(offset + limit, items.length);
+
     return {
       items: items.slice(offset, end),
       continuation: end < items.length ? String(end) : null,
     };
   }
+
   function find(commentId: string): CommentView {
     const item = [roots, ...children.values()].flat().find((item) => id(item) === commentId);
     if (!item || item.kind !== "comment") throw new ThreadSpoolError("not-found");
     return item.view;
   }
+
   function removeLeaf(commentId: string) {
     const items = [roots, ...children.values()].find((items) =>
       items.some((item) => id(item) === commentId),
     );
     if (!items) throw new ThreadSpoolError("not-found");
+
     const index = items.findIndex((item) => id(item) === commentId);
     const item = items[index];
     const parentId =
       item.kind === "comment" ? item.view.comment.parentId : item.view.tombstone.parentId;
+
     items.splice(index, 1);
+
     if (parentId === null) return;
+
     const parent = [roots, ...children.values()].flat().find((item) => id(item) === parentId);
     if (!parent) throw new ThreadSpoolError("not-found");
+
     parent.view.directReplyCount--;
     if (parent.kind === "tombstone" && parent.view.directReplyCount === 0) removeLeaf(parentId);
   }
+
   async function run<T>(
     operation: keyof ThreadSpoolAdapter,
     signal: AbortSignal | undefined,
     work: () => T,
   ): Promise<T> {
     signal?.throwIfAborted();
+
     const reject = failure === operation;
     if (reject) failure = null;
+
     await new Promise<void>((resolve, fail) => {
       const abort = () => {
         clearTimeout(timer);
         signal?.removeEventListener("abort", abort);
         fail(signal?.reason);
       };
+
       const timer = setTimeout(() => {
         signal?.removeEventListener("abort", abort);
         resolve();
       }, options.delayMs ?? 40);
+
       signal?.addEventListener("abort", abort, { once: true });
     });
+
     signal?.throwIfAborted();
+
     if (reject) {
       if (operation === "create")
         throw new ThreadSpoolError("invalid-input", {
@@ -139,8 +163,10 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
         });
       throw new Error("Verification read failed");
     }
+
     return structuredClone(work());
   }
+
   const adapter: ThreadSpoolAdapter = {
     getViewer({ signal }) {
       const signedIn = viewer === "alice";
@@ -156,6 +182,7 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
         },
       }));
     },
+
     getRoots(input) {
       return run("getRoots", input.signal, () => {
         const ordered = input.sortBy === "oldest" ? [...roots].reverse() : roots;
@@ -171,11 +198,13 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
         };
       });
     },
+
     getReplies(input) {
       return run("getReplies", input.signal, () =>
         slice(input.parentId, input.limit, input.continuation),
       );
     },
+
     create(input) {
       return run("create", input.signal, () => {
         const item = node(
@@ -184,10 +213,12 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
           input.draft.body.source.value,
         );
         if (item.kind !== "comment") throw new Error("Expected a comment");
+
         if (viewer === "alice") item.view.comment.author = author;
         else if (input.draft.guestName)
           item.view.comment.author = { kind: "guest", displayName: input.draft.guestName };
         else throw new ThreadSpoolError("invalid-input");
+
         if (input.draft.parentId === null) roots.unshift(item);
         else {
           const parent = find(input.draft.parentId);
@@ -196,9 +227,11 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
           replies.push(item);
           children.set(input.draft.parentId, replies);
         }
+
         return { comment: structuredClone(item.view.comment) };
       });
     },
+
     update(input) {
       return run("update", input.signal, () => {
         const view = find(input.commentId);
@@ -206,11 +239,13 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
         return { comment: structuredClone(view.comment) };
       });
     },
+
     delete(input) {
       return run("delete", input.signal, () => {
         for (const items of [roots, ...children.values()]) {
           const index = items.findIndex((item) => id(item) === input.commentId);
           if (index < 0) continue;
+
           const view = find(input.commentId);
           if (view.directReplyCount > 0)
             items[index] = {
@@ -222,12 +257,15 @@ export function createVerificationAdapter(options: VerificationOptions = {}) {
               replies: null,
             };
           else removeLeaf(input.commentId);
+
           return;
         }
+
         throw new ThreadSpoolError("not-found");
       });
     },
   };
+
   return {
     adapter,
     setViewer(next: "alice" | "guest") {

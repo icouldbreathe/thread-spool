@@ -10,12 +10,11 @@
       column-gap: var(--_thread-spool-avatar-gap);
       min-inline-size: 0;
       border-radius: var(--_thread-spool-radius);
-      /* As wide as its replies list, so its stem can follow that list. The
-         intrinsic size is what a shrink-to-fit host is offered instead of none. */
+      /* As wide as its replies list, so its stem can follow that list.
+         A container gives a shrink-to-fit host no content width, hence the
+         intrinsic size. */
       container: thread-spool-card / inline-size;
       contain-intrinsic-inline-size: 26rem;
-      /* The dots between footnote items: quieter than the text they separate,
-         which they only divide. */
       --_thread-spool-dot: color-mix(
         in srgb,
         var(--thread-spool-secondary) 70%,
@@ -29,19 +28,10 @@
       outline-offset: 2px;
     }
 
-    /* A new comment is marked the moment it appears: a tint that reaches past its
-       content and then settles into the thread. It is drawn behind the card, on a
-       layer larger than it, so the layout never moves; the animation spans the
-       highlight's lifetime. The tint is an inset shadow, which follows the layer's
-       rounded shape: blurred by the fade's width and spread by half of it, it is
-       full at the edge and clear one fade in, under a fine line at the edge. The
-       card isolates its stacking context so the layer can sit behind its content
-       without going behind the page.
-
-       The animation is the highlight's whole lifetime: the card reports its end
-       and the highlight is removed then. All of it is declared only where motion
-       is welcome, because an animation that never runs never ends, and a tint
-       that is drawn without one would never clear. */
+    /* An inset shadow on a layer behind the card, so the layout never moves. The
+       card isolates its stacking context, or the layer would go behind the page.
+       Declared only where motion is welcome: an animation that never runs never
+       ends, and the tint would never clear. */
     @media (prefers-reduced-motion: no-preference) {
       .card[data-highlighted="true"] {
         isolation: isolate;
@@ -74,8 +64,6 @@
       min-inline-size: 0;
     }
 
-    /* Name above, then the profiles or tag and the Author mark: the name is the
-       identity, the line below only tells apart people who share one. */
     .identity {
       grid-column: 2;
       display: grid;
@@ -86,10 +74,9 @@
       min-inline-size: 0;
     }
 
-    /* A lone name centres on the avatar, which would leave room under it and set
-       its text further off than under a byline. The header ends with the name
-       instead, and the avatar reaches past it into the empty gutter. The room is
-       what one line of the name, at its line height, leaves under it. */
+    /* A lone name centres on the avatar, which would leave more room under it than
+       under a byline. The header ends with the name instead, and the avatar reaches
+       past it into the empty gutter. */
     .header:has(> .identity > :only-child) {
       --_thread-spool-lone-name-room: calc(
         (var(--thread-spool-avatar-size) - var(--_thread-spool-type-name) * 1.2) / 2
@@ -116,7 +103,6 @@
       line-height: 1.2;
     }
 
-    /* The slot owns the box, whatever fills it. */
     .avatarSlot {
       grid-column: 1;
       grid-row: 1;
@@ -128,8 +114,7 @@
       place-items: center;
     }
 
-    /* A name with its signed-in mark. Set as text, so the mark follows the last word of a name that wraps, standing on the name's
-       baseline at the height of its capitals. */
+    /* Set as text, so the mark follows the last word of a name that wraps. */
     .nameLine {
       min-inline-size: 0;
       font-size: var(--_thread-spool-type-name);
@@ -137,9 +122,8 @@
       overflow-wrap: anywhere;
     }
 
-    /* A square mark as tall as the capitals, which stand about as high as an "l", on
-       the baseline with the letters beside it. The font's own measure of that
-       height, so it follows the text in whatever font the host sets. */
+    /* The font's own measure of its capitals, so the mark follows the text in
+       whatever font the host sets. */
     .signedInMark,
     .profileIcon {
       --_thread-spool-mark-size: 1cap;
@@ -149,7 +133,6 @@
       block-size: var(--_thread-spool-mark-size);
     }
 
-    /* After a name it is set in the text, on its baseline. */
     .signedInMark {
       display: inline-block;
       vertical-align: baseline;
@@ -166,23 +149,22 @@
       color: var(--thread-spool-secondary);
     }
 
-    /* A host's image fills the box the check in a disc would. The pixel of room
-       around it keeps the block's snapped edges off the shape. */
+    /* The pixel of room keeps the block's snapped edges off the shape. */
     .glyph.hostIcon {
       box-sizing: content-box;
       padding: 1px;
       margin: -1px;
       background-color: currentColor;
-      /* Stands on the baseline like a letter, whatever the shape: a wide logo would
-         otherwise float in the middle of its box. */
+      /* Stands on the baseline like a letter, or a wide logo would float in the
+         middle. */
       mask-position: center bottom;
       mask-repeat: no-repeat;
       mask-size: contain;
       mask-origin: content-box;
     }
 
-    /* Avatar bottom to card bottom, whatever the content height. A border, like
-       the row stems it continues into, so the width rounds the same way. */
+    /* Avatar bottom to card bottom. A border, like the row stems it continues into,
+       so the width rounds the same way. */
     [data-thread-node]:has(> [data-thread-lines]) > .card::before {
       content: "";
       position: absolute;
@@ -203,13 +185,11 @@
       overflow-wrap: anywhere;
     }
 
-    /* Plain accent text: the role is a quiet note on the person, not a second badge. */
     .authorBadge {
       color: var(--thread-spool-accent);
       font-weight: 600;
     }
 
-    /* The provider's icon and the handle, on one baseline. */
     .profile,
     .tag {
       min-inline-size: 0;
@@ -224,7 +204,6 @@
       text-decoration: none;
     }
 
-    /* The icon takes the handle's colour, hover included, as one item with it. */
     .profile .glyph {
       color: inherit;
     }
@@ -250,15 +229,13 @@
       outline: none;
     }
 
-    /* A long body cut short, fading out over its last lines or half of it where it is
-       short. The mask lets any background show through, in either theme. Its height
-       comes from the line count (CollapsibleBody). */
+    /* The mask lets any background show through, in either theme. The height comes
+       from the line count (CollapsibleBody). */
     .bodyCollapsed {
       overflow: hidden;
       mask-image: linear-gradient(to bottom, #000 calc(100% - min(3lh, 50%)), transparent);
     }
 
-    /* Quiet text, as the footnote's actions are. It stands where the fade ends. */
     .expand {
       display: block;
       padding-block: 0.1875rem;
@@ -294,8 +271,8 @@
       display: none;
     }
 
-    /* A list this narrow stops indenting and draws nothing (thread.module.css), so
-       the stem has nowhere to lead. Keep the two widths equal. */
+    /* Keep the width equal to the one at which a list stops drawing lines
+       (thread.module.css): a container query cannot read a variable. */
     @container thread-spool-card (width < 15rem) {
       [data-thread-node]:has(> [data-thread-lines]) > .card::before {
         content: none;
@@ -306,10 +283,8 @@
       }
     }
 
-    /* The footnote under a comment: when, then what can be done about it. It sits
-       close under the text, which it belongs to, well within the room over the text.
-       The deeper end keeps a thread control below from reading as a second footnote
-       line. */
+    /* The deeper end keeps a thread control below from reading as a second
+       footnote line. */
     .meta {
       grid-column: 2;
       display: flex;
@@ -335,9 +310,8 @@
       margin-block-end: 0.75rem;
     }
 
-    /* Each action is quiet text: no underline, only its colour changes on hover. The
-       padding is a larger target and the gap beside the dots. A class, so the
-       skeleton's stand-in takes the same room. */
+    /* The padding makes a larger target. A class, so the skeleton's stand-in takes
+       the same room. */
     .meta .action {
       padding-block: 0.1875rem;
       padding-inline: var(--_thread-spool-space-xs);
@@ -372,9 +346,7 @@
       flex-wrap: wrap;
     }
 
-    /* Short of room for the longest footnote on one line, the actions take their
-       own under the time, with no dot between the two. The first label starts
-       where the time does. */
+    /* The first label starts where the time does. */
     @container thread-spool-card (width < 19rem) {
       .meta > .divider {
         display: none;
@@ -407,8 +379,7 @@
       overflow: hidden;
     }
 
-    /* A deleted comment keeps its place as a dashed outline: empty on purpose, not
-       still loading. A border, so forced colours keep it. */
+    /* A border, so forced colours keep it. */
     .avatarPlaceholder {
       box-sizing: border-box;
       border: 2px dashed var(--_thread-spool-structure);
@@ -416,8 +387,7 @@
     }
 
     /* ---- Skeleton ---------------------------------------------------------
-       CardSkeleton draws a card still to come with the classes above, so layout
-       changes reach it. Only the stand-ins for its words and avatar are its own. */
+       CardSkeleton draws with the classes above, so layout changes reach it. */
 
     /* An unseen space gives a stand-in the line height of the element around it,
        and a bar is drawn across its middle. */
@@ -489,7 +459,6 @@
       );
     }
 
-    /* Widths vary from row to row. */
     .card[data-skeleton="0"] {
       --_thread-spool-skeleton-name: 7rem;
       --_thread-spool-skeleton-byline: 5rem;
@@ -521,8 +490,6 @@
       align-content: center;
     }
 
-    /* A finger needs a taller target than a pointer; a fine pointer keeps the
-       quiet line. */
     @media (pointer: coarse) {
       .meta .action {
         min-block-size: 2rem;
@@ -547,8 +514,8 @@
         background-color: CanvasText;
       }
 
-      /* The skeleton's stand-ins have nothing but their background. Grey, as the
-         sort button's block is: none of it is content yet. */
+      /* The skeleton's stand-ins have nothing but their background. Grey, as none
+         of it is content yet. */
       .ghostAvatar,
       .ghost::after {
         outline: 1px solid GrayText;
@@ -557,8 +524,8 @@
     }
   }
 
-  /* On at once, held, then eased away. Each segment sets its own easing: one
-     curve over the whole span would front-load the fade and leave a faint tail. */
+  /* Each segment sets its own easing: one curve over the whole span would
+     front-load the fade and leave a faint tail. */
   @keyframes thread-spool-arrive {
     0%,
     50% {

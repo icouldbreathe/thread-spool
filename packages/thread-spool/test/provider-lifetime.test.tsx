@@ -61,11 +61,13 @@ describe("provider cache lifetime", () => {
 
     await screen.findByText("Backend A");
     await screen.findByText("Backend B");
+
     const sections = container.querySelectorAll("section");
 
     expect(await within(sections[0]).findByRole("button", { name: "Edit" })).toBeInTheDocument();
     expect(within(sections[1]).queryByRole("button", { name: "Edit" })).toBeNull();
     expect(screen.queryByText("Root comment")).toBeNull();
+
     hostClient.clear();
   });
 
@@ -73,23 +75,28 @@ describe("provider cache lifetime", () => {
     const backend = adapter("Shared content");
     const viewer = vi.mocked(backend.getViewer);
     let moderator = false;
+
     viewer.mockImplementation(async () => makeViewer({ moderator, windowSeconds: 300 }));
+
     const view = (sessionKey: string | null) => (
       <ThreadSpoolProvider adapter={backend} session={{ sessionKey, user: null }}>
         <ThreadSpool discussionId="one" />
         <ThreadSpool discussionId="two" />
       </ThreadSpoolProvider>
     );
+
     const { rerender } = render(view(null));
     await waitFor(() => expect(screen.getAllByText("Shared content")).toHaveLength(2));
     await waitFor(() => expect(viewer).toHaveBeenCalledTimes(2));
     expect(viewer).toHaveBeenCalledWith(expect.objectContaining({ discussionId: "one" }));
     expect(viewer).toHaveBeenCalledWith(expect.objectContaining({ discussionId: "two" }));
+
     moderator = true;
     rerender(view("signed-in"));
     await waitFor(() => expect(screen.getAllByRole("button", { name: "Edit" })).toHaveLength(2));
     expect(viewer).toHaveBeenCalledTimes(4);
     expect(backend.getRoots).toHaveBeenCalledTimes(2);
+
     rerender(view(null));
     await waitFor(() => expect(screen.queryAllByRole("button", { name: "Edit" })).toHaveLength(0));
     expect(viewer).toHaveBeenCalledTimes(4);
@@ -101,6 +108,7 @@ describe("provider cache lifetime", () => {
     async (mode) => {
       const first = adapter("Backend A");
       const replacement = adapter("Backend B");
+
       const view = (backend: ThreadSpoolAdapter, key: string, changed = false) =>
         mode === "self-contained" ? (
           <ThreadSpool
@@ -124,6 +132,7 @@ describe("provider cache lifetime", () => {
             />
           </ThreadSpoolProvider>
         );
+
       const { rerender } = render(view(first, "a"));
       await screen.findByText("Backend A");
       fireEvent.change(screen.getByRole("textbox", { name: "Comment text" }), {
@@ -133,6 +142,7 @@ describe("provider cache lifetime", () => {
       expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue("Keep input");
       expect(screen.getByText("Backend A")).toBeInTheDocument();
       expect(first.getRoots).toHaveBeenCalledTimes(1);
+
       rerender(view(replacement, "b"));
       await screen.findByText("Backend B");
       expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue("");
@@ -149,6 +159,7 @@ describe("provider cache lifetime", () => {
       const diagnostic =
         "ThreadSpoolProvider adapter cannot change during its lifetime. Remount ThreadSpoolProvider (or the self-contained ThreadSpool) with a new key to use a different adapter.";
       const report = vi.spyOn(console, "error").mockImplementation(() => {});
+
       const view = (backend: ThreadSpoolAdapter) => (
         <AdapterErrorBoundary>
           {mode === "self-contained" ? (
@@ -160,17 +171,20 @@ describe("provider cache lifetime", () => {
           )}
         </AdapterErrorBoundary>
       );
+
       try {
         const { rerender } = render(view(first));
         await screen.findByText("Backend A");
         rerender(view({ ...first }));
         expect(screen.getByRole("alert")).toHaveTextContent(diagnostic);
         expect(report.mock.calls.length).toBeGreaterThan(0);
+
         for (const call of report.mock.calls) {
           expect(call).toEqual(
             expect.arrayContaining([expect.objectContaining({ message: diagnostic })]),
           );
         }
+
         expect(first.getRoots).toHaveBeenCalledTimes(1);
       } finally {
         report.mockRestore();

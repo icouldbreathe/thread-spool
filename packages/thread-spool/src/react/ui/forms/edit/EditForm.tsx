@@ -17,6 +17,7 @@ function EditForm({ comment, onClose, lock }: Props) {
   const { classNames } = usePresentation();
   const { formHelp } = useThreadSpoolConfig();
   const form = useEditForm(comment, onClose);
+
   return (
     <EditFormView
       {...form}

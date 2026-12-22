@@ -7,6 +7,7 @@ import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 function ControlledForm(props: ReplyFormViewProps) {
   const [input, setInput] = useState(props.input);
   const [displayName, setDisplayName] = useState(props.displayName);
+
   return (
     <ReplyFormView
       {...props}
@@ -66,15 +67,19 @@ const meta = preview.meta({
     },
   },
 });
+
 export const Default = meta.story();
+
 export const GuestName = meta.story({
   name: "Guest name",
   args: { showGuestName: true },
 });
+
 export const SignInRequired = meta.story({
   name: "Sign in required",
   args: { showGuestName: true, lock: "guests-off", displayName: "" },
 });
+
 export const Pending = meta.story({ args: { input: "Posting reply", loading: true } });
 export const Error = meta.story({
   args: { input: "Retained reply", errorMsg: "Could not post the reply" },

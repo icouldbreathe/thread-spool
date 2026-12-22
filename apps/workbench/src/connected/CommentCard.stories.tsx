@@ -6,6 +6,7 @@ import { ComponentFixture } from "./ComponentFixture";
 import { withThreadSpoolRoot } from "../components/withThreadSpoolRoot";
 
 type Args = { deleted: boolean; highlighted: boolean };
+
 function CardExample({ deleted, highlighted }: Args) {
   return (
     // The discussion owner's own comment, so Edit and Delete show, with no replies to keep it.
@@ -30,15 +31,17 @@ function CardExample({ deleted, highlighted }: Args) {
     </ComponentFixture>
   );
 }
+
 const meta = preview.meta({
   component: CardExample,
   decorators: [withThreadSpoolRoot],
   args: { deleted: false, highlighted: false },
 });
+
 export const Ordinary = meta.story();
 export const Deleted = meta.story({ args: { deleted: true } });
 export const Highlighted = meta.story({ args: { highlighted: true } });
-/** Opens one of the card's forms, so it can be seen where it appears in the card. */
+
 function openForm(action: "Reply" | "Edit" | "Delete", form: string) {
   return async ({ canvas, userEvent }: StoryContext) => {
     await userEvent.click(await canvas.findByRole("button", { name: action }));
@@ -50,13 +53,15 @@ export const ReplyFormOpen = meta.story({
   name: "Reply form",
   play: openForm("Reply", "Reply form"),
 });
+
 export const EditFormOpen = meta.story({ name: "Edit form", play: openForm("Edit", "Edit form") });
+
 export const DeleteConfirmation = meta.story({
   name: "Delete confirmation",
   play: openForm("Delete", "Delete comment"),
 });
 
-/** The only comment in the fixture goes, and the card gives way to the fixture's empty state. */
+/** Deletes the fixture's only comment, so its empty state shows. */
 export const LastCommentDeleted = meta.story({
   name: "Last comment deleted",
   play: async ({ canvas, userEvent }) => {

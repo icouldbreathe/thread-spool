@@ -45,6 +45,7 @@ it("says a signed-in viewer is signed in rather than commenting", async () => {
       locked={locked}
     />
   );
+
   const { rerender } = render(signedIn(false));
   expect(screen.getByText("Commenting as")).toBeInTheDocument();
 
@@ -65,6 +66,7 @@ it("offers a guest sign-in without saying they are commenting", () => {
       locked={locked}
     />
   );
+
   const { rerender } = render(signedOut(false));
   expect(screen.getByText("guest", { exact: true })).toBeInTheDocument();
 
@@ -77,11 +79,13 @@ it("offers a guest sign-in without saying they are commenting", () => {
 it("keeps written text when the discussion locks, and opens again when it unlocks", async () => {
   const adapter = lifecycleAdapter({}, 0);
   const { rerender } = render(discussion(adapter, false));
+
   await screen.findByText("discussion newest 1");
   fireEvent.change(composer().getByRole("textbox", { name: "Comment text" }), {
     target: { value: "Unfinished comment" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+
   const reply = within(await screen.findByRole("form", { name: "Reply form" }));
   fireEvent.change(reply.getByRole("textbox", { name: "Reply" }), {
     target: { value: "Unfinished reply" },
@@ -98,9 +102,11 @@ it("keeps written text when the discussion locks, and opens again when it unlock
     expect(text).toHaveValue(value);
     expect(form.getByText("This discussion is locked")).toBeInTheDocument();
   }
+
   fireEvent.submit(screen.getByRole("form", { name: "Reply form" }));
   fireEvent.submit(screen.getByRole("form", { name: "Comment form" }));
   expect(adapter.create).not.toHaveBeenCalled();
+
   fireEvent.click(reply.getByRole("button", { name: "Cancel" }));
   expect(screen.queryByRole("form", { name: "Reply form" })).toBeNull();
 

@@ -3,9 +3,8 @@
 @layer thread-spool.components {
   :where(:global(.thread-spool-root)) {
     /* ---- Thread geometry -------------------------------------------------
-       Every container repeats two tracks: the gutter holding the avatar and the
-       line, and the content after the column gap. A row spans both, so its first
-       column is the gutter of the list that owns it. */
+       Before a change, read "Thread grid" and "Thread lines" in
+       docs/development/reference/styling.md. */
     .thread,
     .reply,
     .replies,
@@ -24,7 +23,6 @@
       grid-template-rows: auto auto;
     }
 
-    /* A reply is a row of its list, so it spans the list's tracks. */
     .reply {
       grid-column: 1 / -1;
     }
@@ -44,7 +42,6 @@
       grid-column: 1 / -1;
     }
 
-    /* A reply sits one level in, on the content line. */
     .reply > :global(.thread-spool-comment),
     .reply > .unshown,
     .reply > .replies {
@@ -63,8 +60,8 @@
       grid-row: 2;
     }
 
-    /* The box takes a card's place and ends where a comment's text does: past the
-       avatar and its gap, the text's measure, counted at the text's own size. */
+    /* Ends where a comment's text does: past the avatar and its gap, the text's
+       measure, counted at the text's own size. */
     .unshown {
       max-inline-size: calc(
         var(--thread-spool-avatar-size) + var(--_thread-spool-avatar-gap) +
@@ -73,7 +70,6 @@
       font-size: var(--_thread-spool-type-prose);
     }
 
-    /* It drops the spacing the box has elsewhere. */
     .unshown > .unshownBox {
       margin-block: 0;
     }
@@ -83,8 +79,8 @@
       grid-template-rows: auto auto;
       /* Per-list colour: a nested list redeclares it, so hover cannot leak out. */
       --_thread-line-parent: var(--_thread-line-own);
-      /* Its rows follow the room the list has. The intrinsic size is what a
-         shrink-to-fit host is offered instead of none. */
+      /* A container gives a shrink-to-fit host no content width, hence the
+         intrinsic size. */
       container: thread-spool-replies / inline-size;
       contain-intrinsic-inline-size: 26rem;
     }
@@ -144,15 +140,13 @@
       grid-row: 1;
     }
 
-    /* The shared error box, spaced as a thread row rather than a page section. The
-       row's branch meets it halfway down. */
+    /* The shared error box, spaced as a thread row. The row's branch meets it
+       halfway down. */
     .controlRow > .loadError {
       margin-block: var(--_thread-spool-space-sm);
     }
 
     /* Unstretched: a stretched button centres its label across the column. */
-    /* A thread control is quiet text, like the footer actions: only its colour
-       changes on hover. */
     .toggle,
     .loadMore {
       display: inline-flex;
@@ -174,7 +168,6 @@
       color: var(--thread-spool-foreground);
     }
 
-    /* A finger needs the same taller target as the card's actions. */
     @media (pointer: coarse) {
       .toggle,
       .loadMore {
@@ -183,11 +176,9 @@
     }
 
     /* ---- Lines -----------------------------------------------------------
-       `data-thread-draw` names the parts a row owns: "stem", "elbow" or
-       "stem elbow". An elbow is a box whose inline-start and block-end borders
-       bend into the branch through `border-end-start-radius`; inflating the box
-       by half the stroke lands those border centres on the stem line and the
-       branch height. */
+       An elbow is a box whose inline-start and block-end borders bend into the
+       branch through `border-end-start-radius`; inflating the box by half the
+       stroke lands those border centres on the stem line and the branch height. */
     [data-thread-draw]::before,
     [data-thread-draw]::after {
       position: absolute;
@@ -196,14 +187,15 @@
       color: var(--_thread-line-parent, var(--thread-spool-thread-line));
     }
 
-    /* Full row height: the next row's elbow continues it. A border, like the
-       elbow's, so both take the engine's border rounding at fractional widths. */
+    /* A border, like the elbow's, so both round alike at fractional widths. */
     [data-thread-draw]::before {
       inset-block: 0;
       inline-size: 0;
       border-inline-start: var(--thread-spool-thread-line-width) solid;
     }
 
+    /* The elbow's inline-start border overlaps the stem. Clipping it would leave a
+       seam or a gap at fractional offsets, and an opaque line hides it. */
     [data-thread-draw]::after {
       inset-block-start: 0;
       inline-size: var(--_thread-spool-line-run);
@@ -212,9 +204,6 @@
       border-end-start-radius: var(--_thread-spool-line-elbow-radius);
     }
 
-    /* The elbow's inline-start border overlaps the stem. Clipping it away left a
-       seam or a gap at fractional offsets, and painting over it is invisible with
-       an opaque line: the overlap is the cheaper trade. */
     /* Only the parts the row claims exist. */
     [data-thread-draw~="stem"]::before,
     [data-thread-draw~="elbow"]::after {
@@ -240,14 +229,14 @@
       block-size: calc(50% + var(--_thread-spool-line-half));
     }
 
-    /* Each selector names one row type by its exact position in the owning list,
-       so a corridor inside a nested row cannot light an ancestor's drawing. */
-    /* The stem and the elbow share a column, so a line with alpha would show
-       through itself there. The colours are read with their alpha dropped. */
+    /* The alpha is dropped: a translucent line would show through itself where the
+       stem and the elbow overlap. */
     [data-thread-node] {
       --_thread-line-own: rgb(from var(--thread-spool-thread-line) r g b / 1);
     }
 
+    /* Each selector names one row type by its exact position, so a corridor inside
+       a nested row cannot light an ancestor's drawing. */
     [data-thread-node]:has(> :global(.thread-spool-comment) > [data-thread-line-hit]:hover),
     [data-thread-node]:has(> .replies > [data-thread-control] > [data-thread-line-hit]:hover),
     [data-thread-node]:has(
@@ -271,11 +260,8 @@
     }
 
     /* ---- Narrow lists ----------------------------------------------------
-       Indented, a reply's text is the list's width less two gutters and gaps
-       (5rem). Under 10rem of text the list stops indenting: its rows give up the
-       gutter, with the lines and corridors drawn in it. The card drops its stem
-       at the same width (card.module.css). Last, so it follows the rules it
-       overrides. */
+       The card drops its stem at the same width (card.module.css). Last, so it
+       follows the rules it overrides. */
     @container thread-spool-replies (width < 15rem) {
       .controlRow > :not([data-thread-line-hit]),
       .reply > :global(.thread-spool-comment),

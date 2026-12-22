@@ -6,6 +6,7 @@ import { createVerificationAdapter } from "./adapter";
 const params = new URLSearchParams(location.search);
 const number = (key: string, fallback: number) =>
   params.has(key) ? Number(params.get(key)) : fallback;
+
 const config: ThreadSpoolConfig = {
   commentsPerPage: number("commentsPerPage", 2),
   allowAnonymous: params.get("allowAnonymous") !== "false",
@@ -16,6 +17,7 @@ const config: ThreadSpoolConfig = {
       : null,
   maxIndentationDepth: number("maxIndentationDepth", 3),
 };
+
 const instances = new Map<string, ReturnType<typeof createVerificationAdapter>>();
 window.consumerVerification = {
   failNext(instance, operation) {
@@ -39,17 +41,20 @@ function Discussion({ instanceId }: { instanceId: "default" | "night" }) {
       viewer,
     }),
   );
-  // The verification app has no control panel; browser tests can fail one adapter call.
+
+  // Lets browser tests fail one adapter call.
   useEffect(() => {
     instances.set(instanceId, backend);
     return () => {
       if (instances.get(instanceId) === backend) instances.delete(instanceId);
     };
   }, [instanceId, backend]);
+
   function changeViewer(next: "alice" | "guest") {
     backend.setViewer(next);
     setViewer(next);
   }
+
   return (
     <section
       data-fixture={instanceId}

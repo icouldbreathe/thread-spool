@@ -6,7 +6,8 @@ export const validateDisplayName = (name: string, maxLength: number): string | u
   if (trimmed.length === 0) {
     return "Name cannot be empty";
   }
-  // Basic XSS prevention
+  // Refuses anything that looks like a tag, such as `<b>`. Not a security check: names are
+  // shown as plain text.
   if (/<[^>]*>/.test(trimmed)) {
     return "Name contains invalid characters";
   }

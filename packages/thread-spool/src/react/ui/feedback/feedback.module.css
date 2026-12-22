@@ -23,7 +23,6 @@
       font-size: var(--_thread-spool-type-secondary);
     }
 
-    /* Where the retry button stands under the message; its look is the Button's. */
     .retry {
       margin-block-start: var(--_thread-spool-space-md);
     }

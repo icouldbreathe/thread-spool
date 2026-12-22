@@ -13,7 +13,9 @@ const pending = [import.meta.resolve("@icouldbreathe/thread-spool")];
 while (pending.length > 0) {
   const url = pending.pop();
   if (visited.includes(url)) continue;
+
   visited.push(url);
+
   const source = readFileSync(fileURLToPath(url), "utf8");
   for (const [, target] of source.matchAll(specifier)) {
     if (target.startsWith(".")) pending.push(new URL(target, url).href);
@@ -22,8 +24,10 @@ while (pending.length > 0) {
 }
 
 assert(packages.has("react"), "The scan found no imports in the built entry");
+
 const zod = [...packages].filter((name) => name === "zod" || name.startsWith("zod/"));
 assert.deepEqual(zod, [], "The main entry or one of its chunks imports Zod");
+
 console.log(
   `The main entry imports no Zod across ${visited.length} files: ${[...packages].sort().join(", ")}.`,
 );

@@ -10,6 +10,7 @@ import { replyOne, rootComment } from "./fixtures/comments";
 import { CacheTestProvider } from "./helpers/cache";
 
 const saved = rootComment.comment;
+
 const draft: CommentCreateDraft = {
   parentId: null,
   guestName: "Guest",
@@ -28,9 +29,11 @@ function wrapperFor(overrides: Partial<ThreadSpoolAdapter>) {
     delete: vi.fn(),
     ...overrides,
   };
+
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
+
   return function Wrapper({ children }: { children: ReactNode }) {
     return (
       <CacheTestProvider

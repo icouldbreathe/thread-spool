@@ -47,20 +47,14 @@ export interface CommentFormLayoutProps {
   maxCommentLength: number;
   /** Why the form is locked, if it is: the writing line is disabled and the reason shown. Cancel stays. */
   lock?: FormLock;
-  /** Present when the reader has to name themselves. */
   guestName?: GuestNameOptions;
   header?: ReactNode;
-  /** Help for the writer, opened from a button at the bar's inline start. */
   formHelp?: ThreadSpoolConfig["formHelp"];
-  /** The commit button. */
   actions: ReactNode;
   loading: boolean;
   errorMsg: string | null;
   onSubmit: FormEventHandler<HTMLFormElement>;
-  /**
-   * Present when the form can be dismissed. It renders Cancel and keeps the form
-   * open: only a form with nothing to dismiss rests as one line.
-   */
+  /** Renders Cancel and keeps the form open. Without it, the form rests as one line. */
   onCancel?: () => void;
   /** Closing would lose nothing, so Escape cancels too. */
   pristine?: boolean;
@@ -74,23 +68,14 @@ function namedInPlaceholder(lock: FormLock): boolean {
   return lock === "guests-off" || lock === "discussion-locked" || lock === "cannot-comment";
 }
 
-/**
- * Why a locked form is shut, for the bar. Where the placeholder says it, the placeholder is
- * gone once there is text, so the bar says it then.
- */
+/** Why a locked form is shut, for the bar. The placeholder says it until there is text. */
 function lockNotice(lock: FormLock | undefined, body: string): string | null {
   if (!lock) return null;
   return !namedInPlaceholder(lock) || body.trim() ? lockMessage(lock) : null;
 }
 
 /**
- * The one arrangement every comment form shares: an optional header and guest
- * name, the writing line, and a bar with any help button and the outcome at
- * its inline start and the count (once the text nears its limit), Cancel and
- * commit button at its inline end. It owns no draft or write; the form using it
- * decides what is submitted and when the commit is available; Ctrl+Enter or
- * Cmd+Enter in the writing line presses that button. Text past maxCommentLength
- * is kept and marked rather than cut, so each form must keep its commit
+ * Owns no draft or write. Text past `maxCommentLength` is kept, so the form must keep its commit
  * unavailable then.
  */
 export function CommentFormLayout({
@@ -119,11 +104,13 @@ export function CommentFormLayout({
   const countId = `${id}-count`;
   const overLimit = body.length > maxCommentLength;
   const showCount = nearsLimit(body.length, maxCommentLength);
+
   // Over its limit, or showing the error this name earns.
   const nameInvalid =
     guestName !== undefined &&
     (guestName.value.length > guestName.maxLength ||
       errorMsg === validateDisplayName(guestName.value, guestName.maxLength));
+
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const submitRef = useRef<HTMLDivElement | null>(null);
   const focusOnMount = useRef(autoFocus);
@@ -138,16 +125,19 @@ export function CommentFormLayout({
     textarea.setSelectionRange(textarea.value.length, textarea.value.length);
   }, []);
 
-  // A failed submit returns to the writing line: disabling the form's controls
-  // dropped focus. Focus the reader has since moved elsewhere stays where they put it.
+  // Disabling the form's controls dropped focus, so a failed submit puts it back.
   useEffect(() => {
     if (loading) {
       wasLoading.current = true;
       return;
     }
+
     if (!wasLoading.current) return;
+
     wasLoading.current = false;
+
     if (errorMsg === null) return;
+
     const { activeElement, body } = document;
     if (activeElement === body || formRef.current?.contains(activeElement)) {
       textareaRef.current?.focus({ preventScroll: true });
@@ -162,8 +152,8 @@ export function CommentFormLayout({
       data-locked={lock ?? undefined}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
-          // Open help takes the whole key, and only it closes. The form hides it: left
-          // to the browser, help opened by hover or focus takes a dialog around it along.
+          // Open help takes the whole key. The form hides it: left to the browser, help opened by
+          // hover or focus takes a dialog around it along.
           const help = helpRef.current;
           if (isShowing(help)) {
             event.preventDefault();
@@ -171,26 +161,30 @@ export function CommentFormLayout({
             help.hidePopover();
             return;
           }
-          // Escape never discards writing, and a submit in flight keeps the form open.
+
           if (loading || !pristine || !onCancel) return;
+
           // The form takes the whole key, so a dialog around it does not close as well.
           event.preventDefault();
           event.stopPropagation();
           onCancel();
+
           return;
         }
+
         if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey)) return;
         if (event.target !== textareaRef.current) return;
         if (event.repeat || event.nativeEvent.isComposing) return;
+
         // The commit button says whether there is anything to submit.
         const commit = submitRef.current?.querySelector<HTMLButtonElement>('button[type="submit"]');
         if (!commit || commit.disabled) return;
+
         event.preventDefault();
         event.currentTarget.requestSubmit(commit);
       }}
       onBlur={(event) => {
-        // Help belongs to its form. A press elsewhere closes it natively; this
-        // covers focus moving on by keyboard.
+        // A press elsewhere closes help natively; this covers focus moving on by keyboard.
         const next = event.relatedTarget;
         const help = helpRef.current;
         if (next && !event.currentTarget.contains(next) && isShowing(help)) help.hidePopover();

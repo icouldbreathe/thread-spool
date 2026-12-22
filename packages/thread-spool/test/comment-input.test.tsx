@@ -60,6 +60,7 @@ describe("useCommentInput", () => {
         ),
       },
     );
+
     act(() => {
       expect(result.current.validateAll()).toBe(allowed);
     });
@@ -115,6 +116,7 @@ describe("useCommentInput", () => {
     const { result, rerender } = renderHook(() => useCommentInput({ defaultDisplayName }), {
       wrapper: createWrapper(),
     });
+
     expect(result.current.displayName).toBe("");
 
     defaultDisplayName = "Remembered";
@@ -135,6 +137,7 @@ describe("useCommentInput", () => {
     const options = { initialInput: "Original source", defaultDisplayName: "Original author" };
     const wrapper = createWrapper();
     const { result, rerender, unmount } = renderHook(() => useCommentInput(options), { wrapper });
+
     expect(result.current.input).toBe("Original source");
     expect(result.current.displayName).toBe("Original author");
 
@@ -142,11 +145,13 @@ describe("useCommentInput", () => {
       result.current.setInput("Changed source");
       result.current.setDisplayName("Changed author");
     });
+
     rerender();
     expect(result.current.input).toBe("Changed source");
     expect(result.current.displayName).toBe("Changed author");
 
     unmount();
+
     const fresh = renderHook(() => useCommentInput(options), { wrapper });
     expect(fresh.result.current.input).toBe("Original source");
     expect(fresh.result.current.displayName).toBe("Original author");

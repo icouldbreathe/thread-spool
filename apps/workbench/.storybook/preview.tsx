@@ -23,7 +23,7 @@ export default definePreview({
   },
   initialGlobals: { backgrounds: { value: "paper" }, palette: "none" },
   parameters: {
-    // Violations show as warnings in the Accessibility panel; nothing runs them as tests yet.
+    // Violations show as warnings and do not fail the story tests.
     a11y: { test: "todo" },
     layout: "fullscreen",
     controls: { expanded: true },

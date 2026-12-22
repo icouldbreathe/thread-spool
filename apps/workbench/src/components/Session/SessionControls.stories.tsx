@@ -7,13 +7,14 @@ import { SessionControls } from "@/react/ui/session/SessionControls";
 import { withThreadSpoolRoot } from "../withThreadSpoolRoot";
 
 type Args = ComponentProps<typeof SessionControls> & {
-  /** Whether the viewer is signed in. */
   signedIn: boolean;
   /** Whether the host supplies the sign-in and sign-out actions. */
   actionsAvailable: boolean;
 };
+
 const signIn = fn().mockName("sign in");
 const signOut = fn().mockName("sign out");
+
 /**
  * The host's side: it keeps the session and answers Sign in and Sign out. The arg only seeds
  * it, because a story test has no channel to carry an args update back to the story.
@@ -30,6 +31,7 @@ function Host({
     setSignedIn(next);
     onSignedInChange(next);
   };
+
   return (
     <SessionProvider
       session={{
@@ -53,6 +55,7 @@ function Host({
     </SessionProvider>
   );
 }
+
 const meta = preview.type<{ args: Args }>().meta({
   component: SessionControls,
   tags: ["autodocs"],
@@ -71,8 +74,10 @@ const meta = preview.type<{ args: Args }>().meta({
     );
   },
 });
+
 export const Guest = meta.story();
 export const SignedIn = meta.story({ name: "Signed in", args: { signedIn: true } });
+
 export const WithoutActions = meta.story({
   name: "Without actions",
   args: { signedIn: true, actionsAvailable: false },

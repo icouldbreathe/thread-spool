@@ -12,6 +12,7 @@ const rootParams = {
   limit: 10,
   previewLimit: 3,
 };
+
 const replyParams = { discussionId: "post-1", parentId: "root-1", limit: 15 };
 const viewer = makeViewer({ windowSeconds: 300 });
 const page = rootResult([rootComment]);
@@ -77,6 +78,7 @@ describe("validated adapter", () => {
   it("resolves well-formed writes without unknown fields and forwards their arguments", async () => {
     const source = adapterWith();
     source.create.mockResolvedValue({ comment: { ...rootComment.comment, secret: "row data" } });
+
     const adapter = validateThreadSpoolAdapter(source);
 
     await expect(adapter.create(createParams)).resolves.toStrictEqual({
@@ -85,6 +87,7 @@ describe("validated adapter", () => {
     await expect(adapter.update(updateParams)).resolves.toStrictEqual({
       comment: rootComment.comment,
     });
+
     await adapter.delete({ discussionId: "post-1", commentId: "root-1" });
     expect(source.create).toHaveBeenCalledWith(createParams);
     expect(source.update).toHaveBeenCalledWith(updateParams);
@@ -96,17 +99,21 @@ describe("validated adapter", () => {
     async (malformed) => {
       const error = vi.spyOn(console, "error").mockImplementation(() => {});
       const source = adapterWith();
+
       source.create.mockResolvedValue(malformed as never);
       source.update.mockResolvedValue(malformed as never);
+
       const adapter = validateThreadSpoolAdapter(source);
 
       await expect(adapter.create(createParams)).resolves.toBe(malformed);
       await expect(adapter.update(updateParams)).resolves.toBe(malformed);
       expect(error).toHaveBeenCalledTimes(2);
+
       expect(error.mock.calls.map(([message]) => message)).toEqual([
         "ThreadSpool: the adapter's create saved the comment but returned a malformed result.",
         "ThreadSpool: the adapter's update saved the comment but returned a malformed result.",
       ]);
+
       error.mockRestore();
     },
   );
@@ -118,6 +125,7 @@ describe("validated adapter", () => {
         return Promise.resolve(this.viewer);
       }
     }
+
     const source = Object.assign(new ClassAdapter(), {
       getRoots: vi.fn(),
       getReplies: vi.fn(),
@@ -125,6 +133,7 @@ describe("validated adapter", () => {
       update: vi.fn(),
       delete: vi.fn(),
     });
+
     await expect(
       validateThreadSpoolAdapter(source).getViewer({ discussionId: "post-1" }),
     ).resolves.toEqual(viewer);

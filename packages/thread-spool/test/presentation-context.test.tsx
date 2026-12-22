@@ -20,6 +20,7 @@ describe("presentation context identity", () => {
         <span>{tick}</span>
       </PresentationProvider>
     );
+
     const { rerender } = render(tree(0));
     rerender(tree(1));
     rerender(tree(2));
@@ -31,12 +32,14 @@ describe("presentation context identity", () => {
   it("keeps one value while the same overrides are passed again", () => {
     const classNames = { root: "host-root" };
     const values: unknown[] = [];
+
     const tree = (tick: number) => (
       <PresentationProvider classNames={classNames}>
         <Probe record={(value) => values.push(value)} />
         <span>{tick}</span>
       </PresentationProvider>
     );
+
     const { rerender } = render(tree(0));
     rerender(tree(1));
 
@@ -51,6 +54,7 @@ describe("presentation context identity", () => {
         <Probe record={(value) => values.push(value)} />
       </PresentationProvider>
     );
+
     const { rerender } = render(tree("first"));
     rerender(tree("second"));
 

@@ -62,12 +62,14 @@ it("closes the reply as soon as the write lands", async () => {
     update: vi.fn(),
     delete: vi.fn(),
   };
+
   const onSuccess = vi.fn();
   render(
     <ReplyTestProvider adapter={adapter}>
       <ReplyForm parentId="root-1" onCancel={vi.fn()} onSuccess={onSuccess} />
     </ReplyTestProvider>,
   );
+
   fireEvent.change(screen.getByRole("textbox", { name: "Reply" }), {
     target: { value: "A single reply" },
   });
@@ -76,7 +78,6 @@ it("closes the reply as soon as the write lands", async () => {
     fireEvent.submit(screen.getByRole("form", { name: "Reply form" }));
   });
   expect(onSuccess).toHaveBeenCalledOnce();
-  // The change is the confirmation: no success row and no pending row survive.
   expect(screen.queryByText("Posted!")).toBeNull();
   expect(screen.queryByRole("status")).toBeNull();
 });
@@ -90,6 +91,7 @@ it("completes a reply written while Activity hides the form", async () => {
     update: vi.fn(),
     delete: vi.fn(),
   };
+
   const onSuccess = vi.fn();
   const form = (mode: "visible" | "hidden") => (
     <Activity mode={mode}>
@@ -98,6 +100,7 @@ it("completes a reply written while Activity hides the form", async () => {
       </ReplyTestProvider>
     </Activity>
   );
+
   const { rerender } = render(form("visible"));
   fireEvent.change(screen.getByRole("textbox", { name: "Reply" }), {
     target: { value: "A single reply" },
@@ -107,6 +110,7 @@ it("completes a reply written while Activity hides the form", async () => {
     fireEvent.submit(screen.getByRole("form", { name: "Reply form" }));
   });
   expect(onSuccess).toHaveBeenCalledOnce();
+
   rerender(form("hidden"));
   rerender(form("visible"));
   expect(onSuccess).toHaveBeenCalledOnce();
@@ -123,13 +127,16 @@ it("closes through the callback the parent last rendered", async () => {
     update: vi.fn(),
     delete: vi.fn(),
   };
+
   const initial = vi.fn();
   const latest = vi.fn();
+
   const view = (onSuccess: () => void) => (
     <ReplyTestProvider adapter={adapter}>
       <ReplyForm parentId="root-1" onCancel={vi.fn()} onSuccess={onSuccess} />
     </ReplyTestProvider>
   );
+
   const { rerender } = render(view(initial));
   fireEvent.change(screen.getByRole("textbox", { name: "Reply" }), {
     target: { value: "A reply" },
@@ -139,10 +146,12 @@ it("closes through the callback the parent last rendered", async () => {
     fireEvent.submit(screen.getByRole("form"));
   });
   rerender(view(latest));
+
   await act(async () => {
     pending.resolve({ comment: replyOne.comment });
     await pending.promise;
   });
+
   expect(initial).not.toHaveBeenCalled();
   expect(latest).toHaveBeenCalledOnce();
 });
@@ -156,21 +165,25 @@ it("describes a missing guest name with the reply validation status", async () =
     update: vi.fn(),
     delete: vi.fn(),
   };
+
   render(
     <ReplyTestProvider adapter={adapter}>
       <ReplyForm parentId="root-1" onCancel={vi.fn()} />
     </ReplyTestProvider>,
   );
+
   fireEvent.change(screen.getByRole("textbox", { name: "Reply" }), {
     target: { value: "A reply" },
   });
   fireEvent.submit(screen.getByRole("form", { name: "Reply form" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("Name cannot be empty");
+
   const name = screen.getByRole("textbox", { name: "Name" });
   expect(name).toHaveAccessibleDescription("Name cannot be empty");
   expect(name).toHaveAttribute("aria-invalid", "true");
   expect(screen.getByRole("textbox", { name: "Reply" })).not.toHaveAttribute("aria-invalid");
   expect(adapter.create).not.toHaveBeenCalled();
+
   fireEvent.change(name, { target: { value: "G" } });
   expect(name).not.toHaveAttribute("aria-invalid");
 });
@@ -189,14 +202,17 @@ it.each([
     update: vi.fn(),
     delete: vi.fn(),
   };
+
   const onCancel = vi.fn();
   render(
     <ReplyTestProvider adapter={adapter}>
       <ReplyForm parentId="root-1" onCancel={onCancel} />
     </ReplyTestProvider>,
   );
+
   const reply = screen.getByRole("textbox", { name: "Reply" });
   expect(reply).toHaveAttribute("placeholder", "Write a reply…");
+
   fireEvent.change(reply, { target: { value: body } });
   fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: name } });
   fireEvent.keyDown(reply, { key: "Escape" });
@@ -212,16 +228,19 @@ it("closes on Escape once sign-in has hidden a typed guest name", () => {
     update: vi.fn(),
     delete: vi.fn(),
   };
+
   const onCancel = vi.fn();
   const view = (session?: ThreadSpoolSession) => (
     <ReplyTestProvider adapter={adapter} session={session}>
       <ReplyForm parentId="root-1" onCancel={onCancel} />
     </ReplyTestProvider>
   );
+
   const { rerender } = render(view());
   fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: "Guest" } });
   rerender(view({ sessionKey: "alice", user: { displayName: "Alice" } }));
   expect(screen.queryByRole("textbox", { name: "Name" })).toBeNull();
+
   fireEvent.keyDown(screen.getByRole("textbox", { name: "Reply" }), { key: "Escape" });
   expect(onCancel).toHaveBeenCalledOnce();
 });

@@ -17,8 +17,10 @@ function setup(node: CommentNode) {
     update: vi.fn(),
     delete: vi.fn(),
   };
+
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(<CachedDiscussion adapter={adapter} discussionId="mounting" queryClient={client} />);
+
   return {
     adapter,
     client,
@@ -40,6 +42,7 @@ it.each(["comment", "tombstone"] as const)(
             view: { tombstone: { id: "root-1", parentId: null }, directReplyCount: 0 },
             replies: null,
           };
+
     const { client, adapter } = setup(node);
     await screen.findByText(kind === "comment" ? "Root comment" : "Deleted comment");
     expect(
@@ -60,11 +63,13 @@ it.each(["count", "preview", "continuation"] as const)(
           ? { items: [], continuation: "next" }
           : null,
     );
+
     const { client, adapter } = setup(node);
     await screen.findByText("Root comment");
     expect(
       client.getQueryState(threadSpoolKeys.replyPages("mounting", "root-1", 15)),
     ).toBeDefined();
+
     if (evidence === "preview") await screen.findByText("First reply");
     else expect(screen.getByRole("button", { name: "Load more replies" })).toBeInTheDocument();
     expect(adapter.getReplies).not.toHaveBeenCalled();
@@ -78,6 +83,7 @@ it("mounts new replies after refresh and removes them on confirmed empty parent 
   const leaf = commentNode({ ...rootComment, directReplyCount: 0 });
   const parent = commentNode({ ...rootComment, directReplyCount: 1 });
   const { client, adapter, refresh } = setup(leaf);
+
   await screen.findByText("Root comment");
   await refresh(parent);
   fireEvent.click(await screen.findByRole("button", { name: "Load more replies" }));
@@ -85,9 +91,11 @@ it("mounts new replies after refresh and removes them on confirmed empty parent 
   fireEvent.click(screen.getByRole("button", { name: "Hide 1 reply" }));
   fireEvent.click(screen.getByRole("button", { name: "View 1 reply" }));
   expect(adapter.getReplies).toHaveBeenCalledOnce();
+
   await refresh(leaf);
   await waitFor(() => expect(screen.queryByText("First reply")).toBeNull());
   expect(client.getQueryData(threadSpoolKeys.replyPages("mounting", "root-1", 15))).toBeDefined();
+
   await refresh(parent);
   expect(screen.queryByText("First reply")).toBeNull();
   expect(await screen.findByRole("button", { name: "Load more replies" })).toBeInTheDocument();

@@ -67,6 +67,7 @@ describe("posting a root comment", () => {
     await screen.findByText("A oldest 2");
 
     fireEvent.click((await screen.findAllByRole("button", { name: "Reply" }))[0]);
+
     const form = within(await screen.findByRole("form", { name: "Reply form" }));
     fireEvent.change(form.getByRole("textbox", { name: "Reply" }), { target: { value: "Hi" } });
     fireEvent.change(form.getByRole("textbox", { name: "Name" }), { target: { value: "Guest" } });

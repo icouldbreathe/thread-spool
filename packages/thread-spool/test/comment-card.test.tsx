@@ -78,11 +78,13 @@ describe("CommentCard affordances & UI wiring", () => {
         timestamps: { createdAt: "July 4, 2026 10:30 UTC" },
       },
     };
+
     const { container } = render(
       <Wrapper adapter={createFakeAdapter()}>
         <CommentCard node={{ kind: "comment", view, replies: null }} />
       </Wrapper>,
     );
+
     expect(container.querySelector("time")).toHaveAttribute("datetime", "2026-07-04T10:30:00.000Z");
   });
 
@@ -98,6 +100,7 @@ describe("CommentCard affordances & UI wiring", () => {
     );
 
     expect(await screen.findByRole("button", { name: "Edit" })).toBeInTheDocument();
+
     const deleteButton = await screen.findByRole("button", { name: "Delete" });
     expect(deleteButton).toBeInTheDocument();
   });
@@ -187,6 +190,7 @@ describe("CommentCard affordances & UI wiring", () => {
     const confirm = within(screen.getByRole("form", { name: "Delete comment" }));
     expect(confirm.getByText("Delete this comment?")).toBeInTheDocument();
     expect(adapter.delete).not.toHaveBeenCalled();
+
     fireEvent.click(confirm.getByRole("button", { name: "Delete" }));
 
     await waitFor(() => {
@@ -211,9 +215,10 @@ describe("CommentCard affordances & UI wiring", () => {
       );
 
       fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+
       const form = screen.getByRole("form", { name: "Delete comment" });
       const cancel = within(form).getByRole("button", { name: "Cancel" });
-      // The safe choice has focus, and says what it is answering.
+
       expect(cancel).toHaveFocus();
       expect(cancel).toHaveAccessibleDescription("Delete this comment?");
 
@@ -229,6 +234,7 @@ describe("CommentCard affordances & UI wiring", () => {
 
   it("shows a failed deletion in the confirmation and drops it on Cancel", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
+
     const adapter = createFakeAdapter({
       getViewer: vi.fn().mockResolvedValue(makeViewer({ moderator: true, windowSeconds: 3600 })),
       delete: vi.fn().mockRejectedValue(new Error("private detail")),
@@ -241,23 +247,23 @@ describe("CommentCard affordances & UI wiring", () => {
     );
 
     fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+
     const form = screen.getByRole("form", { name: "Delete comment" });
     fireEvent.click(within(form).getByRole("button", { name: "Delete" }));
 
     expect(await within(form).findByRole("alert")).toHaveTextContent(
       "Something went wrong while deleting the comment.",
     );
-    // The question stays, and the buttons are described by it and by the failure.
     expect(within(form).getByText("Delete this comment?")).toBeInTheDocument();
     expect(within(form).getByRole("button", { name: "Cancel" })).toHaveAccessibleDescription(
       /^Delete this comment\? Something went wrong while deleting the comment\./,
     );
     expect(screen.getAllByRole("alert")).toHaveLength(1);
-    // The same button tries again.
     await waitFor(() => expect(within(form).getByRole("button", { name: "Delete" })).toBeEnabled());
 
     fireEvent.click(within(form).getByRole("button", { name: "Cancel" }));
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
     vi.restoreAllMocks();
   });
 
@@ -287,6 +293,7 @@ describe("CommentCard affordances & UI wiring", () => {
 
   it("does not render Author badge for guest users even if name matches", async () => {
     const adapter = createFakeAdapter();
+
     const guestComment: CommentView = {
       comment: {
         id: "guest-1",
@@ -382,6 +389,7 @@ describe("CommentCard affordances & UI wiring", () => {
       );
 
       expect(screen.queryByRole("img")).not.toBeInTheDocument();
+
       const avatar = container.querySelector(".thread-spool-avatar")?.firstElementChild;
       if (avatarUrl) expect(avatar).toHaveAttribute("alt", "");
       else expect(avatar).toHaveAttribute("aria-hidden", "true");
@@ -401,11 +409,13 @@ describe("CommentCard affordances & UI wiring", () => {
       },
     },
   });
+
   const card = (view: CommentView, adapter: ThreadSpoolAdapter) => (
     <Wrapper adapter={adapter}>
       <CommentCard node={{ kind: "comment", view, replies: null }} />
     </Wrapper>
   );
+
   const avatarIn = (container: HTMLElement) =>
     container.querySelector(".thread-spool-avatar")!.firstElementChild!;
 
@@ -477,11 +487,14 @@ describe("CommentCard affordances & UI wiring", () => {
       author: { kind: "guest", displayName: "Ada", avatarUrl },
     },
   });
+
   const own = "https://example.com/own.png";
+
   const stand = {
     defaultAuthenticatedAvatarUrl: "https://example.com/member.png",
     defaultGuestAvatarUrl: "https://example.com/guest.png",
   };
+
   const kinds = [
     [
       "authenticated",
@@ -501,8 +514,10 @@ describe("CommentCard affordances & UI wiring", () => {
       );
 
       expect(avatarIn(container)).toHaveAttribute("src", own);
+
       fireEvent.error(avatarIn(container));
       expect(avatarIn(container)).toHaveAttribute("src", fallback);
+
       fireEvent.error(avatarIn(container));
       expect(avatarIn(container).tagName).toBe("SPAN");
     },
@@ -531,6 +546,7 @@ describe("CommentCard affordances & UI wiring", () => {
 
   const github = { provider: "github", handle: "octocat", url: "https://github.com/octocat" };
   const gitlab = { provider: "gitlab", handle: "mona.l" };
+
   const withLogos = {
     github: { label: "GitHub", iconUrl: "/icons/github.svg" },
     gitlab: { label: "GitLab", iconUrl: "/icons/gitlab.svg" },
@@ -589,6 +605,7 @@ describe("CommentCard affordances & UI wiring", () => {
     );
 
     expect(container.textContent).toMatch(/mona\.l.*octocat/);
+
     // The stylesheet is not loaded here, so nothing yet sets the two words apart.
     const link = screen.getByRole("link", { name: /^GitHub\s*octocat$/ });
     expect(link).toHaveAttribute("href", "https://github.com/octocat");
@@ -608,6 +625,7 @@ describe("CommentCard affordances & UI wiring", () => {
     expect(icon.firstElementChild).toHaveStyle({ maskImage: 'url("/icons/gitlab.svg")' });
     expect(icon.nextElementSibling?.textContent).toBe("mona.l");
     expect(image).not.toHaveBeenCalled();
+
     vi.unstubAllGlobals();
   });
 

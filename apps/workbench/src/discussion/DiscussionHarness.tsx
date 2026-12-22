@@ -38,6 +38,7 @@ export function DiscussionHarness(props: HarnessProps) {
     props.thread,
     generation,
   ]);
+
   return (
     <FixtureGeneration
       key={seedKey}
@@ -98,8 +99,8 @@ function WorkbenchInstance({
 }
 
 function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
-  // Creation is inert until the first adapter call, so StrictMode's discarded
-  // initializer cannot leave a live controller, timer or subscription behind.
+  // A runtime starts nothing until its first request, so the extra one that StrictMode creates
+  // leaves nothing running.
   const { includeRootTotal, ...seed } = pick(props, dataSetupKeys);
   const [runtime] = useState(() =>
     createFixtureRuntime({
@@ -126,10 +127,8 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
 
   const themeClass = props.theme === "dark" ? "workbench-dark" : "";
 
-  // Theme-token controls are written as one scoped rule. Two classes beat the
-  // preset class, so individual tokens win over the light/dark palette. The class
-  // comes from the React id, not the instance id: stories that share an instance
-  // id can sit on one docs page, and each rule must reach its own section only.
+  // Two classes beat the preset class, so individual tokens win over the palette. The class comes
+  // from the React id, because stories that share an instance id can sit on one docs page.
   const tokenClass = `workbench-tokens-${useId().replace(/[^\w-]/g, "")}`;
   const tokenDeclarations = Object.entries(themeTokenProperties(props))
     .map(([name, value]) => `${name}: ${value}`)
@@ -137,6 +136,7 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
   const tokenCss = tokenDeclarations
     ? `.thread-spool-root.${tokenClass} { ${tokenDeclarations} }`
     : "";
+
   const rootClass = [
     themeClass,
     props.customClasses ? hostClasses.root : "",
@@ -151,10 +151,12 @@ function FixtureGeneration(props: HarnessProps & { onReset(): void }) {
     () => discussionConfig(JSON.parse(configJson) as WorkbenchConfigArgs),
     [configJson],
   );
+
   const classNames = useMemo(
     () => ({ ...(props.customClasses ? hostClasses : {}), root: rootClass }),
     [props.customClasses, rootClass],
   );
+
   const components = useMemo(
     () => (props.crashOnRender ? { CommentContent: CrashingContent } : undefined),
     [props.crashOnRender],

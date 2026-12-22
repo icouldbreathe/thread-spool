@@ -5,7 +5,6 @@
     .prose {
       min-inline-size: 0;
       max-inline-size: var(--thread-spool-content-width);
-      /* Sets the text apart from the header; the footer brings its own room. */
       padding-block-start: var(--_thread-spool-space-sm);
       font-size: var(--_thread-spool-type-prose);
       line-height: var(--_thread-spool-leading-prose);
@@ -17,8 +16,6 @@
       margin-block: 0.65em;
     }
 
-    /* A comment is not a document: every level reads as bold text in the
-       comment's own size, drawn to the text that follows. */
     .prose :where(h1, h2, h3, h4, h5, h6) {
       margin-block: 0.9em 0.35em;
       font-size: inherit;
@@ -26,13 +23,12 @@
       line-height: inherit;
     }
 
-    /* Source shown as text, whose line breaks are the writer's. Rendered HTML
-       lays itself out, so the space between its tags stays collapsed. */
+    /* The line breaks are the writer's. Rendered HTML lays itself out, so the space
+       between its tags stays collapsed. */
     .source {
       white-space: pre-wrap;
     }
 
-    /* The note for a body its host rendered to nothing. */
     .empty {
       color: var(--thread-spool-secondary);
       font-style: italic;
@@ -64,14 +60,13 @@
       margin-block-start: 0.15em;
     }
 
-    /* A list inside an item belongs to it, as the next item does. */
+    /* The same gap as between two items. */
     .prose li > :where(ul, ol) {
       margin-block: 0.15em 0;
     }
 
-    /* A task item's checkbox stands where the bullet would, so the item has one
-       marker. Renderers differ in the classes they add, so the checkbox itself
-       identifies the item. The text still starts at the list's indent. */
+    /* The checkbox stands where the bullet would. Renderers differ in the classes
+       they add, so the checkbox itself identifies the item. */
     .prose li:has(> input[type="checkbox"]:first-child) {
       list-style: none;
     }
@@ -121,7 +116,6 @@
       font-weight: 650;
     }
 
-    /* A picture fits the text column and keeps its proportions. */
     .prose img {
       max-inline-size: 100%;
       block-size: auto;
@@ -129,7 +123,6 @@
       border-radius: var(--_thread-spool-radius);
     }
 
-    /* A table scrolls within the comment instead of widening it, as code does. */
     .prose table {
       display: block;
       max-inline-size: 100%;
