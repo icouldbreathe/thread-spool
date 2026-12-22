@@ -39,6 +39,8 @@ interface Options extends Circumstances {
    * throw to fail it.
    */
   onRequest?: (operation: Operation, requests: readonly Operation[]) => void | Promise<void>;
+  /** False leaves out how many top-level comments there are, which a backend may do. */
+  withTotal?: boolean;
   /** False returns once the comments show, for a test that holds the viewer's request. */
   waitForViewer?: boolean;
 }
@@ -50,6 +52,7 @@ interface Options extends Circumstances {
 export async function openDiscussion({
   comments,
   onRequest,
+  withTotal = true,
   waitForViewer = true,
   ...initial
 }: Options) {
@@ -76,6 +79,10 @@ export async function openDiscussion({
 
   const adapter: ThreadSpoolAdapter = {
     ...mock,
+    getRoots: async (params) => {
+      const { totalRootCount, ...page } = await mock.getRoots(params);
+      return withTotal ? { ...page, totalRootCount } : page;
+    },
     getViewer: async (params) => {
       const answer = await mock.getViewer(params);
       return { ...answer, permissions: { ...answer.permissions, ...now.permissions } };

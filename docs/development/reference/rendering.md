@@ -129,7 +129,9 @@ A load or retry button must keep focus while it runs, so it uses `aria-disabled`
 reply that the load showed. The library moves focus only when the button had it. [Focus
 tests](../../../packages/thread-spool/test/focus-retention.test.tsx) cover these cases.
 
-Loaded comments and unfinished forms stay mounted through a failed refresh.
+Loaded comments and unfinished forms stay mounted through a failed refresh. If a page or
+sort order that the reader picked fails to load, the comments go, because they belong to
+another page. The sort menu and pager stay, so that the reader can pick again.
 
 ### Discussion reset
 
