@@ -102,6 +102,10 @@ Two separate numbers shape this:
 - `replyFetchSize` (default 15) is how many replies one adapter call returns.
 - `replyRevealIncrement` (default 5) is how many more replies one press shows.
 
+Keep `replyFetchSize` at least as large as `replyRevealIncrement` and `replyPreviewSize`.
+One press makes one call, so a smaller fetch shows fewer replies per press, or none on
+the first.
+
 With the defaults, one fetch brings 15 replies and three presses show them. The library
 uses the replies it already has before it calls the adapter again. While the full list
 loads, the preview stays on screen. The loaded replies replace it once they cover it.
@@ -111,8 +115,8 @@ A comment with no replies starts no reply query. A comment with a positive
 with the **Hide** toggle keeps how many replies the reader had revealed.
 
 When a reader posts a reply, the library keeps it in place under its parent, even if the
-parent shows only some of its replies. See
-[Reading and writing](/concepts/reading-and-writing/) for what refreshes after a write.
+parent shows only some of its replies. If the reader had hidden those replies, they open
+again. See [Reading and writing](/concepts/reading-and-writing/) for what refreshes after a write.
 
 Options: `replyPreviewSize`, `replyFetchSize`, `replyRevealIncrement`.
 

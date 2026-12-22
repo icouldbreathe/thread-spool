@@ -280,62 +280,6 @@ it("handles absent totals and an empty later page without inventing a last-page 
   );
 });
 
-it("keeps roots at depth zero without reply controls and reports structural mismatch only to developers", async () => {
-  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-  const { container, adapter } = setup({ maxReplyDepth: 0 });
-
-  await waitFor(() => expect(roots(container)).toHaveLength(4));
-  expect(container.querySelectorAll('li[data-depth="1"]')).toHaveLength(0);
-  expect(screen.queryByRole("button", { name: "Reply" })).toBeNull();
-  expect(adapter.getReplies.mock.calls.map(([input]) => input)).toHaveLength(0);
-  expect(warn).toHaveBeenCalled();
-});
-
-it("keeps a persisted submission pending until the discussion refresh lands", async () => {
-  const { adapter, container } = setup();
-  await waitFor(() => expect(roots(container)).toHaveLength(4));
-
-  const get = adapter.getRoots;
-  let release;
-
-  adapter.getRoots = (params) =>
-    new Promise((resolve) => {
-      release = () => get(params).then(resolve);
-    });
-
-  fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: "Author" } });
-  fireEvent.change(screen.getByRole("textbox", { name: "Comment text" }), {
-    target: { value: "A persisted root" },
-  });
-  fireEvent.click(screen.getByRole("button", { name: "Post" }));
-  // Saved, but the discussion does not show it until the refresh.
-  await waitFor(() => expect(release).toBeTypeOf("function"));
-  expect(screen.getByRole("button", { name: "Posting" })).toBeDisabled();
-  expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue("A persisted root");
-
-  await act(async () => {
-    await release();
-  });
-  await waitFor(() =>
-    expect(screen.getByRole("textbox", { name: "Comment text" })).toHaveValue(""),
-  );
-});
-
-it("provides a local retry after a failed expansion while preserving the preview", async () => {
-  const { container, adapter } = setup({ commentsPerPage: 1 });
-  await waitFor(() => expect(roots(container)).toHaveLength(1));
-
-  const parent = roots(container)[0];
-  adapter.getReplies.mockRejectedValueOnce(new Error("Reply read failed"));
-  fireEvent.click(within(parent).getAllByRole("button", { name: "Load more replies" }).at(-1));
-
-  const retry = await within(parent).findByRole("button", { name: "Try again" });
-  expect(parent.querySelectorAll('li[data-depth="1"]')).toHaveLength(3);
-
-  fireEvent.click(retry);
-  await waitFor(() => expect(parent.querySelectorAll('li[data-depth="1"]')).toHaveLength(8));
-});
-
 it.each([false, true])(
   "returns to newest, page one after posting from oldest with omitted count=%s",
   async (omitRootCount) => {
@@ -408,27 +352,6 @@ it("drops an old known total and corrects a known empty page only from authorita
     expect(screen.getByRole("button", { name: "1" })).toHaveAttribute("aria-current", "page"),
   );
   expect(await screen.findByText(/No comments yet/)).toBeInTheDocument();
-});
-
-it("retains independent descendants on root refresh and caps indentation while allowing deeper replies", async () => {
-  const { container, client } = setup({ commentsPerPage: 1, maxIndentationDepth: 1 });
-  await waitFor(() => expect(roots(container)).toHaveLength(1));
-
-  const root = roots(container)[0];
-  let parent = root.querySelector('li[data-depth="1"]');
-  for (let n = 1; n <= 2; n++) {
-    fireEvent.click(within(parent).getByRole("button", { name: "Load more replies" }));
-    await screen.findByText(`Nested reply ${n}`);
-    parent = root.querySelector(`li[data-depth="${n + 1}"]`);
-  }
-
-  expect(card(parent).getByRole("button", { name: "Reply" })).toBeEnabled();
-  // Past the indentation cap the list has no `data-thread-lines`, so it gets no
-  // gutter and does not indent.
-  expect(parent.parentElement.parentElement.parentElement).not.toHaveAttribute("data-thread-lines");
-
-  await act(() => invalidateDiscussionComments(client, "fixture"));
-  expect(screen.getByText("Nested reply 2")).toBeInTheDocument();
 });
 
 it("reflects confirmed branch removal even while preserving other loaded cards", async () => {

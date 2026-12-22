@@ -134,5 +134,23 @@ export default defineConfig([
       ],
     },
   },
+  {
+    files: ["packages/thread-spool/{src,test}/**/*.{ts,tsx}"],
+    ignores: ["packages/thread-spool/test/behavior/helpers/openDiscussion.tsx"],
+    rules: {
+      // Not the core rule, whose options for each layer above would replace these.
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@thread-spool/mock-adapter", "**/mock-adapter/**"],
+              message: "Only behavior tests use the mock adapter, through openDiscussion.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   ...storybook.configs["flat/recommended"],
 ]);

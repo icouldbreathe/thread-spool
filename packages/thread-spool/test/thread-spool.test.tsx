@@ -1,6 +1,6 @@
 import { makeViewer } from "./helpers/viewer";
 import { THREAD_SPOOL_DEFAULTS } from "@/core/defaults";
-import { commentNode, rootResult } from "./fixtures/comments";
+import { rootResult } from "./fixtures/comments";
 import { QueryClient } from "@tanstack/react-query";
 import { CachedDiscussion } from "./helpers/cache";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -9,7 +9,7 @@ import { ThreadSpool, ThreadSpoolProvider } from "@/index";
 import { ThreadSpoolError } from "@/core/errors";
 import type { ThreadSpoolAdapter } from "@/core/types";
 
-import { replyOne, rootComment } from "./fixtures/comments";
+import { rootComment } from "./fixtures/comments";
 
 function createFakeAdapter(overrides: Partial<ThreadSpoolAdapter> = {}): ThreadSpoolAdapter {
   return {
@@ -269,77 +269,6 @@ it("retains the discussion when the viewer fails under internal boundary default
 });
 
 describe("bounded interaction fixes", () => {
-  it("closes a posted inline reply on the write's own tick", async () => {
-    const adapter = createFakeAdapter({
-      create: vi.fn().mockResolvedValue({ comment: replyOne.comment }),
-    });
-    render(
-      <ThreadSpool
-        adapter={adapter}
-        discussionId="post-1"
-        session={{ sessionKey: null, user: null }}
-        config={{ allowAnonymous: true }}
-      />,
-    );
-
-    await screen.findByText("Root comment");
-    fireEvent.click(screen.getByRole("button", { name: "Reply" }));
-
-    const form = within(await screen.findByRole("form", { name: "Reply form" }));
-    const input = form.getByRole("textbox", { name: "Reply" });
-
-    fireEvent.change(input, { target: { value: "A single reply" } });
-    fireEvent.change(form.getByRole("textbox", { name: "Name" }), { target: { value: "Guest" } });
-    fireEvent.click(form.getByRole("button", { name: "Reply" }));
-    expect(form.getByRole("button", { name: "Replying" })).toBeDisabled();
-    expect(input).toBeDisabled();
-
-    fireEvent.click(form.getByRole("button", { name: "Replying" }));
-    await waitFor(() => expect(screen.queryByRole("form", { name: "Reply form" })).toBeNull());
-    expect(adapter.create).toHaveBeenCalledTimes(1);
-  });
-
-  it("provides a focusable toggle for expanded and collapsed replies", async () => {
-    const adapter = createFakeAdapter({
-      getRoots: vi
-        .fn()
-        .mockResolvedValue(
-          rootResult([rootComment], 1, 1, { items: [commentNode(replyOne)], continuation: null }),
-        ),
-    });
-
-    render(
-      <ThreadSpool
-        adapter={adapter}
-        discussionId="post-1"
-        session={{ sessionKey: null, user: null }}
-      />,
-    );
-
-    await screen.findByText("First reply");
-
-    const hide = screen.getByRole("button", { name: "Hide 2 replies" });
-    hide.focus();
-    expect(hide).toHaveFocus();
-    expect(hide).toHaveAttribute("aria-expanded", "true");
-
-    const controlled = document.getElementById(hide.getAttribute("aria-controls")!);
-    expect(controlled).toContainElement(screen.getByText("First reply"));
-
-    fireEvent.click(hide);
-
-    const show = screen.getByRole("button", { name: "View 2 replies" });
-    expect(show).toHaveAttribute("aria-expanded", "false");
-    expect(screen.getByText("First reply")).not.toBeVisible();
-
-    fireEvent.click(show);
-    await screen.findByText("First reply");
-    expect(screen.getByRole("button", { name: "Hide 2 replies" })).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
-  });
-
   it.each([2, 3])(
     "returns to remaining comments after deleting the sole comment on page %i",
     async (lastPage) => {
@@ -451,82 +380,6 @@ it.each([
   }
 
   expect(localStorage.getItem(key)).toBe(saved);
-});
-
-it("successful inline reply preserves unfinished main input", async () => {
-  const adapter = createFakeAdapter({
-    create: vi.fn().mockResolvedValue({ comment: replyOne.comment }),
-  });
-  render(
-    <ThreadSpool
-      adapter={adapter}
-      discussionId="post-1"
-      session={{ sessionKey: null, user: null }}
-      config={{ allowAnonymous: true }}
-    />,
-  );
-
-  const main = within(await screen.findByRole("form", { name: "Comment form" }));
-  fireEvent.change(main.getByRole("textbox", { name: "Comment text" }), {
-    target: { value: "Main work in progress" },
-  });
-  fireEvent.change(main.getByRole("textbox", { name: "Name" }), {
-    target: { value: "Main guest" },
-  });
-  fireEvent.click(await screen.findByRole("button", { name: "Reply" }));
-
-  const reply = within(await screen.findByRole("form", { name: "Reply form" }));
-  fireEvent.change(reply.getByRole("textbox", { name: "Reply" }), {
-    target: { value: "Separate reply" },
-  });
-  fireEvent.change(reply.getByRole("textbox", { name: "Name" }), {
-    target: { value: "Reply guest" },
-  });
-  fireEvent.submit(screen.getByRole("form", { name: "Reply form" }));
-  await waitFor(() => expect(screen.queryByRole("form", { name: "Reply form" })).toBeNull());
-  expect(document.querySelector("[data-status]")).toBeNull();
-  expect(main.getByRole("textbox", { name: "Comment text" })).toHaveValue("Main work in progress");
-  expect(main.getByRole("textbox", { name: "Name" })).toHaveValue("Main guest");
-});
-
-it("fills the discussion's other forms with the name a guest posted under", async () => {
-  const adapter = createFakeAdapter({
-    create: vi.fn().mockResolvedValue({ comment: replyOne.comment }),
-  });
-  render(
-    <ThreadSpool
-      adapter={adapter}
-      discussionId="post-1"
-      session={{ sessionKey: null, user: null }}
-      config={{ allowAnonymous: true }}
-    />,
-  );
-
-  const main = within(await screen.findByRole("form", { name: "Comment form" }));
-  expect(main.getByRole("textbox", { name: "Name" })).toHaveValue("");
-
-  fireEvent.click(await screen.findByRole("button", { name: "Reply" }));
-
-  const reply = within(await screen.findByRole("form", { name: "Reply form" }));
-  fireEvent.change(reply.getByRole("textbox", { name: "Reply" }), {
-    target: { value: "A reply" },
-  });
-  fireEvent.change(reply.getByRole("textbox", { name: "Name" }), { target: { value: "Robin" } });
-  // Typing a name shares nothing until the comment is posted.
-  expect(main.getByRole("textbox", { name: "Name" })).toHaveValue("");
-
-  fireEvent.submit(screen.getByRole("form", { name: "Reply form" }));
-  await waitFor(() => expect(screen.queryByRole("form", { name: "Reply form" })).toBeNull());
-
-  // The form that was already open and the next reply form both have it.
-  expect(main.getByRole("textbox", { name: "Name" })).toHaveValue("Robin");
-
-  fireEvent.click(screen.getAllByRole("button", { name: "Reply" })[0]);
-  expect(
-    within(await screen.findByRole("form", { name: "Reply form" })).getByRole("textbox", {
-      name: "Name",
-    }),
-  ).toHaveValue("Robin");
 });
 
 it("starts on newest whatever its place in the list and reads in the order the reader picks", async () => {

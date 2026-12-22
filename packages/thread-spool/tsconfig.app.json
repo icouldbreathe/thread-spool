@@ -8,7 +8,9 @@
     "allowArbitraryExtensions": true,
     "skipLibCheck": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@icouldbreathe/thread-spool": ["./src/index.ts"],
+      "@thread-spool/mock-adapter": ["../mock-adapter/src/index.ts"]
     },
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,

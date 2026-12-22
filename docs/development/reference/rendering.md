@@ -63,7 +63,8 @@ form.
 
 A collapsed branch keeps its cards and forms in a hidden subtree, but drops its query
 subscriptions, nested ones included. Hidden branches therefore start no background
-reads. When the branch opens again, normal freshness rules apply.
+reads. When the branch opens again, normal freshness rules apply. Collapsing a branch
+cancels its load, unless another section needs it, and the reader presses again.
 
 When nothing subscribes to a parent's replies, they stay cached for React Query's
 default time, then expire. The next opening then starts from the first slice.

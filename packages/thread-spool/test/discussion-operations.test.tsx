@@ -393,7 +393,7 @@ it("highlights a posted comment until its animation ends or is cancelled", async
   expect(second).toHaveAttribute("data-highlighted", "false");
 });
 
-it("announces a posted comment once it is on screen and brings it into view", async () => {
+it("announces a posted comment until its highlight ends, and brings it into view", async () => {
   const adapter = lifecycleAdapter({}, 0);
   const scrollIntoView = vi.fn();
   const originalScroll = Element.prototype.scrollIntoView;

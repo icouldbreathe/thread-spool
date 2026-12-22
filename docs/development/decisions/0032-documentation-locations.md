@@ -70,5 +70,5 @@ their links are site paths, which do not work there.
   document wins when two disagree
 - [Documentation schema](../../schema.md): the format of the records in
   `docs/development/`
-- [ADR-0030](0030-shared-mock-adapter-package.md): the mock adapter that the site's demo
+- [ADR-0030](https://github.com/icouldbreathe/thread-spool/blob/64ea12c25b256ee2dd3974eacb8c4e520d850f73/docs/development/decisions/0030-shared-mock-adapter-package.md): the mock adapter that the site's demo
   uses
