@@ -18,7 +18,7 @@
     "url": "git+https://github.com/icouldbreathe/thread-spool.git",
     "directory": "packages/thread-spool"
   },
-  "homepage": "https://github.com/icouldbreathe/thread-spool/tree/main/packages/thread-spool#readme",
+  "homepage": "https://threadspool.davidcio.me",
   "bugs": {
     "url": "https://github.com/icouldbreathe/thread-spool/issues"
   },

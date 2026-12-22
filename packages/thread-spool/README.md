@@ -90,9 +90,9 @@ export function Comments() {
   adapter later, it throws.
 
 [Getting
-started](https://github.com/icouldbreathe/thread-spool/blob/main/apps/site/src/content/docs/introduction/getting-started.mdx)
+started](https://threadspool.davidcio.me/introduction/getting-started/)
 has an in-memory adapter that you can copy. For a real backend, see [Writing an
-adapter](https://github.com/icouldbreathe/thread-spool/blob/main/apps/site/src/content/docs/guides/writing-an-adapter.md),
+adapter](https://threadspool.davidcio.me/guides/writing-an-adapter/),
 or copy from the [Supabase
 example](https://github.com/icouldbreathe/thread-spool/tree/main/examples/supabase).
 
@@ -108,20 +108,19 @@ discussion root:
 ```
 
 See the [CSS
-properties](https://github.com/icouldbreathe/thread-spool/blob/main/apps/site/src/content/docs/reference/css-properties.md)
+properties](https://threadspool.davidcio.me/reference/css-properties/)
 and the [example
-palettes](https://github.com/icouldbreathe/thread-spool/blob/main/apps/site/src/content/docs/styling/palettes.md).
+palettes](https://threadspool.davidcio.me/styling/palettes/).
 
 ## Render on a server
 
 The library is safe to render on a server. The server draws a loading skeleton, and the
 comments load in the browser. You cannot prefetch comments. See [Server
-rendering](https://github.com/icouldbreathe/thread-spool/blob/main/apps/site/src/content/docs/guides/server-rendering.md).
+rendering](https://threadspool.davidcio.me/guides/server-rendering/).
 
 ## Learn more
 
-- [User
-  documentation](https://github.com/icouldbreathe/thread-spool/tree/main/apps/site/src/content/docs)
+- [User documentation](https://threadspool.davidcio.me/)
 - [Changelog](https://github.com/icouldbreathe/thread-spool/blob/main/packages/thread-spool/CHANGELOG.md)
 - [Contribute](https://github.com/icouldbreathe/thread-spool/blob/main/CONTRIBUTING.md)
 
