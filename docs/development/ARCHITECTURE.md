@@ -23,7 +23,7 @@ Only the library is published. The other projects exist to develop, test and exp
 | [packages/thread-spool/](../../packages/thread-spool/) | Change the library and run its unit tests |
 | [apps/workbench/](../../apps/workbench/README.md) | See a change as you make it. Storybook runs the library from source |
 | [apps/consumer/](../../apps/consumer/README.md) | Test the built package in a browser, as a host would use it |
-| [packages/mock-adapter/](../../packages/mock-adapter/README.md) | Supply an in-memory backend to the workbench and the docs site demo |
+| [packages/mock-adapter/](../../packages/mock-adapter/README.md) | Supply an in-memory backend to the workbench, the docs site demo and the library's behavior tests |
 | [examples/supabase/](../../examples/supabase/README.md) | See a real adapter with a real database |
 | [apps/site/](../../apps/site/) | Edit the user documentation |
 

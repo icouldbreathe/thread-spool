@@ -1,8 +1,8 @@
 # Mock adapter
 
 This private package is an in-memory `ThreadSpoolAdapter` for development and demos. The
-[workbench](../../apps/workbench/README.md) and the demo on the docs site use it, each
-with its own data.
+[workbench](../../apps/workbench/README.md), the demo on the docs site and the library's
+[behavior tests](../thread-spool/test/behavior/) use it, each with its own data.
 
 ## How to use
 
@@ -40,8 +40,8 @@ The options are documented in [adapter.ts](src/adapter.ts).
   comments for one hour, and moderators can always change any comment.
 - `renderMarkdown` escapes raw HTML and rejects unsafe links, but it is not a sanitizer
   for real user content.
-- The package has no build step and exports TypeScript. The library must never import
-  it.
+- The package has no build step and exports TypeScript. The library's source
+  must never import it.
 
 ## How to check
 
@@ -50,4 +50,5 @@ From the repository root:
 ```bash
 pnpm build
 pnpm --filter @thread-spool/mock-adapter check
+pnpm test:unit test/behavior
 ```
