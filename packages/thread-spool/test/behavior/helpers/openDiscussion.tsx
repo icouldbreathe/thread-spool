@@ -1,4 +1,3 @@
-import type { ComponentProps } from "react";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import {
   buildTree,
@@ -6,7 +5,14 @@ import {
   type MockViewer,
   type ThreadSpec,
 } from "@thread-spool/mock-adapter";
-import { ThreadSpool, type ThreadSpoolAdapter, type ThreadSpoolConfig, type Viewer } from "@/index";
+import {
+  ThreadSpool,
+  type ThreadSpoolAdapter,
+  type ThreadSpoolConfig,
+  type ThreadSpoolProps,
+  type ThreadSpoolSession,
+  type Viewer,
+} from "@/index";
 
 export type { ThreadSpec };
 
@@ -23,7 +29,10 @@ const forms = {
 } as const;
 
 /** What a test can change while the discussion is open. */
-interface Circumstances {
+interface Circumstances
+  extends Pick<ThreadSpoolProps, "classNames" | "components">,
+    Pick<ThreadSpoolSession, "onSignIn" | "onSignOut"> {
+  discussionId?: string;
   /** Null, the default, is a guest. */
   viewer?: MockViewer;
   /** Replaces some of the permissions that the mock adapter gives the viewer. */
@@ -32,11 +41,11 @@ interface Circumstances {
   config?: ThreadSpoolConfig;
 }
 
-interface Options
-  extends Circumstances,
-    Pick<ComponentProps<typeof ThreadSpool>, "discussionOwnerId" | "components"> {
+interface Options extends Circumstances, Pick<ThreadSpoolProps, "discussionOwnerId"> {
   /** Top-level comments by key, with their replies inside them. */
   comments: Record<string, ThreadSpec>;
+  /** The comments of any discussion other than the one opened first. */
+  elsewhere?: Record<string, ThreadSpec>;
   /**
    * Runs before each request, with every request so far. Return a promise to hold the request, or
    * throw to fail it.
@@ -54,11 +63,11 @@ interface Options
  */
 export async function openDiscussion({
   comments,
+  elsewhere = {},
   onRequest,
   withTotal = true,
   waitForViewer = true,
   discussionOwnerId,
-  components,
   ...initial
 }: Options) {
   const createdAt = Date.now();
@@ -68,7 +77,7 @@ export async function openDiscussion({
   let session = 1;
 
   const mock = createMockAdapter({
-    seed: () => buildTree("comment", comments, createdAt),
+    seed: (id) => buildTree("comment", id === "discussion" ? comments : elsewhere, createdAt),
     viewer: () => now.viewer ?? null,
     run: async (operation, { signal }, work) => {
       requests.push(operation);
@@ -97,15 +106,18 @@ export async function openDiscussion({
   const view = () => (
     <ThreadSpool
       adapter={adapter}
-      discussionId="discussion"
+      discussionId={now.discussionId ?? "discussion"}
       session={{
         sessionKey: `session-${session}`,
         user: now.viewer ? { displayName: now.viewer.account.displayName } : null,
+        onSignIn: now.onSignIn,
+        onSignOut: now.onSignOut,
       }}
       config={now.config}
       locked={now.locked}
       discussionOwnerId={discussionOwnerId}
-      components={components}
+      classNames={now.classNames}
+      components={now.components}
     />
   );
 

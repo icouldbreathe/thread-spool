@@ -1,7 +1,7 @@
 import { rootResult } from "./fixtures/comments";
 import { Component, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, within, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, within, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ThreadSpool, ThreadSpoolProvider, type ThreadSpoolAdapter } from "@/index";
 import { rootComment } from "./fixtures/comments";
@@ -191,4 +191,68 @@ describe("provider cache lifetime", () => {
       }
     },
   );
+
+  it("names the missing adapter of a provider", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    // @ts-expect-error A host without types can leave it out.
+    expect(() => render(<ThreadSpoolProvider />)).toThrow("requires an adapter");
+  });
+
+  it("reads nothing again when the reader returns to the tab, however stale", async () => {
+    const backend = adapter("Backend A");
+    const config = { commentsStaleTimeMs: 0, viewerCacheTimeMs: 0 };
+    render(<ThreadSpool adapter={backend} discussionId="same" config={config} />);
+    await screen.findByText("Backend A");
+
+    await waitFor(() => expect(backend.getViewer).toHaveBeenCalled());
+    const reads = () =>
+      vi.mocked(backend.getRoots).mock.calls.length +
+      vi.mocked(backend.getViewer).mock.calls.length;
+    await act(async () => new Promise((done) => setTimeout(done, 20)));
+    const before = reads();
+
+    await act(async () => {
+      window.dispatchEvent(new Event("visibilitychange"));
+      window.dispatchEvent(new Event("focus"));
+      await new Promise((done) => setTimeout(done, 20));
+    });
+    expect(reads()).toBe(before);
+  });
+
+  it.each([
+    ["by default", undefined, 30, 300],
+    ["as the host sets it", { commentsStaleTimeMs: 5_000, viewerCacheTimeMs: 10_000 }, 5, 10],
+  ])("reads each kind again once stale, %s", async (_name, config, comments, viewer) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      const backend = adapter("Backend A");
+      const reads = () => [
+        vi.mocked(backend.getRoots).mock.calls.length,
+        vi.mocked(backend.getViewer).mock.calls.length,
+      ];
+      const view = (key: number) => (
+        <ThreadSpoolProvider adapter={backend} config={config}>
+          <ThreadSpool key={key} discussionId="same" />
+        </ThreadSpoolProvider>
+      );
+      const { rerender } = render(view(0));
+      await screen.findByText("Backend A");
+      const start = Date.now();
+
+      const reopenAt = async (key: number, seconds: number) => {
+        vi.setSystemTime(start + seconds * 1000);
+        await act(async () => rerender(view(key)));
+        // What was read before shows meanwhile.
+        expect(screen.getByText("Backend A")).toBeInTheDocument();
+      };
+      await reopenAt(1, comments - 1);
+      expect(reads()).toEqual([1, 1]);
+      await reopenAt(2, comments + 1);
+      expect(reads()).toEqual([2, 1]);
+      await reopenAt(3, viewer + 1);
+      expect(reads()[1]).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

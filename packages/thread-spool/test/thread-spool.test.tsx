@@ -80,61 +80,6 @@ describe("ThreadSpool component", () => {
     });
   });
 
-  it("refetches the affected query families on error-boundary retry", async () => {
-    let broken = false;
-    const getRoots = vi.fn().mockResolvedValue(rootResult([rootComment], 1));
-
-    // A comment that fails is kept to its own row, so the failure comes from outside the
-    // feed, once the comments have loaded.
-    function Prompt() {
-      if (broken) throw new Error("private render detail");
-      return <p>Recovered render</p>;
-    }
-
-    const adapter = createFakeAdapter({ getRoots });
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    });
-    const refetchQueries = vi.spyOn(queryClient, "refetchQueries");
-
-    // A new components object redraws the prompt.
-    const view = () => (
-      <CachedDiscussion
-        adapter={adapter}
-        session={{ sessionKey: "test-session", user: null, onSignIn: () => {} }}
-        discussionId="test-discussion"
-        queryClient={queryClient}
-        components={{ SignInPrompt: Prompt }}
-      />
-    );
-
-    const { rerender } = render(view());
-    await screen.findByText(rootComment.comment.body.source.value);
-    broken = true;
-    rerender(view());
-
-    await screen.findByText("We couldn’t display the discussion. Please try again.");
-    expect(screen.queryByText("private render detail")).toBeNull();
-
-    broken = false;
-    act(() => {
-      screen.getByText("Try again").click();
-    });
-
-    expect(refetchQueries).toHaveBeenCalledWith({
-      queryKey: ["comments", "test-discussion"],
-    });
-    expect(refetchQueries).toHaveBeenCalledWith({
-      queryKey: ["viewer", "test-session", "test-discussion"],
-    });
-
-    // One press is enough: the content picks up the fetch that the press started.
-    await waitFor(() => {
-      expect(screen.getByText("Recovered render")).toBeInTheDocument();
-    });
-    expect(getRoots).toHaveBeenCalledTimes(2);
-  });
-
   it("keeps request failures local even with internal throwOnError enabled", async () => {
     const getRoots = vi.fn().mockRejectedValue(new ThreadSpoolError("unavailable"));
     const adapter = createFakeAdapter({ getRoots });
