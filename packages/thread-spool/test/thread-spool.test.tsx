@@ -2,7 +2,7 @@ import { makeViewer } from "./helpers/viewer";
 import { rootResult } from "./fixtures/comments";
 import { QueryClient } from "@tanstack/react-query";
 import { CachedDiscussion } from "./helpers/cache";
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ThreadSpool, ThreadSpoolProvider } from "@/index";
 import { ThreadSpoolError } from "@/core/errors";
@@ -184,113 +184,4 @@ it("retains the discussion when the viewer fails under internal boundary default
   expect(screen.queryByText("We couldn’t display the discussion. Please try again.")).toBeNull();
   expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
-});
-
-// The library neither reads nor changes input saved in the browser.
-it.each([
-  JSON.stringify({ input: "Saved text", displayName: "Saver" }),
-  JSON.stringify({ input: "", displayName: "Saver" }),
-  "{not json",
-])("ignores legacy browser input across typing and session changes: %s", async (saved) => {
-  const key = "thread-spool:draft:post-1";
-  localStorage.setItem(key, saved);
-
-  const get = vi.spyOn(Storage.prototype, "getItem");
-  const set = vi.spyOn(Storage.prototype, "setItem");
-  const remove = vi.spyOn(Storage.prototype, "removeItem");
-  const adapter = createFakeAdapter();
-
-  try {
-    const { rerender, unmount } = render(
-      <ThreadSpool
-        adapter={adapter}
-        discussionId="post-1"
-        session={{ sessionKey: null, user: null }}
-      />,
-    );
-
-    const input = await screen.findByRole("textbox", { name: "Comment text" });
-    const name = screen.getByRole("textbox", { name: "Name" });
-
-    expect(input).toHaveValue("");
-    expect(name).toHaveValue("");
-
-    fireEvent.change(input, { target: { value: "Fresh comment" } });
-    fireEvent.change(name, { target: { value: "Fresh guest" } });
-
-    rerender(
-      <ThreadSpool
-        adapter={adapter}
-        discussionId="post-1"
-        session={{ sessionKey: "signed-in", user: { displayName: "Signed In" } }}
-      />,
-    );
-
-    expect(await screen.findByRole("textbox", { name: "Comment text" })).toHaveValue(
-      "Fresh comment",
-    );
-
-    unmount();
-    expect(get).not.toHaveBeenCalled();
-    expect(set).not.toHaveBeenCalled();
-    expect(remove).not.toHaveBeenCalled();
-  } finally {
-    get.mockRestore();
-    set.mockRestore();
-    remove.mockRestore();
-  }
-
-  expect(localStorage.getItem(key)).toBe(saved);
-});
-
-it.each([
-  ["no options", []],
-  ["no newest", [{ value: "oldest", label: "Oldest" }]],
-  ["a missing label", [{ value: "newest", label: "" }]],
-  [
-    "a repeated value",
-    [
-      { value: "newest", label: "Newest" },
-      { value: "newest", label: "Latest" },
-    ],
-  ],
-])("rejects sort configuration with %s", (_name, sortOptions) => {
-  vi.spyOn(console, "error").mockImplementation(() => {});
-  expect(() =>
-    render(
-      <ThreadSpool adapter={createFakeAdapter()} discussionId="bad" config={{ sortOptions }} />,
-    ),
-  ).toThrow("Invalid ThreadSpool configuration: sortOptions");
-
-  vi.restoreAllMocks();
-});
-
-it("passes form help to the composer, reply and edit forms", async () => {
-  render(
-    <ThreadSpool
-      adapter={createFakeAdapter({
-        getViewer: vi.fn().mockResolvedValue(makeViewer({ moderator: true, windowSeconds: 900 })),
-      })}
-      session={{ sessionKey: null, user: null }}
-      discussionId="form-help"
-      config={{
-        allowAnonymous: true,
-        formHelp: { information: { title: "Discussion rules", body: "Be kind." } },
-      }}
-    />,
-  );
-
-  const helpIn = async (name: string) =>
-    within(await screen.findByRole("form", { name })).getByRole("button", {
-      name: "Discussion rules",
-    });
-
-  expect(await helpIn("Comment form")).toBeInTheDocument();
-
-  fireEvent.click(await screen.findByRole("button", { name: "Reply" }));
-  expect(await helpIn("Reply form")).toBeInTheDocument();
-
-  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-  fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
-  expect(await helpIn("Edit form")).toBeInTheDocument();
 });

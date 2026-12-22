@@ -1,21 +1,16 @@
 import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
 import { threadSpoolKeys } from "@/react/client/queries";
-import { rootResult } from "./fixtures/comments";
-import { onlineManager, QueryClient, useQuery } from "@tanstack/react-query";
+import { rootResult } from "../fixtures/comments";
+import { onlineManager, QueryClient } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { CacheTestProvider } from "./helpers/cache";
+import { CacheTestProvider } from "../helpers/cache";
 import { useCommentMutations } from "@/react/client/hooks/useCommentMutations";
 import { useSubmitComment } from "@/react/client/hooks/useSubmitComment";
-import type {
-  CommentCreateDraft,
-  CreatedComment,
-  RootPage,
-  ThreadSpoolAdapter,
-} from "@/core/types";
-import { rootComment } from "./fixtures/comments";
-import { deferred } from "./helpers/lifecycle";
+import type { CommentCreateDraft, CreatedComment, ThreadSpoolAdapter } from "@/core/types";
+import { rootComment } from "../fixtures/comments";
+import { deferred } from "../helpers/lifecycle";
 
 function discussionValue(discussionId: string) {
   return {
@@ -186,7 +181,7 @@ describe("comment mutations", () => {
   });
 
   it.each([null, "root-1"])(
-    "submits with parent %s without accessing saved input",
+    "refreshes only its own discussion after posting with parent %s",
     async (parentId) => {
       const adapter = createFakeAdapter({
         create: vi.fn().mockResolvedValue({ comment: rootComment.comment }),
@@ -216,48 +211,23 @@ describe("comment mutations", () => {
         queryClient.setQueryData(key, rootResult([]));
       }
 
-      const saved = JSON.stringify({ input: "Legacy input", displayName: "Guest" });
-      const key = "thread-spool:draft:post-1";
-      const otherKey = "thread-spool:draft:other-post";
+      const { result } = renderHook(() => useSubmitComment(), { wrapper: Wrapper });
 
-      localStorage.setItem(key, saved);
-      localStorage.setItem(otherKey, saved);
+      const draft: CommentCreateDraft = {
+        parentId,
+        guestName: "Guest",
+        body: { source: { value: "New comment", mimeType: "text/markdown" } },
+      };
 
-      const get = vi.spyOn(Storage.prototype, "getItem");
-      const set = vi.spyOn(Storage.prototype, "setItem");
-      const remove = vi.spyOn(Storage.prototype, "removeItem");
-
-      try {
-        const { result, unmount } = renderHook(() => useSubmitComment(), { wrapper: Wrapper });
-
-        const draft: CommentCreateDraft = {
-          parentId,
-          guestName: "Guest",
-          body: { source: { value: "New comment", mimeType: "text/markdown" } },
-        };
-
-        act(() => {
-          result.current.submitComment(draft);
-        });
-        await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(adapter.create).toHaveBeenCalledWith({ discussionId: "post-1", draft });
-        expect(queryClient.getQueryState(commentsKey)?.isInvalidated).toBe(true);
-        expect(queryClient.getQueryState(repliesKey)?.isInvalidated).toBe(true);
-        expect(queryClient.getQueryState(otherRepliesKey)?.isInvalidated).toBe(true);
-        expect(queryClient.getQueryState(otherCommentsKey)?.isInvalidated).toBe(false);
-
-        unmount();
-        expect(get).not.toHaveBeenCalled();
-        expect(set).not.toHaveBeenCalled();
-        expect(remove).not.toHaveBeenCalled();
-      } finally {
-        get.mockRestore();
-        set.mockRestore();
-        remove.mockRestore();
-      }
-
-      expect(localStorage.getItem(key)).toBe(saved);
-      expect(localStorage.getItem(otherKey)).toBe(saved);
+      act(() => {
+        result.current.submitComment(draft);
+      });
+      await waitFor(() => expect(result.current.isSuccess).toBe(true));
+      expect(adapter.create).toHaveBeenCalledWith({ discussionId: "post-1", draft });
+      expect(queryClient.getQueryState(commentsKey)?.isInvalidated).toBe(true);
+      expect(queryClient.getQueryState(repliesKey)?.isInvalidated).toBe(true);
+      expect(queryClient.getQueryState(otherRepliesKey)?.isInvalidated).toBe(true);
+      expect(queryClient.getQueryState(otherCommentsKey)?.isInvalidated).toBe(false);
     },
   );
 
@@ -375,51 +345,6 @@ describe("comment mutations", () => {
       )?.isInvalidated,
     ).toBe(false);
   });
-});
-
-it.each([
-  new Error("private mutation detail"),
-  new DOMException("private mutation detail", "AbortError"),
-])("never replays writes and forwards independent failures: %s", async (error) => {
-  const adapter = createFakeAdapter({
-    create: vi.fn().mockRejectedValue(error),
-    update: vi.fn().mockRejectedValue(error),
-    delete: vi.fn().mockRejectedValue(error),
-  });
-
-  const { queryClient, Wrapper } = createWrapper(adapter);
-  queryClient.setDefaultOptions({ mutations: { retry: 2, retryDelay: 0, throwOnError: true } });
-
-  const onError = vi.fn();
-  const report = vi.spyOn(console, "error").mockImplementation(() => {});
-
-  const { result } = renderHook(
-    () => ({
-      create: useSubmitComment(),
-      other: useCommentMutations({ commentId: "root-1", onError }),
-    }),
-    { wrapper: Wrapper },
-  );
-
-  const body = { source: { value: "draft", mimeType: "text/plain" } };
-  await act(async () => {
-    await expect(
-      result.current.create.submitCommentAsync({
-        parentId: null,
-        guestName: "Guest",
-        body,
-      }),
-    ).rejects.toBe(error);
-
-    await expect(result.current.other.editCommentAsync({ body })).rejects.toBe(error);
-    await expect(result.current.other.deleteCommentAsync()).rejects.toBe(error);
-  });
-
-  expect(adapter.create).toHaveBeenCalledTimes(1);
-  expect(adapter.update).toHaveBeenCalledTimes(1);
-  expect(adapter.delete).toHaveBeenCalledTimes(1);
-  expect(onError).toHaveBeenCalledWith(error);
-  expect(report).toHaveBeenCalledWith("Failed to post comment:", error);
 });
 
 describe("operation invocation scope", () => {
@@ -668,144 +593,4 @@ describe.each(["root", "reply", "edit", "delete"])("original mutation ownership:
       }
     },
   );
-});
-
-it("completes a persisted write once its original refresh has landed", async () => {
-  const refresh = deferred<RootPage>();
-  const adapter = createFakeAdapter({
-    create: vi.fn().mockResolvedValue({ comment: rootComment.comment }),
-    getRoots: vi.fn().mockReturnValue(refresh.promise),
-  });
-
-  const { queryClient, Wrapper } = createWrapper(adapter, "A");
-
-  const key = threadSpoolKeys.rootPage({
-    discussionId: "A",
-    sortBy: "newest",
-    page: 1,
-    limit: 10,
-    previewLimit: 3,
-  });
-
-  queryClient.setQueryData(key, rootResult([]));
-
-  const onSuccess = vi.fn();
-
-  const { result, unmount } = renderHook(
-    () => {
-      useQuery({
-        queryKey: key,
-        queryFn: () =>
-          adapter.getRoots({
-            discussionId: "A",
-            sortBy: "newest",
-            page: 1,
-            limit: 10,
-            previewLimit: 3,
-          }),
-        staleTime: Infinity,
-      });
-      return useSubmitComment();
-    },
-    { wrapper: Wrapper },
-  );
-
-  try {
-    act(() => {
-      result.current.submitComment(
-        {
-          parentId: null,
-          guestName: "Guest",
-          body: { source: { value: "draft", mimeType: "text/plain" } },
-        },
-        { onSuccess },
-      );
-    });
-
-    await waitFor(() => expect(adapter.getRoots).toHaveBeenCalledOnce());
-    // Saved, but the discussion does not show it until the refresh.
-    expect(result.current.loading).toBe(true);
-    expect(onSuccess).not.toHaveBeenCalled();
-
-    await act(async () => {
-      refresh.resolve(rootResult([rootComment], 1));
-    });
-    await waitFor(() => expect(result.current.loading).toBe(false));
-    expect(onSuccess).toHaveBeenCalledOnce();
-  } finally {
-    refresh.resolve(rootResult([], 1));
-    unmount();
-    queryClient.clear();
-  }
-});
-
-it("completes a persisted write even when its refresh fails", async () => {
-  const refresh = deferred<RootPage>();
-  const adapter = createFakeAdapter({
-    create: vi.fn().mockResolvedValue({ comment: rootComment.comment }),
-    getRoots: vi.fn().mockReturnValue(refresh.promise),
-  });
-
-  const { queryClient, Wrapper } = createWrapper(adapter, "A");
-
-  const key = threadSpoolKeys.rootPage({
-    discussionId: "A",
-    sortBy: "newest",
-    page: 1,
-    limit: 10,
-    previewLimit: 3,
-  });
-
-  queryClient.setQueryData(key, rootResult([]));
-
-  const onSuccess = vi.fn();
-  const onError = vi.fn();
-
-  const { result, unmount } = renderHook(
-    () => {
-      useQuery({
-        queryKey: key,
-        queryFn: () =>
-          adapter.getRoots({
-            discussionId: "A",
-            sortBy: "newest",
-            page: 1,
-            limit: 10,
-            previewLimit: 3,
-          }),
-        staleTime: Infinity,
-      });
-      return useSubmitComment();
-    },
-    { wrapper: Wrapper },
-  );
-
-  try {
-    act(() => {
-      result.current.submitComment(
-        {
-          parentId: null,
-          guestName: "Guest",
-          body: { source: { value: "draft", mimeType: "text/plain" } },
-        },
-        { onSuccess, onError },
-      );
-    });
-
-    await waitFor(() => expect(adapter.getRoots).toHaveBeenCalledOnce());
-    // Saved, but the discussion does not show it until the refresh.
-    expect(result.current.loading).toBe(true);
-    expect(onSuccess).not.toHaveBeenCalled();
-
-    await act(async () => {
-      refresh.reject(new Error("Read failed"));
-    });
-    // A read failure does not turn a persisted write into a failed submission.
-    await waitFor(() => expect(result.current.loading).toBe(false));
-    expect(onSuccess).toHaveBeenCalledOnce();
-    expect(onError).not.toHaveBeenCalled();
-  } finally {
-    unmount();
-    queryClient.clear();
-  }
 });

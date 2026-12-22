@@ -1,5 +1,4 @@
-import { createRef } from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import FeedNavigation from "@/react/ui/navigation/FeedNavigation";
 
@@ -8,35 +7,6 @@ afterEach(() => {
 });
 
 describe("comment navigation", () => {
-  it("changes page and scrolls at once, leaving the scroll behaviour to the host", () => {
-    const scrollIntoView = vi.fn();
-    const target = document.createElement("div");
-
-    target.scrollIntoView = scrollIntoView;
-
-    const ref = createRef<HTMLDivElement>();
-    ref.current = target;
-
-    const setPage = vi.fn();
-    render(
-      <FeedNavigation
-        sortBy="newest"
-        setSortBy={vi.fn()}
-        page={2}
-        setPage={setPage}
-        totalPages={12}
-        scrollToTopRef={ref}
-      />,
-    );
-
-    expect(screen.getByRole("combobox", { name: "Sort comments" })).toHaveValue("newest");
-    expect(screen.getByRole("button", { name: "2" })).toHaveAttribute("aria-current", "page");
-
-    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
-    expect(setPage).toHaveBeenCalledWith(3);
-    expect(scrollIntoView).toHaveBeenCalledWith({ block: "start", inline: "start" });
-  });
-
   it("names the arrow buttons once, keeping their icons out of the tree", () => {
     render(
       <FeedNavigation
