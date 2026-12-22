@@ -1,18 +1,12 @@
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { held } from "./helpers/held";
 import { alice, bob, openDiscussion } from "./helpers/openDiscussion";
 
 const fromAlice = { author: alice, ago: "5m", body: "From Alice" } as const;
 const fromBob = { author: bob, ago: "10m", body: "From Bob" } as const;
 const signedIn = { account: alice };
 const guestsAllowed = { allowAnonymous: true };
-
-/** A request that waits until the test lets it go. */
-function held() {
-  let release!: () => void;
-  const promise = new Promise<void>((resolve) => (release = resolve));
-  return { promise, release: () => act(async () => release()) };
-}
 
 /** Silences and records what the library reports to the developer. */
 const report = (method: "error" | "warn") => vi.spyOn(console, method).mockImplementation(() => {});

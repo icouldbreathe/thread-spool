@@ -1,5 +1,6 @@
 import { act, createEvent, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { held } from "./helpers/held";
 import { alice, bob, openDiscussion, type ThreadSpec } from "./helpers/openDiscussion";
 
 const fromAlice = { author: alice, ago: "5m", body: "From Alice" } as const;
@@ -23,21 +24,6 @@ const buttons = (kind: keyof typeof textFields) =>
 
 const count = (requests: readonly string[], operation: string) =>
   requests.filter((each) => each === operation).length;
-
-/** A request that waits until the test lets it go, or fails it. */
-function held() {
-  let resolve!: () => void;
-  let reject!: (error: Error) => void;
-  const promise = new Promise<void>((done, fail) => {
-    resolve = done;
-    reject = fail;
-  });
-  return {
-    promise,
-    release: () => act(async () => resolve()),
-    fail: () => act(async () => reject(new Error("private detail"))),
-  };
-}
 
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});

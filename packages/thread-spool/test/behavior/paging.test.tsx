@@ -1,5 +1,6 @@
-import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { held } from "./helpers/held";
 import { alice, bob, openDiscussion, type ThreadSpec } from "./helpers/openDiscussion";
 
 const moderator = { account: alice, moderator: true };
@@ -34,13 +35,6 @@ const currentPage = () =>
 
 const menu = () => screen.getByRole<HTMLSelectElement>("combobox", { name: "Sort comments" });
 const sortBy = (value: string) => fireEvent.change(menu(), { target: { value } });
-
-/** A request that waits until the test lets it go. */
-function held() {
-  let release!: () => void;
-  const promise = new Promise<void>((resolve) => (release = resolve));
-  return { promise, release: () => act(async () => release()) };
-}
 
 const count = (requests: readonly string[]) =>
   requests.filter((operation) => operation === "getRoots").length;

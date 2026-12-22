@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ThreadSpoolError } from "@/index";
+import { held } from "./helpers/held";
 import { alice, bob, openDiscussion, type ThreadSpec } from "./helpers/openDiscussion";
 
 const moderator = { account: alice, moderator: true };
@@ -59,13 +60,6 @@ const pressLine = (text: string) =>
 
 const comesBefore = (first: Element, second: Element) =>
   Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
-
-/** A request that waits until the test lets it go. */
-function held() {
-  let release!: () => void;
-  const promise = new Promise<void>((resolve) => (release = resolve));
-  return { promise, release: () => act(async () => release()) };
-}
 
 const silence = (method: "error" | "warn") =>
   vi.spyOn(console, method).mockImplementation(() => {});
