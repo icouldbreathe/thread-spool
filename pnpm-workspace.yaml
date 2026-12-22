@@ -4,6 +4,7 @@ packages:
   - examples/*
 allowBuilds:
   esbuild@0.28.2: true
+  workerd: false
 minimumReleaseAgeExclude:
   - "@storybook/addon-a11y@11.0.1"
   - "@storybook/addon-docs@11.0.1"

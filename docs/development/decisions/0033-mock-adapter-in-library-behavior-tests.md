@@ -1,14 +1,14 @@
 ---
 title: Private projects around the library, and the mock adapter in its behavior tests
 type: decision
-id: ADR-0032
+id: ADR-0033
 status: approved
 date: "2026-12-22"
 supersedes:
   - ADR-0030
 ---
 
-# Decision 0032: Private projects around the library, and the mock adapter in its behavior tests
+# Decision 0033: Private projects around the library, and the mock adapter in its behavior tests
 
 ## Status and scope
 

@@ -29,6 +29,7 @@ dist-ssr
 # Consumer and docs outputs
 production/
 .astro/
+.cloudflare/
 test-results/
 playwright-report/
 
