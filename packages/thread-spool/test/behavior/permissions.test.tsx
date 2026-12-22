@@ -117,6 +117,24 @@ describe("Edit and Delete", () => {
     expect(form("edit").text()).toBe("Half edited");
   });
 
+  it.each([
+    ["Edit", "edit"],
+    ["Delete", "delete"],
+  ] as const)("send nothing from a shut %s form", async (action, kind) => {
+    const { comment, form, change, requests } = await openDiscussion({
+      comments: { fromAlice },
+      viewer: signedIn,
+    });
+    comment("From Alice").press(action);
+    if (kind === "edit") form("edit").write("Half edited");
+    await change({ viewer: null });
+    const before = [...requests];
+
+    await form(kind).submit();
+    expect(requests).toEqual(before);
+    expect(form(kind).canSend()).toBe(false);
+  });
+
   it("are not offered on a deleted comment, even to a moderator", async () => {
     const { comment } = await openDiscussion({
       comments: { gone: { deleted: true, ago: "5m", replies: [fromBob] } },
