@@ -22,8 +22,6 @@ export default mergeConfig(
           optimizeDeps: { include: ["@icouldbreathe/thread-spool > react-error-boundary"] },
           test: {
             name: "stories",
-            // One Chromium page at a time keeps local memory use low. CI uses Vitest's default.
-            ...(process.env.CI ? {} : { fileParallelism: false, maxWorkers: 1 }),
             browser: {
               enabled: true,
               provider: playwright(),
