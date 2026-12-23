@@ -78,6 +78,6 @@ Do not rewrite current-behavior reference docs ahead of implementation.
 
 - [ADR-0014: Host integration and layering](0014-host-integration-and-layering.md)
 - [ADR-0003: Viewer policy and authority](https://github.com/icouldbreathe/thread-spool/blob/1a61058ddb5891c2d9d7493e299daee0584ea3c0/docs/development/decisions/0003-viewer-policy-and-authority.md)
-- [ADR-0008: Package delivery](0008-package-delivery.md)
+- [ADR-0008: Package delivery](https://github.com/icouldbreathe/thread-spool/blob/d86c607f76022928f9616b1b5bc756b9645770e9/docs/development/decisions/0008-package-delivery.md)
 - [Rendering reference](../reference/rendering.md)
 - [Integration reference](../reference/integration.md)

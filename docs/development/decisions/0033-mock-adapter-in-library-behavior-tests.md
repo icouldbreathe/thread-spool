@@ -132,4 +132,4 @@ The accepted costs are:
   [workbench](../../../apps/workbench/README.md) and
   [consumer](../../../apps/consumer/README.md)
 - [Check workflow](../../../.github/workflows/check.yml)
-- [ADR-0008](0008-package-delivery.md): package delivery
+- [ADR-0008](https://github.com/icouldbreathe/thread-spool/blob/d86c607f76022928f9616b1b5bc756b9645770e9/docs/development/decisions/0008-package-delivery.md): package delivery
