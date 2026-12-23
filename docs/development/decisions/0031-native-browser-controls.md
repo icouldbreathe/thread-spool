@@ -66,6 +66,6 @@ between browsers, and that a host cannot theme the open sort list in all of them
   [help popover](../reference/rendering.md#help-popover)
 - [Issue 52](https://github.com/icouldbreathe/thread-spool/issues/52): browser targets,
   and which versions support these features
-- [ADR-0008](0008-package-delivery.md): its line on keeping Floating UI is out of date
+- [ADR-0008](https://github.com/icouldbreathe/thread-spool/blob/d86c607f76022928f9616b1b5bc756b9645770e9/docs/development/decisions/0008-package-delivery.md): its line on keeping Floating UI is out of date
 - [ADR-0023](0023-theme-tokens-colour-schemes-and-avatar-shades.md): overlays stay in
   their root's theme scope

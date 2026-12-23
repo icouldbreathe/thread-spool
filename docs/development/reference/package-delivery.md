@@ -7,7 +7,7 @@ type: reference
 
 This reference describes package exports, dependencies, build output and verification.
 See the [development guide](../../../DEVELOPMENT.md) for commands.
-[ADR-0008](../decisions/0008-package-delivery.md) and
+[ADR-0034](../decisions/0034-package-delivery-and-browser-minimums.md) and
 [ADR-0033](../decisions/0033-mock-adapter-in-library-behavior-tests.md) record the rationale.
 
 ## Key source modules
@@ -79,8 +79,28 @@ The library's SSR minimum is Node 22.0.0, and CI runs the archive's SSR test on 
 development toolchain needs a [newer Node
 version](../../../DEVELOPMENT.md#prerequisites).
 
-The [build config](../../../packages/thread-spool/tsdown.config.ts) sets the browser
-targets, separately for JavaScript and CSS. The build transforms syntax only and adds no
-polyfills.
+The library is built for these browsers and later versions:
+
+| Browser | Minimum |
+| --- | --- |
+| Chrome and Edge | 123 |
+| Firefox | 128 |
+| Safari | 18 |
+| Safari on iOS | 18.3 |
+
+The [build config](../../../packages/thread-spool/tsdown.config.ts) sets them twice, for
+JavaScript and for CSS. The build converts syntax only and adds no polyfills. Browser
+tests run in a recent Chromium only, not in these versions.
+
+The library also uses some features that are newer than these minimums. Each is optional:
+
+| Without | Result |
+| --- | --- |
+| Customizable `select` | The open sort list has the system's look |
+| Anchor positioning | The form help opens in the centre of the page |
+| Interest invokers | The form help opens on a press, not on hover or focus |
+| `field-sizing` | The comment box does not grow with its text |
+| `text-box` | Some labels sit slightly off centre |
+| `:open` | The sort menu's label does not stay highlighted while its list is open |
 
 Publish only from `packages/thread-spool/`. Every other project is private.

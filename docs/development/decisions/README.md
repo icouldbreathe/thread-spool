@@ -11,7 +11,6 @@ replace a record, see the [lifecycle rules](../../schema.md#lifecycle-rules).
 
 | Record | Subject |
 | --- | --- |
-| [ADR-0008](0008-package-delivery.md) | ESM-only delivery and explicit runtime dependencies |
 | [ADR-0011](0011-internal-cache-and-browser-loading.md) | Internal cache ownership and browser content loading |
 | [ADR-0012](0012-in-memory-comment-input.md) | In-memory unfinished comment input |
 | [ADR-0014](0014-host-integration-and-layering.md) | Host integration and layering |
@@ -25,3 +24,4 @@ replace a record, see the [lifecycle rules](../../schema.md#lifecycle-rules).
 | [ADR-0031](0031-native-browser-controls.md) | Native browser controls for menus and popovers |
 | [ADR-0032](0032-documentation-locations.md) | User documentation on the docs site, contributor documentation in the repository |
 | [ADR-0033](0033-mock-adapter-in-library-behavior-tests.md) | Private projects around the library, and the mock adapter in its behavior tests |
+| [ADR-0034](0034-package-delivery-and-browser-minimums.md) | ESM-only delivery, runtime dependencies and browser minimums |
