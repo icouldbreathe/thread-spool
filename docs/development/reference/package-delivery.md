@@ -89,8 +89,9 @@ The library is built for these browsers and later versions:
 | Safari on iOS | 18.3 |
 
 The [build config](../../../packages/thread-spool/tsdown.config.ts) sets them twice, for
-JavaScript and for CSS. The build converts syntax only and adds no polyfills. Browser
-tests run in a recent Chromium only, not in these versions.
+JavaScript and for CSS. The build converts syntax only and adds no polyfills. The
+consumer's browser tests run in recent versions of Chromium, Firefox and WebKit, not in
+these versions. WebKit is close to Safari, but not the same.
 
 The library also uses some features that are newer than these minimums. Each is optional:
 

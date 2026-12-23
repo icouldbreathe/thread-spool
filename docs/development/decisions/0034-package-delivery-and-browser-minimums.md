@@ -100,7 +100,7 @@ these rules.
   change affects what is promised and not what is shipped.
 - The versions come from MDN's browser compatibility data. The one for iOS comes from
   [web.dev](https://web.dev/blog/popover-baseline). The library has not been tested in
-  these versions; browser tests run in a recent Chromium only.
+  these versions, because browser tests run in recent ones.
 - [Issue 52](https://github.com/icouldbreathe/thread-spool/issues/52): the options that
   were compared
 - [Package delivery reference](../reference/package-delivery.md)

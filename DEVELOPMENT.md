@@ -22,8 +22,9 @@ Story tests and browser tests need Chromium:
 pnpm --filter @thread-spool/consumer exec playwright install chromium
 ```
 
-CI runs them in Playwright's container. When you update Playwright, also update the
-image version in the [CI workflow](.github/workflows/check.yml).
+CI runs them in Playwright's container. It runs the consumer's browser tests in Chromium,
+Firefox and WebKit, and everything else in Chromium only. When you update Playwright,
+also update the image version in the [CI workflow](.github/workflows/check.yml).
 
 ## Workspace and commands
 
@@ -40,7 +41,7 @@ dev:supabase`. These use the built library, and rebuild it when the source chang
 | `pnpm check` | Formatting, and the library's types and lint. Runs no tests |
 | `pnpm test:unit [test/file]` | The library's unit tests |
 | `pnpm check:<project>` | One project: `library`, `workbench` (with the mock adapter), `consumer`, `site` or `example` |
-| `pnpm test:browser` | The story tests and both browser suites, against existing builds |
+| `pnpm test:browser` | The story tests and both browser suites in Chromium, against existing builds |
 | `pnpm check:full` | Formatting, lint, types, tests, builds and the browser suites |
 | `pnpm check:package` | The packed archive |
 
@@ -83,6 +84,16 @@ pnpm test:unit test/behavior/replies.test.tsx
 pnpm --filter @thread-spool/workbench test:stories src/connected/CommentCard.stories.tsx
 pnpm --filter @thread-spool/consumer test:browser thread-lines
 ```
+
+To run the consumer's browser tests in another browser, install it and name it:
+
+```bash
+pnpm --filter @thread-spool/consumer exec playwright install firefox
+pnpm --filter @thread-spool/consumer exec playwright test --project=firefox
+```
+
+The other names are `chromium` and `webkit`. Playwright's WebKit needs system libraries that
+some Linux distributions do not have. If it cannot start, leave it to CI.
 
 ## Find the right document
 
