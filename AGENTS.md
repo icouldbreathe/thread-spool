@@ -42,11 +42,11 @@ after a review. Stop when the chosen checks pass and report their exact scope.
 For docs and mechanical renames, audit references and affected config/builds;
 do not run behavioral suites without a concrete reason.
 
-Run memory-heavy local checks sequentially. Capture long output once and read
-summaries or relevant failures; avoid frequent polling, repeated log dumps and
-ad-hoc smoke scripts duplicating passing checks. Do not delegate routine check
-runs or add review/smoke stages without an identified coverage gap. If a command
-is unexpectedly slow, diagnose that command before adding checks or retries.
+Capture long output once and read summaries or relevant failures; avoid frequent
+polling, repeated log dumps and ad-hoc smoke scripts duplicating passing checks.
+Do not delegate routine check runs or add review/smoke stages without an
+identified coverage gap. If a command is unexpectedly slow, diagnose that
+command before adding checks or retries.
 
 ## Agent skills
 

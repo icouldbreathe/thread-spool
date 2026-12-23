@@ -22,6 +22,9 @@ Story tests and browser tests need Chromium:
 pnpm --filter @thread-spool/consumer exec playwright install chromium
 ```
 
+CI runs them in Playwright's container. When you update Playwright, also update the
+image version in the [CI workflow](.github/workflows/check.yml).
+
 ## Workspace and commands
 
 The [architecture overview](docs/development/ARCHITECTURE.md#projects) describes each
@@ -30,17 +33,23 @@ dev:supabase`. These use the built library, and rebuild it when the source chang
 
 | Command | Checks |
 | --- | --- |
+| `pnpm lint` | Every project's lint |
+| `pnpm typecheck` | Every project's types |
+| `pnpm test` | Every project's tests, without the browser suites |
+| `pnpm build:all` | That the library and every app build |
 | `pnpm check` | Formatting, and the library's types and lint. Runs no tests |
 | `pnpm test:unit [test/file]` | The library's unit tests |
 | `pnpm check:<project>` | One project: `library`, `workbench` (with the mock adapter), `consumer`, `site` or `example` |
-| `pnpm check:projects` | Every project, without the browser suites |
 | `pnpm test:browser` | The story tests and both browser suites, against existing builds |
-| `pnpm check:full` | Formatting, `check:projects` and `test:browser` |
+| `pnpm check:full` | Formatting, lint, types, tests, builds and the browser suites |
 | `pnpm check:package` | The packed archive |
 
-CI runs `check:full` and `check:package` on every pull request. [Package
+The commands for every project go on after a failure, so you see every project's result.
+
+On every pull request, CI runs the same checks as `check:full` and `check:package`, split
+into four jobs: `Lint`, `Test`, `Browser tests` and `Package`. [Package
 delivery](docs/development/reference/package-delivery.md#verification) explains what
-each one proves.
+they prove.
 
 `pnpm format` does not format Markdown.
 

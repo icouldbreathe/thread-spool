@@ -9,9 +9,12 @@
     "dev:site": "pnpm build && pnpm --parallel --filter @icouldbreathe/thread-spool --filter @thread-spool/site dev",
     "dev:supabase": "pnpm build && pnpm --parallel --filter @icouldbreathe/thread-spool --filter @thread-spool/example-supabase dev",
     "build": "pnpm --filter @icouldbreathe/thread-spool build",
+    "build:all": "pnpm -r --no-bail build",
     "format": "prettier --write \"**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,css,json}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,css,json}\" --cache --cache-strategy content --cache-location node_modules/.tmp/prettier-cache",
-    "test": "pnpm build && pnpm --filter @icouldbreathe/thread-spool test",
+    "lint": "pnpm -r --no-bail lint",
+    "typecheck": "pnpm build && pnpm -r --no-bail typecheck",
+    "test": "pnpm build && pnpm -r --no-bail test",
     "test:unit": "pnpm --filter @icouldbreathe/thread-spool test",
     "test:browser": "pnpm --filter @thread-spool/workbench test:browser:built && pnpm --filter @thread-spool/consumer test:browser",
     "check": "pnpm format:check && pnpm --filter @icouldbreathe/thread-spool typecheck && pnpm --filter @icouldbreathe/thread-spool lint",
@@ -20,8 +23,7 @@
     "check:consumer": "pnpm build && pnpm --filter @thread-spool/consumer lint && pnpm --filter @thread-spool/consumer check",
     "check:site": "pnpm build && pnpm --filter @thread-spool/site lint && pnpm --filter @thread-spool/site check",
     "check:example": "pnpm build && pnpm --filter @thread-spool/example-supabase check",
-    "check:projects": "pnpm build && pnpm check:library && pnpm --filter @thread-spool/mock-adapter check && pnpm --filter @thread-spool/workbench check && pnpm --filter @thread-spool/consumer lint && pnpm --filter @thread-spool/consumer check && pnpm --filter @thread-spool/example-supabase check && pnpm check:site",
-    "check:full": "pnpm format:check && pnpm check:projects && pnpm test:browser",
+    "check:full": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build:all && pnpm test:browser",
     "check:package": "pnpm build && pnpm --dir packages/thread-spool pack --out /tmp/thread-spool.tgz && publint run /tmp/thread-spool.tgz --strict && attw /tmp/thread-spool.tgz --profile esm-only --entrypoints . schema"
   },
   "devDependencies": {

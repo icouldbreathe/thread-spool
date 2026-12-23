@@ -1,4 +1,4 @@
-name: Check
+name: CI
 
 on:
   push:
@@ -8,20 +8,73 @@ on:
 permissions:
   contents: read
 
+# A new push cancels the older run of the same pull request. Runs on main are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
-  workspace:
+  lint:
+    name: Lint
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24.15.0'
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @thread-spool/consumer exec playwright install --with-deps chromium
-      - run: pnpm check:full
-      - uses: actions/upload-artifact@v4
+      - uses: actions/checkout@v7
+      - id: setup
+        uses: ./.github/actions/setup
+      # Each check runs even if an earlier one failed.
+      - name: Formatting
+        run: pnpm format:check
+      - name: Lint
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm lint
+      - name: Types
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm typecheck
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - id: setup
+        uses: ./.github/actions/setup
+      - name: Tests
+        run: pnpm test
+      - name: Builds
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm build:all
+
+  browser:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      # Keep this version the same as @playwright/test in the workbench and the consumer.
+      image: mcr.microsoft.com/playwright:v1.64.1-resolute
+      # The user that owns the checkout on GitHub's machines.
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Build the library and both apps
+        id: build
+        run: |
+          pnpm build
+          pnpm --filter @thread-spool/workbench build
+          pnpm --filter @thread-spool/consumer build
+      # Each suite runs even if an earlier one failed.
+      - name: Story tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: pnpm --filter @thread-spool/workbench test:stories
+      - name: Workbench browser tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: pnpm --filter @thread-spool/workbench exec playwright test
+      - name: Consumer browser tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: pnpm --filter @thread-spool/consumer test:browser
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: browser-failure
@@ -31,15 +84,12 @@ jobs:
           retention-days: 7
 
   package:
+    name: Package
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24.15.0'
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
       - run: pnpm check:package
       - name: Install archive in an independent consumer
         run: |
@@ -49,7 +99,7 @@ jobs:
           npm pkg set "dependencies.@icouldbreathe/thread-spool=file:/tmp/thread-spool.tgz"
           npm install --ignore-scripts --no-audit --no-fund
           npm run check
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22.0.0'
       - name: Check packed SSR on the minimum Node runtime

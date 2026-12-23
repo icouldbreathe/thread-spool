@@ -109,10 +109,10 @@ kept exactly
 | a    |   b    | 1,024 |
 | `c`  | **d**  |     2 |
 
-| Version | React | Node | Status  | Released   | Notes                                |
-| ------- | ----- | ---- | ------- | ---------- | ------------------------------------ |
-| 0.1.0   | 19    | 22   | Stable  | 2026-12-01 | First public release, a long note    |
-| 0.0.9   | 18    | 20   | Retired | 2026-10-14 | A pipe is written as a \| character  |
+| Version | React | Node | Status  | Released   | Notes                                                                         |
+| ------- | ----- | ---- | ------- | ---------- | ----------------------------------------------------------------------------- |
+| 0.1.0   | 19    | 22   | Stable  | 2026-12-01 | First public release, with a note long enough to scroll the table in any font |
+| 0.0.9   | 18    | 20   | Retired | 2026-10-14 | A pipe is written as a \| character                                           |
 
 ## Thematic breaks
 

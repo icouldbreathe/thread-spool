@@ -1,4 +1,4 @@
-name: Documentation Validation
+name: Docs
 
 on:
   push:
@@ -18,18 +18,24 @@ on:
 permissions:
   contents: read
 
+# A new push cancels the older run of the same pull request. Runs on main are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   link-checker:
-    name: Check Markdown Links
+    name: Links
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Check relative and external links
         uses: lycheeverse/lychee-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          # npm refuses automated requests, and the raw images need a public repository.
-          args: "--verbose --no-progress --exclude-all-private --exclude '^https://www.npmjs.com/' --exclude '^https://raw.githubusercontent.com/icouldbreathe/thread-spool/' --root-dir . 'docs/**/*.md' '*.md' 'packages/*/README.md' 'apps/*/README.md'"
+          # npm refuses automated requests.
+          args: "--verbose --no-progress --exclude-all-private --exclude '^https://www.npmjs.com/' --root-dir . 'docs/**/*.md' '*.md' 'packages/*/README.md' 'apps/*/README.md'"

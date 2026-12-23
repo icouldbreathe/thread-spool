@@ -22,9 +22,6 @@ export default mergeConfig(
           optimizeDeps: { include: ["@icouldbreathe/thread-spool > react-error-boundary"] },
           test: {
             name: "stories",
-            // One Chromium page at a time keeps the memory use low.
-            fileParallelism: false,
-            maxWorkers: 1,
             browser: {
               enabled: true,
               provider: playwright(),

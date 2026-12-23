@@ -85,10 +85,10 @@ looking. Put permissions in `Viewer` instead.
    guide](../../../apps/site/src/content/docs/guides/writing-an-adapter.md), which hosts
    copy from.
 
-To find an adapter that you missed, check every project:
+To find an adapter that you missed, check every project's types:
 
 ```bash
-pnpm check:projects
+pnpm typecheck
 ```
 
 ## Change an example palette
