@@ -22,6 +22,9 @@ Story tests and browser tests need Chromium:
 pnpm --filter @thread-spool/consumer exec playwright install chromium
 ```
 
+CI runs them in Playwright's container. When you update Playwright, also update the
+image version in the [Check workflow](.github/workflows/check.yml).
+
 ## Workspace and commands
 
 The [architecture overview](docs/development/ARCHITECTURE.md#projects) describes each
@@ -38,9 +41,10 @@ dev:supabase`. These use the built library, and rebuild it when the source chang
 | `pnpm check:full` | Formatting, `check:projects` and `test:browser` |
 | `pnpm check:package` | The packed archive |
 
-CI runs `check:full` and `check:package` on every pull request. [Package
+On every pull request, CI runs the same checks as `check:full` and `check:package`, split
+into three jobs: `checks`, `browser` and `package`. [Package
 delivery](docs/development/reference/package-delivery.md#verification) explains what
-each one proves.
+they prove.
 
 `pnpm format` does not format Markdown.
 

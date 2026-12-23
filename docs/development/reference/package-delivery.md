@@ -61,12 +61,13 @@ Three gates cover delivery. The [development
 guide](../../../DEVELOPMENT.md#workspace-and-commands) describes the commands.
 
 - `pnpm check:full` verifies the workspace, including strict public types, server-side
-  rendering (SSR), hydration and browser behavior.
+  rendering (SSR), hydration and browser behavior. CI splits it into two jobs: `checks`
+  for formatting and every project, and `browser` for the story and browser tests.
 - `pnpm check:package` packs the library and checks the archive with publint and attw.
-- CI also installs the archive with npm in a copy of the consumer, outside the
-  workspace. It then runs the consumer's checks there, except lint and the browser
-  suite. This proves that the package works without source aliases, workspace links or
-  the pnpm lockfile.
+- The `package` job in CI runs `check:package`. It also installs the archive with npm in
+  a copy of the consumer, outside the workspace. It then runs the consumer's checks
+  there, except lint and the browser suite. This proves that the package works without
+  source aliases, workspace links or the pnpm lockfile.
 
 The workbench checks the source, not the package, so a passing workbench does not verify
 delivery.
