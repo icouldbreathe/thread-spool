@@ -73,7 +73,7 @@ jobs:
         run: pnpm --filter @thread-spool/workbench exec playwright test
       - name: Consumer browser tests
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: pnpm --filter @thread-spool/consumer test:browser
+        run: pnpm --filter @thread-spool/consumer test:browser:all
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

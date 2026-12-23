@@ -48,6 +48,31 @@ async function ratio(target: Locator, property = "color") {
   }, property);
 }
 
+/**
+ * Playwright's Firefox does not restyle an open page when only the contrast changes, so a
+ * check would measure the old colours. It does when the colour scheme changes, so that is
+ * switched and set back.
+ */
+async function setContrast(page: Page, contrast: "more" | "no-preference") {
+  const scheme = await page.evaluate(() => {
+    if (!document.getElementById("contrast-check")) {
+      const style = document.createElement("style");
+      style.id = "contrast-check";
+      style.textContent = "@media (prefers-contrast: more) { :root { --contrast-check: more } }";
+      document.head.append(style);
+    }
+    return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  });
+
+  await page.emulateMedia({ contrast, colorScheme: scheme === "dark" ? "light" : "dark" });
+  await page.emulateMedia({ contrast, colorScheme: scheme });
+
+  const applied = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue("--contrast-check"),
+  );
+  expect(applied).toBe(contrast === "more" ? "more" : "");
+}
+
 async function expectText(page: Page, name: string, target: Locator, more: boolean) {
   // A pointer left over a control would measure its hover colour.
   await page.mouse.move(0, 0);
@@ -57,20 +82,20 @@ async function expectText(page: Page, name: string, target: Locator, more: boole
 
   if (!more) return;
 
-  await page.emulateMedia({ contrast: "more" });
+  await setContrast(page, "more");
   expect
     .soft(await ratio(target), `${name}, more contrast`)
     .toBeGreaterThanOrEqual(Math.max(textTarget, standard - 0.01));
 
-  await page.emulateMedia({ contrast: "no-preference" });
+  await setContrast(page, "no-preference");
 }
 
 async function expectEdge(page: Page, name: string, target: Locator, property: string) {
-  await page.emulateMedia({ contrast: "more" });
+  await setContrast(page, "more");
   expect
     .soft(await ratio(target, property), `${name}, more contrast`)
     .toBeGreaterThanOrEqual(edgeTarget);
-  await page.emulateMedia({ contrast: "no-preference" });
+  await setContrast(page, "no-preference");
 }
 
 async function checkDiscussion(page: Page, discussion: Locator, more: boolean) {
@@ -181,7 +206,7 @@ test("a host's grey text colour is used as given, also under more contrast", asy
   await page.mouse.move(0, 0);
   await expect(action).toHaveCSS("color", "rgb(18, 52, 86)");
 
-  await page.emulateMedia({ contrast: "more" });
+  await setContrast(page, "more");
   await expect(action).toHaveCSS("color", "rgb(18, 52, 86)");
 });
 

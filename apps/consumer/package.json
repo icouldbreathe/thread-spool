@@ -9,7 +9,8 @@
     "typecheck": "tsc -p tsconfig.bundler.json && tsc -p tsconfig.node-next.json && tsc -p tsconfig.tools.json",
     "test": "npm run test:ssr && npm run test:adapter && npm run test:entry",
     "test:adapter": "node --test tests/adapter.test.mjs",
-    "test:browser": "playwright test",
+    "test:browser": "playwright test --project=chromium",
+    "test:browser:all": "playwright test",
     "test:ssr": "node tests/package-ssr.mjs",
     "test:entry": "node tests/main-entry-imports.mjs",
     "check": "npm run typecheck && npm test && npm run build"
