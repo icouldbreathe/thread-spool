@@ -86,6 +86,10 @@ methods that read and write comments.
 [CONTRIBUTING.md](CONTRIBUTING.md) explains how to propose and deliver a change. Coding
 agents must also follow [AGENTS.md](AGENTS.md).
 
+## Use of AI
+
+Thread Spool is developed with the assistance of AI coding agents. A maintainer reviews, owns the code and makes design decisions. Contributors are welcome to use AI tools, as long as they understand and have tested what they submit.
+
 ## Get help
 
 Ask a question in
