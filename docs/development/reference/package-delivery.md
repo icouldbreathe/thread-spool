@@ -17,7 +17,7 @@ See the [development guide](../../../DEVELOPMENT.md) for commands.
   contents.
 - [Build config](../../../packages/thread-spool/tsdown.config.ts): syntax targets,
   externals and CSS extraction.
-- [Check workflow](../../../.github/workflows/check.yml): workspace and archive
+- [CI workflow](../../../.github/workflows/check.yml): workspace and archive
   verification.
 - [Consumer](../../../apps/consumer/README.md): checks against the public package.
 
@@ -61,10 +61,10 @@ Three gates cover delivery. The [development
 guide](../../../DEVELOPMENT.md#workspace-and-commands) describes the commands.
 
 - `pnpm check:full` verifies the workspace, including strict public types, server-side
-  rendering (SSR), hydration and browser behavior. CI splits it into two jobs: `checks`
-  for formatting and every project, and `browser` for the story and browser tests.
+  rendering (SSR), hydration and browser behavior. CI splits it into two
+  jobs: `Lint and test`, and `Browser tests` for the story tests and both browser suites.
 - `pnpm check:package` packs the library and checks the archive with publint and attw.
-- The `package` job in CI runs `check:package`. It also installs the archive with npm in
+- The `Package` job in CI runs `check:package`. It also installs the archive with npm in
   a copy of the consumer, outside the workspace. It then runs the consumer's checks
   there, except lint and the browser suite. This proves that the package works without
   source aliases, workspace links or the pnpm lockfile.

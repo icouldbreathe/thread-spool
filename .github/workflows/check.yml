@@ -1,4 +1,4 @@
-name: Check
+name: CI
 
 on:
   push:
@@ -15,19 +15,31 @@ concurrency:
 
 jobs:
   checks:
+    name: Lint and test
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - id: setup
         uses: ./.github/actions/setup
-      - name: Check formatting
+      # Each check runs even if an earlier one failed.
+      - name: Formatting
         run: pnpm format:check
-      - name: Check every project
+      - name: Lint
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm check:projects
+        run: pnpm lint
+      - name: Types
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm typecheck
+      - name: Tests
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm test
+      - name: Builds
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm build:all
 
   browser:
+    name: Browser tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
     container:
@@ -64,6 +76,7 @@ jobs:
           retention-days: 7
 
   package:
+    name: Package
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
