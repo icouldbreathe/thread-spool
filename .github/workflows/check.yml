@@ -14,8 +14,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  checks:
-    name: Lint and test
+  lint:
+    name: Lint
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -31,8 +31,16 @@ jobs:
       - name: Types
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: pnpm typecheck
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - id: setup
+        uses: ./.github/actions/setup
       - name: Tests
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: pnpm test
       - name: Builds
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}

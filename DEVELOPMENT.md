@@ -47,7 +47,7 @@ dev:supabase`. These use the built library, and rebuild it when the source chang
 The commands for every project go on after a failure, so you see every project's result.
 
 On every pull request, CI runs the same checks as `check:full` and `check:package`, split
-into three jobs: `Lint and test`, `Browser tests` and `Package`. [Package
+into four jobs: `Lint`, `Test`, `Browser tests` and `Package`. [Package
 delivery](docs/development/reference/package-delivery.md#verification) explains what
 they prove.
 

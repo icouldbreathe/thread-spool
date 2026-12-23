@@ -61,8 +61,9 @@ Three gates cover delivery. The [development
 guide](../../../DEVELOPMENT.md#workspace-and-commands) describes the commands.
 
 - `pnpm check:full` verifies the workspace, including strict public types, server-side
-  rendering (SSR), hydration and browser behavior. CI splits it into two
-  jobs: `Lint and test`, and `Browser tests` for the story tests and both browser suites.
+  rendering (SSR), hydration and browser behavior. CI splits it into three
+  jobs: `Lint` for formatting, lint and types, `Test` for tests and builds, and
+  `Browser tests` for the story tests and both browser suites.
 - `pnpm check:package` packs the library and checks the archive with publint and attw.
 - The `Package` job in CI runs `check:package`. It also installs the archive with npm in
   a copy of the consumer, outside the workspace. It then runs the consumer's checks
