@@ -53,12 +53,12 @@ interface Tile {
 
 /** The example palettes the "Your colours" tile steps through, as named in the styling docs. */
 const palettes = [
-  "Tokyo Night",
-  "Rosé Pine Dawn",
-  "Gruvbox dark",
-  "Catppuccin Latte",
-  "Nord dark",
-  "Nord light",
+  "Slate dark",
+  "Paper light",
+  "Moss dark",
+  "Plum light",
+  "Nord",
+  "Moss light",
 ] as const;
 
 const paletteInterval = 2500;

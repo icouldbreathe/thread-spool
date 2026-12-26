@@ -64,7 +64,8 @@ the host set.
 The default palette must reach these targets in both schemes, and the [contrast
 checks](../../../apps/consumer/tests/browser/contrast.spec.ts) enforce them:
 
-- 4.5:1 for text on the page, form and muted surfaces, and for button labels.
+- 4.5:1 for text on the page, form and muted surfaces and on a new comment's highlight,
+  and for button labels.
   Placeholder and disabled text are exempt.
 - 3:1 for form edges under more contrast. By default they are soft on purpose.
 

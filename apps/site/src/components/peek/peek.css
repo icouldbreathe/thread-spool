@@ -175,104 +175,81 @@
 @property --peek-bg {
   syntax: "<color>";
   inherits: true;
-  initial-value: #1a1b26;
+  initial-value: #131a26;
 }
 
 @property --peek-fg {
   syntax: "<color>";
   inherits: true;
-  initial-value: #c0caf5;
+  initial-value: #e1e7f0;
 }
 
 @property --peek-accent {
   syntax: "<color>";
   inherits: true;
-  initial-value: #7aa2f7;
+  initial-value: #a3a8ff;
 }
 
-@property --peek-secondary {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #888fb0;
-}
-
-@property --peek-contrast {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 1;
-}
-
+/* Slate dark */
 .peek-palette {
-  --peek-bg: #1a1b26;
-  --peek-fg: #c0caf5;
-  --peek-accent: #7aa2f7;
-  --peek-secondary: #888fb0;
-  --peek-contrast: 1;
+  --peek-bg: #131a26;
+  --peek-fg: #e1e7f0;
+  --peek-accent: #a3a8ff;
   color-scheme: dark;
   background: var(--peek-bg);
   transition:
     --peek-bg 0.6s,
     --peek-fg 0.6s,
-    --peek-accent 0.6s,
-    --peek-secondary 0.6s,
-    --peek-contrast 0.6s;
+    --peek-accent 0.6s;
 }
 
 .peek-palette .thread-spool-root {
   --thread-spool-background: var(--peek-bg);
   --thread-spool-foreground: var(--peek-fg);
   --thread-spool-accent: var(--peek-accent);
-  --thread-spool-secondary: var(--peek-secondary);
-  --thread-spool-contrast: var(--peek-contrast);
 }
 
-/* Rosé Pine Dawn */
+/* Paper light */
 .peek-palette[data-palette="1"] {
-  --peek-bg: #faf4ed;
-  --peek-fg: #464261;
-  --peek-accent: #286983;
-  --peek-secondary: #645f75;
-  --peek-contrast: 1.5;
+  --peek-bg: #faf7f2;
+  --peek-fg: #14100c;
+  --peek-accent: #7d4a00;
   color-scheme: light;
 }
 
-/* Gruvbox dark */
+/* Moss dark */
 .peek-palette[data-palette="2"] {
-  --peek-bg: #282828;
-  --peek-fg: #ebdbb2;
-  --peek-accent: #84a699;
-  --peek-secondary: #a99e84;
-  --peek-contrast: 1;
+  --peek-bg: #171d18;
+  --peek-fg: #e1e9e1;
+  --peek-accent: #86cc95;
   color-scheme: dark;
 }
 
-/* Catppuccin Latte */
+/* Plum light */
 .peek-palette[data-palette="3"] {
-  --peek-bg: #eff1f5;
-  --peek-fg: #4c4f69;
-  --peek-accent: #7921dd;
-  --peek-secondary: #575970;
-  --peek-contrast: 2;
+  --peek-bg: #fbf7fa;
+  --peek-fg: #170e15;
+  --peek-accent: #8a2d82;
   color-scheme: light;
 }
 
-/* Nord dark */
+/* Nord */
 .peek-palette[data-palette="4"] {
   --peek-bg: #2e3440;
   --peek-fg: #eceff4;
   --peek-accent: #88c0d0;
-  --peek-secondary: #acb1b8;
-  --peek-contrast: 1;
   color-scheme: dark;
 }
 
-/* Nord light */
+.peek-palette[data-palette="4"] .thread-spool-root {
+  --thread-spool-secondary: #acb1b8;
+}
+
+/* Moss light */
 .peek-palette[data-palette="5"] {
-  --peek-bg: #eceff4;
-  --peek-fg: #2e3440;
-  --peek-accent: #3f608a;
-  --peek-secondary: #5a5e68;
-  --peek-contrast: 1.5;
+  --peek-bg: #f4f7f2;
+  --peek-fg: #0a120c;
+  --peek-accent: #28623a;
   color-scheme: light;
 }
 

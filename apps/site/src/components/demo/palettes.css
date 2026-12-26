@@ -2,142 +2,65 @@
  * Copied from the styling docs' "Example palettes" page. The discussion is
  * transparent, so the stage paints the background.
  */
-.demo-stage[data-palette="catppuccin-latte"] {
-  background: #eff1f5;
+.demo-stage[data-palette$="-light"] {
   color-scheme: light;
 }
 
-.demo-stage[data-palette="catppuccin-latte"] .thread-spool-root {
-  color-scheme: light;
-  --thread-spool-background: #eff1f5;
-  --thread-spool-foreground: #4c4f69;
-  --thread-spool-accent: #7921dd;
-  --thread-spool-error: #d20f39;
-  --thread-spool-secondary: #575970;
-  --thread-spool-contrast: 2;
-}
-
-.demo-stage[data-palette="catppuccin-mocha"] {
-  background: #1e1e2e;
+.demo-stage[data-palette$="-dark"],
+.demo-stage[data-palette="nord"],
+.demo-stage[data-palette="black"] {
   color-scheme: dark;
 }
 
-.demo-stage[data-palette="catppuccin-mocha"] .thread-spool-root {
-  color-scheme: dark;
-  --thread-spool-background: #1e1e2e;
-  --thread-spool-foreground: #cdd6f4;
-  --thread-spool-accent: #cba6f7;
-  --thread-spool-error: #f38ba8;
+.demo-stage[data-palette^="paper-"] {
+  background: light-dark(#faf7f2, #1d1a17);
 }
 
-.demo-stage[data-palette="gruvbox-light"] {
-  background: #fbf1c7;
-  color-scheme: light;
+.demo-stage[data-palette^="paper-"] .thread-spool-root {
+  --thread-spool-background: light-dark(#faf7f2, #1d1a17);
+  --thread-spool-foreground: light-dark(#14100c, #ebe5dc);
+  --thread-spool-accent: light-dark(#7d4a00, #e3b071);
+  --thread-spool-error: light-dark(#b42318, #f6938a);
 }
 
-.demo-stage[data-palette="gruvbox-light"] .thread-spool-root {
-  color-scheme: light;
-  --thread-spool-background: #fbf1c7;
-  --thread-spool-foreground: #282828;
-  --thread-spool-accent: #076678;
-  --thread-spool-error: #9d0006;
-  --thread-spool-contrast: 1.5;
+.demo-stage[data-palette^="slate-"] {
+  background: light-dark(#f7f9fc, #131a26);
 }
 
-.demo-stage[data-palette="gruvbox-dark"] {
-  background: #282828;
-  color-scheme: dark;
+.demo-stage[data-palette^="slate-"] .thread-spool-root {
+  --thread-spool-background: light-dark(#f7f9fc, #131a26);
+  --thread-spool-foreground: light-dark(#0b111c, #e1e7f0);
+  --thread-spool-accent: light-dark(#4440cf, #a3a8ff);
+  --thread-spool-error: light-dark(#c4243a, #ff939c);
 }
 
-.demo-stage[data-palette="gruvbox-dark"] .thread-spool-root {
-  color-scheme: dark;
-  --thread-spool-background: #282828;
-  --thread-spool-foreground: #ebdbb2;
-  --thread-spool-accent: #84a699;
-  --thread-spool-error: #ff503b;
-  --thread-spool-secondary: #a99e84;
+.demo-stage[data-palette^="moss-"] {
+  background: light-dark(#f4f7f2, #171d18);
 }
 
-.demo-stage[data-palette="rose-pine-dawn"] {
-  background: #faf4ed;
-  color-scheme: light;
+.demo-stage[data-palette^="moss-"] .thread-spool-root {
+  --thread-spool-background: light-dark(#f4f7f2, #171d18);
+  --thread-spool-foreground: light-dark(#0a120c, #e1e9e1);
+  --thread-spool-accent: light-dark(#28623a, #86cc95);
+  --thread-spool-error: light-dark(#b3261e, #f7938b);
 }
 
-.demo-stage[data-palette="rose-pine-dawn"] .thread-spool-root {
-  color-scheme: light;
-  --thread-spool-background: #faf4ed;
-  --thread-spool-foreground: #464261;
-  --thread-spool-accent: #286983;
-  --thread-spool-error: #a5566d;
-  --thread-spool-secondary: #645f75;
-  --thread-spool-contrast: 1.5;
+.demo-stage[data-palette^="plum-"] {
+  background: light-dark(#fbf7fa, #1f1a20);
 }
 
-.demo-stage[data-palette="rose-pine-moon"] {
-  background: #232136;
-  color-scheme: dark;
+.demo-stage[data-palette^="plum-"] .thread-spool-root {
+  --thread-spool-background: light-dark(#fbf7fa, #1f1a20);
+  --thread-spool-foreground: light-dark(#170e15, #ece4ec);
+  --thread-spool-accent: light-dark(#8a2d82, #e29ddb);
+  --thread-spool-error: light-dark(#bf2332, #ff9490);
 }
 
-.demo-stage[data-palette="rose-pine-moon"] .thread-spool-root {
-  color-scheme: dark;
-  --thread-spool-background: #232136;
-  --thread-spool-foreground: #e0def4;
-  --thread-spool-accent: #9ccfd8;
-  --thread-spool-error: #eb6f92;
-}
-
-.demo-stage[data-palette="tokyo-day"] {
-  background: #e1e2e7;
-  color-scheme: light;
-}
-
-.demo-stage[data-palette="tokyo-day"] .thread-spool-root {
-  color-scheme: light;
-  --thread-spool-background: #e1e2e7;
-  --thread-spool-foreground: #183c98;
-  --thread-spool-accent: #0058c0;
-  --thread-spool-error: #c70042;
-  --thread-spool-muted: #d0d5e3;
-  --thread-spool-border: #b4b9d3;
-  --thread-spool-contrast: 2;
-}
-
-.demo-stage[data-palette="tokyo-night"] {
-  background: #1a1b26;
-  color-scheme: dark;
-}
-
-.demo-stage[data-palette="tokyo-night"] .thread-spool-root {
-  color-scheme: dark;
-  --thread-spool-background: #1a1b26;
-  --thread-spool-foreground: #c0caf5;
-  --thread-spool-accent: #7aa2f7;
-  --thread-spool-error: #f7768e;
-  --thread-spool-secondary: #888fb0;
-}
-
-.demo-stage[data-palette="nord-light"] {
-  background: #eceff4;
-  color-scheme: light;
-}
-
-.demo-stage[data-palette="nord-light"] .thread-spool-root {
-  color-scheme: light;
-  --thread-spool-background: #eceff4;
-  --thread-spool-foreground: #2e3440;
-  --thread-spool-accent: #3f608a;
-  --thread-spool-error: #a94e58;
-  --thread-spool-secondary: #5a5e68;
-  --thread-spool-contrast: 1.5;
-}
-
-.demo-stage[data-palette="nord-dark"] {
+.demo-stage[data-palette="nord"] {
   background: #2e3440;
-  color-scheme: dark;
 }
 
-.demo-stage[data-palette="nord-dark"] .thread-spool-root {
-  color-scheme: dark;
+.demo-stage[data-palette="nord"] .thread-spool-root {
   --thread-spool-background: #2e3440;
   --thread-spool-foreground: #eceff4;
   --thread-spool-accent: #88c0d0;
@@ -147,11 +70,9 @@
 
 .demo-stage[data-palette="black"] {
   background: #000000;
-  color-scheme: dark;
 }
 
 .demo-stage[data-palette="black"] .thread-spool-root {
-  color-scheme: dark;
   --thread-spool-background: #000000;
   --thread-spool-foreground: #e5e5e5;
   --thread-spool-accent: #8ab4f8;

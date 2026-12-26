@@ -1,88 +1,45 @@
 /* Palettes from apps/site/src/content/docs/styling/palettes.md. The page script
-   sets data-palette and data-scheme on <html>. --example-muted must reach 4.5:1
-   against its background. */
+   sets data-palette and the colour scheme on <html>. --example-muted must reach
+   4.5:1 against its background. @supports keeps the build from rewriting light-dark()
+   into a form that ignores the page's theme button. */
 
-:root[data-palette="catppuccin"][data-scheme="light"] {
-  --example-background: #eff1f5;
-  --example-foreground: #4c4f69;
-  --example-muted: #5c5f77;
-}
+@supports (color: light-dark(#000, #fff)) {
+  :root[data-palette="paper"] {
+    --example-background: light-dark(#faf7f2, #1d1a17);
+    --example-foreground: light-dark(#14100c, #ebe5dc);
+    --example-muted: light-dark(#64615c, #a39e97);
+  }
 
-:root[data-palette="catppuccin"][data-scheme="light"] .thread-spool-root {
-  --thread-spool-background: #eff1f5;
-  --thread-spool-foreground: #4c4f69;
-  --thread-spool-accent: #7921dd;
-  --thread-spool-error: #d20f39;
-  --thread-spool-secondary: #575970;
-  --thread-spool-contrast: 2;
-}
+  :root[data-palette="paper"] .thread-spool-root {
+    --thread-spool-background: light-dark(#faf7f2, #1d1a17);
+    --thread-spool-foreground: light-dark(#14100c, #ebe5dc);
+    --thread-spool-accent: light-dark(#7d4a00, #e3b071);
+    --thread-spool-error: light-dark(#b42318, #f6938a);
+  }
 
-:root[data-palette="catppuccin"][data-scheme="dark"] {
-  --example-background: #1e1e2e;
-  --example-foreground: #cdd6f4;
-  --example-muted: #a6adc8;
-}
+  :root[data-palette="slate"] {
+    --example-background: light-dark(#f7f9fc, #131a26);
+    --example-foreground: light-dark(#0b111c, #e1e7f0);
+    --example-muted: light-dark(#5e626a, #999fa9);
+  }
 
-:root[data-palette="catppuccin"][data-scheme="dark"] .thread-spool-root {
-  --thread-spool-background: #1e1e2e;
-  --thread-spool-foreground: #cdd6f4;
-  --thread-spool-accent: #cba6f7;
-  --thread-spool-error: #f38ba8;
-}
+  :root[data-palette="slate"] .thread-spool-root {
+    --thread-spool-background: light-dark(#f7f9fc, #131a26);
+    --thread-spool-foreground: light-dark(#0b111c, #e1e7f0);
+    --thread-spool-accent: light-dark(#4440cf, #a3a8ff);
+    --thread-spool-error: light-dark(#c4243a, #ff939c);
+  }
 
-:root[data-palette="gruvbox"][data-scheme="light"] {
-  --example-background: #fbf1c7;
-  --example-foreground: #282828;
-  --example-muted: #665c54;
-}
+  :root[data-palette="moss"] {
+    --example-background: light-dark(#f4f7f2, #171d18);
+    --example-foreground: light-dark(#0a120c, #e1e9e1);
+    --example-muted: light-dark(#5c625c, #9aa29b);
+  }
 
-:root[data-palette="gruvbox"][data-scheme="light"] .thread-spool-root {
-  --thread-spool-background: #fbf1c7;
-  --thread-spool-foreground: #282828;
-  --thread-spool-accent: #076678;
-  --thread-spool-error: #9d0006;
-  --thread-spool-contrast: 1.5;
-}
-
-:root[data-palette="gruvbox"][data-scheme="dark"] {
-  --example-background: #282828;
-  --example-foreground: #ebdbb2;
-  --example-muted: #a89984;
-}
-
-:root[data-palette="gruvbox"][data-scheme="dark"] .thread-spool-root {
-  --thread-spool-background: #282828;
-  --thread-spool-foreground: #ebdbb2;
-  --thread-spool-accent: #84a699;
-  --thread-spool-error: #ff503b;
-  --thread-spool-secondary: #a99e84;
-}
-
-:root[data-palette="nord"][data-scheme="light"] {
-  --example-background: #eceff4;
-  --example-foreground: #2e3440;
-  --example-muted: #4c566a;
-}
-
-:root[data-palette="nord"][data-scheme="light"] .thread-spool-root {
-  --thread-spool-background: #eceff4;
-  --thread-spool-foreground: #2e3440;
-  --thread-spool-accent: #3f608a;
-  --thread-spool-error: #a94e58;
-  --thread-spool-secondary: #5a5e68;
-  --thread-spool-contrast: 1.5;
-}
-
-:root[data-palette="nord"][data-scheme="dark"] {
-  --example-background: #2e3440;
-  --example-foreground: #eceff4;
-  --example-muted: #aab3c5;
-}
-
-:root[data-palette="nord"][data-scheme="dark"] .thread-spool-root {
-  --thread-spool-background: #2e3440;
-  --thread-spool-foreground: #eceff4;
-  --thread-spool-accent: #88c0d0;
-  --thread-spool-error: #e28189;
-  --thread-spool-secondary: #acb1b8;
+  :root[data-palette="moss"] .thread-spool-root {
+    --thread-spool-background: light-dark(#f4f7f2, #171d18);
+    --thread-spool-foreground: light-dark(#0a120c, #e1e9e1);
+    --thread-spool-accent: light-dark(#28623a, #86cc95);
+    --thread-spool-error: light-dark(#b3261e, #f7938b);
+  }
 }
