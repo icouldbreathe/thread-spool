@@ -49,16 +49,15 @@ function paletteAnnotations(palette: Palette) {
 
 export const LibraryLight = meta.story(paletteAnnotations(palettes.libraryLight));
 export const LibraryDark = meta.story(paletteAnnotations(palettes.libraryDark));
-export const CatppuccinLatte = meta.story(paletteAnnotations(palettes.catppuccinLatte));
-export const CatppuccinMocha = meta.story(paletteAnnotations(palettes.catppuccinMocha));
-export const GruvboxLight = meta.story(paletteAnnotations(palettes.gruvboxLight));
-export const GruvboxDark = meta.story(paletteAnnotations(palettes.gruvboxDark));
-export const RosePineDawn = meta.story(paletteAnnotations(palettes.rosePineDawn));
-export const RosePineMoon = meta.story(paletteAnnotations(palettes.rosePineMoon));
-export const TokyoDay = meta.story(paletteAnnotations(palettes.tokyoDay));
-export const TokyoNight = meta.story(paletteAnnotations(palettes.tokyoNight));
-export const NordLight = meta.story(paletteAnnotations(palettes.nordLight));
-export const NordDark = meta.story(paletteAnnotations(palettes.nordDark));
+export const PaperLight = meta.story(paletteAnnotations(palettes.paperLight));
+export const PaperDark = meta.story(paletteAnnotations(palettes.paperDark));
+export const SlateLight = meta.story(paletteAnnotations(palettes.slateLight));
+export const SlateDark = meta.story(paletteAnnotations(palettes.slateDark));
+export const MossLight = meta.story(paletteAnnotations(palettes.mossLight));
+export const MossDark = meta.story(paletteAnnotations(palettes.mossDark));
+export const PlumLight = meta.story(paletteAnnotations(palettes.plumLight));
+export const PlumDark = meta.story(paletteAnnotations(palettes.plumDark));
+export const Nord = meta.story(paletteAnnotations(palettes.nord));
 export const Black = meta.story(paletteAnnotations(palettes.black));
 export const Ember = meta.story(paletteAnnotations(palettes.ember));
 
@@ -69,16 +68,15 @@ export const Ember = meta.story(paletteAnnotations(palettes.ember));
 export const paletteEntries = {
   libraryLight: LibraryLight,
   libraryDark: LibraryDark,
-  catppuccinLatte: CatppuccinLatte,
-  catppuccinMocha: CatppuccinMocha,
-  gruvboxLight: GruvboxLight,
-  gruvboxDark: GruvboxDark,
-  rosePineDawn: RosePineDawn,
-  rosePineMoon: RosePineMoon,
-  tokyoDay: TokyoDay,
-  tokyoNight: TokyoNight,
-  nordLight: NordLight,
-  nordDark: NordDark,
+  paperLight: PaperLight,
+  paperDark: PaperDark,
+  slateLight: SlateLight,
+  slateDark: SlateDark,
+  mossLight: MossLight,
+  mossDark: MossDark,
+  plumLight: PlumLight,
+  plumDark: PlumDark,
+  nord: Nord,
   black: Black,
   ember: Ember,
 } satisfies Record<PaletteKey, typeof LibraryLight>;

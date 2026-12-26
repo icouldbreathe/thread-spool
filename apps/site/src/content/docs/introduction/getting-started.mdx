@@ -193,9 +193,13 @@ standard `color-scheme`, so on a dark page you only need:
 ```
 
 To set your own colour, set a custom property on `.thread-spool-root`. This one
-changes the accent colour:
+changes the accent colour, on a page that has a light and a dark side:
 
 ```css
+:root {
+  color-scheme: light dark;
+}
+
 .thread-spool-root {
   --thread-spool-accent: light-dark(#8250df, #c4a7ff);
 }

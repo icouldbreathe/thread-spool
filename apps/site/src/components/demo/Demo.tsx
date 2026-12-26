@@ -19,16 +19,15 @@ const viewers: { id: Viewer; label: string; hint: string }[] = [
 
 /** The example palettes from the styling docs. `palettes.css` has the rest of their colours. */
 const palettes = [
-  { id: "catppuccin-latte", name: "Catppuccin Latte", background: "#eff1f5", accent: "#7921dd" },
-  { id: "catppuccin-mocha", name: "Catppuccin Mocha", background: "#1e1e2e", accent: "#cba6f7" },
-  { id: "gruvbox-light", name: "Gruvbox light", background: "#fbf1c7", accent: "#076678" },
-  { id: "gruvbox-dark", name: "Gruvbox dark", background: "#282828", accent: "#84a699" },
-  { id: "rose-pine-dawn", name: "Rosé Pine Dawn", background: "#faf4ed", accent: "#286983" },
-  { id: "rose-pine-moon", name: "Rosé Pine Moon", background: "#232136", accent: "#9ccfd8" },
-  { id: "tokyo-day", name: "Tokyo Day", background: "#e1e2e7", accent: "#0058c0" },
-  { id: "tokyo-night", name: "Tokyo Night", background: "#1a1b26", accent: "#7aa2f7" },
-  { id: "nord-light", name: "Nord light", background: "#eceff4", accent: "#3f608a" },
-  { id: "nord-dark", name: "Nord dark", background: "#2e3440", accent: "#88c0d0" },
+  { id: "paper-light", name: "Paper light", background: "#faf7f2", accent: "#7d4a00" },
+  { id: "paper-dark", name: "Paper dark", background: "#1d1a17", accent: "#e3b071" },
+  { id: "slate-light", name: "Slate light", background: "#f7f9fc", accent: "#4440cf" },
+  { id: "slate-dark", name: "Slate dark", background: "#131a26", accent: "#a3a8ff" },
+  { id: "moss-light", name: "Moss light", background: "#f4f7f2", accent: "#28623a" },
+  { id: "moss-dark", name: "Moss dark", background: "#171d18", accent: "#86cc95" },
+  { id: "plum-light", name: "Plum light", background: "#fbf7fa", accent: "#8a2d82" },
+  { id: "plum-dark", name: "Plum dark", background: "#1f1a20", accent: "#e29ddb" },
+  { id: "nord", name: "Nord", background: "#2e3440", accent: "#88c0d0" },
   { id: "black", name: "Black", background: "#000000", accent: "#8ab4f8" },
 ] as const;
 

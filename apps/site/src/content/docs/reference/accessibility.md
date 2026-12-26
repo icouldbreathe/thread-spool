@@ -194,7 +194,8 @@ under [Forms](#forms), are the same too.
 ## Contrast
 
 The default palette, light and dark, reaches at least 4.5:1 for text, grey text,
-accent and error text on the page, form and quiet surfaces, and for button labels.
+accent and error text on the surfaces that show them: the page, forms, quiet surfaces
+and the highlight on a new comment. Button labels do too.
 Placeholder and disabled text are exempt. Form edges are soft by design. Under
 `prefers-contrast: more` they reach 3:1.
 

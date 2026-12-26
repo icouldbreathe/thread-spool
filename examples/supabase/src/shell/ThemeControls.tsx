@@ -4,9 +4,9 @@ import "./palettes.css";
 
 const palettes = [
   { id: "default", label: "Default" },
-  { id: "catppuccin", label: "Catppuccin" },
-  { id: "gruvbox", label: "Gruvbox" },
-  { id: "nord", label: "Nord" },
+  { id: "paper", label: "Paper" },
+  { id: "slate", label: "Slate" },
+  { id: "moss", label: "Moss" },
 ];
 
 const Icon = ({ children }: { children: ReactNode }) => (

@@ -20,8 +20,7 @@ export type Palette = {
 };
 
 /**
- * In the order that the gallery shows them. Where a palette's own colour reads poorly on its page,
- * a stronger shade of the same hue stands in, and its note says so. The values match
+ * In the order that the gallery shows them. The values match
  * apps/site/src/content/docs/styling/palettes.md, except for Ember.
  */
 export const palettes = {
@@ -37,78 +36,64 @@ export const palettes = {
     scheme: "dark",
     note: "The library's own palette under `color-scheme: dark`, with no tokens set. The section stays transparent; only the host page is dark.",
   },
-  catppuccinLatte: {
-    name: "Catppuccin Latte",
-    host: "latte",
+  paperLight: {
+    name: "Paper light",
+    host: "paperLight",
     scheme: "light",
-    colours: { foreground: "#4c4f69", accent: "#7921dd", error: "#d20f39" },
-    note: "Catppuccin Latte: Base, Text and Red, with Mauve and the grey text in deeper shades so they read on muted surfaces. Contrast 2 strengthens the quiet colours.",
-    extra: { tokenContrast: 2, tokenSecondary: "#575970" },
+    colours: { foreground: "#14100c", accent: "#7d4a00", error: "#b42318" },
+    note: "Warm off-white with near-black text and an amber accent, for blogs and essays.",
   },
-  catppuccinMocha: {
-    name: "Catppuccin Mocha",
-    host: "mocha",
+  paperDark: {
+    name: "Paper dark",
+    host: "paperDark",
     scheme: "dark",
-    colours: { foreground: "#cdd6f4", accent: "#cba6f7", error: "#f38ba8" },
-    note: "Catppuccin Mocha: Base, Text, Mauve and Red.",
+    colours: { foreground: "#ebe5dc", accent: "#e3b071", error: "#f6938a" },
+    note: "Paper on a warm near-black page, with a lighter amber.",
   },
-  gruvboxLight: {
-    name: "Gruvbox Light",
-    host: "gruvbox",
+  slateLight: {
+    name: "Slate light",
+    host: "slateLight",
     scheme: "light",
-    colours: { foreground: "#282828", accent: "#076678", error: "#9d0006" },
-    note: "Gruvbox Light: bg0 with the darkest foreground, fg0, and the faded blue and red the light variant uses for text. Contrast 1.5 strengthens the grey text.",
-    extra: { tokenContrast: 1.5 },
+    colours: { foreground: "#0b111c", accent: "#4440cf", error: "#c4243a" },
+    note: "Cool off-white with an indigo accent, for docs and product pages.",
   },
-  gruvboxDark: {
-    name: "Gruvbox Dark",
-    host: "gruvboxDark",
+  slateDark: {
+    name: "Slate dark",
+    host: "slateDark",
     scheme: "dark",
-    colours: { foreground: "#ebdbb2", accent: "#84a699", error: "#ff503b" },
-    note: "Gruvbox Dark: bg0 and fg, with the bright blue, bright red and grey text a shade lighter so they read.",
-    extra: { tokenSecondary: "#a99e84" },
+    colours: { foreground: "#e1e7f0", accent: "#a3a8ff", error: "#ff939c" },
+    note: "Slate on a deep blue-grey page, with a lighter indigo.",
   },
-  rosePineDawn: {
-    name: "Rosé Pine Dawn",
-    host: "rosepine",
+  mossLight: {
+    name: "Moss light",
+    host: "mossLight",
     scheme: "light",
-    colours: { foreground: "#464261", accent: "#286983", error: "#a5566d" },
-    note: "Rosé Pine Dawn: base, pine, and its text, love and grey text in a stronger shade of the same hue. Contrast 1.5 strengthens the quiet colours.",
-    extra: { tokenContrast: 1.5, tokenSecondary: "#645f75" },
+    colours: { foreground: "#0a120c", accent: "#28623a", error: "#b3261e" },
+    note: "Off-white with a green tint and a deep green accent.",
   },
-  rosePineMoon: {
-    name: "Rosé Pine Moon",
-    host: "rosepineMoon",
+  mossDark: {
+    name: "Moss dark",
+    host: "mossDark",
     scheme: "dark",
-    colours: { foreground: "#e0def4", accent: "#9ccfd8", error: "#eb6f92" },
-    note: "Rosé Pine Moon: base, text, foam and love. Foam stands in for Dawn's pine, which is too dark to read on Moon.",
+    colours: { foreground: "#e1e9e1", accent: "#86cc95", error: "#f7938b" },
+    note: "Moss on a green-black page, with a lighter green.",
   },
-  tokyoDay: {
-    name: "Tokyo Day",
-    host: "tokyoDay",
+  plumLight: {
+    name: "Plum light",
+    host: "plumLight",
     scheme: "light",
-    colours: { foreground: "#183c98", accent: "#0058c0", error: "#c70042" },
-    note: "Tokyo Night Day: its background and surface colours, with its blue text, blue accent and red in deeper shades of the same hue so they read. Contrast 2 strengthens the grey text.",
-    extra: { tokenContrast: 2, tokenMuted: "#d0d5e3", tokenBorder: "#b4b9d3" },
+    colours: { foreground: "#170e15", accent: "#8a2d82", error: "#bf2332" },
+    note: "Off-white with a violet tint and a plum accent, for personal sites.",
   },
-  tokyoNight: {
-    name: "Tokyo Night",
-    host: "tokyo",
+  plumDark: {
+    name: "Plum dark",
+    host: "plumDark",
     scheme: "dark",
-    colours: { foreground: "#c0caf5", accent: "#7aa2f7", error: "#f7768e" },
-    note: "Tokyo Night: background, foreground, blue and red, with the grey text a shade lighter.",
-    extra: { tokenSecondary: "#888fb0" },
+    colours: { foreground: "#ece4ec", accent: "#e29ddb", error: "#ff9490" },
+    note: "Plum on a violet-black page, with a lighter pink.",
   },
-  nordLight: {
-    name: "Nord light",
-    host: "nordLight",
-    scheme: "light",
-    colours: { foreground: "#2e3440", accent: "#3f608a", error: "#a94e58" },
-    note: "Nord on Snow Storm: nord6 and nord0, with the Frost blue nord10, Aurora red nord11 and the grey text in deeper shades. Contrast 1.5 strengthens the quiet colours.",
-    extra: { tokenContrast: 1.5, tokenSecondary: "#5a5e68" },
-  },
-  nordDark: {
-    name: "Nord dark",
+  nord: {
+    name: "Nord",
     host: "nord",
     scheme: "dark",
     colours: { foreground: "#eceff4", accent: "#88c0d0", error: "#e28189" },

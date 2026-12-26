@@ -120,6 +120,20 @@ async function checkDiscussion(page: Page, discussion: Locator, more: boolean) {
 
   await text("current page", discussion.locator('[aria-current="page"]').first());
 
+  // A new comment's highlight fades, so its full colour is painted behind a card instead.
+  const comment = discussion.locator(".thread-spool-comment").first();
+  const highlight = await page.addStyleTag({
+    content: ".thread-spool-comment { background: var(--_thread-spool-highlight) }",
+  });
+  await expect(comment).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await text("comment text on the highlight", comment.locator(".thread-spool-prose p").first());
+  await text("link on the highlight", comment.locator(".thread-spool-prose a").first());
+  await text(
+    "grey comment action on the highlight",
+    comment.getByRole("button", { name: "Reply", exact: true }),
+  );
+  await highlight.evaluate((style) => (style as HTMLElement).remove());
+
   await text(
     "sign-out in the session strip",
     discussion.getByRole("button", { name: "Sign out", exact: true }),
@@ -225,13 +239,15 @@ const published = readFileSync(
   "utf8",
 );
 
-const palettes = [...published.matchAll(/^## (.+)\n\n```css\n([\s\S]*?)\n```$/gm)].map(
-  ([, name, css]) => ({
-    name,
-    css,
-    background: /--thread-spool-background: (#[0-9a-f]{6});/.exec(css)![1],
-  }),
-);
+const palettes = [
+  ...published.matchAll(/^## (.+)\n(?:(?!## |```).*\n)*```css\n([\s\S]*?)\n```$/gm),
+].map(([, name, css]) => ({
+  name,
+  css,
+  background: /--thread-spool-background: ([^;]+);/.exec(css)![1],
+  // A palette with both sides follows the page's scheme. The others are dark only.
+  schemes: css.includes("light-dark(") ? ["light", "dark"] : ["dark"],
+}));
 
 test("every published palette is checked", () => {
   expect(palettes).toHaveLength(published.split("```css").length - 1);
@@ -239,13 +255,17 @@ test("every published palette is checked", () => {
 });
 
 for (const palette of palettes) {
-  test(`published palette keeps its text readable: ${palette.name}`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto(url);
-    // The discussion does not paint the page; the host gives it the palette's colour.
-    await page.addStyleTag({
-      content: `${palette.css} body { background: ${palette.background} }`,
+  for (const scheme of palette.schemes) {
+    test(`published palette keeps its text readable: ${palette.name}, ${scheme}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(url);
+      // The discussion does not paint the page; the host gives it the palette's colour.
+      await page.addStyleTag({
+        content: `${palette.css} :root { color-scheme: ${scheme} } body { background: ${palette.background} }`,
+      });
+      await checkDiscussion(page, page.locator('[data-fixture="default"]'), false);
     });
-    await checkDiscussion(page, page.locator('[data-fixture="default"]'), false);
-  });
+  }
 }

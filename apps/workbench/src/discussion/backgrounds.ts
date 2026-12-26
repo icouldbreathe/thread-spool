@@ -3,25 +3,24 @@
  * only for a chosen palette and on docs pages.
  */
 export const hostBackgrounds = {
-  paper: { name: "Paper", value: "#ffffff" },
+  paper: { name: "White", value: "#ffffff" },
   linen: { name: "Linen", value: "#f4f5f7" },
   cool: { name: "Cool tint", value: "#e8edf7" },
   sage: { name: "Sage", value: "#eef2ec" },
   sand: { name: "Sand", value: "#f4efe6" },
-  slate: { name: "Slate", value: "#cbd5e1" },
+  slate: { name: "Blue grey", value: "#cbd5e1" },
   ink: { name: "Ink", value: "#0b1220" },
   charcoal: { name: "Charcoal", value: "#222222" },
   black: { name: "Black", value: "#000000" },
   // The page colours of the palettes in `palettes` (palettes.ts).
-  latte: { name: "Catppuccin Latte", value: "#eff1f5" },
-  mocha: { name: "Catppuccin Mocha", value: "#1e1e2e" },
-  gruvbox: { name: "Gruvbox Light", value: "#fbf1c7" },
-  gruvboxDark: { name: "Gruvbox Dark", value: "#282828" },
-  rosepine: { name: "Rosé Pine Dawn", value: "#faf4ed" },
-  rosepineMoon: { name: "Rosé Pine Moon", value: "#232136" },
-  tokyoDay: { name: "Tokyo Day", value: "#e1e2e7" },
-  tokyo: { name: "Tokyo Night", value: "#1a1b26" },
-  nordLight: { name: "Nord Light", value: "#eceff4" },
+  paperLight: { name: "Paper light", value: "#faf7f2" },
+  paperDark: { name: "Paper dark", value: "#1d1a17" },
+  slateLight: { name: "Slate light", value: "#f7f9fc" },
+  slateDark: { name: "Slate dark", value: "#131a26" },
+  mossLight: { name: "Moss light", value: "#f4f7f2" },
+  mossDark: { name: "Moss dark", value: "#171d18" },
+  plumLight: { name: "Plum light", value: "#fbf7fa" },
+  plumDark: { name: "Plum dark", value: "#1f1a20" },
   nord: { name: "Nord", value: "#2e3440" },
 } as const;
 

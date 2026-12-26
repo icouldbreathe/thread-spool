@@ -46,7 +46,7 @@ Four colours make a palette. The library derives its other colours from them.
 | --------------------------- | ----- | --------- | --------- | ---------------------------------------------------------- |
 | `--thread-spool-background` | Input | `#ffffff` | `#222222` | The base colour. Surfaces and lines are mixed from it.     |
 | `--thread-spool-foreground` | Input | `#0b0d10` | `#ebebeb` | Text and the main button. Derived colours mix it in.       |
-| `--thread-spool-accent`     | Input | `#0969da` | `#58a6ff` | Links, focus rings, the highlight, hovers and avatar tint. |
+| `--thread-spool-accent`     | Input | `#0864d2` | `#58a6ff` | Links, focus rings, the highlight, hovers and avatar tint. |
 | `--thread-spool-error`      | Input | `#d93036` | `#ff8f8a` | Error messages and invalid fields.                         |
 
 The dark column applies when `color-scheme` is `dark`, or is `light dark` and the
