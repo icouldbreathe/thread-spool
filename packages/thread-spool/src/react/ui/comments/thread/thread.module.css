@@ -31,6 +31,15 @@
       margin-block-start: var(--_thread-spool-thread-gap);
     }
 
+    /* Spares the threads a repaint on every frame as the composer opens. Safari has no
+       clip margin, and would cut off the highlight. */
+    @supports (overflow-clip-margin: 1px) {
+      .thread {
+        contain: paint;
+        overflow-clip-margin: var(--_thread-spool-highlight-spread);
+      }
+    }
+
     .reply {
       padding-block-start: var(--_thread-spool-reply-space);
     }
