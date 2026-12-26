@@ -98,10 +98,14 @@ example](https://github.com/icouldbreathe/thread-spool/tree/main/examples/supaba
 
 ## Change the style
 
-The default palette follows `color-scheme`. To change a colour, set a property on the
-discussion root:
+The discussion follows your page's `color-scheme`. To change a colour, set a property on
+the discussion root, with the light value first and the dark one second:
 
 ```css
+:root {
+  color-scheme: light dark; /* or only the one your page supports */
+}
+
 .thread-spool-root {
   --thread-spool-accent: light-dark(#8250df, #c4a7ff);
 }
