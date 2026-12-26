@@ -34,7 +34,7 @@ A palette is four colours. Set them on `.thread-spool-root`:
 .thread-spool-root {
   --thread-spool-background: #ffffff;
   --thread-spool-foreground: #0b0d10;
-  --thread-spool-accent: #0969da;
+  --thread-spool-accent: #0864d2;
   --thread-spool-error: #d93036;
 }
 ```
@@ -126,7 +126,7 @@ The default values are:
 | --------------------------- | --------- | --------- |
 | `--thread-spool-background` | `#ffffff` | `#222222` |
 | `--thread-spool-foreground` | `#0b0d10` | `#ebebeb` |
-| `--thread-spool-accent`     | `#0969da` | `#58a6ff` |
+| `--thread-spool-accent`     | `#0864d2` | `#58a6ff` |
 | `--thread-spool-error`      | `#d93036` | `#ff8f8a` |
 
 The dark side also changes the derived colours a little. Muted surfaces and borders

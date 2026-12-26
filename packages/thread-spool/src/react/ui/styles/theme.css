@@ -10,7 +10,7 @@
   /* Public theme inputs, with the light defaults. The dark ones are below. */
   --thread-spool-background: #ffffff;
   --thread-spool-foreground: #0b0d10;
-  --thread-spool-accent: #0969da;
+  --thread-spool-accent: #0864d2;
   --thread-spool-error: #d93036;
 
   /* How strongly the quiet colours stand apart from the background. 1 is the
@@ -207,7 +207,7 @@
   :where(.thread-spool-root) {
     --thread-spool-background: light-dark(#ffffff, #222222);
     --thread-spool-foreground: light-dark(#0b0d10, #ebebeb);
-    --thread-spool-accent: light-dark(#0969da, #58a6ff);
+    --thread-spool-accent: light-dark(#0864d2, #58a6ff);
     --thread-spool-error: light-dark(#d93036, #ff8f8a);
     --thread-spool-muted: light-dark(
       var(--_thread-spool-light-muted),
