@@ -175,6 +175,13 @@ close a newer form.
 A form unmounts in the commit that closes it. Do not leave a hidden, focusable copy, and
 do not use a timer to remove one. Reduced motion changes none of these paths.
 
+### The composer at rest
+
+The composer rests as one line unless it has focus, text, a message or open help. When a
+press takes the focus, it [stays open until the
+release](../../../packages/thread-spool/src/react/ui/forms/layout/useHeldOpen.ts).
+Otherwise the comments would move under the pointer and the click would miss.
+
 ### Help popover
 
 [`formHelp`](integration.md#configuration) opens in a native `popover`. The browser

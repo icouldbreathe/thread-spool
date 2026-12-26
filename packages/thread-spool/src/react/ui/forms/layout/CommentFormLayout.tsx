@@ -4,6 +4,7 @@ import { validateDisplayName } from "@/core/validation";
 import { BodyField } from "../controls/BodyField";
 import { FormHelpButton } from "../controls/FormHelpButton";
 import { lockMessage, type FormLock } from "./formLock";
+import { useHeldOpen } from "./useHeldOpen";
 import { GuestNameField } from "../controls/GuestNameField";
 import {
   useEffect,
@@ -115,6 +116,7 @@ export function CommentFormLayout({
   const helpRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const wasLoading = useRef(false);
+  const heldOpen = useHeldOpen(formRef, !onCancel);
 
   useEffect(() => {
     const textarea = textareaRef.current;
@@ -190,6 +192,7 @@ export function CommentFormLayout({
       aria-label={label}
       aria-busy={loading || undefined}
       data-dismissible={onCancel ? "" : undefined}
+      data-held-open={heldOpen ? "" : undefined}
     >
       {guestName && (
         <GuestNameField

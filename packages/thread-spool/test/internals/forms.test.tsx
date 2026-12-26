@@ -1,5 +1,5 @@
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
-import { expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ThreadSpool, ThreadSpoolProvider } from "@/index";
 import type { CommentView, CreatedComment, ThreadSpoolAdapter } from "@/core/types";
 import { DiscussionProvider } from "@/react/client/context/DiscussionContext";
@@ -53,6 +53,87 @@ it.each([
   );
   fireEvent.keyDown(screen.getByRole("textbox", { name: "Body" }), { key: "Escape" });
   expect(onCancel).toHaveBeenCalledTimes(closes);
+});
+
+describe("a press that starts while the comment form has focus", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const press = (button = 0) => fireEvent.mouseDown(document.body, { button });
+  const settle = () => act(() => vi.runAllTimers());
+
+  function focusForm(onCancel?: () => void) {
+    render(
+      <CommentFormLayout
+        label="Form"
+        bodyLabel="Body"
+        body=""
+        onBodyChange={vi.fn()}
+        maxCommentLength={100}
+        actions={null}
+        loading={false}
+        errorMsg={null}
+        onSubmit={vi.fn()}
+        onCancel={onCancel}
+      />,
+    );
+    act(() => screen.getByRole("textbox").focus());
+    return screen.getByRole("form");
+  }
+
+  it("holds it open until the click has landed", () => {
+    const form = focusForm();
+    press();
+    act(() => screen.getByRole("textbox").blur());
+    settle();
+    expect(form).toHaveAttribute("data-held-open");
+
+    fireEvent.mouseUp(document.body);
+    fireEvent.click(document.body);
+    expect(form).toHaveAttribute("data-held-open");
+
+    settle();
+    expect(form).not.toHaveAttribute("data-held-open");
+  });
+
+  it.each([
+    ["the pointer moves with no button down", () => fireEvent.mouseMove(document, { buttons: 0 })],
+    ["the press is cancelled", () => fireEvent(document, new Event("pointercancel"))],
+    ["the window loses focus", () => fireEvent.blur(window)],
+  ])("lets go without a release when %s", (_, end) => {
+    const form = focusForm();
+    press();
+    fireEvent.mouseMove(document, { buttons: 1 });
+    settle();
+    expect(form).toHaveAttribute("data-held-open");
+
+    end();
+    settle();
+    expect(form).not.toHaveAttribute("data-held-open");
+  });
+
+  it("does not hold it open for another button", () => {
+    const form = focusForm();
+    press(2);
+    expect(form).not.toHaveAttribute("data-held-open");
+  });
+
+  it("does not open it from rest", () => {
+    const form = focusForm();
+    act(() => screen.getByRole("textbox").blur());
+    press();
+    expect(form).not.toHaveAttribute("data-held-open");
+  });
+
+  it("does nothing to a form with Cancel", () => {
+    const form = focusForm(vi.fn());
+    press();
+    expect(form).not.toHaveAttribute("data-held-open");
+  });
 });
 
 // The form is shut to a guest too, so a reader never meets this second check.

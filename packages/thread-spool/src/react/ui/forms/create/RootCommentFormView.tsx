@@ -12,7 +12,7 @@ export interface RootCommentFormViewProps extends FormViewProps {
 
 /**
  * The stylesheet opens and closes the form from focus and the placeholder state, so React holds no
- * second copy of that state.
+ * second copy of that state, except during a press (`useHeldOpen`).
  */
 export function RootCommentFormView({
   input,
