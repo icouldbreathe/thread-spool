@@ -3,14 +3,6 @@ title: Permissions and moderation
 description: Decide who may post, edit and delete, and let moderators step in.
 ---
 
-:::caution[Work in progress]
-This page is a work in progress.
-
-The server example has not been run.
-
-To do: add a live demo with a viewer switcher.
-:::
-
 This guide shows how to set who may post, edit and delete, and how to give moderators
 more power. Every rule lives in one place: the viewer that your adapter's `getViewer`
 returns. [Authors and permissions](/concepts/authors-and-permissions/) explains what
@@ -210,14 +202,18 @@ import {
 export async function PATCH(request: Request): Promise<Response> {
   const user = await getVerifiedUser(request); // your own sign-in check
   const viewer = await viewerFor(user, discussionId); // the function from above
-  const storedComment = await loadComment(commentId); // from your database
+  const storedComment = await loadComment(discussionId, commentId); // from your database
+  if (!storedComment) return new Response(null, { status: 404 });
 
   if (!getCommentAffordances(storedComment, viewer).canEdit) {
     return new Response(null, { status: 403 });
   }
 
-  const draft = commentUpdateDraftSchema.parse(await request.json());
-  // ...save the draft
+  const draft = commentUpdateDraftSchema.safeParse(await request.json().catch(() => null));
+  if (!draft.success) return new Response(null, { status: 400 });
+
+  const comment = await saveComment(commentId, draft.data); // to your database
+  return Response.json({ comment });
 }
 ```
 
@@ -225,8 +221,9 @@ export async function PATCH(request: Request): Promise<Response> {
 `timestamps.createdAt`, and the viewer. It returns `canEdit`, `canDelete` and
 `canReply`. Build the viewer from your server's own session, never from the request,
 and share the function with `getViewer` so the two cannot drift apart. In the example,
-`getVerifiedUser`, `loadComment`, `discussionId` and `commentId` stand for your own
-code and the request's values.
+`getVerifiedUser`, `loadComment`, `saveComment`, `discussionId` and `commentId` stand for
+your own code and the request's values. `loadComment` returns nothing when the comment is
+not in that discussion.
 
 The function covers editing, deleting and replying only. Your server must also check
 these:

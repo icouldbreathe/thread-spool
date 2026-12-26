@@ -3,12 +3,6 @@ title: Customizing
 description: Add your own classes, replace parts, and adjust layout.
 ---
 
-:::caution[Work in progress]
-This page is a work in progress.
-
-To do: check the `maxIndentationDepth` levels and the sign-in button style in a browser.
-:::
-
 [Theming](/styling/theming/) changes colours. This guide covers the rest: your own
 classes, your own components, avatars, layout, thread lines and the look of comment
 text. Each section stands alone, so read only the ones you need.

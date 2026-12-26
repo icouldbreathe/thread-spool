@@ -3,12 +3,6 @@ title: Markdown
 description: Let readers format comments, with your own Markdown renderer and sanitiser.
 ---
 
-:::caution[Work in progress]
-This page is a work in progress.
-
-The code examples have not been run.
-:::
-
 Thread Spool does not parse Markdown or sanitise HTML. Your backend does that work, and
 the library shows the result. This guide covers rendering on the server, styling the
 output and helping writers with the syntax.
@@ -39,9 +33,10 @@ line breaks, and it shows HTML in the text as characters instead of running it. 
 reader who types `**bold**` sees `**bold**`.
 
 If `rendered` is empty or only whitespace, the library shows "This comment has no
-visible content" and not the source. This happens when a sanitiser removes everything
-in a comment. The library reads an empty `rendered` as a choice to show nothing, so it
-does not fall back to the source.
+visible content" and not the source. Do not send an empty `rendered` on purpose. Leave it
+out instead, as the example below does. The
+[development validator](/guides/writing-an-adapter/#checking-your-results) refuses an
+empty string.
 
 ## `inputMimeType`
 
@@ -120,13 +115,11 @@ export function toBody(source: Source) {
   // Only Markdown is rendered. Any other type is kept as text.
   if (source.mimeType !== "text/markdown") return { source };
 
-  return {
-    source,
-    rendered: {
-      value: sanitizeHtml(md.render(source.value), policy),
-      mimeType: "text/html",
-    },
-  };
+  const html = sanitizeHtml(md.render(source.value), policy);
+  // Nothing left to show, so readers get the source as text.
+  if (!html.trim()) return { source };
+
+  return { source, rendered: { value: html, mimeType: "text/html" } };
 }
 ```
 
@@ -142,8 +135,9 @@ Three things to know:
   page.
 - **Stored HTML does not change.** If you change the allowed tags later, comments you
   already saved keep their old output. Render them again, or render on read.
-- **The sanitiser can empty a comment.** A comment made only of tags you do not allow
-  comes out as an empty string, and the reader sees the "no visible content" note.
+- **Some comments render to nothing.** A comment that is only a link definition, such as
+  `[a]: https://example.com`, makes no HTML. The example then leaves `rendered` out, so
+  readers see what was typed.
 
 The repository's mock adapter renders Markdown in a similar way; see
 [markdown.ts](https://github.com/icouldbreathe/thread-spool/blob/main/packages/mock-adapter/src/markdown.ts).

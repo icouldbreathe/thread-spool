@@ -3,10 +3,6 @@ title: Accessibility
 description: What the discussion does for keyboard and assistive-technology users, and what stays with your app.
 ---
 
-:::caution[Work in progress]
-This page is a work in progress.
-:::
-
 This page lists what the library does for keyboard and screen reader users, so you
 can judge it against your own requirements. It makes no claim of conformance with any
 standard. The contrast figures come from the library's browser tests. Test with your readers'
@@ -133,7 +129,8 @@ meantime, it stays where they put it. A successful root comment places no focus.
 **Delete.** Delete asks first. The form opens with the question "Delete this
 comment?" and two buttons. Focus starts on Cancel, so the destructive button is
 not the first one focused. Both buttons are disabled while the
-delete runs.
+delete runs. If it fails, focus returns to Cancel, unless the reader has moved it
+elsewhere.
 
 ### Form help
 

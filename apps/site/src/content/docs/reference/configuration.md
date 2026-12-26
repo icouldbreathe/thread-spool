@@ -3,10 +3,6 @@ title: Configuration
 description: The props of ThreadSpoolProvider and ThreadSpool, and every config option with its default.
 ---
 
-:::caution[Work in progress]
-This page is a work in progress.
-:::
-
 This page lists the props of `ThreadSpoolProvider` and `ThreadSpool`, and every option in
 `config`. The defaults suit most pages, so set only what you need.
 
@@ -201,7 +197,7 @@ a write refreshes.
 
 | Prop         | Keys                                                                                                                  |
 | ------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `classNames` | `root` (the discussion), `comment`, `form` (each comment, reply and edit form), `reply` (each reply in a thread)      |
+| `classNames` | `root` (the discussion), `comment`, `form` (comment, reply, edit and delete forms), `reply` (each reply in a thread)  |
 | `components` | `CommentContent`, which receives `comment` and `className`; `SignInPrompt`, which receives `onSignIn` and `className` |
 
 See [Customizing](/styling/customizing/) for how to use them, and

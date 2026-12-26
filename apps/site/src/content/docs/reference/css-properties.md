@@ -3,10 +3,6 @@ title: CSS properties
 description: Every `--thread-spool-*` custom property, its default and what it changes.
 ---
 
-:::caution[Work in progress]
-This page is a work in progress.
-:::
-
 This page lists every CSS custom property you can set. To learn how the palette works,
 read [Theming](/styling/theming/). For classes, replacement parts and layout, read
 [Customizing](/styling/customizing/). For ready-made values, copy an

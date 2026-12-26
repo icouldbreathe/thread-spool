@@ -3,10 +3,6 @@ title: How it works
 description: What Thread Spool stores, and what the adapter, provider, viewer and session each do.
 ---
 
-:::caution[Work in progress]
-This page is a work in progress.
-:::
-
 Thread Spool is the part of a comment section that runs in the reader's browser: the
 list, the forms, the pager and the buttons. Everything else is yours. This page
 shows where that line falls and how the two sides talk.
@@ -124,9 +120,9 @@ set the viewer's answers and check them on your server.
 
 ## What the server and the browser render
 
-On the server, `ThreadSpool` renders a loading skeleton and does not call your
-adapter. The comments and the viewer load in the browser. A reader without JavaScript sees the
-skeleton, not the comments.
+On the server, `ThreadSpool` renders the comment form and a loading skeleton, and does
+not call your adapter. The comments and the viewer load in the browser. A reader without
+JavaScript sees the skeleton, not the comments.
 
 So the server never needs your backend to render the page. Give the server and the
 first browser render the same inputs: the same `discussionId`, session,

@@ -3,12 +3,6 @@ title: Writing an adapter
 description: The six methods that connect Thread Spool to your backend.
 ---
 
-:::caution[Work in progress]
-This page is a work in progress.
-
-The REST adapter example has not been run.
-:::
-
 Thread Spool draws a discussion but stores nothing. Your backend does. An adapter
 connects the two. It is an object with six methods that the library calls to read and
 write comments. For the ideas behind it, see [How it works](/concepts/how-it-works/)
@@ -441,10 +435,11 @@ import {
   getCommentAffordances,
 } from "@icouldbreathe/thread-spool/schema";
 
-const draft = commentUpdateDraftSchema.parse(await readRequestBody());
 if (!getCommentAffordances(storedComment, viewerForRequester).canEdit) {
   return new Response(null, { status: 403 });
 }
+const draft = commentUpdateDraftSchema.safeParse(await readRequestBody());
+if (!draft.success) return new Response(null, { status: 400 });
 ```
 
 Build `viewerForRequester` from your server's own session, never from the request. The
