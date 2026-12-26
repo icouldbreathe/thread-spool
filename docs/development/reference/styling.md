@@ -109,6 +109,10 @@ blocks and tables scroll inside the comment. Do not hide overflow to conceal a d
 The host owns the space around the discussion. The avatar size is the one public spacing
 value.
 
+Each top-level thread has paint containment, so the browser does not repaint it while
+the composer opens or closes. It clips anything drawn further out than the new-comment
+highlight. Safari has no `overflow-clip-margin`, so it gets no containment.
+
 The [loading
 skeleton](../../../packages/thread-spool/src/react/ui/comments/card/CardSkeleton.tsx)
 reuses the card's classes, but its elements are a copy. If you change the card's

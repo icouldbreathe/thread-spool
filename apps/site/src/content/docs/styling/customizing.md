@@ -107,6 +107,10 @@ quotes and code.
 react-markdown. Start there. If your component sets HTML itself, sanitise it first
 and remove any `data-thread-*` attribute.
 
+In most browsers, a thread clips what is drawn outside it. If your component opens a
+menu or an enlarged picture, use a native `popover`, a modal `dialog` or a portal, so
+that it is not cut off.
+
 ### Draw the sign-in prompt
 
 The library shows `SignInPrompt` when the viewer is signed out and the session

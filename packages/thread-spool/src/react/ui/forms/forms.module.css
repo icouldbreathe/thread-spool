@@ -270,6 +270,7 @@
 
     .form:not([data-dismissible]):is(
         :focus-within,
+        [data-held-open],
         :has(textarea:not(:placeholder-shown)),
         :has(.bar [data-status]),
         :has(.help:popover-open)
@@ -281,6 +282,7 @@
 
     .form:not([data-dismissible]):is(
         :focus-within,
+        [data-held-open],
         :has(textarea:not(:placeholder-shown)),
         :has(.bar [data-status]),
         :has(.help:popover-open)
@@ -298,6 +300,7 @@
     .form:not(
         [data-dismissible],
         :focus-within,
+        [data-held-open],
         :has(textarea:not(:placeholder-shown)),
         :has(.bar [data-status]),
         :has(.help:popover-open)
@@ -331,6 +334,7 @@
 
       .form:not([data-dismissible]):is(
           :focus-within,
+          [data-held-open],
           :has(textarea:not(:placeholder-shown)),
           :has(.bar [data-status]),
           :has(.help:popover-open)
