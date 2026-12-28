@@ -12,7 +12,8 @@ rules decide what is allowed. Copy from it to start your own.
 - **No editing or deleting through the API.** The owner moderates in the Supabase
   dashboard. Deleting a comment there also deletes its replies.
 
-[Extend it](#extend-it) says where sign-in, editing, moderation and Markdown would go.
+[Extend it](#extend-it) lists what to change to add sign-in, editing, moderation or
+Markdown.
 
 | File | Contents |
 | --- | --- |

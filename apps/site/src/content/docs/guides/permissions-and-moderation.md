@@ -248,4 +248,4 @@ a viewer who lacks the permission, or `"unauthenticated"` when sign-in is needed
   session, the viewer and the author differ.
 - [Writing an adapter](/guides/writing-an-adapter/) shows `getViewer` in a full adapter.
 - The [Supabase example](https://github.com/icouldbreathe/thread-spool/blob/main/examples/supabase/README.md#extend-it)
-  lists where accounts and moderators would go in a real backend.
+  lists what to change to add accounts and moderators.

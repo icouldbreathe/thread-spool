@@ -5,7 +5,7 @@ description: What the discussion does for keyboard and assistive-technology user
 
 This page lists what the library does for keyboard and screen reader users, so you
 can judge it against your own requirements. It makes no claim of conformance with any
-standard, and the library has not been systematically tested with screen readers. The
+standard, and the library has not been tested thoroughly with screen readers. The
 contrast figures come from its browser tests. Test with your readers' assistive
 technology as well.
 
@@ -26,8 +26,8 @@ pick up your page's own styles, it uses a role instead.
 A comment is a `div` with `role="article"`, not an `<article>`. Styles you wrote for
 `article` or `nav` elsewhere on your page cannot reach it by accident.
 
-A comment's Reply, Edit and Delete buttons are described by the author's name, to
-tell them apart in a list of buttons.
+The author's name describes each comment's Reply, Edit and Delete buttons, so they can be
+told apart in a list.
 
 A signed-in mark and a profile's provider icon are images with a text label ("Signed
 in", or the provider's name). Decorative icons, avatars and the thread lines are

@@ -33,8 +33,8 @@ line breaks, and it shows HTML in the text as characters instead of running it. 
 reader who types `**bold**` sees `**bold**`.
 
 If `rendered` is empty or only whitespace, the library shows "This comment has no
-visible content" and not the source. Do not send an empty `rendered` on purpose. Leave it
-out instead, as the example below does. The
+visible content" and not the source. Do not send an empty `rendered`. Leave it out, as
+the example below does. The
 [development validator](/guides/writing-an-adapter/#checking-your-results) refuses an
 empty string.
 
@@ -132,7 +132,7 @@ Three things to know:
 - **Two layers.** `html: false` limits what the renderer produces. The sanitiser checks
   what it did produce. Keep both, and keep the allow-list short. This list leaves out
   `script`, `style`, `iframe`, forms and event handlers. Keep both packages up to date,
-  because the result is only as safe as they are.
+  so that you get their security fixes.
 - **Stored HTML does not change.** If you change the allowed tags later, comments you
   already saved keep their old output. Render them again, or render on read.
 - **Some comments render to nothing.** A comment that is only a link definition, such as

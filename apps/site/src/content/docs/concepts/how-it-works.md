@@ -122,7 +122,7 @@ set the viewer's answers and check them on your server.
 
 On the server, `ThreadSpool` renders the comment form and a loading skeleton, and does
 not call your adapter. The comments and the viewer load in the browser. A reader without
-JavaScript sees the skeleton, not the comments.
+JavaScript sees the form and the skeleton, but no comments.
 
 So the server never needs your backend to render the page. Give the server and the
 first browser render the same inputs: the same `discussionId`, session,

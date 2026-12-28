@@ -14,6 +14,9 @@ unavailable backend does not delay the page. The server's HTML holds no comments
 After hydration, the browser asks the adapter for the viewer and the first page of
 comments.
 
+You cannot put comments into that HTML yourself: the library has no prefetch function,
+initial-state prop or cache hydration.
+
 ## What your app must do
 
 ### Import the stylesheet
@@ -114,10 +117,6 @@ import Comments from "../components/Comments.tsx";
 
 <Comments client:load discussionId="my-post" />
 ```
-
-## Comments are not rendered on the server
-
-The library has no prefetch function, initial-state prop or cache hydration.
 
 ## Next
 

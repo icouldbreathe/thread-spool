@@ -53,12 +53,12 @@ methods that read and write comments.
 - Editing and deleting, with optional time limits and moderators
 - Styles for Markdown that your backend renders as HTML
 - Light and dark palettes, and CSS properties to change them
-- Keyboard support and screen reader labels
+- Keyboard access, and labels for screen readers
 - TypeScript types, and Zod schemas to validate data on your server
 
 > [!NOTE]
-> Before 1.0, a minor version can change public APIs. The
-> [changelog](packages/thread-spool/CHANGELOG.md) lists breaking changes.
+> The API may still change before 1.0. Breaking changes are listed in the
+> [changelog](packages/thread-spool/CHANGELOG.md).
 
 ## Get started
 

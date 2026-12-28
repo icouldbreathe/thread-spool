@@ -76,7 +76,8 @@ session tells the interface what to draw. A signed-in person gets a "Commenting 
 line, with a sign-out button when `onSignOut` is set. A signed-out visitor gets a
 sign-in button when `onSignIn` is set. The session also decides which form a
 signed-out visitor sees. With `allowAnonymous` on, the form has a name field. With it
-off, the form reads "Sign in to post" and Reply is hidden, whatever the viewer says.
+off, the form reads "Sign in to post" and Reply is hidden, even if the viewer's
+permissions allow replies.
 
 The session grants nothing. A name in `session.user` does not let anyone edit or
 delete, and your backend takes the account from its own verified sign-in. The session

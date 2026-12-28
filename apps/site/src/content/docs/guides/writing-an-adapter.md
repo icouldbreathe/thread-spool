@@ -449,6 +449,6 @@ and whether guests may post.
 ## Next
 
 Run the [Supabase example](https://github.com/icouldbreathe/thread-spool/blob/main/examples/supabase/README.md)
-to see a finished adapter working. Its README also says where sign-in, editing and
-moderators would go. For every option the discussion takes, see
+to see a finished adapter working. Its README also lists what to change to add
+sign-in, editing and moderators. For every option the discussion takes, see
 [Configuration](/reference/configuration/).

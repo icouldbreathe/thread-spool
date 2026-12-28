@@ -221,7 +221,7 @@ Two properties set the box:
 }
 ```
 
-`--thread-spool-avatar-size` is designed for `20px` to `48px`. It is also the width
+Set `--thread-spool-avatar-size` to a value from `20px` to `48px`. It is also the width
 of the gutter, so the thread lines, their branches and the column the comments sit in
 all follow it. It is the one spacing value that is public. The gaps around it are
 fixed.
@@ -259,10 +259,9 @@ characters at the comment text's size.
 
 ### Narrow containers
 
-The layout is designed for containers from `200px` wide. In a narrower one, the library
-neither scales the discussion down nor blocks it. The layout
-follows the width of its container, not the window, so a narrow sidebar changes it as
-a small screen would.
+The layout is designed for containers from `200px` wide. The library does not stop you
+from using a narrower one. The layout follows the width of its container, not the window,
+so a narrow sidebar changes it as a small screen would.
 
 As the container narrows, these changes happen without any setup:
 
