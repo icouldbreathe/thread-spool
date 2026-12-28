@@ -57,7 +57,8 @@ methods that read and write comments.
 - TypeScript types, and Zod schemas to validate data on your server
 
 > [!NOTE]
-> Thread Spool is in pre-release development. Public APIs can change before 1.0.
+> Before 1.0, a minor version can change public APIs. The
+> [changelog](https://github.com/icouldbreathe/thread-spool/blob/main/packages/thread-spool/CHANGELOG.md) lists breaking changes.
 
 ## Install
 

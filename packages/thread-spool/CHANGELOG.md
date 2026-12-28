@@ -1,7 +1,7 @@
 # Changelog
 
-All notable changes to `@icouldbreathe/thread-spool` are recorded here. Thread
-Spool is pre-1.0: public APIs may change between minor versions.
+All notable changes to `@icouldbreathe/thread-spool` are recorded here. Before
+1.0, a minor version can change public APIs; its entry lists the breaking changes.
 
 ## 0.1.0
 
@@ -30,8 +30,8 @@ First public release.
   `getReplies`, `create`, `update`, `delete`, `getViewer`) and wrap your page in
   `ThreadSpoolProvider`. The library ships no backend and needs no React Query
   setup from the host.
-- Safe to import and render on the server. The server renders a loading
-  skeleton; comments load in the browser.
+- Renders on the server: the comment form and a loading skeleton. Comments load
+  in the browser.
 - Components and hooks carry `"use client"`, so React Server Components frameworks
   such as the Next.js App Router can import them. Server code can call the error
   helpers.
@@ -44,10 +44,10 @@ First public release.
 - One stylesheet, imported explicitly: `@icouldbreathe/thread-spool/style.css`.
   Colours come from `--thread-spool-*` custom properties; the default palette
   follows `color-scheme` (light and dark).
-- Keyboard and screen-reader support: focus is kept through loads and retries,
+- Keyboard support and screen reader labels: focus is kept through loads and retries,
   new comments are announced and brought into view, and forced-colours and
   reduced-motion preferences are respected.
-- Layouts fit narrow containers. Right-to-left pages are not supported yet.
+- Layouts fit narrow containers. Right-to-left pages are not supported.
 
 ### Package
 
