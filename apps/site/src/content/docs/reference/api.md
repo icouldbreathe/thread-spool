@@ -3,10 +3,6 @@ title: API
 description: Every export of the package, by entry point, with its kind and signature.
 ---
 
-:::caution[Work in progress]
-This page is a work in progress.
-:::
-
 `@icouldbreathe/thread-spool` is ESM only, typed throughout, and needs React and React
 DOM 19.2 or later. It has three entry points:
 

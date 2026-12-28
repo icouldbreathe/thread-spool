@@ -53,11 +53,12 @@ methods that read and write comments.
 - Editing and deleting, with optional time limits and moderators
 - Styles for Markdown that your backend renders as HTML
 - Light and dark palettes, and CSS properties to change them
-- Keyboard and screen reader support
+- Keyboard access, and labels for screen readers
 - TypeScript types, and Zod schemas to validate data on your server
 
 > [!NOTE]
-> Thread Spool is in pre-release development. Public APIs can change before 1.0.
+> The API may still change before 1.0. Breaking changes are listed in the
+> [changelog](packages/thread-spool/CHANGELOG.md).
 
 ## Get started
 

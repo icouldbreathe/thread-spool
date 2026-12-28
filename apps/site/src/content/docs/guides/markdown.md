@@ -3,12 +3,6 @@ title: Markdown
 description: Let readers format comments, with your own Markdown renderer and sanitiser.
 ---
 
-:::caution[Work in progress]
-This page is a work in progress.
-
-The code examples have not been run.
-:::
-
 Thread Spool does not parse Markdown or sanitise HTML. Your backend does that work, and
 the library shows the result. This guide covers rendering on the server, styling the
 output and helping writers with the syntax.
@@ -39,9 +33,10 @@ line breaks, and it shows HTML in the text as characters instead of running it. 
 reader who types `**bold**` sees `**bold**`.
 
 If `rendered` is empty or only whitespace, the library shows "This comment has no
-visible content" and not the source. This happens when a sanitiser removes everything
-in a comment. The library reads an empty `rendered` as a choice to show nothing, so it
-does not fall back to the source.
+visible content" and not the source. Do not send an empty `rendered`. Leave it out, as
+the example below does. The
+[development validator](/guides/writing-an-adapter/#checking-your-results) refuses an
+empty string.
 
 ## `inputMimeType`
 
@@ -120,13 +115,11 @@ export function toBody(source: Source) {
   // Only Markdown is rendered. Any other type is kept as text.
   if (source.mimeType !== "text/markdown") return { source };
 
-  return {
-    source,
-    rendered: {
-      value: sanitizeHtml(md.render(source.value), policy),
-      mimeType: "text/html",
-    },
-  };
+  const html = sanitizeHtml(md.render(source.value), policy);
+  // Nothing left to show, so readers get the source as text.
+  if (!html.trim()) return { source };
+
+  return { source, rendered: { value: html, mimeType: "text/html" } };
 }
 ```
 
@@ -138,24 +131,23 @@ Three things to know:
 
 - **Two layers.** `html: false` limits what the renderer produces. The sanitiser checks
   what it did produce. Keep both, and keep the allow-list short. This list leaves out
-  `script`, `style`, `iframe`, forms and event handlers, so none of them can reach a
-  page.
+  `script`, `style`, `iframe`, forms and event handlers. Keep both packages up to date,
+  so that you get their security fixes.
 - **Stored HTML does not change.** If you change the allowed tags later, comments you
   already saved keep their old output. Render them again, or render on read.
-- **The sanitiser can empty a comment.** A comment made only of tags you do not allow
-  comes out as an empty string, and the reader sees the "no visible content" note.
+- **Some comments render to nothing.** A comment that is only a link definition, such as
+  `[a]: https://example.com`, makes no HTML. The example then leaves `rendered` out, so
+  readers see what was typed.
 
 The repository's mock adapter renders Markdown in a similar way; see
 [markdown.ts](https://github.com/icouldbreathe/thread-spool/blob/main/packages/mock-adapter/src/markdown.ts).
 It uses markdown-it with `html: false` and no sanitiser, and says so itself: it
 stands in for a backend and is not safe for real user content. The Supabase example
-sends no `rendered` at all, as
-[Extending the Supabase example](/guides/extending-the-supabase-example/) explains.
+sends no `rendered` at all, so its comments stay plain text.
 
 ## Which elements are styled
 
-The stylesheet already styles the elements that a CommonMark or GFM renderer produces,
-so you need no CSS for them.
+The stylesheet already styles the common elements that a Markdown renderer produces.
 
 - Paragraphs, lists, quotes, code blocks and tables sit the same small distance apart.
   A task-list item shows its checkbox in place of the bullet.
@@ -231,8 +223,9 @@ Pass `className` to your outer element. It carries the prose styles.
 Three things come with this choice:
 
 - **Sanitising is still your job.** react-markdown builds React elements and does not
-  insert HTML. It shows raw HTML in the source as text, so this example needs no
-  sanitiser (checked against react-markdown 10.1.0). A library that returns an HTML
+  insert HTML. By default it shows raw HTML in the source as text and drops unsafe link
+  schemes, so this example adds no sanitiser. Read its own security notes before you add
+  plugins. A library that returns an HTML
   string does need one. Sanitise that string with the same allow-list rules as above,
   including removing `data-thread-*` attributes, before you pass it to
   `dangerouslySetInnerHTML`.

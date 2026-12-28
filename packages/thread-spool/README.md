@@ -53,11 +53,12 @@ methods that read and write comments.
 - Editing and deleting, with optional time limits and moderators
 - Styles for Markdown that your backend renders as HTML
 - Light and dark palettes, and CSS properties to change them
-- Keyboard and screen reader support
+- Keyboard access, and labels for screen readers
 - TypeScript types, and Zod schemas to validate data on your server
 
 > [!NOTE]
-> Thread Spool is in pre-release development. Public APIs can change before 1.0.
+> The API may still change before 1.0. Breaking changes are listed in the
+> [changelog](https://github.com/icouldbreathe/thread-spool/blob/main/packages/thread-spool/CHANGELOG.md).
 
 ## Install
 
@@ -118,8 +119,8 @@ palettes](https://threadspool.davidcio.me/styling/palettes/).
 
 ## Render on a server
 
-The library is safe to render on a server. The server draws a loading skeleton, and the
-comments load in the browser. You cannot prefetch comments. See [Server
+The library supports server rendering. The server draws the comment form and a loading
+skeleton, and the comments load in the browser. You cannot prefetch comments. See [Server
 rendering](https://threadspool.davidcio.me/guides/server-rendering/).
 
 ## Learn more

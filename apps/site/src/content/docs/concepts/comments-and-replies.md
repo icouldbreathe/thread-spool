@@ -3,10 +3,6 @@ title: Comments and replies
 description: How a discussion is shaped on screen, and which options change it.
 ---
 
-:::caution[Work in progress]
-This page is a work in progress.
-:::
-
 A discussion is a tree of comments, and the library never loads the whole tree at once.
 It loads a small piece, then asks your adapter for the next piece when the reader wants
 it. This page describes what a reader sees and the options that change it. Defaults are in
@@ -107,9 +103,10 @@ Keep `replyFetchSize` at least as large as `replyRevealIncrement` and `replyPrev
 One press makes one call, so a smaller fetch shows fewer replies per press, or none on
 the first.
 
-With the defaults, one fetch brings 15 replies and three presses show them. The library
-uses the replies it already has before it calls the adapter again. While the full list
-loads, the preview stays on screen. The loaded replies replace it once they cover it.
+With the defaults, the first press fetches 15 replies and shows 5 more. The second press
+shows another 5 without a fetch. The library calls the adapter again only when it needs
+more than it has. While the full list loads, the preview stays on screen. The loaded
+replies replace it once they cover it.
 
 A comment with no replies starts no reply query. A comment with a positive
 `directReplyCount`, a preview or a `continuation` gets a reply list. Collapsing a branch

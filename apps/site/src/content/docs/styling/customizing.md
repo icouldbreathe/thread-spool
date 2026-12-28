@@ -3,12 +3,6 @@ title: Customizing
 description: Add your own classes, replace parts, and adjust layout.
 ---
 
-:::caution[Work in progress]
-This page is a work in progress.
-
-To do: check the `maxIndentationDepth` levels and the sign-in button style in a browser.
-:::
-
 [Theming](/styling/theming/) changes colours. This guide covers the rest: your own
 classes, your own components, avatars, layout, thread lines and the look of comment
 text. Each section stands alone, so read only the ones you need.
@@ -69,8 +63,8 @@ export function Comments() {
 
 You can also select the built-in classes directly.
 `.thread-spool-root`, `.thread-spool-comment`, `.thread-spool-form`,
-`.thread-spool-reply`, `.thread-spool-avatar` and `.thread-spool-prose` are stable.
-So is the `data-depth` attribute on each thread item. It is `0` for a top-level
+`.thread-spool-reply`, `.thread-spool-avatar` and `.thread-spool-prose` are
+public. So is the `data-depth` attribute on each thread item. It is `0` for a top-level
 comment, `1` for a reply to it, and so on. Select it on the item, as `li[data-depth]`,
 because a rendered comment can carry attributes of its own.
 
@@ -227,7 +221,7 @@ Two properties set the box:
 }
 ```
 
-`--thread-spool-avatar-size` is supported from `20px` to `48px`. It is also the width
+Set `--thread-spool-avatar-size` to a value from `20px` to `48px`. It is also the width
 of the gutter, so the thread lines, their branches and the column the comments sit in
 all follow it. It is the one spacing value that is public. The gaps around it are
 fixed.
@@ -265,10 +259,9 @@ characters at the comment text's size.
 
 ### Narrow containers
 
-The layout supports containers from `200px` wide. Narrower containers are not
-supported: the library neither scales the discussion down nor blocks it. The layout
-follows the width of its container, not the window, so a narrow sidebar changes it as
-a small screen would.
+The layout is designed for containers from `200px` wide. The library does not stop you
+from using a narrower one. The layout follows the width of its container, not the window,
+so a narrow sidebar changes it as a small screen would.
 
 As the container narrows, these changes happen without any setup:
 

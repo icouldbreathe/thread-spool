@@ -3,10 +3,6 @@ title: CSS properties
 description: Every `--thread-spool-*` custom property, its default and what it changes.
 ---
 
-:::caution[Work in progress]
-This page is a work in progress.
-:::
-
 This page lists every CSS custom property you can set. To learn how the palette works,
 read [Theming](/styling/theming/). For classes, replacement parts and layout, read
 [Customizing](/styling/customizing/). For ready-made values, copy an
@@ -122,7 +118,7 @@ contrast. A border or grey text colour you set directly is still used as given.
 `--thread-spool-avatar-radius` is a share of the box, so the smaller avatar in the
 session strip and a comment's avatar keep the same shape.
 
-`--thread-spool-avatar-size` is supported from `20px` to `48px`. It sets the avatar's
+Set `--thread-spool-avatar-size` to a value from `20px` to `48px`. It sets the avatar's
 side and the width of the gutter, so the thread lines, their branches and the comment
 column all follow it. It is the only public spacing value. The gaps and spaces around
 it are fixed.

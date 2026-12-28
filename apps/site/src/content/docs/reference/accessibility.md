@@ -3,14 +3,11 @@ title: Accessibility
 description: What the discussion does for keyboard and assistive-technology users, and what stays with your app.
 ---
 
-:::caution[Work in progress]
-This page is a work in progress.
-:::
-
 This page lists what the library does for keyboard and screen reader users, so you
 can judge it against your own requirements. It makes no claim of conformance with any
-standard. The contrast figures come from the library's browser tests. Test with your readers'
-assistive technology as well.
+standard, and the library has not been tested thoroughly with screen readers. The
+contrast figures come from its browser tests. Test with your readers' assistive
+technology as well.
 
 ## Regions and names
 
@@ -29,8 +26,8 @@ pick up your page's own styles, it uses a role instead.
 A comment is a `div` with `role="article"`, not an `<article>`. Styles you wrote for
 `article` or `nav` elsewhere on your page cannot reach it by accident.
 
-A comment's Reply, Edit and Delete buttons are described by the author's name. A
-screen reader can then tell them apart in a list of buttons.
+The author's name describes each comment's Reply, Edit and Delete buttons, so they can be
+told apart in a list.
 
 A signed-in mark and a profile's provider icon are images with a text label ("Signed
 in", or the provider's name). Decorative icons, avatars and the thread lines are
@@ -46,7 +43,7 @@ regions:
   posted".
 - The loading placeholder announces "Loading comments".
 
-Error messages use `role="alert"`, so screen readers announce them when they appear. A failed form shows its message beside the form and keeps what was typed.
+Error messages use `role="alert"`, which asks screen readers to announce them when they appear. A failed form shows its message beside the form and keeps what was typed.
 
 ## Reply threads
 
@@ -133,7 +130,8 @@ meantime, it stays where they put it. A successful root comment places no focus.
 **Delete.** Delete asks first. The form opens with the question "Delete this
 comment?" and two buttons. Focus starts on Cancel, so the destructive button is
 not the first one focused. Both buttons are disabled while the
-delete runs.
+delete runs. If it fails, focus returns to Cancel, unless the reader has moved it
+elsewhere.
 
 ### Form help
 
@@ -226,7 +224,7 @@ Some text is yours, and you can write it in the page's language:
 
 ## Right-to-left text
 
-Right-to-left pages are not supported yet. Much of the layout mirrors when your page sets
+Right-to-left pages are not supported. Much of the layout mirrors when your page sets
 `dir="rtl"`, but it is not fully checked and may change.
 
 ## What stays with your app

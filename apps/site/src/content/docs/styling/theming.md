@@ -3,10 +3,6 @@ title: Theming
 description: Make the discussion match your site's colours with a few CSS custom properties.
 ---
 
-:::caution[Work in progress]
-This page is a work in progress.
-:::
-
 This guide shows how to change the discussion's colours to fit your site. You set a
 few CSS custom properties, and the library works out the rest.
 
@@ -208,6 +204,7 @@ body {
 ```tsx
 import "@icouldbreathe/thread-spool/style.css";
 import { ThreadSpool, ThreadSpoolProvider } from "@icouldbreathe/thread-spool";
+import { adapter } from "./adapter";
 
 export function Comments() {
   return (

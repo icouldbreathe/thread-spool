@@ -43,9 +43,9 @@ ADRs without their status, because the decision record owns it.
 - Before you commit, run `pnpm exec prettier --write <files>`. Do not reformat unrelated
   files.
 - Keep secrets in `.env` or `.env.local`. Git ignores both.
-- Prefer a clean break to a compatibility shim or migration guide. The library is not in
-  any registry and has no outside users. A breaking change still needs an approved
-  decision, or agreed work that allows it.
+- Before 1.0, prefer a clean break to a compatibility shim. Put breaking changes
+  in a minor version and list them in the [changelog](packages/thread-spool/CHANGELOG.md).
+  They still need an approved decision, or agreed work that allows them.
 
 ## Documentation authority
 

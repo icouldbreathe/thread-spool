@@ -3,10 +3,6 @@ title: Reading and writing
 description: How comments are cached, refreshed after a write and kept per discussion.
 ---
 
-:::caution[Work in progress]
-This page is a work in progress.
-:::
-
 Thread Spool keeps what your adapter returns in a cache inside the provider. The cache decides when to ask your backend again. This page covers when that happens, what readers see after a write, and what starts over when the discussion, session or backend changes.
 
 You never create the cache, install React Query or pass a client. Two numbers are the only settings.
@@ -53,7 +49,7 @@ When your adapter's `create` or `update` returns, this happens:
 1. The saved comment comes back. Your adapter returns `{ comment }`, the comment as the backend stored it. `delete` returns nothing.
 2. The discussion's comments are marked stale. This covers every page and every reply collection of that discussion. The viewer and other discussions are untouched.
 3. Visible reads refetch. Collections on screen read again through your adapter. Collections off screen wait until they are shown.
-4. The form completes. The submitting form finishes once the refetch settles, so the new comment is already in the list.
+4. The form completes. The submitting form finishes once the refetch settles, so the change is already on screen. When a reader posts a top-level comment from another page or sort order, the form finishes first and page one loads after it.
 
 What the refetch reads wins. The comment your adapter returned is a stand-in for the gap before the refetch lands. Wherever the refreshed lists include the comment, they replace it.
 
