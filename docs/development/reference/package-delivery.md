@@ -20,6 +20,7 @@ See the [development guide](../../../DEVELOPMENT.md) for commands.
   externals and CSS extraction.
 - [CI workflow](../../../.github/workflows/check.yml): workspace and archive
   verification.
+- [Publish workflow](../../../.github/workflows/publish.yml): releases to npm.
 - [Consumer](../../../apps/consumer/README.md): checks against the public package.
 
 ## Output and exports
