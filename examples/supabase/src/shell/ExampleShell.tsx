@@ -51,10 +51,8 @@ export function ExampleShell({ children }: { children: ReactNode }) {
         <p>
           What’s next? Run this on your own Supabase project with the{" "}
           <a href={`${REPO}/examples/supabase/README.md`}>README</a>, or see{" "}
-          <a href={`${REPO}/apps/site/src/content/docs/guides/extending-the-supabase-example.md`}>
-            what to add
-          </a>
-          : sign-in, editing, moderators, Markdown and spam protection.
+          <a href={`${REPO}/examples/supabase/README.md#extend-it`}>where to extend it</a> with
+          sign-in, editing, moderators, Markdown and spam protection.
         </p>
       </footer>
     </main>

@@ -118,7 +118,7 @@ contrast. A border or grey text colour you set directly is still used as given.
 `--thread-spool-avatar-radius` is a share of the box, so the smaller avatar in the
 session strip and a comment's avatar keep the same shape.
 
-`--thread-spool-avatar-size` is supported from `20px` to `48px`. It sets the avatar's
+`--thread-spool-avatar-size` is designed for `20px` to `48px`. It sets the avatar's
 side and the width of the gutter, so the thread lines, their branches and the comment
 column all follow it. It is the only public spacing value. The gaps and spaces around
 it are fixed.

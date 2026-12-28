@@ -66,8 +66,8 @@ contrast. Placeholder and disabled text are exempt.
 Three limits:
 
 - The checks do not cover outlines. When a reader's system asks for more contrast
-  (`prefers-contrast: more`), the library draws outlines at 45% of the foreground. By
-  calculation, these palettes reach about 3:1 or more that way.
+  (`prefers-contrast: more`), the library draws stronger outlines, at 45% of the
+  foreground.
 - A grey text colour that a block sets also applies under more contrast, because the
   library uses a colour you set as given. Nord sets its own.
 - A palette you change is yours to check.

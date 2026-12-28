@@ -58,7 +58,6 @@ export default defineConfig({
             "guides/permissions-and-moderation",
             "guides/markdown",
             "guides/server-rendering",
-            "guides/extending-the-supabase-example",
           ],
         },
         {

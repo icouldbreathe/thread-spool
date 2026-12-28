@@ -131,8 +131,8 @@ Three things to know:
 
 - **Two layers.** `html: false` limits what the renderer produces. The sanitiser checks
   what it did produce. Keep both, and keep the allow-list short. This list leaves out
-  `script`, `style`, `iframe`, forms and event handlers, so none of them can reach a
-  page.
+  `script`, `style`, `iframe`, forms and event handlers. Keep both packages up to date,
+  because the result is only as safe as they are.
 - **Stored HTML does not change.** If you change the allowed tags later, comments you
   already saved keep their old output. Render them again, or render on read.
 - **Some comments render to nothing.** A comment that is only a link definition, such as
@@ -143,13 +143,11 @@ The repository's mock adapter renders Markdown in a similar way; see
 [markdown.ts](https://github.com/icouldbreathe/thread-spool/blob/main/packages/mock-adapter/src/markdown.ts).
 It uses markdown-it with `html: false` and no sanitiser, and says so itself: it
 stands in for a backend and is not safe for real user content. The Supabase example
-sends no `rendered` at all, as
-[Extending the Supabase example](/guides/extending-the-supabase-example/) explains.
+sends no `rendered` at all, so its comments stay plain text.
 
 ## Which elements are styled
 
-The stylesheet already styles the elements that a CommonMark or GFM renderer produces,
-so you need no CSS for them.
+The stylesheet already styles the common elements that a Markdown renderer produces.
 
 - Paragraphs, lists, quotes, code blocks and tables sit the same small distance apart.
   A task-list item shows its checkbox in place of the bullet.
@@ -225,8 +223,9 @@ Pass `className` to your outer element. It carries the prose styles.
 Three things come with this choice:
 
 - **Sanitising is still your job.** react-markdown builds React elements and does not
-  insert HTML. It shows raw HTML in the source as text, so this example needs no
-  sanitiser (checked against react-markdown 10.1.0). A library that returns an HTML
+  insert HTML. By default it shows raw HTML in the source as text and drops unsafe link
+  schemes, so this example adds no sanitiser. Read its own security notes before you add
+  plugins. A library that returns an HTML
   string does need one. Sanitise that string with the same allow-list rules as above,
   including removing `data-thread-*` attributes, before you pass it to
   `dangerouslySetInnerHTML`.

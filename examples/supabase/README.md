@@ -12,8 +12,7 @@ rules decide what is allowed. Copy from it to start your own.
 - **No editing or deleting through the API.** The owner moderates in the Supabase
   dashboard. Deleting a comment there also deletes its replies.
 
-To add sign-in, editing, moderation or Markdown, see [Extending the Supabase
-example](../../apps/site/src/content/docs/guides/extending-the-supabase-example.md).
+[Extend it](#extend-it) says where sign-in, editing, moderation and Markdown would go.
 
 | File | Contents |
 | --- | --- |
@@ -70,6 +69,33 @@ From the repository root:
 ```bash
 pnpm dev:supabase
 ```
+
+## Extend it
+
+The example stops here on purpose. Most additions touch three places:
+
+- **The database** decides what is allowed. Put each change in a new migration.
+- **[src/adapter.ts](src/adapter.ts)** maps rows to comments, and reports in `getViewer`
+  what the visitor may do. That only shows or hides buttons, so every rule also needs a
+  database policy.
+- **[src/App.tsx](src/App.tsx)** holds the provider's `session` and `config`.
+
+| To add | What changes |
+| --- | --- |
+| Sign-in | An author column that the database checks against `auth.uid()`, and a `session` on the provider |
+| Editing and deleting | Policies and grants for update and delete, the adapter's two methods, and the permissions in `getViewer` |
+| Moderators | A list that visitors cannot change, and policies that read it |
+| Markdown | Server code, such as an Edge Function, that renders and sanitises the text. Visitors must not be able to write the HTML column |
+| Spam protection | Require sign-in, or put server code with limits or a captcha in front of the insert |
+
+Two parts of the example depend on its current shape. The feed view lists the table's
+columns as they were when it was created, so recreate it after you add one. The adapter
+counts replies to find the next batch, which can skip one once replies can be deleted.
+
+The user documentation covers the library's side: [Permissions and
+moderation](https://threadspool.davidcio.me/guides/permissions-and-moderation/),
+[Markdown](https://threadspool.davidcio.me/guides/markdown/) and [Writing an
+adapter](https://threadspool.davidcio.me/guides/writing-an-adapter/).
 
 ## Check it
 

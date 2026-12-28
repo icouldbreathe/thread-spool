@@ -153,9 +153,7 @@ Choose how much moderators may do:
 
 Moderator rights come from your own data, not from the browser. Keep the list of
 moderators where visitors cannot change it, such as a role in your database or a claim
-in the verified token. The
-[Supabase guide](/guides/extending-the-supabase-example/) outlines this for its
-example.
+in the verified token.
 
 ### Per-discussion rights
 
@@ -249,5 +247,5 @@ a viewer who lacks the permission, or `"unauthenticated"` when sign-in is needed
 - [Authors and permissions](/concepts/authors-and-permissions/) explains how the
   session, the viewer and the author differ.
 - [Writing an adapter](/guides/writing-an-adapter/) shows `getViewer` in a full adapter.
-- [Extending the Supabase example](/guides/extending-the-supabase-example/) outlines
-  moderators and accounts for a real backend.
+- The [Supabase example](https://github.com/icouldbreathe/thread-spool/blob/main/examples/supabase/README.md#extend-it)
+  lists where accounts and moderators would go in a real backend.

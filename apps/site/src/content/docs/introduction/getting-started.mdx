@@ -33,7 +33,8 @@ You do not install it or create its client.
 
 Your readers need one of these browsers, or a later version: Chrome or Edge 123,
 Firefox 128, Safari 18, or Safari on iOS 18.3. The library includes no polyfills for
-older ones.
+older ones. The automated browser tests run in recent Chromium, Firefox and WebKit
+builds, not in each minimum version.
 
 ## Render a discussion
 
@@ -218,8 +219,6 @@ covers what the server draws and what loads in the browser.
 - [Writing an adapter](/guides/writing-an-adapter/) connects your own backend.
 - [Permissions and moderation](/guides/permissions-and-moderation/) covers who can
   edit, delete and moderate.
-- [Extending the Supabase example](/guides/extending-the-supabase-example/) adds
-  sign-in, editing and more to a working adapter.
 - [Configuration](/reference/configuration/) lists every option of the provider and
   the discussion.
 - [API](/reference/api/) lists the exports.

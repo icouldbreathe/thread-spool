@@ -63,8 +63,8 @@ export function Comments() {
 
 You can also select the built-in classes directly.
 `.thread-spool-root`, `.thread-spool-comment`, `.thread-spool-form`,
-`.thread-spool-reply`, `.thread-spool-avatar` and `.thread-spool-prose` are stable.
-So is the `data-depth` attribute on each thread item. It is `0` for a top-level
+`.thread-spool-reply`, `.thread-spool-avatar` and `.thread-spool-prose` are
+public. So is the `data-depth` attribute on each thread item. It is `0` for a top-level
 comment, `1` for a reply to it, and so on. Select it on the item, as `li[data-depth]`,
 because a rendered comment can carry attributes of its own.
 
@@ -221,7 +221,7 @@ Two properties set the box:
 }
 ```
 
-`--thread-spool-avatar-size` is supported from `20px` to `48px`. It is also the width
+`--thread-spool-avatar-size` is designed for `20px` to `48px`. It is also the width
 of the gutter, so the thread lines, their branches and the column the comments sit in
 all follow it. It is the one spacing value that is public. The gaps around it are
 fixed.
@@ -259,8 +259,8 @@ characters at the comment text's size.
 
 ### Narrow containers
 
-The layout supports containers from `200px` wide. Narrower containers are not
-supported: the library neither scales the discussion down nor blocks it. The layout
+The layout is designed for containers from `200px` wide. In a narrower one, the library
+neither scales the discussion down nor blocks it. The layout
 follows the width of its container, not the window, so a narrow sidebar changes it as
 a small screen would.
 

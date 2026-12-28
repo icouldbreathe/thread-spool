@@ -53,7 +53,7 @@ methods that read and write comments.
 - Editing and deleting, with optional time limits and moderators
 - Styles for Markdown that your backend renders as HTML
 - Light and dark palettes, and CSS properties to change them
-- Keyboard and screen reader support
+- Keyboard support and screen reader labels
 - TypeScript types, and Zod schemas to validate data on your server
 
 > [!NOTE]
