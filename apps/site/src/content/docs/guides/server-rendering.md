@@ -144,9 +144,9 @@ in each root. The library does not do this.
 
 ## Next.js App Router
 
-The package's main entry starts with a `"use client"` directive, so React treats its
-components as Client Components. You still need a client file of your own: the adapter
-is an object of functions, and a Server Component cannot pass functions to a Client
+The package marks its components and hooks with a `"use client"` directive, so React
+treats them as client code. You still need a client file of your own: the adapter is
+an object of functions, and a Server Component cannot pass functions to a Client
 Component.
 
 ```tsx title="app/comments.tsx"
@@ -178,11 +178,14 @@ export default function Page() {
 Here `createAdapter` is in `adapter.ts` at the project root. The page needs no
 `dynamic(..., { ssr: false })`: the server renders the form and the skeleton.
 
-In code that runs under React Server Components, such as a Server Component or a
-route handler, you cannot call the main entry's functions, such as
-`isThreadSpoolErrorCode`. Next.js reports that you attempted to call a client function
-from the server. The [`schema` entry](/guides/writing-an-adapter/) has no directive, so
-server code can use it.
+The error helpers, `ThreadSpoolError`, `isThreadSpoolErrorCode` and
+`normalizeThreadSpoolError`, have no directive. Server code, such as a route handler,
+can call them. So can it call everything in the [`schema`
+entry](/guides/writing-an-adapter/).
+
+You can also put only the provider and the adapter in your client file. A Server
+Component can then render `ThreadSpool` inside it, with props such as `discussionId`
+that are plain data.
 
 ## React Router framework mode
 

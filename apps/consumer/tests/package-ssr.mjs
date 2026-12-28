@@ -24,12 +24,16 @@ assert.deepEqual(Object.keys(library).sort(), [
 
 assert(import.meta.resolve("@icouldbreathe/thread-spool/style.css").endsWith("/dist/style.css"));
 
-// React Server Components frameworks need the directive on the root entry only.
-const startsAsClient = (specifier) =>
-  readFileSync(new URL(import.meta.resolve(specifier)), "utf8").startsWith('"use client";');
+// React Server Components frameworks need the directive on the React module. Without it
+// on the root entry and `./schema`, server code can call what they export.
+const read = (url) => readFileSync(new URL(url), "utf8");
+const isClient = (url) => read(url).startsWith('"use client";');
+const root = import.meta.resolve("@icouldbreathe/thread-spool");
 
-assert(startsAsClient("@icouldbreathe/thread-spool"));
-assert(!startsAsClient("@icouldbreathe/thread-spool/schema"));
+assert(isClient(new URL("./client.js", root)));
+assert(!isClient(root));
+assert(!isClient(import.meta.resolve("@icouldbreathe/thread-spool/schema")));
+assert(!read(root).includes('from "react"'), "The root entry must not load React itself");
 
 const calls = [];
 

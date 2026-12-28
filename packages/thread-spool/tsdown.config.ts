@@ -2,23 +2,27 @@ import { resolve } from "node:path";
 import { defineConfig } from "tsdown";
 
 export default defineConfig({
-  entry: { index: "src/index.ts", schema: "src/schema.ts" },
+  entry: { index: "src/index.ts", client: "src/client.ts", schema: "src/schema.ts" },
   outDir: "dist",
   platform: "neutral",
   format: "esm",
   target: ["chrome123", "edge123", "firefox128", "safari18", "ios18.3", "node22"],
   fixedExtension: false,
   exports: false,
-  // React Server Components frameworks need the directive on the component entry.
-  // `schema` and the shared policy chunk stay importable from server code.
+  // React Server Components frameworks need the directive on the React code only.
+  // The other modules stay callable from server code.
   outputOptions: {
-    banner: (chunk) => (chunk.isEntry && chunk.name === "index" ? '"use client";' : ""),
+    banner: (chunk) => (chunk.name === "client" ? '"use client";' : ""),
   },
   tsconfig: "tsconfig.app.json",
   dts: { generator: "tsc" },
   alias: { "@": resolve(import.meta.dirname, "src") },
   deps: {
-    neverBundle: [/^(?:react|react-dom|@tanstack\/react-query|react-error-boundary|zod)(?:\/|$)/],
+    neverBundle: [
+      /^(?:react|react-dom|@tanstack\/react-query|react-error-boundary|zod)(?:\/|$)/,
+      // Bundling it would merge the React code with the modules that server code calls.
+      "./client.js",
+    ],
   },
   css: {
     transformer: "lightningcss",
