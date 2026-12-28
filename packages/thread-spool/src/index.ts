@@ -1,15 +1,14 @@
-export { default as ThreadSpool } from "./react/ThreadSpool";
-export type { ThreadSpoolProps } from "./react/ThreadSpool";
-
-export { ThreadSpoolProvider } from "./react/ThreadSpoolProvider";
-export type { ThreadSpoolProviderProps } from "./react/ThreadSpoolProvider";
-export { useThreadSpoolConfig } from "./react/client/context/ThreadSpoolConfigContext";
-
+// The components live in `client.ts`. The build keeps that import, so that the errors stay
+// callable from server code.
 export {
+  ThreadSpool,
+  ThreadSpoolProvider,
+  useThreadSpoolConfig,
   useThreadSpoolAdapter,
   ThreadSpoolAdapterProvider,
-} from "./react/client/context/ThreadSpoolAdapterContext";
-export { useThreadSpoolSession } from "./react/client/context/SessionContext";
+  useThreadSpoolSession,
+} from "./client.js";
+export type { ThreadSpoolProps, ThreadSpoolProviderProps } from "./client.js";
 
 export type {
   Comment,

@@ -12,9 +12,10 @@ See the [development guide](../../../DEVELOPMENT.md) for commands.
 
 ## Key source modules
 
-- [Library manifest](../../../packages/thread-spool/package.json) and [public
-  index](../../../packages/thread-spool/src/index.ts): exports, dependencies and package
-  contents.
+- [Library manifest](../../../packages/thread-spool/package.json), [public
+  index](../../../packages/thread-spool/src/index.ts) and [client
+  module](../../../packages/thread-spool/src/client.ts): exports, dependencies and
+  package contents. Export components and hooks from the client module.
 - [Build config](../../../packages/thread-spool/tsdown.config.ts): syntax targets,
   externals and CSS extraction.
 - [CI workflow](../../../.github/workflows/check.yml): workspace and archive
@@ -33,6 +34,11 @@ exports:
 | `./style.css` | The complete stylesheet |
 
 - Output is ES modules (ESM) only. The package does not promise support for `require()`.
+- Components and hooks build into their own module, which starts with `"use client"`,
+  so React Server Components frameworks can import them. The root entry, its error
+  helpers and `./schema` have no directive, so server code can call them. The [build
+  config](../../../packages/thread-spool/tsdown.config.ts) adds the directive, and the
+  consumer's package SSR test checks it.
 - JavaScript does not inject CSS. Consumers import the stylesheet themselves.
 - Declarations resolve under bundler and NodeNext resolution.
 - The root entry needs no browser globals or CSS loader, so it can render on a server.
