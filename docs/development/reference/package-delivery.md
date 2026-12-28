@@ -33,6 +33,10 @@ exports:
 | `./style.css` | The complete stylesheet |
 
 - Output is ES modules (ESM) only. The package does not promise support for `require()`.
+- The root entry starts with `"use client"`, so React Server Components frameworks can
+  import it. `./schema` and the shared chunks have no directive, so server code can
+  call them. The [build config](../../../packages/thread-spool/tsdown.config.ts) adds
+  it, and the consumer's package SSR test checks it.
 - JavaScript does not inject CSS. Consumers import the stylesheet themselves.
 - Declarations resolve under bundler and NodeNext resolution.
 - The root entry needs no browser globals or CSS loader, so it can render on a server.

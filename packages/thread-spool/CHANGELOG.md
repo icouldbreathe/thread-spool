@@ -32,6 +32,8 @@ First public release.
   setup from the host.
 - Safe to import and render on the server. The server renders a loading
   skeleton; comments load in the browser.
+- The main entry carries `"use client"`, so React Server Components frameworks such
+  as the Next.js App Router can import it.
 - Optional `@icouldbreathe/thread-spool/schema` entry with Zod validators, the
   draft schemas and `validateThreadSpoolAdapter`, for checking an adapter or
   validating on a server. The main entry does not load Zod.

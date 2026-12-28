@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import * as library from "@icouldbreathe/thread-spool";
@@ -22,6 +23,13 @@ assert.deepEqual(Object.keys(library).sort(), [
 ]);
 
 assert(import.meta.resolve("@icouldbreathe/thread-spool/style.css").endsWith("/dist/style.css"));
+
+// React Server Components frameworks need the directive on the root entry only.
+const startsAsClient = (specifier) =>
+  readFileSync(new URL(import.meta.resolve(specifier)), "utf8").startsWith('"use client";');
+
+assert(startsAsClient("@icouldbreathe/thread-spool"));
+assert(!startsAsClient("@icouldbreathe/thread-spool/schema"));
 
 const calls = [];
 

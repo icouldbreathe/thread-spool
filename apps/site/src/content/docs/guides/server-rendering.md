@@ -3,12 +3,6 @@ title: Server rendering
 description: What renders on the server, what loads in the browser, and what your app must keep the same for both.
 ---
 
-:::caution[Work in progress]
-This page is a work in progress.
-
-Only Astro is shown. Next.js and Remix have not been tested.
-:::
-
 You can import and render Thread Spool in an app that renders React on a server.
 This guide covers what the server draws, what you must keep the same on the server
 and in the browser, and what you cannot do.
@@ -34,6 +28,20 @@ That has three consequences:
 After the page hydrates, the browser asks your adapter for the viewer and the first
 page of comments, and the skeleton gives way to them. [Comments and
 replies](/concepts/comments-and-replies/) describes how the list is built.
+
+## Tested frameworks
+
+| Framework                  | Version | React  | Server Components | Example                                      |
+| -------------------------- | ------- | ------ | ----------------- | -------------------------------------------- |
+| Next.js, App Router        | 16.5.3  | 19.3.1 | Yes               | [Next.js](#nextjs-app-router)                |
+| React Router, framework    | 8.5.5   | 19.3.1 | No                | [React Router](#react-router-framework-mode) |
+| Astro, with a React island | 7.5.1   | 19.3.0| No                | [Astro](#astro-island)                       |
+
+For Next.js and React Router, we installed the packed library in a new app and made a
+production build. The server's HTML held the comment form and the loading skeleton,
+the page hydrated with nothing in the console, and a comment posted through an
+in-memory adapter. These two apps are not part of the repository, so no automated
+check repeats the test. The Astro site is in the repository.
 
 ## What you need to do
 
@@ -134,7 +142,79 @@ use React's `useId` for their labels and descriptions. You or
 your framework must set matching identifier prefixes for the server and the browser
 in each root. The library does not do this.
 
-## An example: an Astro island
+## Next.js App Router
+
+The package's main entry starts with a `"use client"` directive, so React treats its
+components as Client Components. You still need a client file of your own: the adapter
+is an object of functions, and a Server Component cannot pass functions to a Client
+Component.
+
+```tsx title="app/comments.tsx"
+"use client";
+
+import "@icouldbreathe/thread-spool/style.css";
+import { useState } from "react";
+import { ThreadSpool, ThreadSpoolProvider } from "@icouldbreathe/thread-spool";
+import { createAdapter } from "../adapter";
+
+export default function Comments({ discussionId }: { discussionId: string }) {
+  const [adapter] = useState(() => createAdapter());
+  return (
+    <ThreadSpoolProvider adapter={adapter} config={{ allowAnonymous: true }}>
+      <ThreadSpool discussionId={discussionId} />
+    </ThreadSpoolProvider>
+  );
+}
+```
+
+```tsx title="app/page.tsx"
+import Comments from "./comments";
+
+export default function Page() {
+  return <Comments discussionId="my-post" />;
+}
+```
+
+Here `createAdapter` is in `adapter.ts` at the project root. The page needs no
+`dynamic(..., { ssr: false })`: the server renders the form and the skeleton.
+
+In code that runs under React Server Components, such as a Server Component or a
+route handler, you cannot call the main entry's functions, such as
+`isThreadSpoolErrorCode`. Next.js reports that you attempted to call a client function
+from the server. The [`schema` entry](/guides/writing-an-adapter/) has no directive, so
+server code can use it.
+
+## React Router framework mode
+
+React Router does not use the directive here, so the component needs nothing extra.
+
+```tsx title="app/comments.tsx"
+import "@icouldbreathe/thread-spool/style.css";
+import { useState } from "react";
+import { ThreadSpool, ThreadSpoolProvider } from "@icouldbreathe/thread-spool";
+import { createAdapter } from "./adapter";
+
+export default function Comments({ discussionId }: { discussionId: string }) {
+  const [adapter] = useState(() => createAdapter());
+  return (
+    <ThreadSpoolProvider adapter={adapter} config={{ allowAnonymous: true }}>
+      <ThreadSpool discussionId={discussionId} />
+    </ThreadSpoolProvider>
+  );
+}
+```
+
+```tsx title="app/routes/home.tsx"
+import Comments from "../comments";
+
+export default function Home() {
+  return <Comments discussionId="my-post" />;
+}
+```
+
+Here `createAdapter` is in `app/adapter.ts`.
+
+## Astro island
 
 This site is an Astro app with the React integration. Its landing-page demo is a
 Thread Spool discussion rendered as an island. Here are the pieces, simplified:
@@ -176,9 +256,6 @@ The demo on the landing page does the same, with `<Demo client:load />`. Its
 stylesheet import sits at the top of the component file, as above. In the site's
 built HTML, the island's markup contains the "Loading comments" skeleton, and the
 `astro-island` element carries the attributes `ssr` and `client="load"`.
-
-This page gives no code for other frameworks, such as Next.js or Remix, because
-nothing in this repository tests them. The rules above do not depend on the framework.
 
 ## What is not available
 

@@ -9,6 +9,11 @@ export default defineConfig({
   target: ["chrome123", "edge123", "firefox128", "safari18", "ios18.3", "node22"],
   fixedExtension: false,
   exports: false,
+  // React Server Components frameworks need the directive on the component entry.
+  // `schema` and the shared policy chunk stay importable from server code.
+  outputOptions: {
+    banner: (chunk) => (chunk.isEntry && chunk.name === "index" ? '"use client";' : ""),
+  },
   tsconfig: "tsconfig.app.json",
   dts: { generator: "tsc" },
   alias: { "@": resolve(import.meta.dirname, "src") },
