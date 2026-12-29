@@ -63,7 +63,7 @@ methods that read and write comments.
 ## Install
 
 ```bash
-pnpm add @icouldbreathe/thread-spool react react-dom
+npm install @icouldbreathe/thread-spool react react-dom
 ```
 
 You need React 19.2 or later. The package is ES modules only.

@@ -11,13 +11,6 @@ React 19.2 or later and a bundler that can import CSS, such as Vite.
 ## Install
 
 <Tabs syncKey="package-manager">
-  <TabItem label="pnpm">
-
-```bash
-pnpm add @icouldbreathe/thread-spool
-```
-
-  </TabItem>
   <TabItem label="npm">
 
 ```bash
@@ -25,16 +18,31 @@ npm install @icouldbreathe/thread-spool
 ```
 
   </TabItem>
+  <TabItem label="pnpm">
+
+```bash
+pnpm add @icouldbreathe/thread-spool
+```
+
+  </TabItem>
+  <TabItem label="Yarn">
+
+```bash
+yarn add @icouldbreathe/thread-spool
+```
+
+  </TabItem>
+  <TabItem label="Bun">
+
+```bash
+bun add @icouldbreathe/thread-spool
+```
+
+  </TabItem>
 </Tabs>
 
-The package is ESM only. `react` and `react-dom` are peer dependencies at version
-19.2 or later, so your app supplies them. The library uses React Query internally.
-You do not install it or create its client.
-
-Your readers need one of these browsers, or a later version: Chrome or Edge 123,
-Firefox 128, Safari 18, or Safari on iOS 18.3. The library includes no polyfills for
-older ones. It is tested in recent Chromium, Firefox and WebKit builds, not in these
-exact minimum versions.
+The package is ESM only. It supports Chrome and Edge 123, Firefox 128, Safari 18 and
+iOS Safari 18.3, or later.
 
 ## Render a discussion
 

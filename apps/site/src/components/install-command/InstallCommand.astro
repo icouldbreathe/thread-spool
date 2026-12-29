@@ -7,7 +7,7 @@ interface Props {
 }
 
 const pkg = "@icouldbreathe/thread-spool";
-const install = `pnpm add ${pkg}`;
+const install = `npm install ${pkg}`;
 const { class: className } = Astro.props;
 ---
 
@@ -15,7 +15,7 @@ const { class: className } = Astro.props;
   <p class="install-command-line">
     <span class="install-command-prompt" aria-hidden="true">$</span>
     <code
-      ><span class="install-command-tool">pnpm</span> <span class="install-command-verb">add</span
+      ><span class="install-command-tool">npm</span> <span class="install-command-verb">install</span
       > <strong>{pkg}</strong></code
     >
   </p>

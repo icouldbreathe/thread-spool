@@ -27,11 +27,17 @@ export default defineConfig({
       description:
         "A frontend for threaded comments in React. It runs on top of your own database or API.",
       customCss: ["./src/styles/theme.css"],
+      components: { SiteTitle: "./src/components/site-title/SiteTitle.astro" },
       social: [
         {
           icon: "github",
           label: "GitHub",
           href: "https://github.com/icouldbreathe/thread-spool",
+        },
+        {
+          icon: "npm",
+          label: "npm",
+          href: "https://www.npmjs.com/package/@icouldbreathe/thread-spool",
         },
       ],
       editLink: {
