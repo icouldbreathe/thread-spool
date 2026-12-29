@@ -1,0 +1,19 @@
+/* The version shares the title's baseline. */
+.site-title,
+.site-version {
+  align-self: baseline;
+}
+
+.site-version {
+  flex-shrink: 0;
+  margin-inline-start: 0.6rem;
+  color: color-mix(in srgb, var(--sl-color-gray-3) 75%, var(--sl-color-gray-2));
+  font-size: var(--sl-text-sm);
+  text-decoration: none;
+}
+
+.site-version:hover {
+  color: var(--sl-color-white);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}

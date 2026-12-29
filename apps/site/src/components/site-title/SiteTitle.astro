@@ -1,0 +1,11 @@
+---
+import StarlightSiteTitle from "@astrojs/starlight/components/SiteTitle.astro";
+import { version } from "../../../../../packages/thread-spool/package.json";
+import "./site-title.css";
+
+const changelog =
+  "https://github.com/icouldbreathe/thread-spool/blob/main/packages/thread-spool/CHANGELOG.md";
+---
+
+<StarlightSiteTitle />
+<a class="site-version" href={changelog} aria-label={`Version ${version}, changelog`}>v{version}</a>
