@@ -6,7 +6,8 @@
   --example-muted: #595959;
 }
 
-:root[data-scheme="dark"] {
+/* No :root here: it would outrank the palettes' own dark colours in palettes.css. */
+[data-scheme="dark"] {
   --example-background: #222;
   --example-foreground: #ebebeb;
   --example-muted: #a8a8a8;
@@ -82,14 +83,10 @@ body {
 }
 
 #example-comments {
-  margin: 0;
+  margin: 0 0 1rem;
   font-size: 1rem;
   font-weight: 600;
   color: var(--example-muted);
-}
-
-.example-shell section .thread-spool-root {
-  margin-top: 0;
 }
 
 .example-footer {
